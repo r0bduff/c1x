@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tote wall model · C1X prototype</title>
+<!-- Standalone prototype, not part of the site. Serve from the repo root so three.js loads from web/node_modules. -->
+<script type="importmap">
+{ "imports": {
+  "three": "/web/node_modules/three/build/three.module.js",
+  "three/addons/": "/web/node_modules/three/examples/jsm/"
+} }
+</script>
+<style>
+  :root {
+    --paper: #fbfbf8; --raised: #fff; --tint: #ece8df; --blade: #232325; --ink: #000; --graphite: #55575b;
+    --orange: #f47a3c; --orange-ink: #a84a1a; --hairline: #d9d7d0; --border: #8a8c90;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif; --sans: "Barlow", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.4 var(--sans); }
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; }
+  h1 { margin: 0; font: 700 30px/1 var(--display); }
+  .tag { font: 600 11px var(--mono); letter-spacing: .6px; text-transform: uppercase; color: var(--graphite); }
+  .tabs { margin-left: auto; display: flex; gap: 8px; }
+  button { font: 600 14px var(--sans); cursor: pointer; }
+  .pill { min-height: 40px; padding: 0 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--raised); color: var(--ink); }
+  .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  main { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 0 24px 24px; height: calc(100vh - 76px); }
+  main.showcase { grid-template-columns: 1fr; }
+  main.showcase aside { display: none; }
+  aside { display: flex; flex-direction: column; gap: 14px; overflow: auto; padding-right: 4px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .label { font: 600 12px var(--sans); letter-spacing: .6px; text-transform: uppercase; color: var(--graphite); }
+  .stepper { display: flex; align-items: center; width: fit-content; border: 1px solid var(--border); border-radius: 12px; background: var(--raised); }
+  .stepper button { width: 40px; height: 40px; border: 0; background: none; font-size: 18px; }
+  .stepper output { min-width: 84px; text-align: center; font: 500 14px var(--mono); }
+  .toggle { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--orange); }
+  .stage { position: relative; background: var(--raised); border: 1px solid var(--hairline); border-radius: 24px; overflow: hidden; min-height: 420px; }
+  main.showcase .stage { background: transparent; border: 0;
+    background-image: linear-gradient(var(--hairline) 1px, transparent 1px), linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
+    background-size: 24px 24px; }
+  .hint { position: absolute; left: 20px; top: 16px; font: 600 11px var(--mono); letter-spacing: .6px; text-transform: uppercase; color: var(--graphite); pointer-events: none; z-index: 2; }
+  .card { position: absolute; left: 16px; bottom: 16px; z-index: 2; min-width: 240px; max-width: calc(100% - 32px);
+    background: var(--raised); border: 1px solid var(--hairline); border-left: 4px solid var(--orange); border-radius: 12px;
+    padding: 12px 14px; box-shadow: 0 8px 28px rgb(0 0 0 / .1); display: grid; gap: 4px; }
+  .card[hidden] { display: none; }
+  .card .head { display: flex; align-items: baseline; gap: 10px; }
+  .card .name { font: 700 22px/1.1 var(--display); }
+  .card .pn { font: 600 13px var(--mono); color: var(--orange-ink); }
+  .card dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; }
+  .card dt { color: var(--graphite); }
+  .card dd { margin: 0; font: 500 13px var(--mono); }
+  .summary { font: 500 13px var(--mono); color: var(--graphite); }
+  .caption { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); font: 600 13px var(--mono); color: var(--graphite); z-index: 2; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tote wall model</h1>
+  <span class="tag">Prototype · standalone</span>
+  <div class="tabs" role="group" aria-label="View">
+    <button class="pill" id="tab-planner" aria-pressed="true">Planner</button>
+    <button class="pill" id="tab-showcase" aria-pressed="false">Home showcase</button>
+  </div>
+</header>
+
+<main id="main">
+  <aside>
+    <div id="fields"></div>
+    <label class="toggle"><input type="checkbox" id="dims"> Show dimensions</label>
+    <button class="pill" id="reset" style="align-self:flex-start">Reset view</button>
+    <p class="summary" id="summary"></p>
+  </aside>
+  <section class="stage" id="stage">
+    <span class="hint" id="hint">Drag to turn · Scroll to zoom · Right-drag to pan · Click any part · Click a bin to slide it out</span>
+    <div class="card" id="card" hidden></div>
+    <span class="caption" id="caption" hidden></span>
+  </section>
+</main>
+
+<script type="module">
+  import { createPlanViewer } from './tote-wall-viewer.js';
+  import { DEFAULTS, generateToteWall, inches } from './tote-wall-generator.js';
+
+  const stage = document.getElementById('stage');
+  const main = document.getElementById('main');
+  const card = document.getElementById('card');
+
+  // ---------------- Planner ----------------
+  const inputs = [
+    { key: 'bays', label: 'Bays', min: 1, max: 8, step: 1 },
+    { key: 'rows', label: 'Rows', min: 1, max: 6, step: 1 },
+    { key: 'gap', label: 'Gap (even)', min: 0.5, max: 4, step: 0.25, unit: true },
+    { key: 'bayOpening', label: 'Bay opening', min: 20.5, max: 24, step: 0.25, unit: true },
+    { key: 'rackDepth', label: 'Rack depth', min: 18, max: 36, step: 0.5, unit: true },
+  ];
+  const values = { ...DEFAULTS };
+  const show = (input, v) => (input.unit ? inches(v) : String(v));
+
+  const fields = document.getElementById('fields');
+  for (const input of inputs) {
+    const field = document.createElement('div');
+    field.className = 'field';
+    field.innerHTML = `<span class="label">${input.label}</span>
+      <div class="stepper"><button aria-label="Less ${input.label}">−</button><output></output><button aria-label="More ${input.label}">+</button></div>`;
+    const [less, more] = field.querySelectorAll('button');
+    const out = field.querySelector('output');
+    const render = () => (out.textContent = show(input, values[input.key]));
+    const change = (dir) => {
+      const next = Math.min(input.max, Math.max(input.min, values[input.key] + dir * input.step));
+      if (next === values[input.key]) return;
+      values[input.key] = next;
+      render();
+      update();
+    };
+    less.onclick = () => change(-1);
+    more.onclick = () => change(1);
+    render();
+    fields.appendChild(field);
+  }
+
+  let viewer = null;
+  function update() {
+    const result = generateToteWall(values);
+    viewer?.setModel(result);
+    const s = result.summary;
+    document.getElementById('summary').textContent =
+      `${inches(s.overallWidth)} W × ${inches(s.overallHeight)} H × ${inches(s.overallDepth)} D · ${s.bins} bins`;
+  }
+
+  function showCard(info) {
+    if (!info) return (card.hidden = true);
+    const size = info.role === 'reference'
+      ? `${inches(info.width)} W × ${inches(info.length)} D × ${inches(info.thickness)} H`
+      : `${inches(info.thickness)} × ${inches(info.width)} × ${inches(info.length)}`;
+    card.innerHTML = `
+      <div class="head"><span class="name">${info.name}</span><span class="pn">${info.partNumber}</span></div>
+      <dl>
+        <dt>Size</dt><dd>${size}</dd>
+        <dt>${info.role === 'reference' ? 'Model' : 'Cut from'}</dt><dd>${info.stock}</dd>
+        <dt>${info.role === 'reference' ? 'In build' : 'You need'}</dt><dd>${info.qty}</dd>
+      </dl>`;
+    card.hidden = false;
+  }
+
+  // ---------------- Showcase (what the home page would do) ----------------
+  // The viewer just morphs to whatever it's given; the page decides the sizes. One step every few seconds,
+  // bays or rows ±1, wandering inside a range, so it changes slowly while it spins.
+  let cycle = null;
+  function startShowcase() {
+    const size = { bays: 4, rows: 4 };
+    const range = { bays: [2, 6], rows: [2, 5] };
+    viewer.setModel(generateToteWall(size));
+    const caption = document.getElementById('caption');
+    const say = () => (caption.textContent = `${size.bays} bays × ${size.rows} rows`);
+    caption.hidden = false;
+    say();
+    cycle = setInterval(() => {
+      const key = Math.random() < 0.5 ? 'bays' : 'rows';
+      const [lo, hi] = range[key];
+      const dir = size[key] <= lo ? 1 : size[key] >= hi ? -1 : Math.random() < 0.5 ? -1 : 1;
+      size[key] += dir;
+      viewer.setModel(generateToteWall(size));
+      say();
+    }, 3200);
+  }
+
+  // ---------------- Switching ----------------
+  function open(mode) {
+    clearInterval(cycle);
+    viewer?.dispose();
+    card.hidden = true;
+    document.getElementById('caption').hidden = true;
+    document.getElementById('hint').hidden = mode !== 'planner';
+    main.classList.toggle('showcase', mode === 'showcase');
+    document.getElementById('tab-planner').setAttribute('aria-pressed', String(mode === 'planner'));
+    document.getElementById('tab-showcase').setAttribute('aria-pressed', String(mode === 'showcase'));
+    viewer = createPlanViewer(stage, { mode, formatLength: inches });
+    if (mode === 'planner') {
+      viewer.onSelect(showCard);
+      viewer.setDimensionsVisible(document.getElementById('dims').checked);
+      update();
+    } else {
+      startShowcase();
+    }
+    window.viewer = viewer; // handy in the console
+  }
+
+  document.getElementById('tab-planner').onclick = () => open('planner');
+  document.getElementById('tab-showcase').onclick = () => open('showcase');
+  document.getElementById('dims').onchange = (e) => viewer.setDimensionsVisible(e.target.checked);
+  document.getElementById('reset').onclick = () => viewer.resetView();
+  open('planner');
+</script>
+</body>
+</html>
