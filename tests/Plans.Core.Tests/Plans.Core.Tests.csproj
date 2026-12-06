@@ -19,4 +19,12 @@
     <ProjectReference Include="..\..\src\Plans.Core\Plans.Core.csproj" />
   </ItemGroup>
 
+  <!-- Golden cases are read from the requirements at test time, never copied into test code
+       (README "Golden cases"). Each file is linked into the output under GoldenCases/. -->
+  <ItemGroup>
+    <None Include="..\..\docs\requirements\EP-Plan-Engine\golden-cases.json"
+          Link="GoldenCases\EP-Plan-Engine.json"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
