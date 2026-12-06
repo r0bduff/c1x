@@ -1,9 +1,10 @@
-/* C1X brand tokens — generated from tokens.json. Light theme is default; add data-theme="dark" on <html> for dark. */
+/* C1X brand tokens, generated from tokens.json. Light theme is default; add data-theme="dark" on <html> for dark. */
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap');
 
 :root {
   --paper: #fbfbf8;  /* Page background */
   --surface-raised: #ffffff;  /* Cards, panels and the 3D viewer frame sitting on paper */
+  --paper-tint: #ece8df;  /* Quiet fills on paper: the nav link bar, round icon buttons (menu, close) */
   --blade: #232325;  /* The saw blade and banner in the logo; dark hero bands; tooltips */
   --ink: #000000;  /* Body text and headings on paper or surface-raised (20:1 light, 15:1 dark) */
   --graphite: #55575b;  /* Secondary text, captions and drawing linework on paper or surface-raised (7.0:1 light, 5.4:1+ dark) */
@@ -21,9 +22,11 @@
   --space-24: 24px;
   --space-40: 40px;
   --space-64: 64px;
-  --radius-0: 0px;
-  --radius-2: 2px;
-  --radius-4: 4px;
+  --radius-sm: 12px;
+  --radius-md: 24px;
+  --radius-lg: 32px;
+  --radius-tab: 22px;
+  --radius-pill: 999px;
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-sans: "Barlow", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -32,6 +35,7 @@
 [data-theme="dark"] {
   --paper: #232325;
   --surface-raised: #2e2f32;
+  --paper-tint: #2e2f32;
   --ink: #fbfbf8;
   --graphite: #a3a5aa;
   --orange-ink: #f47a3c;

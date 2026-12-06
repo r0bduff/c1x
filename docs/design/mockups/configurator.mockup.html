@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C1X tote wall configurator</title>
+<script src="./support.js"></script>
+<script src="/_blob/e170b5a09668dde7393c3331e313b716"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+</style>
+</helmet>
+<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<header style="max-width:1320px;margin:0 auto;padding:16px 32px;display:flex;align-items:center;gap:32px;flex-wrap:wrap">
+<a href="Main.dc.html" aria-label="C1X home"><img src="/_blob/5ed4fb9589cae542e6306fddae6347d1" alt="Cut Once" style="height:44px;width:auto;display:block"></a>
+<a href="Main.dc.html" style="margin-left:auto;font-weight:600;font-size:15px;color:#000">All plans</a>
+</header>
+<main style="max-width:1320px;margin:0 auto;padding:0 32px 64px">
+<div><nav aria-label="Plans" style="display:flex;align-items:flex-end;gap:6px;overflow-x:auto">
+<a href="Configurator.dc.html" aria-current="page" style="flex:0 0 auto;display:inline-flex;align-items:center;padding:0 26px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;letter-spacing:.3px;text-decoration:none;border-radius:22px 22px 0 0;min-height:52px;background:#c9a46a;color:#000">Tote Wall</a>
+<a href="Main.dc.html" style="flex:0 0 auto;display:inline-flex;align-items:center;padding:0 26px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;letter-spacing:.3px;text-decoration:none;border-radius:22px 22px 0 0;min-height:44px;background:#232325;color:#fbfbf8">Workbench</a>
+<a href="Main.dc.html" style="flex:0 0 auto;display:inline-flex;align-items:center;padding:0 26px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;letter-spacing:.3px;text-decoration:none;border-radius:22px 22px 0 0;min-height:44px;background:#232325;color:#fbfbf8">Lumber Cart</a>
+<a href="Main.dc.html" style="flex:0 0 auto;display:inline-flex;align-items:center;padding:0 26px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;letter-spacing:.3px;text-decoration:none;border-radius:22px 22px 0 0;min-height:44px;background:#f47a3c;color:#000">+ Suggest a plan</a>
+</nav><div style="background:#c9a46a;padding:16px;border-radius:0 32px 32px 32px"><div style="background:#fbfbf8;display:flex;flex-wrap:wrap;border-radius:24px;overflow:hidden">
+<aside aria-label="Settings" style="flex:1 1 300px;max-width:360px;box-sizing:border-box;padding:28px;border-right:1px solid #d9d7d0;display:flex;flex-direction:column;gap:24px;background:#fbfbf8">
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;line-height:1">Tote storage wall</h1>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Bays</span>
+<div style="display:flex;align-items:center;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;width:fit-content">
+<button aria-label="Fewer bays" style="width:48px;height:48px;border:0;background:transparent;font-size:20px;cursor:pointer">−</button>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;min-width:48px;text-align:center">5</span>
+<button aria-label="More bays" style="width:48px;height:48px;border:0;background:transparent;font-size:20px;cursor:pointer">+</button>
+</div>
+<span style="font-size:14px;line-height:20px;color:#55575b">Columns of totes, 1 to 8.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Rows</span>
+<div style="display:flex;align-items:center;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;width:fit-content">
+<button aria-label="Fewer rows" style="width:48px;height:48px;border:0;background:transparent;font-size:20px;cursor:pointer">−</button>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;min-width:48px;text-align:center">5</span>
+<button aria-label="More rows" style="width:48px;height:48px;border:0;background:transparent;font-size:20px;cursor:pointer">+</button>
+</div>
+<span style="font-size:14px;line-height:20px;color:#55575b">Totes per column, 1 to 6.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="floor" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Floor gap</label>
+<input id="floor" value="1/2 in" style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff">
+<span style="font-size:14px;line-height:20px;color:#55575b">Space under the bottom tote.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="gap" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Tote gap</label>
+<input id="gap" value="3/4 in" style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff">
+<span style="font-size:14px;line-height:20px;color:#55575b">Air between stacked totes.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="tote" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Tote</label>
+<select id="tote" style="font:inherit;font-size:16px;height:48px;padding:0 12px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff"><option>Greenmade 27 gal (Costco)</option></select>
+</div>
+<div role="status" style="display:flex;gap:12px;padding:14px 16px;background:#fbfbf8;border:1px solid #d9d7d0;border-left-width:1px">
+<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><path d="M10 2 L19 18 H1 Z" fill="none" stroke="#a84a1a" stroke-width="1.75" stroke-linejoin="round"/><path d="M10 8 V12 M10 14.5 V15" stroke="#a84a1a" stroke-width="1.75" stroke-linecap="round"/></svg>
+<p style="margin:0;font-size:14px;line-height:20px"><b>Heads up:</b> the top row sits at <span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px">74 3/8 in</span>. Plan on a step stool.</p>
+</div>
+</aside>
+<section aria-label="Preview and outputs" style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+<div role="group" aria-label="View" style="display:flex;gap:8px"><button aria-pressed="{{isoPressed}}" onClick="{{isoView}}" style="{{isoStyle}}">3D</button><button aria-pressed="{{frontPressed}}" onClick="{{frontView}}" style="{{frontStyle}}">Front</button><button aria-pressed="{{sidePressed}}" onClick="{{sideView}}" style="{{sideStyle}}">Side</button></div>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#55575b">114 in wide · 25 totes</span>
+</div>
+<div style="position:relative;width:100%;aspect-ratio:16/10;background:#ffffff;border:1px solid #d9d7d0;border-radius:28px;overflow:hidden;cursor:grab;touch-action:none">
+<canvas ref="{{setCanvas}}" role="img" aria-label="3D model of a 5 bay by 5 row tote wall, 114 inches wide" style="width:100%;height:100%;display:block"></canvas>
+<span style="position:absolute;left:24px;top:20px;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Drag to turn</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px">
+<div style="flex:1 1 260px;min-width:0">
+<h2 style="margin:0 0 8px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Rail heights</h2>
+<table style="width:100%;border-collapse:collapse;font-size:16px"><thead><tr><th scope="col" style="text-align:left;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;padding-bottom:6px">Row</th><th scope="col" style="text-align:right;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;padding-bottom:6px">Rail top</th></tr></thead><tbody><tr><td style="padding:10px 0;border-top:1px solid #d9d7d0">Row 1</td><td style="padding:10px 0;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;text-align:right">13 3/8 in</td></tr><tr><td style="padding:10px 0;border-top:1px solid #d9d7d0">Row 2</td><td style="padding:10px 0;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;text-align:right">28 5/8 in</td></tr><tr><td style="padding:10px 0;border-top:1px solid #d9d7d0">Row 3</td><td style="padding:10px 0;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;text-align:right">43 7/8 in</td></tr><tr><td style="padding:10px 0;border-top:1px solid #d9d7d0">Row 4</td><td style="padding:10px 0;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;text-align:right">59 1/8 in</td></tr><tr><td style="padding:10px 0;border-top:1px solid #d9d7d0">Row 5</td><td style="padding:10px 0;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;text-align:right">74 3/8 in</td></tr></tbody></table>
+</div>
+<div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Take it to the shop</h2>
+<a href="#" style="display:flex;align-items:center;justify-content:center;min-height:48px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Download cut list</a>
+<a href="#" style="display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid #000;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Shopping list</a>
+<a href="#" style="display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid #000;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Build steps</a>
+<div style="display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid #d9d7d0">
+<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Share this build</span>
+<div style="display:flex;gap:8px;align-items:center"><code style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">c1x.duffhome.net/tote-wall?bays=5&amp;rows=5</code><button style="min-height:44px;padding:0 14px;border:1px solid #8a8c90;background:#ffffff;border-radius:999px;font-weight:600;cursor:pointer">Copy link</button></div>
+</div>
+</div>
+</div>
+</section>
+</div></div>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: 'iso' }; }
+  renderVals() {
+    const v = this.state.view, out = { setCanvas: (el) => { if (el) this.canvasEl = el; } };
+    const angles = { iso: -0.5, front: 0, side: -Math.PI / 2 };
+    ['iso', 'front', 'side'].forEach((k) => {
+      const on = v === k;
+      out[k + 'Pressed'] = on ? 'true' : 'false';
+      out[k + 'View'] = () => { this.setState({ view: k }); if (this.setView) this.setView(angles[k]); };
+      out[k + 'Style'] = 'min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;cursor:pointer;' + (on ? 'border:1px solid #000;background:#000;color:#fbfbf8' : 'border:1px solid #8a8c90;background:#ffffff;color:#000');
+    });
+    return out;
+  }
+  componentDidMount() {
+    this.alive = true;
+    const boot = () => {
+      if (!this.alive) return;
+      if (!window.THREE || !this.canvasEl) { this.bootTimer = setTimeout(boot, 50); return; }
+      this.build();
+    };
+    boot();
+  }
+  componentWillUnmount() {
+    this.alive = false;
+    clearTimeout(this.bootTimer);
+    cancelAnimationFrame(this.raf);
+    window.removeEventListener('scroll', this.onScroll, true);
+    if (this.ro) this.ro.disconnect();
+    if (this.renderer) this.renderer.dispose();
+  }
+  build() {
+    const T = window.THREE, cv = this.canvasEl;
+    const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer = renderer;
+    const scene = new T.Scene();
+    const cam = new T.PerspectiveCamera(30, 1, 1, 2000);
+    cam.position.set(0, 95, 330); cam.lookAt(0, 34, 0);
+    scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95));
+    const sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(120, 200, 160); scene.add(sun);
+    const grid = new T.GridHelper(240, 20, 0xd9d7d0, 0xe8e6e0); scene.add(grid);
+    const rig = new T.Group(); scene.add(rig);
+    const wall = new T.Group(); wall.position.set(-57, 0, -15); rig.add(wall);
+    const mat = (c) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0 });
+    const pine = mat(0xc9a46a), tub = mat(0x3a3b3f), lid = mat(0xf47a3c);
+    const edgeMat = new T.LineBasicMaterial({ color: 0x55575b });
+    const parts = [];
+    const box = (w, h, d, x, y, z, m, kind, delay) => {
+      const g = new T.BoxGeometry(w, h, d);
+      const mesh = new T.Mesh(g, m);
+      mesh.add(new T.LineSegments(new T.EdgesGeometry(g), edgeMat));
+      const holder = new T.Group(); holder.position.set(x + w / 2, y + h / 2, z + d / 2); holder.add(mesh);
+      wall.add(holder); parts.push({ holder, kind, delay, home: holder.position.clone(), h });
+    };
+    const bays = 5, rows = 5, up = 1.5, bay = 21, D = 30;
+    const rails = []; for (let n = 0; n < rows; n++) rails.push(0.5 + 12.875 + n * 15.25);
+    const H = rails[rows - 1] + 1.625 + 3;
+    for (let i = 0; i <= bays; i++) {
+      const x = i * (up + bay);
+      box(up, H, 3.5, x, 0, 0, pine, 'post', i * 0.06);
+      box(up, H, 3.5, x, 0, D - 3.5, pine, 'post', i * 0.06 + 0.03);
+    }
+    for (let b = 0; b < bays; b++) {
+      const x0 = up + b * (bay + up);
+      rails.forEach((r, n) => {
+        box(1.5, 1.75, D, x0, r - 1.75, 0, pine, 'rail', 0.45 + n * 0.05 + b * 0.02);
+        box(1.5, 1.75, D, x0 + bay - 1.5, r - 1.75, 0, pine, 'rail', 0.45 + n * 0.05 + b * 0.02);
+        const tx = x0 + (bay - 20.25) / 2, bot = r - 12.875, d = 0.95 + (b * rows + n) * 0.035;
+        box(17.75, 12.875, 28, tx + 1.25, bot, 1, tub, 'tote', d);
+        box(20.25, 1.625, 30, tx, r, 0, lid, 'tote', d);
+      });
+    }
+    const dim = new T.LineBasicMaterial({ color: 0xf47a3c });
+    const pts = [[0, 0.2, -8], [114, 0.2, -8], [0, 0.2, -4], [0, 0.2, -12], [114, 0.2, -4], [114, 0.2, -12]].map((p) => new T.Vector3(p[0], p[1], p[2]));
+    wall.add(new T.LineSegments(new T.BufferGeometry().setFromPoints([pts[0], pts[1], pts[2], pts[3], pts[4], pts[5]]), dim));
+    const fit = () => {
+      const w = cv.clientWidth || 1, h = cv.clientHeight || 1;
+      renderer.setSize(w, h, false); cam.aspect = w / h;
+      const half = Math.tan((30 * Math.PI / 180) / 2);
+      const dist = Math.max(330, 85 / (half * cam.aspect) + 40);
+      cam.position.set(0, 95 * dist / 330, dist); cam.lookAt(0, 34, 0);
+      cam.updateProjectionMatrix();
+    };
+    fit();
+    this.ro = new ResizeObserver(fit); this.ro.observe(cv);
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let scrollAngle = 0, lastY = null, dragging = false, dragX = 0, touched = false;
+    cv.addEventListener('pointerdown', (e) => { dragging = true; touched = true; dragX = e.clientX; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', (e) => { if (!dragging) return; scrollAngle += (e.clientX - dragX) * 0.01; dragX = e.clientX; });
+    cv.addEventListener('pointerup', () => { dragging = false; });
+    this.setView = (a) => { touched = true; scrollAngle = 0; angle = a; };
+    this.onScroll = (e) => {
+      return e;
+      const hide = t > 80;
+      if (hide !== this.state.hide) this.setState({ hide });
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true, capture: true });
+    const start = performance.now();
+    let angle = -0.5, last = start;
+    const ease = (k) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
+    const tick = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      const el = (now - start) / 1000;
+      parts.forEach((p) => {
+        const k = calm ? 1 : ease((el - p.delay) / 0.55);
+        p.holder.visible = k > 0;
+        if (p.kind === 'post') { p.holder.scale.y = Math.max(k, 0.001); p.holder.position.y = p.h / 2 * k; }
+        else if (p.kind === 'rail') { p.holder.position.y = p.home.y + (1 - k) * 40; }
+        else { p.holder.position.z = p.home.z + (1 - k) * 60; }
+      });
+      if (!calm && !touched) angle += dt * 0.18;
+      const target = angle + scrollAngle;
+      rig.rotation.y += (target - rig.rotation.y) * 0.08;
+      renderer.render(scene, cam);
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+}
+</script>
+</body>
+</html>
