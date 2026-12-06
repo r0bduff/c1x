@@ -15,20 +15,26 @@ import { ViewerBox, ViewerMode, ViewerPreset } from './viewer-box';
  * Generic 3D parts viewer. Give it boxes; it draws, assembles and spins them.
  * PROOF OF CONCEPT: a port of docs/design/reference/parts-viewer.js, to be built out properly in M3.
  *
- * Usage: <app-parts-viewer [boxes]="boxes" [overallWidth]="114" mode="scroll" />
+ * Usage: <app-parts-viewer [boxes]="boxes" [overallWidth]="114" mode="hero" label="3D model of ..." />
  */
 @Component({
   selector: 'app-parts-viewer',
-  template: `<canvas #canvas aria-hidden="true"></canvas>`,
+  template: `<canvas #canvas role="img" [attr.aria-label]="label()"></canvas>`,
   styles: `
     :host { display: block; width: 100%; height: 100%; }
-    canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+    canvas { display: block; width: 100%; height: 100%; }
   `,
 })
 export class PartsViewer {
   readonly boxes = input.required<ViewerBox[]>();
   readonly overallWidth = input.required<number>();
-  readonly mode = input<ViewerMode>('scroll');
+  readonly mode = input<ViewerMode>('hero');
+  /** Text for screen readers, since the canvas itself has no words. */
+  readonly label = input('3D model');
+  /** Sideways shift in inches. */
+  readonly offsetX = input(0);
+  /** Scale the model away, e.g. while the home switcher shows a plan that isn't ready. */
+  readonly hidden = input(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private scene?: PartsScene;
@@ -47,8 +53,11 @@ export class PartsViewer {
           nearScreen.disconnect();
           const { createPartsScene } = await import('./parts-scene');
           if (this.destroyed) return;
-          this.scene = createPartsScene(canvas, this.mode());
-          this.scene.setBoxes(this.boxes(), this.overallWidth());
+          const scene = createPartsScene(canvas, this.mode());
+          scene.setBoxes(this.boxes(), this.overallWidth());
+          scene.setOffsetX(this.offsetX());
+          scene.setHidden(this.hidden());
+          this.scene = scene;
         },
         { rootMargin: '200px' },
       );
@@ -56,12 +65,14 @@ export class PartsViewer {
       destroyRef.onDestroy(() => nearScreen.disconnect());
     });
 
-    // Redraw when the inputs change (e.g. the configurator sends a new part list).
+    // Each effect re-runs when the inputs it reads change, and pushes the new value into the scene.
     effect(() => {
       const boxes = this.boxes();
       const width = this.overallWidth();
       this.scene?.setBoxes(boxes, width);
     });
+    effect(() => this.scene?.setOffsetX(this.offsetX()));
+    effect(() => this.scene?.setHidden(this.hidden()));
 
     destroyRef.onDestroy(() => {
       this.destroyed = true;

@@ -1,58 +1,79 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { PartsViewer } from '../../viewer/parts-viewer';
-import { demoToteWallBoxes } from '../../viewer/demo-tote-wall';
+import { demoInches, demoToteWall } from '../../viewer/demo-tote-wall';
+import { ViewerPreset } from '../../viewer/viewer-box';
+
+// TEMPORARY: limits come from the plan's parameter schema via the API (ADR 2, M2).
+const BAYS = { min: 1, max: 8, default: 5 };
+const ROWS = { min: 1, max: 6, default: 5 };
+
+function clamp(value: number, limits: { min: number; max: number; default: number }): number {
+  if (!Number.isFinite(value)) return limits.default;
+  return Math.min(limits.max, Math.max(limits.min, Math.round(value)));
+}
 
 /**
- * PLACEHOLDER for the configurator (M3, docs/design/mockups/configurator.mockup.html).
- * For now it shows the demo model in drag mode, so the header's "Configure a plan" leads somewhere real.
+ * Tote wall configurator (docs/design/SPEC.md, "Configurator"; mockup: configurator.mockup.html).
+ * Settings live in the URL query (ADR 6): /tote-wall?bays=5&rows=5, so the address bar is the share link.
+ * PREVIEW: everything numeric comes from demo-tote-wall.ts until the configure endpoint exists.
  */
 @Component({
   selector: 'app-tote-wall',
   imports: [RouterLink, PartsViewer],
-  template: `
-    <main class="page">
-      <h1>Tote storage wall</h1>
-      <p class="type-lead">The configurator is in the shop. Until it's ready, drag the model to turn it.</p>
-      <div class="frame">
-        <app-parts-viewer [boxes]="demo.boxes" [overallWidth]="demo.overallWidth" mode="drag" />
-        <span class="type-label hint">Drag to turn</span>
-      </div>
-      <p class="type-dimension stats">114 in wide · 5 bays × 5 rows · 25 totes</p>
-      <a routerLink="/" class="btn btn-black">Back to home</a>
-    </main>
-  `,
-  styles: `
-    .page {
-      max-width: 1100px;
-      margin: 0 auto;
-      box-sizing: border-box;
-      padding: var(--space-24) 32px var(--space-64);
-    }
-    h1 {
-      margin: 0 0 var(--space-16);
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 44px;
-      line-height: 1;
-    }
-    .type-lead { margin: 0 0 var(--space-24); max-width: 34em; }
-    .frame {
-      position: relative;
-      aspect-ratio: 16 / 10;
-      background: var(--surface-raised);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      cursor: grab;
-    }
-    .hint { position: absolute; left: var(--space-24); top: 22px; color: var(--graphite); }
-    .stats { color: var(--graphite); margin: var(--space-16) 0 var(--space-24); }
-    @media (max-width: 899.98px) {
-      .page { padding-inline: var(--space-24); }
-    }
-  `,
+  templateUrl: './tote-wall.html',
+  styleUrl: './tote-wall.css',
 })
 export class ToteWall {
-  protected readonly demo = demoToteWallBoxes();
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  /** The URL is the source of truth: read bays/rows from it, clamped to the allowed range. */
+  private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
+  protected readonly bays = computed(() => clamp(Number(this.query().get('bays') ?? BAYS.default), BAYS));
+  protected readonly rows = computed(() => clamp(Number(this.query().get('rows') ?? ROWS.default), ROWS));
+  protected readonly limits = { bays: BAYS, rows: ROWS };
+
+  protected readonly model = computed(() => demoToteWall(this.bays(), this.rows()));
+  protected readonly totes = computed(() => this.bays() * this.rows());
+  protected readonly width = computed(() => this.model().overallWidth);
+  protected readonly railRows = computed(() => this.model().railTops.map((top) => demoInches(top)));
+  protected readonly topRail = computed(() => this.railRows()[this.railRows().length - 1]);
+  // TEMPORARY rule: warnings are validation messages from the API (ADR 7). This stands in for "top row above 6 ft".
+  protected readonly highTopRow = computed(() => this.model().railTops[this.rows() - 1] > 72);
+
+  protected readonly shareUrl = computed(
+    () => `${location.host}/tote-wall?bays=${this.bays()}&rows=${this.rows()}`,
+  );
+  protected readonly copied = signal(false);
+
+  protected readonly view = signal<ViewerPreset>('iso');
+  protected readonly views: { id: ViewerPreset; label: string }[] = [
+    { id: 'iso', label: '3D' },
+    { id: 'front', label: 'Front' },
+    { id: 'side', label: 'Side' },
+  ];
+  private readonly viewer = viewChild.required(PartsViewer);
+
+  /** Stepper buttons: write the new value to the URL; everything else recomputes from it. */
+  protected change(key: 'bays' | 'rows', by: number): void {
+    const next = clamp((key === 'bays' ? this.bays() : this.rows()) + by, this.limits[key]);
+    this.router.navigate([], {
+      queryParams: { bays: this.bays(), rows: this.rows(), [key]: next },
+      replaceUrl: true, // don't fill the Back button with every click
+    });
+  }
+
+  protected setView(preset: ViewerPreset): void {
+    this.view.set(preset);
+    this.viewer().setView(preset);
+  }
+
+  protected async copyLink(): Promise<void> {
+    await navigator.clipboard.writeText(`${location.protocol}//${this.shareUrl()}`);
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 2000);
+  }
 }

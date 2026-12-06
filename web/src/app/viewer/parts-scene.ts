@@ -24,6 +24,10 @@ const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math
 export interface PartsScene {
   setBoxes(boxes: ViewerBox[], overallWidth: number): void;
   setView(preset: ViewerPreset): void;
+  /** Sideways shift in inches (home desktop: 48, phones: 0). Eases into place. */
+  setOffsetX(inches: number): void;
+  /** Scale the model away (true) or back (false), e.g. when the home switcher shows a plan that isn't ready. */
+  setHidden(hidden: boolean): void;
   dispose(): void;
 }
 
@@ -47,7 +51,8 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
   const sun = new THREE.DirectionalLight(0xffffff, 0.55 * Math.PI);
   sun.position.set(120, 200, 160);
   scene.add(sun);
-  scene.add(new THREE.GridHelper(240, 20, COLORS.gridMajor, COLORS.gridMinor));
+  // Home draws its grid in CSS behind the canvas, so only the configurator gets a 3D floor grid.
+  if (mode === 'drag') scene.add(new THREE.GridHelper(240, 20, COLORS.gridMajor, COLORS.gridMinor));
 
   const rig = new THREE.Group(); // spins around the model's centre
   const model = new THREE.Group();
@@ -119,13 +124,16 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
   resizeObserver.observe(canvas);
   fit();
 
-  // Rotation: slow auto-spin, plus scroll (home) or drag (configurator), eased toward the target.
+  // Rotation: slow auto-spin, plus drag (both modes) and scroll (hero), eased toward the target.
   let angle = START_ANGLE;
   let extra = 0;
   let touched = false;
   let lastScrollY: number | null = null;
   let dragging = false;
   let dragX = 0;
+  let idleUntil = 0; // hero: auto-spin waits until this time after a drag
+  let offsetX = 0;
+  let targetScale = 1;
 
   const onScroll = () => {
     const y = window.scrollY;
@@ -136,22 +144,29 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
     dragging = true;
     touched = true;
     dragX = e.clientX;
+    canvas.style.cursor = 'grabbing';
     canvas.setPointerCapture(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
     if (!dragging) return;
     extra += (e.clientX - dragX) * 0.01;
     dragX = e.clientX;
+    idleUntil = performance.now() + 3000;
   };
-  const onUp = () => (dragging = false);
+  const onUp = () => {
+    dragging = false;
+    canvas.style.cursor = 'grab';
+    idleUntil = performance.now() + 3000;
+  };
 
-  if (mode === 'scroll') {
-    window.addEventListener('scroll', onScroll, { passive: true });
-  } else {
-    canvas.addEventListener('pointerdown', onDown);
-    canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('pointerup', onUp);
-  }
+  // pan-y: on phones a vertical swipe still scrolls the page; only sideways drags turn the model.
+  canvas.style.touchAction = 'pan-y';
+  canvas.style.cursor = 'grab';
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
   // Skip rendering while off-screen.
   let visible = true;
@@ -182,14 +197,24 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
       }
     }
 
-    if (!reduced && !(mode === 'drag' && touched)) angle += dt * AUTO_SPIN;
+    const spinning = mode === 'hero' ? !dragging && now > idleUntil : !touched;
+    if (!reduced && spinning) angle += dt * AUTO_SPIN;
     rig.rotation.y += (angle + extra - rig.rotation.y) * 0.08;
+    rig.position.x += (offsetX - rig.position.x) * 0.1;
+    const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
+    rig.scale.setScalar(Math.max(scale, 0.001));
     renderer.render(scene, camera);
   }
   frame = requestAnimationFrame(tick);
 
   return {
     setBoxes,
+    setOffsetX(inches) {
+      offsetX = inches;
+    },
+    setHidden(hidden) {
+      targetScale = hidden ? 0 : 1;
+    },
     setView(preset) {
       touched = true;
       extra = 0;
@@ -203,6 +228,7 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
       disposeModel();
       Object.values(materials).forEach((m) => m.dispose());
       edgeMaterial.dispose();

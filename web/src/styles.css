@@ -29,9 +29,70 @@
   padding: 0 var(--space-24);
 }
 
-.btn-block {
-  min-height: 56px;
-  font-size: 17px;
+.btn-big {
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+button.btn {
+  border: 0;
+  cursor: pointer;
+}
+
+button.btn-outline {
+  border: 1px solid var(--ink);
+}
+
+/* Shared form-label style: small uppercase graphite (the .type-label size). */
+.field-label {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+.hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--graphite);
+}
+
+/* Text inputs, selects and textareas (BRAND.md: inputs keep radius-sm so forms read crisp). */
+.input {
+  font: inherit;
+  font-size: 16px;
+  min-height: 48px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+textarea.input {
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+/* Visually hidden but still read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* A visible keyboard focus ring everywhere. */

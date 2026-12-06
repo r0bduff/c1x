@@ -91,7 +91,9 @@ Spacing runs 4, 8, 16, 24, 40, 64.
 Still flat: no shadows, no gradients. Separate surfaces with colour or a `hairline` border.
 
 ## Navigation and motion
-- Header: "C1X" on the left, the links in a `paper-tint` pill bar (current page in `orange-ink` on a `paper` inner pill), and one orange pill call to action on the right. After about 80px of scroll, the logo and links fade and slide away; only the call to action stays.
-- Phones (under 900px wide): "C1X", a short orange "Configure" pill and a round menu button; the menu is a full-screen `paper` sheet with big numbered Barlow Condensed links and a full-width orange call to action.
-- Plans live in folders: a row of rounded-top tabs, each in its folder's colour (live plans `pine`, coming plans `blade`, suggestions `orange`), over a folder holding a `paper` sheet.
-- The 3D model is the hero: it assembles itself on load, turns slowly, and scroll adds spin on the home page; in the configurator it turns by drag. Respect reduced motion (no spin, no assembly).
+- Header, desktop: the saw-blade Cut Once logo top-left (about 150px wide) and the main links top-right in a `paper-tint` pill bar (current page in `orange-ink` on a `paper` inner pill). Same header on every page. On the home page the link bar stays pinned as you scroll; on other pages it scrolls away with the header.
+- Header, phones (under 900px wide): the same logo, plus a "Menu" pill top-right that opens a full-screen `paper` sheet with big numbered Barlow Condensed links and a full-width orange call to action.
+- Home opener: the whole first screen is a drafting grid (fine lines every 24px, stronger every 120px, in `hairline` tones) with the 3D model floating right of centre and the title, the three steps and the call to action on the left. Under the model, round arrows and dots switch between plans. On scroll the grid stays put while a `paper` sheet with `radius-lg` top corners slides up over it, carrying the rest of the page: what you take to the shop, a slowly scrolling strip of builds people have shared, and an About section with a tip card.
+- Plans live in folders: a `blade` folder holding a `paper` sheet, with a row of rounded-top tabs above it. The open plan's tab is `blade` (it joins the folder), coming plans are `graphite`, and "+ Suggest a plan" is `orange`; tab text is `paper` except on orange. `pine` is only for lumber in drawings and the 3D model, never large fields.
+- The 3D model assembles itself on load and turns slowly. On the home page you can drag it (mouse or finger) and scrolling adds spin; in the configurator it turns by drag and the view buttons. Respect reduced motion (no spin, no assembly).
+- The footer uses the C1X banner logo, so the saw blade isn't repeated on one page.
