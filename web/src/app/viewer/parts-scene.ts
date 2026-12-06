@@ -19,6 +19,8 @@ const COLORS = {
 
 const AUTO_SPIN = 0.18; // radians per second
 const START_ANGLE = -0.5;
+/** Bounding-sphere radius (in) of the golden 5 bay × 5 row wall plus its floor dimension line; the camera framing was tuned on it. */
+const GOLDEN_RADIUS = 72.5;
 const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2 };
 
 export interface PartsScene {
@@ -71,6 +73,7 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
 
   let parts: AnimatedPart[] = [];
   let start = performance.now();
+  let fitScale = 1; // 1 = golden framing; set from the model's size in setBoxes
 
   function disposeModel(): void {
     model.traverse((o) => {
@@ -103,21 +106,26 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
 
     // Centre the footprint on the spin axis.
     model.position.set(0, 0, 0);
-    const centre = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+    const bounds = new THREE.Box3().setFromObject(model);
+    const centre = bounds.getCenter(new THREE.Vector3());
     model.position.set(-centre.x, 0, -centre.z);
+    // Frame bigger builds by scaling the golden 5×5 framing; smaller ones keep it so they don't jump in close.
+    fitScale = Math.max(1, bounds.getBoundingSphere(new THREE.Sphere()).radius / GOLDEN_RADIUS);
+    fit();
     start = performance.now(); // replay the assembly
   }
 
   // Keep the whole build in frame at any aspect ratio (narrow screens pull the camera back).
+  // The numbers were tuned on the golden 114 in, 5-row wall; fitScale grows them for bigger builds.
   function fit(): void {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const half = Math.tan((30 * Math.PI) / 180 / 2);
-    const dist = Math.max(330, 85 / (half * camera.aspect) + 40);
+    const dist = fitScale * Math.max(330, 85 / (half * camera.aspect) + 40);
     camera.position.set(0, (95 * dist) / 330, dist);
-    camera.lookAt(0, 34, 0);
+    camera.lookAt(0, 34 * fitScale, 0);
     camera.updateProjectionMatrix();
   }
   const resizeObserver = new ResizeObserver(fit);

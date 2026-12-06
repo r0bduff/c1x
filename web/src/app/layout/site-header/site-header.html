@@ -10,7 +10,7 @@
           [routerLink]="link.path"
           [fragment]="link.fragment"
           [routerLinkActive]="link.fragment ? '' : 'current'"
-          [routerLinkActiveOptions]="{ exact: true }"
+          [routerLinkActiveOptions]="activeOptions"
           #rla="routerLinkActive"
           [attr.aria-current]="!link.fragment && rla.isActive ? 'page' : null"
         >{{ link.label }}</a>

@@ -4,7 +4,7 @@
   margin: 0 auto;
   box-sizing: border-box;
   width: 100%;
-  padding: 0 32px 64px;
+  padding: 0 32px var(--space-64);
 }
 
 /* Folder tabs: rounded tops, flush with the folder's left edge. */
