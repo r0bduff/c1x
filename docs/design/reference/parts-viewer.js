@@ -31,11 +31,14 @@ const COLORS = {
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ boxes: object[], overallWidth: number, mode: 'scroll' | 'drag' }} opts
- *   mode 'scroll': home page hero, slow auto-spin plus scroll adds spin.
- *   mode 'drag':   configurator, auto-spin until the user drags, then stays put; setView() for presets.
+ * @param {{ boxes: object[], overallWidth: number, mode: 'hero' | 'drag', floorGrid?: boolean }} opts
+ *   mode 'hero': home page. Slow auto-spin; scrolling adds spin; drag (mouse or finger) turns it.
+ *                Auto-spin pauses while dragging and resumes 3 s after release.
+ *                The drafting grid is the page's CSS background, so floorGrid defaults to false here.
+ *   mode 'drag': configurator. Auto-spin until the first drag, then it stays put; setView() for presets.
+ * setOffsetX(inches) shifts the model sideways (home desktop: 48 so it floats right of the title).
  */
-export function createPartsViewer(canvas, { boxes, overallWidth, mode }) {
+export function createPartsViewer(canvas, { boxes, overallWidth, mode, floorGrid = mode === 'drag' }) {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -46,7 +49,7 @@ export function createPartsViewer(canvas, { boxes, overallWidth, mode }) {
   const sun = new THREE.DirectionalLight(0xffffff, 0.55);
   sun.position.set(120, 200, 160);
   scene.add(sun);
-  scene.add(new THREE.GridHelper(240, 20, COLORS.gridMajor, COLORS.gridMinor));
+  if (floorGrid) scene.add(new THREE.GridHelper(240, 20, COLORS.gridMajor, COLORS.gridMinor));
 
   const rig = new THREE.Group();          // rotates around the model's centre
   const model = new THREE.Group();
@@ -100,21 +103,23 @@ export function createPartsViewer(canvas, { boxes, overallWidth, mode }) {
   fit();
 
   // Rotation: slow auto-spin + scroll (home) or drag (configurator), eased.
-  let angle = -0.5, extra = 0, touched = false, lastY = null, dragging = false, dragX = 0;
+  let angle = -0.5, extra = 0, touched = false, lastY = null, dragging = false, dragX = 0, idleUntil = 0, offsetX = 0;
   const onScroll = () => {
     const y = window.scrollY;
     if (lastY !== null) extra += (y - lastY) * 0.006;
     lastY = y;
   };
-  const onDown = (e) => { dragging = true; touched = true; dragX = e.clientX; canvas.setPointerCapture(e.pointerId); };
-  const onMove = (e) => { if (dragging) { extra += (e.clientX - dragX) * 0.01; dragX = e.clientX; } };
-  const onUp = () => { dragging = false; };
-  if (mode === 'scroll') window.addEventListener('scroll', onScroll, { passive: true });
-  else {
-    canvas.addEventListener('pointerdown', onDown);
-    canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('pointerup', onUp);
-  }
+  const onDown = (e) => { dragging = true; touched = true; dragX = e.clientX; canvas.style.cursor = 'grabbing'; canvas.setPointerCapture(e.pointerId); };
+  const onMove = (e) => { if (dragging) { extra += (e.clientX - dragX) * 0.01; dragX = e.clientX; idleUntil = performance.now() + 3000; } };
+  const onUp = () => { dragging = false; canvas.style.cursor = 'grab'; idleUntil = performance.now() + 3000; };
+  // pan-y: on phones a vertical swipe still scrolls the page; only sideways drags turn the model.
+  canvas.style.touchAction = 'pan-y';
+  canvas.style.cursor = 'grab';
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
   // Pause when off-screen (the home hero scrolls away).
   let visible = true;
@@ -136,8 +141,10 @@ export function createPartsViewer(canvas, { boxes, overallWidth, mode }) {
       else if (p.assemble === 'drop') p.holder.position.y = p.home.y + (1 - k) * 40;
       else if (p.assemble === 'slide-in') p.holder.position.z = p.home.z + (1 - k) * 60;
     }
-    if (!reduced && !(mode === 'drag' && touched)) angle += dt * 0.18;
+    const spinning = mode === 'hero' ? !dragging && now > idleUntil : !touched;
+    if (!reduced && spinning) angle += dt * 0.18;
     rig.rotation.y += (angle + extra - rig.rotation.y) * 0.08;
+    rig.position.x += (offsetX - rig.position.x) * 0.1;
     renderer.render(scene, cam);
   }
 
@@ -146,6 +153,8 @@ export function createPartsViewer(canvas, { boxes, overallWidth, mode }) {
 
   return {
     setBoxes,
+    /** Sideways shift in inches (home desktop: 48; phones: 0). Eases into place. */
+    setOffsetX(x) { offsetX = x; },
     /** Presets for the configurator's 3D / Front / Side buttons. */
     setView(name) {
       touched = true; extra = 0;
@@ -158,6 +167,7 @@ export function createPartsViewer(canvas, { boxes, overallWidth, mode }) {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
       renderer.dispose();
     },
   };

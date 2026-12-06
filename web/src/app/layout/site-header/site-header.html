@@ -1,7 +1,9 @@
-<header class="header">
-  <div class="brand-nav" [class.away]="scrolledAway()">
-    <a routerLink="/" class="wordmark" aria-label="C1X home">C1X</a>
+<header class="header" [class.on-home]="onHome()">
+  <a routerLink="/" class="logo-link" aria-label="C1X home">
+    <img src="brand/cut-once-logo.svg" alt="" width="150" height="89">
+  </a>
 
+  <div class="nav-wrap">
     <nav class="nav-bar" aria-label="Main">
       @for (link of links; track link.label) {
         <a
@@ -14,20 +16,9 @@
         >{{ link.label }}</a>
       }
     </nav>
-  </div>
 
-  <div class="actions">
-    <a routerLink="/tote-wall" class="btn btn-orange">
-      <span class="wide-only">Configure a plan</span>
-      <span class="narrow-only">Configure</span>
-    </a>
-    <button
-      type="button"
-      class="round-btn narrow-only"
-      aria-label="Open menu"
-      [attr.aria-expanded]="menuOpen()"
-      (click)="openMenu()"
-    >
+    <button type="button" class="menu-pill" [attr.aria-expanded]="menuOpen()" (click)="openMenu()">
+      Menu
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
         <path d="M3 6h14M3 10h14M3 14h14" />
       </svg>
@@ -37,26 +28,28 @@
 
 <!-- Phone menu: a full-screen sheet. (close) fires however it closes, including Escape. -->
 <dialog #menu class="menu" aria-label="Menu" (close)="onMenuClosed()">
-  <div class="menu-top">
-    <span class="wordmark">C1X</span>
-    <button type="button" class="round-btn" aria-label="Close menu" (click)="closeMenu()">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M5 5l10 10M15 5L5 15" />
-      </svg>
-    </button>
-  </div>
+  <div class="menu-inner">
+    <div class="menu-top">
+      <img src="brand/cut-once-logo.svg" alt="Cut Once" width="120" height="71">
+      <button type="button" class="round-btn" aria-label="Close menu" (click)="closeMenu()">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" />
+        </svg>
+      </button>
+    </div>
 
-  <nav class="menu-links" aria-label="Main">
-    @for (link of links; track link.label; let i = $index) {
-      <a [routerLink]="link.path" [fragment]="link.fragment" (click)="closeMenu()">
-        <span class="menu-num">0{{ i + 1 }}</span>
-        <span class="menu-label">{{ link.label }}</span>
-      </a>
-    }
-  </nav>
+    <nav class="menu-links" aria-label="Main">
+      @for (link of menuLinks; track link.label; let i = $index) {
+        <a [routerLink]="link.path" [fragment]="link.fragment" (click)="closeMenu()">
+          <span class="menu-num">0{{ i + 1 }}</span>
+          <span class="menu-label">{{ link.label }}</span>
+        </a>
+      }
+    </nav>
 
-  <div class="menu-bottom">
-    <a routerLink="/tote-wall" class="btn btn-orange btn-block" (click)="closeMenu()">Configure a plan</a>
-    <span class="type-small menu-note">Free. No account.</span>
+    <div class="menu-bottom">
+      <a routerLink="/tote-wall" class="btn btn-orange btn-big" (click)="closeMenu()">Configure a plan</a>
+      <span class="type-small menu-note">Free. No account.</span>
+    </div>
   </div>
 </dialog>

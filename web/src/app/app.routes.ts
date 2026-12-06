@@ -13,5 +13,10 @@ export const routes: Routes = [
     title: 'Tote storage wall Â· C1X',
     loadComponent: () => import('./pages/tote-wall/tote-wall').then((m) => m.ToteWall),
   },
+  {
+    path: 'share',
+    title: 'Show us your build · C1X',
+    loadComponent: () => import('./pages/share/share').then((m) => m.Share),
+  },
   { path: '**', redirectTo: '' },
 ];
