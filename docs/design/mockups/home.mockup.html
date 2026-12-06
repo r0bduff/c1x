@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>C1X home</title>
+<title>C1X home: grid opener</title>
 <script src="./support.js"></script>
 <script src="/_blob/e170b5a09668dde7393c3331e313b716"></script>
 </head>
@@ -14,120 +14,221 @@
 body{margin:0}
 a{color:#a84a1a}a:hover{color:#000}
 button{font:inherit}
+@keyframes c1x-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.c1x-roll:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.c1x-roll{animation:none}}
 </style>
 </helmet>
-<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
-<header style="position:sticky;top:0;z-index:10;max-width:1320px;margin:0 auto;padding:16px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;pointer-events:none">
-<div style="{{navStyle}}">
-<a href="Main.dc.html" aria-label="C1X home" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:.5px;color:#000;text-decoration:none">C1X</a>
-<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><nav aria-label="Main" style="display:flex;gap:4px;padding:4px;background:#ece8df;border-radius:999px;font-size:15px;font-weight:600">
-<a href="Main.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;color:#a84a1a;text-decoration:none;background:#fbfbf8;border-radius:999px">Home</a>
-<a href="#plans" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;color:#000;text-decoration:none">Plans</a>
-<a href="#how" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;color:#000;text-decoration:none">How it works</a>
-<a href="#about" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;color:#000;text-decoration:none">About</a>
-</nav></sc-if>
-</div>
-<div style="display:flex;gap:8px;align-items:center;pointer-events:auto">
-<a href="Configurator.dc.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap">{{ctaLabel}}</a>
-<sc-if value="{{narrow}}" hint-placeholder-val="{{false}}"><button aria-label="Open menu" aria-expanded="{{menuExpanded}}" onClick="{{openMenu}}" style="width:48px;height:48px;border:0;border-radius:999px;background:#ece8df;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></button></sc-if>
-</div>
-</header>
-<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
-<div role="dialog" aria-modal="true" aria-label="Menu" style="position:fixed;inset:0;z-index:20;background:#fbfbf8;box-sizing:border-box;padding:16px 24px 32px;display:flex;flex-direction:column;gap:24px;overflow-y:auto">
-<div style="display:flex;justify-content:space-between;align-items:center">
-<span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:.5px">C1X</span>
-<button aria-label="Close menu" onClick="{{closeMenu}}" style="width:48px;height:48px;border:0;border-radius:999px;background:#ece8df;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></button>
-</div>
-<nav aria-label="Main" style="display:flex;flex-direction:column;margin-top:24px">
-<a href="Main.dc.html" onClick="{{closeMenu}}" style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #d9d7d0;color:#000;text-decoration:none"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">01</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;line-height:1;text-transform:uppercase">Home</span></a>
-<a href="#plans" onClick="{{closeMenu}}" style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #d9d7d0;color:#000;text-decoration:none"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">02</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;line-height:1;text-transform:uppercase">Plans</span></a>
-<a href="#how" onClick="{{closeMenu}}" style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #d9d7d0;color:#000;text-decoration:none"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">03</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;line-height:1;text-transform:uppercase">How it works</span></a>
-<a href="#about" onClick="{{closeMenu}}" style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #d9d7d0;color:#000;text-decoration:none"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">04</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;line-height:1;text-transform:uppercase">About</span></a>
+<div ref="{{setRoot}}" style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<div style="position:fixed;top:20px;right:24px;z-index:15;display:flex;align-items:center;gap:8px">
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}">
+<nav id="pop-nav" aria-label="Main" style="display:flex;gap:4px;padding:4px;background:#ece8df;border-radius:999px;font-size:15px;font-weight:600">
+<a href="HomeV2.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#a84a1a;background:#fbfbf8">Home</a>
+<a href="Configurator.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#000">Plans</a>
+<a href="#how" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#000">How it works</a>
+<a href="ShareBuild.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#000">Show us your build</a>
+<a href="#about-c1x" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#000">About</a>
 </nav>
-<div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
-<a href="Configurator.dc.html" style="display:flex;align-items:center;justify-content:center;min-height:56px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;font-size:17px;text-decoration:none">Configure a plan</a>
-<span style="font-size:14px;color:#55575b;text-align:center">Free. No account.</span>
+</sc-if>
+<sc-if value="{{narrow}}" hint-placeholder-val="{{false}}"><button aria-label="{{menuLabel}}" aria-expanded="{{menuExpanded}}" aria-controls="pop-nav" onClick="{{toggleMenu}}" style="display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 20px;border:0;border-radius:999px;background:#ece8df;color:#000;font-weight:600;font-size:15px;cursor:pointer"><sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">Close <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="#000" stroke-width="2" stroke-linecap="round"></path></svg></sc-if><sc-if value="{{menuClosed}}" hint-placeholder-val="{{true}}">Menu <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="#000" stroke-width="2" stroke-linecap="round"></path></svg></sc-if></button></sc-if>
+</div>
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-modal="true" aria-label="Menu" style="position:fixed;inset:0;z-index:20;background:#fbfbf8;box-sizing:border-box;padding:20px 24px 32px;display:flex;flex-direction:column;gap:24px;overflow-y:auto">
+<div style="display:flex;justify-content:space-between;align-items:center;max-width:1320px;width:100%;margin:0 auto">
+<img src="/_blob/cd9e56b4cc42414ae924845ef3224a7a" alt="Cut Once" style="width:120px;height:auto">
+<button aria-label="Close menu" onClick="{{closeMenu}}" style="width:48px;height:48px;border:0;border-radius:999px;background:#ece8df;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="#000" stroke-width="2" stroke-linecap="round"></path></svg></button>
+</div>
+<nav aria-label="Main" style="display:flex;flex-direction:column;margin:24px auto 0;max-width:1320px;width:100%">
+<a href="Configurator.dc.html" onClick="{{closeMenu}}" style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #d9d7d0;color:#000;text-decoration:none"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">01</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;line-height:1;text-transform:uppercase">Plans</span></a>
+<a href="#how" onClick="{{closeMenu}}" style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #d9d7d0;color:#000;text-decoration:none"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">02</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;line-height:1;text-transform:uppercase">How it works</span></a>
+<a href="ShareBuild.dc.html" onClick="{{closeMenu}}" style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #d9d7d0;color:#000;text-decoration:none"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">03</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;line-height:1;text-transform:uppercase">Show us your build</span></a>
+<a href="#about-c1x" onClick="{{closeMenu}}" style="display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #d9d7d0;color:#000;text-decoration:none"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">04</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;line-height:1;text-transform:uppercase">About</span></a>
+</nav>
+<div style="margin:auto auto 0;max-width:1320px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<a href="Configurator.dc.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;font-size:17px;text-decoration:none">Configure a plan</a>
+<span style="font-size:14px;color:#55575b">Free. No account.</span>
 </div>
 </div>
 </sc-if>
-<main ref="{{setMain}}" style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
-<section style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding-top: 24px">
-<img src="/_blob/cd9e56b4cc42414ae924845ef3224a7a" alt="Cut Once" style="width:100%;max-width:440px;height:auto">
-<h1 style="margin: 0; font-family: 'Barlow Condensed',sans-serif; font-weight: 800; font-size: 64px; line-height: .95; text-transform: uppercase; letter-spacing: .5px; max-width: 406px; text-align: center">Plans sized to your space</h1>
-<p style="margin:0;font-size:20px;line-height:30px;max-width:460px">Pick a build, set it to your measurements, turn it in 3D. Then download the cut list and get to work.</p>
-<ol id="how" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;border-top:1px solid #d9d7d0;padding-top:20px;max-width:460px">
-<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">01</span><span style="font-size:16px;line-height:24px"><b>Pick a plan</b> from the folders.</span></li>
-<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">02</span><span style="font-size:16px;line-height:24px"><b>Adjust it</b> to your wall, ceiling and stock.</span></li>
-<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">03</span><span style="font-size:16px;line-height:24px"><b>Download</b> the cut list, shopping list and steps.</span></li>
+<section aria-label="Intro" style="{{heroStyle}}">
+<a href="HomeV2.dc.html" aria-label="C1X home" style="position:absolute;top:20px;left:32px;z-index:2"><img src="/_blob/cd9e56b4cc42414ae924845ef3224a7a" alt="Cut Once" style="width:150px;height:auto;display:block"></a>
+<canvas ref="{{setCanvas}}" role="img" aria-label="3D model of a tote storage wall. Drag to turn it." style="{{canvasStyle}}"></canvas>
+<div style="{{heroTextStyle}}">
+<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Woodworking plans, sized to you</span>
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:{{h1Size}}px;line-height:.9;text-transform:uppercase;letter-spacing:.5px">Build it<br>to fit.</h1>
+<ol id="how" style="margin:0;padding:20px 0 0;list-style:none;display:flex;flex-direction:column;gap:12px;border-top:1px solid #d9d7d0;max-width:440px">
+<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">01</span><span style="font-size:17px;line-height:26px"><b>Pick a plan</b> to start your build.</span></li>
+<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">02</span><span style="font-size:17px;line-height:26px"><b>Adjust it</b> to your wall, ceiling and stock.</span></li>
+<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">03</span><span style="font-size:17px;line-height:26px"><b>Download</b> the cut list, shopping list and steps.</span></li>
 </ol>
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+<sc-if value="{{planLive}}" hint-placeholder-val="{{true}}"><a href="Configurator.dc.html" style="display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none">Configure the tote wall</a></sc-if><sc-if value="{{planSoon}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border:1px dashed #8a8c90;color:#55575b;border-radius:999px;font-weight:600;font-size:16px">{{planName}} is in the shop</span></sc-if>
+</div>
+</div>
+<sc-if value="{{planSoon}}" hint-placeholder-val="{{false}}"><div style="{{soonStyle}}"><span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">In the shop</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;line-height:1;text-transform:uppercase">{{planName}}</span><span style="font-size:16px;color:#55575b">Plan being drawn up now.</span></div></sc-if>
+<div style="{{switchStyle}}">
+
+<div role="group" aria-label="Choose a plan" style="display:flex;align-items:center;gap:12px">
+<button aria-label="Previous plan" onClick="{{prevPlan}}" style="width:44px;height:44px;border:0;border-radius:999px;background:#ece8df;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div style="display:flex;align-items:center;gap:8px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><button aria-label="{{d.label}}" aria-current="{{d.current}}" onClick="{{d.pick}}" style="width:28px;height:44px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><span style="{{d.style}}"></span></button></sc-for>
+</div>
+<button aria-label="Next plan" onClick="{{nextPlan}}" style="width:44px;height:44px;border:0;border-radius:999px;background:#ece8df;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div>
+<span aria-live="polite" style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#000">{{planCaption}}</span>
+</div>
 </section>
-<section aria-label="Featured plan" style="{{modelStyle}}">
-<div style="display:flex;justify-content:space-between;align-items:baseline">
-<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Most built</span>
-<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#55575b">Plan 01</span>
-</div>
-<a href="Configurator.dc.html" aria-label="Open the tote storage wall plan" style="display:block;position:relative;width:100%;aspect-ratio:5/4;max-height:640px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;cursor:pointer;text-decoration:none">
-<canvas ref="{{setCanvas}}" aria-hidden="true" style="width:100%;height:100%;display:block"></canvas>
-<span style="position:absolute;right:20px;bottom:20px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;font-size:15px">Configure it <span aria-hidden="true">→</span></span>
-<span style="position:absolute;left:24px;top:22px;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Scroll to turn it</span>
-</a>
-<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
-<div style="display:flex;flex-direction:column;gap:6px">
-<h2 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:36px;line-height:1">Tote storage wall</h2>
-<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#55575b">114 in wide · 5 bays × 5 rows · 25 totes</span>
-</div>
-<a href="Configurator.dc.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:#000;color:#fbfbf8;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none">Open this plan</a>
-</div>
+<div style="position:relative;z-index:1;background:#fbfbf8;border-radius:32px 32px 0 0;margin-top:-32px">
+
+<section aria-labelledby="take-h" style="max-width:1320px;margin:0 auto;padding:80px 32px 80px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Every plan comes with</span><h2 id="take-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:56px;line-height:.95;text-transform:uppercase">What you take to the shop</h2></div>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px">
+<li style="border-top:1px solid #d9d7d0;padding-top:16px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">A</span><h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Cut list</h3><p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Every board, every length, to the nearest 1/16 in. Grouped so you make each saw setting once.</p></li>
+<li style="border-top:1px solid #d9d7d0;padding-top:16px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">B</span><h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Shopping list</h3><p style="margin:0;font-size:16px;line-height:24px;color:#55575b">How many 2x4s to buy at the lengths your store stocks.</p></li>
+<li style="border-top:1px solid #d9d7d0;padding-top:16px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">C</span><h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Build steps</h3><p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Numbered assembly steps that match the model, part for part.</p></li>
+<li style="border-top:1px solid #d9d7d0;padding-top:16px;display:flex;flex-direction:column;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">D</span><h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Share link</h3><p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Your settings live in the URL. Send it and they get your exact build.</p></li>
+</ul>
 </section>
 
-</main>
-<section id="about" aria-labelledby="take-h" style="max-width:1320px;margin:0 auto;padding:96px 32px 120px;display:flex;flex-direction:column;gap:48px">
-<div style="display:flex;flex-direction:column;gap:8px">
-<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Every plan comes with</span>
-<h2 id="take-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:56px;line-height:.95;text-transform:uppercase">What you take to the shop</h2>
+<section aria-labelledby="builds-h" style="padding:40px 0 80px;display:flex;flex-direction:column;gap:32px;overflow:hidden">
+<div style="max-width:1320px;width:100%;box-sizing:border-box;margin:0 auto;padding:0 32px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">From your shops</span><h2 id="builds-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:56px;line-height:.95;text-transform:uppercase">Built with C1X</h2></div>
+<a href="ShareBuild.dc.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#000;color:#fbfbf8;border-radius:999px;font-weight:600;text-decoration:none">Show us your build</a>
 </div>
-<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px">
-<li style="border-top:1px solid #d9d7d0;padding-top:16px;display:flex;flex-direction:column;gap:8px">
-<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">A</span>
-<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Cut list</h3>
-<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Every board, every length, to the nearest 1/16 in. Grouped so you make each saw setting once.</p>
-</li>
-<li style="border-top:1px solid #d9d7d0;padding-top:16px;display:flex;flex-direction:column;gap:8px">
-<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">B</span>
-<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Shopping list</h3>
-<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">How many 2x4s to buy at the lengths your store stocks.</p>
-</li>
-<li style="border-top:1px solid #d9d7d0;padding-top:16px;display:flex;flex-direction:column;gap:8px">
-<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">C</span>
-<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Build steps</h3>
-<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Numbered assembly steps that match the model, part for part.</p>
-</li>
-<li style="border-top:1px solid #d9d7d0;padding-top:16px;display:flex;flex-direction:column;gap:8px">
-<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">D</span>
-<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1.1">Share link</h3>
-<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Your settings live in the URL. Send it and they get your exact build.</p>
+<ul class="c1x-roll" style="list-style:none;margin:0;padding:0 0 0 32px;display:flex;gap:20px;width:max-content;animation:c1x-roll 60s linear infinite">
+<li style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[Their words about the build]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 5 × 5</span>
+</div>
+</li><li style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[A tip for the next person]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 4 × 6</span>
+</div>
+</li><li style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[What they changed and why]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 3 × 5</span>
+</div>
+</li><li style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[How long it took]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 6 × 5</span>
+</div>
+</li><li style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[What they store in it]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 5 × 4</span>
+</div>
+</li><li aria-hidden="true" style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[Their words about the build]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 5 × 5</span>
+</div>
+</li><li aria-hidden="true" style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[A tip for the next person]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 4 × 6</span>
+</div>
+</li><li aria-hidden="true" style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[What they changed and why]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 3 × 5</span>
+</div>
+</li><li aria-hidden="true" style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[How long it took]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 6 × 5</span>
+</div>
+</li><li aria-hidden="true" style="flex:0 0 280px;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;display:flex;flex-direction:column">
+<div aria-hidden="true" style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;color:#55575b;font-size:14px">[Build photo]</div>
+<div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:8px">
+<span aria-label="5 out of 5 stars" style="color:#f47a3c;font-size:18px;letter-spacing:2px">★★★★★</span>
+<p style="margin:0;font-size:15px;line-height:22px">“[What they store in it]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;font-size:13px;color:#55575b">[First name L.] · Tote Wall · 5 × 4</span>
+</div>
 </li>
 </ul>
 </section>
+<section id="about-c1x" aria-labelledby="about-h" style="max-width:1320px;margin:0 auto;padding:40px 32px 96px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+<div style="flex:1.2 1 420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">About</span>
+<h2 id="about-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:56px;line-height:.95;text-transform:uppercase">Measure twice.<br>Cut once.</h2>
+<p style="margin:0;font-size:18px;line-height:28px;max-width:560px">C1X started with one wall of tote shelving in my own basement. I wanted plans I could size to my space instead of redrawing someone else's, so I built the tool to do it.</p>
+
+<p style="margin:0;font-size:16px;color:#55575b">[Your name]</p>
+</div>
+<aside aria-labelledby="coffee-h" style="flex:1 1 320px;min-width:0;background:#232325;color:#fbfbf8;border-radius:32px;padding:32px;display:flex;flex-direction:column;gap:16px">
+<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="#f47a3c" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3" fill="none" stroke="#f47a3c" stroke-width="1.8" stroke-linecap="round"></path></svg>
+<h3 id="coffee-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:32px;line-height:1">Free to use. Fueled by coffee.</h3>
+<p style="margin:0;font-size:16px;line-height:24px;color:#d9d7d0">Every plan is free while C1X finds its feet. If one saved you a sheet of plywood or an afternoon of math, you can buy me a coffee.</p>
+<a href="#" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Buy me a coffee</a>
+<span style="font-size:13px;color:#a3a5aa">[Your tip link]</span>
+</aside>
+</section>
+<footer id="about" style="max-width:1320px;margin:0 auto;padding:48px 32px 64px;border-top:1px solid #d9d7d0;display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between">
+<img src="/_blob/863fed184220dc5c3e1c5090a5491877" alt="C1X" style="height:44px;width:auto">
+
+<a href="ShareBuild.dc.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:1px solid #000;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Show us your build</a>
+</footer>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"startMenuOpen":{"editor":null,"default":false},"$preview":{"width":1440,"height":1500}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { hide: false, wide: true, menu: !!props.startMenuOpen }; }
+  constructor(props) { super(props); this.state = { wide: true, menu: false, plan: 0 }; }
   renderVals() {
-    const h = this.state.hide;
+    const w = this.state.wide;
+    const grid = 'background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px';
     return {
       setCanvas: (el) => { if (el) this.canvasEl = el; },
-      setMain: (el) => { if (el && el !== this.mainEl) { this.mainEl = el; if (this.mro) this.mro.disconnect(); this.mro = new ResizeObserver(() => { const wide = el.clientWidth >= 900; if (wide !== this.state.wide) this.setState({ wide }); }); this.mro.observe(el); } },
-      wide: this.state.wide,
-      narrow: !this.state.wide,
-      ctaLabel: this.state.wide ? 'Configure a plan' : 'Configure',
+      setRoot: (el) => { if (el && el !== this.rootEl) { this.rootEl = el; if (this.mro) this.mro.disconnect(); this.mro = new ResizeObserver(() => { const wide = el.clientWidth >= 900; if (wide !== this.state.wide) this.setState({ wide }); }); this.mro.observe(el); } },
+      heroStyle: grid + ';position:' + (w ? 'sticky' : 'relative') + ';top:0;z-index:0;overflow:hidden;' + (w ? 'height:860px' : 'padding:112px 24px 56px;display:flex;flex-direction:column;gap:24px'),
+      canvasStyle: (w ? 'position:absolute;inset:0;width:100%;height:100%;display:block' : 'position:relative;width:100%;height:360px;display:block;order:2') + ';cursor:grab;touch-action:pan-y',
+      heroTextStyle: w ? 'position:absolute;left:max(32px,calc((100% - 1320px) / 2 + 32px));top:50%;transform:translateY(-50%);z-index:1;max-width:480px;display:flex;flex-direction:column;gap:24px' : 'position:relative;z-index:1;display:flex;flex-direction:column;gap:20px;order:1',
+      planLive: this.state.plan === 0,
+      planSoon: this.state.plan !== 0,
+      planName: ['Tote wall', 'Workbench', 'Lumber cart'][this.state.plan],
+      planCaption: ['01 / 03 · Tote wall', '02 / 03 · Workbench · in the shop', '03 / 03 · Lumber cart · in the shop'][this.state.plan],
+      prevPlan: () => this.setState({ plan: (this.state.plan + 2) % 3 }),
+      nextPlan: () => this.setState({ plan: (this.state.plan + 1) % 3 }),
+      dots: [0, 1, 2].map((i) => ({
+        label: ['Tote wall', 'Workbench (in the shop)', 'Lumber cart (in the shop)'][i],
+        current: i === this.state.plan ? 'true' : 'false',
+        pick: () => this.setState({ plan: i }),
+        style: 'display:block;height:10px;border-radius:999px;transition:width 220ms,background 220ms;' + (i === this.state.plan ? 'width:28px;background:#f47a3c' : 'width:10px;background:' + (i === 0 ? '#232325' : '#8a8c90'))
+      })),
+      switchStyle: w ? 'position:absolute;left:calc(50% + 120px);bottom:84px;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px' : 'position:relative;order:3;display:flex;flex-direction:column;align-items:center;gap:10px',
+      soonStyle: w ? 'position:absolute;left:calc(50% + 120px);top:50%;transform:translate(-50%,-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:32px 40px;border:2px dashed #8a8c90;border-radius:32px;background:#fbfbf8' : 'position:relative;order:2;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:32px;border:2px dashed #8a8c90;border-radius:32px;background:#fbfbf8',
+      h1Size: w ? 120 : 72,
+      wide: w,
+      narrow: !w,
       menuOpen: this.state.menu,
+      menuClosed: !this.state.menu,
+      sheetOpen: this.state.menu && !w,
+      menuLabel: this.state.menu ? 'Close menu' : 'Open menu',
       menuExpanded: this.state.menu ? 'true' : 'false',
-      openMenu: () => this.setState({ menu: true }),
-      closeMenu: () => this.setState({ menu: false }),
-      modelStyle: 'flex:1.4 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px;' + (this.state.wide ? 'position:sticky;top:96px;align-self:flex-start' : 'position:relative'),
-      navStyle: 'display:flex;align-items:center;gap:24px;flex-wrap:wrap;pointer-events:' + (h ? 'none' : 'auto') + ';opacity:' + (h ? 0 : 1) + ';transform:translateY(' + (h ? -24 : 0) + 'px);transition:opacity 240ms,transform 240ms'
+      toggleMenu: () => this.setState({ menu: !this.state.menu }),
+      closeMenu: () => this.setState({ menu: false })
     };
   }
   componentDidMount() {
@@ -158,8 +259,7 @@ class Component extends DCLogic {
     cam.position.set(0, 95, 330); cam.lookAt(0, 34, 0);
     scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95));
     const sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(120, 200, 160); scene.add(sun);
-    const grid = new T.GridHelper(240, 20, 0xd9d7d0, 0xe8e6e0); scene.add(grid);
-    const rig = new T.Group(); scene.add(rig);
+    const rig = new T.Group(); scene.add(rig); this.rig = rig;
     const wall = new T.Group(); wall.position.set(-57, 0, -15); rig.add(wall);
     const mat = (c) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0 });
     const pine = mat(0xc9a46a), tub = mat(0x3a3b3f), lid = mat(0xf47a3c);
@@ -204,13 +304,15 @@ class Component extends DCLogic {
     fit();
     this.ro = new ResizeObserver(fit); this.ro.observe(cv);
     const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let scrollAngle = 0, lastY = null;
+    let scrollAngle = 0, lastY = null, dragging = false, dragX = 0, idleUntil = 0;
+    cv.addEventListener('pointerdown', (e) => { dragging = true; dragX = e.clientX; cv.style.cursor = 'grabbing'; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', (e) => { if (!dragging) return; scrollAngle += (e.clientX - dragX) * 0.01; dragX = e.clientX; idleUntil = performance.now() + 3000; });
+    const release = () => { dragging = false; cv.style.cursor = 'grab'; idleUntil = performance.now() + 3000; };
+    cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
     this.onScroll = (e) => {
       const t = e.target && e.target.scrollTop !== undefined && e.target !== document ? e.target.scrollTop : (window.scrollY || 0);
       if (lastY !== null) scrollAngle += (t - lastY) * 0.006;
       lastY = t;
-      const hide = t > 80;
-      if (hide !== this.state.hide) this.setState({ hide });
     };
     window.addEventListener('scroll', this.onScroll, { passive: true, capture: true });
     const start = performance.now();
@@ -226,9 +328,11 @@ class Component extends DCLogic {
         else if (p.kind === 'rail') { p.holder.position.y = p.home.y + (1 - k) * 40; }
         else { p.holder.position.z = p.home.z + (1 - k) * 60; }
       });
-      if (!calm) angle += dt * 0.18;
+      if (!calm && !dragging && now > idleUntil) angle += dt * 0.18;
       const target = angle + scrollAngle;
       rig.rotation.y += (target - rig.rotation.y) * 0.08;
+      rig.position.x += ((this.state.wide ? 48 : 0) - rig.position.x) * 0.1;
+      const sc = this.state.plan === 0 ? 1 : 0.001; rig.scale.setScalar(rig.scale.x + (sc - rig.scale.x) * 0.15);
       renderer.render(scene, cam);
       this.raf = requestAnimationFrame(tick);
     };

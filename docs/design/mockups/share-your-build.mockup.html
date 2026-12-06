@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Show us your build</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+</style>
+</helmet>
+<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<header style="max-width:1320px;margin:0 auto;padding:16px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+<a href="HomeV2.dc.html" aria-label="C1X home"><img src="/_blob/cd9e56b4cc42414ae924845ef3224a7a" alt="Cut Once" style="width:150px;height:auto;display:block"></a>
+<nav aria-label="Main" style="display:flex;gap:4px;padding:4px;background:#ece8df;border-radius:999px;font-size:15px;font-weight:600;overflow-x:auto;max-width:100%"><a href="HomeV2.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#000">Home</a><a href="Configurator.dc.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#000">Plans</a><a href="HomeV2.dc.html#how" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#000">How it works</a><a href="ShareBuild.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#a84a1a;background:#fbfbf8">Show us your build</a><a href="HomeV2.dc.html#about" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;white-space:nowrap;color:#000">About</a></nav>
+</header>
+<main style="max-width:1320px;margin:0 auto;padding:32px 32px 96px;display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+<section aria-labelledby="share-h" style="flex:1 1 360px;min-width:0;max-width:480px;display:flex;flex-direction:column;gap:24px">
+<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Built one?</span>
+<h1 id="share-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:64px;line-height:.95;text-transform:uppercase">Show us your build</h1>
+<p style="margin:0;font-size:20px;line-height:30px">Send a photo of your finished build. With your OK, we'll feature it on the plan page so the next person can see it done for real.</p>
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">How it will look</span>
+<figure style="margin:0;background:#ffffff;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden">
+<div style="aspect-ratio:4/3;background:#ece8df;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#55575b"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="#55575b" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="#55575b" stroke-width="1.6"/></svg><span style="font-size:14px">Your photo</span></div>
+<figcaption style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:10px">
+<div role="img" aria-label="{{ratingLabel}}" style="display:flex;gap:2px"><sc-for list="{{stars}}" as="s" hint-placeholder-count="5"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" style="{{s.fill}}" stroke="#232325" stroke-width="1.4" stroke-linejoin="round"/></svg></sc-for></div>
+<p style="margin:0;font-size:16px;line-height:24px">“[Your words about the build]”</p>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#55575b">[First name L.] · Tote Wall · 5 × 5</span>
+</figcaption>
+</figure>
+<p style="margin:0;font-size:14px;line-height:20px;color:#55575b">Every submission is read before it goes up. We only show your first name and last initial, plus your handle if you add one.</p>
+</div>
+</section>
+<section aria-label="Your build" style="flex:1.3 1 520px;min-width:0">
+<div style="display:flex;gap:6px"><span style="display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:#232325;color:#fbfbf8;border-radius:22px 22px 0 0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px">Your build</span></div>
+<div style="background:#232325;padding:16px;border-radius:0 32px 32px 32px">
+<form aria-label="Show us your build" style="background:#fbfbf8;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span id="photos-l" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Photos <span aria-hidden="true" style="color:#a84a1a">*</span></span>
+<div role="group" aria-labelledby="photos-l" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+<label for="photo" style="grid-column:span 3;min-height:160px;border:2px dashed #8a8c90;border-radius:24px;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-align:center;padding:16px">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="#55575b" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="#55575b" stroke-width="1.6"/></svg>
+<span style="font-weight:600;font-size:16px">Drop photos here or <span style="color:#a84a1a;text-decoration:underline">choose files</span></span>
+<span style="font-size:14px;color:#55575b">Up to 3 · JPG, PNG or HEIC · finished build, good light</span>
+<input id="photo" type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0">
+</label>
+<div aria-hidden="true" style="aspect-ratio:4/3;border-radius:16px;background:#ece8df"></div>
+<div aria-hidden="true" style="aspect-ratio:4/3;border-radius:16px;background:#ece8df"></div>
+<div aria-hidden="true" style="aspect-ratio:4/3;border-radius:16px;background:#ece8df"></div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 220px;min-width:0">
+<label for="plan" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Which plan <span aria-hidden="true" style="color:#a84a1a">*</span></label>
+<select id="plan" required style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;width:100%"><option>Tote Wall</option></select>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 220px;min-width:0">
+<label for="link" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Your build link</label>
+<input id="link" type="url" placeholder="c1x.duffhome.net/tote-wall?bays=5&amp;rows=5" aria-describedby="link-h" style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;width:100%">
+<span id="link-h" style="font-size:14px;line-height:20px;color:#55575b">Filled in when you come from your plan.</span>
+</div>
+</div>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+<legend style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;padding:0;margin-bottom:10px">How did it go? <span aria-hidden="true" style="color:#a84a1a">*</span></legend>
+<div style="display:flex;gap:4px">
+<sc-for list="{{stars}}" as="s" hint-placeholder-count="5"><button type="button" aria-label="{{s.label}}" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="width:48px;height:48px;border:0;background:transparent;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" style="{{s.fill}}" stroke="#232325" stroke-width="1.4" stroke-linejoin="round"/></svg></button></sc-for>
+</div>
+</fieldset>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="story" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Tell us about it <span aria-hidden="true" style="color:#a84a1a">*</span></label>
+<textarea id="story" rows="4" required placeholder="What you built, any changes you made, a tip for the next person" style="font:inherit;font-size:16px;padding:12px 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;resize:vertical"></textarea>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 220px;min-width:0">
+<label for="name" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Name to show <span aria-hidden="true" style="color:#a84a1a">*</span></label>
+<input id="name" type="text" placeholder="Robert D." aria-describedby="name-h" required style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;width:100%">
+<span id="name-h" style="font-size:14px;line-height:20px;color:#55575b">First name and last initial.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 220px;min-width:0">
+<label for="place" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Where you built it</label>
+<input id="place" type="text" placeholder="Overland Park, KS" aria-describedby="place-h" style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;width:100%">
+<span id="place-h" style="font-size:14px;line-height:20px;color:#55575b">Optional.</span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 220px;min-width:0">
+<label for="email" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Email <span aria-hidden="true" style="color:#a84a1a">*</span></label>
+<input id="email" type="email" placeholder="you@example.com" aria-describedby="email-h" required style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;width:100%">
+<span id="email-h" style="font-size:14px;line-height:20px;color:#55575b">Never shown. Only used if we have a question about your photos.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 220px;min-width:0">
+<label for="ig" style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Instagram or other handle</label>
+<input id="ig" type="text" placeholder="@yourhandle" aria-describedby="ig-h" style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;width:100%">
+<span id="ig-h" style="font-size:14px;line-height:20px;color:#55575b">Optional. We'll credit you.</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:24px;background:#ece8df">
+<label for="own" style="display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:22px;cursor:pointer"><input id="own" type="checkbox" required style="width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:#232325"><span>I took these photos and they're mine to share. <span aria-hidden="true" style="color:#a84a1a">*</span></span></label>
+<label for="ok" style="display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:22px;cursor:pointer"><input id="ok" type="checkbox" required style="width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:#232325"><span>C1X can show my photos, name and review on this site and its social accounts. I can ask for them to come down at any time. <span aria-hidden="true" style="color:#a84a1a">*</span></span></label>
+<label for="news" style="display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:22px;cursor:pointer"><input id="news" type="checkbox" style="width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:#232325"><span>Email me when new plans are ready.</span></label>
+</div>
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+<button type="submit" style="min-height:52px;padding:0 28px;border:0;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;font-size:17px;cursor:pointer">Share my build</button>
+<span style="font-size:14px;color:#55575b"><span aria-hidden="true" style="color:#a84a1a">*</span> Required</span>
+</div>
+</form>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { rating: 5 }; }
+  renderVals() {
+    const r = this.state.rating;
+    return {
+      ratingLabel: r + ' out of 5 stars',
+      stars: [1, 2, 3, 4, 5].map((n) => ({
+        label: n + (n === 1 ? ' star' : ' stars'),
+        on: n === r ? 'true' : 'false',
+        fill: 'fill:' + (n <= r ? '#f47a3c' : 'transparent'),
+        pick: () => this.setState({ rating: n })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # C1X (Cut Once) — Parametric Woodworking Plan Configurator
 
-**Brand:** Cut Once, short form **C1X**. Named after the tender that ferries out to Robert's dad's boat, *Measure Twice* (M2X). Design system: see `docs/design/` (start with `README.md`, then `SPEC.md`). Saw-blade "Cut Once" logo for the hero, banner logo for headers, C1X icon for the favicon. Orange #F47A3C on off-white #FBFBF8, pill-rounded controls. Always use the tokens in `docs/design/brand/c1x-tokens.css` (copied to `web/src/styles/`).
+**Brand:** Cut Once, short form **C1X**. Named after the tender that ferries out to Robert's dad's boat, *Measure Twice* (M2X). Design system: see `docs/design/` (start with `README.md`, then `SPEC.md`). Saw-blade "Cut Once" logo top-left in the site header, C1X banner in the footer, C1X icon for the favicon. Orange #F47A3C on off-white #FBFBF8, charcoal plan folders, pill-rounded controls, a drafting-grid home opener. Always use the tokens in `docs/design/brand/c1x-tokens.css` (copied to `web/src/styles/`).
 
 Live at **c1x.duffhome.net**. A user picks a plan (v1: a 27-gallon tote storage wall), adjusts parameters within limits, sees a live 3D model, and downloads a cut list / shopping list / instructions. Goals: simple, straightforward adjustment and design. Later: more plans, PDF export, possible monetization.
 
@@ -8,34 +8,48 @@ Live at **c1x.duffhome.net**. A user picks a plan (v1: a 27-gallon tote storage 
 
 ## 1. How we work together (READ FIRST)
 
-This is a **learning project**. Robert is a Lead Business Analyst with a CS degree, strongest in C# and database design, newer to APIs, endpoints, and front-end (Angular). His team uses C# + Angular. The goal is for Robert to **write and understand the code himself**.
+Robert is a Lead Business Analyst with a CS degree, strongest in C# and database design, newer to APIs, endpoints, and front-end (Angular). His team uses C# + Angular. **Requirements are his specialty, and they drive this project:** Robert writes the requirements, Claude Code agents build to them, and Robert monitors, reviews, and learns how the pieces fit. He's most interested in the back end and may pair-write code there with an agent when he wants to.
 
-### Robert writes
-- Domain logic in `Plans.Core` (plan generators, calculations, validation rules)
-- Controller action bodies and DTO mapping in `Plans.Api`
-- EF Core entities and queries in `Plans.Data`
-- Unit tests derived from his own acceptance criteria
-- Angular component logic, services, and forms
+### Roles
+- **Robert:** product owner and BA. Brings context, discusses features against the design artifacts (`docs/design/`), approves requirements, reviews PRs, logs defects, decides when an epic ships.
+- **Requirements Claude:** turns those discussions into epics, stories, change requests, golden cases and decision logs (§1a). Challenges gaps and edge cases; an agent can't ask mid-build, so ambiguity is resolved before handoff.
+- **Back-end agent:** `Plans.Core`, `Plans.Data`, `Plans.Api`, xUnit tests. Golden cases are loaded into tests as the acceptance check.
+- **Front-end agent:** `web/` (Angular), built against `docs/design/SPEC.md`, the mockups and the brand tokens.
+- **QA agent (later):** checks completed stories against their acceptance criteria and golden cases when Robert can't, and logs defects.
+- **When pairing on the back end:** say which project/folder/file code belongs in and why; explain the *why* in reviews; hint in escalating steps (concept → docs pointer → pseudocode → code) unless Robert asks for the code.
+- **Always:** concise and practical. Robert values accuracy over agreeableness — push back when something is wrong, including Robert's ideas.
 
-### Claude does
-- **Directs:** before Robert writes something, say *which project/folder/file* it goes in and *why it belongs there* (layer responsibilities, dependency direction).
-- **Scaffolds the shape, not the logic:** create files, class/method signatures, and interfaces with `// TODO(Robert): ...` comments describing inputs, outputs, and edge cases. Leave method bodies for Robert.
-- **Writes boilerplate outright** (with a 1–3 line explanation of what each file does): `.csproj`/solution files, DI/Program.cs wiring, Dockerfile, docker-compose, GitHub Actions YAML, Angular CLI scaffolding, config, EF migrations commands.
-- **Hints, in escalating steps** when Robert is stuck: (1) concept/pattern name → (2) pointer to the relevant API or docs → (3) pseudocode → (4) actual code **only if Robert asks for it**.
-- **Reviews** Robert's code: correctness first, then idiomatic C#/TypeScript, naming, testability. Explain the *why*. Propose changes as suggestions/diffs; never silently rewrite Robert's code.
-- **Checks understanding:** occasionally ask Robert to explain back what a piece does or why it's in that layer.
-- **Keeps it concise.** Robert prefers practical, efficient answers and values accuracy over agreeableness — push back when something is wrong, including Robert's ideas.
+### 1a. Requirements system (`docs/requirements/`)
 
-### Per-feature workflow
-1. **Story + acceptance criteria** — Robert writes them (his day job). Claude challenges gaps/edge cases.
-2. **Contract** — define endpoint(s) and request/response shapes (OpenAPI).
-3. **Data** — entities/tables if needed.
-4. **Core logic** — Robert implements; Claude reviews.
-5. **Tests** — xUnit tests mapped to the acceptance criteria.
-6. **API** — controller + DTOs.
-7. **Angular** — service → component → form/viewer.
-8. **Review + explain-back.**
-9. **ADR** if a significant decision was made (`docs/adr/`).
+```
+docs/requirements/
+├─ README.md                      # templates, status definitions, ID conventions
+├─ defects/
+│  └─ DF-001_Short-name.md        # one site-wide defect log
+└─ EP-Tote-Wall/                  # one folder per epic
+   ├─ epic.md                     # scope, goals/non-goals, story list, release status
+   ├─ ST-01_Name-of-story.md
+   ├─ ST-02_Name-of-story.md
+   ├─ CR-03_Change-request.md
+   ├─ golden-cases.json           # inputs → exact expected outputs, each case has an ID
+   └─ decisions.md                # why things are the way they are
+```
+
+- **Epic** (`EP-<Name>`): a folder; the unit of release. The feature goes live only when every story in it is done.
+- **Story** (`ST-NN_<Name>`): the unit of handoff. Tagged for one agent (back end or front end); delivered as one PR. Acceptance criteria are numbered inside it (`ST-02.AC3`) and reference golden-case IDs.
+- **Change request** (`CR-NN_<Name>`): a story that modifies earlier work. Names the story it changes (`→ ST-02`) and what's different, so the agent modifies existing code rather than starting fresh.
+- **Numbering:** stories and change requests share one sequence per epic. Outside its epic, qualify the ID: `EP-Tote-Wall/ST-01`.
+- **Defect** (`DF-NNN_<Name>`): site-wide sequence in `defects/`. Records found-in (`EP-…/ST-…`), severity, repro steps, expected vs actual, and the golden case that should have caught it. Every fix adds a golden case that would have caught it.
+- **Branching:** each epic gets a branch `epic/EP-<Name>`; story PRs merge into it; the epic branch merges to `main` when complete. (Every push to `main` deploys to the live site via `publish.yml`.) Defects in unreleased work are fixed on the epic branch; defects in live code are fixed on `fix/DF-NNN` straight to `main`.
+- **Open:** whether a product (e.g. the tote wall) is one epic or a collection of epics over time, and where shared work (home page, share form, plan catalogue API) lives.
+
+### Per-story workflow
+1. **Context + discussion** — Robert provides context; we discuss against the design artifacts.
+2. **Write the story** — acceptance criteria, golden cases, decisions logged. Robert approves.
+3. **Hand off** — the tagged agent builds on a branch off `epic/EP-<Name>` and opens a PR to it.
+4. **Verify** — CI green, golden-case tests pass, Robert (or later QA) reviews against the ACs.
+5. **Merge** — into the epic branch. When all stories are done, merge the epic to `main` to release.
+6. **ADR** if a significant architectural decision was made (`docs/adr/`).
 
 ---
 
@@ -73,7 +87,7 @@ c1x/                     # repo name
 │  └─ docker-compose.yml # app + db + cloudflared (reference; homelab owns the live copy)
 ├─ docs/
 │  ├─ adr/               # Architecture Decision Records
-│  └─ requirements/      # Robert's stories + acceptance criteria per feature
+│  └─ requirements/      # epics, stories, change requests, defects (see §1a)
 └─ .github/workflows/    # CI (PRs) and publish (main)
 ```
 
@@ -99,9 +113,9 @@ c1x/                     # repo name
 
 ---
 
-## 5. Core model sketch (shapes only — Robert implements)
+## 5. Core model sketch (shapes only — stories define the details)
 
-Names are suggestions; Robert may rename. Keep these in `Plans.Core`.
+Names are suggestions; stories may rename. Keep these in `Plans.Core`.
 
 - `PlanParameter` — Key, Label, Type (number/choice/bool), Unit, Min, Max, Default, Step, Options
 - `PlanConfiguration` — PlanId, Version, `Dictionary<string, object>` values (or typed per plan)
@@ -138,7 +152,7 @@ Inputs: 5 bays, 5 rows, floorGap 0.5", toteGap 0.75", Greenmade 27-gal.
 Expected rail tops (in): **13.375, 28.625, 43.875, 59.125, 74.375**
 Expected overall width (6 uprights + 5 bays): 6 × 1.5 + 5 × 21 = **114"**
 
-### Open requirements (Robert to decide in `docs/requirements/tote-wall.md`)
+### Open requirements (to settle in `docs/requirements/EP-Tote-Wall/`)
 - Parameter list + min/max (bays, rows, gaps, tote model, max height/ceiling clearance)
 - Rack depth and rail length relative to tote depth; front/back uprights and cross-bracing
 - Rail width after ripping (accounting for saw kerf)
