@@ -48,4 +48,16 @@ This story is complete when the system can turn any decimal inch value into a ta
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- **Files:** `src/Plans.Core/Units/InchFormatter.cs` (`InchFormatter.Format`), `src/Plans.Core/Units/StepSnapper.cs` (`StepRange`, `StepSnapper.Snap`, `SnapResult`, `SnapNotice`). Namespace `Plans.Core.Units`.
+- **Formatter** works in whole sixteenths (`long`) after one `Math.Round(…, AwayFromZero)`, so reducing and carrying are integer arithmetic. A value that rounds to zero prints `0"` (no `-0"`).
+- **`StepRange` throws** for `Step ≤ 0` or `Min > Max`: that's a bug in a plan's definition, not user input. ST-04's schema self-check reports those (and `Max` off the grid) at startup, so the throw is a backstop.
+- **Golden cases** are read at test time from `docs/requirements/EP-Plan-Engine/golden-cases.json`, linked into the test output as `GoldenCases/EP-Plan-Engine.json` (`GoldenCases.Load`). A guard test checks the case counts so a missing file can't pass as an empty theory.
+- **Gap found and covered:** every midpoint in PE-GC-07, 22 and 30 rounds to an even number, so those cases also pass under .NET's default banker's rounding. Extra tests at odd midpoints (`0.15625 → 3/16"`, `2.03125 → 2 1/16"`, snapping `0.125` on a ¼" grid → `0.25`) fail under banker's rounding and pass under away-from-zero (checked by swapping the mode). Suggest adding them as golden cases PE-GC-14…16 and PE-GC-31 when requirements Claude next edits the file.
+- **AC4** is checked by `ArchitectureTests`: Plans.Core's compiled assembly references only `System.*`.
+
+| AC | Proven by |
+|---|---|
+| ST-02.AC1 | `UnitsGoldenCaseTests.ST02_AC1_FormatsGoldenCase` (one run per PE-GC-01…13) |
+| ST-02.AC2 | `UnitsGoldenCaseTests.ST02_AC2_SnapsGoldenCase` (one run per PE-GC-20…30) |
+| ST-02.AC3 | `ST02_AC3_GoldenCasesAreLoadedFromTheRequirementsFile` + the JSON link in `Plans.Core.Tests.csproj` |
+| ST-02.AC4 | `ArchitectureTests.ST02_AC4_CoreReferencesOnlyTheDotNetRuntime` |
