@@ -15,7 +15,7 @@ export const routes: Routes = [
   },
   {
     path: 'share',
-    title: 'Show us your build · C1X',
+    title: 'Show us your build Â· C1X',
     loadComponent: () => import('./pages/share/share').then((m) => m.Share),
   },
   { path: '**', redirectTo: '' },

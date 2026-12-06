@@ -70,7 +70,7 @@
               <button type="button" class="view-btn" [attr.aria-pressed]="view() === v.id" (click)="setView(v.id)">{{ v.label }}</button>
             }
           </div>
-          <span class="type-dimension muted">{{ width() }} in wide · {{ totes() }} totes</span>
+          <span class="type-dimension muted">{{ widthText() }} wide · {{ totes() }} totes</span>
         </div>
 
         <div class="frame">
@@ -78,7 +78,7 @@
             [boxes]="model().boxes"
             [overallWidth]="width()"
             mode="drag"
-            [label]="'3D model of a ' + bays() + ' bay by ' + rows() + ' row tote wall, ' + width() + ' inches wide'"
+            [label]="'3D model of a ' + bays() + ' bay by ' + rows() + ' row tote wall, ' + widthText() + ' wide'"
           />
           <span class="type-label frame-hint">Drag to turn</span>
         </div>
@@ -115,10 +115,10 @@
             <div class="share">
               <span class="field-label">Share this build</span>
               <div class="share-row">
-                <code class="type-dimension share-url">{{ shareUrl() }}</code>
-                <button type="button" class="copy-btn" (click)="copyLink()">{{ copied() ? 'Copied' : 'Copy link' }}</button>
+                <code #shareUrlEl class="type-dimension share-url">{{ shareUrl() }}</code>
+                <button type="button" class="copy-btn" (click)="copyLink(shareUrlEl)">{{ copyLabel[copyState()] }}</button>
               </div>
-              <span class="sr-only" aria-live="polite">{{ copied() ? 'Link copied' : '' }}</span>
+              <span class="sr-only" aria-live="polite">{{ copyAnnouncement[copyState()] }}</span>
             </div>
           </div>
         </div>
