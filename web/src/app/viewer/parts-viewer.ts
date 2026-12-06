@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  output,
   viewChild,
 } from '@angular/core';
 import type { PartsScene } from './parts-scene';
@@ -16,6 +17,7 @@ import { ViewerBox, ViewerMode, ViewerPreset } from './viewer-box';
  * PROOF OF CONCEPT: a port of docs/design/reference/parts-viewer.js, to be built out properly in M3.
  *
  * Usage: <app-parts-viewer [boxes]="boxes" [overallWidth]="114" mode="hero" label="3D model of ..." />
+ * In mode="drag" parts can be clicked: (picked) reports the part's group; [selected] spotlights a group.
  */
 @Component({
   selector: 'app-parts-viewer',
@@ -35,6 +37,10 @@ export class PartsViewer {
   readonly offsetX = input(0);
   /** Scale the model away, e.g. while the home switcher shows a plan that isn't ready. */
   readonly hidden = input(false);
+  /** Drag mode: spotlight every part in this group (null = none). */
+  readonly selected = input<string | null>(null);
+  /** Drag mode: a part was clicked (its group), or empty space was (null). */
+  readonly picked = output<string | null>();
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private scene?: PartsScene;
@@ -57,6 +63,8 @@ export class PartsViewer {
           scene.setBoxes(this.boxes(), this.overallWidth());
           scene.setOffsetX(this.offsetX());
           scene.setHidden(this.hidden());
+          scene.setSelected(this.selected());
+          scene.onPick((group) => this.picked.emit(group));
           this.scene = scene;
         },
         { rootMargin: '200px' },
@@ -71,8 +79,20 @@ export class PartsViewer {
       const width = this.overallWidth();
       this.scene?.setBoxes(boxes, width);
     });
-    effect(() => this.scene?.setOffsetX(this.offsetX()));
-    effect(() => this.scene?.setHidden(this.hidden()));
+    // Read the input before the `?.`: when the scene isn't loaded yet, `scene?.x(input())` never calls input(),
+    // so the effect wouldn't subscribe to it and would never run again.
+    effect(() => {
+      const offsetX = this.offsetX();
+      this.scene?.setOffsetX(offsetX);
+    });
+    effect(() => {
+      const hidden = this.hidden();
+      this.scene?.setHidden(hidden);
+    });
+    effect(() => {
+      const selected = this.selected();
+      this.scene?.setSelected(selected);
+    });
 
     destroyRef.onDestroy(() => {
       this.destroyed = true;
