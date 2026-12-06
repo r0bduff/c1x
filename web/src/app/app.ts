@@ -13,10 +13,9 @@ export class App implements OnInit {
   protected readonly apiStatus = signal('checking…');
 
   ngOnInit(): void {
-    // TODO(Robert): call this.health.getHealth() and subscribe.
-    //  - On success: set apiStatus to the status from the response.
-    //  - On error (API down, 404, 500): set apiStatus to something like 'unreachable'.
-    //    Hint: subscribe({ next: ..., error: ... }).
-    this.health.getHealth()
+    this.health.getHealth().subscribe({
+      next: (response) => this.apiStatus.set(response.status),
+      error: () => this.apiStatus.set('unreachable'),
+    });
   }
 }

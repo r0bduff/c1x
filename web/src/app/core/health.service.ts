@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-// TODO(Robert): make this match the JSON your HealthController returns.
+// Matches the JSON HealthController returns: {"status":"ok"}.
 // Later (M2) this hand-written type is replaced by the generated OpenAPI client.
 export interface HealthResponse {
   status: string;
@@ -12,12 +12,10 @@ export interface HealthResponse {
 export class HealthService {
   private readonly http = inject(HttpClient);
 
-  // TODO(Robert): GET /api/v1/health and return the response as an Observable.
-  //  - Use a relative URL ('/api/v1/health'), not http://localhost:5142.
-  //    In dev, proxy.conf.json forwards /api to the API; in production the API serves
-  //    this app, so it is the same origin. No CORS needed in either case.
-  //  - Don't subscribe here; return the Observable and let the caller subscribe.
+  // Relative URL: in dev, proxy.conf.json forwards /api to the API; in production the
+  // API serves this app, so it is the same origin. No CORS needed in either case.
+  // Returns the Observable without subscribing; the caller decides when to run it.
   getHealth(): Observable<HealthResponse> {
-    throw new Error('Not implemented');
+    return this.http.get<HealthResponse>('/api/v1/health');
   }
 }
