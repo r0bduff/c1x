@@ -1,0 +1,51 @@
+<main class="top">
+  <section class="intro">
+    <img src="brand/cut-once-logo.svg" alt="Cut Once" class="logo" width="440" height="260">
+    <h1 class="headline">Plans sized to your space</h1>
+    <p class="type-lead lead">
+      Pick a build, set it to your measurements, turn it in 3D. Then download the cut list and get to work.
+    </p>
+    <ol id="how" class="steps">
+      <li><span class="num">01</span><span><b>Pick a plan</b> to start from.</span></li>
+      <li><span class="num">02</span><span><b>Adjust it</b> to your wall, ceiling and stock.</span></li>
+      <li><span class="num">03</span><span><b>Download</b> the cut list, shopping list and steps.</span></li>
+    </ol>
+  </section>
+
+  <section id="plans" class="featured" aria-label="Featured plan">
+    <div class="featured-meta">
+      <span class="type-label eyebrow">Most built</span>
+      <span class="type-dimension plan-no">Plan 01</span>
+    </div>
+
+    <a routerLink="/tote-wall" class="frame" aria-label="Open the tote storage wall plan">
+      <app-parts-viewer [boxes]="featured.boxes" [overallWidth]="featured.overallWidth" mode="scroll" />
+      <span class="type-label frame-hint">Scroll to turn it</span>
+      <span class="btn btn-orange frame-cta">Configure it <span aria-hidden="true">→</span></span>
+    </a>
+
+    <div class="featured-foot">
+      <div class="featured-title">
+        <h2>Tote storage wall</h2>
+        <span class="type-dimension stats">114 in wide · 5 bays × 5 rows · 25 totes</span>
+      </div>
+      <a routerLink="/tote-wall" class="btn btn-black">Open this plan</a>
+    </div>
+  </section>
+</main>
+
+<section id="about" class="shop" aria-labelledby="shop-title">
+  <div class="shop-head">
+    <span class="type-label eyebrow">Every plan comes with</span>
+    <h2 id="shop-title">What you take to the shop</h2>
+  </div>
+  <ul class="shop-list">
+    @for (item of shopItems; track item.letter) {
+      <li>
+        <span class="type-dimension letter">{{ item.letter }}</span>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.text }}</p>
+      </li>
+    }
+  </ul>
+</section>

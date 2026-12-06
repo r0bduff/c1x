@@ -1,1 +1,41 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles: every component sees these. Brand tokens load first so everything else can use var(--orange) etc. */
+@import './styles/c1x-tokens.css';
+
+/* Pill buttons (BRAND.md: buttons are full pills, text on orange is black). Used on every page, so they live here. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-orange {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+.btn-black {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 16px;
+  padding: 0 var(--space-24);
+}
+
+.btn-block {
+  min-height: 56px;
+  font-size: 17px;
+}
+
+/* A visible keyboard focus ring everywhere. */
+:focus-visible {
+  outline: 2px solid var(--orange-ink);
+  outline-offset: 3px;
+}

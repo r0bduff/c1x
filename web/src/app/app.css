@@ -1,6 +1,17 @@
-main {
-  font-family: system-ui, sans-serif;
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
+/* The app shell: header, current page, footer. :host is <app-root> itself. */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-footer {
+  margin-top: auto;
+  width: 100%;
+  max-width: 1320px;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: var(--space-24) 32px;
+  border-top: 1px solid var(--hairline);
+  color: var(--graphite);
 }
