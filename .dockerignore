@@ -1,0 +1,11 @@
+# Keep the Docker build context small and free of local build output and secrets.
+.git
+.vs
+.vscode
+**/bin
+**/obj
+**/node_modules
+web/dist
+web/.angular
+**/*.env
+**/.env

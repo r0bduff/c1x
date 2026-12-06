@@ -1,0 +1,42 @@
+# Reference stack. The homelab owns the live copy; keep the two in sync.
+# Secrets come from a .env file next to this one (see .env.example).
+# Nothing is published to the host: the only way in is the Cloudflare Tunnel.
+
+services:
+  app:
+    image: ghcr.io/r0bduff/c1x-app:main
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Plans: "Host=db;Port=5432;Database=plans;Username=plans;Password=${POSTGRES_PASSWORD}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: plans
+      POSTGRES_USER: plans
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql   # Postgres 18+ mount point (not .../data)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plans -d plans"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on:
+      - app
+    # In the Cloudflare dashboard, route c1x.duffhome.net -> http://app:8080
+
+volumes:
+  pgdata:
