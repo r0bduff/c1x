@@ -27,6 +27,15 @@ public class UnitsRulesTests
         Assert.Equal(expected, InchFormatter.Format((decimal)value));
     }
 
+    // "Any decimal inch value" (definition of done), including absurd ones (code review #4).
+    [Fact]
+    public void ST02_Req2_FormatsTheLargestDecimals()
+    {
+        Assert.Equal("79228162514264337593543950335\"", InchFormatter.Format(decimal.MaxValue));
+        Assert.Equal("-79228162514264337593543950335\"", InchFormatter.Format(decimal.MinValue));
+        Assert.Equal("1000000000000000000 1/2\"", InchFormatter.Format(1_000_000_000_000_000_000.5m));
+    }
+
     [Fact]
     public void ST02_Req3_SnapMidpointRoundsAwayFromZero()
     {
@@ -34,6 +43,42 @@ public class UnitsRulesTests
         var result = StepSnapper.Snap(0.125m, new StepRange(0m, 6m, 0.25m));
 
         Assert.Equal(new SnapResult(0.25m, SnapNotice.Snapped), result);
+    }
+
+    // Raw values come from URLs; an absurd one must clamp, never crash (code review #1).
+    [Fact]
+    public void ST02_Req3_HugeValueClampsInsteadOfOverflowing()
+    {
+        var result = StepSnapper.Snap(decimal.MaxValue, new StepRange(0m, 6m, 0.25m));
+
+        Assert.Equal(new SnapResult(6m, SnapNotice.Clamped), result);
+    }
+
+    [Fact]
+    public void ST02_Req3_HugeNegativeValueClampsInsteadOfOverflowing()
+    {
+        var result = StepSnapper.Snap(decimal.MinValue, new StepRange(1m, 8m, 1m));
+
+        Assert.Equal(new SnapResult(1m, SnapNotice.Clamped), result);
+    }
+
+    // A Max that isn't Min + k × Step would let snapping return off-grid values (code review #2).
+    [Theory]
+    [InlineData(0, 7, 2)]
+    [InlineData(0, 6.1, 0.25)]
+    public void ST02_Req3_MaxOffTheGridIsAProgrammingError(double min, double max, double step)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new StepRange((decimal)min, (decimal)max, (decimal)step));
+    }
+
+    // A range too wide for decimal arithmetic is a plan-definition bug: reject it at
+    // construction so Snap can never overflow for a range that exists (code review, round 2).
+    [Fact]
+    public void ST02_Req3_RangeTooWideForDecimalArithmeticIsAProgrammingError()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StepRange(decimal.MinValue, decimal.MaxValue, 1m));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StepRange(0m, 1e20m, 1e-9m));
     }
 
     [Fact]

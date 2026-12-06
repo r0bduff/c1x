@@ -7,7 +7,10 @@ public enum SnapNotice
     None,
     /// <summary>The value was moved to the nearest step.</summary>
     Snapped,
-    /// <summary>The value was outside [min, max] and was moved to the nearest limit.</summary>
+    /// <summary>
+    /// The snapped value fell outside [min, max] and was moved to the nearest limit.
+    /// (A raw value just past a limit that snaps onto it reports <see cref="Snapped"/>, per ST-02 Req 3.3.)
+    /// </summary>
     Clamped,
 }
 
@@ -24,6 +27,26 @@ public sealed record StepRange
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(step);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(min, max);
+
+        bool onGrid;
+        try
+        {
+            // Every value Snap can compute lies within these, so if they fit in a decimal,
+            // Snap can't overflow for this range. Real plan ranges are nowhere near the limit.
+            _ = min - step;
+            _ = max + step;
+            _ = (max - min) / step + 1;
+            onGrid = (max - min) % step == 0;
+        }
+        catch (OverflowException)
+        {
+            throw new ArgumentOutOfRangeException(nameof(max), max,
+                $"Range {min}..{max} by {step} is too large for decimal arithmetic.");
+        }
+
+        if (!onGrid)
+            throw new ArgumentOutOfRangeException(nameof(max), max,
+                $"Max must be Min + a whole number of steps ({min} + k × {step}).");
         Min = min;
         Max = max;
         Step = step;
@@ -43,7 +66,12 @@ public static class StepSnapper
     /// </summary>
     public static SnapResult Snap(decimal raw, StepRange range)
     {
-        var steps = Math.Round((raw - range.Min) / range.Step, MidpointRounding.AwayFromZero);
+        // Anything more than one step past a limit snaps beyond it and gets clamped either
+        // way, so capping it there changes no result. It keeps the arithmetic below from
+        // overflowing on absurd values (raw values come from URLs).
+        var bounded = Math.Clamp(raw, range.Min - range.Step, range.Max + range.Step);
+
+        var steps = Math.Round((bounded - range.Min) / range.Step, MidpointRounding.AwayFromZero);
         var snapped = range.Min + steps * range.Step;
         var clamped = Math.Clamp(snapped, range.Min, range.Max);
 
