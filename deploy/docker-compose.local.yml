@@ -1,0 +1,15 @@
+# Local testing override: builds the image from source and exposes it on localhost:8080.
+#   cd deploy
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build app db
+# (Leave out cloudflared locally.)
+
+services:
+  app:
+    image: c1x-app:local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "8080:8080"
