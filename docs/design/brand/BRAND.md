@@ -57,14 +57,23 @@ All three are Google Fonts; load Barlow Condensed 700/800, Barlow 400/600, IBM P
 
 ## Logo
 
-**Cut Once saw-blade logo** is the brand mark, used in the site header, hero, About page, stickers and print. It's the original artwork simplified: red outline removed, letter tops now `orange`, blade now `blade` charcoal. The split letters, top half orange and bottom half slid out of line, are the idea: a board after one clean cut. Never re-align the halves.
+**Cut Once saw-blade logo** is the full brand mark, for places with room: the home-page hero, About page, stickers and print. It's the original artwork simplified: red outline removed, letter tops now `orange`, blade now `blade` charcoal. The split letters, top half orange and bottom half slid out of line, are the idea: a board after one clean cut. Never re-align the halves.
 - `cut-once-logo.svg` on light grounds; `cut-once-logo-on-dark.svg` adds a thin orange rim for dark grounds.
+- Minimum width 240px. Below that, use the banner logo.
+
+**Cut Once banner logo** is the same split wordmark on one slanted charcoal slab, with no blade. It's the everyday mark: site header, nav, footer, configurator pages, and anywhere small or wide and short.
+- `cut-once-banner.svg` on light grounds; `cut-once-banner-on-dark.svg` adds a thin orange rim for dark grounds.
 - Minimum width 120px. Below that, use the icon.
-- Clear space: the height of the "C" on every side. Don't recolour, outline, shadow, or put it on orange.
 
-**C1X icon** is for small sizes only: favicon, browser tab, app or home-screen icon, social avatar. It's "C1X" split the same way, on a square `blade` tile. Don't use it as the site's header logo. Files: `c1x-icon.svg` plus PNGs at 512, 180 (apple-touch-icon) and 32 (favicon).
+For both: clear space is the height of the "C" on every side. Don't recolour, outline, shadow, or put it on orange. Don't use both on one screen.
 
-"C1X" is still the short name in text and the URL; the saw blade is how it looks.
+**C1X banner logo** is the short form of the banner: "C1X" built in the same blocky, split, slanted letters on the same charcoal slab. Use it where "Cut Once" is too long: compact headers and mobile nav, social avatars, merch, and anywhere the short name is the point.
+- `c1x-banner.svg` on light grounds; `c1x-banner-on-dark.svg` adds a thin orange rim for dark grounds.
+- Minimum width 64px. Don't pair it with a Cut Once logo on the same screen.
+
+**C1X icon** is for small sizes only: favicon, browser tab, app or home-screen icon, social avatar. It's "C1X" split the same way, on a square `blade` tile. Don't use it as the site's header logo; that's the banner logo. Files: `c1x-icon.svg` plus PNGs at 512, 180 (apple-touch-icon) and 32 (favicon).
+
+"C1X" is still the short name in text and the URL; the Cut Once logos are how it looks.
 
 ## Drawings and the 3D viewer
 
@@ -75,4 +84,14 @@ All three are Google Fonts; load Barlow Condensed 700/800, Barlow 400/600, IBM P
 
 ## Layout
 
-Spacing runs 4, 8, 16, 24, 40, 64. Corners are square by default (`radius-0`); controls get a 2px eased edge. Heroes are large and flat: a `blade` band with the hero type in `paper`, orange used for one thing only.
+Spacing runs 4, 8, 16, 24, 40, 64.
+
+**Corners are generous; that's part of the character.** Buttons, the nav bar and chips are full pills (`radius-pill`). Big frames like the 3D viewer and the plan folder use `radius-lg` (32px); sheets inside a folder use `radius-md` (24px); folder tabs round only their top corners (`radius-tab`). Inputs stay at `radius-sm` (12px) so forms read crisp. Nothing is square except where a tab meets its folder.
+
+Still flat: no shadows, no gradients. Separate surfaces with colour or a `hairline` border.
+
+## Navigation and motion
+- Header: "C1X" on the left, the links in a `paper-tint` pill bar (current page in `orange-ink` on a `paper` inner pill), and one orange pill call to action on the right. After about 80px of scroll, the logo and links fade and slide away; only the call to action stays.
+- Phones (under 900px wide): "C1X", a short orange "Configure" pill and a round menu button; the menu is a full-screen `paper` sheet with big numbered Barlow Condensed links and a full-width orange call to action.
+- Plans live in folders: a row of rounded-top tabs, each in its folder's colour (live plans `pine`, coming plans `blade`, suggestions `orange`), over a folder holding a `paper` sheet.
+- The 3D model is the hero: it assembles itself on load, turns slowly, and scroll adds spin on the home page; in the configurator it turns by drag. Respect reduced motion (no spin, no assembly).
