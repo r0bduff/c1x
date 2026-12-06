@@ -1,0 +1,233 @@
+/* Home page layout. Sizes and spacing come from docs/design/mockups/home.mockup.html. */
+.top {
+  max-width: 1320px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: var(--space-24) 32px var(--space-64);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px;
+  align-items: flex-start;
+}
+
+/* Left column: logo, headline, steps */
+.intro {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding-top: var(--space-24);
+}
+
+.logo {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+.headline {
+  margin: 0;
+  max-width: 406px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 0.95;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.lead {
+  margin: 0;
+  max-width: 460px;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--hairline);
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Leave room for the floating header when a #how link scrolls here. */
+  scroll-margin-top: 96px;
+}
+
+.steps li {
+  display: flex;
+  gap: var(--space-16);
+  align-items: baseline;
+  line-height: 24px;
+}
+
+.num,
+.letter {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--orange-ink);
+}
+
+/* Right column: the live model */
+.featured {
+  flex: 1.4 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  scroll-margin-top: 96px;
+}
+
+.featured-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.eyebrow {
+  color: var(--orange-ink);
+}
+
+.plan-no,
+.stats {
+  color: var(--graphite);
+}
+
+.frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  max-height: 640px;
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.frame-hint {
+  position: absolute;
+  left: var(--space-24);
+  top: 22px;
+  color: var(--graphite);
+}
+
+.frame-cta {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  min-height: 40px;
+  padding: 0 18px;
+}
+
+.featured-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+
+.featured-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.featured-title h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+}
+
+/* What you take to the shop */
+.shop {
+  max-width: 1320px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 96px 32px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  scroll-margin-top: 48px;
+}
+
+.shop-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.shop-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.shop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 32px;
+}
+
+.shop-list li {
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.shop-list h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.shop-list p {
+  margin: 0;
+  line-height: 24px;
+  color: var(--graphite);
+}
+
+/* Desktop: the model stays pinned while the page scrolls. */
+@media (min-width: 900px) {
+  .featured {
+    position: sticky;
+    top: 96px;
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .top,
+  .shop {
+    padding-inline: var(--space-24);
+  }
+
+  .headline {
+    font-size: 52px;
+  }
+
+  .shop-head h2 {
+    font-size: 44px;
+  }
+
+  .shop {
+    padding-block: var(--space-64) 96px;
+  }
+}
