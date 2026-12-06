@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
@@ -12,6 +12,18 @@ interface Photo {
 
 const MAX_PHOTOS = 3;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'image/heif'];
+
+/** " · 3 × 4" from a build link like c1x.duffhome.net/tote-wall?bays=3&rows=4 (params in any order), else ''. */
+function buildSize(link: string): string {
+  try {
+    const params = new URL(/^https?:\/\//i.test(link) ? link : `https://${link}`).searchParams;
+    const bays = params.get('bays');
+    const rows = params.get('rows');
+    return bays && rows && /^\d+$/.test(bays) && /^\d+$/.test(rows) ? ` · ${bays} × ${rows}` : '';
+  } catch {
+    return ''; // not a URL yet (still typing, or something else pasted)
+  }
+}
 
 /**
  * "Show us your build" (docs/design/SPEC.md; mockup: share-your-build.mockup.html).
@@ -26,14 +38,14 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'image/heif'];
 })
 export class Share {
   private readonly fb = inject(NonNullableFormBuilder);
-  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly plans = [{ id: 'tote-wall', name: 'Tote Wall' }];
 
   /** The form's fields and their rules. Validators.requiredTrue = a checkbox that must be ticked. */
   protected readonly form = this.fb.group({
     plan: ['tote-wall', Validators.required],
-    link: [this.query.get('link') ?? ''],
+    link: [this.route.snapshot.queryParamMap.get('link') ?? ''],
     rating: [0, Validators.min(1)],
     story: ['', Validators.required],
     name: ['', Validators.required],
@@ -50,11 +62,7 @@ export class Share {
   protected readonly previewRating = computed(() => this.values().rating ?? 0);
   protected readonly previewQuote = computed(() => this.values().story?.trim() || '[Your words about the build]');
   protected readonly previewName = computed(() => this.values().name?.trim() || '[First name L.]');
-  protected readonly previewSize = computed(() => {
-    // "5 × 5" from a pasted build link like c1x.duffhome.net/tote-wall?bays=5&rows=5, else blank.
-    const match = /bays=(\d+).*rows=(\d+)/.exec(this.values().link ?? '');
-    return match ? ` · ${match[1]} × ${match[2]}` : '';
-  });
+  protected readonly previewSize = computed(() => buildSize(this.values().link ?? ''));
   protected readonly planName = computed(
     () => this.plans.find((p) => p.id === this.values().plan)?.name ?? 'Tote Wall',
   );
@@ -67,6 +75,11 @@ export class Share {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.photos().forEach((p) => p.url && URL.revokeObjectURL(p.url)));
+    // Arriving again with a new ?link= (same page, so the same component) refills the field.
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((query) => {
+      const link = query.get('link');
+      if (link !== null && link !== this.form.controls.link.value) this.form.controls.link.setValue(link);
+    });
   }
 
   protected setRating(n: number): void {
@@ -94,13 +107,10 @@ export class Share {
   private addPhotos(files: File[]): void {
     const images = files.filter((f) => PHOTO_TYPES.includes(f.type) || /\.hei[cf]$/i.test(f.name));
     const room = MAX_PHOTOS - this.photos().length;
-    this.photoError.set(
-      images.length < files.length
-        ? 'Only JPG, PNG or HEIC photos can be added.'
-        : images.length > room
-          ? `Up to ${MAX_PHOTOS} photos. The extras weren't added.`
-          : '',
-    );
+    const problems: string[] = [];
+    if (images.length < files.length) problems.push('Only JPG, PNG or HEIC photos can be added.');
+    if (images.length > room) problems.push(`Up to ${MAX_PHOTOS} photos. The extras weren't added.`);
+    this.photoError.set(problems.join(' '));
     const added = images.slice(0, Math.max(room, 0)).map((file) => ({
       file,
       url: file.type === 'image/jpeg' || file.type === 'image/png' ? URL.createObjectURL(file) : null,

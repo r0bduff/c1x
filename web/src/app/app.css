@@ -14,7 +14,7 @@
   max-width: 1320px;
   box-sizing: border-box;
   margin-inline: auto;
-  padding: 48px 32px 64px;
+  padding: 48px 32px var(--space-64);
   border-top: 1px solid var(--hairline);
   background: var(--paper);
   display: flex;

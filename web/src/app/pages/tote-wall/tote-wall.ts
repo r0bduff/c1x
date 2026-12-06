@@ -1,7 +1,6 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { demoInches, demoToteWall } from '../../viewer/demo-tote-wall';
 import { ViewerPreset } from '../../viewer/viewer-box';
@@ -39,6 +38,7 @@ export class ToteWall {
   protected readonly model = computed(() => demoToteWall(this.bays(), this.rows()));
   protected readonly totes = computed(() => this.bays() * this.rows());
   protected readonly width = computed(() => this.model().overallWidth);
+  protected readonly widthText = computed(() => demoInches(this.width()));
   protected readonly railRows = computed(() => this.model().railTops.map((top) => demoInches(top)));
   protected readonly topRail = computed(() => this.railRows()[this.railRows().length - 1]);
   // TEMPORARY rule: warnings are validation messages from the API (ADR 7). This stands in for "top row above 6 ft".
@@ -47,7 +47,19 @@ export class ToteWall {
   protected readonly shareUrl = computed(
     () => `${location.host}/tote-wall?bays=${this.bays()}&rows=${this.rows()}`,
   );
-  protected readonly copied = signal(false);
+  /** Copy link feedback. 'failed' = no clipboard access (plain-http hosts, denied permission): the URL gets selected instead. */
+  protected readonly copyState = signal<'idle' | 'copied' | 'failed'>('idle');
+  protected readonly copyLabel = { idle: 'Copy link', copied: 'Copied', failed: 'Link selected' } as const;
+  protected readonly copyAnnouncement = {
+    idle: '',
+    copied: 'Link copied',
+    failed: "Couldn't copy. The link is selected; copy it yourself.",
+  } as const;
+  private copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.copyTimer));
+  }
 
   protected readonly view = signal<ViewerPreset>('iso');
   protected readonly views: { id: ViewerPreset; label: string }[] = [
@@ -71,9 +83,16 @@ export class ToteWall {
     this.viewer().setView(preset);
   }
 
-  protected async copyLink(): Promise<void> {
-    await navigator.clipboard.writeText(`${location.protocol}//${this.shareUrl()}`);
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 2000);
+  protected async copyLink(urlEl: HTMLElement): Promise<void> {
+    try {
+      // navigator.clipboard only exists on secure origins (https, localhost), and writeText rejects if permission is denied.
+      await navigator.clipboard.writeText(`${location.protocol}//${this.shareUrl()}`);
+      this.copyState.set('copied');
+    } catch {
+      getSelection()?.selectAllChildren(urlEl); // fall back: select the text so the person can copy it themselves
+      this.copyState.set('failed');
+    }
+    clearTimeout(this.copyTimer);
+    this.copyTimer = setTimeout(() => this.copyState.set('idle'), 2500);
   }
 }
