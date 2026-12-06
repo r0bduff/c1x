@@ -1,5 +1,8 @@
-<main>
-  <h1>Cut Once</h1>
-  <p>Parametric woodworking plans. Coming soon.</p>
-  <p>API: <strong>{{ apiStatus() }}</strong></p>
-</main>
+<app-site-header />
+
+<!-- The router swaps the current page in here based on the URL (see app.routes.ts). -->
+<router-outlet />
+
+<footer class="site-footer type-small">
+  API: {{ apiStatus() }}
+</footer>

@@ -1,0 +1,45 @@
+import { ViewerBox } from './viewer-box';
+
+/*
+ * DEMO DATA, DESIGN PREVIEW ONLY. From docs/design/reference/parts-viewer.js.
+ * This is front-end plan geometry, which ADR 1 says must not exist: once the configure endpoint
+ * exists (M2), the home page should ask the API for the golden-case parts and delete this file.
+ * Rack depth, rail size after the rip and upright height are placeholders for open requirements.
+ */
+export function demoToteWallBoxes(): { boxes: ViewerBox[]; overallWidth: number } {
+  const bays = 5;
+  const rows = 5;
+  const upright = 1.5;
+  const bay = 21;
+  const depth = 30;
+  const railTops = Array.from({ length: rows }, (_, n) => 0.5 + 12.875 + n * 15.25); // 13.375 ... 74.375
+  const height = railTops[rows - 1] + 1.625 + 3;
+  const boxes: ViewerBox[] = [];
+  const add = (
+    id: string,
+    size: ViewerBox['size'],
+    min: ViewerBox['min'],
+    kind: ViewerBox['kind'],
+    assemble: ViewerBox['assemble'],
+    delay: number,
+  ) => boxes.push({ id, size, min, kind, assemble, delay });
+
+  for (let i = 0; i <= bays; i++) {
+    const x = i * (upright + bay);
+    add(`up-back-${i}`, { x: upright, y: height, z: 3.5 }, { x, y: 0, z: 0 }, 'upright', 'grow', i * 0.06);
+    add(`up-front-${i}`, { x: upright, y: height, z: 3.5 }, { x, y: 0, z: depth - 3.5 }, 'upright', 'grow', i * 0.06 + 0.03);
+  }
+  for (let b = 0; b < bays; b++) {
+    const x0 = upright + b * (bay + upright);
+    railTops.forEach((r, n) => {
+      const railDelay = 0.45 + n * 0.05 + b * 0.02;
+      add(`rail-${b}-${n}-l`, { x: 1.5, y: 1.75, z: depth }, { x: x0, y: r - 1.75, z: 0 }, 'rail', 'drop', railDelay);
+      add(`rail-${b}-${n}-r`, { x: 1.5, y: 1.75, z: depth }, { x: x0 + bay - 1.5, y: r - 1.75, z: 0 }, 'rail', 'drop', railDelay);
+      const toteX = x0 + (bay - 20.25) / 2;
+      const toteDelay = 0.95 + (b * rows + n) * 0.035;
+      add(`tote-${b}-${n}`, { x: 17.75, y: 12.875, z: 28 }, { x: toteX + 1.25, y: r - 12.875, z: 1 }, 'context-body', 'slide-in', toteDelay);
+      add(`lid-${b}-${n}`, { x: 20.25, y: 1.625, z: 30 }, { x: toteX, y: r, z: 0 }, 'context-lid', 'slide-in', toteDelay);
+    });
+  }
+  return { boxes, overallWidth: (bays + 1) * upright + bays * bay }; // 114
+}

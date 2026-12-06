@@ -1,3 +1,17 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+// Each route maps a URL path to a page component. `title` sets the browser tab text.
+// loadComponent = lazy: that page's code only downloads when someone visits it.
+export const routes: Routes = [
+  {
+    path: '',
+    title: 'C1X',
+    loadComponent: () => import('./pages/home/home').then((m) => m.Home),
+  },
+  {
+    path: 'tote-wall',
+    title: 'Tote storage wall · C1X',
+    loadComponent: () => import('./pages/tote-wall/tote-wall').then((m) => m.ToteWall),
+  },
+  { path: '**', redirectTo: '' },
+];
