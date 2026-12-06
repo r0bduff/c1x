@@ -1,0 +1,90 @@
+namespace Plans.Core.Results;
+
+/// <summary>Unit a hardware quantity is counted in.</summary>
+public enum HardwareUnit
+{
+    /// <summary><c>each</c></summary>
+    Each,
+
+    /// <summary><c>ft</c></summary>
+    Feet,
+}
+
+/// <summary>A purchased item (screws, lag bolts, casters) with its quantity (ST-03 Req 1).</summary>
+public sealed record HardwareItem(string Code, string Name, int Quantity, HardwareUnit Unit, string? Note = null);
+
+/// <summary>One assembly step: the part numbers and hardware it uses (ST-03 Req 1).</summary>
+public sealed record AssemblyStep
+{
+    private readonly IReadOnlyList<string> _partNumbers = [];
+    private readonly IReadOnlyList<string> _hardwareCodes = [];
+
+    /// <summary>1-based; steps are numbered 1…n without gaps.</summary>
+    public required int Number { get; init; }
+
+    /// <summary>Text-template key for the step's wording.</summary>
+    public required string TitleKey { get; init; }
+
+    public required string Title { get; init; }
+
+    /// <summary>Part numbers installed in this step; may be empty (e.g. "attach to the wall").</summary>
+    public IReadOnlyList<string> PartNumbers
+    {
+        get => _partNumbers;
+        init => _partNumbers = Immutable.Copy(value);
+    }
+
+    /// <summary>Codes of the <see cref="HardwareItem"/>s used in this step.</summary>
+    public IReadOnlyList<string> HardwareCodes
+    {
+        get => _hardwareCodes;
+        init => _hardwareCodes = Immutable.Copy(value);
+    }
+}
+
+/// <summary>
+/// What every plan's generator returns (ST-03 Req 1): the same shape for every plan, so the
+/// viewer, cut list and guide never need plan-specific code.
+/// </summary>
+public sealed record PlanResult
+{
+    private readonly IReadOnlyList<Part> _parts = [];
+    private readonly IReadOnlyList<HardwareItem> _hardware = [];
+    private readonly IReadOnlyList<AssemblyStep> _steps = [];
+    private readonly IReadOnlyList<SummaryValue> _summary = [];
+
+    public IReadOnlyList<Part> Parts
+    {
+        get => _parts;
+        init => _parts = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<HardwareItem> Hardware
+    {
+        get => _hardware;
+        init => _hardware = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<AssemblyStep> Steps
+    {
+        get => _steps;
+        init => _steps = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<SummaryValue> Summary
+    {
+        get => _summary;
+        init => _summary = Immutable.Copy(value);
+    }
+
+    /// <summary>
+    /// How many of a part number the build has (CR-B): each distinct <see cref="Part.Group"/> counts
+    /// once ("6 drills", not 18 boxes) and each ungrouped part counts once. 0 if no part has the number.
+    /// </summary>
+    public int QuantityOf(string partNumber)
+    {
+        var numbered = Parts.Where(p => p.PartNumber == partNumber).ToList();
+        return numbered.Count(p => p.Group is null)
+            + numbered.Where(p => p.Group is not null).Select(p => p.Group).Distinct(StringComparer.Ordinal).Count();
+    }
+}
