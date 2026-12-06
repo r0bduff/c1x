@@ -27,4 +27,14 @@
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Architecture tests read Core's project files to check they reference nothing. -->
+  <ItemGroup>
+    <None Include="..\..\src\Plans.Core\Plans.Core.csproj"
+          Link="ProjectFiles\Plans.Core.csproj"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Directory.Build.props"
+          Link="ProjectFiles\Directory.Build.props"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

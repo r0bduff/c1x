@@ -11,18 +11,27 @@ public static class InchFormatter
     /// <summary>
     /// Rounds to the nearest 1/16" (midpoint away from zero), reduces the fraction and
     /// formats it. Rounding that reaches a whole inch carries into it (never <c>1 16/16"</c>).
+    /// Works for every decimal value.
     /// </summary>
     public static string Format(decimal inches)
     {
-        // Work in whole sixteenths so every later step is integer arithmetic.
-        var total = (long)Math.Round(inches * Sixteenths, MidpointRounding.AwayFromZero);
-        if (total == 0)
+        // Split off the whole inches first and round only the fraction, so nothing is
+        // multiplied up and even decimal.MaxValue can't overflow. Rounding the magnitude
+        // away from zero is the same as rounding the signed value away from zero.
+        var magnitude = Math.Abs(inches);
+        var whole = Math.Truncate(magnitude);
+        var numerator = (int)Math.Round((magnitude - whole) * Sixteenths, MidpointRounding.AwayFromZero);
+
+        if (numerator == Sixteenths)   // e.g. 1.96875 → 1 + 16/16 → carry to 2
+        {
+            whole += 1;
+            numerator = 0;
+        }
+
+        if (whole == 0 && numerator == 0)
             return "0\"";   // also catches tiny negatives, so we never print "-0"
 
-        var sign = total < 0 ? "-" : "";
-        var magnitude = Math.Abs(total);
-        var whole = magnitude / Sixteenths;
-        var numerator = magnitude % Sixteenths;
+        var sign = inches < 0 ? "-" : "";
 
         if (numerator == 0)
             return $"{sign}{whole}\"";
