@@ -1,0 +1,7 @@
+# Send requests from VS Code with the REST Client extension (or Visual Studio).
+@Plans.Api_HostAddress = http://localhost:5142
+
+GET {{Plans.Api_HostAddress}}/api/v1/health
+Accept: application/json
+
+###

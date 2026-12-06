@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain layer. Must not reference ASP.NET Core, EF Core, or any other project. -->
+
+</Project>

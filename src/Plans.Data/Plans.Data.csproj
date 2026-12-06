@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- EF Core + Npgsql packages get added here when the catalog tables arrive (M1/M2). -->
+
+</Project>
