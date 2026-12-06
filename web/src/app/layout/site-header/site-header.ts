@@ -1,43 +1,56 @@
-import { Component, ElementRef, signal, viewChild } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 interface NavLink {
   label: string;
   path: string;
   fragment?: string;
+  /** Shown in the phone menu too? (The phone menu has no "Home": the logo does that job.) */
+  inMenu: boolean;
 }
 
 /**
- * Site header (docs/design/SPEC.md, "Header"). Wide: "C1X" + pill link bar + orange call to action.
- * Narrow (< 900px): "C1X" + short call to action + menu button that opens a full-screen sheet.
- * Which one shows is pure CSS (a media query); this class only tracks scroll and the menu.
+ * Site header (docs/design/SPEC.md, "Site header"). Saw-blade logo top-left; links top-right in a pill bar.
+ * Phones get a "Menu" pill that opens a full-screen sheet instead. Wide vs narrow is pure CSS (900px).
+ * On the home page the link bar is fixed (always visible); elsewhere it scrolls away with the page.
  */
 @Component({
   selector: 'app-site-header',
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
-  host: {
-    // Listen to window scroll without writing addEventListener/removeEventListener by hand.
-    '(window:scroll)': 'onScroll()',
-  },
 })
 export class SiteHeader {
+  private readonly router = inject(Router);
+
   protected readonly links: NavLink[] = [
-    { label: 'Home', path: '/' },
-    { label: 'Plans', path: '/', fragment: 'plans' },
-    { label: 'How it works', path: '/', fragment: 'how' },
-    { label: 'About', path: '/', fragment: 'about' },
+    { label: 'Home', path: '/', inMenu: false },
+    { label: 'Plans', path: '/tote-wall', inMenu: true },
+    { label: 'How it works', path: '/', fragment: 'how', inMenu: true },
+    { label: 'Show us your build', path: '/share', inMenu: true },
+    { label: 'About', path: '/', fragment: 'about-c1x', inMenu: true },
   ];
+  protected readonly menuLinks = this.links.filter((l) => l.inMenu);
 
-  /** True once the page is scrolled past ~80px: the logo and links fade away, the call to action stays. */
-  protected readonly scrolledAway = signal(false);
+  /**
+   * True on the home page. toSignal turns the router's stream of navigation events into a signal
+   * the template can read; it re-checks the URL after every completed navigation.
+   */
+  protected readonly onHome = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.isHomeUrl()),
+    ),
+    { initialValue: this.isHomeUrl() },
+  );
+
   protected readonly menuOpen = signal(false);
-
   private readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
 
-  protected onScroll(): void {
-    this.scrolledAway.set(window.scrollY > 80);
+  private isHomeUrl(): boolean {
+    return this.router.url.split(/[?#]/)[0] === '/';
   }
 
   // <dialog>.showModal() gives us a focus trap, Escape-to-close and an inert page behind it, built in.
