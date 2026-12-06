@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
 
 interface NavLink {
@@ -24,6 +24,14 @@ interface NavLink {
 })
 export class SiteHeader {
   private readonly router = inject(Router);
+
+  /** Match the path only: /tote-wall?bays=6&rows=5 still highlights Plans, /share?link=... still highlights Share. */
+  protected readonly activeOptions: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    fragment: 'ignored',
+    matrixParams: 'exact',
+  };
 
   protected readonly links: NavLink[] = [
     { label: 'Home', path: '/', inMenu: false },

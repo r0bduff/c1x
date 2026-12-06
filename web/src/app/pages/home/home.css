@@ -2,7 +2,7 @@
 :host {
   display: block;
   /* SPEC: fine grid lines every 24px in #eceae4. Not a brand token, so it's named here, once. */
-  --grid-fine: #eceae4;
+  --grid-fine: #eceae4; /* SPEC.md fine grid line. Not in c1x-tokens.css yet: ask the designer to add it. */
 }
 
 .eyebrow {
@@ -117,7 +117,7 @@
   align-items: center;
   gap: var(--space-8);
   text-align: center;
-  padding: 32px 40px;
+  padding: 32px var(--space-40);
   border: 2px dashed var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--paper);

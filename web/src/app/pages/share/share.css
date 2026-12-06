@@ -372,7 +372,7 @@ fieldset legend {
 @media (max-width: 899.98px) {
   .page {
     padding-inline: var(--space-16);
-    gap: 40px;
+    gap: var(--space-40);
   }
 
   .intro {
