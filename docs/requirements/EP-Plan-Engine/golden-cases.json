@@ -1,0 +1,32 @@
+{
+  "epic": "EP-Plan-Engine",
+  "notes": "Units golden cases for ST-02. All values are decimal inches. 'format' cases: value -> display string. 'snap' cases: raw value + input definition -> normalized value + notice kind (none | snapped | clamped).",
+  "format": [
+    { "id": "PE-GC-01", "status": "confirmed", "value": 13.375, "expected": "13 3/8\"" },
+    { "id": "PE-GC-02", "status": "confirmed", "value": 114, "expected": "114\"" },
+    { "id": "PE-GC-03", "status": "confirmed", "value": 0.0625, "expected": "1/16\"" },
+    { "id": "PE-GC-04", "status": "confirmed", "value": 0.5, "expected": "1/2\"" },
+    { "id": "PE-GC-05", "status": "confirmed", "value": 28.625, "expected": "28 5/8\"" },
+    { "id": "PE-GC-06", "status": "confirmed", "value": 13.40, "expected": "13 3/8\"", "description": "rounds to nearest 1/16" },
+    { "id": "PE-GC-07", "status": "confirmed", "value": 1.96875, "expected": "2\"", "description": "exact midpoint (31.5 sixteenths) rounds away from zero and carries into the whole number" },
+    { "id": "PE-GC-08", "status": "confirmed", "value": 0, "expected": "0\"" },
+    { "id": "PE-GC-09", "status": "confirmed", "value": 0.03, "expected": "0\"", "description": "below half a sixteenth" },
+    { "id": "PE-GC-10", "status": "confirmed", "value": 76, "expected": "76\"" },
+    { "id": "PE-GC-11", "status": "confirmed", "value": -0.5, "expected": "-1/2\"" },
+    { "id": "PE-GC-12", "status": "confirmed", "value": 12.875, "expected": "12 7/8\"" },
+    { "id": "PE-GC-13", "status": "confirmed", "value": 181.5, "expected": "181 1/2\"" }
+  ],
+  "snap": [
+    { "id": "PE-GC-20", "status": "confirmed", "input": { "min": 0, "max": 6, "step": 0.25 }, "raw": 0.6, "expected": 0.5, "notice": "snapped" },
+    { "id": "PE-GC-21", "status": "confirmed", "input": { "min": 18, "max": 36, "step": 0.25 }, "raw": 30.3, "expected": 30.25, "notice": "snapped" },
+    { "id": "PE-GC-22", "status": "confirmed", "input": { "min": 18, "max": 36, "step": 0.25 }, "raw": 30.375, "expected": 30.5, "notice": "snapped", "description": "midpoint away from zero" },
+    { "id": "PE-GC-23", "status": "confirmed", "input": { "min": 18, "max": 36, "step": 0.5 }, "raw": 30.3, "expected": 30.5, "notice": "snapped" },
+    { "id": "PE-GC-24", "status": "confirmed", "input": { "min": 20.5, "max": 24, "step": 0.25 }, "raw": 21.1, "expected": 21, "notice": "snapped", "description": "grid anchored at min" },
+    { "id": "PE-GC-25", "status": "confirmed", "input": { "min": 1, "max": 8, "step": 1 }, "raw": 7, "expected": 7, "notice": "none" },
+    { "id": "PE-GC-26", "status": "confirmed", "input": { "min": 1, "max": 8, "step": 1 }, "raw": 9, "expected": 8, "notice": "clamped" },
+    { "id": "PE-GC-27", "status": "confirmed", "input": { "min": 0, "max": 6, "step": 0.25 }, "raw": -1, "expected": 0, "notice": "clamped" },
+    { "id": "PE-GC-28", "status": "confirmed", "input": { "min": 0.25, "max": 4, "step": 0.25 }, "raw": 0.75, "expected": 0.75, "notice": "none" },
+    { "id": "PE-GC-29", "status": "confirmed", "input": { "min": 0.25, "max": 4, "step": 0.25 }, "raw": 4.2, "expected": 4, "notice": "clamped", "description": "snaps to 4.25 first, then clamps" },
+    { "id": "PE-GC-30", "status": "confirmed", "input": { "min": 1, "max": 8, "step": 1 }, "raw": 2.5, "expected": 3, "notice": "snapped", "description": "count midpoint away from zero" }
+  ]
+}

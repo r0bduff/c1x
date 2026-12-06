@@ -41,7 +41,8 @@ docs/requirements/
 - **Numbering:** stories and change requests share one sequence per epic. Outside its epic, qualify the ID: `EP-Tote-Wall/ST-01`.
 - **Defect** (`DF-NNN_<Name>`): site-wide sequence in `defects/`. Records found-in (`EP-…/ST-…`), severity, repro steps, expected vs actual, and the golden case that should have caught it. Every fix adds a golden case that would have caught it.
 - **Branching:** each epic gets a branch `epic/EP-<Name>`; story PRs merge into it; the epic branch merges to `main` when complete. (Every push to `main` deploys to the live site via `publish.yml`.) Defects in unreleased work are fixed on the epic branch; defects in live code are fixed on `fix/DF-NNN` straight to `main`.
-- **Open:** whether a product (e.g. the tote wall) is one epic or a collection of epics over time, and where shared work (home page, share form, plan catalogue API) lives.
+- **Epic types:** *platform epics* build shared machinery (EP-Plan-Engine, EP-Configurator, EP-Builds-and-Guide, EP-Cut-Optimizer); *plan epics* build one plan (EP-Tote-Wall). A plan's later changes are CRs or a new epic.
+- **What to build next:** `docs/requirements/BUILD-ORDER.md`. Conventions, templates and agent rules: `docs/requirements/README.md`. Platform design: `docs/superpowers/specs/2026-12-06-plan-engine-design.md`.
 
 ### Per-story workflow
 1. **Context + discussion** — Robert provides context; we discuss against the design artifacts.
@@ -109,13 +110,15 @@ c1x/                     # repo name
 10. **PDF export is its own endpoint** — the natural future paywall seam.
 11. **Hosting:** containerized, stateless app, config via environment variables; dedicated VM, its own Cloudflare Tunnel (cloudflared in the compose stack), Proxmox firewall blocks the VM from the LAN; deploy by pull. Hosting is swappable (cloud later) without code changes.
 
+**Amended by the plan engine design** (`docs/superpowers/specs/2026-12-06-plan-engine-design.md` §7, which wins where they differ): #1 parts gain part numbers, role, axis-aligned orientation (no free rotation), cuts, display hints and step links; #6 generated plans are also saved as build records with short ids; #10 the interactive guide is the product and the PDF becomes a stretch print pack.
+
 **Deferred on purpose:** accounts/auth, payments, cut optimizer (bin packing), obstacles (ducts/posts), metric display, additional plans.
 
 ---
 
 ## 5. Core model sketch (shapes only — stories define the details)
 
-Names are suggestions; stories may rename. Keep these in `Plans.Core`.
+Superseded in detail by EP-Plan-Engine ST-03 (result model), ST-04 (inputs) and ST-05 (contract); where this sketch and a story differ, the story wins. Keep these in `Plans.Core`.
 
 - `PlanParameter` — Key, Label, Type (number/choice/bool), Unit, Min, Max, Default, Step, Options
 - `PlanConfiguration` — PlanId, Version, `Dictionary<string, object>` values (or typed per plan)
@@ -129,7 +132,7 @@ Names are suggestions; stories may rename. Keep these in `Plans.Core`.
 
 ## 6. Plan #1: Tote Wall (`tote-wall@1`)
 
-Based on Robert's real basement build. **His numbers are the golden test case.**
+Grew out of Robert's real basement build (tote measurements below); redesigned 2026-12-06 as a **free-standing** rack (`prototypes/tote-wall-model/`). The full design and golden cases live in `docs/requirements/EP-Tote-Wall/`; they win over this summary.
 
 ### Reference tote: Greenmade 27-gal (Costco)
 - Overall width incl. rim: 20.25"
@@ -139,25 +142,20 @@ Based on Robert's real basement build. **His numbers are the golden test case.**
 - Rim/lip: 1.25"
 
 ### Construction concept
-- Uprights: 2x4 on edge (1.5" face between bays)
-- Bays: 21" clear between uprights
-- Rails: 2x4 ripped in half lengthwise, mounted so the tote lip rides on the rail top
-- Totes slide fully out
+- Back and front frames: a 2x4 stringer laid flat under the bottom row and over the top row, 2x4 uprights on edge between them
+- Bays: 21" clear between uprights (tote rim + ⅜" each side)
+- Rails: 2x4 ripped in half lengthwise, one on each upright inside the bay, tying the frames together; the tote lip rides on the rail top
+- One even gap above the bottom stringer, between totes and under the top stringer; totes slide fully out
 
 ### Rail height formula
-`railTop(n) = floorGap + toteLipHeight + (n − 1) × (toteHeight + toteGap)`
+`railTop(n) = 1.5 (bottom stringer) + gap + toteLipHeight + (n − 1) × (toteHeight + gap)`
 
-### Golden test (must pass)
-Inputs: 5 bays, 5 rows, floorGap 0.5", toteGap 0.75", Greenmade 27-gal.
-Expected rail tops (in): **13.375, 28.625, 43.875, 59.125, 74.375**
-Expected overall width (6 uprights + 5 bays): 6 × 1.5 + 5 × 21 = **114"**
+### Golden test (TW-GC-01, confirmed)
+Inputs: 5 bays, 5 rows, gap 1.5", Greenmade 27-gal.
+Expected rail tops (in): **15.875, 31.875, 47.875, 63.875, 79.875**
+Expected overall width (6 uprights + 5 bays): 6 × 1.5 + 5 × 21 = **114"**; overall height **84.5"**
 
-### Open requirements (to settle in `docs/requirements/EP-Tote-Wall/`)
-- Parameter list + min/max (bays, rows, gaps, tote model, max height/ceiling clearance)
-- Rack depth and rail length relative to tote depth; front/back uprights and cross-bracing
-- Rail width after ripping (accounting for saw kerf)
-- Anchoring to wall/joists — instruction text or out of scope?
-- Warnings: e.g. top rail above reachable height, total height vs entered ceiling height
+Robert's basement build (rail tops 13⅜ … 74⅜) used the older floor gap / tote gap ladder-frame design and is no longer a golden case.
 
 ---
 
@@ -181,19 +179,8 @@ Expected overall width (6 uprights + 5 bays): 6 × 1.5 + 5 × 21 = **114"**
 
 ## 8. Milestones
 
-- **M0 — Walking skeleton (current):**
-  1. Solution + projects + references (Claude scaffolds, explains each)
-  2. `GET /api/v1/health` (**Robert writes** the controller action)
-  3. Angular placeholder page that calls health and shows the result (**Robert writes** the service call)
-  4. Dockerfile + compose (Claude)
-  5. CI + publish workflows (Claude, Robert reviews)
-  6. Done when `c1x.duffhome.net` shows the placeholder with a healthy API
-- **M1 — Engine:** Part model, units/fraction formatter, `ToteWallGenerator`, golden test + validation tests
-- **M2 — API:** plan catalog, parameters, configure endpoints; OpenAPI; generated TS client
-- **M3 — UI:** parameter form from schema, URL-synced params, generic three.js parts viewer
-- **M4 — Outputs:** cut list, shopping list (stock-length grouping)
-- **M5 — PDF export**
-- Then: more plans, cut optimizer, obstacles, portfolio site integration
+- **M0 — Walking skeleton:** done (solution, health endpoint, Angular placeholder, Docker, CI/publish, live site).
+- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine → EP-Tote-Wall → EP-Configurator → EP-Builds-and-Guide → EP-Cut-Optimizer → later (fit-within, print pack/PDF, accounts and paid plans, plan #2).
 
 ---
 

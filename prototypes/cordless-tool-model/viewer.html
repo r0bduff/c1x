@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cordless tool organizer · model prototype</title>
+<!-- Prototype viewer only. Not the site's viewer; nothing here ships. Serve this folder over HTTP (ES modules). -->
+<style>
+  :root { --paper:#FBFBF8; --paper-tint:#F1EFE9; --ink:#1d1d1f; --graphite:#55575b; --hairline:#d9d7d0; --orange:#F47A3C; --orange-ink:#B4501C; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--paper); display:grid; grid-template-columns: 340px 1fr; height:100vh; }
+  aside { padding:20px; overflow:auto; border-right:1px solid var(--hairline); }
+  h1 { font-size:22px; margin:0 0 2px; text-transform:uppercase; letter-spacing:.02em; }
+  .eyebrow { color:var(--orange-ink); font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin:0 0 14px; }
+  label { display:block; margin:12px 0 2px; font-weight:600; }
+  label span { float:right; font: 13px ui-monospace, monospace; color:var(--orange-ink); }
+  input[type=range] { width:100%; accent-color: var(--orange); }
+  .mono { font: 13px/1.6 ui-monospace, monospace; }
+  .msg { margin:10px 0; padding:8px 10px; border-radius:12px; background:var(--paper-tint); font-size:13px; }
+  .msg.error { outline:2px solid var(--orange); }
+  table { width:100%; border-collapse:collapse; margin-top:6px; }
+  th, td { text-align:left; padding:4px 2px; border-top:1px solid var(--hairline); font: 12px/1.4 ui-monospace, monospace; vertical-align: top; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; margin:22px 0 4px; }
+  main { position:relative; }
+  canvas { display:block; width:100%; height:100%; }
+  .bar { position:absolute; top:14px; left:14px; display:flex; gap:6px; flex-wrap:wrap; }
+  button { font:600 14px system-ui; border:0; border-radius:999px; padding:10px 16px; background:var(--paper-tint); cursor:pointer; min-height:40px; }
+  button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+  .dims { position:absolute; bottom:14px; left:14px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<aside>
+  <h1>Cordless tool organizer</h1>
+  <p class="eyebrow">Model prototype · not on the site</p>
+  <div id="inputs"></div>
+  <div id="messages"></div>
+  <h2>Cut list (blanks)</h2>
+  <table id="cutlist"></table>
+  <p class="mono" id="summary"></p>
+</aside>
+<main>
+  <canvas id="c"></canvas>
+  <div class="bar">
+    <button data-view="iso" aria-pressed="true">3D</button>
+    <button data-view="front" aria-pressed="false">Front</button>
+    <button data-view="side" aria-pressed="false">Side</button>
+    <button id="tools" aria-pressed="true">Drills</button>
+    <button id="replay">Replay build</button>
+  </div>
+  <div class="dims mono" id="dims"></div>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { generateCordlessOrganizer, DEFAULTS, LIMITS, inches } from './generator.js';
+
+const COLORS = { sheet: 0xdcc093, edge: 0x55575b, 'tool-body': 0x3a3b3f, 'tool-battery': 0xf47a3c, grid: 0xe3e1da };
+const AXES = ['x', 'y', 'z'];
+const unit = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
+
+// ---------- inputs (URL-synced, like the real configurator will be) ----------
+const params = new URLSearchParams(location.search);
+const state = Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, params.has(k) ? Number(params.get(k)) : DEFAULTS[k]]));
+const inputsEl = document.getElementById('inputs');
+for (const [key, lim] of Object.entries(LIMITS)) {
+  const label = document.createElement('label');
+  label.innerHTML = `${lim.label} <span></span>`;
+  const range = Object.assign(document.createElement('input'), { type: 'range', min: lim.min, max: lim.max, step: lim.step, value: state[key] });
+  const show = () => (label.querySelector('span').textContent = key === 'slots' ? String(state[key]) : inches(state[key]));
+  range.addEventListener('input', () => { state[key] = Number(range.value); show(); rebuild(false); });
+  show();
+  inputsEl.append(label, range);
+}
+
+// ---------- three.js scene ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d7d0, 1.0));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.position.set(-60, 120, 140);
+scene.add(sun);
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 2000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+let grid;
+const model = new THREE.Group();
+scene.add(model);
+const materials = {};
+const mat = (k) => (materials[k] ??= new THREE.MeshStandardMaterial({ color: COLORS[k], roughness: 0.85 }));
+const edgeMat = new THREE.LineBasicMaterial({ color: COLORS.edge });
+
+/** Flip triangle winding of a non-indexed geometry (needed after a mirroring basis). */
+function flipWinding(geo) {
+  for (const name of Object.keys(geo.attributes)) {
+    const a = geo.attributes[name], s = a.itemSize;
+    for (let i = 0; i < a.count; i += 3) for (let c = 0; c < s; c++) {
+      const v1 = a.array[(i + 1) * s + c];
+      a.array[(i + 1) * s + c] = a.array[(i + 2) * s + c];
+      a.array[(i + 2) * s + c] = v1;
+    }
+  }
+}
+
+/** Panel with features: draw the face in (u, v), extrude through the thickness axis. */
+function featureGeometry(part) {
+  const [uAx, vAx] = AXES.filter((a) => a !== part.faceAxis);
+  const W = part.size[uAx], H = part.size[vAx];
+  const clip = part.features.find((f) => f.type === 'clip');
+  const slots = part.features.filter((f) => f.type === 'slot').sort((a, b) => b.u - a.u);
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.lineTo(W, 0);
+  if (clip) { shape.lineTo(W, H - clip.dv); shape.lineTo(W - clip.du, H); } else shape.lineTo(W, H);
+  for (const s of slots) { // notches cut from the v-max edge, walked right to left
+    const r = s.width / 2, cy = H - s.length + r;
+    shape.lineTo(s.u + r, H);
+    shape.lineTo(s.u + r, cy);
+    shape.absarc(s.u, cy, r, 0, Math.PI, true);
+    shape.lineTo(s.u - r, H);
+  }
+  shape.lineTo(0, H);
+  shape.closePath();
+  for (const h of part.features.filter((f) => f.type === 'hole')) {
+    const p = new THREE.Path();
+    p.absarc(h.u, h.v, h.diameter / 2, 0, Math.PI * 2, false);
+    shape.holes.push(p);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: part.size[part.faceAxis], bevelEnabled: false, curveSegments: 20 });
+  const basis = new THREE.Matrix4().makeBasis(unit[uAx], unit[vAx], unit[part.faceAxis]);
+  geo.applyMatrix4(basis);
+  if (basis.determinant() < 0) flipWinding(geo);
+  return geo;
+}
+
+function partObject(part) {
+  let geo;
+  if (part.features?.length) geo = featureGeometry(part);
+  else { geo = new THREE.BoxGeometry(part.size.x, part.size.y, part.size.z); geo.translate(part.size.x / 2, part.size.y / 2, part.size.z / 2); }
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geo, mat(part.appearance)));
+  if (part.role === 'cut') g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), edgeMat));
+  g.position.set(part.min.x, part.min.y, part.min.z);
+  g.userData = { part, home: g.position.clone() };
+  return g;
+}
+
+let result, showTools = true, animStart = 0, animate = false, view = 'iso';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function rebuild(withAnimation) {
+  result = generateCordlessOrganizer(state);
+  history.replaceState(null, '', '?' + new URLSearchParams(state));
+  for (const c of [...model.children]) { model.remove(c); c.traverse((o) => o.geometry?.dispose()); }
+  for (const p of result.parts) {
+    const o = partObject(p);
+    o.visible = p.role === 'cut' || showTools;
+    model.add(o);
+  }
+  const s = result.summary;
+  model.position.set(-s.overallWidth / 2, 0, -s.overallDepth / 2);
+  if (grid) scene.remove(grid);
+  grid = new THREE.GridHelper(96, 24, COLORS.grid, COLORS.grid);
+  grid.position.y = -9;
+  scene.add(grid);
+  controls.target.set(0, s.overallHeight / 2 - 3, 0);
+  animate = withAnimation && !reduced;
+  animStart = performance.now();
+  renderPanel();
+}
+
+function renderPanel() {
+  const s = result.summary;
+  document.getElementById('dims').textContent =
+    `${inches(s.overallWidth)} wide · ${inches(s.overallHeight)} tall · ${inches(s.overallDepth)} deep · ${s.tools} tools`;
+  document.getElementById('messages').innerHTML = result.messages
+    .map((m) => `<div class="msg ${m.severity}"><b>${m.severity === 'error' ? 'Error' : 'Heads up'}:</b> ${m.message}</div>`).join('');
+  const groups = new Map();
+  for (const p of result.parts.filter((x) => x.role === 'cut')) {
+    const g = groups.get(p.partNumber) ?? { p, qty: 0 };
+    g.qty++;
+    groups.set(p.partNumber, g);
+  }
+  const note = (p) => {
+    const f = p.features ?? [];
+    const n = [];
+    const slots = f.filter((x) => x.type === 'slot');
+    if (slots.length) n.push(`${slots.length} slots ${inches(slots[0].width)} × ${inches(slots[0].length)}`);
+    if (f.some((x) => x.type === 'clip')) n.push('angled corner');
+    if (f.some((x) => x.type === 'hole')) n.push('cord hole');
+    return n.join(', ');
+  };
+  document.getElementById('cutlist').innerHTML = '<tr><th>Part</th><th>Qty</th><th>L × W</th><th>Cuts</th></tr>' +
+    [...groups.values()].map(({ p, qty }) =>
+      `<tr><td>${p.partNumber} ${p.name.replace(/ \d$/, '')}</td><td>${qty}</td><td>${inches(p.length)} × ${inches(p.width)}</td><td>${note(p)}</td></tr>`).join('');
+  document.getElementById('summary').textContent = `≈ ${s.plywoodSqFt.toFixed(1)} sq ft of ${state.ply}″ plywood (blanks, before waste)`;
+}
+
+function setView(v) {
+  view = v;
+  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  const s = result.summary, r = Math.max(s.overallWidth, s.overallHeight + 9) * 2.6;
+  const t = controls.target;
+  const dir = { iso: [-0.55, 0.35, 0.75], front: [0, 0, 1], side: [1, 0, 0] }[v];
+  camera.position.set(t.x + dir[0] * r, t.y + dir[1] * r, t.z + dir[2] * r);
+  controls.update();
+}
+
+// Assembly on load: by step, then by part order; grow = scale up from the floor, drop = from above, slide-in = from the front.
+function applyAssembly(now) {
+  const parts = model.children;
+  let done = true;
+  parts.forEach((o, i) => {
+    const { part, home } = o.userData;
+    const delay = (part.step - 1) * 0.6 + (i % 12) * 0.04;
+    const k = animate ? Math.min(1, Math.max(0, ((now - animStart) / 1000 - delay) / 0.5)) : 1;
+    if (k < 1) done = false;
+    const e = 1 - Math.pow(1 - k, 3);
+    o.position.copy(home);
+    o.scale.set(1, 1, 1);
+    if (part.assemble === 'grow') o.scale.y = Math.max(0.001, e);
+    if (part.assemble === 'drop') o.position.y += (1 - e) * 20;
+    if (part.assemble === 'slide-in') o.position.z += (1 - e) * 24;
+    o.visible = (part.role === 'cut' || showTools) && (!animate || now - animStart >= delay * 1000);
+  });
+  if (done) animate = false;
+}
+
+function resize() {
+  const { clientWidth: w, clientHeight: h } = canvas.parentElement;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+document.getElementById('tools').addEventListener('click', (e) => {
+  showTools = !showTools;
+  e.currentTarget.setAttribute('aria-pressed', String(showTools));
+  model.children.forEach((o) => (o.visible = o.userData.part.role === 'cut' || showTools));
+});
+document.getElementById('replay').addEventListener('click', () => rebuild(true));
+
+resize();
+rebuild(true);
+setView('iso');
+renderer.setAnimationLoop((now) => {
+  applyAssembly(now);
+  controls.update();
+  renderer.render(scene, camera);
+});
+window.__model = () => result; // for inspection
+</script>
+</body>
+</html>
