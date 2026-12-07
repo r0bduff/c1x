@@ -11,6 +11,7 @@ docs/requirements/
 ├─ README.md            # this file: conventions, templates, statuses, agent rules
 ├─ BUILD-ORDER.md       # what to build, in what order
 ├─ defects/             # site-wide defect log (DF-NNN)
+├─ releases/            # one record per release (REL-<version>), numbering and release flow
 └─ EP-<Name>/           # one folder per epic
    ├─ epic.md           # scope, goals/non-goals, story list, release status
    ├─ ST-NN_<Name>.md   # stories
@@ -23,7 +24,7 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 
 ## Epic types
 
-- **Platform epics** build shared machinery used by every plan: `EP-Plan-Engine`, `EP-Configurator`, `EP-Builds-and-Guide`, `EP-Cut-Optimizer`.
+- **Platform epics** build shared machinery used by every plan: `EP-Plan-Engine`, `EP-Release-Pipeline`, `EP-Configurator`, `EP-Builds-and-Guide`, `EP-Cut-Optimizer`.
 - **Plan epics** build one plan: `EP-Tote-Wall`, later `EP-Lumber-Cart`, etc. A plan's first release is its own epic; later changes to it are change requests or a new epic.
 
 ## IDs
@@ -37,9 +38,10 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 | Golden case | `<epic key>-GC-NN` | `TW-GC-01`, `PE-GC-07` | per epic |
 | Decision | `<epic key>-D<n>` | `TW-D4` | per epic |
 | Defect | `DF-NNN_<Name>` | `DF-001_Rail-height-off` | site-wide |
+| Release | `REL-<version>` | `REL-0.3.0` | site-wide; version rules in [releases/](releases/README.md) |
 
 Outside its own epic, qualify an ID: `EP-Tote-Wall/ST-01`, `EP-Tote-Wall/TW-GC-01`.
-Epic keys: `PE` = Plan-Engine, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer.
+Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer.
 
 ## Statuses
 
@@ -58,26 +60,25 @@ Status changes are committed **directly on the epic branch** (on `main` for an e
 | `In Review` | PR open against the epic branch; awaiting Robert (or QA). | build agent |
 | `Done` | PR merged into the epic branch. | Robert |
 
-**Epics:** `Planned` (stories not all written) → `Ready` → `Active` (work under way) → `Complete` (all stories Done, epic branch ready) → `Released` (merged to `main`, live).
+**Epics:** `Planned` (stories not all written) → `Ready` → `Active` (work under way) → `Complete` (all stories Done, epic branch ready) → `Released` (its release is live). Each epic names its release in `epic.md`.
 
-**Defects:** `Open` → `In Progress` → `Fixed` (merged) → `Verified` (checked live or on the epic branch) · or `Won't Fix` with a reason.
+**Releases:** `Planned` → `In UAT` → `Approved` → `Released`, or `Cancelled`; tracked only in the release record ([releases/](releases/README.md)).
+
+**Defects:** `Open` → `In Progress` → `Fixed` (merged) → `Verified` (checked in UAT or live) · or `Won't Fix` with a reason.
 
 ## Branches
 
-- Each epic: `epic/EP-<Name>`, created from `main` when the epic goes `Active`.
+- Each release: `release/<version>` from `main` when the release is planned. **App code reaches `main` only through a release branch**, after UAT ([releases/](releases/README.md)).
+- Each epic: `epic/EP-<Name>`, created from `main` (or from its release branch, if that exists) when the epic goes `Active`. When the epic is `Complete`, PR it into its release branch.
 - Each story: `story/<EP-Name>/<ST-NN>` from the epic branch; PR into the epic branch.
-- Epic release: PR `epic/EP-<Name>` → `main` (every push to `main` deploys the live site).
-- Defect in unreleased work: fix on the epic branch. Defect in live code: `fix/DF-NNN` from `main`, PR to `main`.
-- **Keep epic branches current:** after anything merges to `main` (a fix, another epic's release), merge `main` into every active epic branch. Otherwise releasing the epic can undo the fix or surprise you with conflicts on release day.
+- Defect found in UAT: `fix/DF-NNN` from the release branch, PR back into it. Defect found live: a patch release (`release/0.x.1`).
+- **Keep branches current:** after anything merges to `main`, merge `main` into every open release branch, and each release branch into its active epic branches.
 - **Story branches start from the latest epic branch**, so a story always builds on the stories merged before it.
+- Docs-only changes (`docs/`, `prototypes/`, `*.md`) may go straight to `main`; they don't deploy.
 
-## Releasing an epic (keeps the live site working)
+## Releasing
 
-1. Merge `main` into the epic branch; CI green.
-2. PR `epic/EP-<Name>` → `main`; Robert merges.
-3. Watch the `Publish` run go green, then within ~5 minutes check `https://c1x.duffhome.net/api/v1/health` returns 200 and the site loads.
-4. **If it's broken, roll back first, fix second:** on the VM set `APP_IMAGE=ghcr.io/r0bduff/c1x-app:sha-<previous>` in `/opt/c1x/.env` and force an update (`sudo systemctl start c1x-update.service`). This is safe because migrations are additive ([PE-D18](EP-Plan-Engine/decisions.md)). Then fix on `fix/DF-NNN`, and clear the pin once the fix is live.
-5. Mark the epic `Released` in `epic.md`.
+Planning, UAT, approval, release and rollback are in [releases/README.md](releases/README.md#branch-flow). Every release has a record `releases/REL-<version>.md`.
 
 ## Golden cases
 
@@ -160,6 +161,8 @@ A **change request** uses the same template with Type `Change request (→ ST-xx
 | Status | Open |
 | Severity | Blocker · Major · Minor |
 | Found in | EP-<Name>/ST-NN (or "live") |
+| Found in build | <version>, e.g. `0.3.0-rc.2 · a1b2c3d` (from the UAT banner or `/api/v1/health`) |
+| Fixed in build | – (filled when fixed) |
 | Found by | Robert · QA agent |
 | Golden case that should have caught it | <id> or "none — add one" |
 
