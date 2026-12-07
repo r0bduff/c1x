@@ -26,7 +26,7 @@ This story is complete when Robert can deploy a `release/*` branch to UAT with o
    2. Runs `ci.yml` first; stops if it fails.
    3. If the head commit already has a `v<version>-rc.*` tag, reuses it; otherwise creates `v<version>-rc.<n>` with n = 1 + the number of existing rc tags for that version.
    4. Builds the image with ST-01's build arguments and pushes tags `uat` and `<version>-rc.<n>`.
-   5. Writes a job summary: version, commit, and "The VM picks this up within about 5 minutes; check `https://uat.c1x.duffhome.net/api/v1/health` shows `<version>-rc.<n>`."
+   5. Writes a job summary: version, commit, and "The VM picks this up within about 5 minutes; check `https://c1x-uat.duffhome.net/api/v1/health` shows `<version>-rc.<n>`."
 2. **`publish.yml`** (push to `main`):
    1. Ignores pushes that only touch `docs/**`, `prototypes/**` or `**/*.md` (RP-D10).
    2. Reads `VersionPrefix`. If tag `v<version>` already exists on a different commit, fails with "Version <version> is already released. App changes reach main only through a release branch." and deploys nothing. If it exists on this commit (a re-run), rebuilds without re-tagging.

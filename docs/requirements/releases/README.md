@@ -76,7 +76,7 @@ main ─────────────────────────
 
 1. **Plan:** create `REL-<version>.md` (status `Planned`) and the branch `release/<version>` from `main`; set `VersionPrefix` on it.
 2. **Fill:** each epic in scope builds as usual (stories → epic branch). When the epic is `Complete`, PR `epic/EP-<Name>` → `release/<version>`.
-3. **Deploy:** in GitHub Actions run **Deploy to UAT** on `release/<version>`. Within ~5 minutes `uat.c1x.duffhome.net` shows the new rc. Set the record to `In UAT` and add the build to its table.
+3. **Deploy:** in GitHub Actions run **Deploy to UAT** on `release/<version>`. Within ~5 minutes `c1x-uat.duffhome.net` shows the new rc. Set the record to `In UAT` and add the build to its table.
 4. **Test:** Robert (and/or the QA agent) tests that rc. Defects get `DF-NNN` files with "Found in build"; fixes go on `fix/DF-NNN` from the release branch and PR back into it. Redeploy → next rc. Repeat.
 5. **Approve:** when an rc passes, write the release notes, add the `CHANGELOG.md` section, and set the record to `Approved` naming that rc. The approved rc must be the branch head (redeploy if anything was added after it).
 6. **Release:** merge `main` into the release branch first if `main` moved (then redeploy and retest). PR `release/<version>` → `main`; the release gate checks it; Robert merges. Publish tags `v<version>`, deploys and creates the GitHub Release.

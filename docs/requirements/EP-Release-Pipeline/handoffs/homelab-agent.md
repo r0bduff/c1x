@@ -4,7 +4,7 @@ For: the homelab agent, which owns the C1X Proxmox VM, its Cloudflare Tunnel and
 From: Robert, 2026-12-07. Requirements: [EP-Release-Pipeline](../epic.md), decisions RP-D14–RP-D19 and RP-D21 in [decisions.md](../decisions.md).
 
 ## What and why
-C1X is getting a **UAT environment**: a private second copy of the site at `uat.c1x.duffhome.net`, where Robert (and a QA agent) test a release before it goes live. It runs on the **same VM** as production, as a **fully separate stack**:
+C1X is getting a **UAT environment**: a private second copy of the site at `c1x-uat.duffhome.net`, where Robert (and a QA agent) test a release before it goes live. It runs on the **same VM** as production, as a **fully separate stack**:
 - its own compose project, network, Postgres database and volume, and Cloudflare Tunnel connector;
 - nothing in it can reach the production database;
 - it is private behind **Cloudflare Access**;
@@ -30,8 +30,8 @@ The work comes in two phases:
 | A2 | **Folder.** Create `/opt/c1x-uat`, owned like `/opt/c1x`. | Folder exists; nothing from `/opt/c1x` is copied or linked into it. |
 | A3 | **Secrets file.** Create `/opt/c1x-uat/.env` (mode `600`) with `UAT_POSTGRES_PASSWORD=` set to a fresh random value, e.g. `openssl rand -base64 32 \| tr -d '/+='`. It must differ from production's password. | `ls -l` shows `-rw-------`; the value doesn't match production's `.env`. |
 | A4 | **Service token.** In Zero Trust → Access → Service Auth, create `c1x-qa-agent` first, so A5 can use it, with a 1-year duration. Give the **Client ID** and **Client Secret** to Robert directly. The secret is shown only once. Note the expiry date for Robert. | Robert confirms he has both values. Neither appears in any file, log or transcript you keep. |
-| A5 | **Cloudflare Access first.** In Zero Trust → Access → Applications, add a **self-hosted** application for `uat.c1x.duffhome.net`, covering the whole hostname and all paths. Session duration 24 h. Two policies: **"Robert"**, action *Allow*, include Robert's email address, login method *One-time PIN* (ask Robert for the address; don't write it in the repo, which is public); **"QA agent"**, action *Service Auth*, include service token `c1x-qa-agent` (A4). Do this **before** A6, so the hostname is never public, even briefly. | The application is listed with both policies. |
-| A6 | **Tunnel.** Create a **new** tunnel `c1x-uat`; don't reuse the production tunnel. Public hostname `uat.c1x.duffhome.net` → service `http://app:8080`. That name resolves inside the UAT compose network, where the `c1x-uat` connector runs. Add its token to `/opt/c1x-uat/.env` as `UAT_TUNNEL_TOKEN=`. Don't run a connector yet. | The tunnel shows in the dashboard as inactive; the DNS record exists; `.env` holds both variables. |
+| A5 | **Cloudflare Access first.** In Zero Trust → Access → Applications, add a **self-hosted** application for `c1x-uat.duffhome.net`, covering the whole hostname and all paths. Session duration 24 h. Two policies: **"Robert"**, action *Allow*, include Robert's email address, login method *One-time PIN* (ask Robert for the address; don't write it in the repo, which is public); **"QA agent"**, action *Service Auth*, include service token `c1x-qa-agent` (A4). Do this **before** A6, so the hostname is never public, even briefly. | The application is listed with both policies. |
+| A6 | **Tunnel.** Create a **new** tunnel `c1x-uat`; don't reuse the production tunnel. Public hostname `c1x-uat.duffhome.net` → service `http://app:8080`. That name resolves inside the UAT compose network, where the `c1x-uat` connector runs. Add its token to `/opt/c1x-uat/.env` as `UAT_TUNNEL_TOKEN=`. Don't run a connector yet. | The tunnel shows in the dashboard as inactive; the DNS record exists; `.env` holds both variables. |
 | A7 | **Report.** Tell Robert Phase A is done, with A1's numbers, the token expiry date, and anything that differs from this note. | – |
 
 ## Phase B: after release 0.2.0 and the first *Deploy to UAT*
@@ -45,7 +45,7 @@ Robert will tell you when it's time. Follow `deploy/HANDOFF-uat.md` from the rep
 3. Add the UAT stack to the existing update timer: same 5-minute pull, `docker compose -p c1x-uat -f docker-compose.uat.yml pull` then `up -d` in `/opt/c1x-uat` only.
 4. Install the documented **UAT database reset** script, with its guard: it refuses to run unless the target volume belongs to the `c1x-uat` project, and asks for typed confirmation.
 5. Checks from outside:
-   - an unsigned request to `https://uat.c1x.duffhome.net/api/v1/health` is redirected to Cloudflare sign-in;
+   - an unsigned request to `https://c1x-uat.duffhome.net/api/v1/health` is redirected to Cloudflare sign-in;
    - with the `CF-Access-Client-Id` / `CF-Access-Client-Secret` headers it returns 200 with `"environment": "UAT"` and a `0.3.0-rc.N` version (normally `-rc.1`; higher if Robert redeployed);
    - production health is unchanged.
 6. Record headroom again, as in A1, and report to Robert. That completes Gate RP-G1 on your side.
