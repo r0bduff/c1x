@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
 using Plans.Core.Results;
@@ -85,6 +86,6 @@ public sealed record ConfigureResult
         new(ConfigureOutcome.Ok, Required(plan), Required(inputs), Immutable.Copy(notices),
             Immutable.Copy(validation), Required(reference), Required(result));
 
-    private static T Required<T>(T value) where T : class =>
-        value ?? throw new ArgumentNullException(nameof(value));
+    private static T Required<T>(T value, [CallerArgumentExpression(nameof(value))] string? name = null) where T : class =>
+        value ?? throw new ArgumentNullException(name);
 }

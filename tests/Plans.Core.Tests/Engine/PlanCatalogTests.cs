@@ -154,6 +154,47 @@ public class PlanCatalogTests
     }
 
     [Fact]
+    public void ST05_Req2_BadStockIdsFailRegistration()
+    {
+        // Review fix: otherwise the plan starts and then fails every configure call.
+        var plan = new StubPlan("shelf", 1) { StockIds = ["2x4", null!, " ", "2x4"] };
+
+        var error = Assert.Throws<InvalidOperationException>(() => new PlanCatalog([plan]));
+
+        Assert.Contains("shelf@1", error.Message);
+        Assert.Contains("StockIds has an empty entry", error.Message);
+        Assert.Contains("StockIds lists \"2x4\" more than once", error.Message);
+    }
+
+    [Fact]
+    public void ST05_AC3_NullSchemaAndNullStockIdsAreBothReported()
+    {
+        var plan = new StubPlan("shelf", 1) { Schema = null!, StockIds = null! };
+
+        var error = Assert.Throws<InvalidOperationException>(() => new PlanCatalog([plan]));
+
+        Assert.Contains("Schema is null", error.Message);
+        Assert.Contains("StockIds is null", error.Message);
+    }
+
+    [Theory]
+    [InlineData("", "Test")]
+    [InlineData(" ", "Test")]
+    [InlineData(null, "Test")]
+    [InlineData("Shelf", "")]
+    [InlineData("Shelf", null)]
+    public void ST05_Req1_BlankNameOrCategoryFailsRegistration(string? name, string? category)
+    {
+        var stub = new StubPlan("shelf", 1);
+        var broken = new StubPlan("shelf", 1) { Identity = stub.Identity with { Name = name!, Category = category! } };
+
+        var error = Assert.Throws<InvalidOperationException>(() => new PlanCatalog([broken]));
+
+        Assert.Contains("shelf@1", error.Message);
+        Assert.Contains(name is null or "" or " " ? "Name" : "Category", error.Message);
+    }
+
+    [Fact]
     public void ST05_Req4_CatalogRefToAnUnsupportedCatalogFailsRegistration()
     {
         var schema = new InputSchema(

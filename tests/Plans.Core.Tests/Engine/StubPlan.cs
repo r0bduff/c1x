@@ -8,15 +8,15 @@ namespace Plans.Core.Tests.Engine;
 /// <summary>A plan with whatever identity and schema a catalog test needs; never configured.</summary>
 internal sealed class StubPlan(string id, int version, InputSchema? schema = null) : IPlanGenerator
 {
-    public PlanIdentity Identity { get; } = new()
+    public PlanIdentity Identity { get; init; } = new()
     {
         Id = id, Version = version, Name = $"Stub {id}", Status = PlanStatus.Coming,
         Access = PlanAccess.Free, Category = "Test",
     };
 
-    public InputSchema Schema { get; } = schema ?? new([]);
+    public InputSchema Schema { get; init; } = schema ?? new([]);
 
-    public IReadOnlyList<string> StockIds { get; } = [];
+    public IReadOnlyList<string> StockIds { get; init; } = [];
 
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference) => [];
 
