@@ -1,6 +1,16 @@
-# Local testing override: builds the image from source and exposes it on localhost:8080.
+# Local testing override. Needs a .env next to these files (copy .env.example).
+#
+# Whole stack, built from source, on http://localhost:8080:
 #   cd deploy
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build app db
+#
+# Just the database, for `dotnet run` / debugging the API from VS Code (ST-07):
+#   cd deploy
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d db
+# then run the API in Development; appsettings.Development.json points it at localhost:5432
+# with the password from .env.example. If your .env uses a different POSTGRES_PASSWORD, set
+# ConnectionStrings__Plans to match. The app creates and seeds the tables itself on start.
+#
 # (Leave out cloudflared locally.)
 
 services:
@@ -13,3 +23,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
     ports:
       - "8080:8080"
+
+  db:
+    # Published to this PC only (127.0.0.1), never to the network, so `dotnet run` can reach it.
+    ports:
+      - "127.0.0.1:5432:5432"
