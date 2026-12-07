@@ -1,9 +1,20 @@
+using Plans.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi(); // serves the OpenAPI document at /openapi/v1.json
 
+// PostgreSQL + the reference-data provider (ST-07). The connection string comes from
+// ConnectionStrings:Plans (env ConnectionStrings__Plans); start-up stops with a clear message
+// if it's missing.
+builder.Services.AddPlansData(builder.Configuration.GetConnectionString("Plans"));
+
 var app = builder.Build();
+
+// Apply pending migrations (creates tables and seed rows on a fresh database) and load the
+// reference data, before serving any request (PE-D16).
+app.Services.PreparePlansDatabase();
 
 if (app.Environment.IsDevelopment())
 {
