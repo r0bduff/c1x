@@ -1,5 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- EF Core + Npgsql packages get added here when the catalog tables arrive (M1/M2). -->
+  <!-- EF Core + Npgsql (ST-07). Versions pinned; EF Core matches global.json's .NET 10. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <!-- Design-time only: lets `dotnet ef migrations add` run against this project. Not shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Plans.Core\Plans.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Plans.Data.Tests" />
+  </ItemGroup>
 
 </Project>
