@@ -18,6 +18,16 @@ public class StartupConfigurationTests
     }
 
     [Fact]
+    public void ST08_Req7_AddPlansDataRegistersTheRealDatabaseStartup()
+    {
+        // The API tests swap this step out to run without a database; production must not.
+        var registration = Assert.Single(new ServiceCollection().AddPlansData("Host=x"),
+            d => d.ServiceType == typeof(IPlansDatabaseStartup));
+
+        Assert.Equal(typeof(PlansDatabaseStartup), registration.ImplementationType);
+    }
+
+    [Fact]
     public void ST07_Req6_AppStartFailsClearlyWithoutAConnectionString()
     {
         using var app = new PlansAppFactory(connectionString: null);

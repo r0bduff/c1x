@@ -1,0 +1,137 @@
+using System.Net;
+using System.Text.Json;
+using Plans.Api.Tests.Infrastructure;
+using Plans.Core.Tests.Engine;
+
+namespace Plans.Api.Tests;
+
+/// <summary>ST-08 Req 2: <c>GET /api/v1/plans/{id}</c>.</summary>
+public class DescribePlanTests
+{
+    [Fact]
+    public async Task ST08_AC2_ReturnsTheIdentityAndEveryInputWithItsTypeSpecificFields()
+    {
+        using var app = new ApiFactory();
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/test-shelf");
+
+        Assert.Equal("test-shelf", plan.Str("id"));
+        Assert.Equal(1, plan.GetProperty("version").GetInt32());
+        Assert.Equal("Test shelf", plan.Str("name"));
+        Assert.Equal("live", plan.Str("status"));
+        Assert.Equal("free", plan.Str("access"));
+        Assert.Equal("Test", plan.Str("category"));
+
+        var inputs = plan.Items("inputs");
+        Assert.Equal(["width", "shelves", "finish", "tote", "customToteHeight", "ceilingHeight"],
+            inputs.Select(i => i.Str("key")));
+
+        var width = inputs[0];
+        Assert.Equal("number", width.Str("type"));
+        Assert.Equal("Width", width.Str("label"));
+        Assert.Equal("Size", width.Str("group"));
+        Assert.Equal(10, width.GetProperty("order").GetInt32());
+        Assert.Equal(JsonValueKind.Null, width.GetProperty("help").ValueKind);
+        Assert.Equal(JsonValueKind.Null, width.GetProperty("visibleWhen").ValueKind);
+        Assert.Equal("in", width.Str("unit"));
+        Assert.Equal(12m, width.GetProperty("min").GetDecimal());
+        Assert.Equal(48m, width.GetProperty("max").GetDecimal());
+        Assert.Equal(0.5m, width.GetProperty("step").GetDecimal());
+        Assert.Equal(30m, width.GetProperty("default").GetDecimal());
+        Assert.False(width.GetProperty("optional").GetBoolean());
+
+        Assert.Equal("count", inputs[1].Str("unit"));
+
+        var finish = inputs[2];
+        Assert.Equal("choice", finish.Str("type"));
+        Assert.Equal("natural", finish.Str("default"));
+        Assert.Equal([("natural", "Natural"), ("painted", "Painted")],
+            finish.Items("options").Select(o => (o.Str("value"), o.Str("label"))));
+
+        var tote = inputs[3];
+        Assert.Equal("catalog-ref", tote.Str("type"));
+        Assert.Equal("totes", tote.Str("catalog"));
+        Assert.True(tote.GetProperty("allowCustom").GetBoolean());
+        Assert.Equal("greenmade-27", tote.Str("default"));
+
+        var customHeight = inputs[4].GetProperty("visibleWhen");
+        Assert.Equal("tote", customHeight.Str("key"));
+        Assert.Equal("custom", customHeight.Str("value"));
+
+        var ceiling = inputs[5];
+        Assert.Equal(JsonValueKind.Null, ceiling.GetProperty("default").ValueKind);
+        Assert.True(ceiling.GetProperty("optional").GetBoolean());
+    }
+
+    [Fact]
+    public async Task ST08_AC2_ReturnsTheActiveTotesFromTheProvider()
+    {
+        using var app = new ApiFactory();
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/test-shelf");
+
+        var totes = plan.GetProperty("catalogs").Items("totes");
+
+        // Active totes only: the retired one is left out (PE-D12).
+        Assert.Equal(["greenmade-27", "hdx-27"], totes.Select(t => t.Str("id")));
+        var greenmade = totes[0];
+        var expected = InMemoryReferenceDataProvider.Greenmade27;
+        Assert.Equal(
+            ["id", "displayName", "brand", "store", "verified", "rimWidth", "depth", "heightWithLid", "lipHeight"],
+            greenmade.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(expected.DisplayName, greenmade.Str("displayName"));
+        Assert.Equal(expected.Brand, greenmade.Str("brand"));
+        Assert.Equal(expected.Store, greenmade.Str("store"));
+        Assert.True(greenmade.GetProperty("verified").GetBoolean());
+        Assert.Equal(expected.RimWidth, greenmade.GetProperty("rimWidth").GetDecimal());
+        Assert.Equal(expected.Depth, greenmade.GetProperty("depth").GetDecimal());
+        Assert.Equal(expected.HeightWithLid, greenmade.GetProperty("heightWithLid").GetDecimal());
+        Assert.Equal(expected.LipHeight, greenmade.GetProperty("lipHeight").GetDecimal());
+        Assert.False(totes[1].GetProperty("verified").GetBoolean());
+    }
+
+    [Fact]
+    public async Task ST08_Req2_DescribesBoolAndRepeatingGroupInputs()
+    {
+        using var app = new ApiFactory { Plans = [new FormPlan()] };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
+
+        Assert.Equal("coming", plan.Str("status"));
+        Assert.Equal("paid", plan.Str("access"));
+
+        var inputs = plan.Items("inputs");
+        var wheels = inputs[0];
+        Assert.Equal("bool", wheels.Str("type"));
+        Assert.True(wheels.GetProperty("default").GetBoolean());
+        Assert.Equal("Adds a caster under each corner.", wheels.Str("help"));
+
+        var bins = inputs[1];
+        Assert.Equal("repeating-group", bins.Str("type"));
+        Assert.Equal(1, bins.GetProperty("minItems").GetInt32());
+        Assert.Equal(4, bins.GetProperty("maxItems").GetInt32());
+        Assert.Equal(2, bins.GetProperty("defaultItems").GetInt32());
+        var items = bins.Items("items");
+        Assert.Equal(["catalog-ref", "number"], items.Select(i => i.Str("type")));
+        Assert.Equal("height", items[1].Str("key"));
+
+        // A catalog referenced only inside a group is still served.
+        Assert.Equal(2, plan.GetProperty("catalogs").Items("totes").Length);
+    }
+
+    [Fact]
+    public async Task ST08_Req2_NoTotesWhenTheSchemaReferencesNoCatalog()
+    {
+        using var app = new ApiFactory { Plans = [new FormPlan(withTotes: false)] };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
+
+        Assert.Equal(JsonValueKind.Null, plan.GetProperty("catalogs").GetProperty("totes").ValueKind);
+    }
+
+    [Fact]
+    public async Task ST08_AC6_UnknownPlanIdIs404ProblemDetails()
+    {
+        using var app = new ApiFactory();
+
+        var response = await app.CreateClient().GetAsync("/api/v1/plans/no-such-plan");
+
+        await Http.AssertProblem(response, HttpStatusCode.NotFound);
+    }
+}

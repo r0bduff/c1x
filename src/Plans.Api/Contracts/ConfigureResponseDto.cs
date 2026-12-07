@@ -1,0 +1,227 @@
+using System.Text.Json.Serialization;
+using Plans.Core.Engine;
+using Plans.Core.Inputs;
+using Plans.Core.Reference;
+using Plans.Core.Results;
+
+namespace Plans.Api.Contracts;
+
+/// <summary>The outcome of a configure call that found its plan.</summary>
+public enum ConfigureOutcomeDto
+{
+    /// <summary>No errors: the model is present (warnings may be too).</summary>
+    Ok,
+
+    /// <summary>At least one validation error: the model lists are empty (PE-D14).</summary>
+    Invalid,
+}
+
+/// <summary>
+/// Everything one configure call produced (ST-08 Req 3). Returned with 200 for both outcomes:
+/// an <c>invalid</c> result is an answer about the inputs, not an HTTP error (PE-D14).
+/// </summary>
+public sealed record ConfigureResponseDto
+{
+    /// <summary>The plan version that answered (the latest when none was asked for).</summary>
+    public required PlanRefDto Plan { get; init; }
+
+    public required ConfigureOutcomeDto Outcome { get; init; }
+
+    /// <summary>
+    /// The clean inputs in canonical text form (ST-04 Req 6), the same form a URL carries:
+    /// visible inputs only, group fields as <c>group[i].field</c>, keys in ordinal order.
+    /// </summary>
+    public required IReadOnlyDictionary<string, string> Inputs { get; init; }
+
+    /// <summary>What was snapped, clamped, replaced or ignored on the way in.</summary>
+    public required IReadOnlyList<InputNoticeDto> Notices { get; init; }
+
+    /// <summary>The plan's errors and warnings.</summary>
+    public required IReadOnlyList<ValidationMessageDto> Validation { get; init; }
+
+    /// <summary>The reference specs the plan was given (PE-D12).</summary>
+    public required ReferenceSnapshotDto Reference { get; init; }
+
+    /// <summary>Empty when <c>invalid</c>.</summary>
+    public required IReadOnlyList<PartDto> Parts { get; init; }
+
+    /// <summary>Empty when <c>invalid</c>.</summary>
+    public required IReadOnlyList<HardwareItemDto> Hardware { get; init; }
+
+    /// <summary>Empty when <c>invalid</c>.</summary>
+    public required IReadOnlyList<AssemblyStepDto> Steps { get; init; }
+
+    /// <summary>Empty when <c>invalid</c>.</summary>
+    public required IReadOnlyList<SummaryValueDto> Summary { get; init; }
+
+    /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
+    public static ConfigureResponseDto From(ConfigureResult result)
+    {
+        if (result.Outcome == ConfigureOutcome.NotFound || result.Plan is null || result.Reference is null)
+            throw new ArgumentException("A NotFound result has no response body; return 404 instead.", nameof(result));
+
+        var model = result.Result;
+        return new()
+        {
+            Plan = new(result.Plan.Id, result.Plan.Version),
+            Outcome = result.Outcome == ConfigureOutcome.Ok ? ConfigureOutcomeDto.Ok : ConfigureOutcomeDto.Invalid,
+            Inputs = result.Inputs,
+            Notices = [.. result.Notices.Select(InputNoticeDto.From)],
+            Validation = [.. result.Validation.Select(ValidationMessageDto.From)],
+            Reference = ReferenceSnapshotDto.From(result.Reference),
+            Parts = model is null ? [] : [.. model.Parts.Select(PartDto.From)],
+            Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
+            Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
+            Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
+        };
+    }
+}
+
+/// <summary>Which plan version answered.</summary>
+public sealed record PlanRefDto(string Id, int Version);
+
+/// <summary>
+/// A value the engine changed, ignored or replaced (ST-04): <c>rawValue</c> is what was sent,
+/// <c>usedValue</c> what was used (null when nothing was).
+/// </summary>
+public sealed record InputNoticeDto(string InputKey, InputNoticeKind Kind, string Message, string? RawValue, string? UsedValue)
+{
+    public static InputNoticeDto From(InputNotice notice) =>
+        new(notice.InputKey, notice.Kind, notice.Message, notice.RawValue, notice.UsedValue);
+}
+
+/// <summary>An error (blocks the model) or a warning (advice), with the numbers involved.</summary>
+public sealed record ValidationMessageDto(
+    ValidationSeverity Severity,
+    string Code,
+    string? InputKey,
+    string Message,
+    IReadOnlyDictionary<string, decimal> Values)
+{
+    public static ValidationMessageDto From(ValidationMessage message) =>
+        new(message.Severity, message.Code, message.InputKey, message.Message, message.Values);
+}
+
+/// <summary>The specs a configure call used: totes by input key, stock by id.</summary>
+public sealed record ReferenceSnapshotDto(
+    IReadOnlyDictionary<string, ToteSpecDto> Totes,
+    IReadOnlyDictionary<string, StockSpecDto> Stock)
+{
+    public static ReferenceSnapshotDto From(ReferenceValues reference) => new(
+        reference.Totes.ToDictionary(pair => pair.Key, pair => ToteSpecDto.From(pair.Value), StringComparer.Ordinal),
+        reference.Stock.ToDictionary(pair => pair.Key, pair => StockSpecDto.From(pair.Value), StringComparer.Ordinal));
+}
+
+/// <summary>A tote model's full spec, as the plan received it. Lengths in decimal inches.</summary>
+public sealed record ToteSpecDto(
+    string Id,
+    string DisplayName,
+    string Brand,
+    string Model,
+    string Store,
+    decimal NominalGallons,
+    decimal RimWidth,
+    decimal Depth,
+    decimal HeightWithLid,
+    decimal LipHeight,
+    decimal RimThickness,
+    bool Verified)
+{
+    public static ToteSpecDto From(ToteSpec tote) => new(
+        tote.Id, tote.DisplayName, tote.Brand, tote.Model, tote.Store, tote.NominalGallons,
+        tote.RimWidth, tote.Depth, tote.HeightWithLid, tote.LipHeight, tote.RimThickness, tote.Verified);
+}
+
+/// <summary>A lumber stock's actual sizes and the lengths it is sold in (inches).</summary>
+public sealed record StockSpecDto(
+    string Id,
+    string DisplayName,
+    decimal ActualThickness,
+    decimal ActualWidth,
+    bool Treated,
+    IReadOnlyList<decimal> LengthsAvailable)
+{
+    public static StockSpecDto From(StockSpec stock) => new(
+        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable);
+}
+
+/// <summary>A purchased item and how many.</summary>
+public sealed record HardwareItemDto(string Code, string Name, int Quantity, HardwareUnit Unit, string? Note)
+{
+    public static HardwareItemDto From(HardwareItem item) => new(item.Code, item.Name, item.Quantity, item.Unit, item.Note);
+}
+
+/// <summary>One assembly step and the part numbers and hardware it uses.</summary>
+public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, IReadOnlyList<string> PartNumbers,
+    IReadOnlyList<string> HardwareCodes)
+{
+    public static AssemblyStepDto From(AssemblyStep step) =>
+        new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes);
+}
+
+/// <summary>
+/// A labelled result (PE-D9). A polymorphic type: <c>kind</c> is <c>single</c> (one number) or
+/// <c>table</c>.
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(SingleSummaryValueDto), "single")]
+[JsonDerivedType(typeof(TableSummaryValueDto), "table")]
+public abstract record SummaryValueDto
+{
+    public required string Key { get; init; }
+    public required string Label { get; init; }
+
+    /// <summary>Shown in the headline strip.</summary>
+    public required bool IsHeadline { get; init; }
+
+    public static SummaryValueDto From(SummaryValue value) => value switch
+    {
+        SingleSummaryValue single => new SingleSummaryValueDto
+        {
+            Key = single.Key, Label = single.Label, IsHeadline = single.IsHeadline,
+            Value = single.Value, Unit = single.Unit, Text = DisplayText.For(single.Value, single.Unit),
+        },
+        TableSummaryValue table => new TableSummaryValueDto
+        {
+            Key = table.Key, Label = table.Label, IsHeadline = table.IsHeadline,
+            Columns = table.Columns,
+            Rows = [.. table.Rows.Select(row => (IReadOnlyList<SummaryCellDto>)[.. row.Select(SummaryCellDto.From)])],
+        },
+        _ => throw new NotSupportedException($"Summary value {value.GetType().Name} has no API shape."),
+    };
+}
+
+/// <summary>One labelled number with its display text, e.g. Wide 114 in, <c>114"</c>.</summary>
+public sealed record SingleSummaryValueDto : SummaryValueDto
+{
+    public required decimal Value { get; init; }
+    public required SummaryUnit Unit { get; init; }
+    public required string Text { get; init; }
+}
+
+/// <summary>A small labelled table, e.g. Rail heights: Row / Rail top.</summary>
+public sealed record TableSummaryValueDto : SummaryValueDto
+{
+    public required IReadOnlyList<string> Columns { get; init; }
+
+    /// <summary>One cell per column in every row.</summary>
+    public required IReadOnlyList<IReadOnlyList<SummaryCellDto>> Rows { get; init; }
+}
+
+/// <summary>A table cell: <c>kind</c> is <c>text</c> or <c>number</c> (with its unit and display text).</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(TextCellDto), "text")]
+[JsonDerivedType(typeof(NumberCellDto), "number")]
+public abstract record SummaryCellDto
+{
+    public static SummaryCellDto From(SummaryCell cell) => cell switch
+    {
+        TextCell text => new TextCellDto(text.Text),
+        NumberCell number => new NumberCellDto(number.Value, number.Unit, DisplayText.For(number.Value, number.Unit)),
+        _ => throw new NotSupportedException($"Summary cell {cell.GetType().Name} has no API shape."),
+    };
+}
+
+public sealed record TextCellDto(string Text) : SummaryCellDto;
+
+public sealed record NumberCellDto(decimal Value, SummaryUnit Unit, string Text) : SummaryCellDto;
