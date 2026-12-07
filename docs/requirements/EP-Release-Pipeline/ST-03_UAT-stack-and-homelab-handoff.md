@@ -13,7 +13,7 @@
 To define the UAT stack and hand the VM work to the homelab agent in one clear note, so Robert gets a private, separate copy of the site to test releases on, because the homelab agent owns the VM and needs exact, self-contained instructions.
 
 ## Definition of done
-This story is complete when the repo has a UAT compose file and a handoff note that the homelab agent can follow without asking questions, and (at Gate RP-G1) `uat.c1x.duffhome.net` serves the UAT image behind Cloudflare Access.
+This story is complete when the repo has a UAT compose file and a handoff note that the homelab agent can follow without asking questions, and (at Gate RP-G1) `c1x-uat.duffhome.net` serves the UAT image behind Cloudflare Access.
 
 ## Verified when
 1. `deploy/docker-compose.uat.yml` starts an app and database that share nothing with the production stack.
@@ -30,8 +30,8 @@ This story is complete when the repo has a UAT compose file and a handoff note t
    - No ports published to the host. Resource limits: app 512 MB, database 256 MB.
 2. **Handoff note** `deploy/HANDOFF-uat.md` for the homelab agent. Phase A of the homelab work (headroom, `/opt/c1x-uat`, the `c1x-uat` tunnel, the Access application and service token, the `.env` secrets) is handed off early from [handoffs/homelab-agent.md](handoffs/homelab-agent.md); this note is **Phase B** and must use the same names (`/opt/c1x-uat`, tunnel `c1x-uat`, `UAT_TUNNEL_TOKEN`, `UAT_POSTGRES_PASSWORD`, service token `c1x-qa-agent`). It covers:
    1. Where the UAT stack lives on the VM (alongside `/opt/c1x`, e.g. `/opt/c1x-uat`) and that it must not join the production network or mount its volume.
-   2. A second Cloudflare Tunnel (or a second connector) routing `uat.c1x.duffhome.net` → the UAT app.
-   3. A **Cloudflare Access** application for `uat.c1x.duffhome.net`: allow Robert's email by one-time code, and allow a service token named `c1x-qa-agent` (Service Auth). Hand the token's client id and secret to Robert directly; never write them in the repo or a log.
+   2. A second Cloudflare Tunnel (or a second connector) routing `c1x-uat.duffhome.net` → the UAT app.
+   3. A **Cloudflare Access** application for `c1x-uat.duffhome.net`: allow Robert's email by one-time code, and allow a service token named `c1x-qa-agent` (Service Auth). Hand the token's client id and secret to Robert directly; never write them in the repo or a log.
    4. Add the `uat` image to the existing update timer (same 5-minute pull), restarting only the UAT stack.
    5. A documented reset command that stops the UAT app, deletes the UAT database volume and starts the stack again (migrations reseed it), plus a guard so it can't touch the production volume.
    6. The VM's memory and disk headroom before and after (expect roughly +0.5 GB RAM), and what to do if it's tight.
@@ -49,7 +49,7 @@ This story is complete when the repo has a UAT compose file and a handoff note t
 2. **ST-03.AC2** Locally, the UAT compose (with a local image and without `cloudflared`) starts, runs migrations into its own database and reports `environment: UAT` from the health endpoint.
 3. **ST-03.AC3** The handoff note covers items 2.1–2.7 (for 2.2, 2.3 and 2.6, a check that Phase A was done is enough), each with a check and its expected result, and its names match the homelab brief.
 4. **ST-03.AC4** No secret value appears in any committed file.
-5. **ST-03.AC5** (Gate RP-G1, verified by Robert) An unsigned request to `https://uat.c1x.duffhome.net/api/v1/health` is redirected to Cloudflare's sign-in. With Robert's code, or with the service token headers, it returns 200 with a `-rc.` version.
+5. **ST-03.AC5** (Gate RP-G1, verified by Robert) An unsigned request to `https://c1x-uat.duffhome.net/api/v1/health` is redirected to Cloudflare's sign-in. With Robert's code, or with the service token headers, it returns 200 with a `-rc.` version.
 
 ## Questions
 (none — build agents add questions here and set the story to Blocked)

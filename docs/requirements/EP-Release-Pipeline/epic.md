@@ -16,7 +16,7 @@ Every push to `main` goes straight to the live site, and nothing gets tested any
 
 ## Goals
 - Every build that leaves CI has a version: production `0.3.0`, UAT `0.3.0-rc.2`, visible on the site and in `/api/v1/health`.
-- A "Deploy to UAT" button that builds a release branch for `uat.c1x.duffhome.net`, private behind Cloudflare Access.
+- A "Deploy to UAT" button that builds a release branch for `c1x-uat.duffhome.net`, private behind Cloudflare Access.
 - `main` only accepts releases that were deployed to UAT and approved.
 - Releases are tracked in `docs/requirements/releases/` and summarized in `CHANGELOG.md` and GitHub Releases.
 - The QA agent is defined in the repo, can reach UAT with a service token, and has a smoke test to run.

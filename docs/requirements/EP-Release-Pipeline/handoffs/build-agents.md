@@ -6,7 +6,7 @@ From: Robert, 2026-12-07. Status: all five stories `Ready`; every decision in [d
 ## What you're building and why
 Today every push to `main` deploys straight to the live site, untested. This epic adds:
 - a version on every build (`0.2.0` live, `0.3.0-rc.2` in UAT), shown in `/api/v1/health` and on the site;
-- a **Deploy to UAT** button that builds a `release/*` branch for a private copy of the site at `uat.c1x.duffhome.net`;
+- a **Deploy to UAT** button that builds a `release/*` branch for a private copy of the site at `c1x-uat.duffhome.net`;
 - a release gate so `main` only accepts releases that were deployed to UAT and approved;
 - a QA agent that can reach UAT with a Cloudflare Access service token.
 

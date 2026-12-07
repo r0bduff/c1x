@@ -35,7 +35,7 @@ Status: every row is **Decided**. Robert agreed to all of them on 2026-12-06 (Ga
 
 | ID | Decision | Why | Status |
 |---|---|---|---|
-| RP-D14 | **UAT at `uat.c1x.duffhome.net`**, a second stack on the same VM: image tag `uat`, `ASPNETCORE_ENVIRONMENT=UAT`, its own database seeded by migrations only, never production data. | Agreed in the proposal; costs nothing extra to host. | Decided |
+| RP-D14 | **UAT at `c1x-uat.duffhome.net`**, a second stack on the same VM: image tag `uat`, `ASPNETCORE_ENVIRONMENT=UAT`, its own database seeded by migrations only, never production data. | Agreed in the proposal; costs nothing extra to host. | Decided |
 | RP-D15 | **Deploy is a button:** a manually started GitHub Actions run on a `release/*` branch. One release is in UAT at a time; a new deploy replaces it. The VM's existing 5-minute update picks it up. | Auto-deploy would let two branches overwrite each other. | Decided |
 | RP-D16 | **UAT is fully separate from production:** its own compose project, network, database volume and tunnel connector. Nothing in the UAT stack can reach the production database, even by mistake. | Robert agreed (2026-12-06). | Decided |
 | RP-D17 | **UAT is private:** Cloudflare Access in front of the whole hostname. Robert signs in with an emailed one-time code; agents use a Cloudflare Access **service token** (client id + secret sent as headers). | Unreleased work stays private though the repo is public; agents can't do email codes. | Decided |
