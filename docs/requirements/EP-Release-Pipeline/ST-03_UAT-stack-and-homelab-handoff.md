@@ -1,0 +1,58 @@
+# ST-03: UAT stack and homelab handoff
+
+| Field | Value |
+|---|---|
+| Epic | EP-Release-Pipeline |
+| Type | Story |
+| Agent | Back end (repo side); homelab agent (VM side, from the handoff) |
+| Status | Tracked in [epic.md](epic.md) only |
+| Depends on | ST-01 |
+| Design refs | [decisions.md](decisions.md) RP-D14–RP-D17, RP-D19, RP-D21; CLAUDE.md §7 |
+
+## Intent
+To define the UAT stack and hand the VM work to the homelab agent in one clear note, so Robert gets a private, separate copy of the site to test releases on, because the homelab agent owns the VM and needs exact, self-contained instructions.
+
+## Definition of done
+This story is complete when the repo has a UAT compose file and a handoff note that the homelab agent can follow without asking questions, and (at Gate RP-G1) `uat.c1x.duffhome.net` serves the UAT image behind Cloudflare Access.
+
+## Verified when
+1. `deploy/docker-compose.uat.yml` starts an app and database that share nothing with the production stack.
+2. The handoff note lists every VM, tunnel and Cloudflare step, with how to check each.
+3. At RP-G1, opening the UAT address asks for an email code, and the health endpoint shows a `-rc.` version and environment `UAT`.
+
+## Requirements
+1. **`deploy/docker-compose.uat.yml`**, a separate compose project (`name: c1x-uat`):
+   - app image `ghcr.io/r0bduff/c1x-app:uat`, `ASPNETCORE_ENVIRONMENT=UAT`;
+   - its own Postgres service and named volume;
+   - its own network;
+   - its own `cloudflared` connector using a UAT tunnel token;
+   - secrets from its own `.env` (`UAT_POSTGRES_PASSWORD`, `UAT_TUNNEL_TOKEN`), with `deploy/.env.uat.example`.
+   - No ports published to the host. Resource limits: app 512 MB, database 256 MB.
+2. **Handoff note** `deploy/HANDOFF-uat.md` for the homelab agent, covering:
+   1. Where the UAT stack lives on the VM (alongside `/opt/c1x`, e.g. `/opt/c1x-uat`) and that it must not join the production network or mount its volume.
+   2. A second Cloudflare Tunnel (or a second connector) routing `uat.c1x.duffhome.net` → the UAT app.
+   3. A **Cloudflare Access** application for `uat.c1x.duffhome.net`: allow Robert's email by one-time code, and allow a service token named `c1x-qa-agent` (Service Auth). Hand the token's client id and secret to Robert directly; never write them in the repo or a log.
+   4. Add the `uat` image to the existing update timer (same 5-minute pull), restarting only the UAT stack.
+   5. A documented reset command that stops the UAT app, deletes the UAT database volume and starts the stack again (migrations reseed it), plus a guard so it can't touch the production volume.
+   6. The VM's memory and disk headroom before and after (expect roughly +0.5 GB RAM), and what to do if it's tight.
+   7. A checklist of checks, each with its expected result (including that the UAT app can't resolve or reach the production database host).
+3. Update `HOMELAB-c1x-infra.md` references in CLAUDE.md §7 to mention the UAT stack and the handoff note.
+4. Not in this story: changing the VM (the homelab agent does that from the note), the workflows (ST-02).
+
+## Assumptions
+- The VM, its update timer and the production tunnel exist as described in CLAUDE.md §7 and the releasing section of the requirements README.
+- Cloudflare Access's free plan covers one user and one service token.
+- ST-01 is done, so the UAT image reports environment `UAT`.
+
+## Acceptance criteria
+1. **ST-03.AC1** `docker compose -f deploy/docker-compose.uat.yml config` validates, and the resulting project shares no network or volume name with `deploy/docker-compose.yml`.
+2. **ST-03.AC2** Locally, the UAT compose (with a local image and without `cloudflared`) starts, runs migrations into its own database and reports `environment: UAT` from the health endpoint.
+3. **ST-03.AC3** The handoff note covers items 2.1–2.7, each with a check and its expected result.
+4. **ST-03.AC4** No secret value appears in any committed file.
+5. **ST-03.AC5** (Gate RP-G1, verified by Robert) An unsigned request to `https://uat.c1x.duffhome.net/api/v1/health` is redirected to Cloudflare's sign-in. With Robert's code, or with the service token headers, it returns 200 with a `-rc.` version.
+
+## Questions
+(none — build agents add questions here and set the story to Blocked)
+
+## Implementation notes
+(filled in by the build agent)

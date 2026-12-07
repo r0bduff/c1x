@@ -17,7 +17,23 @@ Rows marked **Gate** are decisions or sign-offs by Robert, not agent work. Nothi
 | 7 | [EP-Plan-Engine/ST-06 Rules library](EP-Plan-Engine/ST-06_Rules-library.md) | Back end | ST-03 |
 | 8 | [EP-Plan-Engine/ST-07 Reference data: totes and lumber](EP-Plan-Engine/ST-07_Reference-data.md) | Back end | ST-05 |
 | 9 | [EP-Plan-Engine/ST-08 Plan API endpoints](EP-Plan-Engine/ST-08_Plan-API-endpoints.md) | Back end | ST-05, ST-07 |
-| 10 | **Release EP-Plan-Engine:** merge `epic/EP-Plan-Engine` → `main` (endpoints go live with an empty catalog; harmless). See [Releasing an epic](README.md#releasing-an-epic-keeps-the-live-site-working). | Robert | 1–9 |
+| 10 | **Release 0.3.0:** after 0.2.0 ships and Gates RP-G1/RP-G2 pass, create `release/0.3.0`, merge `epic/EP-Plan-Engine` into it, test in UAT, release. See [REL-0.3.0](releases/REL-0.3.0.md) and [releases/](releases/README.md#branch-flow). | Robert | 1–9, row R8 |
+
+## Now, in parallel: EP-Release-Pipeline → release 0.2.0 · branch `epic/EP-Release-Pipeline` · status: [epic.md](EP-Release-Pipeline/epic.md)
+
+Doesn't touch plan engine code beyond `HealthController` and the Dockerfile; can run alongside EP-Plan-Engine ST-07/ST-08.
+
+| # | Item | Agent | Depends on |
+|---|---|---|---|
+| R0 | **Gate RP-G0:** Robert reviews [EP-Release-Pipeline/decisions.md](EP-Release-Pipeline/decisions.md) (Claude's calls) and sets the stories `Ready`. *Open.* | Robert | – |
+| R1 | [EP-Release-Pipeline/ST-01 Version and build info](EP-Release-Pipeline/ST-01_Version-and-build-info.md) | Back end | R0 |
+| R2 | [EP-Release-Pipeline/ST-02 Release workflows and gate](EP-Release-Pipeline/ST-02_Release-workflows.md) | Back end | R1 |
+| R3 | [EP-Release-Pipeline/ST-03 UAT stack and homelab handoff](EP-Release-Pipeline/ST-03_UAT-stack-and-homelab-handoff.md) | Back end | R1 |
+| R4 | [EP-Release-Pipeline/ST-04 UAT banner and production version](EP-Release-Pipeline/ST-04_Environment-banner.md) | Front end | R1 |
+| R5 | [EP-Release-Pipeline/ST-05 QA agent definition and UAT access](EP-Release-Pipeline/ST-05_QA-agent-access.md) | Back end | R1, R3 |
+| R6 | **Release 0.2.0** the old way: `epic/EP-Release-Pipeline` → `main` (last release without UAT). Then turn on branch protection per ST-02's checklist. See [REL-0.2.0](releases/REL-0.2.0.md). | Robert | R1–R5 |
+| R7 | **Gate RP-G1:** pass ST-03's handoff note to the homelab agent; UAT live behind Cloudflare Access. *Open.* | Robert + homelab agent | R6 |
+| R8 | **Gate RP-G2:** set the QA environment variables; the QA agent's smoke check passes against UAT. *Open.* | Robert | R7 |
 
 ## Next: EP-Tote-Wall (plan) · branch `epic/EP-Tote-Wall` · status: [epic.md](EP-Tote-Wall/epic.md)
 
