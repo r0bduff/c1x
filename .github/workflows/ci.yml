@@ -99,7 +99,9 @@ jobs:
           echo "$health" | jq -e '.status == "ok" and .environment == "UAT" and .version == "0.0.0-rc.1" and .commit == "abc1234" and .builtAt == "2026-01-01T00:00:00Z"'
           # Migrations ran into the UAT database: the plan catalog loaded from it.
           docker run --rm --network c1x-uat_uat curlimages/curl -sf http://app:8080/api/v1/plans
-          docker compose -f docker-compose.uat.yml --env-file .env.uat exec -T db psql -U plans -d plans -tc 'select count(*) from "__EFMigrationsHistory"'
+          applied=$(docker compose -f docker-compose.uat.yml --env-file .env.uat exec -T db psql -U plans -d plans -tAc 'select count(*) from "__EFMigrationsHistory"')
+          echo "Migrations applied: $applied"
+          test "$applied" -gt 0
 
       - name: Logs and clean up
         if: always()

@@ -29,6 +29,16 @@ if [ "$answer" != "reset c1x-uat" ]; then
   exit 1
 fi
 
+# The 5-minute update (c1x-update.timer, which also runs `up -d` for UAT) must not bring the
+# stack back up between `down` and `volume rm`. Pause it, wait out a run in progress, and start
+# it again however this script ends. Production updates pause for that minute only.
+TIMER="c1x-update.timer"
+if systemctl cat "$TIMER" > /dev/null 2>&1; then
+  systemctl stop "$TIMER"
+  trap 'systemctl start "$TIMER"' EXIT
+  while systemctl is-active --quiet c1x-update.service; do sleep 2; done
+fi
+
 docker compose -p "$PROJECT" -f "$COMPOSE_FILE" down          # stops and removes UAT containers only
 docker volume rm "$VOLUME"
 docker compose -p "$PROJECT" -f "$COMPOSE_FILE" up -d
