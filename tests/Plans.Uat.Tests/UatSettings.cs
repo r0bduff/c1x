@@ -38,8 +38,11 @@ public sealed record UatSettings(Uri BaseUrl, string AccessClientId, string Acce
                 "Set them as Windows user environment variables and open a new terminal (docs/qa/README.md). " +
                 $"{ExpectedVersionVariable} is the build to check, e.g. 0.3.0-rc.1.");
 
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var baseUrl) || (baseUrl.Scheme != Uri.UriSchemeHttps && baseUrl.Scheme != Uri.UriSchemeHttp))
-            throw new InvalidOperationException($"{UrlVariable} must be an absolute http(s) address, e.g. https://c1x-uat.duffhome.net.");
+        // The checks call /api/v1/..., so the address must be the site root: a path would be dropped.
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var baseUrl)
+            || (baseUrl.Scheme != Uri.UriSchemeHttps && baseUrl.Scheme != Uri.UriSchemeHttp)
+            || baseUrl.AbsolutePath != "/" || baseUrl.Query != "")
+            throw new InvalidOperationException($"{UrlVariable} must be the site's root address, e.g. https://c1x-uat.duffhome.net (no path).");
 
         return new UatSettings(baseUrl, id!, secret!, version!);
     }

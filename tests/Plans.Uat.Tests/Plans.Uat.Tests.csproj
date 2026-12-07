@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- The linked GoldenCases loader's namespace, so checks can call GoldenCases.Load(...) directly. -->
+    <Using Include="Plans.Core.Tests" />
   </ItemGroup>
 
   <!-- The same golden-case loader the engine tests use (Plans.Core.Tests/GoldenCases.cs), linked

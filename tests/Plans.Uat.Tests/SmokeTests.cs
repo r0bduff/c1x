@@ -13,13 +13,14 @@ public class SmokeTests(UatFixture uat)
     {
         var health = await uat.GetJson("/api/v1/health");
 
-        Assert.Equal("ok", health.GetProperty("status").GetString());
-        Assert.True(health.GetProperty("environment").GetString() == "UAT",
-            $"environment is \"{health.GetProperty("environment").GetString()}\", expected \"UAT\": is {UatSettings.UrlVariable} the UAT site?");
+        const string what = "GET /api/v1/health";
+        Assert.Equal("ok", UatFixture.Text(health, "status", what));
+        var environment = UatFixture.Text(health, "environment", what);
+        Assert.True(environment == "UAT", $"environment is \"{environment}\", expected \"UAT\": is {UatSettings.UrlVariable} the UAT site?");
 
-        var version = health.GetProperty("version").GetString();
+        var version = UatFixture.Text(health, "version", what);
         Assert.True(version == uat.Settings.ExpectedVersion,
-            $"UAT is running version {version} (commit {health.GetProperty("commit").GetString()}), " +
+            $"UAT is running version {version} (commit {UatFixture.Text(health, "commit", what)}), " +
             $"but {UatSettings.ExpectedVersionVariable} expects {uat.Settings.ExpectedVersion}.");
     }
 
