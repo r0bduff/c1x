@@ -89,6 +89,24 @@ public class DescribePlanTests
     }
 
     [Fact]
+    public async Task ST08_Req2_ARetiredDefaultToteIsStillListed()
+    {
+        // Configure keeps accepting a plan's default tote after it is retired (ST-05), so shared
+        // URLs keep working; the form must still be able to show it.
+        var greenmade = InMemoryReferenceDataProvider.Greenmade27;
+        using var app = new ApiFactory
+        {
+            ReferenceData = new InMemoryReferenceDataProvider(
+                [InMemoryReferenceDataProvider.Hdx27],
+                [InMemoryReferenceDataProvider.OneByTwelve],
+                retiredTotes: [greenmade, InMemoryReferenceDataProvider.RetiredTote]),
+        };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/test-shelf");
+
+        Assert.Equal(["hdx-27", "greenmade-27"], plan.GetProperty("catalogs").Items("totes").Select(t => t.Str("id")));
+    }
+
+    [Fact]
     public async Task ST08_Req2_DescribesBoolAndRepeatingGroupInputs()
     {
         using var app = new ApiFactory { Plans = [new FormPlan()] };

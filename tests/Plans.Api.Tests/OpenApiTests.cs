@@ -42,6 +42,10 @@ public class OpenApiTests
 
         foreach (var status in new[] { "400", "404", "429" })
             Assert.True(responses.GetProperty(status).GetProperty("content").TryGetProperty("application/problem+json", out _), status);
+
+        // A malformed body's 400 says which field was wrong, in "errors".
+        var badRequest = responses.GetProperty("400").GetProperty("content").GetProperty("application/problem+json").GetProperty("schema");
+        Assert.Equal("ValidationProblemDetails", RefName(badRequest));
     }
 
     [Theory]
