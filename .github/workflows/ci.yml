@@ -103,6 +103,26 @@ jobs:
           echo "Migrations applied: $applied"
           test "$applied" -gt 0
 
+      # EP-Release-Pipeline/ST-05 AC2: the UAT checks pass against this stack with the right expected
+      # version, and fail naming both versions with a wrong one. Run in an SDK container on the UAT
+      # network (the app publishes no port). The Access headers carry dummy values; nothing checks them here.
+      - name: UAT checks against the stack
+        run: |
+          run_uat() {
+            docker run --rm --network c1x-uat_uat -v "$GITHUB_WORKSPACE:/src" -w /src \
+              -e C1X_UAT_URL=http://app:8080 \
+              -e C1X_UAT_CF_ACCESS_CLIENT_ID=ci-dummy -e C1X_UAT_CF_ACCESS_CLIENT_SECRET=ci-dummy \
+              -e C1X_EXPECTED_VERSION="$1" -e DOTNET_NOLOGO=1 -e DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+              mcr.microsoft.com/dotnet/sdk:10.0 dotnet test tests/Plans.Uat.Tests
+          }
+          run_uat 0.0.0-rc.1
+          if run_uat 9.9.9 > "$RUNNER_TEMP/wrong.txt" 2>&1; then
+            cat "$RUNNER_TEMP/wrong.txt"; echo "::error::A wrong expected version should fail the smoke check"; exit 1
+          fi
+          grep -q "UAT is running version 0.0.0-rc.1" "$RUNNER_TEMP/wrong.txt" && grep -q "expects 9.9.9" "$RUNNER_TEMP/wrong.txt" \
+            || { cat "$RUNNER_TEMP/wrong.txt"; echo "::error::The failure should name both versions"; exit 1; }
+          echo "Wrong version fails naming both values, as expected."
+
       - name: Logs and clean up
         if: always()
         run: |
