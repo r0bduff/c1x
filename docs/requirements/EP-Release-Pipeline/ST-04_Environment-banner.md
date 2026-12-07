@@ -43,4 +43,10 @@ This story is complete when every page in UAT shows a banner with environment, v
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+- **One call:** `HealthService.load()` (`web/src/app/core/health.service.ts`) is called from the app shell's `ngOnInit`, which runs once per page load; it ignores repeat calls. The result is kept in a signal for the session. It is not an app initializer, so the page never waits for it.
+- **What shows:** `toBuildDisplay()` turns the response into a banner (`environment` not `Production`: `<environment> · <version> · <commit>`, title `Built <builtAt>`), a footer version (`Production`: `v<version>`), or nothing (call failed, or no `version`/`environment`, e.g. an older API).
+- **Banner:** `layout/env-banner`, above `<app-site-header>`, in the normal page flow: charcoal `--blade` band, `--orange` mono text (`.type-dimension`), 3 px orange bottom rule; production has no dark bar at the top. Plain text, `role="status"`, wraps rather than overflows.
+- **Home page:** the home header is positioned over the grid opener and its link bar is fixed to the viewport, so the banner publishes its height as `--env-banner-height` on `<html>` (tracked with a ResizeObserver, removed when it goes) and the header offsets both by it. Without a banner the offset is 0, so production layout is unchanged.
+- **Footer:** the M0 placeholder `API: ok / unreachable` text is replaced by the production version (`.type-small`, graphite). "unreachable" would have been an error shown to the user (AC3).
+- **Tests:** `web/src/app/app.spec.ts` (AC1–AC4 and the display rules), with `HttpTestingController` verifying exactly one health call.
+- **AC5 manual check (build agent, 2026-12-07):** the production build served with a stub health response, screenshotted in headless Chrome at 1280 px and in 375 px / 320 px frames (home, tote wall, share): banner on one line, readable, header and fixed menu pill below it, no overlap. Robert should repeat it in UAT at Gate RP-G1.
