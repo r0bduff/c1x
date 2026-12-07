@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Active |
+| Status | Complete |
 | Branch | `epic/EP-Plan-Engine` |
 | Agents | Back end |
 | Key | `PE` |
@@ -46,8 +46,8 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [ST-04](ST-04_Input-schema-and-normalization.md) | Input schema and normalization | Back end | Done |
 | [ST-05](ST-05_Plan-contract-catalog-and-pipeline.md) | Plan contract, catalog and configure pipeline | Back end | Done |
 | [ST-06](ST-06_Rules-library.md) | Rules library | Back end | Done |
-| [ST-07](ST-07_Reference-data.md) | Reference data: totes and lumber | Back end | In Review |
-| [ST-08](ST-08_Plan-API-endpoints.md) | Plan API endpoints | Back end | In Review |
+| [ST-07](ST-07_Reference-data.md) | Reference data: totes and lumber | Back end | Done |
+| [ST-08](ST-08_Plan-API-endpoints.md) | Plan API endpoints | Back end | Done |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 
