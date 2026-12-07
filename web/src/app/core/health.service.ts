@@ -55,7 +55,8 @@ export function toBuildDisplay(health: HealthResponse | null): BuildDisplay {
   const environment = text(health?.environment);
   if (!version || !environment) return { kind: 'none' };
 
-  if (environment === 'Production') return { kind: 'version', text: `v${version}` };
+  // ASP.NET environment names are case-insensitive, so "production" is production too.
+  if (environment.toLowerCase() === 'production') return { kind: 'version', text: `v${version}` };
 
   const parts = [environment, version, text(health?.commit)].filter((p) => p !== '');
   return { kind: 'banner', text: parts.join(' · '), builtAt: text(health?.builtAt) };

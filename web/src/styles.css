@@ -1,6 +1,12 @@
 /* Global styles: every component sees these. Brand tokens load first so everything else can use var(--orange) etc. */
 @import './styles/c1x-tokens.css';
 
+/* The UAT build banner's one-line height (EP-Release-Pipeline/ST-04), until the banner measures
+   itself: 8 + 20 + 8 px text box + 3 px rule. Without a banner the header offset stays 0. */
+:root:has(app-env-banner) {
+  --env-banner-height: 39px;
+}
+
 /* Pill buttons (BRAND.md: buttons are full pills, text on orange is black). Used on every page, so they live here. */
 .btn {
   display: inline-flex;
