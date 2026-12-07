@@ -1,0 +1,40 @@
+using Plans.Core.Inputs;
+using Plans.Core.Reference;
+using Plans.Core.Results;
+
+namespace Plans.Core.Engine;
+
+/// <summary>
+/// The one seam every plan plugs into (ST-05 Req 2, design doc §5.1, PE-D2). A plan is a C#
+/// class: it declares who it is, what inputs it takes and what stock it uses, then writes only
+/// its own checks and its own parts. Everything else (cleaning inputs, looking up reference
+/// data, deciding whether to generate) is done the same way for every plan by
+/// <see cref="PlanEngine"/>.
+/// </summary>
+public interface IPlanGenerator
+{
+    PlanIdentity Identity { get; }
+
+    /// <summary>The inputs this plan accepts (ST-04). Must pass <see cref="InputSchema.Check"/>, or registration fails.</summary>
+    InputSchema Schema { get; }
+
+    /// <summary>
+    /// Every stock id the plan may use (e.g. <c>2x4</c>). Their specs are resolved on every
+    /// configure call and handed over in <see cref="ReferenceValues.Stock"/>.
+    /// </summary>
+    IReadOnlyList<string> StockIds { get; }
+
+    /// <summary>
+    /// The plan's own checks, as data (PE-D14): never throw for bad input. Any
+    /// <see cref="ValidationSeverity.Error"/> stops <see cref="Generate"/> from being called;
+    /// warnings are returned alongside the result.
+    /// </summary>
+    IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference);
+
+    /// <summary>
+    /// Builds the result. Called only when <see cref="Validate"/> returned no errors, so it may
+    /// assume the inputs are buildable. Must be deterministic: the same inputs and reference
+    /// values always give the same result (design doc §5.7).
+    /// </summary>
+    PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference);
+}
