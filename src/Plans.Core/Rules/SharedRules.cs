@@ -100,6 +100,8 @@ public static class SharedRules
     /// overflow, so the comparison is arranged to keep every intermediate no larger than an input:
     /// dividing by a base of at least 1 can only shrink the height; for a base under 1, multiplying
     /// the ratio by it can only shrink the ratio (and <c>h / d &gt; r</c> ⇔ <c>h &gt; r × d</c> for d &gt; 0).
+    /// Decimal keeps 28 significant digits, so a ratio over the limit by less than that precision
+    /// (only possible with a 28-digit <paramref name="maxRatio"/>) counts as equal: accepted.
     /// </summary>
     private static bool IsTooTallForBase(decimal height, decimal baseDepth, decimal maxRatio)
     {
@@ -113,16 +115,15 @@ public static class SharedRules
 
     /// <summary>
     /// How far over the ceiling, for the message. Says "less than 1/16"" rather than "0"" when the
-    /// excess is too small to show, and caps instead of overflowing when a huge height meets a
-    /// hugely negative ceiling (nonsense input, but rules never throw).
+    /// excess is too small to show, and "more than" the largest decimal instead of overflowing when a
+    /// huge height meets a hugely negative ceiling (nonsense input, but rules never throw).
     /// </summary>
     private static string FormatExcess(decimal overallHeight, decimal ceiling)
     {
-        var excess = ceiling < 0 && overallHeight > decimal.MaxValue + ceiling
-            ? decimal.MaxValue
-            : overallHeight - ceiling;
+        if (ceiling < 0 && overallHeight > decimal.MaxValue + ceiling)
+            return $"more than {InchFormatter.Format(decimal.MaxValue)}";
 
-        var formatted = InchFormatter.Format(excess);
+        var formatted = InchFormatter.Format(overallHeight - ceiling);
         return formatted == "0\"" ? "less than 1/16\"" : formatted;
     }
 }

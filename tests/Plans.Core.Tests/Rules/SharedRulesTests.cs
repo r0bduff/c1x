@@ -232,6 +232,8 @@ public class SharedRulesTests
         var message = SharedRules.CheckCeiling(decimal.MaxValue, decimal.MinValue, "k");
 
         Assert.Equal("CEILING_EXCEEDED", message!.Code);
+        // The true excess can't be held, so the message says "more than" rather than a wrong number (code review).
+        Assert.EndsWith(": more than 79228162514264337593543950335\" too tall.", message.Message);
     }
 
     // ── Req 4: codes in one place ───────────────────────────────────────────────
