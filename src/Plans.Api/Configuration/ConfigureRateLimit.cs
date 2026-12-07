@@ -1,0 +1,92 @@
+using System.ComponentModel.DataAnnotations;
+using System.Net;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
+
+namespace Plans.Api.Configuration;
+
+/// <summary>
+/// <c>RateLimiting:Configure</c> settings (ST-08 Req 4): how many configure calls one client
+/// may make per fixed window. Both must be 1 or more, or the app refuses to start.
+/// </summary>
+public sealed class ConfigureRateLimitOptions
+{
+    public const string Section = "RateLimiting:Configure";
+
+    [Range(1, int.MaxValue)]
+    public int PermitLimit { get; set; } = 120;
+
+    [Range(1, int.MaxValue)]
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>
+/// Rate limiting for the configure endpoint only (ST-08 Req 4, design doc §5.6), so the engine
+/// can't be scraped by brute force. Fixed window per client IP; over the limit → 429.
+/// </summary>
+public static class ConfigureRateLimit
+{
+    /// <summary>The policy name the configure action opts into.</summary>
+    public const string Policy = "configure";
+
+    /// <summary>Set by Cloudflare to the visitor's IP; the tunnel is the only way in (CLAUDE.md §4.11).</summary>
+    public const string ClientIpHeader = "CF-Connecting-IP";
+
+    public static IServiceCollection AddConfigureRateLimit(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<ConfigureRateLimitOptions>()
+            .Bind(configuration.GetSection(ConfigureRateLimitOptions.Section))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddRateLimiter(limiter =>
+        {
+            limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            limiter.OnRejected = WriteProblem;
+            limiter.AddPolicy(Policy, http =>
+            {
+                var options = http.RequestServices.GetRequiredService<IOptions<ConfigureRateLimitOptions>>().Value;
+                return RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = options.PermitLimit,
+                    Window = TimeSpan.FromSeconds(options.WindowSeconds),
+                    QueueLimit = 0,
+                });
+            });
+        });
+
+        return services;
+    }
+
+    /// <summary>
+    /// Who is calling: the <c>CF-Connecting-IP</c> header when it holds an IP address, otherwise
+    /// the connection's remote address. Written in normal form, so one address is one key.
+    /// </summary>
+    internal static string ClientKey(HttpContext http)
+    {
+        var header = http.Request.Headers[ClientIpHeader].ToString().Trim();
+        if (IPAddress.TryParse(header, out var forwarded))
+            return forwarded.ToString();
+
+        return http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    }
+
+    private static async ValueTask WriteProblem(OnRejectedContext context, CancellationToken cancellationToken)
+    {
+        var http = context.HttpContext;
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            http.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        await http.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = http,
+            ProblemDetails =
+            {
+                Status = StatusCodes.Status429TooManyRequests,
+                Title = "Too many requests",
+                Detail = "Too many configure calls from this address. Wait a moment and try again.",
+            },
+        });
+    }
+}
