@@ -1,0 +1,94 @@
+# Releases
+
+How C1X versions, tests and ships releases. Decisions behind it: [EP-Release-Pipeline/decisions.md](../EP-Release-Pipeline/decisions.md).
+
+## Version numbers
+
+`MAJOR.MINOR.PATCH`, in the 0.x range until **1.0.0**: the first release where the public can configure the tote wall, see it in 3D and follow its build guide.
+
+| Change | Bump | Example |
+|---|---|---|
+| Release ships one or more epics | MINOR | 0.3.0 → 0.4.0 |
+| Release only fixes defects | PATCH | 0.3.0 → 0.3.1 |
+| UAT build of a release | `-rc.<n>` | 0.4.0-rc.1, 0.4.0-rc.2 |
+
+- The version lives only in `<VersionPrefix>` in `Directory.Build.props`, set on the release branch when it's created.
+- Git tags `v0.4.0-rc.2` (each UAT deploy) and `v0.4.0` (release) are created by the workflows; never move or delete them.
+- Every page in UAT shows `UAT · 0.4.0-rc.2 · <commit>`; production shows `v0.4.0` in the footer; `GET /api/v1/health` reports both.
+- Numbers are assigned when a release is planned, not in advance.
+
+## Release records
+
+One file per release: `REL-<version>.md`. **Release status lives only there.**
+
+| Status | Meaning | Who sets it |
+|---|---|---|
+| `Planned` | Scope agreed; release branch may exist; epics still being built. | Robert / requirements Claude |
+| `In UAT` | A release candidate is deployed to UAT and being tested. | Robert |
+| `Approved` | Robert signed off a specific rc; the release PR may merge. | Robert |
+| `Released` | Merged to `main` and live. | Robert |
+| `Cancelled` | Won't ship; scope moves to another release. | Robert |
+
+Epics show their release in `epic.md`; an epic becomes `Released` when its release does.
+
+### Release record template
+
+```markdown
+# REL-<version>
+
+| Field | Value |
+|---|---|
+| Version | <version> |
+| Status | Planned |
+| Branch | `release/<version>` |
+| Previous release | <version> (rollback target: image `ghcr.io/r0bduff/c1x-app:<version>`) |
+| Released | – (date, commit) |
+
+## Scope
+- EP-<Name> (all stories)
+- CR / DF fixes: …
+
+## UAT builds
+| Build | Commit | Deployed | Tested by | Result | Notes |
+|---|---|---|---|---|---|
+
+## Defects found
+| Defect | Severity | Found in build | Status |
+|---|---|---|---|
+
+## Sign-off
+Robert approves build `<version>-rc.<n>` on <date>.
+
+## Release notes
+(Short, user-facing; copied into CHANGELOG.md.)
+```
+
+## Branch flow
+
+```
+main ──────────────────────────────────────────●  v0.4.0
+  └─ release/0.4.0 ──●────────●──────●────────┘
+        ▲            ▲rc.1    ▲rc.2  ▲rc.3 (approved)
+        ├─ epic/EP-A (all stories Done) merges in
+        ├─ epic/EP-B merges in
+        └─ fix/DF-007 (defect found in rc.1) merges in
+```
+
+1. **Plan:** create `REL-<version>.md` (status `Planned`) and the branch `release/<version>` from `main`; set `VersionPrefix` on it.
+2. **Fill:** each epic in scope builds as usual (stories → epic branch). When the epic is `Complete`, PR `epic/EP-<Name>` → `release/<version>`.
+3. **Deploy:** in GitHub Actions run **Deploy to UAT** on `release/<version>`. Within ~5 minutes `uat.c1x.duffhome.net` shows the new rc. Set the record to `In UAT` and add the build to its table.
+4. **Test:** Robert (and/or the QA agent) tests that rc. Defects get `DF-NNN` files with "Found in build"; fixes go on `fix/DF-NNN` from the release branch and PR back into it. Redeploy → next rc. Repeat.
+5. **Approve:** when an rc passes, write the release notes, add the `CHANGELOG.md` section, and set the record to `Approved` naming that rc. The approved rc must be the branch head (redeploy if anything was added after it).
+6. **Release:** merge `main` into the release branch first if `main` moved (then redeploy and retest). PR `release/<version>` → `main`; the release gate checks it; Robert merges. Publish tags `v<version>`, deploys and creates the GitHub Release.
+7. **Confirm:** within ~5 minutes `https://c1x.duffhome.net/api/v1/health` reports the new version. Set the record and its epics to `Released`.
+8. **If production breaks, roll back first:** on the VM set `APP_IMAGE=ghcr.io/r0bduff/c1x-app:<previous version>` in `/opt/c1x/.env` and force an update (`sudo systemctl start c1x-update.service`). Safe because migrations are additive (PE-D18). Then fix through a patch release.
+
+**Live defects** get a patch release (`release/0.4.1` from `main`) through the same steps. **Docs-only changes** (`docs/`, `prototypes/`, `*.md`) may go straight to `main`; they don't deploy.
+
+## Releases
+
+| Version | Status | Scope |
+|---|---|---|
+| [0.3.0](REL-0.3.0.md) | Planned | EP-Plan-Engine (ST-07, ST-08) |
+| [0.2.0](REL-0.2.0.md) | Planned | EP-Release-Pipeline |
+| [0.1.0](REL-0.1.0.md) | Released | Walking skeleton; EP-Plan-Engine ST-01–06 |
