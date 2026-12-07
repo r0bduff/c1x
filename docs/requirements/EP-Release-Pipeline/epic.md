@@ -3,11 +3,12 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Planned: waiting on Robert's review of [decisions.md](decisions.md) |
+| Status | Ready: Gate RP-G0 passed 2026-12-06 (all decisions Decided) |
 | Release | [0.2.0](../releases/REL-0.2.0.md) |
 | Branch | `epic/EP-Release-Pipeline` |
 | Agents | Back end (ST-01, ST-02, ST-03, ST-05), Front end (ST-04); homelab agent for the VM side of ST-03 |
 | Key | `RP` |
+| Handoffs | [build agents](handoffs/build-agents.md), [homelab agent](handoffs/homelab-agent.md) |
 | Design | [decisions.md](decisions.md), [releases/README.md](../releases/README.md) |
 
 ## Why
@@ -35,14 +36,14 @@ Every push to `main` goes straight to the live site, and nothing gets tested any
 
 | ID | Title | Agent | Status |
 |---|---|---|---|
-| [ST-01](ST-01_Version-and-build-info.md) | Version and build info | Back end | Draft |
-| [ST-02](ST-02_Release-workflows.md) | Release workflows and gate | Back end | Draft |
-| [ST-03](ST-03_UAT-stack-and-homelab-handoff.md) | UAT stack and homelab handoff | Back end (+ homelab agent) | Draft |
-| [ST-04](ST-04_Environment-banner.md) | UAT banner and production version | Front end | Draft |
-| [ST-05](ST-05_QA-agent-access.md) | QA agent definition and UAT access | Back end | Draft |
+| [ST-01](ST-01_Version-and-build-info.md) | Version and build info | Back end | Ready |
+| [ST-02](ST-02_Release-workflows.md) | Release workflows and gate | Back end | Ready |
+| [ST-03](ST-03_UAT-stack-and-homelab-handoff.md) | UAT stack and homelab handoff | Back end (+ homelab agent) | Ready |
+| [ST-04](ST-04_Environment-banner.md) | UAT banner and production version | Front end | Ready |
+| [ST-05](ST-05_QA-agent-access.md) | QA agent definition and UAT access | Back end | Ready |
 
 ## Gates
-- **RP-G1 (after release 0.2.0):** the homelab agent has set up the UAT stack, hostname, Access policy and service token from the ST-03 handoff; Robert deploys `release/0.3.0` to UAT, signs in with his email code and sees the UAT banner with `0.3.0-rc.1`.
+- **RP-G1 (after release 0.2.0):** the homelab agent has done Phase A ([handoffs/homelab-agent.md](handoffs/homelab-agent.md): hostname, Access policy, service token, secrets) at any time before; Robert creates `release/0.3.0` and clicks *Deploy to UAT*; the homelab agent then does Phase B (`deploy/HANDOFF-uat.md`, from ST-03: brings the stack up); Robert signs in with his email code and sees the UAT banner with `0.3.0-rc.N`.
 - **RP-G2 (after RP-G1):** Robert sets the three QA environment variables and runs the QA agent's smoke check against UAT; it passes.
 
 ## Release

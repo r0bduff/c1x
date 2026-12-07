@@ -9,9 +9,10 @@
 | Released | – |
 
 ## Scope
-- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): the remaining stories (ST-07 reference data, ST-08 plan API endpoints). ST-01–ST-06 already shipped in 0.1.0.
-- First release through UAT: includes Gates RP-G1 and RP-G2 (UAT stack live, QA agent smoke check passing).
-- First real run of ST-07's startup database migrations, against the UAT database before production.
+- First release through UAT. The branch is created right after 0.2.0 ships; its first build, `0.3.0-rc.1`, is 0.2.0 plus the version bump and exists to prove the pipeline: Gates RP-G1 (UAT live behind Access) and RP-G2 (QA smoke check passes).
+- [EP-Tote-Wall](../EP-Tote-Wall/epic.md) and [EP-Configurator](../EP-Configurator/epic.md), merged in when each is Complete; they release together because the tote wall is only visible through the configurator.
+- EP-Plan-Engine is **not** in this release: it shipped in 0.1.0.
+- Scope may change by agreement before the branch goes to `In UAT` for real testing; record changes here.
 
 ## UAT builds
 | Build | Commit | Deployed | Tested by | Result | Notes |

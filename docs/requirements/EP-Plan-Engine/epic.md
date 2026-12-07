@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Complete |
+| Status | Released in [0.1.0](../releases/REL-0.1.0.md) (merged to `main` in PR #17, 2026-12-06, before release branches existed) |
 | Branch | `epic/EP-Plan-Engine` |
 | Agents | Back end |
 | Key | `PE` |
