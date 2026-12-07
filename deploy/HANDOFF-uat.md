@@ -40,7 +40,7 @@ The compose file defines its own network (`uat` → `c1x-uat_uat`) and volume (`
 | `docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' c1x-uat-app-1 c1x-uat-db-1 c1x-uat-cloudflared-1` | Each prints only `c1x-uat_uat`. |
 | `docker inspect -f '{{range .Mounts}}{{.Name}} {{end}}' c1x-uat-db-1` | Only `c1x-uat_uat-pgdata`. |
 | `docker port c1x-uat-app-1; docker port c1x-uat-db-1` | Prints nothing (no host ports). |
-| `docker compose -p c1x-uat -f docker-compose.uat.yml logs app \| tail -20` | Migrations applied, app listening on 8080, no errors. |
+| `docker compose -p c1x-uat -f docker-compose.uat.yml logs --tail 20 app` | Migrations applied, app listening on 8080, no errors. |
 
 ## B2. The tunnel (ST-03 Req 2.2; done in Phase A, step A6)
 
@@ -49,7 +49,7 @@ The `cloudflared` service runs the `c1x-uat` tunnel's connector with `UAT_TUNNEL
 | Check | Expected result |
 |---|---|
 | Zero Trust → Networks → Tunnels | `c1x-uat` is **Healthy** now (it was inactive after Phase A); its public hostname `c1x-uat.duffhome.net` → `http://app:8080`. The production tunnel is still Healthy and unchanged. |
-| `docker compose -p c1x-uat -f docker-compose.uat.yml logs cloudflared \| tail -5` | "Registered tunnel connection" lines; no auth errors. |
+| `docker compose -p c1x-uat -f docker-compose.uat.yml logs --tail 5 cloudflared` | "Registered tunnel connection" lines; no auth errors. |
 
 ## B3. Cloudflare Access (ST-03 Req 2.3; done in Phase A, steps A4 and A5)
 
@@ -61,51 +61,47 @@ The `cloudflared` service runs the `c1x-uat` tunnel's connector with `UAT_TUNNEL
 
 ## B4. Update timer (ST-03 Req 2.4)
 
-Production already pulls `:main` every 5 minutes (`c1x-update.service` / `.timer`). Give UAT its **own** unit pair with the same 5-minute cadence, so a UAT update only ever restarts the UAT stack and a UAT failure can't stop production updates. (If you'd rather extend the existing update script, add a second, independent block that `cd`s to `/opt/c1x-uat` and uses `-p c1x-uat`, and make sure a UAT failure doesn't abort the production part.)
+Production already pulls `:main` every 5 minutes with `c1x-update.service` / `c1x-update.timer`. Add the UAT stack to that **same** timer: after production's update, the same run pulls `:uat` and restarts only the UAT stack. Production's commands stay first and unchanged, and a UAT failure must not mark production's update failed or stop it.
 
-`/etc/systemd/system/c1x-uat-update.service`:
+First look at how the service runs its update:
+
+```bash
+systemctl cat c1x-update.service
+```
+
+**If it is `Type=oneshot` with `ExecStart=` lines** (most likely), add a drop-in; systemd appends drop-in `ExecStart=` lines to a oneshot service, after the existing ones. The leading `-` means a UAT failure doesn't fail the unit:
+
+```bash
+sudo systemctl edit c1x-update.service
+```
 ```ini
-[Unit]
-Description=Pull and restart the C1X UAT stack if its image changed
-After=docker.service
-Requires=docker.service
-
 [Service]
-Type=oneshot
-WorkingDirectory=/opt/c1x-uat
-ExecStart=/usr/bin/docker compose -p c1x-uat -f docker-compose.uat.yml pull --quiet
-ExecStart=/usr/bin/docker compose -p c1x-uat -f docker-compose.uat.yml up -d --remove-orphans
+# EP-Release-Pipeline UAT stack (deploy/HANDOFF-uat.md B4): after production, pull :uat and
+# restart only the c1x-uat project. "-" = a UAT failure doesn't fail production's update.
+ExecStart=-/usr/bin/docker compose -p c1x-uat -f /opt/c1x-uat/docker-compose.uat.yml pull --quiet
+ExecStart=-/usr/bin/docker compose -p c1x-uat -f /opt/c1x-uat/docker-compose.uat.yml up -d --remove-orphans
 ```
 
-`/etc/systemd/system/c1x-uat-update.timer`:
-```ini
-[Unit]
-Description=Check for a new C1X UAT image every 5 minutes
+**If it runs a script instead**, append the same two commands at the end of that script, after production's commands, each followed by `|| true` (or inside a block whose failure is ignored), so a UAT failure can't abort production's part.
 
-[Timer]
-OnBootSec=2min
-OnUnitActiveSec=5min
-
-[Install]
-WantedBy=timers.target
-```
+Then:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now c1x-uat-update.timer
-sudo systemctl start c1x-uat-update.service      # run once now
+sudo systemctl start c1x-update.service      # run once now
 ```
 
 | Check | Expected result |
 |---|---|
-| `systemctl list-timers \| grep c1x` | Both `c1x-update.timer` and `c1x-uat-update.timer`, each due within 5 minutes. |
-| `systemctl status c1x-uat-update.service` | Last run succeeded (`status=0/SUCCESS`). |
-| `journalctl -u c1x-uat-update.service -n 20` | Only `c1x-uat` containers mentioned; no production container restarted. |
-| After Robert's next *Deploy to UAT*, within ~5 minutes | `docker inspect -f '{{.Image}}' c1x-uat-app-1` changes, and the health check in B7 shows the new `-rc.` version. Production's container start time (`docker ps --filter name=c1x-app`) is unchanged. |
+| `systemctl cat c1x-update.service` | Production's original update commands, then the two `c1x-uat` commands. |
+| `systemctl list-timers 'c1x*'` | `c1x-update.timer` still due within 5 minutes (no new timer). |
+| `systemctl status c1x-update.service` | Last run succeeded (`status=0/SUCCESS`). |
+| `journalctl -u c1x-update.service -n 40` | Production's pull, then the UAT pull and `up`; the UAT `up` mentions only `c1x-uat-*` containers. |
+| After Robert's next *Deploy to UAT*, within ~5 minutes | `docker inspect -f '{{.Image}}' c1x-uat-app-1` changes, and the health check in B7 shows the new `-rc.` version. Production's app container was not recreated (`docker ps --filter name=c1x-app --format '{{.Names}} {{.RunningFor}}'`). |
 
 ## B5. Resetting the UAT database (ST-03 Req 2.5, RP-D19)
 
-`/opt/c1x-uat/reset-uat-db.sh` (from the repo, copied in B1) stops the UAT stack, deletes the UAT database volume and starts the stack again; the app's migrations reseed it. Its guard: it only ever names the volume `c1x-uat_uat-pgdata`, refuses unless Docker's `com.docker.compose.project` label on that volume is `c1x-uat`, and asks for the typed confirmation `reset c1x-uat`. Robert runs it when he wants a clean UAT; the app has no reset endpoint.
+`/opt/c1x-uat/reset-uat-db.sh` (from the repo, copied in B1) pauses `c1x-update.timer` (so the 5-minute update can't restart UAT mid-reset; it is restarted when the script ends, so production updates pause for at most a minute), stops the UAT stack, deletes the UAT database volume and starts the stack again; the app's migrations reseed it. Its guard: it only ever names the volume `c1x-uat_uat-pgdata`, refuses unless Docker's `com.docker.compose.project` label on that volume is `c1x-uat`, and asks for the typed confirmation `reset c1x-uat`. Robert runs it when he wants a clean UAT; the app has no reset endpoint.
 
 | Check | Expected result |
 |---|---|
@@ -143,7 +139,7 @@ docker stats --no-stream
 | 5 | Robert runs, with the service token he holds (typed in, not stored): `read -rs CF_ID; read -rs CF_SECRET; curl -s -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECRET" https://c1x-uat.duffhome.net/api/v1/health` | `200` with `"status":"ok"`, `"environment":"UAT"` and a `0.3.0-rc.N` version (normally `rc.1`). |
 | 6 | Robert opens `https://c1x-uat.duffhome.net` in a browser | Email one-time-code sign-in; after it, the site with the charcoal UAT banner `UAT · 0.3.0-rc.N · <commit>`. |
 | 7 | `curl -s https://c1x.duffhome.net/api/v1/health` | Production unchanged: `200`, `"environment":"Production"`. |
-| 8 | `grep -rE "UAT_(POSTGRES_PASSWORD\|TUNNEL_TOKEN)=" /opt/c1x/.env` | Nothing: the UAT secrets live only in `/opt/c1x-uat/.env`. |
+| 8 | `grep -c -e 'UAT_POSTGRES_PASSWORD=' -e 'UAT_TUNNEL_TOKEN=' /opt/c1x/.env` | `0`: the UAT secrets live only in `/opt/c1x-uat/.env`. |
 
 ## B8. Report to Robert
 
