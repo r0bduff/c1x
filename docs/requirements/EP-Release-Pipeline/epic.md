@@ -38,9 +38,9 @@ Every push to `main` goes straight to the live site, and nothing gets tested any
 |---|---|---|---|
 | [ST-01](ST-01_Version-and-build-info.md) | Version and build info | Back end | In Review |
 | [ST-02](ST-02_Release-workflows.md) | Release workflows and gate | Back end | In Review |
-| [ST-03](ST-03_UAT-stack-and-homelab-handoff.md) | UAT stack and homelab handoff | Back end (+ homelab agent) | In Progress |
+| [ST-03](ST-03_UAT-stack-and-homelab-handoff.md) | UAT stack and homelab handoff | Back end (+ homelab agent) | In Review |
 | [ST-04](ST-04_Environment-banner.md) | UAT banner and production version | Front end | In Review |
-| [ST-05](ST-05_QA-agent-access.md) | QA agent definition and UAT access | Back end | Ready |
+| [ST-05](ST-05_QA-agent-access.md) | QA agent definition and UAT access | Back end | In Progress |
 
 ## Gates
 - **RP-G1 (after release 0.2.0):** the homelab agent has done Phase A ([handoffs/homelab-agent.md](handoffs/homelab-agent.md): hostname, Access policy, service token, secrets) at any time before; Robert creates `release/0.3.0` and clicks *Deploy to UAT*; the homelab agent then does Phase B (`deploy/HANDOFF-uat.md`, from ST-03: brings the stack up); Robert signs in with his email code and sees the UAT banner with `0.3.0-rc.N`.
