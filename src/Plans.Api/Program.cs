@@ -24,6 +24,9 @@ builder.Services.AddPlans();
 
 var app = builder.Build();
 
+// An unexpected failure (a bug) is a 500 with a ProblemDetails body, never a bare error.
+app.UseExceptionHandler();
+
 // Apply pending migrations (creates tables and seed rows on a fresh database) and load the
 // reference data, before serving any request (PE-D16).
 app.Services.PreparePlansDatabase();

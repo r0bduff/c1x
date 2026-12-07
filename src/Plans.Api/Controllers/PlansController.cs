@@ -39,7 +39,7 @@ public class PlansController(IPlanCatalog catalog, IReferenceDataProvider refere
     [EnableRateLimiting(ConfigureRateLimit.Policy)]
     [Consumes("application/json")]
     [ProducesResponseType<ConfigureResponseDto>(StatusCodes.Status200OK, "application/json")]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public ActionResult<ConfigureResponseDto> Configure(string id, ConfigureRequest request)

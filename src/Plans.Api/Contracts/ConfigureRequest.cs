@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -33,8 +34,9 @@ public sealed record ConfigureRequest
 
 /// <summary>
 /// Reads an object of input values. Each value may be a string (as in a URL), a JSON number
-/// (kept exactly as written, so <c>30.3</c> is <c>"30.3"</c>) or <c>true</c>/<c>false</c>; a
-/// <c>null</c> value counts as not sent. Anything else is malformed (400).
+/// (kept as written, so <c>30.3</c> is <c>"30.3"</c>; an exponent form such as <c>3.03e1</c> is
+/// written out as <c>30.3</c>) or <c>true</c>/<c>false</c>; a <c>null</c> value counts as not
+/// sent. Anything else is malformed (400).
 /// </summary>
 internal sealed class InputValuesConverter : JsonConverter<IReadOnlyDictionary<string, string>>
 {
@@ -57,12 +59,25 @@ internal sealed class InputValuesConverter : JsonConverter<IReadOnlyDictionary<s
     private static string? ReadValue(ref Utf8JsonReader reader, string key) => reader.TokenType switch
     {
         JsonTokenType.String => reader.GetString(),
-        JsonTokenType.Number => Encoding.UTF8.GetString(reader.HasValueSequence ? reader.ValueSequence.ToArray() : reader.ValueSpan),
+        JsonTokenType.Number => NumberText(ref reader),
         JsonTokenType.True => "true",
         JsonTokenType.False => "false",
         JsonTokenType.Null => null,
-        _ => throw new JsonException($"Input \"{key}\" must be a string or a number."),
+        _ => throw new JsonException($"Input \"{key}\" must be a string, a number, true/false or null."),
     };
+
+    /// <summary>
+    /// The number as written, which is what the user typed and what a notice reports. Inputs only
+    /// read plain decimals (like URL values), so an exponent form is written out in full; one too
+    /// large for decimal stays as written, and the engine reports it as invalid.
+    /// </summary>
+    private static string NumberText(ref Utf8JsonReader reader)
+    {
+        var text = Encoding.UTF8.GetString(reader.HasValueSequence ? reader.ValueSequence.ToArray() : reader.ValueSpan);
+        return text.AsSpan().IndexOfAny('e', 'E') >= 0 && reader.TryGetDecimal(out var value)
+            ? value.ToString(CultureInfo.InvariantCulture)
+            : text;
+    }
 
     public override void Write(Utf8JsonWriter writer, IReadOnlyDictionary<string, string> value, JsonSerializerOptions options)
     {

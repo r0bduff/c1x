@@ -174,6 +174,25 @@ public class ConfigureTests
     }
 
     [Fact]
+    public async Task ST08_Req3_AJsonNumberInExponentFormIsAcceptedToo()
+    {
+        var result = await Configure("""{ "inputs": { "width": 3.03e1 } }""");
+
+        Assert.Equal("30.5", result.GetProperty("inputs").Str("width"));
+        Assert.Equal("snapped", Assert.Single(result.Items("notices")).Str("kind"));
+    }
+
+    [Fact]
+    public async Task ST08_Req3_AnUnexpectedFailureIs500ProblemDetails()
+    {
+        using var app = new ApiFactory { Plans = [new FailingPlan()] };
+
+        var response = await app.CreateClient().PostRaw("/api/v1/plans/failing-plan/configure", "{}");
+
+        await Http.AssertProblem(response, HttpStatusCode.InternalServerError);
+    }
+
+    [Fact]
     public async Task ST08_Req3_AnEmptyBodyObjectUsesEveryDefault()
     {
         var result = await Configure("{}");
@@ -233,6 +252,25 @@ public class ConfigureTests
         var response = await app.CreateClient().PostRaw(Url, body);
 
         await Http.AssertProblem(response, HttpStatusCode.BadRequest);
+    }
+
+    /// <summary>A plan with a bug: generating throws.</summary>
+    private sealed class FailingPlan : Plans.Core.Engine.IPlanGenerator
+    {
+        public Plans.Core.Engine.PlanIdentity Identity { get; } = new()
+        {
+            Id = "failing-plan", Version = 1, Name = "Failing plan", Status = Plans.Core.Engine.PlanStatus.Live,
+            Access = Plans.Core.Engine.PlanAccess.Free, Category = "Test",
+        };
+
+        public Plans.Core.Inputs.InputSchema Schema { get; } = new([]);
+        public IReadOnlyList<string> StockIds { get; } = [];
+
+        public IReadOnlyList<Plans.Core.Results.ValidationMessage> Validate(Plans.Core.Inputs.NormalizedInputs inputs,
+            Plans.Core.Reference.ReferenceValues reference) => [];
+
+        public Plans.Core.Results.PlanResult Generate(Plans.Core.Inputs.NormalizedInputs inputs,
+            Plans.Core.Reference.ReferenceValues reference) => throw new InvalidOperationException("A bug in the plan.");
     }
 
     private static void AssertVec(JsonElement vec, decimal x, decimal y, decimal z) =>

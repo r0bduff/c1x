@@ -28,19 +28,35 @@ public sealed record PlanDetailDto(
 }
 
 /// <summary>
-/// The active options of each catalog the plan's inputs pick from (top level or inside a group).
-/// A catalog the plan doesn't use is null. Totes are the only catalog today (ST-05 Question 1).
+/// The options of each catalog the plan's inputs pick from (top level or inside a group); a
+/// catalog the plan doesn't use is null. Totes are the only catalog today (ST-05 Question 1).
 /// </summary>
 public sealed record CatalogsDto(IReadOnlyList<ToteOptionDto>? Totes)
 {
+    /// <remarks>
+    /// The same ids configure accepts (<c>PlanEngine</c>): the active totes, then any of the
+    /// plan's own default totes that have since been retired. Configure keeps using a retired
+    /// default (so shared URLs still work), so the form must still be able to show it.
+    /// </remarks>
     public static CatalogsDto For(InputSchema schema, IReferenceDataProvider referenceData)
     {
-        var usesTotes = schema.Inputs
+        var toteRefs = schema.Inputs
             .SelectMany(input => input is RepeatingGroupInput group ? group.Items : [input])
             .OfType<CatalogRefInput>()
-            .Any(input => input.Catalog == ReferenceCatalogs.Totes);
+            .Where(input => input.Catalog == ReferenceCatalogs.Totes)
+            .ToList();
+        if (toteRefs.Count == 0)
+            return new(Totes: null);
 
-        return new(usesTotes ? [.. referenceData.ActiveTotes().Select(ToteOptionDto.From)] : null);
+        var active = referenceData.ActiveTotes();
+        var retiredDefaults = toteRefs
+            .Select(input => input.Default)
+            .Distinct(StringComparer.Ordinal)
+            .Where(id => active.All(tote => tote.Id != id))
+            .Select(referenceData.ToteById)
+            .OfType<ToteSpec>();
+
+        return new([.. active.Concat(retiredDefaults).Select(ToteOptionDto.From)]);
     }
 }
 
