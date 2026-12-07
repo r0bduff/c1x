@@ -5,4 +5,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+
+  <!-- The release version (RP-D5): the ONLY place it is written. Set on the release branch
+       when the release is planned (release/0.3.0 -> 0.3.0). The workflows read it from here,
+       and the API reports it from GET /api/v1/health (EP-Release-Pipeline/ST-01). -->
+  <PropertyGroup>
+    <VersionPrefix>0.2.0</VersionPrefix>
+  </PropertyGroup>
 </Project>

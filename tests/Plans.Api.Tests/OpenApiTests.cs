@@ -123,4 +123,49 @@ public class OpenApiTests
 
         Assert.NotEqual(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task ST01_AC4_TheDocumentIsServedInUat()
+    {
+        using var app = new ApiFactory { Environment = "UAT" };
+
+        var document = await app.CreateClient().GetJson("/openapi/v1.json");
+
+        Assert.True(document.GetProperty("paths").TryGetProperty("/api/v1/health", out _));
+    }
+
+    [Fact]
+    public async Task ST01_AC4_TheDocumentIs404InProductionNotTheSpaPage()
+    {
+        // With a built Angular app in wwwroot, an unknown path gets index.html; /openapi/* must not.
+        var webRoot = Directory.CreateTempSubdirectory("c1x-wwwroot-");
+        try
+        {
+            File.WriteAllText(Path.Combine(webRoot.FullName, "index.html"), "<!doctype html><title>spa</title>");
+            using var app = new ApiFactory { Environment = "Production", WebRoot = webRoot.FullName };
+            using var client = app.CreateClient();
+
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/openapi/v1.json")).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/openapi/v1")).StatusCode); // no extension: the /openapi fallback
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/tote-wall")).StatusCode); // the SPA fallback still works
+        }
+        finally
+        {
+            webRoot.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ST01_Req5_TheHealthResponseIsDocumented()
+    {
+        var document = await Document();
+
+        var get = document.GetProperty("paths").GetProperty("/api/v1/health").GetProperty("get");
+        Assert.False(string.IsNullOrEmpty(get.Str("description")));
+        var ok = get.GetProperty("responses").GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
+        var health = Schema(document, RefName(ok));
+        Assert.Equal(["status", "version", "commit", "builtAt", "environment"], Required(health));
+        foreach (var property in health.GetProperty("properties").EnumerateObject())
+            Assert.False(string.IsNullOrEmpty(property.Value.Str("description")), property.Name);
+    }
 }
