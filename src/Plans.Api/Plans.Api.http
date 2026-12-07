@@ -5,3 +5,28 @@ GET {{Plans.Api_HostAddress}}/api/v1/health
 Accept: application/json
 
 ###
+
+# The plan catalog (ST-08). Empty until EP-Tote-Wall registers the first plan.
+GET {{Plans.Api_HostAddress}}/api/v1/plans
+Accept: application/json
+
+###
+
+# One plan's inputs and tote options. Unknown id → 404 ProblemDetails.
+GET {{Plans.Api_HostAddress}}/api/v1/plans/tote-wall
+Accept: application/json
+
+###
+
+# Configure: inputs as text, like URL values. 200 for ok and invalid; 404 unknown plan; 429 over the limit.
+POST {{Plans.Api_HostAddress}}/api/v1/plans/tote-wall/configure
+Content-Type: application/json
+
+{ "version": null, "inputs": { "bays": "5", "rows": "5", "gap": "1.5" } }
+
+###
+
+# The OpenAPI document (Development only).
+GET {{Plans.Api_HostAddress}}/openapi/v1.json
+
+###
