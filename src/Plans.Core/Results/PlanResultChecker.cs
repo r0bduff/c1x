@@ -306,7 +306,12 @@ public static class PlanResultChecker
 
     private static string? ClipProblem(Clip clip, decimal faceU, decimal faceV)
     {
-        if (clip.DU <= 0m || clip.DV <= 0m)
+        if (clip.DU < 0m || clip.DV < 0m)
+        {
+            return "has a negative distance, so it points outside the face";
+        }
+
+        if (clip.DU == 0m || clip.DV == 0m)
         {
             return "cuts nothing (both distances must be greater than 0)";
         }
@@ -358,9 +363,11 @@ public static class PlanResultChecker
     }
 
     /// <summary>
-    /// Corners of the finished outline in the blank's own (u, v) frame. With two clips on one
-    /// corner every end point is kept; that can only make the answer lower (stricter), never higher.
-    /// Slots and holes don't remove a corner (rule 2.5 keeps them off it), so they're ignored.
+    /// Corners of the finished outline in the blank's own (u, v) frame, as CR-A defines it: only
+    /// clips change it. With two clips on one corner every end point is kept. Slots and holes are
+    /// ignored, although a slot flush with an edge (allowed by rule 2.5) can remove a corner. Both
+    /// shortcuts can only make the answer lower, so the check may reject such a part but never
+    /// passes one that dips below the floor (ST-03 Questions).
     /// </summary>
     private static IEnumerable<(decimal U, decimal V)> OutlinePoints(IReadOnlyList<Cut> cuts, decimal faceU, decimal faceV)
     {

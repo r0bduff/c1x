@@ -46,6 +46,12 @@ public sealed record AssemblyStep
 /// What every plan's generator returns (ST-03 Req 1): the same shape for every plan, so the
 /// viewer, cut list and guide never need plan-specific code.
 /// </summary>
+/// <remarks>
+/// Like every result record that holds a list (<see cref="Part"/>, <see cref="AssemblyStep"/>,
+/// <see cref="TableSummaryValue"/>, <see cref="ValidationMessage"/>), the compiler-generated
+/// <c>Equals</c> compares those lists by reference, so two separately generated results are never
+/// <c>==</c>. Compare their contents (as <see cref="PlanResultChecker"/> does for cuts).
+/// </remarks>
 public sealed record PlanResult
 {
     private readonly IReadOnlyList<Part> _parts = [];
