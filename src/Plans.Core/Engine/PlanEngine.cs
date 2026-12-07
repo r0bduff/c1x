@@ -1,0 +1,128 @@
+using Plans.Core.Inputs;
+using Plans.Core.Reference;
+using Plans.Core.Results;
+
+namespace Plans.Core.Engine;
+
+/// <summary>
+/// The configure pipeline (ST-05 Req 5): runs every plan the same way, so a plan only writes its
+/// own checks and its own parts. Stateless and stores nothing (CLAUDE.md §4.6); the same plan
+/// version, raw inputs and reference data always give the same answer.
+/// </summary>
+/// <remarks>
+/// Bad user input never throws: it becomes notices (ST-04) or validation messages (PE-D14).
+/// Only bugs throw: a plan whose default tote or declared stock is missing from the reference
+/// data, or a plan that breaks its own contract.
+/// </remarks>
+public sealed class PlanEngine
+{
+    private readonly IPlanCatalog _catalog;
+    private readonly IReferenceDataProvider _referenceData;
+
+    public PlanEngine(IPlanCatalog catalog, IReferenceDataProvider referenceData)
+    {
+        _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+        _referenceData = referenceData ?? throw new ArgumentNullException(nameof(referenceData));
+    }
+
+    /// <summary>The pipeline with the raw values and groups passed separately, as ST-05 Req 5 writes it.</summary>
+    public ConfigureResult Configure(string planId, int? version, IReadOnlyDictionary<string, string> rawInputs,
+        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? rawGroups)
+    {
+        ArgumentNullException.ThrowIfNull(rawInputs);
+        return Configure(planId, version, rawGroups is null
+            ? new RawInputs { Values = rawInputs }
+            : new RawInputs { Values = rawInputs, Groups = rawGroups });
+    }
+
+    /// <summary>
+    /// Configures plan <paramref name="planId"/> at <paramref name="version"/> (the latest when
+    /// null) from the inputs exactly as the browser sent them.
+    /// </summary>
+    /// <returns>
+    /// <see cref="ConfigureOutcome.NotFound"/> for an unknown plan or version;
+    /// <see cref="ConfigureOutcome.Invalid"/> when the plan's validation found an error (no result);
+    /// otherwise <see cref="ConfigureOutcome.Ok"/> with the result.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">The reference data lacks the plan's default tote or a declared stock (a deployment bug).</exception>
+    public ConfigureResult Configure(string planId, int? version, RawInputs raw)
+    {
+        ArgumentNullException.ThrowIfNull(planId);
+        ArgumentNullException.ThrowIfNull(raw);
+
+        // 1. Resolve the plan version.
+        var plan = version is { } v ? _catalog.Get(planId, v) : _catalog.Get(planId);
+        if (plan is null)
+            return ConfigureResult.NotFound();
+
+        // 2. The ids each referenced catalog offers today. Only active rows: a retired tote can't
+        //    be picked any more, so the normalizer swaps it for the default with a notice (AC9).
+        var options = CatalogOptionsFor(plan.Schema);
+
+        // 3. Clean the inputs (ST-04).
+        var (inputs, notices) = InputNormalizer.Normalize(plan.Schema, raw, options);
+        var canonical = inputs.ToCanonical();
+
+        // 4. Look up the specs the plan will use: the snapshot (PE-D12).
+        var reference = ResolveReference(plan, canonical);
+
+        // 5. Validate: any error stops here, with everything but the result (PE-D14).
+        var validation = plan.Validate(inputs, reference)
+            ?? throw new InvalidOperationException($"{plan.Identity}: Validate returned null; return an empty list instead.");
+        if (validation.Any(m => m.Severity == ValidationSeverity.Error))
+            return ConfigureResult.Invalid(plan.Identity, canonical, notices, validation, reference);
+
+        // 6. Generate.
+        var result = plan.Generate(inputs, reference)
+            ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
+        return ConfigureResult.Ok(plan.Identity, canonical, notices, validation, reference, result);
+    }
+
+    private CatalogOptions CatalogOptionsFor(InputSchema schema)
+    {
+        var ids = new Dictionary<string, IEnumerable<string>>(StringComparer.Ordinal);
+        foreach (var (_, catalogRef) in PlanCatalog.CatalogRefs(schema))
+        {
+            // The catalog refused unsupported catalogs at startup, so this is always totes.
+            if (catalogRef.Catalog == ReferenceCatalogs.Totes && !ids.ContainsKey(ReferenceCatalogs.Totes))
+                ids[ReferenceCatalogs.Totes] = _referenceData.ActiveTotes().Select(t => t.Id).ToList();
+        }
+        return new CatalogOptions(ids);
+    }
+
+    /// <summary>
+    /// The tote behind every visible catalog ref that isn't <c>custom</c>, and every declared stock.
+    /// Visible values are read from the canonical form, which already leaves hidden inputs out and
+    /// names group fields <c>group[i].field</c>, the same keys the notices use.
+    /// </summary>
+    private ReferenceValues ResolveReference(IPlanGenerator plan, IReadOnlyDictionary<string, string> canonical)
+    {
+        var totes = new List<KeyValuePair<string, ToteSpec>>();
+
+        foreach (var input in plan.Schema.Inputs)
+        {
+            if (input is CatalogRefInput)
+                AddTote(input.Key);
+            else if (input is RepeatingGroupInput group)
+                for (var i = 0; i < group.MaxItems; i++)
+                    foreach (var field in group.Items.OfType<CatalogRefInput>())
+                        AddTote($"{group.Key}[{i}].{field.Key}");
+        }
+
+        var stock = plan.StockIds.Select(id => KeyValuePair.Create(id,
+            _referenceData.StockById(id)
+            ?? throw new InvalidOperationException($"{plan.Identity}: declared stock \"{id}\" isn't in the reference data.")));
+
+        return new ReferenceValues(totes, stock.DistinctBy(pair => pair.Key, StringComparer.Ordinal));
+
+        void AddTote(string key)
+        {
+            if (!canonical.TryGetValue(key, out var id) || id == CatalogRefInput.Custom)
+                return;   // hidden, or the user enters the sizes
+            // By id, retired included: the plan's default may have been retired since (PE-D12).
+            var tote = _referenceData.ToteById(id)
+                ?? throw new InvalidOperationException($"{plan.Identity}: tote \"{id}\" (input \"{key}\") isn't in the reference data.");
+            totes.Add(KeyValuePair.Create(key, tote));
+        }
+    }
+}

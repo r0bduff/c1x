@@ -1,0 +1,45 @@
+namespace Plans.Core.Engine;
+
+/// <summary>Whether a plan can be configured yet (design doc §5.1).</summary>
+public enum PlanStatus
+{
+    /// <summary>Listed and configurable.</summary>
+    Live,
+
+    /// <summary>Listed as a teaser; not yet configurable in the UI.</summary>
+    Coming,
+}
+
+/// <summary>Who may use a plan. Recorded now, unenforced until accounts exist (epic non-goals).</summary>
+public enum PlanAccess
+{
+    Free,
+    Paid,
+}
+
+/// <summary>
+/// Who a plan is (ST-05 Req 1). <see cref="Id"/> and <see cref="Version"/> together name one
+/// immutable plan version (design doc §5.7): a change that alters outputs is a new version, and
+/// old versions stay registered so saved builds regenerate on the version they were made with.
+/// </summary>
+public sealed record PlanIdentity
+{
+    /// <summary>kebab-case, e.g. <c>tote-wall</c>. Used in URLs.</summary>
+    public required string Id { get; init; }
+
+    /// <summary>1, 2, …: the catalog refuses anything below 1 at startup.</summary>
+    public required int Version { get; init; }
+
+    /// <summary>Display name, e.g. "Tote storage wall".</summary>
+    public required string Name { get; init; }
+
+    public required PlanStatus Status { get; init; }
+
+    public required PlanAccess Access { get; init; }
+
+    /// <summary>Display grouping, e.g. "Storage".</summary>
+    public required string Category { get; init; }
+
+    /// <summary><c>id@version</c>, e.g. <c>tote-wall@1</c>: how plans are named in messages and logs.</summary>
+    public override string ToString() => $"{Id}@{Version}";
+}
