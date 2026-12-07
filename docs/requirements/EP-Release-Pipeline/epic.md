@@ -37,9 +37,9 @@ Every push to `main` goes straight to the live site, and nothing gets tested any
 | ID | Title | Agent | Status |
 |---|---|---|---|
 | [ST-01](ST-01_Version-and-build-info.md) | Version and build info | Back end | In Review |
-| [ST-02](ST-02_Release-workflows.md) | Release workflows and gate | Back end | Ready |
+| [ST-02](ST-02_Release-workflows.md) | Release workflows and gate | Back end | In Progress |
 | [ST-03](ST-03_UAT-stack-and-homelab-handoff.md) | UAT stack and homelab handoff | Back end (+ homelab agent) | Ready |
-| [ST-04](ST-04_Environment-banner.md) | UAT banner and production version | Front end | In Progress |
+| [ST-04](ST-04_Environment-banner.md) | UAT banner and production version | Front end | In Review |
 | [ST-05](ST-05_QA-agent-access.md) | QA agent definition and UAT access | Back end | Ready |
 
 ## Gates
