@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Active |
+| Status | Complete |
 | Branch | `epic/EP-Plan-Engine` |
 | Agents | Back end |
 | Key | `PE` |
@@ -40,18 +40,20 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 
 | ID | Title | Agent | Status |
 |---|---|---|---|
-| [ST-01](ST-01_Paper-test-the-contract.md) | Paper-test the plan contract | Back end (analysis) | In Review |
-| [ST-02](ST-02_Units-formatting-and-snapping.md) | Units: formatting and snapping | Back end | In Review |
-| [ST-03](ST-03_Plan-result-model.md) | Plan result model | Back end | In Review |
-| [ST-04](ST-04_Input-schema-and-normalization.md) | Input schema and normalization | Back end | In Review |
-| [ST-05](ST-05_Plan-contract-catalog-and-pipeline.md) | Plan contract, catalog and configure pipeline | Back end | In Review |
-| [ST-06](ST-06_Rules-library.md) | Rules library | Back end | In Review |
-| [ST-07](ST-07_Reference-data.md) | Reference data: totes and lumber | Back end | Ready |
-| [ST-08](ST-08_Plan-API-endpoints.md) | Plan API endpoints | Back end | Ready |
+| [ST-01](ST-01_Paper-test-the-contract.md) | Paper-test the plan contract | Back end (analysis) | Done |
+| [ST-02](ST-02_Units-formatting-and-snapping.md) | Units: formatting and snapping | Back end | Done |
+| [ST-03](ST-03_Plan-result-model.md) | Plan result model | Back end | Done |
+| [ST-04](ST-04_Input-schema-and-normalization.md) | Input schema and normalization | Back end | Done |
+| [ST-05](ST-05_Plan-contract-catalog-and-pipeline.md) | Plan contract, catalog and configure pipeline | Back end | Done |
+| [ST-06](ST-06_Rules-library.md) | Rules library | Back end | Done |
+| [ST-07](ST-07_Reference-data.md) | Reference data: totes and lumber | Back end | Done |
+| [ST-08](ST-08_Plan-API-endpoints.md) | Plan API endpoints | Back end | Done |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 
 **Building ahead of Gate PE-G1 (Robert, 2026-12-06):** Robert asked for every available story to be worked in parallel while he was away and to review all PRs on his return. So ST-03 and ST-04 are built before the gate, ST-03 to the paper test's proposed CR-A/B/C and ST-04 to CR-D ([paper-test.md](paper-test.md) §6), and their PRs say so. If Robert rejects a proposal at the gate, the affected story changes before it merges. Stories may be stacked on unmerged ones (e.g. ST-04 on ST-02); each PR names what it sits on, and the merge order follows the dependencies.
+
+**ST-07 without local Docker (Robert, 2026-12-06):** Docker Desktop is not yet installed on the dev PC (virtualization is off in the BIOS). Robert chose to skip it for now, so ST-07 is built with its Testcontainers tests run by CI on the PR. Locally they skip with a clear reason when Docker is missing; in CI a missing Docker fails them. The "passes locally" half of ST-07.AC6 is checked once Docker is installed.
 
 ## Release
 
