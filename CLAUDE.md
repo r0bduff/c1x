@@ -15,7 +15,7 @@ Robert is a Lead Business Analyst with a CS degree, strongest in C# and database
 - **Requirements Claude:** turns those discussions into epics, stories, change requests, golden cases and decision logs (§1a). Challenges gaps and edge cases; an agent can't ask mid-build, so ambiguity is resolved before handoff.
 - **Back-end agent:** `Plans.Core`, `Plans.Data`, `Plans.Api`, xUnit tests. Golden cases are loaded into tests as the acceptance check.
 - **Front-end agent:** `web/` (Angular), built against `docs/design/SPEC.md`, the mockups and the brand tokens.
-- **QA agent (later):** checks completed stories against their acceptance criteria and golden cases when Robert can't, and logs defects.
+- **QA agent:** `.claude/agents/qa.md` (EP-Release-Pipeline/ST-05). Checks a release candidate in UAT against its stories' acceptance criteria and golden cases when Robert can't, records results in the release record and logs defects. Never edits code or requirements.
 - **When pairing on the back end:** say which project/folder/file code belongs in and why; explain the *why* in reviews; hint in escalating steps (concept → docs pointer → pseudocode → code) unless Robert asks for the code.
 - **Always:** concise and practical. Robert values accuracy over agreeableness — push back when something is wrong, including Robert's ideas.
 
@@ -40,7 +40,8 @@ docs/requirements/
 - **Change request** (`CR-NN_<Name>`): a story that modifies earlier work. Names the story it changes (`→ ST-02`) and what's different, so the agent modifies existing code rather than starting fresh.
 - **Numbering:** stories and change requests share one sequence per epic. Outside its epic, qualify the ID: `EP-Tote-Wall/ST-01`.
 - **Defect** (`DF-NNN_<Name>`): site-wide sequence in `defects/`. Records found-in (`EP-…/ST-…`), severity, repro steps, expected vs actual, and the golden case that should have caught it. Every fix adds a golden case that would have caught it.
-- **Branching:** each epic gets a branch `epic/EP-<Name>`; story PRs merge into it; the epic branch merges to `main` when complete. (Every push to `main` deploys to the live site via `publish.yml`.) Defects in unreleased work are fixed on the epic branch; defects in live code are fixed on `fix/DF-NNN` straight to `main`.
+- **Branching:** story PRs merge into `epic/EP-<Name>`; complete epics merge into `release/<version>`; the release branch is deployed to UAT (`uat.c1x.duffhome.net`) with the *Deploy to UAT* button, tested, approved, then merged to `main` (which deploys the live site). Defects found in UAT are fixed on `fix/DF-NNN` into the release branch; live defects get a patch release. App code never reaches `main` any other way; docs-only changes may.
+- **Releases:** versions `0.MINOR.PATCH` until 1.0, UAT builds `-rc.<n>`; one record per release in `docs/requirements/releases/` (start with its README).
 - **Epic types:** *platform epics* build shared machinery (EP-Plan-Engine, EP-Configurator, EP-Builds-and-Guide, EP-Cut-Optimizer); *plan epics* build one plan (EP-Tote-Wall). A plan's later changes are CRs or a new epic.
 - **What to build next:** `docs/requirements/BUILD-ORDER.md`. Conventions, templates and agent rules: `docs/requirements/README.md`. Platform design: `docs/superpowers/specs/2026-12-06-plan-engine-design.md`.
 
@@ -162,16 +163,18 @@ Robert's basement build (rail tops 13⅜ … 74⅜) used the older floor gap / t
 ## 7. Deployment contract (shared with homelab infra)
 
 - **One app image** `ghcr.io/<owner>/c1x-app` (multi-stage: Angular build → copied into API `wwwroot`)
-- Tags: `main` (latest main build) and `sha-<short>`
+- Tags: production `main`, `<version>` and `sha-<short>`; UAT `uat` and `<version>-rc.<n>` (EP-Release-Pipeline)
+- UAT: second stack on the same VM (`deploy/docker-compose.uat.yml`), own database, network and tunnel connector, behind Cloudflare Access; VM steps in `deploy/HANDOFF-uat.md`
 - Listens on **8080** (`ASPNETCORE_URLS=http://+:8080`)
 - Health: `GET /api/v1/health` → 200
 - Env: `ConnectionStrings__Plans`, `ASPNETCORE_ENVIRONMENT=Production`
-- DB: `postgres` service on the internal compose network only, never published
+- DB: `db` service (`postgres:18-alpine`) on the internal compose network only, never published; the app connects with `Host=db`
 - The homelab side (VM, firewall, tunnel, update timer) is specified in `HOMELAB-c1x-infra.md`
 
 ### CI/CD
 - `.github/workflows/ci.yml` — on PR: restore, build, test, Angular build
-- `.github/workflows/publish.yml` — on push to `main`: build + push image to GHCR (`GITHUB_TOKEN`, `packages: write`)
+- `.github/workflows/publish.yml` — on push to `main`: build + push image to GHCR (`GITHUB_TOKEN`, `packages: write`); with EP-Release-Pipeline, also tags the release and skips docs-only pushes
+- `.github/workflows/deploy-uat.yml` and `release-gate.yml` — added by EP-Release-Pipeline (UAT button; required check on PRs into `main`)
 - Repo is public (portfolio) → Actions + GHCR free. Keep the GitHub Actions/Packages spending limit at $0.
 - No self-hosted runners (public repo PRs could execute code on the server).
 
@@ -180,7 +183,7 @@ Robert's basement build (rail tops 13⅜ … 74⅜) used the older floor gap / t
 ## 8. Milestones
 
 - **M0 — Walking skeleton:** done (solution, health endpoint, Angular placeholder, Docker, CI/publish, live site).
-- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine → EP-Tote-Wall → EP-Configurator → EP-Builds-and-Guide → EP-Cut-Optimizer → later (fit-within, print pack/PDF, accounts and paid plans, plan #2).
+- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine and EP-Release-Pipeline → EP-Tote-Wall → EP-Configurator → EP-Builds-and-Guide → EP-Cut-Optimizer → later (fit-within, print pack/PDF, accounts and paid plans, plan #2).
 
 ---
 
