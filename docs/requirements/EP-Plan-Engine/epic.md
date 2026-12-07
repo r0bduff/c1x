@@ -40,12 +40,12 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 
 | ID | Title | Agent | Status |
 |---|---|---|---|
-| [ST-01](ST-01_Paper-test-the-contract.md) | Paper-test the plan contract | Back end (analysis) | In Review |
-| [ST-02](ST-02_Units-formatting-and-snapping.md) | Units: formatting and snapping | Back end | In Review |
-| [ST-03](ST-03_Plan-result-model.md) | Plan result model | Back end | In Review |
-| [ST-04](ST-04_Input-schema-and-normalization.md) | Input schema and normalization | Back end | In Review |
-| [ST-05](ST-05_Plan-contract-catalog-and-pipeline.md) | Plan contract, catalog and configure pipeline | Back end | In Review |
-| [ST-06](ST-06_Rules-library.md) | Rules library | Back end | In Review |
+| [ST-01](ST-01_Paper-test-the-contract.md) | Paper-test the plan contract | Back end (analysis) | Done |
+| [ST-02](ST-02_Units-formatting-and-snapping.md) | Units: formatting and snapping | Back end | Done |
+| [ST-03](ST-03_Plan-result-model.md) | Plan result model | Back end | Done |
+| [ST-04](ST-04_Input-schema-and-normalization.md) | Input schema and normalization | Back end | Done |
+| [ST-05](ST-05_Plan-contract-catalog-and-pipeline.md) | Plan contract, catalog and configure pipeline | Back end | Done |
+| [ST-06](ST-06_Rules-library.md) | Rules library | Back end | Done |
 | [ST-07](ST-07_Reference-data.md) | Reference data: totes and lumber | Back end | Ready |
 | [ST-08](ST-08_Plan-API-endpoints.md) | Plan API endpoints | Back end | Ready |
 
