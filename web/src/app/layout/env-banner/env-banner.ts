@@ -12,7 +12,13 @@ import { Component, DestroyRef, ElementRef, afterNextRender, inject, input } fro
  */
 @Component({
   selector: 'app-env-banner',
-  template: `<div class="env-banner type-dimension" role="status" [attr.title]="builtAt() ? 'Built ' + builtAt() : null">{{ text() }}</div>`,
+  template: `<div
+    class="env-banner type-dimension"
+    role="status"
+    [attr.title]="builtAt() ? 'Built ' + builtAt() : null"
+  >
+    {{ text() }}
+  </div>`,
   styleUrl: './env-banner.css',
 })
 export class EnvBanner {
@@ -23,7 +29,8 @@ export class EnvBanner {
     const host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
     const destroyRef = inject(DestroyRef);
     const root = host.ownerDocument.documentElement;
-    const publish = () => root.style.setProperty('--env-banner-height', `${host.getBoundingClientRect().height}px`);
+    const publish = () =>
+      root.style.setProperty('--env-banner-height', `${host.getBoundingClientRect().height}px`);
     let observer: ResizeObserver | undefined;
 
     afterNextRender(() => {

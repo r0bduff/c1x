@@ -49,7 +49,10 @@ describe('App', () => {
   afterEach(() => http.verify()); // no health call left unanswered, and none we didn't expect
 
   /** Renders the app on `url`, answers the one health call with `respond`, and returns the root element. */
-  async function render(url: string, respond: (req: ReturnType<HttpTestingController['expectOne']>) => void) {
+  async function render(
+    url: string,
+    respond: (req: ReturnType<HttpTestingController['expectOne']>) => void,
+  ) {
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl(url);
     fixture.detectChanges();
@@ -75,7 +78,9 @@ describe('App', () => {
     expect(banner(el)?.getAttribute('title')).toContain('2026-12-07T15:00:00Z');
     // The banner is above the header.
     const header = el.querySelector('app-site-header')!;
-    expect(banner(el)!.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      banner(el)!.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(version(el)).toBeNull();
 
     await TestBed.inject(Router).navigateByUrl('/tote-wall');
@@ -95,7 +100,9 @@ describe('App', () => {
   });
 
   it('ST04_AC3 when the health call fails, the page renders with no banner, no version and no error', async () => {
-    const { el } = await render('/', (req) => req.flush('down', { status: 502, statusText: 'Bad Gateway' }));
+    const { el } = await render('/', (req) =>
+      req.flush('down', { status: 502, statusText: 'Bad Gateway' }),
+    );
 
     expect(el.querySelector('.page')?.textContent).toContain('home page');
     expect(el.querySelector('.site-footer')).not.toBeNull();
@@ -120,7 +127,14 @@ describe('App', () => {
 
 describe('toBuildDisplay', () => {
   it('ST04_Req2 banner for any non-production environment', () => {
-    expect(toBuildDisplay({ ...uat, environment: 'Development', version: '0.2.0-local', commit: 'unknown' })).toEqual({
+    expect(
+      toBuildDisplay({
+        ...uat,
+        environment: 'Development',
+        version: '0.2.0-local',
+        commit: 'unknown',
+      }),
+    ).toEqual({
       kind: 'banner',
       text: 'Development · 0.2.0-local · unknown',
       builtAt: '2026-12-07T15:00:00Z',
