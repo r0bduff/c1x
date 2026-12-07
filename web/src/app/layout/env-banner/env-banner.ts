@@ -5,16 +5,16 @@ import { Component, DestroyRef, ElementRef, afterNextRender, inject, input } fro
  * (EP-Release-Pipeline/ST-04 Req 2), e.g. "UAT · 0.3.0-rc.2 · a1b2c3d", built-at as its tooltip.
  * Plain text, no links.
  *
- * It sits in the normal page flow, so it pushes the header down rather than covering anything.
- * The home page's header is positioned over the grid opener, and its link bar is fixed to the
- * viewport, so the banner publishes its height as `--env-banner-height` on <html> for the header
- * to offset itself by (0 when there's no banner).
+ * It takes its own space at the top of the page (sticky, so it stays in view) and pushes the header
+ * down rather than covering it. The home page's header is positioned over the grid opener, and
+ * its link bar is fixed to the viewport, so the banner publishes its measured height as
+ * `--env-banner-height` on <html> for the header to offset itself by. Until it is measured,
+ * styles.css supplies the one-line height, so the first frame doesn't overlap either.
  */
 @Component({
   selector: 'app-env-banner',
   template: `<div
     class="env-banner type-dimension"
-    role="status"
     [attr.title]="builtAt() ? 'Built ' + builtAt() : null"
   >
     {{ text() }}

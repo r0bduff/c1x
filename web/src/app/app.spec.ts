@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
-import { HealthResponse, toBuildDisplay } from './core/health.service';
+import { HealthResponse, HealthService, toBuildDisplay } from './core/health.service';
 
 @Component({ template: '<p class="page">home page</p>' })
 class HomeStub {}
@@ -56,7 +56,9 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await TestBed.inject(Router).navigateByUrl(url);
     fixture.detectChanges();
-    respond(http.expectOne('/api/v1/health'));
+    const req = http.expectOne('/api/v1/health');
+    expect(req.request.method).toBe('GET');
+    respond(req);
     await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
@@ -121,6 +123,8 @@ describe('App', () => {
       fixture.detectChanges();
     }
 
+    TestBed.inject(HealthService).load(); // a second load() in the same page load does nothing
+
     http.expectNone('/api/v1/health'); // render() already took the one call
   });
 });
@@ -138,6 +142,13 @@ describe('toBuildDisplay', () => {
       kind: 'banner',
       text: 'Development · 0.2.0-local · unknown',
       builtAt: '2026-12-07T15:00:00Z',
+    });
+  });
+
+  it('ST04_AC2 environment names are case-insensitive, like ASP.NET: "production" is production', () => {
+    expect(toBuildDisplay({ ...production, environment: 'production' })).toEqual({
+      kind: 'version',
+      text: 'v0.3.0',
     });
   });
 
