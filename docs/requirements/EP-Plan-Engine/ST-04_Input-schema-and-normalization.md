@@ -59,7 +59,69 @@ This story is complete when the system can take any plan's input declaration plu
 11. **ST-04.AC11** A catalog ref id not in `catalogOptions` → default with an `Invalid` notice.
 
 ## Questions
-(none)
+Open, none blocking. Each was built the most conservative way; the choice is noted in Implementation notes.
+
+1. **An empty item list means "use the default".** Req 4.2 says missing *or empty* gets the default, so `drawers: []` gives `DefaultItems` items, not zero. Side effects: a user can't choose zero items when `DefaultItems > 0`, and zero items and "not sent" have the same canonical form (no keys). Is that right, or should an explicitly empty list mean zero items (and the canonical form carry an item count, e.g. `drawers.count`)?
+2. **`DefaultItems` is a count.** Read as "how many items to start with"; every item gets its fields' own defaults. A plan can't yet say "start with three drawers of 4, 6 and 8 inches". Enough for plan #2?
+3. **An item field's `VisibleWhen` can only name another field of the same item**, not a top-level input. Is that the intended scope?
+4. **Fractions aren't parsed.** `30 1/4` or `30¼` in a raw value is `Invalid` (default used). The form will send decimals; should a hand-edited URL or a typed tape-measure value be accepted?
+5. **Turning `key[i].field` back into items** (reading a canonical URL) isn't in this story: Req 3 gives items as a list of maps. Assumed to be HTTP binding in ST-08; worth stating there.
+6. **Optional number with a default.** Req 1 allows `Optional` with a non-null `Default`; Req 4.2 gives missing/empty the default. So such an input always has a value and the user can't clear it. Built literally (default used). Should the self-check forbid `Optional` + `Default`, or should empty mean "not set" for optional numbers even when they have a default? (Raised by code review.)
+7. **Carried over from ST-02:** `6.1` on a 0–6 ¼" input reports `Snapped`, not `Clamped` (ST-02 Req 3.3). The notice message reads "moved to the nearest 1/4\" step: 6\"", which is accurate but may surprise; same UX question as ST-02.
 
 ## Implementation notes
-(filled in by the build agent)
+Built ahead of Gate PE-G1, stacked on ST-02 (branch `story/EP-Plan-Engine/ST-02`, merge that first). Nothing here depends on the part/result model (ST-03); the paper test's known misfits that touch inputs (plywood thickness ½–¾" by ⅛, an optional mounting height) fit the schema as is. If PE-G1 produces a CR to ST-04, it lands on this code.
+
+**Files** (namespace `Plans.Core.Inputs`, no new references):
+- `InputDefinition.cs`: `InputDefinition` (abstract record) and `NumberInput`, `ChoiceInput`, `BoolInput`, `CatalogRefInput`, `RepeatingGroupInput`; `VisibleWhen`, `ChoiceOption`, `InputType`, `NumberUnit` (`Inches` = `in`, `Count` = `count`). List properties copy what they're given (`[.. value]`), so a declared schema can't be changed afterwards.
+- `InputSchema.cs`: `InputSchema` (inputs sorted by `Order`, ties keep declaration order) and its `Check()` self-check.
+- `SchemaProblem.cs`: `SchemaProblem(InputKey, Kind, Message)` and `SchemaProblemKind`.
+- `RawInputs.cs` (`Values`: key → text; `Groups`: key → list of item maps), `CatalogOptions.cs` (catalog → ids).
+- `InputNormalizer.cs`: `InputNormalizer.Normalize(schema, raw, catalogOptions)` → `NormalizationResult(Inputs, Notices)`.
+- `NormalizedInputs.cs`: typed getters and `ToCanonical()`. `InputNotice.cs`: `InputNotice` and `InputNoticeKind`.
+- `InputValues.cs` (internal): the one place values are parsed from and written to text.
+
+**`VisibleWhen` rules: per proposed CR-D (paper test), pending Gate PE-G1.** The ST-01 paper test (`paper-test.md` §6) proposes clarifications where ST-04 is silent; they are built as follows:
+- An input whose `VisibleWhen` input is itself hidden is hidden (one pass, in `Order`). Test: `ST04_CRD_InputHiddenBehindAHiddenInputIsHidden` (A → B → C, values sent for B and C, no notices).
+- `VisibleWhen` may only depend on a Choice, Bool or CatalogRef input; a Number or RepeatingGroup dependency is reported as `VisibleWhenUnsupportedType` (a new problem kind). Tests: `ST04_CRD_VisibleWhenOnANumberIsNotSupported`, `ST04_CRD_VisibleWhenOnARepeatingGroupIsNotSupported`.
+- "Impossible value": Bool → anything but exactly `true`/`false`; Choice → not an option value; CatalogRef → `custom` when `AllowCustom` is off (or an empty value); other catalog ids are accepted.
+- Comparison: the dependency's canonical string (as `ToCanonical` writes it) equals the required value, ordinal (case-sensitive). So `VisibleWhen("flag", "True")` can never match and is reported as impossible; a raw `TRUE` still normalizes to `true` and matches `"true"`. Test: `ST04_CRD_VisibleWhenComparesCanonicalStringsOrdinally`.
+- Difference from ST-04's text: none conflict. ST-04 Req 2 lists "an impossible value" without defining it; CR-D's definition is used. My first draft also allowed number dependencies (compared numerically); that was removed for CR-D.
+
+**Self-check** reports every Req 2 item, plus things that would otherwise crash or mislead at run time (kind `InvalidDefinition` unless noted): key not camelCase (`InvalidKey`), step ≤ 0, a required number with no default, a count with a non-whole `Min`/`Step` (`GetCount` returns `int`), a range too large for decimal arithmetic, a choice with no or duplicate option values, a catalog ref with no catalog or default or defaulting to `custom` without `AllowCustom`, `MinItems < 0`, `DefaultItems` outside the item range (`DefaultOutOfRange`), a group with no item fields, a nested group. Item fields are checked with the same rules and reported as `group[].field`. Grid alignment is checked with `%` before a `StepRange` is ever built (overflow caught), so an off-grid `Max` is reported as `OffStepGrid`, never thrown. Choice option values must also be non-empty (an empty value is "missing" to the normalizer, so it could never be chosen). A default outside the range is reported as `DefaultOutOfRange` even when it is huge (the grid arithmetic only runs on in-range defaults). "Earlier" means a strictly smaller `Order`, so equal `Order` is reported too.
+
+**Normalizer choices:**
+- An invalid schema is a programming error: `Normalize` throws `InvalidOperationException` listing the problems. So is a visible catalog ref whose catalog isn't in `catalogOptions` (`ArgumentException`); a hidden one doesn't need it. If a catalog ref's default isn't among the supplied ids it is still used (resolving ids to specs is ST-05's job).
+- Raw text is trimmed; empty or whitespace-only is "missing". Numbers: invariant culture, digits with an optional sign and decimal point (`.75`, `0.750`, `+1`); no thousands separators, exponents or fractions; too large for decimal is `Invalid`. Bools: `true`/`false` in any letter case. Choice values, catalog ids and keys: exact, case-sensitive.
+- `VisibleWhen` compares against the referenced input's *normalized* value (see CR-D above). So with `tote=nope` (invalid, falls back to the preset default) the custom inputs stay hidden.
+- Notices come in schema order; within a group, the item-count notice first, then each item's notices; then unknown keys sorted ordinally (values, then groups). `RawValue` is the text as sent; `UsedValue` is the canonical text (null for `Ignored` and for an optional number left unset). Item-count notices use counts (`"4"` → `"3"`). Messages start with the input's label (`Drawers 3, Height: …`) and show lengths in tape-measure form via `InchFormatter` (`0.8 was moved to the nearest 1/4" step: 3/4"`).
+- `custom` is reserved in every catalog: with `AllowCustom` off it is `Invalid` even if a catalog offered an id `custom` (Req 1: `AllowCustom` "adds reserved value `custom`").
+- Notice messages show lengths as tape-measure fractions only when exact; a value or step that isn't a whole number of sixteenths is shown as a decimal (`0.1"`), so a 0.1" step never reads as `1/8"`.
+- Shape mismatches: a group key sent as a single value (non-empty; an empty one is just "missing"), or a single-value key sent as a list, gives an `Invalid` notice and that entry is disregarded (the input is normalized from the right-shaped entry, or its default).
+- Groups: absent or empty list → `DefaultItems` items with field defaults, no notice (Question 1). More than `MaxItems` → first `MaxItems` kept; fewer than `MinItems` → padded with default items; one `Clamped` notice either way. Each item is normalized like the top level, with notice keys `group[i].field`. Unknown item fields are `Ignored` (`drawers[0].colour`).
+- **Typed access:** undeclared key → `ArgumentException`; hidden key, or the wrong getter for the type (including `GetCount` on an inches input) → `InvalidOperationException`; `GetCount` on an unset optional count → `InvalidOperationException` (use `GetNumber`).
+- **Canonical form:** a read-only dictionary that enumerates in ordinal key order. Numbers use format `0.############################` (no trailing zeros, never exponent notation, never `-0`). Group fields are `key[i].field`, so `drawers[10]` sorts before `drawers[2]`; still deterministic, as Req 6 asks for ordinal order.
+
+**Proving the tests can fail** (each mutation made, tests run, code restored):
+- Snapping integration (`Normalize` returns the parsed value instead of the snapped one): 8 tests fail, incl. AC3, AC6, clamping and round-trip.
+- Hidden-input dropping (`VisibleWhen` ignored): 12 tests fail, incl. AC5 (both), AC9, hidden groups and item fields; repeated after the CR-D rewrite of the comparison: 10 fail.
+- Every test added for CR-D and the code-review fixes was run against the code before its fix: 9 failed for the expected reason; the chain and canonical-comparison tests already passed (CR-D: "if ST-04's implementation already behaves this way, the CR only adds tests").
+- Canonical form (numbers written with `ToString()`, keeping trailing zeros): 4 tests fail, incl. AC7 and the AC10 trailing-zero test. (The AC10 key-order test alone survives this mutation because snapping already rebuilds values as `Min + k × Step`; the dedicated trailing-zero test covers it.)
+
+| AC | Proven by |
+|---|---|
+| ST-04.AC1 | `InputSchemaCheckTests.ST04_AC1_SchemaWithEveryProblemReportsEach`, `ST04_AC1_ValidSchemaReportsNoProblems`; each problem alone in the `ST04_Req2_*` tests |
+| ST-04.AC2 | `InputNormalizerTests.ST04_AC2_EmptyRawGivesEveryVisibleInputItsDefaultAndNoNotices` |
+| ST-04.AC3 | `InputNormalizerTests.ST04_AC3_QuarterStepInputSnapsWithOneNotice` |
+| ST-04.AC4 | `InputNormalizerTests.ST04_AC4_UnparseableNumberUsesTheDefaultWithAnInvalidNotice` (`abc`, `1,5`, `1e2`, `5 bays`) |
+| ST-04.AC5 | `InputNormalizerTests.ST04_AC5_HiddenInputsAreDroppedWithNoNotices`, `ST04_AC5_InputsHiddenByAnInvalidReferenceAreDroppedToo`; `NormalizedInputsTests.ST04_AC5_HiddenInputsAreOmittedFromCanonical` |
+| ST-04.AC6 | `InputNormalizerTests.ST04_AC6_CustomToteRevealsTheCustomInputsWithDefaults` |
+| ST-04.AC7 | `NormalizedInputsTests.ST04_AC7_UnsetOptionalNumberIsNullAndOmittedFromCanonical` (+ `ST04_AC7_SetOptionalNumberAppearsInCanonical`) |
+| ST-04.AC8 | `InputNormalizerTests.ST04_AC8_UnknownKeyIsIgnoredWithANotice`, `ST04_AC8_UnknownGroupIsIgnoredWithANotice` |
+| ST-04.AC9 | `InputNormalizerTests.ST04_AC9_ExtraItemsAreTruncatedWithAClampedNotice`, `ST04_AC9_BadItemFieldIsNoticedWithItsItemKey` |
+| ST-04.AC10 | `NormalizedInputsTests.ST04_AC10_KeyOrderAndNumberSpellingDoNotChangeTheCanonicalForm`, `ST04_AC10_SnappedValuesHaveNoTrailingZeros` |
+| ST-04.AC11 | `InputNormalizerTests.ST04_AC11_CatalogIdNotOfferedUsesTheDefaultWithAnInvalidNotice` |
+
+**Code review (medium)** found, and these were fixed test-first: an empty value under a group's key gave an `Invalid` notice (now "missing", no notice); notice text showed non-sixteenth steps as the nearest fraction; a huge out-of-range default was misreported as "range too large"; empty choice option values passed the self-check. Not changed: optional number with a default can't be cleared (literal reading of Req 1/4.2; Question 6); `custom` reserved even if a catalog offers it (Req 1 says reserved); `CatalogOptions`'s constructor takes `IReadOnlyDictionary<string, IEnumerable<string>>`, so a caller with `Dictionary<string, List<string>>` must project it (`.ToDictionary(p => p.Key, p => (IEnumerable<string>)p.Value)`); left for ST-05 to reshape if it's awkward there. A first review run looked at the lead's checkout rather than this worktree and only commented on `epic.md` statuses (ST-04 started ahead of PE-G1 and stacked on ST-02, both by the lead's choice); nothing to fix here.
+
+Requirement details the ACs don't name are tested as `ST04_Req<n>_*` (self-check items, canonical booleans and `key[i].field`, getters throwing on hidden, undeclared and wrong-type keys, `VisibleWhen` ordering and chains, padding, shape mismatches, notice order, absurd numbers). ST-04 has no golden cases in `golden-cases.json`; the sample schema lives in `tests/Plans.Core.Tests/Inputs/SampleSchema.cs`.
