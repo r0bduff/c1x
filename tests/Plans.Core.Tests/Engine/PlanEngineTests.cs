@@ -274,6 +274,67 @@ public class PlanEngineTests
     }
 
     [Fact]
+    public void ST05_Req5_SendingARetiredDefaultBackGivesNoNotice()
+    {
+        // Review fix: the canonical inputs (and so a shared URL) carry tote=<default>. Once that
+        // default is retired, reloading the URL must not say "X isn't available, so X was used".
+        var plan = new SpyPlan(toteDefault: RetiredTote.Id);
+
+        var result = Engine(plan).Configure(SpyPlan.Id, null, Raw(("tote", RetiredTote.Id)));
+
+        Assert.Empty(result.Notices);
+        Assert.Equal(RetiredTote, result.Reference!.Totes["tote"]);
+    }
+
+    [Fact]
+    public void ST05_Req5_ARetiredToteThatIsNotThisPlansDefaultIsStillRefused()
+    {
+        var plan = new SpyPlan(toteDefault: RetiredTote.Id);
+
+        var result = Engine(plan).Configure(SpyPlan.Id, null, Raw(("tote", "hdx-27")));
+        Assert.Empty(result.Notices);
+
+        var other = Configure(("tote", RetiredTote.Id));   // test-shelf's default is greenmade-27
+        Assert.Equal(InputNoticeKind.Invalid, Assert.Single(other.Notices).Kind);
+    }
+
+    [Fact]
+    public void ST05_Req2_ANullValidationMessageFailsNamingThePlan()
+    {
+        var plan = new SpyPlan(nullMessage: true);
+
+        var error = Assert.Throws<InvalidOperationException>(() => Engine(plan).Configure(SpyPlan.Id, null, RawInputs.Empty));
+
+        Assert.Contains("spy-plan@1", error.Message);
+    }
+
+    [Fact]
+    public void ST05_Req5_AnUnsupportedCatalogFromAnotherCatalogImplementationFailsNamingThePlan()
+    {
+        // PlanCatalog refuses such a plan at startup; the engine must not rely on that alone.
+        var schema = new InputSchema(
+            [new CatalogRefInput { Key = "bin", Label = "Bin", Group = "g", Order = 1, Catalog = "bins", Default = "small" }]);
+        var engine = new PlanEngine(new SinglePlanCatalog(new StubPlan("bin-wall", 1, schema)), InMemoryReferenceDataProvider.Default());
+
+        var error = Assert.Throws<InvalidOperationException>(() => engine.Configure("bin-wall", null, RawInputs.Empty));
+
+        Assert.Contains("bin-wall@1", error.Message);
+        Assert.Contains("\"bins\"", error.Message);
+    }
+
+    [Fact]
+    public void ST05_Req5_ConfigureResultNamesTheMissingArgument()
+    {
+        var identity = new TestShelfPlan().Identity;
+        var inputs = new Dictionary<string, string>();
+
+        var error = Assert.Throws<ArgumentNullException>(() =>
+            ConfigureResult.Ok(identity, inputs, [], [], ReferenceValues.Empty, result: null!));
+
+        Assert.Equal("result", error.ParamName);
+    }
+
+    [Fact]
     public void ST05_Req5_CatalogRefsInsideGroupsAndHiddenOnesAreHandled()
     {
         var plan = new SpyPlan(withBoxes: true);
@@ -363,12 +424,21 @@ public class PlanEngineTests
         }
     }
 
+    /// <summary>A catalog that skips <see cref="PlanCatalog"/>'s startup checks.</summary>
+    private sealed class SinglePlanCatalog(IPlanGenerator plan) : IPlanCatalog
+    {
+        public IReadOnlyList<IPlanGenerator> List() => [plan];
+        public IPlanGenerator? Get(string id) => id == plan.Identity.Id ? plan : null;
+        public IPlanGenerator? Get(string id, int version) => version == plan.Identity.Version ? Get(id) : null;
+    }
+
     /// <summary>Records what the engine hands it; validation returns one message of the given severity, if any.</summary>
     private sealed class SpyPlan(
         ValidationSeverity? severity = null,
         string toteDefault = "greenmade-27",
         bool withBoxes = false,
-        IReadOnlyList<string>? stockIds = null) : IPlanGenerator
+        IReadOnlyList<string>? stockIds = null,
+        bool nullMessage = false) : IPlanGenerator
     {
         public const string Id = "spy-plan";
 
@@ -412,6 +482,8 @@ public class PlanEngineTests
         {
             ValidateCalls++;
             ValidatedWith = reference;
+            if (nullMessage)
+                return [null!];
             return severity is { } s ? [new() { Severity = s, Code = "SPY", Message = "spy" }] : [];
         }
 

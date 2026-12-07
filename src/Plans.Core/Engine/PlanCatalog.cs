@@ -70,34 +70,54 @@ public sealed class PlanCatalog : IPlanCatalog
             yield break;
         }
 
+        // No early exits below: every problem with the plan is reported in one go.
         if (plan.Identity is not { } identity)
-        {
             yield return "Identity is null.";
-            yield break;
+        else
+        {
+            if (!IsKebabCase(identity.Id))
+                yield return $"Id \"{identity.Id}\" must be kebab-case: lowercase words of letters and digits joined by single hyphens, starting with a letter.";
+
+            if (identity.Version < 1)
+                yield return $"Version must be 1 or more (is {identity.Version}).";
+
+            // Shown wherever plans are listed, so a blank one is a broken plan.
+            if (string.IsNullOrWhiteSpace(identity.Name))
+                yield return "Name is empty.";
+
+            if (string.IsNullOrWhiteSpace(identity.Category))
+                yield return "Category is empty.";
         }
-
-        if (!IsKebabCase(identity.Id))
-            yield return $"Id \"{identity.Id}\" must be kebab-case: lowercase words of letters and digits joined by single hyphens, starting with a letter.";
-
-        if (identity.Version < 1)
-            yield return $"Version must be 1 or more (is {identity.Version}).";
 
         if (plan.Schema is not { } schema)
-        {
             yield return "Schema is null.";
-            yield break;
+        else
+        {
+            foreach (var problem in schema.Check())
+                yield return $"input \"{problem.InputKey}\": {problem.Message}";
+
+            foreach (var (key, catalogRef) in CatalogRefs(schema))
+                if (!ReferenceCatalogs.IsSupported(catalogRef.Catalog))
+                    yield return UnsupportedCatalog(key, catalogRef.Catalog);
         }
 
-        foreach (var problem in schema.Check())
-            yield return $"input \"{problem.InputKey}\": {problem.Message}";
-
-        foreach (var (key, catalogRef) in CatalogRefs(schema))
-            if (!ReferenceCatalogs.IsSupported(catalogRef.Catalog))
-                yield return $"input \"{key}\" names catalog \"{catalogRef.Catalog}\", which the engine can't supply (only \"{ReferenceCatalogs.Totes}\").";
-
+        // Checked here, so a bad id fails the deploy rather than every configure call.
         if (plan.StockIds is null)
             yield return "StockIds is null.";
+        else
+        {
+            if (plan.StockIds.Any(string.IsNullOrWhiteSpace))
+                yield return "StockIds has an empty entry.";
+
+            foreach (var repeated in plan.StockIds.Where(id => !string.IsNullOrWhiteSpace(id))
+                .GroupBy(id => id, StringComparer.Ordinal).Where(g => g.Count() > 1))
+                yield return $"StockIds lists \"{repeated.Key}\" more than once.";
+        }
     }
+
+    /// <summary>The problem text for a catalog ref the engine can't serve (also used by <see cref="PlanEngine"/>).</summary>
+    internal static string UnsupportedCatalog(string inputKey, string? catalog) =>
+        $"input \"{inputKey}\" names catalog \"{catalog}\", which the engine can't supply (only \"{ReferenceCatalogs.Totes}\").";
 
     /// <summary>Every catalog-ref input, top level and inside repeating groups (as <c>group[].field</c>).</summary>
     internal static IEnumerable<(string Key, CatalogRefInput Input)> CatalogRefs(InputSchema schema)

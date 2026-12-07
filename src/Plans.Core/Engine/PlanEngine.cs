@@ -55,9 +55,10 @@ public sealed class PlanEngine
         if (plan is null)
             return ConfigureResult.NotFound();
 
-        // 2. The ids each referenced catalog offers today. Only active rows: a retired tote can't
-        //    be picked any more, so the normalizer swaps it for the default with a notice (AC9).
-        var options = CatalogOptionsFor(plan.Schema);
+        // 2. The ids each referenced catalog offers today: active rows (plus the plan's own
+        //    defaults). A retired tote can't be picked any more, so the normalizer swaps it for
+        //    the default with a notice (AC9).
+        var options = CatalogOptionsFor(plan);
 
         // 3. Clean the inputs (ST-04).
         var (inputs, notices) = InputNormalizer.Normalize(plan.Schema, raw, options);
@@ -69,6 +70,8 @@ public sealed class PlanEngine
         // 5. Validate: any error stops here, with everything but the result (PE-D14).
         var validation = plan.Validate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Validate returned null; return an empty list instead.");
+        if (validation.Any(m => m is null))
+            throw new InvalidOperationException($"{plan.Identity}: Validate returned a null message.");
         if (validation.Any(m => m.Severity == ValidationSeverity.Error))
             return ConfigureResult.Invalid(plan.Identity, canonical, notices, validation, reference);
 
@@ -78,16 +81,28 @@ public sealed class PlanEngine
         return ConfigureResult.Ok(plan.Identity, canonical, notices, validation, reference, result);
     }
 
-    private CatalogOptions CatalogOptionsFor(InputSchema schema)
+    /// <summary>
+    /// The ids a user may send for each catalog: the active totes, plus this plan's own default
+    /// tote ids. A default stays acceptable after it is retired, because the canonical inputs (and
+    /// so every shared URL) carry it; without this, reloading such a URL would always report
+    /// "X isn't available, so X was used".
+    /// </summary>
+    private CatalogOptions CatalogOptionsFor(IPlanGenerator plan)
     {
-        var ids = new Dictionary<string, IEnumerable<string>>(StringComparer.Ordinal);
-        foreach (var (_, catalogRef) in PlanCatalog.CatalogRefs(schema))
-        {
-            // The catalog refused unsupported catalogs at startup, so this is always totes.
-            if (catalogRef.Catalog == ReferenceCatalogs.Totes && !ids.ContainsKey(ReferenceCatalogs.Totes))
-                ids[ReferenceCatalogs.Totes] = _referenceData.ActiveTotes().Select(t => t.Id).ToList();
-        }
-        return new CatalogOptions(ids);
+        var refs = PlanCatalog.CatalogRefs(plan.Schema).ToList();
+
+        // PlanCatalog refuses these at startup; checked again for any other IPlanCatalog.
+        foreach (var (key, catalogRef) in refs)
+            if (!ReferenceCatalogs.IsSupported(catalogRef.Catalog))
+                throw new InvalidOperationException($"{plan.Identity}: {PlanCatalog.UnsupportedCatalog(key, catalogRef.Catalog)}");
+
+        if (refs.Count == 0)
+            return CatalogOptions.Empty;
+
+        var toteIds = _referenceData.ActiveTotes().Select(t => t.Id)
+            .Concat(refs.Select(r => r.Input.Default))
+            .ToList();
+        return new CatalogOptions(new Dictionary<string, IEnumerable<string>> { [ReferenceCatalogs.Totes] = toteIds });
     }
 
     /// <summary>

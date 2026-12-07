@@ -31,12 +31,14 @@ public class EngineArchitectureTests
     }
 
     [Fact]
-    public void ST05_AC10_CoreHasNoPlanOrReferenceDataProviderOfItsOwn()
+    public void ST05_AC10_CoreHasNoReferenceDataProviderOfItsOwn()
     {
-        var implementations = Core.GetTypes()
-            .Where(t => !t.IsInterface && (typeof(IPlanGenerator).IsAssignableFrom(t) || typeof(IReferenceDataProvider).IsAssignableFrom(t)))
+        // Real plans will live in Core (CLAUDE.md §3), so only providers are ruled out here: the
+        // database one belongs in Plans.Data (ST-07), the in-memory one in the tests.
+        var providers = Core.GetTypes()
+            .Where(t => !t.IsInterface && typeof(IReferenceDataProvider).IsAssignableFrom(t))
             .Select(t => t.FullName);
 
-        Assert.Empty(implementations);
+        Assert.Empty(providers);
     }
 }
