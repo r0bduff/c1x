@@ -92,6 +92,8 @@ describe('rules', () => {
     assert.equal(isDocsOnly(['.github/workflows/publish.yml']), false);
     assert.equal(isDocsOnly(['documentation.txt']), false);
     assert.equal(isDocsOnly([]), false);
+    assert.equal(isDocsOnly(['docs/NOTES.MD']), true); // under docs/ anyway
+    assert.equal(isDocsOnly(['NOTES.MD']), false); // like paths-ignore '**/*.md': case-sensitive
   });
 
   test('AC5: an already-released version (tag on another commit) fails publish with the stated message', () => {
@@ -99,6 +101,12 @@ describe('rules', () => {
     assert.equal(result.action, 'fail');
     assert.equal(result.message, 'Version 0.3.0 is already released. App changes reach main only through a release branch.');
     assert.equal(alreadyReleasedMessage('0.3.0'), result.message);
+  });
+
+  test('Req 2.2: a manual re-run after docs-only pushes rebuilds; app changes since the release fail', () => {
+    const base = { branch: 'main', versionPrefix: '0.3.0', releasedTagCommit: 'aaa111', headSha: 'ccc333', changelog };
+    assert.equal(checkPublish({ ...base, changedSinceRelease: ['docs/a.md', 'CLAUDE.md'] }).action, 'rebuild');
+    assert.equal(checkPublish({ ...base, changedSinceRelease: ['docs/a.md', 'src/x.cs'] }).action, 'fail');
   });
 
   test('Req 2.2: a re-run on the released commit rebuilds without re-tagging; a new version releases', () => {
@@ -117,6 +125,7 @@ describe('rules', () => {
     assert.equal(changelogSection(changelog.replace(/\n/g, '\r\n'), '0.2.0'), '- Versions.');
     assert.equal(changelogSection(changelog, '0.1.0'), null);
     assert.equal(changelogSection(changelog, '0.3'), null); // "## [0.3.0]" is not "## [0.3]"
+    assert.equal(changelogSection('## [0.4.0]\n\n## [0.3.0]\n- x\n', '0.4.0'), ''); // empty: callers treat as missing
   });
 
   test('Req 2.4: the real CHANGELOG.md has sections for 0.2.0 and 0.1.0', () => {
@@ -160,6 +169,8 @@ describe('rules', () => {
   });
 
   test('AC3: for a release branch the gate reports each unmet condition by name', () => {
+    assert.deepEqual(releaseGate({ changelog: '## [0.3.0]\n\n## [0.2.0]\n- x\n' }).failures.map((f) => f.name), ['CHANGELOG']);
+
     const result = releaseGate({
       versionPrefix: '0.2.0',
       tags: ['v0.3.0', 'v0.3.0-rc.1'],
@@ -248,7 +259,9 @@ describe('command line in a git repository', () => {
 
   test('Req 2.2: publish-check on the tagged commit is a rebuild; on a new version it is a release', () => {
     git('checkout', '-q', 'v0.2.0');
-    assert.match(run('publish-check', { BRANCH: 'main' }).out, /action=rebuild/);
+    const rerun = run('publish-check', { BRANCH: 'main' });
+    assert.match(rerun.out, /action=rebuild/);
+    assert.doesNotMatch(rerun.err, /fatal/);
     git('checkout', '-q', 'main');
 
     write('Directory.Build.props', props('0.3.0'));
@@ -256,6 +269,7 @@ describe('command line in a git repository', () => {
     const result = run('publish-check', { BRANCH: 'main' });
     assert.equal(result.code, 0);
     assert.match(result.out, /version=0\.3\.0\naction=release/);
+    assert.equal(result.err, ''); // v0.3.0 doesn't exist yet: no git error in the log
   });
 
   test('AC2: deploy-check refuses an epic branch and a mismatched VersionPrefix', () => {
@@ -308,6 +322,14 @@ describe('command line in a git repository', () => {
     const docs = run('gate', { HEAD_BRANCH: 'docs/notes', BASE_SHA: docsBase, HEAD_SHA: docsHead });
     assert.equal(docs.code, 0);
     assert.match(docs.out, /Docs-only change/);
+
+    // Moving app code into docs/ is not a docs-only change: the old path counts too.
+    git('mv', 'src/app.txt', 'docs/app.md');
+    const movedHead = commit('move app code into docs');
+    const moved = run('gate', { HEAD_BRANCH: 'docs/sneaky', BASE_SHA: docsHead, HEAD_SHA: movedHead });
+    assert.equal(moved.code, 1);
+    assert.match(moved.out, /\| release branch \|/);
+    git('reset', '-q', '--hard', docsHead);
   });
 
   test('Req 2.4: changelog writes the version section to a file for the GitHub Release', () => {

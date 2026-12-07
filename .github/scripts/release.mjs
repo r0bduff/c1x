@@ -26,7 +26,8 @@ const RC_TAG = /^v(\d+\.\d+\.\d+)-rc\.(\d+)$/;
 
 /** Paths whose changes never build, tag or deploy (RP-D10): docs/, prototypes/, any *.md. */
 export function isDocsPath(path) {
-  return path.startsWith('docs/') || path.startsWith('prototypes/') || path.toLowerCase().endsWith('.md');
+  // Case-sensitive, like publish.yml's paths-ignore ('**/*.md'), so the two always agree.
+  return path.startsWith('docs/') || path.startsWith('prototypes/') || path.endsWith('.md');
 }
 
 /** True when there is at least one changed file and every one is a docs path. */
@@ -101,24 +102,28 @@ export const alreadyReleasedMessage = (version) =>
 /**
  * Publish, first step (ST-02 Req 2.2): what to do with a push to main that changed more than docs.
  *  - `release`: v<version> doesn't exist yet: build, push, tag, create the GitHub Release.
- *  - `rebuild`: v<version> is on this very commit (a re-run): build and push, don't re-tag.
- *  - `fail`:    v<version> is on another commit: the version was already released; deploy nothing.
+ *  - `rebuild`: v<version> is on this commit (a re-run), or on an earlier one with only docs
+ *               changed since (a manual re-run after docs pushes): build and push, don't re-tag.
+ *  - `fail`:    v<version> is on another commit and app files changed since: the version was
+ *               already released; deploy nothing.
  * Also fails when CHANGELOG.md has no section for the version, since the GitHub Release needs it.
+ * `changedSinceRelease` lists the files changed between the v<version> commit and the head.
  */
-export function checkPublish({ branch, versionPrefix, releasedTagCommit, headSha, changelog }) {
+export function checkPublish({ branch, versionPrefix, releasedTagCommit, headSha, changedSinceRelease = [], changelog }) {
   const version = versionPrefix;
   if (branch !== 'main')
     return { action: 'fail', version, message: `Publish runs only on main, not "${branch}".` };
-  if (releasedTagCommit && releasedTagCommit !== headSha)
+  if (releasedTagCommit && releasedTagCommit !== headSha && !isDocsOnly(changedSinceRelease))
     return { action: 'fail', version, message: alreadyReleasedMessage(version) };
-  if (changelogSection(changelog ?? '', version) === null)
+  if (!changelogSection(changelog ?? '', version))
     return { action: 'fail', version, message: `CHANGELOG.md has no "## [${version}]" section for the GitHub Release.` };
   return releasedTagCommit ? { action: 'rebuild', version } : { action: 'release', version };
 }
 
 /**
  * The body of CHANGELOG.md's `## [<version>]` section (RP-D12), without its heading, trimmed;
- * null if there is no such section. The section ends at the next `## ` heading.
+ * null if there is no such section. The section ends at the next `## ` heading. Callers treat an
+ * empty section ('') as missing: a release needs notes.
  */
 export function changelogSection(changelog, version) {
   const lines = changelog.replace(/\r\n/g, '\n').split('\n');
@@ -168,8 +173,8 @@ export function checkGate({ headBranch, files, versionPrefix, tags, headTags, ch
     failures.push({ name: 'not yet released', message: `Tag v${version} already exists: ${version} is already released.` });
   if (rcNumbers(version, headTags).length === 0)
     failures.push({ name: 'deployed to UAT', message: `The head commit has no v${version}-rc.* tag. Run Deploy to UAT on release/${version}, test it, then re-run this check.` });
-  if (changelogSection(changelog ?? '', version) === null)
-    failures.push({ name: 'CHANGELOG', message: `CHANGELOG.md has no "## [${version}]" section.` });
+  if (!changelogSection(changelog ?? '', version))
+    failures.push({ name: 'CHANGELOG', message: `CHANGELOG.md has no "## [${version}]" section, or it is empty.` });
   const recordPath = `docs/requirements/releases/REL-${version}.md`;
   if (releaseRecord === null || releaseRecord === undefined)
     failures.push({ name: 'release record', message: `${recordPath} does not exist.` });
@@ -187,7 +192,7 @@ export function checkGate({ headBranch, files, versionPrefix, tags, headTags, ch
 // ---------------------------------------------------------------------------------------------
 
 function git(...args) {
-  return execFileSync('git', args, { encoding: 'utf8' }).trim();
+  return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
 function lines(text) {
@@ -199,14 +204,18 @@ const tagsOn = (commit) => lines(git('tag', '--points-at', commit));
 const readIfExists = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : null);
 const versionPrefixHere = () => readVersionPrefix(readFileSync('Directory.Build.props', 'utf8'));
 
-/** The commit a tag points at, or null if the tag doesn't exist. */
+/** The commit a tag points at, or null if the tag doesn't exist (quietly: no git error in the log). */
 function tagCommit(tag) {
   try {
-    return git('rev-list', '-n', '1', `refs/tags/${tag}`);
+    return git('rev-parse', '--verify', '--quiet', `refs/tags/${tag}^{commit}`) || null;
   } catch {
     return null;
   }
 }
+
+/** Changed paths between two commits. --no-renames lists a moved file's old path too, so moving
+ *  app code into docs/ can't pass as a docs-only change. */
+const changedFiles = (from, to) => lines(git('diff', '--name-only', '--no-renames', `${from}...${to}`));
 
 function output(values) {
   for (const [key, value] of Object.entries(values)) {
@@ -248,11 +257,13 @@ const commands = {
   /** env BRANCH. Outputs version and action (release | rebuild); fails with the message otherwise. */
   'publish-check'() {
     const versionPrefix = versionPrefixHere();
+    const released = tagCommit(`v${versionPrefix}`);
     const result = checkPublish({
       branch: required('BRANCH'),
       versionPrefix,
-      releasedTagCommit: tagCommit(`v${versionPrefix}`),
+      releasedTagCommit: released,
       headSha: git('rev-parse', 'HEAD'),
+      changedSinceRelease: released ? changedFiles(released, 'HEAD') : [],
       changelog: readIfExists('CHANGELOG.md'),
     });
     if (result.action === 'fail') {
@@ -267,7 +278,7 @@ const commands = {
   /** args: <version> <out-file>. Writes that version's CHANGELOG.md section to out-file. */
   changelog(version, outFile) {
     const section = changelogSection(readFileSync('CHANGELOG.md', 'utf8'), version);
-    if (section === null) {
+    if (!section) {
       console.error(`CHANGELOG.md has no "## [${version}]" section.`);
       return 1;
     }
@@ -278,7 +289,7 @@ const commands = {
   /** env HEAD_BRANCH, BASE_SHA, HEAD_SHA (the PR head must be checked out). */
   gate() {
     const head = required('HEAD_SHA');
-    const files = lines(git('diff', '--name-only', `${required('BASE_SHA')}...${head}`));
+    const files = changedFiles(required('BASE_SHA'), head);
     const headBranch = required('HEAD_BRANCH');
     const version = releaseBranchVersion(headBranch);
     let versionPrefix = null;

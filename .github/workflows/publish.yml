@@ -15,7 +15,8 @@ on:
       - 'docs/**'
       - 'prototypes/**'
       - '**/*.md'
-  workflow_dispatch:   # re-run by hand from the Actions tab (on main): rebuilds without re-tagging
+  workflow_dispatch:   # run by hand on main: rebuilds the released version without re-tagging
+                       # (works while only docs changed since the v<version> commit)
 
 concurrency:
   group: publish
