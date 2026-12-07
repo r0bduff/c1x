@@ -96,7 +96,6 @@ namespace Plans.Data.Migrations
                     { 96m, "2x4" },
                     { 120m, "2x4" },
                     { 144m, "2x4" },
-                    { 192m, "2x4" },
                     { 96m, "2x4-treated" },
                     { 120m, "2x4-treated" },
                     { 144m, "2x4-treated" },
