@@ -36,6 +36,19 @@ public class StartupConfigurationTests
 
         var error = Assert.ThrowsAny<Exception>(() => app.CreateClient());
 
+        // The failure is Npgsql failing to reach 127.0.0.1:1, somewhere in the exception chain.
+        Assert.Contains(Chain(error), e => e is Npgsql.NpgsqlException or System.Net.Sockets.SocketException);
         Assert.DoesNotContain("ConnectionStrings__Plans", error.ToString(), StringComparison.Ordinal);
+    }
+
+    private static IEnumerable<Exception> Chain(Exception error)
+    {
+        for (Exception? e = error; e is not null; e = e.InnerException)
+        {
+            yield return e;
+            if (e is AggregateException aggregate)
+                foreach (var inner in aggregate.InnerExceptions.SelectMany(Chain))
+                    yield return inner;
+        }
     }
 }

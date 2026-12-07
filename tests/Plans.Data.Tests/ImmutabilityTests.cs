@@ -12,18 +12,23 @@ namespace Plans.Data.Tests;
 /// </summary>
 public partial class ImmutabilityTests
 {
-    // Anything in EF that writes an update or delete: change-tracked or set-based.
-    [GeneratedRegex(@"\.(Update|UpdateRange|Remove|RemoveRange|ExecuteUpdate|ExecuteUpdateAsync|ExecuteDelete|ExecuteDeleteAsync|Attach|AttachRange)\s*\(|\b(UPDATE|DELETE)\s+(FROM\s+)?""?(tote_models|lumber_stock|lumber_stock_lengths)\b", RegexOptions.IgnoreCase)]
+    // Anything in EF that writes an update or delete: change-tracked, set-based, or raw SQL
+    // (ExecuteSql* runs non-query SQL, which can't be checked for the table it touches).
+    [GeneratedRegex(@"\.(Update|UpdateRange|Remove|RemoveRange|ExecuteUpdate|ExecuteUpdateAsync|ExecuteDelete|ExecuteDeleteAsync|Attach|AttachRange|ExecuteSql\w*)\s*\(|\b(UPDATE|DELETE)\s+(FROM\s+)?""?(tote_models|lumber_stock|lumber_stock_lengths)\b", RegexOptions.IgnoreCase)]
     private static partial Regex UpdateOrDelete();
 
     [Fact]
     public void ST07_AC5_DataSourceHasNoUpdateOrDeleteOfReferenceRows()
     {
-        var root = Path.Combine(AppContext.BaseDirectory, "DataSource");
+        var root = Path.Combine(RepoRoot(), "src", "Plans.Data");
         var files = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
             // Migrations are generated, and a future correction migration may retire a row
             // (an update, by design: "retired = true on the old row, both in a migration").
-            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "Migrations" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            .Select(f => Path.GetRelativePath(root, f))
+            .Where(f => !f.StartsWith("Migrations" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                && !f.StartsWith("obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                && !f.StartsWith("bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            .Select(f => Path.Combine(root, f))
             .ToList();
 
         Assert.NotEmpty(files);
@@ -51,6 +56,27 @@ public partial class ImmutabilityTests
         var type = typeof(LumberStock).GetProperty(nameof(LumberStock.Lengths))!.PropertyType;
 
         Assert.False(typeof(ICollection<LumberStockLength>).IsAssignableFrom(type), type.Name);
+    }
+
+    [Fact]
+    public void ST07_AC5_AddingALengthToAnExistingStockIsRefused()
+    {
+        using var db = OfflineContext();
+        db.Add(new LumberStockLength { StockId = "2x4", Length = 48m });
+
+        var error = Assert.Throws<InvalidOperationException>(() => db.SaveChanges());
+        Assert.Contains("immutable", error.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ST07_AC5_ANewStockMayBeAddedWithItsLengths()
+    {
+        using var db = OfflineContext();
+        db.Add(TestRows.Stock("2x6", false, 96m, 120m));
+
+        // Passes the guard, then fails only because there's no database behind this context.
+        var error = Record.Exception(() => db.SaveChanges());
+        Assert.DoesNotContain("immutable", error?.ToString() ?? "", StringComparison.OrdinalIgnoreCase);
     }
 
     [Theory]
@@ -84,6 +110,15 @@ public partial class ImmutabilityTests
             var error = await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
             Assert.Contains("immutable", error.Message, StringComparison.OrdinalIgnoreCase);
         }
+    }
+
+    // Found from the test's bin folder, so the scan reads today's source, not a stale copy.
+    private static string RepoRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "Plans.sln")))
+                return dir.FullName;
+        throw new InvalidOperationException("Plans.sln not found above " + AppContext.BaseDirectory);
     }
 
     // The refusal happens before EF talks to the database, so no server is needed.
