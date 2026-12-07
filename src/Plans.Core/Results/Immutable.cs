@@ -15,6 +15,10 @@ internal static class Immutable
         where TKey : notnull
     {
         ArgumentNullException.ThrowIfNull(items);
-        return new ReadOnlyDictionary<TKey, TValue>(new Dictionary<TKey, TValue>(items));
+        // Keep the caller's key comparer (e.g. case-insensitive keys) if it has one.
+        var copy = items is Dictionary<TKey, TValue> source
+            ? new Dictionary<TKey, TValue>(source, source.Comparer)
+            : new Dictionary<TKey, TValue>(items);
+        return new ReadOnlyDictionary<TKey, TValue>(copy);
     }
 }

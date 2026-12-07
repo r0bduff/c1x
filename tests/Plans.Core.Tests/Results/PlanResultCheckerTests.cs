@@ -149,6 +149,16 @@ public class PlanResultCheckerTests
         AssertOnlyProblem(CheckRule.CutsWithinFace, result);
     }
 
+    [Fact]
+    public void ST03_AC4_Rule25_NegativeClipDistanceIsReportedAsOutsideTheFace()
+    {
+        var result = Valid().WithPart("side-left", p => p with { Cuts = [new Clip(ClipCorner.UMinVMin, -1m, 2m)] });
+
+        var problem = Assert.Single(PlanResultChecker.Check(result));
+        Assert.Equal(CheckRule.CutsWithinFace, problem.Rule);
+        Assert.Contains("negative", problem.Message);
+    }
+
     public static TheoryData<Cut> CutsJustInsideTheFace => new()
     {
         new Hole(0.75m, 9.25m, 1.5m),                     // touching two edges

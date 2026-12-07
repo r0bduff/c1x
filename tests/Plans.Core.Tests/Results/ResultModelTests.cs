@@ -113,6 +113,21 @@ public class ResultModelTests
     }
 
     [Fact]
+    public void ST03_ValidationValuesKeepTheCallersKeyComparer()
+    {
+        var values = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase) { ["topRail"] = 74.375m };
+        var message = new ValidationMessage
+        {
+            Severity = ValidationSeverity.Warning,
+            Code = "REACH_HIGH",
+            Message = "High.",
+            Values = values,
+        };
+
+        Assert.Equal(74.375m, message.Values["TopRail"]);
+    }
+
+    [Fact]
     public void ST03_HardwareItemNoteIsOptional()
     {
         var item = new HardwareItem("screw-3in", "3 in construction screws", 48, HardwareUnit.Each);
