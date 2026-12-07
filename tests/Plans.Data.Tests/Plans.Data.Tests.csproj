@@ -23,12 +23,4 @@
     <ProjectReference Include="..\..\src\Plans.Api\Plans.Api.csproj" />
   </ItemGroup>
 
-  <!-- ST-07.AC5 scans Plans.Data's hand-written source for row updates or deletes. -->
-  <ItemGroup>
-    <None Include="..\..\src\Plans.Data\**\*.cs"
-          Exclude="..\..\src\Plans.Data\obj\**;..\..\src\Plans.Data\bin\**"
-          Link="DataSource\%(RecursiveDir)%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
 </Project>

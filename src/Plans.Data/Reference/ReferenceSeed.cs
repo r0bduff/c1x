@@ -3,8 +3,14 @@ namespace Plans.Data.Reference;
 /// <summary>
 /// The reference rows the first migration seeds (ST-07 Req 4). EF turns these into
 /// <c>InsertData</c> calls in the migration; they reach the database only through migrations.
-/// Never edit a row here once released (PE-D12): add a new one and retire the old.
 /// </summary>
+/// <remarks>
+/// Once released, a row here is never edited (PE-D12), with one exception: a correction adds the
+/// new row here (new id) and sets <c>Retired = true</c> on the old one here. <c>dotnet ef
+/// migrations add</c> then generates an <c>InsertData</c> for the new row and an
+/// <c>UpdateData</c> of <c>retired</c> alone for the old, keeping this file, the model snapshot
+/// and the database in step.
+/// </remarks>
 internal static class ReferenceSeed
 {
     // A fixed timestamp keeps the generated migration deterministic.

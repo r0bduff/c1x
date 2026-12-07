@@ -34,16 +34,25 @@ public sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) : D
     // PE-D12 / ST-07.AC5: reference rows are never updated or deleted by code. A correction is a
     // new row plus retiring the old one, in a migration (which doesn't go through SaveChanges).
     // This catches change-tracked saves only; set-based SQL is ruled out by ImmutabilityTests.
+    // A length may only be added together with its (new) stock: adding one to an existing stock
+    // would change that stock's lengths under saved builds.
     private void RejectReferenceRowChanges()
     {
-        var changed = ChangeTracker.Entries()
-            .Where(e => e.Entity is IReferenceRow && e.State is EntityState.Modified or EntityState.Deleted)
+        var entries = ChangeTracker.Entries().Where(e => e.Entity is IReferenceRow).ToList();
+        var newStockIds = entries
+            .Where(e => e.State == EntityState.Added && e.Entity is LumberStock)
+            .Select(e => ((LumberStock)e.Entity).Id)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var changed = entries
+            .Where(e => e.State is EntityState.Modified or EntityState.Deleted
+                || (e.State == EntityState.Added && e.Entity is LumberStockLength length && !newStockIds.Contains(length.StockId)))
             .Select(e => $"{e.Entity.GetType().Name} ({e.State})")
             .ToList();
 
         if (changed.Count > 0)
             throw new InvalidOperationException(
-                "Reference rows are immutable (PE-D12) and can't be updated or deleted: " + string.Join(", ", changed)
-                + ". Add a new row with a new id and retire the old one, in a migration.");
+                "Reference rows are immutable (PE-D12) and can't be updated, deleted or given new lengths: "
+                + string.Join(", ", changed) + ". Add a new row with a new id and retire the old one, in a migration.");
     }
 }
