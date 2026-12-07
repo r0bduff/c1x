@@ -4,7 +4,7 @@
 |---|---|
 | Type | Plan epic |
 | Plan | `tote-wall@1` · Live · Free (forever) · Category "Storage" |
-| Status | Planned: Gate TW-G1 **reopened** 2026-12-06 (back brace, tote side clearance); waiting on the EP-Plan-Engine release |
+| Status | Planned: Gate TW-G1 **reopened** 2026-12-06 (back brace, tote side clearance); EP-Plan-Engine is released (0.1.0) |
 | Branch | `epic/EP-Tote-Wall` |
 | Agents | Back end |
 | Key | `TW` |
@@ -48,8 +48,8 @@ Constraints from the dev review, for writing these up:
 
 | ID | Title | Agent | Status |
 |---|---|---|---|
-| [ST-01](ST-01_Inputs-and-validation.md) | Tote wall inputs and validation | Back end | Blocked (EP-Plan-Engine release; Gate TW-G1 reopened) |
+| [ST-01](ST-01_Inputs-and-validation.md) | Tote wall inputs and validation | Back end | Blocked (Gate TW-G1 reopened) |
 | [ST-02](ST-02_Generator.md) | Tote wall generator | Back end | Blocked (ST-01) |
 
 ## Release
-Not released alone. The plan becomes visible to users when EP-Configurator ships; the two epic branches merge to `main` together. Until then the generator can be reviewed through the API (Gate TW-G2).
+Not released alone. The plan becomes visible to users when EP-Configurator ships; both epic branches merge into `release/0.3.0` when Complete and go live together (see [REL-0.3.0](../releases/REL-0.3.0.md)). Until then the generator can be reviewed through the API (Gate TW-G2).

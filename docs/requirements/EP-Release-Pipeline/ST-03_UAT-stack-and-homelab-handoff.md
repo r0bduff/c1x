@@ -28,7 +28,7 @@ This story is complete when the repo has a UAT compose file and a handoff note t
    - its own `cloudflared` connector using a UAT tunnel token;
    - secrets from its own `.env` (`UAT_POSTGRES_PASSWORD`, `UAT_TUNNEL_TOKEN`), with `deploy/.env.uat.example`.
    - No ports published to the host. Resource limits: app 512 MB, database 256 MB.
-2. **Handoff note** `deploy/HANDOFF-uat.md` for the homelab agent, covering:
+2. **Handoff note** `deploy/HANDOFF-uat.md` for the homelab agent. Phase A of the homelab work (headroom, `/opt/c1x-uat`, the `c1x-uat` tunnel, the Access application and service token, the `.env` secrets) is handed off early from [handoffs/homelab-agent.md](handoffs/homelab-agent.md); this note is **Phase B** and must use the same names (`/opt/c1x-uat`, tunnel `c1x-uat`, `UAT_TUNNEL_TOKEN`, `UAT_POSTGRES_PASSWORD`, service token `c1x-qa-agent`). It covers:
    1. Where the UAT stack lives on the VM (alongside `/opt/c1x`, e.g. `/opt/c1x-uat`) and that it must not join the production network or mount its volume.
    2. A second Cloudflare Tunnel (or a second connector) routing `uat.c1x.duffhome.net` → the UAT app.
    3. A **Cloudflare Access** application for `uat.c1x.duffhome.net`: allow Robert's email by one-time code, and allow a service token named `c1x-qa-agent` (Service Auth). Hand the token's client id and secret to Robert directly; never write them in the repo or a log.
@@ -47,7 +47,7 @@ This story is complete when the repo has a UAT compose file and a handoff note t
 ## Acceptance criteria
 1. **ST-03.AC1** `docker compose -f deploy/docker-compose.uat.yml config` validates, and the resulting project shares no network or volume name with `deploy/docker-compose.yml`.
 2. **ST-03.AC2** Locally, the UAT compose (with a local image and without `cloudflared`) starts, runs migrations into its own database and reports `environment: UAT` from the health endpoint.
-3. **ST-03.AC3** The handoff note covers items 2.1–2.7, each with a check and its expected result.
+3. **ST-03.AC3** The handoff note covers items 2.1–2.7 (for 2.2, 2.3 and 2.6, a check that Phase A was done is enough), each with a check and its expected result, and its names match the homelab brief.
 4. **ST-03.AC4** No secret value appears in any committed file.
 5. **ST-03.AC5** (Gate RP-G1, verified by Robert) An unsigned request to `https://uat.c1x.duffhome.net/api/v1/health` is redirected to Cloudflare's sign-in. With Robert's code, or with the service token headers, it returns 200 with a `-rc.` version.
 

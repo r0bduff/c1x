@@ -10,7 +10,7 @@
 
 ## Scope
 - M0 walking skeleton: solution, health endpoint, Angular placeholder, Docker, CI/publish, live site.
-- EP-Plan-Engine ST-01–ST-06 (merged to `main` early in PR #14).
+- EP-Plan-Engine, all stories: ST-01–ST-06 merged to `main` in PR #14, ST-07–ST-08 in PR #17 (2026-12-06).
 
 ## UAT builds
 None: UAT didn't exist yet.
@@ -22,4 +22,4 @@ None recorded.
 Not applicable (retroactive record).
 
 ## Release notes
-First live version of C1X: the site skeleton and the core of the plan engine (no plans visible yet).
+First live version of C1X: the site skeleton and the plan engine with its API, reference data and database (no plans visible yet).

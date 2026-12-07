@@ -43,7 +43,11 @@ This story is complete when Robert can deploy a `release/*` branch to UAT with o
    - EP-Release-Pipeline itself releases as 0.2.0 through the old route (epic branch → `main`); the gate must let this PR through, e.g. by being added as a required check only after 0.2.0 ships.
 5. **Settings Robert applies by hand** (written as a checklist in the ADR and the PR description): branch protection on `main` requiring the `release-gate` and CI checks and "branch up to date before merging"; tag protection for `v*`.
 6. **ADR** in `docs/adr/` (create the folder if missing): "Release numbering, release branches and UAT", summarizing RP-D1–RP-D19.
-7. Not in this story: the UAT stack on the VM (ST-03), the banner (ST-04).
+7. **Testable logic, and when each check can run.** GitHub runs a manually started (`workflow_dispatch`) workflow only once its file is on the default branch, and `publish.yml` runs only on pushes to `main`. So:
+   - Put the decision logic (branch/version checks, rc numbering, gate conditions, changelog section extraction) in a script under `.github/scripts/` that the workflows call, with tests that run locally and in CI against fixture inputs (tags, branch names, file contents).
+   - Before merge: prove AC2, AC3 and AC5 with those script tests; on this epic's own PR the gate runs for real but only proves the `epic/*` failure case: it is expected to fail there, and is not a required check until after 0.2.0 ships (requirement 4).
+   - After 0.2.0 reaches `main` (BUILD-ORDER row R6): run AC1, AC2 and AC4 for real, record the results under Implementation notes, and fix any failure with a `fix/` PR before Gate RP-G1.
+8. Not in this story: the UAT stack on the VM (ST-03), the banner (ST-04).
 
 ## Assumptions
 - ST-01 is done (build arguments and health info exist).
@@ -55,7 +59,7 @@ This story is complete when Robert can deploy a `release/*` branch to UAT with o
 2. **ST-02.AC2** Deploy on a branch not named `release/*`, or with a mismatched `VersionPrefix`, fails before building.
 3. **ST-02.AC3** The gate fails for a PR from `epic/*` that changes `src/`, passes for a docs-only PR, and for a release branch reports each unmet condition by name.
 4. **ST-02.AC4** A push to `main` touching only `docs/` triggers no publish run.
-5. **ST-02.AC5** A push to `main` that changes `src/` with an already-released `VersionPrefix` fails with the stated message and pushes no image.
+5. **ST-02.AC5** Given an already-released version (its tag exists on another commit) and a change outside the docs paths, the publish check fails with the stated message before any build or push step (proven by the script test; not by pushing to `main`).
 6. **ST-02.AC6** After this epic merges to `main`: tag `v0.2.0`, image `0.2.0` and a GitHub Release "0.2.0" with the changelog section exist, and tag `v0.1.0` marks the previous production commit.
 7. **ST-02.AC7** The ADR and the branch-protection checklist exist.
 
