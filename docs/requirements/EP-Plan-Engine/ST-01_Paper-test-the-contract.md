@@ -51,7 +51,13 @@ This story is complete when Robert can read one document showing how the tote wa
 4. **ST-01.AC4** No production or test code is added or changed.
 
 ## Questions
-(none)
+Non-blocking (analysis continued with a marked proposal; see [paper-test.md](paper-test.md) §9):
+1. **Q1** Does the tote wall's diagonal brace go on the back (wall-side) face of the back frame? Proposal used: yes, Z −1 1/2 … 0, because totes and rails fill Z 0 … d.
+2. **Q2** Organizer: build to plywood's nominal (3/4") or actual (23/32") thickness? Proposal: actual, from sheet stock data, in the organizer's epic.
+3. **Q3** Organizer: range and default for a `mountHeight` input? Proposal: 24"–72", step 1/2", default 48" (placeholder).
 
 ## Implementation notes
-(filled in by the build agent)
+- Deliverable: [paper-test.md](paper-test.md). Both plans mapped (inputs, parts, hardware, steps, summary, rules); 6 known misfits confirmed or corrected plus 10 new ones (M7–M16); recommendation = five CRs (CR-A, CR-B, CR-C to ST-03; CR-D to ST-04; CR-E to ST-08) plus a deferred list.
+- The tote wall is mapped from TW-D1–TW-D22 and EP-Tote-Wall/ST-02 (the requirements), not the prototype's older inputs (`bayOpening`, `rackDepth`).
+- The brace worked example (§5.5) assumes a 2x4 laid flat behind the back frame with plumb ends, spanning the full frame height; it illustrates the contract change and is not a tote-wall decision.
+- Arithmetic for the worked examples was checked with a throwaway script (not committed). No code added or changed (ST-01.AC4).
