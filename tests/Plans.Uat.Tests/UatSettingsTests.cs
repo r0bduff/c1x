@@ -52,13 +52,22 @@ public class UatSettingsTests
         Assert.Contains($"{UatSettings.UrlVariable}, {UatSettings.ClientIdVariable}, {UatSettings.ClientSecretVariable}, {UatSettings.ExpectedVersionVariable}", error.Message);
     }
 
-    [Fact]
-    public void ST05_AC3_ABadUrlIsNamedWithoutItsValue()
+    [Theory]
+    [InlineData("c1x-uat-no-scheme")]
+    [InlineData("ftp://c1x-uat.example")]
+    [InlineData("https://c1x-uat.example/sub-path")]
+    public void ST05_AC3_ABadUrlIsNamedWithoutItsValue(string url)
     {
         var error = Assert.Throws<InvalidOperationException>(() =>
-            UatSettings.From(name => name == UatSettings.UrlVariable ? "c1x-uat-no-scheme" : All[name]));
+            UatSettings.From(name => name == UatSettings.UrlVariable ? url : All[name]));
 
         Assert.Contains(UatSettings.UrlVariable, error.Message);
-        Assert.DoesNotContain("c1x-uat-no-scheme", error.Message);
+        Assert.DoesNotContain(url, error.Message);
+    }
+
+    [Fact]
+    public void ST05_AC3_ATrailingSlashIsFine()
+    {
+        Assert.Equal("/", UatSettings.From(name => name == UatSettings.UrlVariable ? "https://c1x-uat.duffhome.net/" : All[name]).BaseUrl.AbsolutePath);
     }
 }
