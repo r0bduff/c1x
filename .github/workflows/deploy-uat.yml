@@ -1,0 +1,117 @@
+# Deploy to UAT (EP-Release-Pipeline/ST-02, RP-D15): the button. In GitHub: Actions -> Deploy to UAT
+# -> Run workflow -> pick the release/<version> branch. It checks the branch, runs CI, gives the
+# build its release-candidate number (v<version>-rc.<n>), and pushes the image as :uat and
+# :<version>-rc.<n>. The VM pulls :uat every 5 minutes; nothing connects inbound to it.
+#
+# The decisions (which branch, which rc number) are in .github/scripts/release.mjs, with tests.
+# GitHub lists this workflow only once the file is on main.
+name: Deploy to UAT
+
+on:
+  workflow_dispatch:
+
+# One UAT deploy at a time, so two runs can't pick the same rc number. A second click waits.
+concurrency:
+  group: deploy-uat
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the release branch
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # all history and tags: the version must not be released yet
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - id: check
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "${{ github.ref_type }}" != "branch" ]; then
+            echo "Run Deploy to UAT on a release/<version> branch, not a tag." >&2
+            exit 1
+          fi
+          node .github/scripts/release.mjs deploy-check
+
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Tag and push the UAT image
+    needs: [check, ci]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the rc tag
+      packages: write   # push the image to GHCR
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - id: rc
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: node .github/scripts/release.mjs rc
+
+      # Tags are never moved or deleted (RP-D6). A re-run on an already tagged commit reuses its tag.
+      - name: Tag ${{ steps.rc.outputs.tag }}
+        if: steps.rc.outputs.create == 'true'
+        env:
+          TAG: ${{ steps.rc.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "UAT build $TAG"
+          git push origin "refs/tags/$TAG"
+
+      - id: build
+        run: |
+          echo "commit=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          push: true
+          build-args: |
+            VERSION=${{ steps.rc.outputs.rc_version }}
+            COMMIT=${{ steps.build.outputs.commit }}
+            BUILT_AT=${{ steps.build.outputs.built_at }}
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/c1x-app:uat
+            ghcr.io/${{ github.repository_owner }}/c1x-app:${{ steps.rc.outputs.rc_version }}
+
+      - name: Summary
+        env:
+          RC_VERSION: ${{ steps.rc.outputs.rc_version }}
+          COMMIT: ${{ steps.build.outputs.commit }}
+          REUSED: ${{ steps.rc.outputs.create == 'false' }}
+        run: |
+          {
+            echo "### Deployed $RC_VERSION to UAT"
+            echo ""
+            echo "| Version | Commit |"
+            echo "|---|---|"
+            echo "| \`$RC_VERSION\` | \`$COMMIT\` |"
+            echo ""
+            if [ "$REUSED" = "true" ]; then echo "This commit already had this rc number, so it was reused."; echo ""; fi
+            echo "The VM picks this up within about 5 minutes; check \`https://c1x-uat.duffhome.net/api/v1/health\` shows \`$RC_VERSION\`."
+          } >> "$GITHUB_STEP_SUMMARY"

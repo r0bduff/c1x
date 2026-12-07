@@ -39,6 +39,17 @@ jobs:
       - run: npm run build
       - run: npx ng test --watch=false
 
+  release-scripts:
+    name: Release scripts test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # The release workflows' decision logic (EP-Release-Pipeline/ST-02); needs git, no packages.
+      - run: node --test .github/scripts/
+
   docker:
     name: Docker image builds
     runs-on: ubuntu-latest
