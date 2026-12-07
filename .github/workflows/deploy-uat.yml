@@ -1,7 +1,7 @@
 # Deploy to UAT (EP-Release-Pipeline/ST-02, RP-D15): the button. In GitHub: Actions -> Deploy to UAT
 # -> Run workflow -> pick the release/<version> branch. It checks the branch, runs CI, gives the
-# build its release-candidate number (v<version>-rc.<n>), and pushes the image as :uat and
-# :<version>-rc.<n>. The VM pulls :uat every 5 minutes; nothing connects inbound to it.
+# build its release-candidate number <version>-rc.<n>, pushes the image as :uat and
+# :<version>-rc.<n>, then tags the commit v<version>-rc.<n>. The VM pulls :uat every 5 minutes; nothing connects inbound to it.
 #
 # The decisions (which branch, which rc number) are in .github/scripts/release.mjs, with tests.
 # GitHub lists this workflow only once the file is on main.
@@ -65,17 +65,6 @@ jobs:
           VERSION: ${{ needs.check.outputs.version }}
         run: node .github/scripts/release.mjs rc
 
-      # Tags are never moved or deleted (RP-D6). A re-run on an already tagged commit reuses its tag.
-      - name: Tag ${{ steps.rc.outputs.tag }}
-        if: steps.rc.outputs.create == 'true'
-        env:
-          TAG: ${{ steps.rc.outputs.tag }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "UAT build $TAG"
-          git push origin "refs/tags/$TAG"
-
       - id: build
         run: |
           echo "commit=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
@@ -98,6 +87,19 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/c1x-app:uat
             ghcr.io/${{ github.repository_owner }}/c1x-app:${{ steps.rc.outputs.rc_version }}
+
+      # Tagged only after the image is pushed: the release gate takes an rc tag to mean "deployed
+      # to UAT", so a failed build must leave no tag (the next run then reuses the same number).
+      # Tags are never moved or deleted (RP-D6). A re-run on an already tagged commit reuses its tag.
+      - name: Tag ${{ steps.rc.outputs.tag }}
+        if: steps.rc.outputs.create == 'true'
+        env:
+          TAG: ${{ steps.rc.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "UAT build $TAG"
+          git push origin "refs/tags/$TAG"
 
       - name: Summary
         env:
