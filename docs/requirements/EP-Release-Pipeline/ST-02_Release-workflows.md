@@ -1,0 +1,66 @@
+# ST-02: Release workflows and gate
+
+| Field | Value |
+|---|---|
+| Epic | EP-Release-Pipeline |
+| Type | Story |
+| Agent | Back end |
+| Status | Tracked in [epic.md](epic.md) only |
+| Depends on | ST-01 |
+| Design refs | [decisions.md](decisions.md) RP-D1–RP-D13, RP-D15; [releases/README.md](../releases/README.md) |
+
+## Intent
+To give Robert a "Deploy to UAT" button and make `main` accept only releases that went through UAT, so he can test a whole release privately before it goes live, because today every push to `main` deploys untested code straight to the live site.
+
+## Definition of done
+This story is complete when Robert can deploy a `release/*` branch to UAT with one button, every UAT and production image carries its version, and a PR into `main` that skipped UAT or approval fails its required check.
+
+## Verified when
+1. Running "Deploy to UAT" on `release/0.3.0` creates tag `v0.3.0-rc.1` and pushes images `uat` and `0.3.0-rc.1`; running it again after a new commit gives `rc.2`.
+2. Merging an approved release PR into `main` deploys, tags `v0.3.0` and creates a GitHub Release from the changelog.
+3. A PR into `main` from an epic branch, or from a release branch whose head was never deployed to UAT, shows a failing release gate.
+
+## Requirements
+1. **`deploy-uat.yml`** ("Deploy to UAT"), started by hand (`workflow_dispatch`) using GitHub's branch picker:
+   1. Fails unless the branch is `release/<version>` and `VersionPrefix` equals `<version>`, and unless tag `v<version>` does not exist yet (the version isn't released).
+   2. Runs `ci.yml` first; stops if it fails.
+   3. If the head commit already has a `v<version>-rc.*` tag, reuses it; otherwise creates `v<version>-rc.<n>` with n = 1 + the number of existing rc tags for that version.
+   4. Builds the image with ST-01's build arguments and pushes tags `uat` and `<version>-rc.<n>`.
+   5. Writes a job summary: version, commit, and "The VM picks this up within about 5 minutes; check `https://uat.c1x.duffhome.net/api/v1/health` shows `<version>-rc.<n>`."
+2. **`publish.yml`** (push to `main`):
+   1. Ignores pushes that only touch `docs/**`, `prototypes/**` or `**/*.md` (RP-D10).
+   2. Reads `VersionPrefix`. If tag `v<version>` already exists on a different commit, fails with "Version <version> is already released. App changes reach main only through a release branch." and deploys nothing. If it exists on this commit (a re-run), rebuilds without re-tagging.
+   3. Runs CI, builds with build arguments (version without suffix), pushes `main`, `<version>` and `sha-<short>`.
+   4. Creates tag `v<version>` and a GitHub Release whose body is that version's `CHANGELOG.md` section.
+3. **`release-gate.yml`**: a check on every PR into `main`. Passes when either the PR touches only the paths in 2.1, or all of the following hold for a `release/<version>` head branch, naming each failure in the job summary:
+   - `VersionPrefix` equals `<version>`, and `v<version>` isn't tagged yet;
+   - the head commit carries a `v<version>-rc.*` tag;
+   - `CHANGELOG.md` has a `## [<version>]` section;
+   - `docs/requirements/releases/REL-<version>.md` exists with status `Approved`.
+4. **Bootstrap:**
+   - Tag the commit currently deployed to production (the head of `main` when this story starts, unless Robert names another) as `v0.1.0`.
+   - Create `CHANGELOG.md` with sections for 0.2.0 (this epic) and 0.1.0.
+   - EP-Release-Pipeline itself releases as 0.2.0 through the old route (epic branch → `main`); the gate must let this PR through, e.g. by being added as a required check only after 0.2.0 ships.
+5. **Settings Robert applies by hand** (written as a checklist in the ADR and the PR description): branch protection on `main` requiring the `release-gate` and CI checks and "branch up to date before merging"; tag protection for `v*`.
+6. **ADR** in `docs/adr/` (create the folder if missing): "Release numbering, release branches and UAT", summarizing RP-D1–RP-D19.
+7. Not in this story: the UAT stack on the VM (ST-03), the banner (ST-04).
+
+## Assumptions
+- ST-01 is done (build arguments and health info exist).
+- The repo stays public, so Actions and GHCR remain free (CLAUDE.md §7).
+- `GITHUB_TOKEN` with `contents: write` can push tags and create releases.
+
+## Acceptance criteria
+1. **ST-02.AC1** On a test branch `release/0.0.99` with a matching `VersionPrefix`, two deploys on two commits produce tags `v0.0.99-rc.1` and `v0.0.99-rc.2` and images `0.0.99-rc.1`, `0.0.99-rc.2` and `uat`; re-running on the second commit creates no new tag. (Test tags and images are deleted afterwards, the one exception to RP-D6.)
+2. **ST-02.AC2** Deploy on a branch not named `release/*`, or with a mismatched `VersionPrefix`, fails before building.
+3. **ST-02.AC3** The gate fails for a PR from `epic/*` that changes `src/`, passes for a docs-only PR, and for a release branch reports each unmet condition by name.
+4. **ST-02.AC4** A push to `main` touching only `docs/` triggers no publish run.
+5. **ST-02.AC5** A push to `main` that changes `src/` with an already-released `VersionPrefix` fails with the stated message and pushes no image.
+6. **ST-02.AC6** After this epic merges to `main`: tag `v0.2.0`, image `0.2.0` and a GitHub Release "0.2.0" with the changelog section exist, and tag `v0.1.0` marks the previous production commit.
+7. **ST-02.AC7** The ADR and the branch-protection checklist exist.
+
+## Questions
+(none — build agents add questions here and set the story to Blocked)
+
+## Implementation notes
+(filled in by the build agent)
