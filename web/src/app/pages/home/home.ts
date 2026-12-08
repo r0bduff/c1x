@@ -3,7 +3,8 @@ import { RouterLink } from '@angular/router';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { demoToteWall } from '../../viewer/demo-tote-wall';
 
-interface PlanSummary {
+/** One entry of the home page's plan switcher (not the API's plan summary). */
+interface SwitcherPlan {
   name: string;
   /** Live plans can be configured; the rest are "in the shop". */
   live: boolean;
@@ -38,7 +39,7 @@ const TIP_URL = '';
 })
 export class Home {
   // TEMPORARY: these come from the plan catalogue API (M2). Workbench and Lumber cart are placeholder names.
-  protected readonly plans: PlanSummary[] = [
+  protected readonly plans: SwitcherPlan[] = [
     { name: 'Tote wall', live: true, path: '/tote-wall' },
     { name: 'Workbench', live: false },
     { name: 'Lumber cart', live: false },

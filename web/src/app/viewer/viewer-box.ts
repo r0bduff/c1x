@@ -1,3 +1,7 @@
+import type { AssembleStyle, Vec3 } from '../api/models';
+
+export type { Vec3 };
+
 /**
  * One box for the 3D viewer to draw. The viewer is generic (ADR 1): it knows boxes, not tote walls.
  * Later, one adapter maps the API's Part list (length/width/thickness + rotation) to these.
@@ -14,15 +18,9 @@ export interface ViewerBox {
   /** Picks the material. 'context-*' boxes are reference objects (the totes), never lumber. */
   kind: 'upright' | 'rail' | 'context-body' | 'context-lid';
   /** Load animation: posts grow up, rails drop in, totes slide in from the front. */
-  assemble: 'grow' | 'drop' | 'slide-in';
+  assemble: AssembleStyle;
   /** Seconds after load before this box starts animating. */
   delay: number;
-}
-
-export interface Vec3 {
-  x: number;
-  y: number;
-  z: number;
 }
 
 /**
