@@ -15,5 +15,6 @@ export type Part = Schemas['PartDto'];
 /** A union: narrow on `kind` (`hole`, `slot`, `clip`). */
 export type Cut = Schemas['CutDto'];
 export type AssembleStyle = Schemas['AssembleStyle'];
+export type Axis = Schemas['Axis'];
 export type Vec3 = Schemas['Vec3Dto'];
 export type Health = Schemas['HealthDto'];

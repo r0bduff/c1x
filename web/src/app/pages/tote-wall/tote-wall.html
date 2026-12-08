@@ -75,8 +75,7 @@
 
         <div class="frame">
           <app-parts-viewer
-            [boxes]="model().boxes"
-            [overallWidth]="width()"
+            [parts]="model().parts"
             mode="drag"
             [label]="'3D model of a ' + bays() + ' bay by ' + rows() + ' row tote wall, ' + widthText() + ' wide'"
           />
