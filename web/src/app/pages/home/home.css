@@ -176,11 +176,10 @@
 .dots {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
 }
 
 .dot-btn {
-  width: 28px;
+  width: 44px;
   height: 44px;
   padding: 0;
   border: 0;
@@ -394,6 +393,10 @@
 }
 
 .first-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
   color: var(--orange-ink);
   font-weight: 600;
 }

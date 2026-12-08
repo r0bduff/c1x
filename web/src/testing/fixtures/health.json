@@ -1,0 +1,7 @@
+{
+  "status": "ok",
+  "environment": "UAT",
+  "version": "0.3.0-rc.1",
+  "commit": "abc1234",
+  "builtAt": "2026-12-08T00:00:00Z"
+}
