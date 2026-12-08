@@ -88,8 +88,8 @@
     "health": "/api/v1/health",
     "smokeCommand": "dotnet test tests/Plans.Uat.Tests",
     "pages": [
-      "/",
-      "/tote-wall"
+      ".",
+      "tote-wall"
     ]
   },
   "production": {
