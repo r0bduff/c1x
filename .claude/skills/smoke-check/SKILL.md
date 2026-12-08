@@ -28,7 +28,7 @@ is right; Robert (or the QA agent, when he asks for it) does that against the "V
    option for setting a variable in the test run; use it rather than a `C1X_EXPECTED_VERSION=… dotnet test`
    prefix, because the loop's permission rules allow commands that start with `dotnet`. (If
    `uat.smokeCommand` ever stops being a `dotnet test` command, set the variable its own way.)
-3. **Pages.** `uat.pages` from config, plus any route the PR adds or changes (read the diff). Run
+3. **Pages.** `uat.pages` from config (already slash-free: `.` is home), plus any route the PR adds or changes (read the diff). Run
    `node .claude/scripts/smoke.mjs "$C1X_UAT_URL" .uat/pr-<pr> <path> ...` (phone 375×812 with touch,
    desktop 1280×800). Write each path **without the leading slash**, `.` for the home page
    (`. tote-wall`): Git Bash rewrites `/tote-wall` into a Windows path. The script sends the Access
