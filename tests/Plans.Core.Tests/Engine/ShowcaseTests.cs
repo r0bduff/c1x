@@ -73,6 +73,16 @@ public class ShowcaseTests
         Assert.Contains("test-shelf@1: showcase preset 1 needs a name of 1 to 40 characters", message);
     }
 
+    [Theory]
+    [InlineData("  Small")]
+    [InlineData("Small ")]
+    public void CR10_Req1_ANameWithOuterSpacesFailsRegistration(string name)
+    {
+        var message = RegistrationError(Preset(name));
+
+        Assert.Contains($"test-shelf@1: showcase preset 1 has spaces at the start or end of its name (\"{name}\").", message);
+    }
+
     [Fact]
     public void CR10_Req2_MissingListsPresetsAndValuesFailRegistration()
     {
@@ -142,5 +152,29 @@ public class ShowcaseTests
             InMemoryReferenceDataProvider.Default());
 
         Assert.Contains(problems, p => p.StartsWith($"test-shelf@1 preset \"Inexact\": notice on \"{key}\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void CR10_Req3_APresetValueTheBuildIgnoresFailsNamingThePlanAndPreset()
+    {
+        // customToteHeight shows only for tote=custom; the default tote hides it, with no notice.
+        var problems = ShowcaseCheck.Problems(
+            [new TestShelfPlan { Showcase = [Preset("Hidden", ("customToteHeight", "16"))] }],
+            InMemoryReferenceDataProvider.Default());
+
+        Assert.Equal("test-shelf@1 preset \"Hidden\": \"customToteHeight\" is hidden by another input, so the build ignores it.",
+            Assert.Single(problems));
+    }
+
+    [Theory]
+    [InlineData("24.0", "24")]
+    [InlineData(" 24", "24")]
+    public void CR10_Req3_APresetValueNotWrittenCanonicallyFailsNamingThePlanAndPreset(string value, string canonical)
+    {
+        var problems = ShowcaseCheck.Problems(
+            [new TestShelfPlan { Showcase = [Preset("Untidy", ("width", value))] }],
+            InMemoryReferenceDataProvider.Default());
+
+        Assert.Equal($"test-shelf@1 preset \"Untidy\": \"width\" is \"{value}\"; write it \"{canonical}\".", Assert.Single(problems));
     }
 }

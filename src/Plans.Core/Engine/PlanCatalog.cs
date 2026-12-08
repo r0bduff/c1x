@@ -143,6 +143,9 @@ public sealed class PlanCatalog : IPlanCatalog
 
             if (string.IsNullOrWhiteSpace(preset.Name) || preset.Name.Length > ShowcasePreset.MaxNameLength)
                 yield return $"showcase preset {i + 1} needs a name of 1 to {ShowcasePreset.MaxNameLength} characters (is \"{preset.Name}\").";
+            else if (preset.Name != preset.Name.Trim())
+                // It would be served as written and look out of line on the home page.
+                yield return $"showcase preset {i + 1} has spaces at the start or end of its name (\"{preset.Name}\").";
 
             if (preset.Inputs is null)
             {

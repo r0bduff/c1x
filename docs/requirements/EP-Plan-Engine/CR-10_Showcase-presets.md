@@ -54,9 +54,9 @@ Built on `story/EP-Plan-Engine/CR-10` off `release/0.3.0`.
 - `ShowcaseCheck` (`Plans.Core.Tests`): configures every preset of the plans given and lists errors and notices. `Plans.Data.Tests/ShowcasePresetTests.cs` runs it over every plan `AddPlans()` registers, against the seeded reference rows (no database needed). So `Plans.Data.Tests` now references `Plans.Core.Tests`.
 
 **Decisions the story left open**
-- Names that differ only in case or outer spaces ("Small", "small ") count as duplicates. A name of only spaces counts as empty.
+- Names that differ only in case ("Small", "small") count as duplicates. A name of only spaces counts as empty, and a name with spaces at either end is refused.
 - Preset inputs are single values only, matching `{ name, inputs }`. Repeating groups can't be preset; no plan uses one yet (PE-D11).
-- A preset value for an input that is hidden by another input is dropped without a notice (ST-04), so the preset test doesn't flag it.
+- "Exact" (Req 3) also means each preset value survives configure unchanged: the preset test fails a value for an input hidden by another input (ST-04 drops it without a notice) and a value not written as the canonical inputs write it (`24.0` for `24`). Added in review.
 
 **Not done here**
 - Req 4's "generated client include it": there is no generated client yet. EP-Model-Viewer ST-01 creates it from this OpenAPI document, which already has `showcase`.

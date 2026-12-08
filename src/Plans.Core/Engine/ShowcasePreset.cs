@@ -14,7 +14,7 @@ public sealed record ShowcasePreset
     /// <summary>The longest <see cref="Name"/>.</summary>
     public const int MaxNameLength = 40;
 
-    /// <summary>1 to <see cref="MaxNameLength"/> characters, unique within the plan.</summary>
+    /// <summary>1 to <see cref="MaxNameLength"/> characters, no spaces at either end, unique within the plan.</summary>
     public required string Name { get; init; }
 
     /// <summary>Input values by key, e.g. <c>bays → "4"</c>. Repeating groups can't be preset yet.</summary>
