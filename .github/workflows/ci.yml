@@ -61,3 +61,61 @@ jobs:
           context: .
           file: deploy/Dockerfile
           push: false
+
+  # EP-Release-Pipeline/ST-01 AC5 and ST-03 AC1-AC2: an image built with build arguments reports
+  # them, and the UAT compose stack is valid, separate from production, and starts: migrations run
+  # into its own database and health reports environment UAT. No tunnel (cloudflared isn't started).
+  uat-stack:
+    name: UAT stack starts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          load: true
+          tags: c1x-app:ci
+          build-args: |
+            VERSION=0.0.0-rc.1
+            COMMIT=abc1234
+            BUILT_AT=2026-01-01T00:00:00Z
+
+      - name: Compose config is valid and shares nothing with production
+        run: |
+          cp .env.uat.example .env.uat   # placeholders only
+          uat=$(docker compose -f docker-compose.uat.yml --env-file .env.uat config --format json)
+          prod=$(POSTGRES_PASSWORD=x TUNNEL_TOKEN=x docker compose -p c1x -f docker-compose.yml config --format json)
+          names() { jq -r '((.networks // {}) | .[].name), ((.volumes // {}) | .[].name)' | sort; }
+          echo "UAT:        $(echo "$uat" | names | xargs)"
+          echo "Production: $(echo "$prod" | names | xargs) (+ c1x_default network)"
+          shared=$(comm -12 <(echo "$uat" | names) <( (echo "$prod" | names; echo c1x_default) | sort))
+          if [ -n "$shared" ]; then echo "::error::UAT shares with production: $shared"; exit 1; fi
+          test "$(echo "$uat" | jq -r .name)" = "c1x-uat"
+          test "$(echo "$uat" | jq '[.services[] | select(.ports)] | length')" = "0" || { echo "::error::UAT publishes ports"; exit 1; }
+          test "$(echo "$uat" | jq -r .services.app.environment.ASPNETCORE_ENVIRONMENT)" = "UAT"
+          echo "$uat" | jq -r '.services | to_entries[] | "\(.key): \(.value.deploy.resources.limits.memory // "none")"'
+
+      - name: Start app and db, check health
+        env:
+          UAT_APP_IMAGE: c1x-app:ci
+        run: |
+          docker compose -f docker-compose.uat.yml --env-file .env.uat up -d --wait app db
+          health=$(docker run --rm --network c1x-uat_uat curlimages/curl -sf --retry 30 --retry-all-errors --retry-delay 2 http://app:8080/api/v1/health)
+          echo "$health"
+          echo "$health" | jq -e '.status == "ok" and .environment == "UAT" and .version == "0.0.0-rc.1" and .commit == "abc1234" and .builtAt == "2026-01-01T00:00:00Z"'
+          # Migrations ran into the UAT database: the plan catalog loaded from it.
+          docker run --rm --network c1x-uat_uat curlimages/curl -sf http://app:8080/api/v1/plans
+          applied=$(docker compose -f docker-compose.uat.yml --env-file .env.uat exec -T db psql -U plans -d plans -tAc 'select count(*) from "__EFMigrationsHistory"')
+          echo "Migrations applied: $applied"
+          test "$applied" -gt 0
+
+      - name: Logs and clean up
+        if: always()
+        run: |
+          docker compose -f docker-compose.uat.yml --env-file .env.uat logs app | tail -40 || true
+          docker compose -f docker-compose.uat.yml --env-file .env.uat down -v || true
