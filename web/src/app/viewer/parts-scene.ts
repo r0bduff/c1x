@@ -4,14 +4,12 @@
  * stays out of the first download and only loads when a viewer is about to appear.
  */
 import * as THREE from 'three';
-import { ViewerBox, ViewerMode, ViewerPreset } from './viewer-box';
+import type { Part } from '../api/models';
+import { Look, Motion, buildPart, createLook, motionFor } from './part-shapes';
+import { ViewerMode, ViewerPreset } from './viewer-types';
 
-// three.js needs numbers, not CSS variables. Each matches a brand token (docs/design/brand/tokens.json).
+// three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
 const COLORS = {
-  lumber: 0xc9a46a, // --pine
-  edge: 0x55575b, // --graphite
-  contextBody: 0x3a3b3f, // charcoal tote body
-  contextLid: 0xf47a3c, // --orange
   dimension: 0xf47a3c, // --orange
   gridMajor: 0xd9d7d0, // --hairline
   gridMinor: 0xe8e6e0,
@@ -19,12 +17,13 @@ const COLORS = {
 
 const AUTO_SPIN = 0.18; // radians per second
 const START_ANGLE = -0.5;
-/** Bounding-sphere radius (in) of the golden 5 bay × 5 row wall plus its floor dimension line; the camera framing was tuned on it. */
-const GOLDEN_RADIUS = 72.5;
 const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2 };
+const FOV = 30; // degrees, top to bottom
+const PART_SECONDS = 0.55; // one part's arrival
+const LOAD_SECONDS = 2; // the whole build, first part starting to last part landed
 
 export interface PartsScene {
-  setBoxes(boxes: ViewerBox[], overallWidth: number): void;
+  setParts(parts: Part[]): void;
   setView(preset: ViewerPreset): void;
   /** Sideways shift in inches (home desktop: 48, phones: 0). Eases into place. */
   setOffsetX(inches: number): void;
@@ -36,8 +35,7 @@ export interface PartsScene {
 interface AnimatedPart {
   holder: THREE.Group;
   home: THREE.Vector3;
-  height: number;
-  assemble: ViewerBox['assemble'];
+  motion: Motion;
   delay: number;
 }
 
@@ -47,7 +45,7 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 4000);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 4000);
   // The reference was tuned on three r149. Newer three uses physical light units, so scale by π to match.
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d7d0, 0.95 * Math.PI));
   const sun = new THREE.DirectionalLight(0xffffff, 0.55 * Math.PI);
@@ -61,71 +59,81 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
   rig.add(model);
   scene.add(rig);
 
-  const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
-  const materials: Record<ViewerBox['kind'], THREE.Material> = {
-    upright: material(COLORS.lumber),
-    rail: material(COLORS.lumber),
-    'context-body': material(COLORS.contextBody),
-    'context-lid': material(COLORS.contextLid),
-  };
-  const edgeMaterial = new THREE.LineBasicMaterial({ color: COLORS.edge });
+  const look: Look = createLook();
   const dimensionMaterial = new THREE.LineBasicMaterial({ color: COLORS.dimension });
 
   let parts: AnimatedPart[] = [];
   let start = performance.now();
-  let fitScale = 1; // 1 = golden framing; set from the model's size in setBoxes
+  let framing = { radius: 72.5, centreY: 38 }; // set from the parts in setParts
 
   function disposeModel(): void {
     model.traverse((o) => {
       if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose();
     });
     model.clear();
+    parts = [];
   }
 
-  function setBoxes(boxes: ViewerBox[], overallWidth: number): void {
+  function setParts(list: Part[]): void {
     disposeModel();
-    parts = boxes.map((b) => {
-      const geometry = new THREE.BoxGeometry(b.size.x, b.size.y, b.size.z);
-      const mesh = new THREE.Mesh(geometry, materials[b.kind] ?? materials.upright);
-      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), edgeMaterial));
-      const holder = new THREE.Group();
-      holder.position.set(b.min.x + b.size.x / 2, b.min.y + b.size.y / 2, b.min.z + b.size.z / 2);
-      holder.add(mesh);
+    if (list.length === 0) return; // nothing to draw, and no stand-in geometry (MV-D5)
+
+    // Arrival order: by step, then as listed, spread evenly so the whole build lands in about 2 s.
+    const order = list.map((_, i) => i).sort((a, b) => list[a].step - list[b].step || a - b);
+    const spread = Math.max(LOAD_SECONDS - PART_SECONDS, 0) / Math.max(list.length - 1, 1);
+    const rank = new Map(order.map((i, r) => [i, r]));
+    parts = list.map((part, i) => {
+      const holder = buildPart(part, look);
       model.add(holder);
-      return { holder, home: holder.position.clone(), height: b.size.y, assemble: b.assemble, delay: b.delay };
+      return {
+        holder,
+        home: holder.position.clone(),
+        motion: motionFor(part),
+        delay: rank.get(i)! * spread,
+      };
     });
 
+    // The box around every part: it sets the floor dimension line and the camera framing.
+    const box = new THREE.Box3();
+    for (const p of list) {
+      box.expandByPoint(new THREE.Vector3(p.min.x, p.min.y, p.min.z));
+      box.expandByPoint(
+        new THREE.Vector3(p.min.x + p.size.x, p.min.y + p.size.y, p.min.z + p.size.z),
+      );
+    }
     // Orange dimension line on the floor in front of the build, with end ticks.
-    const z = -8;
+    const z = box.min.z - 8;
     const points = [
-      [0, z], [overallWidth, z],
-      [0, z + 4], [0, z - 4],
-      [overallWidth, z + 4], [overallWidth, z - 4],
+      [box.min.x, z],
+      [box.max.x, z],
+      [box.min.x, z + 4],
+      [box.min.x, z - 4],
+      [box.max.x, z + 4],
+      [box.max.x, z - 4],
     ].map(([x, zz]) => new THREE.Vector3(x, 0.2, zz));
-    model.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), dimensionMaterial));
+    model.add(
+      new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), dimensionMaterial),
+    );
 
     // Centre the footprint on the spin axis.
-    model.position.set(0, 0, 0);
-    const bounds = new THREE.Box3().setFromObject(model);
-    const centre = bounds.getCenter(new THREE.Vector3());
+    const centre = box.getCenter(new THREE.Vector3());
     model.position.set(-centre.x, 0, -centre.z);
-    // Frame bigger builds by scaling the golden 5×5 framing; smaller ones keep it so they don't jump in close.
-    fitScale = Math.max(1, bounds.getBoundingSphere(new THREE.Sphere()).radius / GOLDEN_RADIUS);
+    framing = { radius: box.getSize(new THREE.Vector3()).length() / 2, centreY: centre.y };
     fit();
     start = performance.now(); // replay the assembly
   }
 
   // Keep the whole build in frame at any aspect ratio (narrow screens pull the camera back).
-  // The numbers were tuned on the golden 114 in, 5-row wall; fitScale grows them for bigger builds.
   function fit(): void {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const half = Math.tan((30 * Math.PI) / 180 / 2);
-    const dist = fitScale * Math.max(330, 85 / (half * camera.aspect) + 40);
-    camera.position.set(0, (95 * dist) / 330, dist);
-    camera.lookAt(0, 34 * fitScale, 0);
+    const vertical = (FOV * Math.PI) / 180 / 2;
+    const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
+    const dist = (framing.radius * 1.15) / Math.sin(Math.min(vertical, horizontal));
+    camera.position.set(0, framing.centreY + dist * 0.29, dist);
+    camera.lookAt(0, framing.centreY, 0);
     camera.updateProjectionMatrix();
   }
   const resizeObserver = new ResizeObserver(fit);
@@ -178,7 +186,9 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
 
   // Skip rendering while off-screen.
   let visible = true;
-  const intersectionObserver = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
+  const intersectionObserver = new IntersectionObserver(
+    ([entry]) => (visible = entry.isIntersecting),
+  );
   intersectionObserver.observe(canvas);
 
   const ease = (k: number) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
@@ -193,12 +203,13 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
 
     const t = (now - start) / 1000;
     for (const p of parts) {
-      const k = reduced ? 1 : ease((t - p.delay) / 0.55);
+      const k = reduced ? 1 : ease((t - p.delay) / PART_SECONDS);
       p.holder.visible = k > 0;
-      if (p.assemble === 'grow') {
+      if (p.motion === 'grow') {
+        // Scale about the floor (y = 0), so a part that starts above the floor rises with it.
         p.holder.scale.y = Math.max(k, 0.001);
-        p.holder.position.y = (p.height / 2) * k;
-      } else if (p.assemble === 'drop') {
+        p.holder.position.y = p.home.y * k;
+      } else if (p.motion === 'drop') {
         p.holder.position.y = p.home.y + (1 - k) * 40;
       } else {
         p.holder.position.z = p.home.z + (1 - k) * 60;
@@ -216,7 +227,7 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
   frame = requestAnimationFrame(tick);
 
   return {
-    setBoxes,
+    setParts,
     setOffsetX(inches) {
       offsetX = inches;
     },
@@ -238,8 +249,7 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
       disposeModel();
-      Object.values(materials).forEach((m) => m.dispose());
-      edgeMaterial.dispose();
+      look.dispose();
       dimensionMaterial.dispose();
       renderer.dispose();
     },
