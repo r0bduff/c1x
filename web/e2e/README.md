@@ -13,7 +13,8 @@ npx playwright test --project=phone -g "sideways"   # one size / one test, using
 ```
 
 A failure leaves a screenshot and a trace in `test-results/` (`npx playwright show-trace <zip>`).
-CI uploads the same folder, with an HTML report, as the `browser-tests-<size>` artifact.
+CI uploads the same folder (screenshots included) and an HTML report as the `browser-tests-<size>`
+artifact of every run.
 
 ## Screenshots
 

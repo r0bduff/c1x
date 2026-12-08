@@ -41,7 +41,7 @@ This story is complete when CI runs browser tests against the built app at 375 �
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-**Built:** Playwright in `web/` (`playwright.config.ts`, `e2e/`), Chromium only, projects `phone` (375 × 812, touch, Android mobile user agent) and `desktop` (1280 × 800). CI job "Browser tests" runs once per size on every PR and uploads screenshots, traces and the HTML report on failure. How to run and extend: [`web/e2e/README.md`](../../../web/e2e/README.md).
+**Built:** Playwright in `web/` (`playwright.config.ts`, `e2e/`), Chromium only, projects `phone` (375 × 812, touch, Android mobile user agent) and `desktop` (1280 × 800). CI job "Browser tests" runs once per size on every PR and uploads screenshots of every screen and an HTML report, plus traces of any failure. How to run and extend: [`web/e2e/README.md`](../../../web/e2e/README.md).
 
 **Decisions the story left open**
 - No web server: the tests answer every request themselves from the built app and `src/testing/fixtures/` (new: `health.json`, a UAT build, so the build banner is part of every layout). An unrecorded API call, a call to another site or a console error fails the test. The browser also resolves no host names.
