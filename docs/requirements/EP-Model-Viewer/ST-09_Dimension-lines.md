@@ -16,7 +16,7 @@ To draw the build's overall height, width and depth as dimension lines on the mo
 This story is complete when `/tote-wall` shows three labelled dimension lines (width, height, depth) on the model from the API's extent, readable on phone and desktop, in every view.
 
 ## Verified when
-1. On `/tote-wall`, the default rack shows 91½ along the floor at the front, 84½ up one front corner and 31½ along the floor at the side.
+1. On `/tote-wall`, the default rack shows `91 1/2"` along the floor at the front, `84 1/2"` up one front corner and `31 1/2"` along the floor at the side.
 2. Turning the model, the labels stay upright, readable and on their lines.
 3. In Front view the width and height lines show; in Side view the depth and height lines show.
 
@@ -33,7 +33,7 @@ This story is complete when `/tote-wall` shows three labelled dimension lines (w
 - ST-04, ST-06 and ST-07 are done; the fixture carries `extent`.
 
 ## Acceptance criteria
-1. **ST-09.AC1** Given the default fixture on `/tote-wall`, then three lines are drawn spanning the extent's width, height and depth (within 0.01 in) with labels "91½", "84½" and "31½" as the API texts them.
+1. **ST-09.AC1** Given the default fixture on `/tote-wall`, then three lines are drawn spanning the extent's width, height and depth (within 0.01 in) with labels `91 1/2"`, `84 1/2"` and `31 1/2"`, exactly as the API texts them (drawn fractions come in EP-Configurator ST-07, 0.4.0).
 2. **ST-09.AC2** Given Front view, then only width and height lines are visible; given Side view, only depth and height.
 3. **ST-09.AC3** Given an update to the 5 × 5 fixture, then the width label reads the new extent's text after the animation.
 4. **ST-09.AC4** Given the home hero, then only the floor width line is drawn.
