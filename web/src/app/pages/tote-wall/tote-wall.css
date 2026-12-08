@@ -16,6 +16,7 @@
 }
 
 .tab {
+  position: relative; /* keeps the .sr-only text inside the strip; loose, it widens the page on phones */
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
