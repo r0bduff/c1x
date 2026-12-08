@@ -9,4 +9,23 @@
     <ProjectReference Include="..\Plans.Data\Plans.Data.csproj" />
   </ItemGroup>
 
+  <!-- Build info (EP-Release-Pipeline/ST-01), baked into the assembly and reported by
+       GET /api/v1/health. The Dockerfile passes BuildVersion, BuildCommit and BuiltAt from its
+       VERSION, COMMIT and BUILT_AT build arguments. A plain local build passes none of them and
+       gets "<VersionPrefix>-local" and "unknown"; BuildInfo then uses the assembly's file time
+       as the built-at. (Separate C1x* names because an empty -p:BuildVersion= from the
+       Dockerfile is a global property, which a fallback assignment could not override.) -->
+  <PropertyGroup>
+    <C1xVersion>$(BuildVersion)</C1xVersion>
+    <C1xVersion Condition="'$(C1xVersion)' == ''">$(VersionPrefix)-local</C1xVersion>
+    <C1xCommit>$(BuildCommit)</C1xCommit>
+    <C1xCommit Condition="'$(C1xCommit)' == ''">unknown</C1xCommit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="C1x.Version" Value="$(C1xVersion)" />
+    <AssemblyMetadata Include="C1x.Commit" Value="$(C1xCommit)" />
+    <AssemblyMetadata Include="C1x.BuiltAt" Value="$(BuiltAt)" />
+  </ItemGroup>
+
 </Project>

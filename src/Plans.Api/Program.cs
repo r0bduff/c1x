@@ -7,7 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 // One JSON style (camelCase, lowercase enum strings) for controllers and the OpenAPI document.
 builder.Services.AddControllers().AddJsonOptions(options => ApiJson.Configure(options.JsonSerializerOptions));
 builder.Services.ConfigureHttpJsonOptions(options => ApiJson.Configure(options.SerializerOptions));
-// Serves the OpenAPI document at /openapi/v1.json (Development only; see below).
+// Serves the OpenAPI document at /openapi/v1.json (Development and UAT only; see below).
 builder.Services.AddOpenApi(options => options.AddSchemaTransformer<OpenApiSchemaFixes>());
 builder.Services.AddProblemDetails(); // error bodies are ProblemDetails (RFC 9457)
 
@@ -22,6 +22,10 @@ builder.Services.AddPlansData(builder.Configuration.GetConnectionString("Plans")
 // The plans, their catalog and the configure pipeline (ST-08).
 builder.Services.AddPlans();
 
+// Which build this is (version, commit, built-at), reported by GET /api/v1/health
+// (EP-Release-Pipeline/ST-01).
+builder.Services.AddSingleton(BuildInfo.FromAssembly(typeof(Program).Assembly));
+
 var app = builder.Build();
 
 // An unexpected failure (a bug) is a 500 with a ProblemDetails body, never a bare error.
@@ -35,7 +39,9 @@ app.Services.PreparePlansDatabase();
 // rather than failing a user's request later (ST-05 Req 4).
 app.Services.GetRequiredService<IPlanCatalog>();
 
-if (app.Environment.IsDevelopment())
+// The API description is for developers, testers and the QA agent: served in Development
+// and UAT, never in Production (RP-D18).
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(AppEnvironments.Uat))
 {
     app.MapOpenApi();
 }
@@ -52,8 +58,12 @@ app.UseRateLimiter();
 
 app.MapControllers();
 
-// Unknown /api/* routes return 404 JSON-style instead of falling through to the SPA.
+// Unknown /api/* routes return 404 JSON-style instead of falling through to the SPA. The same
+// for /openapi/* where the document isn't served (Production): /openapi/v1.json has a file
+// extension so the SPA fallback skips it anyway, but an extensionless /openapi/... would get
+// index.html.
 app.MapFallback("/api/{**rest}", () => Results.NotFound());
+app.MapFallback("/openapi/{**rest}", () => Results.NotFound());
 
 // Any other unknown path (e.g. /tote-wall?bays=5) returns index.html so Angular's
 // router can handle it. Without this, refreshing a deep link would 404.

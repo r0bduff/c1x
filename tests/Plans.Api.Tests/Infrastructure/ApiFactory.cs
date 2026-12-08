@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Plans.Api.Configuration;
 using Plans.Core.Engine;
 using Plans.Core.Reference;
 using Plans.Core.Tests.Engine;
@@ -36,12 +37,23 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// </summary>
     public string Environment { get; init; } = "Testing";
 
+    /// <summary>Replaces the build info baked into the assembly (EP-Release-Pipeline/ST-01); null keeps the real one.</summary>
+    public BuildInfo? Build { get; init; }
+
+    /// <summary>
+    /// A folder to serve as <c>wwwroot</c>, e.g. one holding an <c>index.html</c> to prove a path
+    /// isn't swallowed by the SPA fallback; null keeps the default.
+    /// </summary>
+    public string? WebRoot { get; init; }
+
     /// <summary>Extra configuration, e.g. <c>RateLimiting:Configure:PermitLimit</c>.</summary>
     public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(Environment);
+        if (WebRoot is not null)
+            builder.UseWebRoot(WebRoot);
         builder.UseSetting("ConnectionStrings:Plans", UnusedConnectionString);
         foreach (var (key, value) in Settings)
             builder.UseSetting(key, value);
@@ -56,6 +68,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
             foreach (var plan in Plans)
                 services.AddSingleton(plan);
+
+            if (Build is not null)
+            {
+                services.RemoveAll<BuildInfo>();
+                services.AddSingleton(Build);
+            }
         });
     }
 

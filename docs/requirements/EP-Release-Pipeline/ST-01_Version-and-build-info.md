@@ -43,4 +43,9 @@ This story is complete when the system reports its version, commit, build time a
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+- **How the build info travels:** `deploy/Dockerfile` build arguments `VERSION`, `COMMIT`, `BUILT_AT` → MSBuild properties `BuildVersion`, `BuildCommit`, `BuiltAt` on `dotnet publish` → `[AssemblyMetadata("C1x.Version" | "C1x.Commit" | "C1x.BuiltAt")]` in `Plans.Api.dll` (see `Plans.Api.csproj`) → `BuildInfo.FromAssembly`, registered once as a singleton → `HealthController`.
+- **Fallbacks:** the csproj turns a missing `BuildVersion` into `$(VersionPrefix)-local` and a missing `BuildCommit` into `unknown`. A missing `BuiltAt` is computed by the Dockerfile (`date -u`) for image builds; for a plain local build `BuildInfo` uses the assembly file's write time, so a local build doesn't recompile on every run just to change a timestamp.
+- **`builtAt` is a string**, passed through exactly as given, so the response is `"2026-12-07T15:00:00Z"` rather than a reformatted date.
+- **OpenAPI in UAT:** mapped when the environment is Development or `UAT` (`AppEnvironments.Uat`). In Production `/openapi/*` has its own 404 fallback, like `/api/*`. `/openapi/v1.json` would 404 anyway (the SPA fallback skips paths with a file extension), but an extensionless `/openapi/...` would otherwise get `index.html` with a 200. AC4 is tested with a `wwwroot` holding an `index.html`, as in the real image.
+- **Response documented** with `[EndpointSummary]`, `[EndpointDescription]`, `[ProducesResponseType<HealthDto>]` and a `[Description]` on each field.
+- **Tests:** `tests/Plans.Api.Tests/HealthTests.cs` (AC1–AC3, ST-08 AC9 extended to check `status: "ok"`) and `OpenApiTests.cs` (AC4, Req 5). AC5 needs Docker, which wasn't available to the build agent; CI's *Docker image builds* job proves the Dockerfile still builds without arguments, and the manual check is in the PR.
