@@ -148,7 +148,7 @@ public class ToteWallRimOverhangTests
             cuts);
 
         Assert.Equal(expected.GetProperty("hardware").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt32()),
-            result.Hardware.ToDictionary(h => h.Id, h => (int)h.Quantity));
+            result.Hardware.ToDictionary(h => h.Code, h => h.Quantity));
         Assert.Equal(expected.GetProperty("steps").EnumerateArray().Select(s => s.GetString()), result.Steps.Select(s => s.Title));
         Assert.Equal(
             expected.GetProperty("validation").EnumerateArray().Select(m => (m.GetProperty("code").GetString()!, m.GetProperty("inputKey").GetString())),
@@ -282,7 +282,7 @@ public class ToteWallRimOverhangTests
         JsonSerializer.Serialize(new
         {
             Parts = result.Parts.Select(p => (p.Id, p.PartNumber, p.Stock, p.Length, p.Width, p.Thickness, p.Min, p.ContainerHints)),
-            Hardware = result.Hardware.Select(h => (h.Id, h.Quantity)),
+            Hardware = result.Hardware.Select(h => (h.Code, h.Quantity)),
             Steps = result.Steps.Select(s => s.Title),
         });
 }
