@@ -9,7 +9,7 @@
     "test": "ng test",
     "e2e": "ng build && playwright test",
     "api:generate": "dotnet build ../src/Plans.Api/Plans.Api.csproj --no-incremental --nologo -v quiet && openapi-typescript src/app/api/openapi.json -o src/app/api/schema.ts",
-    "api:test": "node --test scripts/api-types.test.mjs"
+    "api:test": "node --test scripts/api-types.test.mjs scripts/viewer-generic.test.mjs"
   },
   "private": true,
   "overrides": {
