@@ -3,9 +3,9 @@
   "plan": "tote-wall@1",
   "notes": [
     "All lengths in decimal inches. Tests load this file and compare exactly (decimal equality), except angleDegrees (within 0.05).",
-    "status 'confirmed': Robert signed off at Gate TW-G1 (2026-12-07, after recomputing for the back brace, mounting choice and 8 ft default: TW-D4, TW-D12, TW-D23-TW-D28). Agents must not change expected values.",
+    "status 'confirmed': Robert signed off at Gate TW-G1 (2026-12-07, after recomputing for the back brace, mounting choice and 8 ft default: TW-D4, TW-D12, TW-D23-TW-D28). Agents must not change expected values. TW-GC-18 and TW-GC-19 (rim overhang, TW-D29) confirmed 2026-12-08.",
     "tier: 'common' = builds from 8 ft boards (the typical DIY purchase) or validation cases; 'edge' = needs 10-16 ft boards or tests a 16 ft limit (TW-D28).",
-    "Inputs not listed take their defaults: bays 4, rows 5, gap 1.5, ripRails on, treatedBottom on, mounting freestanding, no ceilingHeight.",
+    "Inputs not listed take their defaults: bays 4, rows 5, gap 1.5, ripRails on, treatedBottom on, mounting freestanding, no ceilingHeight; customRimOverhang 1.25 when tote is custom.",
     "cutList: one entry per part number, role 'cut', braces included. reference: role 'reference' parts. width/thickness are the part's own dimensions (a ripped rail is 1.6875 x 1.5; a whole-2x4 rail is 3.5 x 1.5).",
     "boardLengthFeet: the 'Boards' summary value: shortest stock length (8, 10, 12, 16 ft) that every cut part fits (TW-D19).",
     "braces (free-standing only): one entry per section, left to right: id, partNumber, bays spanned, blank length (long point to long point, rounded down to 1/16), endCut (the plumb end cut's mark back from the long point, nearest 1/16), angleDegrees (display only, 0.1 deg). TW-D23-TW-D27.",
@@ -1529,6 +1529,151 @@
             "length": 93.75,
             "endCut": 5.625,
             "angleDegrees": 58.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-18",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Custom tote whose rim sticks out only 3/4 in past its body: the lip would overlap each rail by 5/8 in, under the 3/4 in minimum (TW-D29). Blocked.",
+      "inputs": {
+        "bays": "2",
+        "rows": "2",
+        "gap": "1.5",
+        "tote": "custom",
+        "customRimWidth": "20.25",
+        "customDepth": "30",
+        "customHeight": "14.5",
+        "customLipHeight": "12.875",
+        "customRimOverhang": "0.75"
+      },
+      "expected": {
+        "outcome": "invalid",
+        "validation": [
+          {
+            "severity": "error",
+            "code": "TOTE_RIM_TOO_NARROW",
+            "inputKey": "customRimOverhang"
+          }
+        ],
+        "notices": []
+      }
+    },
+    {
+      "id": "TW-GC-19",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Custom tote like the Greenmade but with a 1 in rim overhang: the bay opens to 21 1/2 so the body keeps 1/8 in to each rail; lip overlap 7/8 in (TW-D6, TW-D29). 93 1/2 in wide, still all 8 ft boards.",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "custom",
+        "customRimWidth": "20.25",
+        "customDepth": "30",
+        "customHeight": "14.5",
+        "customLipHeight": "12.875",
+        "customRimOverhang": "1",
+        "bays": "4",
+        "rows": "5"
+      },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875,
+          79.875
+        ],
+        "overallWidth": 93.5,
+        "overallHeight": 84.5,
+        "overallDepth": 31.5,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 81.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 93.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 93.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 40,
+            "length": 30,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 94.25,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "custom",
+            "qty": 20
+          }
+        ],
+        "hardware": {
+          "screw-3in": 52,
+          "screw-2-5in": 160
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Brace the back",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 94.25,
+            "endCut": 5.5,
+            "angleDegrees": 57.6
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 94.25,
+            "endCut": 5.5,
+            "angleDegrees": 57.6
           }
         ]
       }
