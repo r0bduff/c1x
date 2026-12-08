@@ -41,7 +41,7 @@ docs/requirements/
 - **Numbering:** stories and change requests share one sequence per epic. Outside its epic, qualify the ID: `EP-Tote-Wall/ST-01`.
 - **Defect** (`DF-NNN_<Name>`): site-wide sequence in `defects/`. Records found-in (`EP-…/ST-…`), severity, repro steps, expected vs actual, and the golden case that should have caught it. Every fix adds a golden case that would have caught it.
 - **Board:** the GitHub Project board is the reference point for status, for Robert and every agent (Backlog → Ready → In Progress → In Review → In UAT → Done). Specs stay in `docs/requirements/`; cards link to them.
-- **Branching (from 0.3.0, RP-D22):** no epic branches. Each story is marked for a release; its branch comes off `release/<version>` and its PR goes back in. Once CR-06 ships, each merge deploys to UAT (`c1x-uat.duffhome.net`) as the next rc and the card moves to In UAT; until then, press *Deploy to UAT* after merging. Robert tests and iterates there; when happy, the release merges to `main` (which deploys the live site) and its cards move to Done. Defects found in UAT are fixed on `fix/DF-NNN` into the release branch; live defects get a patch release. App code never reaches `main` any other way; docs-only changes may.
+- **Branching (from 0.3.0, RP-D22):** no epic branches. Each story is marked for a release; its branch comes off `release/<version>` and its PR goes back in. Once CR-06 ships, each merge deploys to UAT (`c1x-uat.duffhome.net`) as the next rc and the card moves to In UAT; until then, press *Deploy to UAT* after merging. Robert tests and iterates there; when happy, the release merges to `main` (which deploys the live site) and its cards move to Done. Defects found in UAT are fixed on `fix/DF-NNN` into the release branch; live defects get a patch release. App code never reaches `main` any other way. Requirement and ADR changes go through a PR into the open release too (Robert, 2026-12-07); other docs-only changes may go straight to `main`.
 - **Releases:** versions `0.MINOR.PATCH` until 1.0, UAT builds `-rc.<n>`; one record per release in `docs/requirements/releases/` (start with its README).
 - **Epic types:** *platform epics* build shared machinery (EP-Plan-Engine, EP-Release-Pipeline, EP-Model-Viewer, EP-Configurator, EP-Builds-and-Guide, EP-Cut-Optimizer); *plan epics* build one plan (EP-Tote-Wall). A plan's later changes are CRs or a new epic.
 - **What to build next:** `docs/requirements/BUILD-ORDER.md`. Conventions, templates and agent rules: `docs/requirements/README.md`. Platform design: `docs/superpowers/specs/2026-12-06-plan-engine-design.md`.
@@ -50,8 +50,8 @@ docs/requirements/
 1. **Context + discussion** — Robert provides context; we discuss against the design artifacts.
 2. **Write the story** — acceptance criteria, golden cases, decisions logged; filed as a card in Backlog. Robert approves by moving it to Ready with a release.
 3. **Build** — the tagged agent claims the card, builds on a branch off the release branch and opens a PR into it (In Review).
-4. **Review** — a fresh agent checks the PR against the ACs; CI green, golden-case tests pass.
-5. **Merge and test** — Robert merges; it deploys to UAT (In UAT). When the release is right, it merges to `main` (Done).
+4. **Review** — a fresh agent checks the PR against the ACs; CI green, golden-case tests pass. Story Stick (`docs/story-stick/`) runs build and review as a loop.
+5. **Merge and test** — the review agent merges into the release branch (Robert, 2026-12-07); it deploys to UAT (In UAT). Robert tests there. When the release is right, it merges to `main` (Done).
 6. **ADR** if a significant architectural decision was made (`docs/adr/`).
 
 ---

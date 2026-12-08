@@ -432,3 +432,4 @@ FodyWeavers.xsd
 
 # Brand handoff archives (the unpacked files in brand/ are the source of truth)
 brand/*.zip
+.uat/
