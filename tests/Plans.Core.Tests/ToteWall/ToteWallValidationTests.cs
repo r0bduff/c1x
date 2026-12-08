@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Text.Json;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Plans.ToteWall;
 using Plans.Core.Results;
 using Plans.Core.Rules;
+using Plans.Core.Tests.Engine;
 
 namespace Plans.Core.Tests.ToteWall;
 
@@ -59,7 +61,7 @@ public class ToteWallValidationTests
         Assert.Equal(
             expected.EnumerateArray().Select(n => (n.GetProperty("inputKey").GetString()!, n.GetProperty("kind").GetString()!,
                 n.GetProperty("usedValue").GetDecimal())),
-            result.Notices.Select(n => (n.InputKey, n.Kind.ToString().ToLowerInvariant(), decimal.Parse(n.UsedValue!))));
+            result.Notices.Select(n => (n.InputKey, n.Kind.ToString().ToLowerInvariant(), decimal.Parse(n.UsedValue!, CultureInfo.InvariantCulture))));
     }
 
     [Fact]
@@ -278,10 +280,20 @@ public class ToteWallValidationTests
     [Fact]
     public void ST01_Req6_ARackExactlyAsWideAsTheLongestBoardIsFine()
     {
-        // 8 bays of a 21" opening is 181 1/2": under 16 ft (192"). Exactly 192" would also pass; only over fails.
-        var result = ToteWallTestKit.Configure(new Dictionary<string, string>(Default) { ["bays"] = "8" });
+        // 8 bays of a 21" opening is 181 1/2". With boards sold exactly that long it fits; 1/16" shorter, it doesn't.
+        var raw = new Dictionary<string, string>(Default) { ["bays"] = "8" };
+        var exact = BoardsUpTo(181.5m);
+        var tooShort = BoardsUpTo(181.4375m);
 
-        Assert.DoesNotContain(result.Validation, m => m.Code == "STRINGER_TOO_LONG");
+        var (inputs, reference) = ToteWallTestKit.Prepare(raw, exact);
+        Assert.Equal(181.5m, ToteWallGeometry.From(inputs, reference).OverallWidth);
+        Assert.DoesNotContain(ToteWallTestKit.Configure(raw, exact).Validation, m => m.Code == "STRINGER_TOO_LONG");
+        Assert.Contains(ToteWallTestKit.Configure(raw, tooShort).Validation, m => m.Code == "STRINGER_TOO_LONG");
+
+        static InMemoryReferenceDataProvider BoardsUpTo(decimal longest) => new(
+            [InMemoryReferenceDataProvider.Greenmade27],
+            [InMemoryReferenceDataProvider.TwoByFour with { LengthsAvailable = [96m, longest] },
+                ToteWallTestKit.TwoByFourTreated with { LengthsAvailable = [96m, longest] }]);
     }
 
     [Fact]

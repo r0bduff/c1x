@@ -70,14 +70,18 @@ public class ToteWallApiTests
     [Fact]
     public async Task ST01_AC3_ConfiguringTheDefaultUnderA72InchCeilingIsInvalidWithTheCeilingError()
     {
+        // TW-GC-04 (the default 4 x 5 under a 72" ceiling), read from golden-cases.json, never copied.
+        var golden = ToteWallTestKit.Case("TW-GC-04");
+        var expected = golden.GetProperty("expected");
         using var app = App();
 
         var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure",
-            """{"inputs": {"bays": "4", "rows": "5", "ceilingHeight": "72"}}""");
+            JsonSerializer.Serialize(new { inputs = ToteWallTestKit.InputsOf(golden) }));
 
-        Assert.Equal("invalid", response.Str("outcome"));
-        Assert.Equal(["CEILING_EXCEEDED", "REACH_HIGH"], response.Items("validation").Select(m => m.Str("code")));
-        Assert.Equal(["error", "warning"], response.Items("validation").Select(m => m.Str("severity")));
-        Assert.Equal(["ceilingHeight", "rows"], response.Items("validation").Select(m => m.Str("inputKey")));
+        Assert.Equal(expected.Str("outcome"), response.Str("outcome"));
+        Assert.Equal(
+            expected.Items("validation").Select(m => (m.Str("severity"), m.Str("code"), m.Str("inputKey"))),
+            response.Items("validation").Select(m => (m.Str("severity"), m.Str("code"), m.Str("inputKey"))));
+        Assert.Contains(response.Items("validation"), m => m.Str("code") == "CEILING_EXCEEDED");
     }
 }
