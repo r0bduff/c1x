@@ -26,8 +26,8 @@ public class ToteWallGeometryTests
     [Fact]
     public void ST01_Req7_TheBuildableCasesWereLoaded()
     {
-        // 17 in scope, less TW-GC-04/08/10 (invalid, nothing to measure) and TW-GC-07 (same as TW-GC-01).
-        Assert.Equal(13, BuildableIds().Count);
+        // 19 cases, less TW-GC-04/08/10/18 (invalid, nothing to measure) and TW-GC-07 (same as TW-GC-01).
+        Assert.Equal(14, BuildableIds().Count);
     }
 
     [Theory]

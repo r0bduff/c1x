@@ -39,10 +39,10 @@ public class ToteWallApiTests
         var inputs = plan.Items("inputs");
         Assert.Equal(
             ["bays", "rows", "gap", "tote", "customRimWidth", "customDepth", "customHeight", "customLipHeight",
-                "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
+                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
             inputs.Select(i => i.Str("key")));
         Assert.Equal(["number", "number", "number", "catalog-ref", "number", "number", "number", "number",
-                "bool", "bool", "choice", "number"],
+                "number", "bool", "bool", "choice", "number"],
             inputs.Select(i => i.Str("type")));
 
         var gap = inputs[2];
@@ -52,12 +52,22 @@ public class ToteWallApiTests
         var customDepth = inputs[5].GetProperty("visibleWhen");
         Assert.Equal(("tote", "custom"), (customDepth.Str("key"), customDepth.Str("value")));
 
-        var mounting = inputs[10];
+        // ST-03.AC1: the rim overhang, shown only for a custom tote.
+        var overhang = inputs[8];
+        Assert.Equal(("Tote", "Rim overhang", 0.5m, 2m, 0.0625m, 1.25m),
+            (overhang.Str("group"), overhang.Str("label"), overhang.GetProperty("min").GetDecimal(),
+                overhang.GetProperty("max").GetDecimal(), overhang.GetProperty("step").GetDecimal(),
+                overhang.GetProperty("default").GetDecimal()));
+        Assert.Equal("How far the lip sticks out past the side of the tote, measured just below the lip.", overhang.Str("help"));
+        var overhangWhen = overhang.GetProperty("visibleWhen");
+        Assert.Equal(("tote", "custom"), (overhangWhen.Str("key"), overhangWhen.Str("value")));
+
+        var mounting = inputs[11];
         Assert.Equal("freestanding", mounting.Str("default"));
         Assert.Equal([("freestanding", "Free-standing, braced"), ("wall", "Screwed to the wall")],
             mounting.Items("options").Select(o => (o.Str("value"), o.Str("label"))));
 
-        var ceiling = inputs[11];
+        var ceiling = inputs[12];
         Assert.True(ceiling.GetProperty("optional").GetBoolean());
         Assert.Equal(JsonValueKind.Null, ceiling.GetProperty("default").ValueKind);
 

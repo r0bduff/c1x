@@ -53,12 +53,8 @@ public static class ToteWallTestKit
 
     private static readonly JsonElement Golden = GoldenCases.Load("EP-Tote-Wall");
 
-    /// <summary>
-    /// The cases ST-01 covers: every one that doesn't send <c>customRimOverhang</c>. TW-GC-18 and
-    /// TW-GC-19 (added 2026-12-08) test the rim-overhang input and its error, which ST-03 builds.
-    /// </summary>
-    public static IEnumerable<JsonElement> Cases() =>
-        Golden.GetProperty("cases").EnumerateArray().Where(c => !c.GetProperty("inputs").TryGetProperty("customRimOverhang", out _));
+    /// <summary>Every golden case, TW-GC-01 to TW-GC-19 (18 and 19 are the rim overhang cases, ST-03).</summary>
+    public static IEnumerable<JsonElement> Cases() => Golden.GetProperty("cases").EnumerateArray();
 
     public static JsonElement Case(string id) =>
         Golden.GetProperty("cases").EnumerateArray().Single(c => c.GetProperty("id").GetString() == id);

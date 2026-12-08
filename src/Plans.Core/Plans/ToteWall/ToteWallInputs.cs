@@ -9,8 +9,8 @@ namespace Plans.Core.Plans.ToteWall;
 /// built from these; nothing about the tote wall's form lives in the front end.
 /// </summary>
 /// <remarks>
-/// Orders leave gaps (10, 20, …) so a later input can slot in without renumbering; the four
-/// custom tote inputs sit just after <c>tote</c>, which is what their <c>VisibleWhen</c> needs
+/// Orders leave gaps (10, 20, …) so a later input can slot in without renumbering; the five
+/// custom tote inputs (measurements and rim overhang) sit just after <c>tote</c>, which is what their <c>VisibleWhen</c> needs
 /// (an input may only depend on one with a smaller order).
 /// </remarks>
 public static class ToteWallInputs
@@ -26,6 +26,7 @@ public static class ToteWallInputs
         public const string CustomDepth = "customDepth";
         public const string CustomHeight = "customHeight";
         public const string CustomLipHeight = "customLipHeight";
+        public const string CustomRimOverhang = "customRimOverhang";
         public const string RipRails = "ripRails";
         public const string TreatedBottom = "treatedBottom";
         public const string Mounting = "mounting";
@@ -99,6 +100,18 @@ public static class ToteWallInputs
         Unit = NumberUnit.Inches, Min = 6, Max = 22, Step = Sixteenth, Default = 12.875m,
     };
 
+    /// <summary>
+    /// How far the lip sticks out past the tote's side (TW-D13, ST-03). It sets the rail spacing
+    /// (TW-D6), so the user never chooses that spacing and can't make a tote bind.
+    /// </summary>
+    public static readonly NumberInput CustomRimOverhang = new()
+    {
+        Key = Keys.CustomRimOverhang, Label = "Rim overhang", Group = "Tote", Order = 45,
+        Help = "How far the lip sticks out past the side of the tote, measured just below the lip.",
+        VisibleWhen = WhenCustomTote,
+        Unit = NumberUnit.Inches, Min = 0.5m, Max = 2, Step = Sixteenth, Default = 1.25m,
+    };
+
     public static readonly BoolInput RipRails = new()
     {
         Key = Keys.RipRails, Label = "Rip rails on a table saw", Group = "Build", Order = 50,
@@ -136,5 +149,5 @@ public static class ToteWallInputs
     /// <summary>Every input, in form order.</summary>
     public static InputSchema Schema() =>
         new([Bays, Rows, Gap, Tote, CustomRimWidth, CustomDepth, CustomHeight, CustomLipHeight,
-            RipRails, TreatedBottom, Mounting, CeilingHeight]);
+            CustomRimOverhang, RipRails, TreatedBottom, Mounting, CeilingHeight]);
 }
