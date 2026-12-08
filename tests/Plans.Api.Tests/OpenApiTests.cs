@@ -84,7 +84,7 @@ public class OpenApiTests
         var role = Schema(document, "PartRole");
         Assert.Equal("string", role.Str("type"));
         Assert.Equal(["cut", "reference"], role.Items("enum").Select(e => e.GetString()));
-        Assert.Equal(["in", "count", "sqft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
+        Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
     }
 
     [Fact]
