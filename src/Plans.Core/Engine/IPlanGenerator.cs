@@ -25,6 +25,12 @@ public interface IPlanGenerator
     IReadOnlyList<string> StockIds { get; }
 
     /// <summary>
+    /// Optional example builds, in the order to show them (CR-10): at most
+    /// <see cref="ShowcasePreset.MaxPerPlan"/>. A plan that declares none needn't mention this.
+    /// </summary>
+    IReadOnlyList<ShowcasePreset> Showcase => [];
+
+    /// <summary>
     /// The plan's own checks, as data (PE-D14): never throw for bad input. Any
     /// <see cref="ValidationSeverity.Error"/> stops <see cref="Generate"/> from being called;
     /// warnings are returned alongside the result.

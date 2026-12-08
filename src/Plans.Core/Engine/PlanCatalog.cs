@@ -19,8 +19,8 @@ public sealed class PlanCatalog : IPlanCatalog
 
     /// <exception cref="InvalidOperationException">
     /// A plan is broken: an id that isn't kebab-case, a version below 1, an <c>id@version</c>
-    /// registered twice, a schema that fails its self-check (ST-04), or a catalog ref to a catalog
-    /// the engine can't serve (<see cref="ReferenceCatalogs"/>).
+    /// registered twice, a schema that fails its self-check (ST-04), a catalog ref to a catalog
+    /// the engine can't serve (<see cref="ReferenceCatalogs"/>), or bad showcase presets (CR-10).
     /// </exception>
     public PlanCatalog(IEnumerable<IPlanGenerator> plans)
     {
@@ -113,6 +113,58 @@ public sealed class PlanCatalog : IPlanCatalog
                 .GroupBy(id => id, StringComparer.Ordinal).Where(g => g.Count() > 1))
                 yield return $"StockIds lists \"{repeated.Key}\" more than once.";
         }
+
+        foreach (var problem in ShowcaseProblems(plan))
+            yield return problem;
+    }
+
+    /// <summary>
+    /// CR-10 Req 1–2. Whether a preset's values configure exactly needs the reference data, so
+    /// the preset test checks that, not registration.
+    /// </summary>
+    private static IEnumerable<string> ShowcaseProblems(IPlanGenerator plan)
+    {
+        if (plan.Showcase is not { } presets)
+        {
+            yield return "Showcase is null.";
+            yield break;
+        }
+
+        if (presets.Count > ShowcasePreset.MaxPerPlan)
+            yield return $"Showcase has {presets.Count} presets; the most is {ShowcasePreset.MaxPerPlan}.";
+
+        for (var i = 0; i < presets.Count; i++)
+        {
+            if (presets[i] is not { } preset)
+            {
+                yield return $"showcase preset {i + 1} is null.";
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(preset.Name) || preset.Name.Length > ShowcasePreset.MaxNameLength)
+                yield return $"showcase preset {i + 1} needs a name of 1 to {ShowcasePreset.MaxNameLength} characters (is \"{preset.Name}\").";
+
+            if (preset.Inputs is null)
+            {
+                yield return $"showcase preset \"{preset.Name}\" has no inputs (use an empty set for the defaults).";
+                continue;
+            }
+
+            foreach (var (key, value) in preset.Inputs)
+            {
+                // A null schema is already reported, and leaves nothing to check keys against.
+                if (plan.Schema is { } schema && !schema.TryGet(key, out _))
+                    yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", which isn't an input of this plan.";
+
+                if (value is null)
+                    yield return $"showcase preset \"{preset.Name}\" sets \"{key}\" to null.";
+            }
+        }
+
+        // Ignoring case: "Small" and "small" would read as the same choice.
+        foreach (var repeated in presets.Where(p => !string.IsNullOrWhiteSpace(p?.Name))
+            .GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+            yield return $"showcase preset name \"{repeated.Key}\" is used more than once.";
     }
 
     /// <summary>The problem text for a catalog ref the engine can't serve (also used by <see cref="PlanEngine"/>).</summary>
