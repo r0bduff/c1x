@@ -1,8 +1,13 @@
+using System.Reflection;
 using Plans.Api.Configuration;
 using Plans.Core.Engine;
 using Plans.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// The build runs this file to write the API description (EP-Model-Viewer/ST-01). There is no
+// database then, and nothing is served, so the database steps below are skipped.
+var describingApi = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
 
 // One JSON style (camelCase, lowercase enum strings) for controllers and the OpenAPI document.
 builder.Services.AddControllers().AddJsonOptions(options => ApiJson.Configure(options.JsonSerializerOptions));
@@ -17,7 +22,9 @@ builder.Services.AddConfigureRateLimit(builder.Configuration);
 // PostgreSQL + the reference-data provider (ST-07). The connection string comes from
 // ConnectionStrings:Plans (env ConnectionStrings__Plans); start-up stops with a clear message
 // if it's missing.
-builder.Services.AddPlansData(builder.Configuration.GetConnectionString("Plans"));
+builder.Services.AddPlansData(describingApi
+    ? "Host=no-database.invalid" // never connected to
+    : builder.Configuration.GetConnectionString("Plans"));
 
 // The plans, their catalog and the configure pipeline (ST-08).
 builder.Services.AddPlans();
@@ -33,7 +40,8 @@ app.UseExceptionHandler();
 
 // Apply pending migrations (creates tables and seed rows on a fresh database) and load the
 // reference data, before serving any request (PE-D16).
-app.Services.PreparePlansDatabase();
+if (!describingApi)
+    app.Services.PreparePlansDatabase();
 
 // Build the plan catalog now: it checks every plan, so a broken plan stops the deploy here
 // rather than failing a user's request later (ST-05 Req 4).

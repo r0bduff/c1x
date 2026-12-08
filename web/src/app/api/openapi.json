@@ -1,0 +1,1862 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Plans.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Health and build info",
+        "description": "Returns 200 while the app is up, with the running build's version, commit, build time and environment. Never touches the database.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans": {
+      "get": {
+        "tags": [
+          "Plans"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{id}": {
+      "get": {
+        "tags": [
+          "Plans"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{id}/configure": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigureRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigureResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Appearance": {
+        "enum": [
+          "lumber",
+          "lumber-treated",
+          "sheet",
+          "container",
+          "reference-body",
+          "reference-accent"
+        ],
+        "type": "string"
+      },
+      "AssembleStyle": {
+        "enum": [
+          "grow",
+          "drop",
+          "slide-in"
+        ],
+        "type": "string"
+      },
+      "AssemblyStepDto": {
+        "required": [
+          "number",
+          "titleKey",
+          "title",
+          "partNumbers",
+          "hardwareCodes"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "titleKey": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "partNumbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hardwareCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Axis": {
+        "enum": [
+          "x",
+          "y",
+          "z"
+        ],
+        "type": "string"
+      },
+      "CatalogsDto": {
+        "required": [
+          "totes"
+        ],
+        "type": "object",
+        "properties": {
+          "totes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ToteOptionDto"
+            }
+          }
+        }
+      },
+      "ChoiceOptionDto": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ClipCorner": {
+        "enum": [
+          "u-min-v-min",
+          "u-min-v-max",
+          "u-max-v-min",
+          "u-max-v-max"
+        ],
+        "type": "string"
+      },
+      "ConfigureOutcomeDto": {
+        "enum": [
+          "ok",
+          "invalid"
+        ],
+        "type": "string"
+      },
+      "ConfigureRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "inputs": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "groups": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ConfigureResponseDto": {
+        "required": [
+          "plan",
+          "outcome",
+          "inputs",
+          "notices",
+          "validation",
+          "reference",
+          "parts",
+          "hardware",
+          "steps",
+          "summary",
+          "extent"
+        ],
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PlanRefDto"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ConfigureOutcomeDto"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputNoticeDto"
+            }
+          },
+          "validation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationMessageDto"
+            }
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceSnapshotDto"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartDto"
+            }
+          },
+          "hardware": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HardwareItemDto"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssemblyStepDto"
+            }
+          },
+          "summary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummaryValueDto"
+            }
+          },
+          "extent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExtentDto"
+              }
+            ]
+          }
+        }
+      },
+      "ContainerHintsDto": {
+        "required": [
+          "lipHeight",
+          "rim",
+          "bottomInsetX",
+          "bottomInsetZ"
+        ],
+        "type": "object",
+        "properties": {
+          "lipHeight": {
+            "type": "number",
+            "format": "double"
+          },
+          "rim": {
+            "type": "number",
+            "format": "double"
+          },
+          "bottomInsetX": {
+            "type": "number",
+            "format": "double"
+          },
+          "bottomInsetZ": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CutDto": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CutDtoHoleDto"
+          },
+          {
+            "$ref": "#/components/schemas/CutDtoSlotDto"
+          },
+          {
+            "$ref": "#/components/schemas/CutDtoClipDto"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "hole": "#/components/schemas/CutDtoHoleDto",
+            "slot": "#/components/schemas/CutDtoSlotDto",
+            "clip": "#/components/schemas/CutDtoClipDto"
+          }
+        }
+      },
+      "CutDtoClipDto": {
+        "required": [
+          "corner",
+          "du",
+          "dv",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "clip"
+            ],
+            "type": "string"
+          },
+          "corner": {
+            "$ref": "#/components/schemas/ClipCorner"
+          },
+          "du": {
+            "type": "number",
+            "format": "double"
+          },
+          "dv": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CutDtoHoleDto": {
+        "required": [
+          "u",
+          "v",
+          "diameter",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "hole"
+            ],
+            "type": "string"
+          },
+          "u": {
+            "type": "number",
+            "format": "double"
+          },
+          "v": {
+            "type": "number",
+            "format": "double"
+          },
+          "diameter": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CutDtoSlotDto": {
+        "required": [
+          "edge",
+          "center",
+          "width",
+          "length",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "slot"
+            ],
+            "type": "string"
+          },
+          "edge": {
+            "$ref": "#/components/schemas/SlotEdge"
+          },
+          "center": {
+            "type": "number",
+            "format": "double"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ExtentDto": {
+        "required": [
+          "min",
+          "size",
+          "widthText",
+          "heightText",
+          "depthText"
+        ],
+        "type": "object",
+        "properties": {
+          "min": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "size": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "widthText": {
+            "type": "string"
+          },
+          "heightText": {
+            "type": "string"
+          },
+          "depthText": {
+            "type": "string"
+          }
+        }
+      },
+      "FaceAxesDto": {
+        "required": [
+          "u",
+          "v"
+        ],
+        "type": "object",
+        "properties": {
+          "u": {
+            "$ref": "#/components/schemas/Axis"
+          },
+          "v": {
+            "$ref": "#/components/schemas/Axis"
+          }
+        }
+      },
+      "HardwareItemDto": {
+        "required": [
+          "code",
+          "name",
+          "quantity",
+          "unit",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/HardwareUnit"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "HardwareUnit": {
+        "enum": [
+          "each",
+          "ft"
+        ],
+        "type": "string"
+      },
+      "HealthDto": {
+        "required": [
+          "status",
+          "version",
+          "commit",
+          "builtAt",
+          "environment"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Always \"ok\" when the app answers."
+          },
+          "version": {
+            "type": "string",
+            "description": "The build's version: \"0.3.0\" in production, \"0.3.0-rc.2\" in UAT, \"<VersionPrefix>-local\" for a local build."
+          },
+          "commit": {
+            "type": "string",
+            "description": "The short commit sha the build came from, or \"unknown\" for a local build."
+          },
+          "builtAt": {
+            "type": "string",
+            "description": "When the build was made, UTC ISO-8601 (e.g. \"2026-12-07T15:00:00Z\")."
+          },
+          "environment": {
+            "type": "string",
+            "description": "The ASP.NET environment name: \"Production\", \"UAT\" or \"Development\"."
+          }
+        },
+        "description": "The app is up, and which build is running."
+      },
+      "InputDto": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/InputDtoNumberInputDto"
+          },
+          {
+            "$ref": "#/components/schemas/InputDtoChoiceInputDto"
+          },
+          {
+            "$ref": "#/components/schemas/InputDtoBoolInputDto"
+          },
+          {
+            "$ref": "#/components/schemas/InputDtoCatalogRefInputDto"
+          },
+          {
+            "$ref": "#/components/schemas/InputDtoRepeatingGroupInputDto"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "number": "#/components/schemas/InputDtoNumberInputDto",
+            "choice": "#/components/schemas/InputDtoChoiceInputDto",
+            "bool": "#/components/schemas/InputDtoBoolInputDto",
+            "catalog-ref": "#/components/schemas/InputDtoCatalogRefInputDto",
+            "repeating-group": "#/components/schemas/InputDtoRepeatingGroupInputDto"
+          }
+        }
+      },
+      "InputDtoBoolInputDto": {
+        "required": [
+          "default",
+          "key",
+          "label",
+          "group",
+          "order",
+          "help",
+          "visibleWhen",
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "bool"
+            ],
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "help": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VisibleWhenDto"
+              }
+            ]
+          }
+        }
+      },
+      "InputDtoCatalogRefInputDto": {
+        "required": [
+          "catalog",
+          "allowCustom",
+          "default",
+          "key",
+          "label",
+          "group",
+          "order",
+          "help",
+          "visibleWhen",
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "catalog-ref"
+            ],
+            "type": "string"
+          },
+          "catalog": {
+            "type": "string"
+          },
+          "allowCustom": {
+            "type": "boolean"
+          },
+          "default": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "help": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VisibleWhenDto"
+              }
+            ]
+          }
+        }
+      },
+      "InputDtoChoiceInputDto": {
+        "required": [
+          "options",
+          "default",
+          "key",
+          "label",
+          "group",
+          "order",
+          "help",
+          "visibleWhen",
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "choice"
+            ],
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOptionDto"
+            }
+          },
+          "default": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "help": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VisibleWhenDto"
+              }
+            ]
+          }
+        }
+      },
+      "InputDtoNumberInputDto": {
+        "required": [
+          "unit",
+          "min",
+          "max",
+          "step",
+          "default",
+          "optional",
+          "key",
+          "label",
+          "group",
+          "order",
+          "help",
+          "visibleWhen",
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/NumberUnit"
+          },
+          "min": {
+            "type": "number",
+            "format": "double"
+          },
+          "max": {
+            "type": "number",
+            "format": "double"
+          },
+          "step": {
+            "type": "number",
+            "format": "double"
+          },
+          "default": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "help": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VisibleWhenDto"
+              }
+            ]
+          }
+        }
+      },
+      "InputDtoRepeatingGroupInputDto": {
+        "required": [
+          "items",
+          "minItems",
+          "maxItems",
+          "defaultItems",
+          "key",
+          "label",
+          "group",
+          "order",
+          "help",
+          "visibleWhen",
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "repeating-group"
+            ],
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputDto"
+            }
+          },
+          "minItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "defaultItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "help": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VisibleWhenDto"
+              }
+            ]
+          }
+        }
+      },
+      "InputNoticeDto": {
+        "required": [
+          "inputKey",
+          "kind",
+          "message",
+          "rawValue",
+          "usedValue"
+        ],
+        "type": "object",
+        "properties": {
+          "inputKey": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InputNoticeKind"
+          },
+          "message": {
+            "type": "string"
+          },
+          "rawValue": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usedValue": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "InputNoticeKind": {
+        "enum": [
+          "snapped",
+          "clamped",
+          "invalid",
+          "ignored"
+        ],
+        "type": "string"
+      },
+      "NumberUnit": {
+        "enum": [
+          "in",
+          "count"
+        ],
+        "type": "string"
+      },
+      "OrientationDto": {
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "type": "object",
+        "properties": {
+          "x": {
+            "$ref": "#/components/schemas/PartDimension"
+          },
+          "y": {
+            "$ref": "#/components/schemas/PartDimension"
+          },
+          "z": {
+            "$ref": "#/components/schemas/PartDimension"
+          }
+        }
+      },
+      "PartDimension": {
+        "enum": [
+          "length",
+          "width",
+          "thickness"
+        ],
+        "type": "string"
+      },
+      "PartDto": {
+        "required": [
+          "id",
+          "partNumber",
+          "name",
+          "role",
+          "stock",
+          "length",
+          "width",
+          "thickness",
+          "min",
+          "orientation",
+          "rotation",
+          "cuts",
+          "appearance",
+          "assemble",
+          "step",
+          "group",
+          "containerHints",
+          "size",
+          "faceAxes",
+          "lengthText",
+          "widthText",
+          "thicknessText"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "partNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/PartRole"
+          },
+          "stock": {
+            "type": "string"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "thickness": {
+            "type": "number",
+            "format": "double"
+          },
+          "min": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "orientation": {
+            "$ref": "#/components/schemas/OrientationDto"
+          },
+          "rotation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RotationDto"
+              }
+            ]
+          },
+          "cuts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CutDto"
+            }
+          },
+          "appearance": {
+            "$ref": "#/components/schemas/Appearance"
+          },
+          "assemble": {
+            "$ref": "#/components/schemas/AssembleStyle"
+          },
+          "step": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "containerHints": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ContainerHintsDto"
+              }
+            ]
+          },
+          "size": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "faceAxes": {
+            "$ref": "#/components/schemas/FaceAxesDto"
+          },
+          "lengthText": {
+            "type": "string"
+          },
+          "widthText": {
+            "type": "string"
+          },
+          "thicknessText": {
+            "type": "string"
+          }
+        }
+      },
+      "PartRole": {
+        "enum": [
+          "cut",
+          "reference"
+        ],
+        "type": "string"
+      },
+      "PlanAccess": {
+        "enum": [
+          "free",
+          "paid"
+        ],
+        "type": "string"
+      },
+      "PlanDetailDto": {
+        "required": [
+          "id",
+          "version",
+          "name",
+          "status",
+          "access",
+          "category",
+          "inputs",
+          "catalogs",
+          "showcase"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlanStatus"
+          },
+          "access": {
+            "$ref": "#/components/schemas/PlanAccess"
+          },
+          "category": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputDto"
+            }
+          },
+          "catalogs": {
+            "$ref": "#/components/schemas/CatalogsDto"
+          },
+          "showcase": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShowcasePresetDto"
+            }
+          }
+        }
+      },
+      "PlanRefDto": {
+        "required": [
+          "id",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PlanStatus": {
+        "enum": [
+          "live",
+          "coming"
+        ],
+        "type": "string"
+      },
+      "PlanSummaryDto": {
+        "required": [
+          "id",
+          "version",
+          "name",
+          "status",
+          "access",
+          "category"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlanStatus"
+          },
+          "access": {
+            "$ref": "#/components/schemas/PlanAccess"
+          },
+          "category": {
+            "type": "string"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReferenceSnapshotDto": {
+        "required": [
+          "totes",
+          "stock"
+        ],
+        "type": "object",
+        "properties": {
+          "totes": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ToteSpecDto"
+            }
+          },
+          "stock": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StockSpecDto"
+            }
+          }
+        }
+      },
+      "RotationDto": {
+        "required": [
+          "run",
+          "rise"
+        ],
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "number",
+            "format": "double"
+          },
+          "rise": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ShowcasePresetDto": {
+        "required": [
+          "name",
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SlotEdge": {
+        "enum": [
+          "u-min",
+          "u-max",
+          "v-min",
+          "v-max"
+        ],
+        "type": "string"
+      },
+      "StockSpecDto": {
+        "required": [
+          "id",
+          "displayName",
+          "actualThickness",
+          "actualWidth",
+          "treated",
+          "lengthsAvailable"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "actualThickness": {
+            "type": "number",
+            "format": "double"
+          },
+          "actualWidth": {
+            "type": "number",
+            "format": "double"
+          },
+          "treated": {
+            "type": "boolean"
+          },
+          "lengthsAvailable": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        }
+      },
+      "SummaryCellDto": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SummaryCellDtoTextCellDto"
+          },
+          {
+            "$ref": "#/components/schemas/SummaryCellDtoNumberCellDto"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "text": "#/components/schemas/SummaryCellDtoTextCellDto",
+            "number": "#/components/schemas/SummaryCellDtoNumberCellDto"
+          }
+        }
+      },
+      "SummaryCellDtoNumberCellDto": {
+        "required": [
+          "value",
+          "unit",
+          "text",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/SummaryUnit"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "SummaryCellDtoTextCellDto": {
+        "required": [
+          "text",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "text"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "SummaryUnit": {
+        "enum": [
+          "in",
+          "count",
+          "sqft"
+        ],
+        "type": "string"
+      },
+      "SummaryValueDto": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SummaryValueDtoSingleSummaryValueDto"
+          },
+          {
+            "$ref": "#/components/schemas/SummaryValueDtoTableSummaryValueDto"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "single": "#/components/schemas/SummaryValueDtoSingleSummaryValueDto",
+            "table": "#/components/schemas/SummaryValueDtoTableSummaryValueDto"
+          }
+        }
+      },
+      "SummaryValueDtoSingleSummaryValueDto": {
+        "required": [
+          "value",
+          "unit",
+          "text",
+          "key",
+          "label",
+          "isHeadline",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "single"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/SummaryUnit"
+          },
+          "text": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "isHeadline": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SummaryValueDtoTableSummaryValueDto": {
+        "required": [
+          "columns",
+          "rows",
+          "key",
+          "label",
+          "isHeadline",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "table"
+            ],
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SummaryCellDto"
+              }
+            }
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "isHeadline": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ToteOptionDto": {
+        "required": [
+          "id",
+          "displayName",
+          "brand",
+          "store",
+          "verified",
+          "rimWidth",
+          "depth",
+          "heightWithLid",
+          "lipHeight"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "store": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "rimWidth": {
+            "type": "number",
+            "format": "double"
+          },
+          "depth": {
+            "type": "number",
+            "format": "double"
+          },
+          "heightWithLid": {
+            "type": "number",
+            "format": "double"
+          },
+          "lipHeight": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ToteSpecDto": {
+        "required": [
+          "id",
+          "displayName",
+          "brand",
+          "model",
+          "store",
+          "nominalGallons",
+          "rimWidth",
+          "depth",
+          "heightWithLid",
+          "lipHeight",
+          "rimThickness",
+          "verified"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "store": {
+            "type": "string"
+          },
+          "nominalGallons": {
+            "type": "number",
+            "format": "double"
+          },
+          "rimWidth": {
+            "type": "number",
+            "format": "double"
+          },
+          "depth": {
+            "type": "number",
+            "format": "double"
+          },
+          "heightWithLid": {
+            "type": "number",
+            "format": "double"
+          },
+          "lipHeight": {
+            "type": "number",
+            "format": "double"
+          },
+          "rimThickness": {
+            "type": "number",
+            "format": "double"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ValidationMessageDto": {
+        "required": [
+          "severity",
+          "code",
+          "inputKey",
+          "message",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "severity": {
+            "$ref": "#/components/schemas/ValidationSeverity"
+          },
+          "code": {
+            "type": "string"
+          },
+          "inputKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ValidationSeverity": {
+        "enum": [
+          "error",
+          "warning"
+        ],
+        "type": "string"
+      },
+      "Vec3Dto": {
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "z": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "VisibleWhenDto": {
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Health"
+    },
+    {
+      "name": "Plans"
+    }
+  ]
+}
