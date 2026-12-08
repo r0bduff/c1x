@@ -14,6 +14,10 @@
 - [EP-Release-Pipeline/CR-06](../EP-Release-Pipeline/CR-06_Merges-deploy-to-UAT-and-move-cards.md): merges deploy to UAT and move board cards. The first change on this branch.
 - Not in this release: adjusting the build (EP-Configurator, release [0.4.0](REL-0.4.0.md)).
 - [EP-Plan-Engine/CR-09](../EP-Plan-Engine/CR-09_Feet-summary-unit.md): feet as a summary unit (for the tote wall's "Boards" value). The rest of EP-Plan-Engine shipped in 0.1.0.
+- **Added 2026-12-08** (EP-Tote-Wall review; Robert): the model looks alive and fits every tote.
+  - [EP-Tote-Wall/ST-03](../EP-Tote-Wall/ST-03_Totes-cannot-bind.md) rail spacing that keeps every tote from binding; [ST-04](../EP-Tote-Wall/ST-04_UAT-checks-the-default-tote-wall.md) UAT checks the default tote wall on every rc; [ST-05](../EP-Tote-Wall/ST-05_Showcase-builds-and-tote-names.md) showcase builds and tote names.
+  - [EP-Plan-Engine/CR-10](../EP-Plan-Engine/CR-10_Showcase-presets.md) showcase builds in the plan contract; [CR-11](../EP-Plan-Engine/CR-11_Overall-extent.md) the build's true overall size.
+  - [EP-Model-Viewer/ST-06](../EP-Model-Viewer/ST-06_Frame-by-finished-outlines.md)–[ST-10](../EP-Model-Viewer/ST-10_Tap-a-tote-to-pull-it-out.md): framing from the true size, smooth changes that stay centred, the home page cycling builds (moved from 0.4.0), dimension lines on `/tote-wall`, tap a tote to slide it out.
 - Scope may change by agreement before the branch goes to `In UAT` for real testing; record changes here.
 
 ## UAT builds
