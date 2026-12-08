@@ -1,0 +1,83 @@
+using System.Text.Json;
+using Plans.Api.Tests.Infrastructure;
+using Plans.Core.Tests.ToteWall;
+
+namespace Plans.Api.Tests;
+
+/// <summary>
+/// EP-Tote-Wall/ST-01 through the real API: the plan is registered by <c>AddPlans()</c> (these tests
+/// keep that registration instead of swapping in test plans) and served by the engine's endpoints.
+/// </summary>
+public class ToteWallApiTests
+{
+    private static ApiFactory App() => new()
+    {
+        Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
+    };
+
+    [Fact]
+    public async Task ST01_AC1_ThePlanListShowsToteWallAsALiveFreeStoragePlan()
+    {
+        using var app = App();
+        var plans = await app.CreateClient().GetJson("/api/v1/plans");
+
+        var plan = Assert.Single(plans.EnumerateArray());
+        Assert.Equal("tote-wall", plan.Str("id"));
+        Assert.Equal(1, plan.GetProperty("version").GetInt32());
+        Assert.Equal("Tote Wall", plan.Str("name"));
+        Assert.Equal("live", plan.Str("status"));
+        Assert.Equal("free", plan.Str("access"));
+        Assert.Equal("Storage", plan.Str("category"));
+    }
+
+    [Fact]
+    public async Task ST01_AC2_TheDescriptionHasEveryInputAndTheVerifiedGreenmade()
+    {
+        using var app = App();
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/tote-wall");
+
+        var inputs = plan.Items("inputs");
+        Assert.Equal(
+            ["bays", "rows", "gap", "tote", "customRimWidth", "customDepth", "customHeight", "customLipHeight",
+                "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
+            inputs.Select(i => i.Str("key")));
+        Assert.Equal(["number", "number", "number", "catalog-ref", "number", "number", "number", "number",
+                "bool", "bool", "choice", "number"],
+            inputs.Select(i => i.Str("type")));
+
+        var gap = inputs[2];
+        Assert.Equal((0.5m, 4m, 0.25m, 1.5m), (gap.GetProperty("min").GetDecimal(), gap.GetProperty("max").GetDecimal(),
+            gap.GetProperty("step").GetDecimal(), gap.GetProperty("default").GetDecimal()));
+
+        var customDepth = inputs[5].GetProperty("visibleWhen");
+        Assert.Equal(("tote", "custom"), (customDepth.Str("key"), customDepth.Str("value")));
+
+        var mounting = inputs[10];
+        Assert.Equal("freestanding", mounting.Str("default"));
+        Assert.Equal([("freestanding", "Free-standing, braced"), ("wall", "Screwed to the wall")],
+            mounting.Items("options").Select(o => (o.Str("value"), o.Str("label"))));
+
+        var ceiling = inputs[11];
+        Assert.True(ceiling.GetProperty("optional").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, ceiling.GetProperty("default").ValueKind);
+
+        var tote = Assert.Single(plan.GetProperty("catalogs").Items("totes"));
+        Assert.Equal("greenmade-27", tote.Str("id"));
+        Assert.True(tote.GetProperty("verified").GetBoolean());
+        Assert.Equal(20.25m, tote.GetProperty("rimWidth").GetDecimal());
+    }
+
+    [Fact]
+    public async Task ST01_AC3_ConfiguringTheDefaultUnderA72InchCeilingIsInvalidWithTheCeilingError()
+    {
+        using var app = App();
+
+        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure",
+            """{"inputs": {"bays": "4", "rows": "5", "ceilingHeight": "72"}}""");
+
+        Assert.Equal("invalid", response.Str("outcome"));
+        Assert.Equal(["CEILING_EXCEEDED", "REACH_HIGH"], response.Items("validation").Select(m => m.Str("code")));
+        Assert.Equal(["error", "warning"], response.Items("validation").Select(m => m.Str("severity")));
+        Assert.Equal(["ceilingHeight", "rows"], response.Items("validation").Select(m => m.Str("inputKey")));
+    }
+}
