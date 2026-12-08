@@ -1,0 +1,2 @@
+# Story Stick scripts run under bash; keep them LF on Windows checkouts.
+.claude/scripts/*.sh text eol=lf
