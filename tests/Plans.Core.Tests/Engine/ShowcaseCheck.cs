@@ -24,19 +24,34 @@ public static class ShowcaseCheck
         // Every version, not just the latest: old versions stay registered.
         foreach (var plan in registered)
             foreach (var preset in plan.Showcase)
-            {
-                var result = engine.Configure(plan.Identity.Id, plan.Identity.Version, new RawInputs { Values = preset.Inputs });
-                var found = result.Outcome == ConfigureOutcome.NotFound
-                    ? ["the plan wasn't found"]
-                    : result.Validation
-                        .Where(message => message.Severity == ValidationSeverity.Error)
-                        .Select(message => $"error {message.Code}: {message.Message}")
-                        .Concat(result.Notices.Select(notice => $"notice on \"{notice.InputKey}\": {notice.Message}"))
-                        .Concat(InexactValues(preset, result));
-                problems.AddRange(found.Select(problem => $"{plan.Identity} preset \"{preset.Name}\": {problem}"));
-            }
+                problems.AddRange(Check(engine, plan, preset)
+                    .Select(problem => $"{plan.Identity} preset \"{preset.Name}\": {problem}"));
 
         return problems;
+    }
+
+    private static IEnumerable<string> Check(PlanEngine engine, IPlanGenerator plan, ShowcasePreset preset)
+    {
+        ConfigureResult result;
+        try
+        {
+            result = engine.Configure(plan.Identity.Id, plan.Identity.Version, new RawInputs { Values = preset.Inputs });
+        }
+        catch (InvalidOperationException exception)
+        {
+            // The engine throws only for plan bugs (e.g. a declared stock missing from the seed).
+            // Name the preset that hit it, and keep checking the others.
+            return [$"configure threw: {exception.Message}"];
+        }
+
+        if (result.Outcome == ConfigureOutcome.NotFound)
+            return ["the plan wasn't found"];
+
+        return [.. result.Validation
+            .Where(message => message.Severity == ValidationSeverity.Error)
+            .Select(message => $"error {message.Code}: {message.Message}")
+            .Concat(result.Notices.Select(notice => $"notice on \"{notice.InputKey}\": {notice.Message}"))
+            .Concat(InexactValues(preset, result))];
     }
 
     // The normalizer drops a hidden input and tidies a value's text without a notice, so the

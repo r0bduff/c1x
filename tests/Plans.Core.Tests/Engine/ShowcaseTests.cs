@@ -155,6 +155,22 @@ public class ShowcaseTests
     }
 
     [Fact]
+    public void CR10_AC4_APresetThatMakesConfigureThrowFailsNamingThePlanAndPresetAndChecksTheRest()
+    {
+        // No 1x12 in the reference data: the engine throws for the plan's declared stock.
+        var noShelfBoard = new InMemoryReferenceDataProvider(
+            [InMemoryReferenceDataProvider.Greenmade27], [InMemoryReferenceDataProvider.TwoByFour]);
+
+        var problems = ShowcaseCheck.Problems(
+            [new TestShelfPlan { Showcase = [Preset("First"), Preset("Second", ("width", "24"))] }],
+            noShelfBoard);
+
+        Assert.Collection(problems,
+            p => Assert.StartsWith("test-shelf@1 preset \"First\": configure threw: test-shelf@1: declared stock \"1x12\"", p),
+            p => Assert.StartsWith("test-shelf@1 preset \"Second\": configure threw:", p));
+    }
+
+    [Fact]
     public void CR10_Req3_APresetValueTheBuildIgnoresFailsNamingThePlanAndPreset()
     {
         // customToteHeight shows only for tote=custom; the default tote hides it, with no notice.
