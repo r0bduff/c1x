@@ -1,0 +1,80 @@
+using System.Text.Json;
+using Plans.Api.Tests.Infrastructure;
+using Plans.Core.Tests.ToteWall;
+
+namespace Plans.Api.Tests;
+
+/// <summary>
+/// EP-Tote-Wall/ST-02 Req 7 (EP-Model-Viewer MV-D8): the front end's recorded responses are what the
+/// real endpoint returns today. The files are the endpoint's own answer, never edited by hand: when
+/// the response changes on purpose (a new field, a new CR), this test fails until they are re-recorded.
+/// </summary>
+/// <remarks>
+/// To re-record both, run this class with <c>C1X_RECORD_FIXTURES=1</c> set
+/// (<c>dotnet test tests/Plans.Api.Tests -e C1X_RECORD_FIXTURES=1 --filter ToteWallFixtureTests</c>),
+/// then commit the changed files under <c>web/src/testing/fixtures/</c>.
+/// </remarks>
+public class ToteWallFixtureTests
+{
+    private const string RecordVariable = "C1X_RECORD_FIXTURES";
+
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
+
+    [Fact]
+    public async Task ST02_Req7_TheDefaultBuildFixtureIsWhatTheEndpointReturnsForNoInputs()
+    {
+        // The default build is TW-GC-01: no inputs at all.
+        await AssertFixture("tote-wall-default.json", "{}", expectedBays: 4, expectedRows: 5);
+    }
+
+    [Fact]
+    public async Task ST02_Req7_TheFiveByFiveFixtureIsWhatTheEndpointReturnsForTWGC17()
+    {
+        // TW-GC-17's inputs are read from golden-cases.json, never copied.
+        var inputs = JsonSerializer.Serialize(ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-17")));
+        await AssertFixture("tote-wall-5x5.json", inputs, expectedBays: 5, expectedRows: 5);
+    }
+
+    private static async Task AssertFixture(string fileName, string inputsJson, int expectedBays, int expectedRows)
+    {
+        using var app = new ApiFactory
+        {
+            Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
+        };
+        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{inputsJson}} }""");
+
+        // A sanity check that the recorded build is the one the file's name says.
+        Assert.Equal("ok", response.Str("outcome"));
+        Assert.Equal((expectedBays.ToString(), expectedRows.ToString()),
+            (response.GetProperty("inputs").Str("bays"), response.GetProperty("inputs").Str("rows")));
+
+        var path = Path.Combine(RepositoryRoot(), "web", "src", "testing", "fixtures", fileName);
+        // Always LF, so the files read the same on Windows and in CI (indented JSON uses the machine's newline).
+        var recorded = JsonSerializer.Serialize(response, Indented).Replace("\r\n", "\n") + "\n";
+
+        if (Environment.GetEnvironmentVariable(RecordVariable) == "1")
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, recorded);
+            return;
+        }
+
+        Assert.True(File.Exists(path), $"{fileName} is missing. Record it with {RecordVariable}=1 (see this class's remarks).");
+        var committed = (await File.ReadAllTextAsync(path)).Replace("\r\n", "\n");
+        Assert.True(committed == recorded,
+            $"web/src/testing/fixtures/{fileName} no longer matches what the endpoint returns. "
+            + $"Re-record both fixtures with {RecordVariable}=1 and commit them (see this class's remarks).");
+    }
+
+    /// <summary>The folder holding <c>Plans.sln</c>, found by walking up from the test's output folder.</summary>
+    private static string RepositoryRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Plans.sln")))
+                return dir.FullName;
+        }
+
+        throw new InvalidOperationException("Couldn't find Plans.sln above the test output folder.");
+    }
+}

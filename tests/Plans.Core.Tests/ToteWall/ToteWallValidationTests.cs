@@ -296,14 +296,6 @@ public class ToteWallValidationTests
                 ToteWallTestKit.TwoByFourTreated with { LengthsAvailable = [96m, longest] }]);
     }
 
-    [Fact]
-    public void ST01_Req8_GenerateWaitsForST02()
-    {
-        var (inputs, reference) = ToteWallTestKit.Prepare(Default);
-
-        Assert.Throws<NotImplementedException>(() => new ToteWallV1().Generate(inputs, reference));
-    }
-
     private static void AssertNumber(IReadOnlyList<InputDefinition> inputs, string key, string group, string label,
         decimal min, decimal max, decimal step, decimal @default)
     {
