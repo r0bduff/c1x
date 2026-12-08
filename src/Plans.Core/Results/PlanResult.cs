@@ -84,6 +84,14 @@ public sealed record PlanResult
     }
 
     /// <summary>
+    /// The true overall size of the build (CR-11): the box that holds every part's finished shape,
+    /// cut and reference alike. A turned part counts by its finished outline, not by its bounding
+    /// box (which includes the waste cut off its ends), so this can be smaller than the union of
+    /// the parts' <see cref="Part.Min"/> and <see cref="Part.Size"/>. <c>null</c> when there are no parts.
+    /// </summary>
+    public PlanExtent? Extent => Parts.Count == 0 ? null : PlanExtent.Union(Parts.Select(FinishedOutline.BoundsOf));
+
+    /// <summary>
     /// How many of a part number the build has (CR-B): each distinct <see cref="Part.Group"/> counts
     /// once ("6 drills", not 18 boxes) and each ungrouped part counts once. 0 if no part has the number.
     /// </summary>
