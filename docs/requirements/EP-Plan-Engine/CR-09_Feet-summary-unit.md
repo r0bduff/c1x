@@ -39,4 +39,20 @@ This change is complete when a plan can return a single summary value in feet an
 (none — build agents add questions here and set the change request to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built**
+- `SummaryUnit.Feet` (`Plans.Core/Results/SummaryValue.cs`), allowed on single values and table number cells like the other units.
+- Display text in `Plans.Api/Contracts/DisplayText.cs`: at most one decimal place, midpoint away from zero, then ` ft`.
+- The wire name `ft` needed no change: `ApiJson` already maps `Feet` to `ft` for hardware units.
+
+**AC4 exception (Robert, 2026-12-08, on card #39):** one existing expected value changed. `ST08_Req5_NumbersAreNumbersAndEnumsAreStrings` (`tests/Plans.Api.Tests/OpenApiTests.cs`) listed the summary units as `in`, `count`, `sqft`; the list now ends with `ft`, because item 2 of "What changes" requires the API description to list it. No other existing test changed.
+
+**Also changed:** `web/src/app/api/openapi.json` and `schema.ts`, regenerated with `npm run api:generate` (not edited by hand). CI fails when they don't match the API (EP-Model-Viewer/ST-01).
+
+No shipped plan returns feet yet; using it is EP-Tote-Wall's work.
+
+| AC | Proof (`tests/Plans.Api.Tests/FeetSummaryUnitTests.cs` unless named) |
+|---|---|
+| CR-09.AC1 | `CR09_AC1_SingleValueInFeetSerializesWithUnitFtAndText`, using the same mapping and JSON settings as configure (not a configure call: no plan returns feet) |
+| CR-09.AC2 | `CR09_AC2_FeetTextHasAtMostOneDecimalPlace` (10.5, 10.25, 12, 8.0) |
+| CR-09.AC3 | `CR09_AC3_TableNumberCellInFeetGetsTheSameText` |
+| CR-09.AC4 | The whole existing suite passes, with the one exception above |
