@@ -4,7 +4,7 @@
 |---|---|
 | Type | Platform epic |
 | Status | Planned: stories not yet written |
-| Branch | `epic/EP-Builds-and-Guide` |
+| Branch | none: stories use their release branch (RP-D22) |
 | Agents | Back end, Front end |
 | Key | `BG` |
 | Design | platform design doc §5.6–5.9 |

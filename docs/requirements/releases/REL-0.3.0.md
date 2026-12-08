@@ -10,8 +10,10 @@
 
 ## Scope
 - First release through UAT. The branch is created right after 0.2.0 ships; its first build, `0.3.0-rc.1`, is 0.2.0 plus the version bump and exists to prove the pipeline: Gates RP-G1 (UAT live behind Access) and RP-G2 (QA smoke check passes).
-- [EP-Tote-Wall](../EP-Tote-Wall/epic.md) and [EP-Configurator](../EP-Configurator/epic.md), merged in when each is Complete; they release together because the tote wall is only visible through the configurator.
-- EP-Plan-Engine is **not** in this release: it shipped in 0.1.0.
+- **Proof of concept: the back end and front end working together.** [EP-Tote-Wall](../EP-Tote-Wall/epic.md) (the plan and generator) and [EP-Model-Viewer](../EP-Model-Viewer/epic.md) (the generated client, the generic viewer, and the default tote wall drawn on the home page and `/tote-wall`), each story merged straight into this branch and tested in UAT as it lands (RP-D22).
+- [EP-Release-Pipeline/CR-06](../EP-Release-Pipeline/CR-06_Merges-deploy-to-UAT-and-move-cards.md): merges deploy to UAT and move board cards. The first change on this branch.
+- Not in this release: adjusting the build (EP-Configurator, release [0.4.0](REL-0.4.0.md)).
+- [EP-Plan-Engine/CR-09](../EP-Plan-Engine/CR-09_Feet-summary-unit.md): feet as a summary unit (for the tote wall's "Boards" value). The rest of EP-Plan-Engine shipped in 0.1.0.
 - Scope may change by agreement before the branch goes to `In UAT` for real testing; record changes here.
 
 ## UAT builds

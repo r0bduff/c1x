@@ -4,7 +4,7 @@
 |---|---|
 | Type | Platform epic |
 | Status | Planned: stories not yet written |
-| Branch | `epic/EP-Cut-Optimizer` |
+| Branch | none: stories use their release branch (RP-D22) |
 | Agents | Back end (+ a front-end story for the board layout view) |
 | Key | `CO` |
 | Design | platform design doc §5.9 |

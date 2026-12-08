@@ -1,6 +1,6 @@
 # Build order
 
-The single list of what gets built, in order. Build agents: take the **first story row whose status in its epic's `epic.md` is `Ready` and whose dependencies are `Done`**, following the [agent rules](README.md#agent-rules). This list holds order and dependencies only; story status lives in each `epic.md`.
+The order of work and its dependencies. **Status lives on the GitHub Project board** (from 2026-12-07; until it is set up, in each `epic.md`). Build agents take the first **Ready** card nothing blocks; this list breaks ties. From 0.3.0, story branches come off the release branch and PR back into it (RP-D22); there are no epic branches.
 
 Rows marked **Gate** are decisions or sign-offs by Robert, not agent work. Nothing after a gate starts until it's cleared; a gate's outcome is recorded in its row.
 
@@ -9,7 +9,7 @@ Rows marked **Gate** are decisions or sign-offs by Robert, not agent work. Nothi
 | # | Item | Agent | Depends on |
 |---|---|---|---|
 | 1 | [EP-Plan-Engine/ST-01 Paper-test the plan contract](EP-Plan-Engine/ST-01_Paper-test-the-contract.md) | Back end (analysis, no code) | – |
-| 2 | **Gate PE-G1:** Robert reviews the paper test; contract changes (if any) become CRs before ST-03. *Open.* | Robert | 1 |
+| 2 | **Gate PE-G1:** Robert reviews the paper test; contract changes (if any) become CRs before ST-03. *Passed 2026-12-07: paper-test decisions D1–D7 accepted, CR-A–CR-E (already built into ST-03, ST-04, ST-08) confirmed; see PE-D6, PE-D19–PE-D21.* | Robert | 1 |
 | 3 | [EP-Plan-Engine/ST-02 Units: formatting and snapping](EP-Plan-Engine/ST-02_Units-formatting-and-snapping.md) | Back end | – (may run before the gate) |
 | 4 | [EP-Plan-Engine/ST-03 Plan result model](EP-Plan-Engine/ST-03_Plan-result-model.md) | Back end | Gate PE-G1 |
 | 5 | [EP-Plan-Engine/ST-04 Input schema and normalization](EP-Plan-Engine/ST-04_Input-schema-and-normalization.md) | Back end | ST-02, Gate PE-G1 |
@@ -31,26 +31,45 @@ Doesn't touch plan engine code beyond `HealthController` and the Dockerfile; can
 | R3 | [EP-Release-Pipeline/ST-03 UAT stack and homelab handoff](EP-Release-Pipeline/ST-03_UAT-stack-and-homelab-handoff.md) | Back end | R1 |
 | R4 | [EP-Release-Pipeline/ST-04 UAT banner and production version](EP-Release-Pipeline/ST-04_Environment-banner.md) | Front end | R1 |
 | R5 | [EP-Release-Pipeline/ST-05 QA agent definition and UAT access](EP-Release-Pipeline/ST-05_QA-agent-access.md) | Back end | R1, R3 |
-| R6 | **Release 0.2.0** the old way: `epic/EP-Release-Pipeline` → `main` (last release without UAT). Then turn on branch protection per ST-02's checklist. See [REL-0.2.0](releases/REL-0.2.0.md). | Robert | R1–R5 |
+| R6 | **Release 0.2.0** the old way: `epic/EP-Release-Pipeline` → `main` (last release without UAT). Then turn on branch protection per ST-02's checklist. See [REL-0.2.0](releases/REL-0.2.0.md). *Released 2026-12-07 (PR #28); ST-02 post-merge checks and branch protection still open.* | Robert | R1–R5 |
 | R7 | **Gate RP-G1:** create `release/0.3.0` from `main` (set `VersionPrefix` 0.3.0, open [REL-0.3.0](releases/REL-0.3.0.md)), click *Deploy to UAT*; the homelab agent finishes Phase B of its brief; UAT shows `0.3.0-rc.1` behind Cloudflare Access. *Open.* (Homelab Phase A can run any time before this.) | Robert + homelab agent | R6 |
 | R8 | **Gate RP-G2:** set the QA environment variables; the QA agent's smoke check passes against UAT. *Open.* | Robert | R7 |
+| R9 | **Board set up:** Robert creates the GitHub Project board (columns and fields in the [requirements README](README.md#statuses)), the `question` label and the `PROJECT_TOKEN` secret; requirements Claude files a card for every open story. *Open.* | Robert + requirements Claude | – |
+| R10 | [EP-Release-Pipeline/CR-06 Merges deploy to UAT and move board cards](EP-Release-Pipeline/CR-06_Merges-deploy-to-UAT-and-move-cards.md) — first change on `release/0.3.0` | Back end | R7, R9 |
 
-## Next: EP-Tote-Wall (plan) · branch `epic/EP-Tote-Wall` · status: [epic.md](EP-Tote-Wall/epic.md)
+## All 0.3.0 work below: branch from `release/0.3.0`, PR back into it
+
+## Next: EP-Tote-Wall (plan) · status: [epic.md](EP-Tote-Wall/epic.md)
 
 | # | Item | Agent | Depends on |
 |---|---|---|---|
-| 11 | **Gate TW-G1:** Robert signs off the physical design ([decisions.md](EP-Tote-Wall/decisions.md)) and golden cases ([golden-cases.json](EP-Tote-Wall/golden-cases.json)). *Passed 2026-12-06; reopened 2026-12-06 for the diagonal back brace and tote side clearance (see epic.md).* | Robert | – |
+| 11 | **Gate TW-G1:** Robert signs off the physical design ([decisions.md](EP-Tote-Wall/decisions.md)) and golden cases ([golden-cases.json](EP-Tote-Wall/golden-cases.json)). *Passed 2026-12-06; reopened for the diagonal back brace. Written up 2026-12-07 (side clearance withdrawn; mounting choice, lumber limits and 4 × 5 default added). **Passed again 2026-12-07:** golden cases TW-GC-01–17 confirmed.* | Robert | – |
+| 11a | [EP-Plan-Engine/CR-09 Feet as a summary unit](EP-Plan-Engine/CR-09_Feet-summary-unit.md) | Back end | `release/0.3.0` exists (R7) |
 | 12 | [EP-Tote-Wall/ST-01 Tote wall inputs and validation](EP-Tote-Wall/ST-01_Inputs-and-validation.md) | Back end | Gate TW-G1 (EP-Plan-Engine is released) |
-| 13 | [EP-Tote-Wall/ST-02 Tote wall generator](EP-Tote-Wall/ST-02_Generator.md) | Back end | ST-01 |
+| 13 | [EP-Tote-Wall/ST-02 Tote wall generator](EP-Tote-Wall/ST-02_Generator.md) | Back end | ST-01, CR-09 |
 | 14 | **Gate TW-G2:** Robert reviews the model through the API (and, if wanted, the prototype viewer pointed at the API). *Open.* | Robert | 13 |
 
-The tote wall is **not** released to the site alone: it becomes visible when EP-Configurator ships. Model work stays out of `web/` until then.
+## Next, in parallel: EP-Model-Viewer (front end) · status: [epic.md](EP-Model-Viewer/epic.md)
+
+Goal of these rows: the default tote wall generated by the backend and drawn on the home page and `/tote-wall` (no form yet).
+
+| # | Item | Agent | Depends on |
+|---|---|---|---|
+| C1 | [EP-Model-Viewer/ST-01 Generated API client](EP-Model-Viewer/ST-01_Generated-API-client.md) | Front end | `release/0.3.0` exists (R7) |
+| C1a | [EP-Model-Viewer/ST-05 Browser tests on phone and desktop](EP-Model-Viewer/ST-05_Browser-tests-phone-and-desktop.md) | Front end | C1 |
+| C2 | [EP-Model-Viewer/ST-02 Generic parts viewer](EP-Model-Viewer/ST-02_Generic-parts-viewer.md) | Front end | C1, C1a |
+| C3 | [EP-Model-Viewer/ST-03 Home page model from the API](EP-Model-Viewer/ST-03_Home-hero-from-the-API.md) | Front end | C1, C1a, C2, row 13 (EP-Tote-Wall ST-02) |
+| C4 | [EP-Model-Viewer/ST-04 Tote wall page shows the default build](EP-Model-Viewer/ST-04_Tote-wall-page-default-build.md) | Front end | C1, C1a, C2, row 13 |
+
+Gate TW-G2 (row 14) can use C3/C4 to review the model.
+
+**Release 0.3.0** (the proof of concept: backend and front end working together) = EP-Tote-Wall + EP-Model-Viewer + EP-Plan-Engine CR-09, through UAT. Live, the home page and `/tote-wall` show the real default tote wall; adjusting it comes in 0.4.0. See [REL-0.3.0](releases/REL-0.3.0.md).
 
 ## Later (epics planned, stories not yet written)
 
 | Order | Epic | Notes |
 |---|---|---|
-| 15 | [EP-Configurator](EP-Configurator/epic.md) (front end) | Schema-driven form, viewer adapter, URL state. Stories written after TW-G2. Releases together with EP-Tote-Wall. |
+| 15 | [EP-Configurator](EP-Configurator/epic.md) (front end) | Release **0.4.0**, after 0.3.0 proves the front end and back end work together. Adjusting a plan: schema-driven form, URL state, live configure, validation display. Epic being written (2026-12-07). |
 | 16 | [EP-Builds-and-Guide](EP-Builds-and-Guide/epic.md) (both) | Build records, guide endpoint, interactive guide, device progress. |
 | 17 | [EP-Cut-Optimizer](EP-Cut-Optimizer/epic.md) (back end) | Board layouts on chosen stock lengths, cached by cut-list hash. |
 | – | Later | Fit-within suggestions, print pack (PDF + 2D views), accounts and paid plans, plan #2. |

@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Released in [0.1.0](../releases/REL-0.1.0.md) (merged to `main` in PR #17, 2026-12-06, before release branches existed) |
-| Branch | `epic/EP-Plan-Engine` |
+| Status | Released in [0.1.0](../releases/REL-0.1.0.md) (merged to `main` in PR #17, 2026-12-06, before release branches existed). CR-09 `Ready` for release 0.3.0. |
+| Branch | none now: CR-09 branches from and PRs into `release/0.3.0` (RP-D22) |
 | Agents | Back end |
 | Key | `PE` |
 | Design | [plan engine design](../../superpowers/specs/2026-12-06-plan-engine-design.md) §5.1–5.7 |
@@ -48,10 +48,11 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [ST-06](ST-06_Rules-library.md) | Rules library | Back end | Done |
 | [ST-07](ST-07_Reference-data.md) | Reference data: totes and lumber | Back end | Done |
 | [ST-08](ST-08_Plan-API-endpoints.md) | Plan API endpoints | Back end | Done |
+| [CR-09](CR-09_Feet-summary-unit.md) | Feet as a summary unit (→ ST-03, ST-08), for release 0.3.0 | Back end | Ready |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 
-**Building ahead of Gate PE-G1 (Robert, 2026-12-06):** Robert asked for every available story to be worked in parallel while he was away and to review all PRs on his return. So ST-03 and ST-04 are built before the gate, ST-03 to the paper test's proposed CR-A/B/C and ST-04 to CR-D ([paper-test.md](paper-test.md) §6), and their PRs say so. If Robert rejects a proposal at the gate, the affected story changes before it merges. Stories may be stacked on unmerged ones (e.g. ST-04 on ST-02); each PR names what it sits on, and the merge order follows the dependencies.
+**Building ahead of Gate PE-G1 (Robert, 2026-12-06):** Robert asked for every available story to be worked in parallel while he was away and to review all PRs on his return. So ST-03 and ST-04 are built before the gate, ST-03 to the paper test's proposed CR-A/B/C and ST-04 to CR-D ([paper-test.md](paper-test.md) §6), and their PRs say so. If Robert rejects a proposal at the gate, the affected story changes before it merges. **Gate PE-G1 passed 2026-12-07:** every proposal was accepted as built (PE-D19–PE-D21). Stories may be stacked on unmerged ones (e.g. ST-04 on ST-02); each PR names what it sits on, and the merge order follows the dependencies.
 
 **ST-07 without local Docker (Robert, 2026-12-06):** Docker Desktop is not yet installed on the dev PC (virtualization is off in the BIOS). Robert chose to skip it for now, so ST-07 is built with its Testcontainers tests run by CI on the PR. Locally they skip with a clear reason when Docker is missing; in CI a missing Docker fails them. The "passes locally" half of ST-07.AC6 is checked once Docker is installed.
 
