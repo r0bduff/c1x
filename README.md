@@ -144,4 +144,7 @@ Defects get their own IDs and a golden case that would have caught them.
 
 ## License
 
-No license is granted. The code and plans are shared to read, not to reuse: all rights reserved.
+Copyright © 2026 r0bduff. All rights reserved.
+
+This repository is public so the work can be seen. No license is granted: you may not use, copy,
+modify or distribute the code, plans or brand assets without written permission.
