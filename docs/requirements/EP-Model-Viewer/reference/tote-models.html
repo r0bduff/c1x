@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!-- Reference model for EP-Model-Viewer/CR-12 and MV-D17 (approved by Robert, 2026-12-08).
+     A look to match, not code to copy: the viewer must stay generic and keep each tote inside its part's box.
+     Only the "panels" style ships in CR-12; "slotted" and "ribbed" wait for measured presets.
+     Sizes other than Greenmade are store-listing sizes with guessed lip heights: not catalog data.
+     Open in a browser (needs internet for three.js). Drag to turn, scroll to zoom. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C1X tote models (reference)</title>
+<style>html, body { margin: 0; height: 100%; background: #fbfbf8; } canvas { display: block; width: 100%; height: 100%; }</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Units: inches. Y up, X = rim width (short side), Z = depth (long side, slide-in direction).
+// Brand tokens: --orange lid, --blade charcoal body, --paper background.
+const ORANGE = 0xf47a3c, BLADE = 0x232325, PAPER = 0xfbfbf8;
+const canvas = document.getElementById('c');
+const scene = new THREE.Scene(); scene.background = new THREE.Color(PAPER);
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 2000);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d4cc, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(-60, 120, 90); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -140, right: 140, top: 80, bottom: -80, near: 10, far: 400 });
+scene.add(sun);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(600, 300), new THREE.ShadowMaterial({ opacity: 0.12 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const g1 = new THREE.GridHelper(288, 288, 0xe6e3dc, 0xeeebe5); g1.position.y = 0.01; scene.add(g1);
+const g2 = new THREE.GridHelper(288, 24, 0xd9d7d0, 0xd9d7d0); g2.position.y = 0.02; scene.add(g2);
+
+function rrShape(w, d, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+  s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+const poly = (pts, Cls = THREE.Shape) => { const s = new Cls(); s.moveTo(...pts[0]); pts.slice(1).forEach(p => s.lineTo(...p)); s.closePath(); return s; };
+function slab(shape, h, mat, y0) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 6 });
+  g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, mat); m.position.y = y0; m.castShadow = m.receiveShadow = true; return m;
+}
+function box(w, h, d, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.castShadow = m.receiveShadow = true; return m; }
+
+// Wrap a 2D face shape (u along the face, v = height) onto a tapered side wall; off(v) = wall's distance from centre at height v.
+function onFace(shape, thick, axis, s, off, mat) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i), v = p.getY(i), o = off(v) + p.getZ(i) - 0.03;
+    if (axis === 'x') p.setXYZ(i, s * o, v, -s * u); else p.setXYZ(i, s * u, v, s * o);
+  }
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+}
+
+// Side styles. gap = space between panels; proud = how far a panel stands off the wall.
+const STYLES = {
+  panels:  { long: 2, end: 2, taper: 2,   gap: 2.4, proud: 0.28, top: 0.3, bot: 3,   slot: false }, // Greenmade, custom (CR-12)
+  slotted: { long: 2, end: 1, taper: 2.4, gap: 2.4, proud: 0.28, top: 0.3, bot: 3,   slot: true },  // Commander, Member's Mark (later)
+  ribbed:  { long: 5, end: 3, taper: 0,   gap: 0.7, proud: 0.12, top: 0.3, bot: 1.2, slot: false }, // HDX (later)
+};
+
+// NOTE: this sketch draws the lid 0.15" past the footprint on each side; CR-12 Req 2 keeps everything inside the part's box.
+function makeTote(t, bodyMat, lidMat) {
+  const g = new THREE.Group();
+  const bw = t.w - 2 * t.ov, bd = t.d - 2 * t.ov, lipT = 0.6, underLip = t.lip - lipT;
+  const body = slab(rrShape(bw, bd, 2.2), t.lip, bodyMat, 0);
+  const p = body.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const k = 1 - p.getY(i) / t.lip;
+    p.setX(i, p.getX(i) * (1 - (2 * t.ix * k) / bw));
+    p.setZ(i, p.getZ(i) * (1 - (2 * t.iz * k) / bd));
+  }
+  body.geometry.computeVertexNormals(); g.add(body);
+  [-1, 1].forEach(s => { const sk = box(bw - 2 * t.ix - 3, 0.35, 2, bodyMat); sk.position.set(0, 0.17, s * (bd / 2 - t.iz - 3)); g.add(sk); });
+
+  const wall = { x: v => bw / 2 - t.ix * (1 - v / t.lip), z: v => bd / 2 - t.iz * (1 - v / t.lip) };
+  const st = STYLES[t.style];
+  const pTop = underLip - st.top, pBot = st.bot;
+
+  ['x', 'z'].forEach(axis => {
+    const len = axis === 'x' ? bd : bw, n = axis === 'x' ? st.long : st.end;
+    const seg = (len - 3) / n, centers = [...Array(n)].map((_, i) => -len / 2 + 1.5 + seg * (i + 0.5));
+    const tw = seg - st.gap, bwid = tw - st.taper;
+    [-1, 1].forEach(s => centers.forEach(c => {
+      const sh = poly([[c - tw / 2, pTop], [c + tw / 2, pTop], [c + bwid / 2, pBot], [c - bwid / 2, pBot]]);
+      if (st.slot) { // tapered handle slot, wider at the top
+        const sTop = pTop - 2.6, sBot = pBot + 2.2, a = Math.min(1.8, tw * 0.16), b = a * 0.6;
+        sh.holes.push(poly([[c - b, sBot], [c - a, sTop], [c + a, sTop], [c + b, sBot]], THREE.Path));
+      }
+      g.add(onFace(sh, st.proud, axis, s, wall[axis], bodyMat));
+    }));
+  });
+  g.add(slab(rrShape(t.w, t.d, 2.6), lipT, bodyMat, underLip));
+
+  const lidH = t.h - t.lip, skirt = lidH * 0.45, deckY = t.lip + skirt, ribTop = 0.32;
+  g.add(slab(rrShape(t.w + 0.3, t.d + 0.3, 2.8), skirt, lidMat, t.lip));
+  const dw = t.w - 2.2, dd = t.d - 2.2, deckH = lidH - skirt - ribTop;
+  g.add(slab(rrShape(dw, dd, 2.2), deckH, lidMat, deckY));
+  const ry = deckY + deckH + ribTop / 2;
+  [[dw - 1, 0.8, 0, dd / 2 - 0.9], [dw - 1, 0.8, 0, -(dd / 2 - 0.9)], [0.8, dd - 1, dw / 2 - 0.9, 0], [0.8, dd - 1, -(dw / 2 - 0.9), 0]]
+    .forEach(([w, d, x, z]) => { const r = box(w, ribTop, d, lidMat); r.position.set(x, ry, z); g.add(r); });
+  const mid = box(dw - 1.6, ribTop, 0.7, lidMat); mid.position.y = ry; g.add(mid);
+  [-1, 1].forEach(hz => {
+    const cw = dw - 1.6, cd = dd / 2 - 1.2, len = Math.hypot(cw, cd), a = Math.atan2(cd, cw);
+    [-1, 1].forEach(s => { const r = box(len, ribTop, 0.6, lidMat); r.position.set(0, ry, hz * (dd / 4)); r.rotation.y = s * a; g.add(r); });
+  });
+  const slotMat = new THREE.MeshBasicMaterial({ color: 0x3a2a20 });
+  [-1, 1].forEach(s => [-1, 1].forEach(q => {
+    const sl = box(1.6, 0.05, 0.45, slotMat); sl.position.set(s * (t.w / 2 - 0.7), t.lip + skirt + 0.03, q * (t.d / 2 - 5)); sl.rotation.y = Math.PI / 2; g.add(sl);
+  }));
+  return g;
+}
+
+function drawLabel(ctx, a, b) {
+  ctx.clearRect(0, 0, 512, 160); ctx.textAlign = 'center';
+  ctx.fillStyle = '#000000'; ctx.font = '600 42px system-ui, sans-serif'; ctx.fillText(a, 256, 58);
+  ctx.fillStyle = '#a84a1a'; ctx.font = '34px system-ui, sans-serif'; ctx.fillText(b, 256, 116);
+}
+function label(a, b) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160; drawLabel(c.getContext('2d'), a, b);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  sp.scale.set(26, 8.1, 1); return sp;
+}
+const fr = n => { const w = Math.floor(n), f = Math.round((n - w) * 16); if (!f) return `${w}`;
+  const g = (a, b) => b ? g(b, a % b) : a, d = g(f, 16); return `${w} ${f / d}/${16 / d}`; };
+const dims = t => `${fr(t.w)} × ${fr(t.d)} × ${fr(t.h)}″`;
+const bodyMat = new THREE.MeshStandardMaterial({ color: BLADE, roughness: 0.6, side: THREE.DoubleSide });
+const lidMat = new THREE.MeshStandardMaterial({ color: ORANGE, roughness: 0.45 });
+const q16 = n => Math.round(n * 16) / 16;
+
+const presets = [
+  { name: 'HDX Tough Tote', w: 19.6, d: 28.5, h: 15.2, style: 'ribbed' },
+  { name: 'Commander 27', w: 20.6, d: 30.6, h: 14.3, style: 'slotted' },
+  { name: 'Greenmade 27', w: 20.25, d: 30, h: 14.5, lip: 12.875, style: 'panels' },
+  { name: "Member's Mark 27", w: 20.6, d: 30.6, h: 14.3, style: 'slotted' },
+];
+let x = -84;
+presets.forEach(t => {
+  Object.assign(t, { ov: 1.25, ix: 1, iz: 1.25 });
+  t.w = q16(t.w); t.d = q16(t.d); t.h = q16(t.h); t.lip = t.lip ?? t.h - 1.625;
+  const m = makeTote(t, bodyMat, lidMat); m.position.x = x; scene.add(m);
+  const l = label(t.name, dims(t)); l.position.set(x, t.h + 7, 0); scene.add(l);
+  x += 30;
+});
+
+const customX = x + 4; let custom = null;
+const cLabel = label('Custom', ''); cLabel.position.set(customX, 30, 0); scene.add(cLabel);
+function rebuildCustom(time) {
+  const s = (Math.sin(time * 0.0008) + 1) / 2;
+  const t = { w: q16(16 + 6 * s), d: q16(22 + 10 * s), h: q16(11 + 8 * s), ov: 1.25, ix: 1, iz: 1.2, style: 'panels' };
+  t.lip = t.h - 1.625;
+  if (custom) { scene.remove(custom); custom.traverse(o => o.geometry && o.geometry.dispose()); }
+  custom = makeTote(t, bodyMat, lidMat); custom.position.x = customX; scene.add(custom);
+  drawLabel(cLabel.material.map.image.getContext('2d'), 'Custom (resizable)', dims(t));
+  cLabel.material.map.needsUpdate = true; cLabel.position.y = t.h + 7;
+}
+
+camera.position.set(-10, 70, 130);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(-14, 8, 0); controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2 - 0.02; controls.update();
+let last = 0;
+(function animate(time = 0) {
+  requestAnimationFrame(animate);
+  if (time - last > 60) { rebuildCustom(time); last = time; }
+  controls.update(); renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
