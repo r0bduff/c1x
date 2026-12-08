@@ -16,7 +16,7 @@ To show the default tote wall from the backend on the plan's own page, with its 
 This story is complete when `/tote-wall` draws the default build from the configure endpoint in the drag viewer and shows the API's summary values, with no demo data. Adjusting the build is not part of this story.
 
 ## Verified when
-1. `/tote-wall` shows the braced default rack and "91½ in wide · 20 totes" (or as the API formats it) from the API.
+1. `/tote-wall` shows the braced default rack and the width and tote count exactly as the API texts them (e.g. `91 1/2"` and `20`) from the API.
 2. The Rail heights table shows the five rail tops from the API.
 3. The 3D / Front / Side buttons turn the real model.
 

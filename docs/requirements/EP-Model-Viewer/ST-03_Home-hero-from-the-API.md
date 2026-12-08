@@ -40,7 +40,7 @@ This story is complete when the home page lists live plans from the API, draws e
 3. **ST-03.AC3** With the configure call failing, the empty state shows and no error escapes to the console as unhandled.
 4. **ST-03.AC4** No file in `web/` imports `demo-tote-wall`.
 5. **ST-03.AC5** Browser tests (ST-05), with the recorded fixture: on the phone project the text comes before the model, the model fills the width, a vertical swipe over the model scrolls the page, and there is no sideways scroll; on the desktop project the model sits to the right of the text. Both: no console errors. PR screenshots at both sizes.
-6. **ST-03.AC6** Manual check in UAT (release 0.3.0), on Robert's phone and on a desktop: `/` shows the braced default tote wall within 3 s, and its width matches the API's `overallWidth` (91½ in).
+6. **ST-03.AC6** Manual check in UAT (release 0.3.0), on Robert's phone and on a desktop: `/` shows the braced default tote wall within 3 s, and its width matches the API's `overallWidth` (`91 1/2"`).
 
 ## Questions
 (none — build agents add questions here and set the story to Blocked)
