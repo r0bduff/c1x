@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Plans.Core.Engine;
+using Plans.Core.Plans.ToteWall;
 using Plans.Core.Results;
 using Plans.Core.Tests.Engine;
 
@@ -609,6 +610,34 @@ public class ToteWallGeneratorTests
         // frame; EP-Plan-Engine CR-12 is where the rack's own size check absorbs that.
         Assert.InRange(extent.Value.Size.X, 91.5m, 91.5m + Sixteenth);
         Assert.Equal((84.5m, 31.5m), (extent.Value.Size.Y, extent.Value.Size.Z));
+    }
+
+    // ---- EP-Tote-Wall/ST-05 ------------------------------------------------------------------------
+
+    /// <summary>Each showcase build and the golden case it is (TW-D30).</summary>
+    public static TheoryData<string, string> ShowcaseCases() => new()
+    {
+        { "Default", "TW-GC-01" }, { "Three by four", "TW-GC-03" }, { "Five wide", "TW-GC-17" }, { "On the wall", "TW-GC-13" },
+    };
+
+    [Theory]
+    [MemberData(nameof(ShowcaseCases))]
+    public void ST05_AC2_EachShowcaseBuildConfiguresToItsGoldenCase(string name, string caseId)
+    {
+        // The golden case's own build is held to golden-cases.json by the ST-02 tests above,
+        // so a preset that builds exactly the same rack matches its golden case.
+        var preset = new ToteWallV1().Showcase.Single(p => p.Name == name);
+        Assert.Equal(Describe(Build(caseId)), Describe(Build(preset.Inputs)));
+    }
+
+    [Theory]
+    [InlineData("TW-GC-01", "Greenmade 27 gal tote")]
+    [InlineData("TW-GC-06", "Custom tote")]
+    public void ST05_AC3_EveryToteIsNamedAfterItsTote(string caseId, string toteName)
+    {
+        var totes = Build(caseId).Parts.Where(p => p.Appearance == Appearance.Container).ToList();
+        Assert.NotEmpty(totes);
+        Assert.All(totes, t => Assert.Equal(toteName, t.Name));
     }
 
     // ---- helpers ----------------------------------------------------------------------------------

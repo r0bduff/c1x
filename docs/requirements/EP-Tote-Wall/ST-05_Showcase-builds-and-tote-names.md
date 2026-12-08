@@ -37,4 +37,13 @@ This story is complete when the tote wall declares its four showcase builds and 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** `ToteWallV1.Showcase` declares the four presets in TW-D30's order, each with exactly its golden case's inputs (keys from `ToteWallInputs.Keys`). `ToteWallGenerator.AddTotes` names each tote part "{Brand} {Model} tote" from the catalog, or "Custom tote" for a custom tote (TW-D31); the catalog's own display name ("Greenmade 27 gal (Costco)") is no longer used for parts.
+
+**Decisions left open by the story:** none of substance. The custom case keys off the custom tote id rather than its placeholder brand/model, so it reads "Custom tote", not "Custom Custom tote".
+
+**Side effect:** the front end's recorded responses (`web/src/testing/fixtures/tote-wall-default.json`, `tote-wall-5x5.json`) were re-recorded with `C1X_RECORD_FIXTURES=1`, as ST-02 Req 7 prescribes; the only change is the 45 tote names.
+
+**Tests:**
+- ST-05.AC1: `ToteWallApiTests.ST05_AC1_TheShowcaseListsTheFourBuildsInOrder_EachWithItsGoldenCasesInputs` (through the real endpoint; inputs compared to `golden-cases.json`).
+- ST-05.AC2: `ToteWallGeneratorTests.ST05_AC2_EachShowcaseBuildConfiguresToItsGoldenCase` (each preset builds exactly the golden case's rack, which the ST-02 golden-case tests hold to `golden-cases.json`). CR-10's every-plan test also proves the presets configure with no error or notice.
+- ST-05.AC3: `ToteWallGeneratorTests.ST05_AC3_EveryToteIsNamedAfterItsTote` (TW-GC-01 and TW-GC-06).

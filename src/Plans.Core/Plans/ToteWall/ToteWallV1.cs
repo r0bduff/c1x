@@ -56,6 +56,18 @@ public sealed class ToteWallV1 : IPlanGenerator
     public IReadOnlyList<string> StockIds { get; } = [StudStock, TreatedStock];
 
     /// <summary>
+    /// The four example builds (TW-D30), each the inputs of a confirmed golden case: TW-GC-01, TW-GC-03,
+    /// TW-GC-17 and TW-GC-13 (EP-Tote-Wall/ST-05).
+    /// </summary>
+    public IReadOnlyList<ShowcasePreset> Showcase { get; } =
+    [
+        Preset("Default", (Keys.Bays, "4"), (Keys.Rows, "5"), (Keys.Gap, "1.5"), (Keys.Tote, "greenmade-27")),
+        Preset("Three by four", (Keys.Bays, "3"), (Keys.Rows, "4"), (Keys.Gap, "1"), (Keys.Tote, "greenmade-27")),
+        Preset("Five wide", (Keys.Bays, "5"), (Keys.Rows, "5"), (Keys.Gap, "1.5"), (Keys.Tote, "greenmade-27")),
+        Preset("On the wall", (Keys.Bays, "4"), (Keys.Rows, "5"), (Keys.Gap, "1.5"), (Keys.Tote, "greenmade-27"), (Keys.Mounting, ToteWallInputs.MountingOptions.Wall)),
+    ];
+
+    /// <summary>
     /// The checks, in the order TW-D14 lists them, returning every message that applies. A custom
     /// tote with a bad lip height or a rim too narrow to hang on the rails stops there: the sizes
     /// after it would mean nothing.
@@ -106,6 +118,9 @@ public sealed class ToteWallV1 : IPlanGenerator
         ArgumentNullException.ThrowIfNull(reference);
         return ToteWallGenerator.Build(inputs, reference);
     }
+
+    private static ShowcasePreset Preset(string name, params (string Key, string Value)[] inputs) =>
+        new() { Name = name, Inputs = inputs.ToDictionary(i => i.Key, i => i.Value) };
 
     private static void AddIfAny(List<ValidationMessage> messages, ValidationMessage? message)
     {
