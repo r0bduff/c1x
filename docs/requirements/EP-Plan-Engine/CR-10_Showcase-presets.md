@@ -44,4 +44,29 @@ This story is complete when a plan can declare up to 4 named presets, the plan e
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Built on `story/EP-Plan-Engine/CR-10` off `release/0.3.0`.
+
+**What was built**
+- `Plans.Core/Engine/ShowcasePreset.cs`: `Name` and `Inputs` (text by input key), with the limits (4 per plan, 40 characters).
+- `IPlanGenerator.Showcase`: a default interface member returning an empty list, so a plan with no presets writes nothing.
+- `PlanCatalog`: refuses at startup more than 4 presets, a duplicate or out-of-range name, an unknown input key, and null entries or values.
+- `GET /api/v1/plans/{id}`: `showcase` (`ShowcasePresetDto`) in declared order, in the OpenAPI document.
+- `ShowcaseCheck` (`Plans.Core.Tests`): configures every preset of the plans given and lists errors and notices. `Plans.Data.Tests/ShowcasePresetTests.cs` runs it over every plan `AddPlans()` registers, against the seeded reference rows (no database needed). So `Plans.Data.Tests` now references `Plans.Core.Tests`.
+
+**Decisions the story left open**
+- Names that differ only in case ("Small", "small") count as duplicates. A name of only spaces counts as empty.
+- Preset inputs are single values only, matching `{ name, inputs }`. Repeating groups can't be preset; no plan uses one yet (PE-D11).
+- A preset value for an input that is hidden by another input is dropped without a notice (ST-04), so the preset test doesn't flag it.
+
+**Not done here**
+- Req 4's "generated client include it": there is no generated client yet. EP-Model-Viewer ST-01 creates it from this OpenAPI document, which already has `showcase`.
+- No plan declares presets yet (Req 5), so the registered-plans test has nothing to check until one does.
+
+| AC | Proven by |
+|---|---|
+| CR-10.AC1 | `DescribePlanTests.CR10_AC1_ShowcaseListsEveryPresetInDeclaredOrderWithNameAndInputs` |
+| CR-10.AC2 | `DescribePlanTests.CR10_AC2_ShowcaseIsAnEmptyListForAPlanWithNone` |
+| CR-10.AC3 | `ShowcaseTests.CR10_AC3_*`, `RegistrationTests.CR10_AC3_FivePresetsStopTheAppAtStartUp` |
+| CR-10.AC4 | `ShowcaseTests.CR10_AC4_*`, `ShowcasePresetTests.CR10_AC4_EveryRegisteredPlansPresetsConfigureWithoutErrorsOrNotices` |
+
+Also: `ShowcaseTests.CR10_Req1_*` and `CR10_Req2_*`, and `OpenApiTests.CR10_Req4_ThePlanDetailSchemaHasShowcase`.
