@@ -1,25 +1,71 @@
-# Publish: on every push to main, run CI, then build the image and push it to
-# GitHub Container Registry as ghcr.io/r0bduff/c1x-app:main and :sha-<short>.
-# The homelab VM pulls :main on a timer; nothing connects inbound to it.
+# Publish (EP-Release-Pipeline/ST-02): a release merged into main goes live. On a push to main
+# that changes more than docs, it checks the version isn't released yet, runs CI, pushes the image
+# as :main, :<version> and :sha-<short>, tags v<version> and creates the GitHub Release from
+# CHANGELOG.md. The homelab VM pulls :main on a timer; nothing connects inbound to it.
+#
+# Docs-only pushes (docs/, prototypes/, *.md) don't run this at all (RP-D10).
+# An app change on main whose version is already released fails here, before anything is built.
+# The decisions are in .github/scripts/release.mjs, with tests.
 name: Publish
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:   # lets you re-run it by hand from the Actions tab
+    paths-ignore:
+      - 'docs/**'
+      - 'prototypes/**'
+      - '**/*.md'
+  workflow_dispatch:   # run by hand on main: rebuilds the released version without re-tagging
+                       # (works while only docs changed since the v<version> commit)
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
+  check:
+    name: Check the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      action: ${{ steps.check.outputs.action }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # all tags: is v<version> already released?
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - id: check
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: node .github/scripts/release.mjs publish-check
+
   ci:
+    needs: check
     uses: ./.github/workflows/ci.yml
 
   publish:
-    needs: ci
+    name: Publish ${{ needs.check.outputs.version }}
+    needs: [check, ci]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      packages: write   # allows GITHUB_TOKEN to push to GHCR
+      contents: write   # push the v<version> tag and create the GitHub Release
+      packages: write   # push to GHCR
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - id: build
+        run: |
+          echo "commit=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
@@ -32,11 +78,51 @@ jobs:
           images: ghcr.io/${{ github.repository_owner }}/c1x-app
           tags: |
             type=raw,value=main
+            type=raw,value=${{ needs.check.outputs.version }}
             type=sha,prefix=sha-,format=short
       - uses: docker/build-push-action@v7
         with:
           context: .
           file: deploy/Dockerfile
           push: true
+          build-args: |
+            VERSION=${{ needs.check.outputs.version }}
+            COMMIT=${{ steps.build.outputs.commit }}
+            BUILT_AT=${{ steps.build.outputs.built_at }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      # A re-run on the released commit (action=rebuild) keeps its tag (RP-D6).
+      - name: Tag v${{ needs.check.outputs.version }}
+        if: needs.check.outputs.action == 'release'
+        env:
+          TAG: v${{ needs.check.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "C1X $TAG"
+          git push origin "refs/tags/$TAG"
+
+      # Created on the first run; a re-run finds it and leaves it alone.
+      - name: GitHub Release ${{ needs.check.outputs.version }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "GitHub Release v$VERSION already exists."
+          else
+            node .github/scripts/release.mjs changelog "$VERSION" "$RUNNER_TEMP/notes.md"
+            gh release create "v$VERSION" --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
+      - name: Summary
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          ACTION: ${{ needs.check.outputs.action }}
+        run: |
+          {
+            echo "### Published $VERSION ($ACTION)"
+            echo ""
+            echo "The VM picks this up within about 5 minutes; check \`https://c1x.duffhome.net/api/v1/health\` shows \`$VERSION\`."
+          } >> "$GITHUB_STEP_SUMMARY"
