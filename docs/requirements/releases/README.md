@@ -77,7 +77,7 @@ main ─────────────────────────
 ```
 
 1. **Plan:** create `REL-<version>.md` (status `Planned`) and the branch `release/<version>` from `main`; set `VersionPrefix` on it. Mark the stories for it with the board's **Release** field.
-2. **Fill:** each story or CR is built on `story/<EP-Name>/<ST-NN>` from the release branch, reviewed, and merged back into it by Robert.
+2. **Fill:** each story or CR is built on `story/<EP-Name>/<ST-NN>` from the release branch, reviewed, and merged back into it by the review agent (Robert, 2026-12-07).
 3. **Deploy:** each merge deploys the release branch to UAT as the next rc and moves its card to **In UAT** (CR-06; until then, run **Deploy to UAT** by hand). Within ~5 minutes `c1x-uat.duffhome.net` shows the new rc. Set the record to `In UAT` at the first rc and add each build to its table.
 4. **Test and iterate:** Robert (and/or the QA agent) tests in UAT as stories land. Changes and defects become new cards through the same route (`fix/DF-NNN` for defects, with "Found in build"). Repeat until the release is what Robert wants.
 5. **Approve:** when an rc passes, write the release notes, add the `CHANGELOG.md` section, and set the record to `Approved` naming that rc. The approved rc must be the branch head (redeploy if anything was added after it).
@@ -85,7 +85,7 @@ main ─────────────────────────
 7. **Confirm:** within ~5 minutes `https://c1x.duffhome.net/api/v1/health` reports the new version. Set the record to `Released`; the release's cards move to **Done** (CR-06).
 8. **If production breaks, roll back first:** on the VM set `APP_IMAGE=ghcr.io/r0bduff/c1x-app:<previous version>` in `/opt/c1x/.env` and force an update (`sudo systemctl start c1x-update.service`). Safe because migrations are additive (PE-D18). Then fix through a patch release.
 
-**Live defects** get a patch release (`release/0.4.1` from `main`) through the same steps. **Docs-only changes** (`docs/`, `prototypes/`, `*.md`) may go straight to `main`; they don't deploy.
+**Live defects** get a patch release (`release/0.4.1` from `main`) through the same steps. **Docs-only changes:** Requirement and ADR changes (`docs/requirements/`, `docs/adr/`) go through a PR into the open release branch (`main` if none is open), even when they plan a later release, so each release carries every doc change made while it was open (Robert, 2026-12-07; Story Stick's `update-requirements`). Other docs-only changes (`prototypes/`, other `*.md`) may still go straight to `main`. Docs-only merges don't deploy.
 
 ## Releases
 

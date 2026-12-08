@@ -56,11 +56,11 @@ Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` =
 | Backlog | Written or captured, not approved to build. | requirements Claude |
 | Ready | Approved and marked for a release; an agent may start once nothing blocks it. | Robert |
 | In Progress | An agent is building it on a story branch. | build agent |
-| In Review | PR open into the release branch; a fresh agent reviews it, then Robert merges. | build agent |
-| In UAT | Merged into the release branch and deployed to UAT as an rc. | the deploy workflow (CR-06) |
-| Done | Its release is live on `main`. | the publish workflow (CR-06) |
+| In Review | PR open into the release branch; a fresh agent reviews it and merges it (Robert, 2026-12-07). | build agent |
+| In UAT | Merged into the release branch and deployed to UAT as an rc. | the deploy workflow (CR-06); the review agent until CR-06 ships |
+| Done | Its release is live on `main`. | the publish workflow (CR-06); Story Stick's `ship-release finish` until CR-06 ships |
 
-**Fields:** Type (Epic / Story / CR / Defect), Release (`0.3.0`, …), Agent (Back end / Front end), Size (S / M / L), Model (Sonnet / Opus). Epics are parent cards; stories and CRs are their sub-issues. Dependencies use GitHub's "blocked by" links.
+**Fields:** Card type (Epic / Story / CR / Defect; GitHub reserves the name "Type"), Release (`0.3.0`, …), Agent (Back end / Front end), Size (XS–XL), Model (Sonnet / Opus), Claimed by (the agent session building it). Epics are parent cards; stories and CRs are their sub-issues. Dependencies use GitHub's "blocked by" links.
 
 **Questions and blocks:** there is no blocked column. An agent that can't go on comments the question on the card, adds the `question` label and stops; the card stays where it is. Robert answers on the card and removes the label.
 
@@ -75,10 +75,10 @@ Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` =
 From 0.3.0 (RP-D22). No epic branches.
 
 - Each release: `release/<version>` from `main` when the release is planned. **App code reaches `main` only through a release branch**, after UAT ([releases/](releases/README.md)).
-- Each story or CR: `story/<EP-Name>/<ST-NN>` cut from the latest `release/<version>` it is marked for; PR back into it. Robert merges; once CR-06 ships, the merge deploys to UAT as the next rc and the card moves to In UAT (RP-D23); until then, press *Deploy to UAT*.
+- Each story or CR: `story/<EP-Name>/<ST-NN>` cut from the latest `release/<version>` it is marked for; PR back into it. The review agent merges it after review passes (Robert, 2026-12-07); once CR-06 ships, the merge deploys to UAT as the next rc and the card moves to In UAT (RP-D23); until then, press *Deploy to UAT*.
 - Defect found in UAT: a defect card, `fix/DF-NNN` from the release branch, PR back into it, same route. Defect found live: a patch release (`release/0.x.1`).
 - **Keep branches current:** after anything merges to `main`, merge `main` into every open release branch.
-- Docs-only changes (`docs/`, `prototypes/`, `*.md`) may go straight to `main`; they don't deploy.
+- Requirement and ADR changes (`docs/requirements/`, `docs/adr/`) go through a PR into the open release branch (`main` if none is open), even when they plan a later release, so each release carries every doc change made while it was open (Robert, 2026-12-07; Story Stick's `update-requirements`). Other docs-only changes (`prototypes/`, other `*.md`) may still go straight to `main`. Docs-only merges don't deploy.
 
 ## Releasing
 
@@ -96,7 +96,7 @@ A golden case is a worked example with known-correct answers: exact inputs and e
 4. **Never guess on a requirement.** If something is ambiguous or seems wrong, comment the question on the card, add the `question` label, and stop. A sensible implementation detail the story leaves open is yours to decide; note it under `## Implementation notes`.
 5. **Tests prove the acceptance criteria.** Name or tag each test with the AC it proves (e.g. `ST02_AC3_SnapsToNearestQuarter`). Golden cases are loaded from the JSON file, not copied into test code.
 6. **Definition of done (every story):** builds with no warnings; `dotnet test` and (if touched) `npm run build` / `ng test` pass; every AC has a test or, for UI, a stated manual check; story file updated with implementation notes; PR into the release branch titled `<EP-Name>/<ST-NN>: <title>`, with a `Card: #<issue>` line and each AC and how it's proven; card moved to **In Review**.
-7. **Do not change** requirement text, golden-case expected values or decisions. Only the story's `## Implementation notes` and its card (status, comments) are yours to edit. Agents never move a card to In UAT or Done, and never merge.
+7. **Do not change** requirement text, golden-case expected values or decisions. Only the story's `## Implementation notes` and its card (status, comments) are yours to edit. Agents never move a card to In UAT or Done (except the review agent until CR-06 ships), and only the review agent merges, and only story and fix PRs into the release branch, never into `main` (Robert, 2026-12-07).
 8. **Stay out of `web/`** unless the story is a front-end story, or it names a specific `web/` file to add (e.g. a test fixture).
 9. **Front-end stories are phone-first** (see [Phones first](#phones-first)): build and check the phone layout first, then desktop; prove every AC at both sizes.
 10. **Build the story directly; keep usage lean.** The story is already the approved design and plan, so:
