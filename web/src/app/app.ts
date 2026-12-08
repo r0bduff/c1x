@@ -1,24 +1,24 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { HealthService } from './core/health.service';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { EnvBanner } from './layout/env-banner/env-banner';
 import { SiteHeader } from './layout/site-header/site-header';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, SiteHeader],
+  imports: [RouterOutlet, RouterLink, SiteHeader, EnvBanner],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App implements OnInit {
   private readonly health = inject(HealthService);
 
-  /** Text shown on the page. The template re-renders whenever this signal is set. */
-  protected readonly apiStatus = signal('checking…');
+  /** The running build (EP-Release-Pipeline/ST-04): a banner outside production, the version in production's footer. */
+  protected readonly build = this.health.build;
 
   ngOnInit(): void {
-    this.health.getHealth().subscribe({
-      next: (response) => this.apiStatus.set(response.status),
-      error: () => this.apiStatus.set('unreachable'),
-    });
+    // The app shell is created once per page load, so this is the one health call (ST-04 AC4).
+    // Not awaited: the page renders straight away, and the banner or version appears if it answers.
+    this.health.load();
   }
 }

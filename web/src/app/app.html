@@ -1,3 +1,9 @@
+@if (build(); as b) {
+  @if (b.kind === 'banner') {
+    <app-env-banner [text]="b.text" [builtAt]="b.builtAt" />
+  }
+}
+
 <app-site-header />
 
 <!-- The router swaps the current page in here based on the URL (see app.routes.ts). -->
@@ -7,6 +13,10 @@
   <a routerLink="/" aria-label="C1X home">
     <img src="brand/c1x-banner.svg" alt="" height="44" width="59">
   </a>
-  <span class="type-small status">API: {{ apiStatus() }}</span>
+  @if (build(); as b) {
+    @if (b.kind === 'version') {
+      <span class="type-small version">{{ b.text }}</span>
+    }
+  }
   <a routerLink="/share" class="btn btn-outline">Show us your build</a>
 </footer>
