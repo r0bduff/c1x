@@ -65,22 +65,24 @@ Robert approves build `<version>-rc.<n>` on <date>.
 
 ## Branch flow
 
+From 0.3.0 (RP-D22, RP-D23): no epic branches; every story PR merges into the release branch and goes to UAT on its own.
+
 ```
-main ──────────────────────────────────────────●  v0.4.0
-  └─ release/0.4.0 ──●────────●──────●────────┘
-        ▲            ▲rc.1    ▲rc.2  ▲rc.3 (approved)
-        ├─ epic/EP-A (all stories Done) merges in
-        ├─ epic/EP-B merges in
-        └─ fix/DF-007 (defect found in rc.1) merges in
+main ──────────────────────────────────────────────●  v0.4.0
+  └─ release/0.4.0 ──●────────●────────●──────────┘
+        ▲            ▲rc.1    ▲rc.2    ▲rc.3 (approved)
+        ├─ story/EP-A/ST-01 merged → rc.1, card → In UAT
+        ├─ story/EP-B/ST-01 merged → rc.2
+        └─ fix/DF-007 (found in rc.2) merged → rc.3
 ```
 
-1. **Plan:** create `REL-<version>.md` (status `Planned`) and the branch `release/<version>` from `main`; set `VersionPrefix` on it.
-2. **Fill:** each epic in scope builds as usual (stories → epic branch). When the epic is `Complete`, PR `epic/EP-<Name>` → `release/<version>`.
-3. **Deploy:** in GitHub Actions run **Deploy to UAT** on `release/<version>`. Within ~5 minutes `c1x-uat.duffhome.net` shows the new rc. Set the record to `In UAT` and add the build to its table.
-4. **Test:** Robert (and/or the QA agent) tests that rc. Defects get `DF-NNN` files with "Found in build"; fixes go on `fix/DF-NNN` from the release branch and PR back into it. Redeploy → next rc. Repeat.
+1. **Plan:** create `REL-<version>.md` (status `Planned`) and the branch `release/<version>` from `main`; set `VersionPrefix` on it. Mark the stories for it with the board's **Release** field.
+2. **Fill:** each story or CR is built on `story/<EP-Name>/<ST-NN>` from the release branch, reviewed, and merged back into it by Robert.
+3. **Deploy:** each merge deploys the release branch to UAT as the next rc and moves its card to **In UAT** (CR-06; until then, run **Deploy to UAT** by hand). Within ~5 minutes `c1x-uat.duffhome.net` shows the new rc. Set the record to `In UAT` at the first rc and add each build to its table.
+4. **Test and iterate:** Robert (and/or the QA agent) tests in UAT as stories land. Changes and defects become new cards through the same route (`fix/DF-NNN` for defects, with "Found in build"). Repeat until the release is what Robert wants.
 5. **Approve:** when an rc passes, write the release notes, add the `CHANGELOG.md` section, and set the record to `Approved` naming that rc. The approved rc must be the branch head (redeploy if anything was added after it).
 6. **Release:** merge `main` into the release branch first if `main` moved (then redeploy and retest). PR `release/<version>` → `main`; the release gate checks it; Robert merges. Publish tags `v<version>`, deploys and creates the GitHub Release.
-7. **Confirm:** within ~5 minutes `https://c1x.duffhome.net/api/v1/health` reports the new version. Set the record and its epics to `Released`.
+7. **Confirm:** within ~5 minutes `https://c1x.duffhome.net/api/v1/health` reports the new version. Set the record to `Released`; the release's cards move to **Done** (CR-06).
 8. **If production breaks, roll back first:** on the VM set `APP_IMAGE=ghcr.io/r0bduff/c1x-app:<previous version>` in `/opt/c1x/.env` and force an update (`sudo systemctl start c1x-update.service`). Safe because migrations are additive (PE-D18). Then fix through a patch release.
 
 **Live defects** get a patch release (`release/0.4.1` from `main`) through the same steps. **Docs-only changes** (`docs/`, `prototypes/`, `*.md`) may go straight to `main`; they don't deploy.
@@ -89,6 +91,7 @@ main ─────────────────────────
 
 | Version | Status | Scope |
 |---|---|---|
-| [0.3.0](REL-0.3.0.md) | Planned | First UAT release; EP-Tote-Wall + EP-Configurator |
-| [0.2.0](REL-0.2.0.md) | Planned | EP-Release-Pipeline |
+| [0.4.0](REL-0.4.0.md) | Planned | EP-Configurator (adjust a plan; home page showcase) |
+| [0.3.0](REL-0.3.0.md) | Planned | First UAT release; EP-Tote-Wall + EP-Model-Viewer (default tote wall from the backend) |
+| [0.2.0](REL-0.2.0.md) | Released | EP-Release-Pipeline |
 | [0.1.0](REL-0.1.0.md) | Released | Walking skeleton; EP-Plan-Engine |

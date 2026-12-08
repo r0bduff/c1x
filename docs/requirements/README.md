@@ -24,7 +24,7 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 
 ## Epic types
 
-- **Platform epics** build shared machinery used by every plan: `EP-Plan-Engine`, `EP-Release-Pipeline`, `EP-Configurator`, `EP-Builds-and-Guide`, `EP-Cut-Optimizer`.
+- **Platform epics** build shared machinery used by every plan: `EP-Plan-Engine`, `EP-Release-Pipeline`, `EP-Model-Viewer`, `EP-Configurator`, `EP-Builds-and-Guide`, `EP-Cut-Optimizer`.
 - **Plan epics** build one plan: `EP-Tote-Wall`, later `EP-Lumber-Cart`, etc. A plan's first release is its own epic; later changes to it are change requests or a new epic.
 
 ## IDs
@@ -41,26 +41,30 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 | Release | `REL-<version>` | `REL-0.3.0` | site-wide; version rules in [releases/](releases/README.md) |
 
 Outside its own epic, qualify an ID: `EP-Tote-Wall/ST-01`, `EP-Tote-Wall/TW-GC-01`.
-Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer.
+Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer.
 
 ## Statuses
 
-**Where status lives: only in the epic's `epic.md` story table.** Story files, change requests and `BUILD-ORDER.md` don't carry a status, so there is one answer to "what state is this in?" for Robert and every agent.
+**Where status lives: on the GitHub Project board** (Robert, 2026-12-07). It is the reference point for Robert and every agent; read it there, never from chat or memory. Each story, CR, defect and epic is a card (an issue); its full spec stays in this folder and the card links to it. Story files and `BUILD-ORDER.md` carry no status.
 
-Status changes are committed **directly on the epic branch** (on `main` for an epic that has no branch yet), never on a story branch. Story branches never touch `epic.md`, so two stories built in parallel can't conflict over the table, and the epic branch always shows the current picture.
+*Until the board is set up, the `epic.md` story tables still hold status, as before. Once every open story has a card, those columns are removed.*
 
-**Stories and change requests**
+**Board columns (stories, CRs, defects)**
 
-| Status | Meaning | Who sets it |
+| Column | Meaning | Who moves it there |
 |---|---|---|
-| `Draft` | Being written; not buildable. | Robert / requirements Claude |
-| `Ready` | Approved; an agent may start once its dependencies are `Done`. | Robert |
-| `Blocked` | Can't start or continue; the story says why and on what. | anyone |
-| `In Progress` | An agent is building it on a story branch. | build agent |
-| `In Review` | PR open against the epic branch; awaiting Robert (or QA). | build agent |
-| `Done` | PR merged into the epic branch. | Robert |
+| Backlog | Written or captured, not approved to build. | requirements Claude |
+| Ready | Approved and marked for a release; an agent may start once nothing blocks it. | Robert |
+| In Progress | An agent is building it on a story branch. | build agent |
+| In Review | PR open into the release branch; a fresh agent reviews it, then Robert merges. | build agent |
+| In UAT | Merged into the release branch and deployed to UAT as an rc. | the deploy workflow (CR-06) |
+| Done | Its release is live on `main`. | the publish workflow (CR-06) |
 
-**Epics:** `Planned` (stories not all written) → `Ready` → `Active` (work under way) → `Complete` (all stories Done, epic branch ready) → `Released` (its release is live). Each epic names its release in `epic.md`.
+**Fields:** Type (Epic / Story / CR / Defect), Release (`0.3.0`, …), Agent (Back end / Front end), Size (S / M / L), Model (Sonnet / Opus). Epics are parent cards; stories and CRs are their sub-issues. Dependencies use GitHub's "blocked by" links.
+
+**Questions and blocks:** there is no blocked column. An agent that can't go on comments the question on the card, adds the `question` label and stops; the card stays where it is. Robert answers on the card and removes the label.
+
+**Epics:** a parent card; done when all its children are Done. Each epic names its release in `epic.md`.
 
 **Releases:** `Planned` → `In UAT` → `Approved` → `Released`, or `Cancelled`; tracked only in the release record ([releases/](releases/README.md)).
 
@@ -68,12 +72,12 @@ Status changes are committed **directly on the epic branch** (on `main` for an e
 
 ## Branches
 
+From 0.3.0 (RP-D22). No epic branches.
+
 - Each release: `release/<version>` from `main` when the release is planned. **App code reaches `main` only through a release branch**, after UAT ([releases/](releases/README.md)).
-- Each epic: `epic/EP-<Name>`, created from `main` (or from its release branch, if that exists) when the epic goes `Active`. When the epic is `Complete`, PR it into its release branch.
-- Each story: `story/<EP-Name>/<ST-NN>` from the epic branch; PR into the epic branch.
-- Defect found in UAT: `fix/DF-NNN` from the release branch, PR back into it. Defect found live: a patch release (`release/0.x.1`).
-- **Keep branches current:** after anything merges to `main`, merge `main` into every open release branch, and each release branch into its active epic branches.
-- **Story branches start from the latest epic branch**, so a story always builds on the stories merged before it.
+- Each story or CR: `story/<EP-Name>/<ST-NN>` cut from the latest `release/<version>` it is marked for; PR back into it. Robert merges; once CR-06 ships, the merge deploys to UAT as the next rc and the card moves to In UAT (RP-D23); until then, press *Deploy to UAT*.
+- Defect found in UAT: a defect card, `fix/DF-NNN` from the release branch, PR back into it, same route. Defect found live: a patch release (`release/0.x.1`).
+- **Keep branches current:** after anything merges to `main`, merge `main` into every open release branch.
 - Docs-only changes (`docs/`, `prototypes/`, `*.md`) may go straight to `main`; they don't deploy.
 
 ## Releasing
@@ -86,14 +90,33 @@ A golden case is a worked example with known-correct answers: exact inputs and e
 
 ## Agent rules
 
-1. **Pick up** the first story in `BUILD-ORDER.md` whose status in its `epic.md` is `Ready` and whose dependencies are all `Done`. Set it to `In Progress` in `epic.md` with a commit on the epic branch, then create the story branch from there.
-2. **Read before coding:** `CLAUDE.md`, the epic's `epic.md` and `decisions.md`, the story, its golden cases, and the design doc sections the story cites.
+1. **Pick up** the first card in **Ready** on the board that nothing blocks (BUILD-ORDER order breaks ties). Move it to **In Progress**, then create the story branch from its release branch.
+2. **Read before coding:** `CLAUDE.md`, the epic's `epic.md` and `decisions.md`, the story, its golden cases, and the design doc sections the story cites. Read nothing else unless the story needs it: no other epics, no whole-repo sweeps.
 3. **Build only what the story says.** Anything outside its scope is a new story or CR, not part of this PR. Respect the layer rules: `Plans.Core` references nothing; Core never touches EF or ASP.NET.
-4. **Never guess on a requirement.** If something is ambiguous or seems wrong, add it under the story's `## Questions` heading, set the story to `Blocked` in `epic.md` (on the epic branch), and stop. A sensible implementation detail the story leaves open is yours to decide; note it under `## Implementation notes`.
+4. **Never guess on a requirement.** If something is ambiguous or seems wrong, comment the question on the card, add the `question` label, and stop. A sensible implementation detail the story leaves open is yours to decide; note it under `## Implementation notes`.
 5. **Tests prove the acceptance criteria.** Name or tag each test with the AC it proves (e.g. `ST02_AC3_SnapsToNearestQuarter`). Golden cases are loaded from the JSON file, not copied into test code.
-6. **Definition of done (every story):** builds with no warnings; `dotnet test` and (if touched) `npm run build` / `ng test` pass; every AC has a test or, for UI, a stated manual check; story file updated with implementation notes; `epic.md` set to `In Review` on the epic branch; PR into the epic branch titled `<EP-Name>/<ST-NN>: <title>` listing each AC and how it's proven.
-7. **Do not change** requirement text, golden-case expected values or decisions. Only the story's row in `epic.md` and the story's `## Questions` and `## Implementation notes` are yours to edit. After Robert merges a story PR, set it to `Done` in `epic.md` on the epic branch.
-8. **Stay out of `web/`** unless the story is a front-end story.
+6. **Definition of done (every story):** builds with no warnings; `dotnet test` and (if touched) `npm run build` / `ng test` pass; every AC has a test or, for UI, a stated manual check; story file updated with implementation notes; PR into the release branch titled `<EP-Name>/<ST-NN>: <title>`, with a `Card: #<issue>` line and each AC and how it's proven; card moved to **In Review**.
+7. **Do not change** requirement text, golden-case expected values or decisions. Only the story's `## Implementation notes` and its card (status, comments) are yours to edit. Agents never move a card to In UAT or Done, and never merge.
+8. **Stay out of `web/`** unless the story is a front-end story, or it names a specific `web/` file to add (e.g. a test fixture).
+9. **Front-end stories are phone-first** (see [Phones first](#phones-first)): build and check the phone layout first, then desktop; prove every AC at both sizes.
+10. **Build the story directly; keep usage lean.** The story is already the approved design and plan, so:
+    - Skip brainstorming, design-doc and plan-writing workflows (e.g. the superpowers brainstorming / writing-plans skills). Go from the story to tests and code.
+    - Work in this one session. Don't spawn subagents per task or per-task reviewers; one self-review against the ACs before the PR is enough. A subagent is fine for one large read-only search.
+    - One story per session; end the session when the PR is open.
+    - Keep command output short: `dotnet test --verbosity quiet`, `npm test -- --watch=false`; show failures, not full logs.
+    - Don't poll CI or wait in loops; the PR checks report back.
+    - If the story can't be built as written, rule 4 applies: ask, don't iterate on guesses.
+
+## Phones first
+
+Robert, 2026-12-07: C1X will be used on phones more than desktops. So for every front-end story:
+
+- **Two sizes, phone first.** Phone = **375 × 812** with touch (and nothing breaks down to 360 wide); desktop = **1280 × 800**. The one breakpoint stays 900px (SPEC). A story that doesn't say how it looks and behaves on a phone isn't `Ready`.
+- **Touch, not hover.** Everything works with a finger: 44px minimum targets, no hover-only controls or information, vertical swipes always scroll the page (the 3D viewer turns with a sideways drag only, `touch-action: pan-y`).
+- **Automated browser tests at both sizes.** From EP-Model-Viewer ST-05 on, each front-end story adds browser tests (Playwright, against the app with recorded API responses) that run at the phone size with touch and at the desktop size, in CI. Unit tests alone don't prove a layout.
+- **Screenshots in the PR** at both sizes for every screen the story touches.
+- **Performance on a phone:** the 3D model is drawn within **3 s** of the page opening on a mid-range phone in UAT, and the page never blocks while it loads.
+- **UAT sign-off includes Robert's own phone.** The QA agent checks both sizes in UAT; Robert checks the release on his phone before approving it (recorded in the release record).
 
 ## Story template
 

@@ -40,17 +40,18 @@ docs/requirements/
 - **Change request** (`CR-NN_<Name>`): a story that modifies earlier work. Names the story it changes (`→ ST-02`) and what's different, so the agent modifies existing code rather than starting fresh.
 - **Numbering:** stories and change requests share one sequence per epic. Outside its epic, qualify the ID: `EP-Tote-Wall/ST-01`.
 - **Defect** (`DF-NNN_<Name>`): site-wide sequence in `defects/`. Records found-in (`EP-…/ST-…`), severity, repro steps, expected vs actual, and the golden case that should have caught it. Every fix adds a golden case that would have caught it.
-- **Branching:** story PRs merge into `epic/EP-<Name>`; complete epics merge into `release/<version>`; the release branch is deployed to UAT (`c1x-uat.duffhome.net`) with the *Deploy to UAT* button, tested, approved, then merged to `main` (which deploys the live site). Defects found in UAT are fixed on `fix/DF-NNN` into the release branch; live defects get a patch release. App code never reaches `main` any other way; docs-only changes may.
+- **Board:** the GitHub Project board is the reference point for status, for Robert and every agent (Backlog → Ready → In Progress → In Review → In UAT → Done). Specs stay in `docs/requirements/`; cards link to them.
+- **Branching (from 0.3.0, RP-D22):** no epic branches. Each story is marked for a release; its branch comes off `release/<version>` and its PR goes back in. Once CR-06 ships, each merge deploys to UAT (`c1x-uat.duffhome.net`) as the next rc and the card moves to In UAT; until then, press *Deploy to UAT* after merging. Robert tests and iterates there; when happy, the release merges to `main` (which deploys the live site) and its cards move to Done. Defects found in UAT are fixed on `fix/DF-NNN` into the release branch; live defects get a patch release. App code never reaches `main` any other way; docs-only changes may.
 - **Releases:** versions `0.MINOR.PATCH` until 1.0, UAT builds `-rc.<n>`; one record per release in `docs/requirements/releases/` (start with its README).
-- **Epic types:** *platform epics* build shared machinery (EP-Plan-Engine, EP-Configurator, EP-Builds-and-Guide, EP-Cut-Optimizer); *plan epics* build one plan (EP-Tote-Wall). A plan's later changes are CRs or a new epic.
+- **Epic types:** *platform epics* build shared machinery (EP-Plan-Engine, EP-Release-Pipeline, EP-Model-Viewer, EP-Configurator, EP-Builds-and-Guide, EP-Cut-Optimizer); *plan epics* build one plan (EP-Tote-Wall). A plan's later changes are CRs or a new epic.
 - **What to build next:** `docs/requirements/BUILD-ORDER.md`. Conventions, templates and agent rules: `docs/requirements/README.md`. Platform design: `docs/superpowers/specs/2026-12-06-plan-engine-design.md`.
 
 ### Per-story workflow
 1. **Context + discussion** — Robert provides context; we discuss against the design artifacts.
-2. **Write the story** — acceptance criteria, golden cases, decisions logged. Robert approves.
-3. **Hand off** — the tagged agent builds on a branch off `epic/EP-<Name>` and opens a PR to it.
-4. **Verify** — CI green, golden-case tests pass, Robert (or later QA) reviews against the ACs.
-5. **Merge** — into the epic branch. When all stories are done, merge the epic to `main` to release.
+2. **Write the story** — acceptance criteria, golden cases, decisions logged; filed as a card in Backlog. Robert approves by moving it to Ready with a release.
+3. **Build** — the tagged agent claims the card, builds on a branch off the release branch and opens a PR into it (In Review).
+4. **Review** — a fresh agent checks the PR against the ACs; CI green, golden-case tests pass.
+5. **Merge and test** — Robert merges; it deploys to UAT (In UAT). When the release is right, it merges to `main` (Done).
 6. **ADR** if a significant architectural decision was made (`docs/adr/`).
 
 ---
@@ -119,15 +120,7 @@ c1x/                     # repo name
 
 ## 5. Core model sketch (shapes only — stories define the details)
 
-Superseded in detail by EP-Plan-Engine ST-03 (result model), ST-04 (inputs) and ST-05 (contract); where this sketch and a story differ, the story wins. Keep these in `Plans.Core`.
-
-- `PlanParameter` — Key, Label, Type (number/choice/bool), Unit, Min, Max, Default, Step, Options
-- `PlanConfiguration` — PlanId, Version, `Dictionary<string, object>` values (or typed per plan)
-- `Part` — Id, Name, StockType, Length, Width, Thickness, Position (x,y,z), Rotation, AssemblyStep
-- `ValidationMessage` — Severity (Error/Warning), ParameterKey?, Message
-- `PlanResult` — Parts, Validation messages, derived values (e.g. rail heights, overall dimensions)
-- `IPlanGenerator` — `Id`, `Version`, `GetParameters()`, `Generate(PlanConfiguration) → PlanResult`
-- Derived services (later): `CutListBuilder`, `ShoppingListBuilder` (group parts by stock, fit to stock lengths)
+Built and in `Plans.Core`: see EP-Plan-Engine ST-03 (result model), ST-04 (inputs) and ST-05 (plan contract). The code and those stories are the source of truth.
 
 ---
 
@@ -135,55 +128,20 @@ Superseded in detail by EP-Plan-Engine ST-03 (result model), ST-04 (inputs) and 
 
 Grew out of Robert's real basement build (tote measurements below); redesigned 2026-12-06 as a **free-standing** rack (`prototypes/tote-wall-model/`). The full design and golden cases live in `docs/requirements/EP-Tote-Wall/`; they win over this summary.
 
-### Reference tote: Greenmade 27-gal (Costco)
-- Overall width incl. rim: 20.25"
-- Depth: 30"
-- Height with lid: 14.5"
-- Bottom to underside of lip: 12.875"
-- Rim/lip: 1.25"
-
-### Construction concept
-- Back and front frames: a 2x4 stringer laid flat under the bottom row and over the top row, 2x4 uprights on edge between them
-- Bays: 21" clear between uprights (tote rim + ⅜" each side)
-- Rails: 2x4 ripped in half lengthwise, one on each upright inside the bay, tying the frames together; the tote lip rides on the rail top
-- One even gap above the bottom stringer, between totes and under the top stringer; totes slide fully out
-
-### Rail height formula
-`railTop(n) = 1.5 (bottom stringer) + gap + toteLipHeight + (n − 1) × (toteHeight + gap)`
-
-### Golden test (TW-GC-01, confirmed)
-Inputs: 5 bays, 5 rows, gap 1.5", Greenmade 27-gal.
-Expected rail tops (in): **15.875, 31.875, 47.875, 63.875, 79.875**
-Expected overall width (6 uprights + 5 bays): 6 × 1.5 + 5 × 21 = **114"**; overall height **84.5"**
-
-Robert's basement build (rail tops 13⅜ … 74⅜) used the older floor gap / tote gap ladder-frame design and is no longer a golden case.
+A 2x4 rack for 27-gal totes (Greenmade, Costco) that slide in on ripped rails; free-standing with a back brace (default) or screwed to the wall. Default build TW-GC-01: 4 bays × 5 rows, 91½" wide, 84½" tall, all from 8 ft boards. Design, formulas, limits and golden cases: `docs/requirements/EP-Tote-Wall/` (`decisions.md`, `golden-cases.json`). Read them only for a tote wall story.
 
 ---
 
 ## 7. Deployment contract (shared with homelab infra)
 
-- **One app image** `ghcr.io/<owner>/c1x-app` (multi-stage: Angular build → copied into API `wwwroot`)
-- Tags: production `main`, `<version>` and `sha-<short>`; UAT `uat` and `<version>-rc.<n>` (EP-Release-Pipeline)
-- UAT: second stack on the same VM (`deploy/docker-compose.uat.yml`), own database, network and tunnel connector, behind Cloudflare Access; VM steps in `deploy/HANDOFF-uat.md`
-- Listens on **8080** (`ASPNETCORE_URLS=http://+:8080`)
-- Health: `GET /api/v1/health` → 200
-- Env: `ConnectionStrings__Plans`, `ASPNETCORE_ENVIRONMENT=Production`
-- DB: `db` service (`postgres:18-alpine`) on the internal compose network only, never published; the app connects with `Host=db`
-- The homelab side (VM, firewall, tunnel, update timer) is specified in `HOMELAB-c1x-infra.md`; the UAT stack's VM side in [`deploy/HANDOFF-uat.md`](deploy/HANDOFF-uat.md) (Phase B: bring it up, update timer, database reset, checks), after Phase A in `docs/requirements/EP-Release-Pipeline/handoffs/homelab-agent.md`
-
-### CI/CD
-- `.github/workflows/ci.yml` — on PR: restore, build, test, Angular build
-- `.github/workflows/publish.yml` — on push to `main`: build + push image to GHCR (`GITHUB_TOKEN`, `packages: write`); with EP-Release-Pipeline, also tags the release and skips docs-only pushes
-- `.github/workflows/deploy-uat.yml` and `release-gate.yml` — added by EP-Release-Pipeline (UAT button; required check on PRs into `main`)
-- Repo is public (portfolio) → Actions + GHCR free. Keep the GitHub Actions/Packages spending limit at $0.
-- No self-hosted runners (public repo PRs could execute code on the server).
+One app image on GHCR, port 8080, health `GET /api/v1/health`, Postgres never published, no self-hosted runners, GitHub spending limit $0. Full contract (tags, UAT stack, env, workflows): [`docs/deployment.md`](docs/deployment.md). Read it only when a story touches Docker, CI/CD or hosting.
 
 ---
 
 ## 8. Milestones
 
 - **M0 — Walking skeleton:** done (solution, health endpoint, Angular placeholder, Docker, CI/publish, live site).
-- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine and EP-Release-Pipeline → EP-Tote-Wall → EP-Configurator → EP-Builds-and-Guide → EP-Cut-Optimizer → later (fit-within, print pack/PDF, accounts and paid plans, plan #2).
+- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine and EP-Release-Pipeline → EP-Tote-Wall + EP-Model-Viewer (0.3.0) → EP-Configurator (0.4.0) → EP-Builds-and-Guide → EP-Cut-Optimizer → later (fit-within, print pack/PDF, accounts and paid plans, plan #2).
 
 ---
 

@@ -2,11 +2,13 @@
   "epic": "EP-Tote-Wall",
   "plan": "tote-wall@1",
   "notes": [
-    "All lengths in decimal inches. Tests load this file and compare exactly (decimal equality).",
-    "status 'confirmed': Robert signed off at Gate TW-G1 (2026-12-06). Agents must not change expected values.",
-    "Design: the free-standing two-frame rack in prototypes/tote-wall-model (2026-12-06), as amended by decisions.md (derived bay opening and depth, ripRails, treatedBottom, wall step). Robert's basement build is no longer a golden case.",
-    "Inputs not listed take their defaults: ripRails on, treatedBottom on, no ceilingHeight.",
-    "cutList: one entry per part number, role 'cut'. reference: role 'reference' parts. width/thickness are the part's own dimensions (a ripped rail is 1.6875 x 1.5; a whole-2x4 rail is 3.5 x 1.5).",
+    "All lengths in decimal inches. Tests load this file and compare exactly (decimal equality), except angleDegrees (within 0.05).",
+    "status 'confirmed': Robert signed off at Gate TW-G1 (2026-12-07, after recomputing for the back brace, mounting choice and 8 ft default: TW-D4, TW-D12, TW-D23-TW-D28). Agents must not change expected values.",
+    "tier: 'common' = builds from 8 ft boards (the typical DIY purchase) or validation cases; 'edge' = needs 10-16 ft boards or tests a 16 ft limit (TW-D28).",
+    "Inputs not listed take their defaults: bays 4, rows 5, gap 1.5, ripRails on, treatedBottom on, mounting freestanding, no ceilingHeight.",
+    "cutList: one entry per part number, role 'cut', braces included. reference: role 'reference' parts. width/thickness are the part's own dimensions (a ripped rail is 1.6875 x 1.5; a whole-2x4 rail is 3.5 x 1.5).",
+    "boardLengthFeet: the 'Boards' summary value: shortest stock length (8, 10, 12, 16 ft) that every cut part fits (TW-D19).",
+    "braces (free-standing only): one entry per section, left to right: id, partNumber, bays spanned, blank length (long point to long point, rounded down to 1/16), endCut (the plumb end cut's mark back from the long point, nearest 1/16), angleDegrees (display only, 0.1 deg). TW-D23-TW-D27.",
     "validation: every message expected, matched on severity + code + inputKey; an empty list means none. outcome 'invalid' means no parts are generated.",
     "hardware: per TW-D18, unit 'each'; a code absent from the object means that hardware is not in the result. steps: titles in order, per TW-D16."
   ],
@@ -14,12 +16,13 @@
     {
       "id": "TW-GC-01",
       "status": "confirmed",
-      "description": "Default rack: 5 bays x 5 rows, gap 1 1/2, Greenmade 27 gal.",
+      "tier": "common",
+      "description": "Default rack: 4 bays x 5 rows, gap 1 1/2, Greenmade 27 gal, free-standing. Every board is an 8 ft 2x4.",
       "inputs": {
-        "bays": "5",
-        "rows": "5",
         "gap": "1.5",
-        "tote": "greenmade-27"
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5"
       },
       "expected": {
         "outcome": "ok",
@@ -30,15 +33,16 @@
           63.875,
           79.875
         ],
-        "overallWidth": 114,
+        "overallWidth": 91.5,
         "overallHeight": 84.5,
-        "overallDepth": 30,
-        "toteCount": 25,
+        "overallDepth": 31.5,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
         "cutList": [
           {
             "partNumber": "U-01",
             "stock": "2x4",
-            "qty": 12,
+            "qty": 10,
             "length": 81.5,
             "width": 3.5,
             "thickness": 1.5
@@ -47,7 +51,7 @@
             "partNumber": "S-01",
             "stock": "2x4",
             "qty": 2,
-            "length": 114,
+            "length": 91.5,
             "width": 3.5,
             "thickness": 1.5
           },
@@ -55,16 +59,24 @@
             "partNumber": "S-02",
             "stock": "2x4-treated",
             "qty": 2,
-            "length": 114,
+            "length": 91.5,
             "width": 3.5,
             "thickness": 1.5
           },
           {
             "partNumber": "R-01",
             "stock": "2x4",
-            "qty": 50,
+            "qty": 40,
             "length": 30,
             "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 93.75,
+            "width": 3.5,
             "thickness": 1.5
           }
         ],
@@ -72,16 +84,17 @@
           {
             "partNumber": "B-01",
             "stock": "greenmade-27",
-            "qty": 25
+            "qty": 20
           }
         ],
         "hardware": {
-          "screw-3in": 48,
-          "screw-2-5in": 200
+          "screw-3in": 52,
+          "screw-2-5in": 160
         },
         "steps": [
           "Build the back and front frames",
           "Rip and install the rails",
+          "Brace the back",
           "Slide in the totes"
         ],
         "validation": [
@@ -91,18 +104,37 @@
             "inputKey": "rows"
           }
         ],
-        "notices": []
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          }
+        ]
       }
     },
     {
       "id": "TW-GC-02",
       "status": "confirmed",
+      "tier": "common",
       "description": "Smallest rack: 1 bay x 1 row.",
       "inputs": {
-        "bays": "1",
-        "rows": "1",
         "gap": "1.5",
-        "tote": "greenmade-27"
+        "tote": "greenmade-27",
+        "bays": "1",
+        "rows": "1"
       },
       "expected": {
         "outcome": "ok",
@@ -111,8 +143,9 @@
         ],
         "overallWidth": 24,
         "overallHeight": 20.5,
-        "overallDepth": 30,
+        "overallDepth": 31.5,
         "toteCount": 1,
+        "boardLengthFeet": 8,
         "cutList": [
           {
             "partNumber": "U-01",
@@ -145,6 +178,14 @@
             "length": 30,
             "width": 1.6875,
             "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 29.4375,
+            "width": 3.5,
+            "thickness": 1.5
           }
         ],
         "reference": [
@@ -155,27 +196,39 @@
           }
         ],
         "hardware": {
-          "screw-3in": 16,
+          "screw-3in": 20,
           "screw-2-5in": 8
         },
         "steps": [
           "Build the back and front frames",
           "Rip and install the rails",
+          "Brace the back",
           "Slide in the totes"
         ],
         "validation": [],
-        "notices": []
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 1,
+            "length": 29.4375,
+            "endCut": 1.9375,
+            "angleDegrees": 29.3
+          }
+        ]
       }
     },
     {
       "id": "TW-GC-03",
       "status": "confirmed",
+      "tier": "common",
       "description": "3 bays x 4 rows with a 1 in gap.",
       "inputs": {
-        "bays": "3",
-        "rows": "4",
         "gap": "1",
-        "tote": "greenmade-27"
+        "tote": "greenmade-27",
+        "bays": "3",
+        "rows": "4"
       },
       "expected": {
         "outcome": "ok",
@@ -187,8 +240,9 @@
         ],
         "overallWidth": 69,
         "overallHeight": 66,
-        "overallDepth": 30,
+        "overallDepth": 31.5,
         "toteCount": 12,
+        "boardLengthFeet": 8,
         "cutList": [
           {
             "partNumber": "U-01",
@@ -221,6 +275,14 @@
             "length": 30,
             "width": 1.6875,
             "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 93.3125,
+            "width": 3.5,
+            "thickness": 1.5
           }
         ],
         "reference": [
@@ -231,27 +293,39 @@
           }
         ],
         "hardware": {
-          "screw-3in": 32,
+          "screw-3in": 40,
           "screw-2-5in": 96
         },
         "steps": [
           "Build the back and front frames",
           "Rip and install the rails",
+          "Brace the back",
           "Slide in the totes"
         ],
         "validation": [],
-        "notices": []
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 3,
+            "length": 93.3125,
+            "endCut": 2.9375,
+            "angleDegrees": 40.2
+          }
+        ]
       }
     },
     {
       "id": "TW-GC-04",
       "status": "confirmed",
-      "description": "Default 5 x 5 (84 1/2 in tall) under a 72 in ceiling: blocked.",
+      "tier": "common",
+      "description": "Default 4 x 5 (84 1/2 in tall) under a 72 in ceiling: blocked.",
       "inputs": {
-        "bays": "5",
-        "rows": "5",
         "gap": "1.5",
         "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5",
         "ceilingHeight": "72"
       },
       "expected": {
@@ -274,12 +348,13 @@
     {
       "id": "TW-GC-05",
       "status": "confirmed",
-      "description": "Widest Greenmade rack: 8 bays x 5 rows (181 1/2 in, stringers fit a 16 ft board).",
+      "tier": "edge",
+      "description": "Widest Greenmade rack: 8 bays x 5 rows (181 1/2 in). Stringers need 16 ft boards, so the braces may too: two 4-bay braces.",
       "inputs": {
-        "bays": "8",
-        "rows": "5",
         "gap": "1.5",
-        "tote": "greenmade-27"
+        "tote": "greenmade-27",
+        "bays": "8",
+        "rows": "5"
       },
       "expected": {
         "outcome": "ok",
@@ -292,8 +367,9 @@
         ],
         "overallWidth": 181.5,
         "overallHeight": 84.5,
-        "overallDepth": 30,
+        "overallDepth": 31.5,
         "toteCount": 40,
+        "boardLengthFeet": 16,
         "cutList": [
           {
             "partNumber": "U-01",
@@ -326,6 +402,14 @@
             "length": 30,
             "width": 1.6875,
             "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 122.4375,
+            "width": 3.5,
+            "thickness": 1.5
           }
         ],
         "reference": [
@@ -336,12 +420,13 @@
           }
         ],
         "hardware": {
-          "screw-3in": 72,
+          "screw-3in": 92,
           "screw-2-5in": 320
         },
         "steps": [
           "Build the back and front frames",
           "Rip and install the rails",
+          "Brace the back",
           "Slide in the totes"
         ],
         "validation": [
@@ -351,12 +436,31 @@
             "inputKey": "rows"
           }
         ],
-        "notices": []
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 4,
+            "length": 122.4375,
+            "endCut": 2.9375,
+            "angleDegrees": 40.1
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 4,
+            "length": 122.4375,
+            "endCut": 2.9375,
+            "angleDegrees": 40.1
+          }
+        ]
       }
     },
     {
       "id": "TW-GC-06",
       "status": "confirmed",
+      "tier": "common",
       "description": "Custom tote (rim 19 5/8, depth 28 1/2, height 15 1/4, lip 13 1/4), 4 bays x 3 rows.",
       "inputs": {
         "bays": "4",
@@ -377,8 +481,9 @@
         ],
         "overallWidth": 89,
         "overallHeight": 54.75,
-        "overallDepth": 28.5,
+        "overallDepth": 30,
         "toteCount": 12,
+        "boardLengthFeet": 8,
         "cutList": [
           {
             "partNumber": "U-01",
@@ -411,6 +516,14 @@
             "length": 28.5,
             "width": 1.6875,
             "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 68.625,
+            "width": 3.5,
+            "thickness": 1.5
           }
         ],
         "reference": [
@@ -421,27 +534,47 @@
           }
         ],
         "hardware": {
-          "screw-3in": 40,
+          "screw-3in": 52,
           "screw-2-5in": 96
         },
         "steps": [
           "Build the back and front frames",
           "Rip and install the rails",
+          "Brace the back",
           "Slide in the totes"
         ],
         "validation": [],
-        "notices": []
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 68.625,
+            "endCut": 3.625,
+            "angleDegrees": 45.9
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 68.625,
+            "endCut": 3.625,
+            "angleDegrees": 45.9
+          }
+        ]
       }
     },
     {
       "id": "TW-GC-07",
       "status": "confirmed",
+      "tier": "common",
       "description": "Typed gap 1.6 snaps to 1 1/2: same output as TW-GC-01 plus a notice.",
       "inputs": {
-        "bays": "5",
-        "rows": "5",
         "gap": "1.6",
-        "tote": "greenmade-27"
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5"
       },
       "expected": {
         "outcome": "ok",
@@ -465,7 +598,8 @@
     {
       "id": "TW-GC-08",
       "status": "confirmed",
-      "description": "Custom 24 in tote x 8 bays makes a 211 1/2 in rack: longer than a 16 ft stringer.",
+      "tier": "edge",
+      "description": "Custom 24 in tote x 8 bays makes a 211 1/2 in rack: longer than a 16 ft stringer; build two racks.",
       "inputs": {
         "bays": "8",
         "rows": "2",
@@ -491,12 +625,473 @@
     {
       "id": "TW-GC-09",
       "status": "confirmed",
-      "description": "Tallest rack: 5 bays x 6 rows, 100 1/2 in on a 30 in base (tip ratio 3.35).",
+      "tier": "edge",
+      "description": "5 bays x 6 rows free-standing, 100 1/2 in on a 30 in base (tip ratio 3.35): 10 ft boards; braces 3 + 2; tip warning recommends wall mounting.",
       "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "5",
+        "rows": "6"
+      },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875,
+          79.875,
+          95.875
+        ],
+        "overallWidth": 114,
+        "overallHeight": 100.5,
+        "overallDepth": 31.5,
+        "toteCount": 30,
+        "boardLengthFeet": 10,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 12,
+            "length": 97.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 114,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 114,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 60,
+            "length": 30,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 119.375,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-02",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 107.9375,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "greenmade-27",
+            "qty": 30
+          }
+        ],
+        "hardware": {
+          "screw-3in": 62,
+          "screw-2-5in": 240
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Brace the back",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          },
+          {
+            "severity": "warning",
+            "code": "TIP_RISK",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 3,
+            "length": 119.375,
+            "endCut": 4.625,
+            "angleDegrees": 53.0
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-02",
+            "bays": 2,
+            "length": 107.9375,
+            "endCut": 6.75,
+            "angleDegrees": 62.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-10",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Custom tote whose lip height is not below its overall height.",
+      "inputs": {
+        "bays": "2",
+        "rows": "2",
+        "gap": "1.5",
+        "tote": "custom",
+        "customRimWidth": "20",
+        "customDepth": "30",
+        "customHeight": "14",
+        "customLipHeight": "14"
+      },
+      "expected": {
+        "outcome": "invalid",
+        "validation": [
+          {
+            "severity": "error",
+            "code": "TOTE_LIP_INVALID",
+            "inputKey": "customLipHeight"
+          }
+        ],
+        "notices": []
+      }
+    },
+    {
+      "id": "TW-GC-11",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "No table saw: default 4 x 5 with ripRails off. Rails are whole 2x4s on edge.",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5",
+        "ripRails": "false"
+      },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875,
+          79.875
+        ],
+        "overallWidth": 91.5,
+        "overallHeight": 84.5,
+        "overallDepth": 31.5,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 81.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-02",
+            "stock": "2x4",
+            "qty": 40,
+            "length": 30,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 93.75,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "greenmade-27",
+            "qty": 20
+          }
+        ],
+        "hardware": {
+          "screw-3in": 52,
+          "screw-2-5in": 160
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Install the rails",
+          "Brace the back",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-12",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Finished room: default 4 x 5 with treatedBottom off. All four stringers are regular 2x4.",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5",
+        "treatedBottom": "false"
+      },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875,
+          79.875
+        ],
+        "overallWidth": 91.5,
+        "overallHeight": 84.5,
+        "overallDepth": 31.5,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 81.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 40,
+            "length": 30,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 93.75,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "greenmade-27",
+            "qty": 20
+          }
+        ],
+        "hardware": {
+          "screw-3in": 52,
+          "screw-2-5in": 160
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Brace the back",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-13",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Wall-mounted default 4 x 5: no brace, depth 30, wall screws into each stud.",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5",
+        "mounting": "wall"
+      },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875,
+          79.875
+        ],
+        "overallWidth": 91.5,
+        "overallHeight": 84.5,
+        "overallDepth": 30,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 81.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 40,
+            "length": 30,
+            "width": 1.6875,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "greenmade-27",
+            "qty": 20
+          }
+        ],
+        "hardware": {
+          "screw-3in": 40,
+          "screw-2-5in": 160,
+          "wall-screw": 6
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Attach the rack to the wall",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": []
+      }
+    },
+    {
+      "id": "TW-GC-14",
+      "status": "confirmed",
+      "tier": "edge",
+      "description": "Wall-mounted 5 x 6 (100 1/2 in): anchored, so no tip-over warning; no brace.",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
         "bays": "5",
         "rows": "6",
-        "gap": "1.5",
-        "tote": "greenmade-27"
+        "mounting": "wall"
       },
       "expected": {
         "outcome": "ok",
@@ -512,6 +1107,7 @@
         "overallHeight": 100.5,
         "overallDepth": 30,
         "toteCount": 30,
+        "boardLengthFeet": 10,
         "cutList": [
           {
             "partNumber": "U-01",
@@ -561,8 +1157,106 @@
         "steps": [
           "Build the back and front frames",
           "Rip and install the rails",
-          "Slide in the totes",
-          "Attach the rack to the wall (recommended)"
+          "Attach the rack to the wall",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": []
+      }
+    },
+    {
+      "id": "TW-GC-15",
+      "status": "confirmed",
+      "tier": "edge",
+      "description": "Largest custom tote (rim 28, depth 36, height 24, lip 22), 4 bays x 5 rows: uprights need 12 ft boards; braces split 2 + 2 to fit them.",
+      "inputs": {
+        "tote": "custom",
+        "customRimWidth": "28",
+        "customDepth": "36",
+        "customHeight": "24",
+        "customLipHeight": "22",
+        "gap": "1.5",
+        "bays": "4",
+        "rows": "5"
+      },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [
+          25,
+          50.5,
+          76,
+          101.5,
+          127
+        ],
+        "overallWidth": 122.5,
+        "overallHeight": 132,
+        "overallDepth": 37.5,
+        "toteCount": 20,
+        "boardLengthFeet": 12,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 129,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 122.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 122.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 40,
+            "length": 36,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 143.0625,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "custom",
+            "qty": 20
+          }
+        ],
+        "hardware": {
+          "screw-3in": 52,
+          "screw-2-5in": 160
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Brace the back",
+          "Slide in the totes"
         ],
         "validation": [
           {
@@ -576,45 +1270,159 @@
             "inputKey": "rows"
           }
         ],
-        "notices": []
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 143.0625,
+            "endCut": 6.875,
+            "angleDegrees": 62.9
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 143.0625,
+            "endCut": 6.875,
+            "angleDegrees": 62.9
+          }
+        ]
       }
     },
     {
-      "id": "TW-GC-10",
+      "id": "TW-GC-16",
       "status": "confirmed",
-      "description": "Custom tote whose lip height is not below its overall height.",
+      "tier": "edge",
+      "description": "Near both 16 ft limits: largest custom tote, 6 bays x 6 rows (183 in wide, 157 1/2 in tall). Braces 3 + 3 on 16 ft boards.",
       "inputs": {
-        "bays": "2",
-        "rows": "2",
-        "gap": "1.5",
         "tote": "custom",
-        "customRimWidth": "20",
-        "customDepth": "30",
-        "customHeight": "14",
-        "customLipHeight": "14"
+        "customRimWidth": "28",
+        "customDepth": "36",
+        "customHeight": "24",
+        "customLipHeight": "22",
+        "gap": "1.5",
+        "bays": "6",
+        "rows": "6"
       },
       "expected": {
-        "outcome": "invalid",
-        "validation": [
+        "outcome": "ok",
+        "railTops": [
+          25,
+          50.5,
+          76,
+          101.5,
+          127,
+          152.5
+        ],
+        "overallWidth": 183,
+        "overallHeight": 157.5,
+        "overallDepth": 37.5,
+        "toteCount": 36,
+        "boardLengthFeet": 16,
+        "cutList": [
           {
-            "severity": "error",
-            "code": "TOTE_LIP_INVALID",
-            "inputKey": "customLipHeight"
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 14,
+            "length": 154.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 183,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 183,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 72,
+            "length": 36,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 179.875,
+            "width": 3.5,
+            "thickness": 1.5
           }
         ],
-        "notices": []
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "custom",
+            "qty": 36
+          }
+        ],
+        "hardware": {
+          "screw-3in": 72,
+          "screw-2-5in": 288
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Brace the back",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          },
+          {
+            "severity": "warning",
+            "code": "TIP_RISK",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 3,
+            "length": 179.875,
+            "endCut": 5.625,
+            "angleDegrees": 58.0
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 3,
+            "length": 179.875,
+            "endCut": 5.625,
+            "angleDegrees": 58.0
+          }
+        ]
       }
     },
     {
-      "id": "TW-GC-11",
+      "id": "TW-GC-17",
       "status": "confirmed",
-      "description": "No table saw: default 5 x 5 with ripRails off. Rails are whole 2x4s on edge (R-02); everything else as TW-GC-01.",
+      "tier": "edge",
+      "description": "The old default, 5 bays x 5 rows (114 in): stringers need 10 ft boards; braces 3 + 2 fit 10 ft too.",
       "inputs": {
-        "bays": "5",
-        "rows": "5",
         "gap": "1.5",
         "tote": "greenmade-27",
-        "ripRails": "false"
+        "bays": "5",
+        "rows": "5"
       },
       "expected": {
         "outcome": "ok",
@@ -627,8 +1435,9 @@
         ],
         "overallWidth": 114,
         "overallHeight": 84.5,
-        "overallDepth": 30,
+        "overallDepth": 31.5,
         "toteCount": 25,
+        "boardLengthFeet": 10,
         "cutList": [
           {
             "partNumber": "U-01",
@@ -655,88 +1464,28 @@
             "thickness": 1.5
           },
           {
-            "partNumber": "R-02",
-            "stock": "2x4",
-            "qty": 50,
-            "length": 30,
-            "width": 3.5,
-            "thickness": 1.5
-          }
-        ],
-        "reference": [
-          {
-            "partNumber": "B-01",
-            "stock": "greenmade-27",
-            "qty": 25
-          }
-        ],
-        "hardware": {
-          "screw-3in": 48,
-          "screw-2-5in": 200
-        },
-        "steps": [
-          "Build the back and front frames",
-          "Install the rails",
-          "Slide in the totes"
-        ],
-        "validation": [
-          {
-            "severity": "warning",
-            "code": "REACH_HIGH",
-            "inputKey": "rows"
-          }
-        ],
-        "notices": []
-      }
-    },
-    {
-      "id": "TW-GC-12",
-      "status": "confirmed",
-      "description": "Finished room: default 5 x 5 with treatedBottom off. All four stringers are regular 2x4 (S-01); everything else as TW-GC-01.",
-      "inputs": {
-        "bays": "5",
-        "rows": "5",
-        "gap": "1.5",
-        "tote": "greenmade-27",
-        "treatedBottom": "false"
-      },
-      "expected": {
-        "outcome": "ok",
-        "railTops": [
-          15.875,
-          31.875,
-          47.875,
-          63.875,
-          79.875
-        ],
-        "overallWidth": 114,
-        "overallHeight": 84.5,
-        "overallDepth": 30,
-        "toteCount": 25,
-        "cutList": [
-          {
-            "partNumber": "U-01",
-            "stock": "2x4",
-            "qty": 12,
-            "length": 81.5,
-            "width": 3.5,
-            "thickness": 1.5
-          },
-          {
-            "partNumber": "S-01",
-            "stock": "2x4",
-            "qty": 4,
-            "length": 114,
-            "width": 3.5,
-            "thickness": 1.5
-          },
-          {
             "partNumber": "R-01",
             "stock": "2x4",
             "qty": 50,
             "length": 30,
             "width": 1.6875,
             "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 106.6875,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-02",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 93.75,
+            "width": 3.5,
+            "thickness": 1.5
           }
         ],
         "reference": [
@@ -747,12 +1496,13 @@
           }
         ],
         "hardware": {
-          "screw-3in": 48,
+          "screw-3in": 62,
           "screw-2-5in": 200
         },
         "steps": [
           "Build the back and front frames",
           "Rip and install the rails",
+          "Brace the back",
           "Slide in the totes"
         ],
         "validation": [
@@ -762,7 +1512,25 @@
             "inputKey": "rows"
           }
         ],
-        "notices": []
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 3,
+            "length": 106.6875,
+            "endCut": 3.875,
+            "angleDegrees": 47.9
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-02",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          }
+        ]
       }
     }
   ]

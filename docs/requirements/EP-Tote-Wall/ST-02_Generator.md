@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Status | Tracked in [epic.md](epic.md) only |
 | Depends on | ST-01 |
-| Design refs | [decisions.md](decisions.md) TW-D1–TW-D11, TW-D15–TW-D22; platform design doc §5.3 |
+| Design refs | [decisions.md](decisions.md) TW-D1–TW-D11, TW-D15–TW-D27; EP-Plan-Engine PE-D6, PE-D19 (turned parts) and [paper-test.md](../EP-Plan-Engine/paper-test.md) §5; platform design doc §5.3 |
 
 ## Intent
 To turn a user's tote wall inputs into the complete rack (every board with its size, position and part number, plus hardware, build steps and summary numbers), so the user can see, cut and build exactly the rack they configured, because the 3D model, cut list and build guide are all derived from this one output.
@@ -16,12 +16,12 @@ To turn a user's tote wall inputs into the complete rack (every board with its s
 This story is complete when configuring any valid tote wall returns the full result, and the result for every `ok` golden case matches the expected parts, hardware and summary exactly.
 
 ## Verified when
-1. The default 5 × 5 returns 12 uprights at 81½, two 2x4 and two treated stringers at 114, 50 rails and 25 totes, with rail tops 15⅞ … 79⅞.
-2. Every tote sits with its lip on its two rails and an even gap above and below.
+1. The default 4 × 5 returns 10 uprights at 81½, two 2x4 and two treated stringers at 91½, 40 rails, 20 totes and two 2-bay back braces at 93¾, with rail tops 15⅞ … 79⅞, and "Boards: 8 ft".
+2. Every tote sits with its lip on its two rails and an even gap above and below, and each brace runs from the floor at one end of its section to the top of the frame at the other.
 3. Changing 4 × 4 to 5 × 5 keeps every existing part id.
 
 ## Requirements
-1. **Geometry** per TW-D1–TW-D11 and TW-D22, using the shared `ToteWallGeometry` from ST-01. `pitch = T + o`; `S` = top stringer bottom; rail height `rw` = `(W − k) / 2` (1 11/16, `k` = 0.125) when `ripRails` is on, `W` (3½) when off; b is 0-based in formulas, i = 0 … B.
+1. **Geometry** per TW-D1–TW-D11, TW-D22 and TW-D23–TW-D27, using the shared `ToteWallGeometry` from ST-01. `pitch = T + o`; `S` = top stringer bottom; rail height `rw` = `(W − k) / 2` (1 11/16, `k` = 0.125) when `ripRails` is on, `W` (3½) when off; b is 0-based in formulas, i = 0 … B. **`zb`** = `T` when free-standing, 0 when wall-mounted (TW-D25): add `zb` to every Z in the table below.
 2. **Parts** (ids TW-D21, part numbers TW-D15, display hints TW-D20, steps TW-D16), all role `cut` unless stated:
 
    | Part | Per | Stock | L × W × Th | Orientation (X / Y / Z) | Min corner (back / front) |
@@ -32,22 +32,25 @@ This story is complete when configuring any valid tote wall returns the full res
    | Left rail `R-01` (ripped) or `R-02` (whole) | bay × row | 2x4 | d × rw × T | Th / W / L | (T + b·pitch, railTop − rw, 0) |
    | Right rail, same | bay × row | 2x4 | d × rw × T | Th / W / L | ((b + 1)·pitch − T, railTop − rw, 0) |
    | Tote `B-01` (role `reference`) | bay × row | tote id or `custom` | d × r × h | W / Th / L | (T + b·pitch + (o − r)/2, railTop − L, 0) |
+   | Back brace `X-NN` (free-standing only) | section s | 2x4 | Lb × W × T | L / W / Th, `Rotation { Run, Rise }`, clips `UMinVMax` and `UMaxVMin` (DU, DV = W) | (u 0, v 0) corner at (x0, T, 0), on top of the bottom stringer, where x0 = the section's first upright × pitch; `Min` is the turned blank's bounding-box minimum (EP-Plan-Engine CR-A), Z `0 … T`, no `zb` |
 
-   (Ids use 1-based b and n. For the tote, length = d, width = r, thickness = h, oriented so r runs along X, h along Y, d along Z. Totes carry the container hints in TW-D20.)
-3. **Hardware** per TW-D18 with codes and names: `screw-3in` "3 in construction screws"; `screw-2-5in` "2 1/2 in construction screws"; `wall-screw` "1/4 x 3 1/2 in structural screws", only when `TIP_RISK` fires. No sill gasket.
+   (Ids use 1-based b, n and s. For the tote, length = d, width = r, thickness = h, oriented so r runs along X, h along Y, d along Z. Totes carry the container hints in TW-D20. Brace sections, `Lb`, Rise, Run and DU per TW-D24 and TW-D26.)
+3. **Hardware** per TW-D18 with codes and names: `screw-3in` "3 in construction screws" (frames, plus braces when free-standing); `screw-2-5in` "2 1/2 in construction screws"; `wall-screw` "1/4 x 3 1/2 in structural screws", only when wall-mounted. No sill gasket.
 4. **Steps** per TW-D16 with these plain titles and hardware codes:
    1. "Build the back and front frames" (`screw-3in`).
    2. "Rip and install the rails", or "Install the rails" when `ripRails` is off (`screw-2-5in`).
-   3. "Slide in the totes" (none).
-   4. Only when `TIP_RISK` fires: "Attach the rack to the wall (recommended)" (`wall-screw`; no parts).
-5. **Summary** per TW-D19: `overallWidth` (in, headline, label "Wide"), `toteCount` (count, headline, label "Totes"), `overallHeight` (in, "Tall"), `overallDepth` (in, "Deep"), `railHeights` table (columns "Row", "Rail top"; one row per rail row, bottom first).
+   3. Free-standing: "Brace the back" (`screw-3in`; the brace parts). Wall-mounted: "Attach the rack to the wall" (`wall-screw`; no parts).
+   4. "Slide in the totes" (none).
+5. **Summary** per TW-D19: `overallWidth` (in, headline, label "Wide"), `toteCount` (count, headline, label "Totes"), `overallHeight` (in, "Tall"), `overallDepth` (in, "Deep"), `boardLength` (ft, "Boards": the shortest `2x4` stock length every cut part fits, braces included; uses EP-Plan-Engine CR-09's feet unit), `railHeights` table (columns "Row", "Rail top"; one row per rail row, bottom first).
 6. Output order: parts grouped by step, then by id; deterministic across calls.
-7. Not in this story: cut-list grouping and stock counts (EP-Builds-and-Guide), optimization, step text beyond plain titles, any `web/` change.
+7. **Front-end fixture (EP-Model-Viewer MV-D8):** commit the API's configure response for the default build (no inputs, the same as TW-GC-01) as `web/src/testing/fixtures/tote-wall-default.json`, produced by the real endpoint, with a test that fails if it no longer matches what the endpoint returns. This is the only file this story adds under `web/`.
+8. Not in this story: cut-list grouping and stock counts, showing end-cut marks and angles (EP-Builds-and-Guide, PE-D20), optimization, step text beyond plain titles, any `web/` change other than the fixture in requirement 7.
 
 ## Assumptions
 - ST-01 is done: the plan is registered, validates, and `ToteWallGeometry` exists.
 - EP-Plan-Engine's result model and `PlanResultChecker` (ST-03) are available.
-- Gate TW-G1 passed (2026-12-06): every decision and golden case is confirmed.
+- Gate TW-G1 passed (2026-12-06) and, after the brace reopening, again: every decision and golden case is confirmed.
+- EP-Plan-Engine's turned parts (CR-A, built in ST-03 and released in 0.1.0) are available: `InPlaneRotation`, clips, the decimal square root and the checker's floor rule.
 
 ## Acceptance criteria
 1. **ST-02.AC1** For every golden case with `outcome: ok`, rail tops, overall width/height/depth and tote count in the summary equal the expected values exactly.
@@ -58,10 +61,15 @@ This story is complete when configuring any valid tote wall returns the full res
    - no two `cut` parts overlap in volume;
    - each rail's top equals its row's rail top, and its side face is flush against an upright's inside face;
    - every tote's lip lands on its rails (tote min Y + L = rail top) with ⅜" play each side of the rim;
-   - the bottom row's totes sit `gap` above the bottom stringer's top, and the top row's lids sit `gap` below the top stringer.
+   - the bottom row's totes sit `gap` above the bottom stringer's top, and the top row's lids sit `gap` below the top stringer;
+   - each brace's lowest point is at Y `T` (top of the bottom stringer) at its section's left outer face, its highest point is within 1/16 below `S` (underside of the top stringer) at the right outer face, its ends are plumb within 1/16, and it lies wholly in Z `0 … T` (behind every other part).
 6. **ST-02.AC6** Part ids for a 5 × 5 configuration are a superset of those for 4 × 4 (ids stable across resizes).
 7. **ST-02.AC7** TW-GC-07's output equals TW-GC-01's (parts, hardware, steps, summary).
 8. **ST-02.AC8** TW-GC-11 (no table saw) has the same part ids, rail tops and positions in X and Z as TW-GC-01; only rail height, part number and step 2's title differ. TW-GC-12 (untreated) differs from TW-GC-01 only in the bottom stringers' stock, part number and display hint.
+9. **ST-02.AC9** For every case with `braces`, each brace's id, part number, bays spanned, length and end cut (the clips' DU) equal the expected values exactly, and `atan(Rise / Run)` in degrees is within 0.05 of `angleDegrees`.
+10. **ST-02.AC10** TW-GC-13 (wall-mounted) has no brace parts, and every other part is TW-GC-01's part moved −1½ in Z; same ids otherwise.
+11. **ST-02.AC11** Brace sections follow TW-D24: the default (TW-GC-01) gets 2 + 2 on 8 ft boards; TW-GC-17 (5 × 5) gets 3 + 2 on the 10 ft boards its stringers need; TW-GC-05 (8 bays) gets 4 + 4; TW-GC-15 gets 2 + 2 on the 12 ft boards its uprights need. In every case `boardLengthFeet` is the same with and without the braces.
+12. **ST-02.AC12** For every `ok` case, the `boardLength` summary value equals `expected.boardLengthFeet`.
 
 ## Questions
 (none)

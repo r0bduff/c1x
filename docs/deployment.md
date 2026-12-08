@@ -1,0 +1,19 @@
+# Deployment contract (shared with homelab infra)
+
+Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads short. Read this when a story touches Docker, CI/CD, hosting or configuration.
+
+- **One app image** `ghcr.io/<owner>/c1x-app` (multi-stage: Angular build → copied into API `wwwroot`)
+- Tags: production `main`, `<version>` and `sha-<short>`; UAT `uat` and `<version>-rc.<n>` (EP-Release-Pipeline)
+- UAT: second stack on the same VM (`deploy/docker-compose.uat.yml`), own database, network and tunnel connector, behind Cloudflare Access; VM steps in `deploy/HANDOFF-uat.md`
+- Listens on **8080** (`ASPNETCORE_URLS=http://+:8080`)
+- Health: `GET /api/v1/health` → 200
+- Env: `ConnectionStrings__Plans`, `ASPNETCORE_ENVIRONMENT=Production`
+- DB: `db` service (`postgres:18-alpine`) on the internal compose network only, never published; the app connects with `Host=db`
+- The homelab side (VM, firewall, tunnel, update timer) is specified in `HOMELAB-c1x-infra.md`; the UAT stack's VM side in [`deploy/HANDOFF-uat.md`](../deploy/HANDOFF-uat.md) (Phase B: bring it up, update timer, database reset, checks), after Phase A in [`docs/requirements/EP-Release-Pipeline/handoffs/homelab-agent.md`](requirements/EP-Release-Pipeline/handoffs/homelab-agent.md)
+
+## CI/CD
+- `.github/workflows/ci.yml` — on PR: restore, build, test, Angular build
+- `.github/workflows/publish.yml` — on push to `main`: build + push image to GHCR (`GITHUB_TOKEN`, `packages: write`); with EP-Release-Pipeline, also tags the release and skips docs-only pushes
+- `.github/workflows/deploy-uat.yml` and `release-gate.yml` — added by EP-Release-Pipeline (UAT button; required check on PRs into `main`)
+- Repo is public (portfolio) → Actions + GHCR free. Keep the GitHub Actions/Packages spending limit at $0.
+- No self-hosted runners (public repo PRs could execute code on the server).
