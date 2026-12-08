@@ -94,4 +94,21 @@ public class ToteWallApiTests
             response.Items("validation").Select(m => (m.Str("severity"), m.Str("code"), m.Str("inputKey"))));
         Assert.Contains(response.Items("validation"), m => m.Str("code") == "CEILING_EXCEEDED");
     }
+
+    [Fact]
+    public async Task ST05_AC1_TheShowcaseListsTheFourBuildsInOrder_EachWithItsGoldenCasesInputs()
+    {
+        using var app = App();
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/tote-wall");
+
+        (string Name, string CaseId)[] expected =
+            [("Default", "TW-GC-01"), ("Three by four", "TW-GC-03"), ("Five wide", "TW-GC-17"), ("On the wall", "TW-GC-13")];
+        var showcase = plan.Items("showcase");
+        Assert.Equal(expected.Select(e => e.Name), showcase.Select(p => p.Str("name")));
+        foreach (var (preset, (_, caseId)) in showcase.Zip(expected))
+        {
+            var inputs = preset.GetProperty("inputs").EnumerateObject().ToDictionary(i => i.Name, i => i.Value.GetString()!);
+            Assert.Equal(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(caseId)).OrderBy(p => p.Key), inputs.OrderBy(p => p.Key));
+        }
+    }
 }
