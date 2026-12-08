@@ -1,2 +1,6 @@
 # Story Stick scripts run under bash; keep them LF on Windows checkouts.
 .claude/scripts/*.sh text eol=lf
+# Generated API description and types (`npm run api:generate`): LF everywhere, so a rebuild on
+# Windows shows no change.
+web/src/app/api/openapi.json text eol=lf
+web/src/app/api/schema.ts text eol=lf

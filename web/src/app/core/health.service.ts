@@ -1,18 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
+import type { Health } from '../api/models';
 
 /**
- * The JSON HealthController returns (EP-Release-Pipeline/ST-01): the app is up, and which build
- * it is. Every field but `status` is optional here so an older API, or a bad response, simply
- * shows nothing. Later this hand-written type is replaced by the generated OpenAPI client.
+ * What GET /api/v1/health returns (EP-Release-Pipeline/ST-01), from the API's description. Every
+ * field but `status` is optional here so an older API, or a bad response, simply shows nothing.
  */
-export interface HealthResponse {
-  status: string;
-  version?: string;
-  commit?: string;
-  builtAt?: string;
-  environment?: string;
-}
+export type HealthResponse = Partial<Health> & Pick<Health, 'status'>;
 
 /** What the banner and the footer show (ST-04): a UAT/Development banner, or the production version. */
 export type BuildDisplay =
