@@ -16,7 +16,7 @@ To let the user tap or click a tote so it slides out of the rack with a small po
 This story is complete when tapping or clicking any container part on `/tote-wall` slides it out with a pop-up showing its name and size, and tapping again puts it back, on phone and desktop.
 
 ## Verified when
-1. Clicking a tote slides it smoothly out the front about two-thirds of its depth; a pop-up reads "Greenmade 27 gal tote" and "20¼ wide × 30 deep × 14½ tall in".
+1. Clicking a tote slides it smoothly out the front about two-thirds of its depth; a pop-up reads "Greenmade 27 gal tote" and `20 1/4" wide × 30" deep × 14 1/2" tall`.
 2. Clicking it again, the close button, or anywhere else slides it back and closes the pop-up; clicking another tote swaps.
 3. On a phone, a tap does it; a sideways drag still turns the model without opening anything.
 
@@ -34,7 +34,7 @@ This story is complete when tapping or clicking any container part on `/tote-wal
 - ST-04 and ST-07 are done; tote parts carry names (EP-Tote-Wall ST-05); `PartDto` has `lengthText`, `widthText`, `thicknessText` (EP-Plan-Engine ST-08).
 
 ## Acceptance criteria
-1. **ST-10.AC1** Given the default fixture, when a tote is clicked, then it ends 20 in further out in +Z (two-thirds of 30, within 0.01 in) and the pop-up shows "Greenmade 27 gal tote" and "20¼ wide × 30 deep × 14½ tall in" as the API texts them.
+1. **ST-10.AC1** Given the default fixture, when a tote is clicked, then it ends 20 in further out in +Z (two-thirds of 30, within 0.01 in) and the pop-up shows "Greenmade 27 gal tote" and `20 1/4" wide × 30" deep × 14 1/2" tall`, exactly as the API texts them (drawn fractions come in EP-Configurator ST-07, 0.4.0).
 2. **ST-10.AC2** Given a tote out, when it, the close button, Escape or empty space is clicked, then it returns to its place and the pop-up closes; when another tote is clicked, the first returns and the second slides out.
 3. **ST-10.AC3** Given a click on a non-container part, then nothing happens.
 4. **ST-10.AC4** Given the phone project, a tap on a tote opens the bottom sheet within the 375 px width; a 30 px sideways drag starting on a tote turns the model and opens nothing.
