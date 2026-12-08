@@ -536,7 +536,7 @@ export interface components {
             text: string;
         };
         /** @enum {string} */
-        SummaryUnit: "in" | "count" | "sqft";
+        SummaryUnit: "in" | "count" | "sqft" | "ft";
         SummaryValueDto: components["schemas"]["SummaryValueDtoSingleSummaryValueDto"] | components["schemas"]["SummaryValueDtoTableSummaryValueDto"];
         SummaryValueDtoSingleSummaryValueDto: {
             /** @enum {string} */
