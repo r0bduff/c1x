@@ -46,4 +46,29 @@ This story is complete when the UAT smoke check fails on any rc whose tote wall 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**Built** (all in `tests/Plans.Uat.Tests`; no app code changed):
+- `ToteWallTests.cs`: the live checks, in the shared UAT collection, each limited to 10 s.
+- `ToteWallComparison.cs`: compares a configure response with a golden case and returns one line per difference (`TW-GC-01 overallWidth: expected 92.5, got 91.5`). All differences are reported together.
+- `ToteWallComparisonTests.cs`: tests the comparison without a site, against the recorded default response (`web/src/testing/fixtures/tote-wall-default.json`, kept current by ST-02 Req 7).
+- `UatFixture.cs`: added `PostJson` and `GetPage`; all three requests share one status and Access-refusal check.
+- The project links `golden-cases.json`; `docs/qa/README.md` says what the new checks cover.
+
+**Decided where the story left it open:**
+- The plan id and version come from the golden file's `plan` field (`tote-wall@1`). "Live" is the one literal, from AC1.
+- The API doesn't say how many bays a brace crosses, so the check works it out from the brace's length, width and angle and the spacing of the back uprights.
+- An invalid case (TW-GC-04) must also return no parts and no hardware.
+- A brace is any part whose id starts `brace-` or whose part number starts `X-`.
+- A page counts as the app if it is `text/html` and contains `<app-root`.
+- TW-GC-13 is checked only for what Req 3.3 and AC3 name (outcome, validation, no braces, hardware), not its cut list.
+
+**Proof by AC** (tests in `tests/Plans.Uat.Tests`):
+- AC1: `ST04_AC1_UatListsTheToteWallAsALivePlan`.
+- AC2: `ST04_AC2_TheDefaultToteWallInUatMatchesTWGC01`; offline `ST04_AC2_TheRecordedDefaultBuildMatchesTWGC01`.
+- AC3: `ST04_AC3_ARackTallerThanTheCeiling…`, `ST04_AC3_AWallMountedToteWall…`.
+- AC4: `ST04_AC4_ThePageAnswersThroughAccessWithTheApp` (`/` and `/tote-wall`).
+- AC5: the `ST04_AC5_…` tests (each expected value changed in turn). Also checked once against UAT with the build-output copy of the golden file changed: the check failed with the line above.
+
+**Run against UAT** on `0.3.0-rc.8` (commit `c1f63e2`): 42 passed, 0 failed. CI's "UAT stack starts" job runs the same project against a fresh stack.
+
+**Not done:** nothing. The offline tests are not part of `dotnet test Plans.sln`; they run with the UAT project (and so in that CI job).
