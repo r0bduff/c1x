@@ -37,8 +37,14 @@ public sealed class ToteWallGeometry
     /// <summary>The id a custom tote is given, matching the reserved catalog value.</summary>
     public const string CustomToteId = CatalogRefInput.Custom;
 
-    /// <summary>A custom tote's rim thickness: shown in the viewer only, never used for fit (TW-D13).</summary>
-    private const decimal CustomRimThickness = 1.25m;
+    /// <summary>Space between the tote's body and each rail, one side (TW-D6, TW-D29).</summary>
+    public const decimal BodyClearance = 0.125m;
+
+    /// <summary>
+    /// The least the lip may overlap each rail (TW-D7, TW-D29). A custom tote that can't reach it
+    /// is blocked as <c>TOTE_RIM_TOO_NARROW</c> (TW-D14 rule 1b).
+    /// </summary>
+    public const decimal MinLipOverlap = 0.75m;
 
     private const decimal SixteenthsPerInch = 16m;
 
@@ -58,8 +64,7 @@ public sealed class ToteWallGeometry
         FreeStanding = inputs.GetChoice(Keys.Mounting) == MountingOptions.FreeStanding;
         Tote = ResolveTote(inputs, reference);
 
-        // TW-D6: the rim keeps clear of each upright, so the opening is the rim plus play each side.
-        BayOpening = Tote.RimWidth + 2 * RimClearance;
+        BayOpening = BayOpeningFor(Tote, Thickness);
         Pitch = Thickness + BayOpening;
 
         // TW-D10, TW-D2, TW-D25
@@ -92,8 +97,32 @@ public sealed class ToteWallGeometry
     }
 
     /// <summary>
+    /// Clear width of one bay, upright to upright (TW-D6, amended by ST-03): wide enough that the
+    /// rim keeps <see cref="RimClearance"/> to each upright and the body (rim width less the
+    /// overhang on both sides) keeps <see cref="BodyClearance"/> to each rail, whichever needs more.
+    /// Static so validation can test a tote before the rest of the geometry is worked out.
+    /// </summary>
+    /// <param name="tote">The tote; <see cref="ToteSpec.RimThickness"/> is its rim overhang.</param>
+    /// <param name="thickness">The 2x4's thickness, which the rails take from the bay (<c>T</c>).</param>
+    public static decimal BayOpeningFor(ToteSpec tote, decimal thickness)
+    {
+        ArgumentNullException.ThrowIfNull(tote);
+        var bodyWidth = tote.RimWidth - 2 * tote.RimThickness;
+        return Math.Max(
+            tote.RimWidth + 2 * RimClearance,
+            bodyWidth + 2 * BodyClearance + 2 * thickness);
+    }
+
+    /// <summary>How far the tote's lip rests on each rail (TW-D7): its rim width less the gap between the rails, shared by two sides.</summary>
+    public static decimal LipOverlapFor(ToteSpec tote, decimal thickness)
+    {
+        ArgumentNullException.ThrowIfNull(tote);
+        return (tote.RimWidth - (BayOpeningFor(tote, thickness) - 2 * thickness)) / 2;
+    }
+
+    /// <summary>
     /// The tote the rack is built around (EP-Tote-Wall/ST-01 Req 5): the catalog's spec, or one
-    /// built from the four custom measurements.
+    /// built from the custom measurements, whose rim thickness is the rim overhang (ST-03 Req 2).
     /// </summary>
     public static ToteSpec ResolveTote(NormalizedInputs inputs, ReferenceValues reference)
     {
@@ -111,7 +140,7 @@ public sealed class ToteWallGeometry
             Depth = inputs.GetNumber(Keys.CustomDepth)!.Value,
             HeightWithLid = inputs.GetNumber(Keys.CustomHeight)!.Value,
             LipHeight = inputs.GetNumber(Keys.CustomLipHeight)!.Value,
-            RimThickness = CustomRimThickness,
+            RimThickness = inputs.GetNumber(Keys.CustomRimOverhang)!.Value,
             Verified = false,
         };
     }

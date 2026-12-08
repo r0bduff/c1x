@@ -21,7 +21,7 @@ public class ToteWallGeneratorTests
     private const decimal Sixteenth = 0.0625m;
     private const double Tolerance = 1e-9;
 
-    /// <summary>Every golden case that builds a rack and doesn't need the rim-overhang input (ST-03).</summary>
+    /// <summary>Every golden case that builds a rack, including the rim overhang one (TW-GC-19, ST-03).</summary>
     public static TheoryData<string> OkCases()
     {
         var data = new TheoryData<string>();
