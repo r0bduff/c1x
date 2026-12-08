@@ -246,6 +246,8 @@ internal static class ToteWallGenerator
     {
         var tote = g.Tote;
         var hints = new ContainerHints(tote.LipHeight, tote.RimThickness, ToteBottomInsetX, ToteBottomInsetZ);
+        // TW-D31: the tote pop-up shows this name, so it's the tote's own, not the catalog row's label.
+        var name = tote.Id == ToteWallGeometry.CustomToteId ? "Custom tote" : $"{tote.Brand} {tote.Model} tote";
 
         for (var b = 0; b < g.Bays; b++)
         {
@@ -255,7 +257,7 @@ internal static class ToteWallGenerator
                 {
                     Id = $"tote-b{b + 1}-r{n}",
                     PartNumber = ToteNumber,
-                    Name = tote.DisplayName,
+                    Name = name,
                     Role = PartRole.Reference,
                     Stock = tote.Id,
                     Length = tote.Depth, Width = tote.RimWidth, Thickness = tote.HeightWithLid,
