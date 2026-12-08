@@ -71,6 +71,7 @@ Below 900px: the model sticks to the top of the screen at about 40% of the heigh
 | ST-04 | Messages | Errors on their input and blocking; warnings in the advisory box; notices beside the changed input; the invalid state of the model. |
 | ST-05 | Copy link (if agreed) | "Share this build": the page URL in mono and a Copy link button. |
 | ST-06 | UAT checks | QA agent checks for the configurator against the tote wall golden cases through the live page, at both sizes; Robert signs off on his phone. |
+| [ST-07](ST-07_Fractions-on-screen.md) | Fractions look like fractions on screen (written 2026-12-08) | Every length the engine sends draws its fraction built up (`91½"`, `2⁵⁄₁₆"`), sixteenths included, no ready-made glyphs (PE-D26); summary, dimension lines, tote pop-up; screen readers and copy get the plain text. |
 
 ## Open questions (for Robert)
 1. **Mockup refresh.** The approved mockup shows the old inputs (Floor gap, Tote gap). The plan now also has rip rails, treated bottom, mounting, ceiling height and custom tote sizes. Refresh the mockup first, or write generic control rules (number → stepper, bool → switch, choice → pill toggle, catalog → select) in the house style and let the builder follow them?
