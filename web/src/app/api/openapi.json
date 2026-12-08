@@ -1513,7 +1513,8 @@
         "enum": [
           "in",
           "count",
-          "sqft"
+          "sqft",
+          "ft"
         ],
         "type": "string"
       },
