@@ -29,6 +29,12 @@
        and loads it with GoldenCases.Load("EP-Tote-Wall"). -->
   <ItemGroup>
     <Compile Include="..\Plans.Core.Tests\GoldenCases.cs" Link="Shared\GoldenCases.cs" />
+    <None Include="..\..\docs\requirements\EP-Tote-Wall\golden-cases.json"
+          Link="GoldenCases\EP-Tote-Wall.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The endpoint's recorded answer for the default build (EP-Tote-Wall/ST-02 Req 7), so the
+         tote wall comparison can be tested without a UAT site. -->
+    <None Include="..\..\web\src\testing\fixtures\tote-wall-default.json"
+          Link="Fixtures\tote-wall-default.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -52,6 +52,8 @@ dotnet test tests/Plans.Uat.Tests
 
 What they check: `GET /api/v1/health` returns 200 with `environment: UAT` and exactly that version, and `GET /api/v1/plans` returns 200. They send the Access headers for you.
 
+Tote wall checks (EP-Tote-Wall/ST-04): the plan is listed as Live; the default build matches golden case TW-GC-01; TW-GC-04 (ceiling) and TW-GC-13 (wall-mounted) answer as their cases say; and `/` and `/tote-wall` show the app. A mismatch is one line per value, e.g. `TW-GC-01 overallWidth: expected 91.5, got 92`.
+
 | You see | Meaning |
 |---|---|
 | `Passed!` | UAT is up, private, and running the build you expected. |
