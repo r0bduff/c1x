@@ -1,0 +1,24 @@
+/*
+ * Charcoal band with an orange rule and orange label: clearly not the production site, which
+ * has no dark bar at the top (EP-Release-Pipeline/ST-04 Req 2). Brand tokens only.
+ */
+:host {
+  display: block;
+  /* Stays at the top while scrolling: the build is always in view (and in any screenshot), and the
+     home page's fixed link bar can always sit just below it. */
+  position: sticky;
+  top: 0;
+  z-index: 20; /* above the home page's grid opener and its fixed link bar */
+}
+
+.env-banner {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-8) var(--space-16);
+  background: var(--blade);
+  color: var(--orange); /* about 5.4:1 on --blade; neither token changes in dark mode */
+  border-bottom: 3px solid var(--orange);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere; /* wraps rather than overflowing below 360 px */
+}
