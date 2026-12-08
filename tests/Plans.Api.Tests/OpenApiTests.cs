@@ -35,7 +35,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "inputs", "notices", "validation", "reference", "parts", "hardware", "steps", "summary"],
+            ["plan", "outcome", "inputs", "notices", "validation", "reference", "parts", "hardware", "steps", "summary", "extent"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
@@ -102,6 +102,27 @@ public class OpenApiTests
         // Never null.
         Assert.Equal("string", properties.GetProperty("lengthText").Str("type"));
         Assert.Equal("array", properties.GetProperty("cuts").Str("type"));
+    }
+
+    [Fact]
+    public async Task CR11_AC3_TheConfigureResponseSchemaHasExtent()
+    {
+        var document = await Document();
+        var response = Schema(document, "ConfigureResponseDto");
+
+        // Always present on the wire, and null when the result is invalid.
+        Assert.Contains("extent", Required(response));
+        var extent = response.GetProperty("properties").GetProperty("extent");
+        Assert.Contains(extent.Items("oneOf"), s => s.TryGetProperty("type", out var t) && t.GetString() == "null");
+        var reference = Assert.Single(extent.Items("oneOf"), s => s.TryGetProperty("$ref", out _));
+
+        var schema = Schema(document, RefName(reference));
+        Assert.Equal(["min", "size", "widthText", "heightText", "depthText"], Required(schema));
+        var properties = schema.GetProperty("properties");
+        Assert.Equal("Vec3Dto", RefName(properties.GetProperty("min")));
+        Assert.Equal("Vec3Dto", RefName(properties.GetProperty("size")));
+        foreach (var text in new[] { "widthText", "heightText", "depthText" })
+            Assert.Equal("string", properties.GetProperty(text).Str("type"));
     }
 
     [Fact]

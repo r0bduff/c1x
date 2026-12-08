@@ -93,6 +93,29 @@ public class ConfigureTests
     }
 
     [Fact]
+    public async Task CR11_AC2_TheResponseCarriesTheOverallExtentWithItsText()
+    {
+        // test-shelf, defaults: 30" wide, sides 46 1/2" tall, 11 1/4" deep, nothing turned.
+        var result = await Configure("""{ "inputs": { "width": "30" } }""");
+
+        var extent = result.GetProperty("extent");
+        AssertVec(extent.GetProperty("min"), 0, 0, 0);
+        AssertVec(extent.GetProperty("size"), 30m, 46.5m, 11.25m);
+        Assert.Equal("30\"", extent.Str("widthText"));
+        Assert.Equal("46 1/2\"", extent.Str("heightText"));
+        Assert.Equal("11 1/4\"", extent.Str("depthText"));
+    }
+
+    [Fact]
+    public async Task CR11_AC4_AnInvalidResultHasNoExtent()
+    {
+        var result = await Configure("""{ "inputs": { "width": "45" } }""");
+
+        Assert.Equal("invalid", result.Str("outcome"));
+        Assert.Equal(JsonValueKind.Null, result.GetProperty("extent").ValueKind);
+    }
+
+    [Fact]
     public async Task ST08_Req3_ReturnsTheCanonicalInputsAndTheReferenceSnapshot()
     {
         var result = await Configure("""{ "inputs": { "tote": "hdx-27" } }""");
