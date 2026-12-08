@@ -1,4 +1,5 @@
 using Plans.Core.Engine;
+using Plans.Core.Plans.ToteWall;
 
 namespace Plans.Api.Configuration;
 
@@ -16,7 +17,8 @@ public static class PlansServiceCollectionExtensions
     /// </remarks>
     public static IServiceCollection AddPlans(this IServiceCollection services)
     {
-        // Real plans go here (none yet: EP-Tote-Wall adds the first).
+        // Real plans go here, one line per version.
+        services.AddSingleton<IPlanGenerator, ToteWallV1>();
 
         services.AddSingleton<IPlanCatalog>(sp => new PlanCatalog(sp.GetServices<IPlanGenerator>()));
         services.AddSingleton<PlanEngine>();
