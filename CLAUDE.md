@@ -1,6 +1,6 @@
 # C1X (Cut Once) — Parametric Woodworking Plan Configurator
 
-**Brand:** Cut Once, short form **C1X**. Named after the tender that ferries out to Robert's dad's boat, *Measure Twice* (M2X). Design system: see `docs/design/` (start with `README.md`, then `SPEC.md`). Saw-blade "Cut Once" logo top-left in the site header, C1X banner in the footer, C1X icon for the favicon. Orange #F47A3C on off-white #FBFBF8, charcoal plan folders, pill-rounded controls, a drafting-grid home opener. Always use the tokens in `docs/design/brand/c1x-tokens.css` (copied to `web/src/styles/`).
+**Brand:** Cut Once, short form **C1X**. Named after the tender that ferries out to Robert's dad's boat, *Measure Twice* (M2X). Design system: see `docs/design/` (start with `README.md`, then `SPEC.md`). Saw-blade "Cut Once" logo top-left in the site header, C1X banner in the footer and as the favicon. Orange #F47A3C on off-white #FBFBF8, charcoal plan folders, pill-rounded controls, a drafting-grid home opener. Always use the tokens in `docs/design/brand/c1x-tokens.css` (copied to `web/src/styles/`).
 
 Live at **c1x.duffhome.net**. A user picks a plan (v1: a 27-gallon tote storage wall), adjusts parameters within limits, sees a live 3D model, and downloads a cut list / shopping list / instructions. Goals: simple, straightforward adjustment and design. Later: more plans, PDF export, possible monetization.
 
