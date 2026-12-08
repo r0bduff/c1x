@@ -32,7 +32,7 @@ This story is complete when configuring any valid tote wall returns the full res
    | Left rail `R-01` (ripped) or `R-02` (whole) | bay × row | 2x4 | d × rw × T | Th / W / L | (T + b·pitch, railTop − rw, 0) |
    | Right rail, same | bay × row | 2x4 | d × rw × T | Th / W / L | ((b + 1)·pitch − T, railTop − rw, 0) |
    | Tote `B-01` (role `reference`) | bay × row | tote id or `custom` | d × r × h | W / Th / L | (T + b·pitch + (o − r)/2, railTop − L, 0) |
-   | Back brace `X-NN` (free-standing only) | section s | 2x4 | Lb × W × T | L / W / Th, `Rotation { Run, Rise }`, clips `UMinVMax` and `UMaxVMin` (DU, DV = W) | (u 0, v 0) corner at (x0, T, 0), on top of the bottom stringer, where x0 = the section's first upright × pitch; `Min` is the turned blank's bounding-box minimum (EP-Plan-Engine CR-A), Z `0 … T`, no `zb` |
+   | Back brace `X-NN` (free-standing only) | section s | 2x4 | Lb × W × T | L / W / Th, `Rotation { Run, Rise }`, clips `UMinVMax` and `UMaxVMin` (DU, DV = W) | (u 0, v 0) corner at (x0, T, 0), on top of the bottom stringer, where x0 = the section's first upright × pitch; `Min` is the turned blank's bounding-box minimum (EP-Plan-Engine CR-A): `Min = (x0 − W·sinθ, T, 0)` with sinθ = Rise / √(Rise² + Run²) (so brace-1's `Min.X` is negative: that is cut-off waste); Z `0 … T`, no `zb` |
 
    (Ids use 1-based b, n and s. For the tote, length = d, width = r, thickness = h, oriented so r runs along X, h along Y, d along Z. Totes carry the container hints in TW-D20. Brace sections, `Lb`, Rise, Run and DU per TW-D24 and TW-D26.)
 3. **Hardware** per TW-D18 with codes and names: `screw-3in` "3 in construction screws" (frames, plus braces when free-standing); `screw-2-5in` "2 1/2 in construction screws"; `wall-screw` "1/4 x 3 1/2 in structural screws", only when wall-mounted. No sill gasket.
@@ -43,7 +43,7 @@ This story is complete when configuring any valid tote wall returns the full res
    4. "Slide in the totes" (none).
 5. **Summary** per TW-D19: `overallWidth` (in, headline, label "Wide"), `toteCount` (count, headline, label "Totes"), `overallHeight` (in, "Tall"), `overallDepth` (in, "Deep"), `boardLength` (ft, "Boards": the shortest `2x4` stock length every cut part fits, braces included; uses EP-Plan-Engine CR-09's feet unit), `railHeights` table (columns "Row", "Rail top"; one row per rail row, bottom first).
 6. Output order: parts grouped by step, then by id; deterministic across calls.
-7. **Front-end fixture (EP-Model-Viewer MV-D8):** commit the API's configure response for the default build (no inputs, the same as TW-GC-01) as `web/src/testing/fixtures/tote-wall-default.json`, produced by the real endpoint, with a test that fails if it no longer matches what the endpoint returns. This is the only file this story adds under `web/`.
+7. **Front-end fixture (EP-Model-Viewer MV-D8):** commit the API's configure response for the default build (no inputs, the same as TW-GC-01) as `web/src/testing/fixtures/tote-wall-default.json`, produced by the real endpoint, with a test in `tests/Plans.Api.Tests` that fails if it no longer matches what the endpoint returns. Record TW-GC-17 (5 × 5) the same way as `web/src/testing/fixtures/tote-wall-5x5.json` (EP-Model-Viewer ST-07 and ST-09 use it). When a later change alters the response (e.g. EP-Plan-Engine CR-11 adds `extent`), the same test makes that change re-record both. These are the only files this story adds under `web/`.
 8. Not in this story: cut-list grouping and stock counts, showing end-cut marks and angles (EP-Builds-and-Guide, PE-D20), optimization, step text beyond plain titles, any `web/` change other than the fixture in requirement 7.
 
 ## Assumptions
@@ -58,7 +58,7 @@ This story is complete when configuring any valid tote wall returns the full res
 3. **ST-02.AC3** For every such case, hardware quantities equal `expected.hardware` (no other hardware codes present) and step titles equal `expected.steps` in order.
 4. **ST-02.AC4** For every such case, the result passes `PlanResultChecker` (EP-Plan-Engine ST-03).
 5. **ST-02.AC5** Geometry sanity for TW-GC-01:
-   - no two `cut` parts overlap in volume;
+   - no two `cut` parts overlap in volume, judged on finished outlines for turned parts (neighbouring braces' bounding boxes overlap; their real shapes don't);
    - each rail's top equals its row's rail top, and its side face is flush against an upright's inside face;
    - every tote's lip lands on its rails (tote min Y + L = rail top) with ⅜" play each side of the rim;
    - the bottom row's totes sit `gap` above the bottom stringer's top, and the top row's lids sit `gap` below the top stringer;
