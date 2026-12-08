@@ -17,7 +17,9 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 STATE="$ROOT/.uat/loop"
 CONFIG="${STORY_STICK_CONFIG:-$ROOT/.claude/story-stick.json}"
-read -ra BOARD <<< "${STORY_STICK_BOARD:-bash $ROOT/.claude/scripts/board.sh}"
+# The default is built as an array, not split from a string, so a checkout path with spaces works
+# (e.g. "C:/Users/me/Documents/Claude Projects/c1x"). STORY_STICK_BOARD is still split on spaces.
+if [ -n "${STORY_STICK_BOARD:-}" ]; then read -ra BOARD <<< "$STORY_STICK_BOARD"; else BOARD=(bash "$ROOT/.claude/scripts/board.sh"); fi
 # The installer puts claude in ~/.local/bin; a shell started before that was on PATH won't see it.
 [[ -z "${STORY_STICK_CLAUDE:-}" ]] && ! command -v claude >/dev/null 2>&1 && [[ -x "$HOME/.local/bin/claude" || -x "$HOME/.local/bin/claude.exe" ]]   && PATH="$HOME/.local/bin:$PATH"
 read -ra CLAUDE <<< "${STORY_STICK_CLAUDE:-claude}"
