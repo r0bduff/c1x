@@ -23,9 +23,9 @@ public static class ToteWallTestKit
         new([InMemoryReferenceDataProvider.Greenmade27],
             [InMemoryReferenceDataProvider.TwoByFour, treated ?? TwoByFourTreated]);
 
-    /// <summary>The engine with the real tote wall, but a Generate that builds nothing (ST-02 builds the parts).</summary>
+    /// <summary>The engine with the real tote wall.</summary>
     public static PlanEngine Engine(IReferenceDataProvider? data = null) =>
-        new(new PlanCatalog([new ValidationOnlyToteWall()]), data ?? ReferenceData());
+        new(new PlanCatalog([new ToteWallV1()]), data ?? ReferenceData());
 
     public static ConfigureResult Configure(IReadOnlyDictionary<string, string> raw, IReferenceDataProvider? data = null) =>
         Engine(data).Configure(ToteWallV1.Id, version: null, new RawInputs { Values = raw });
@@ -67,17 +67,4 @@ public static class ToteWallTestKit
 
     public static IReadOnlyDictionary<string, string> InputsOf(JsonElement golden) =>
         golden.GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
-
-    /// <summary>The real tote wall, with a Generate that returns an empty result so a configure call can finish.</summary>
-    private sealed class ValidationOnlyToteWall : IPlanGenerator
-    {
-        private readonly ToteWallV1 _inner = new();
-
-        public PlanIdentity Identity => _inner.Identity;
-        public InputSchema Schema => _inner.Schema;
-        public IReadOnlyList<string> StockIds => _inner.StockIds;
-        public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference) =>
-            _inner.Validate(inputs, reference);
-        public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference) => new();
-    }
 }

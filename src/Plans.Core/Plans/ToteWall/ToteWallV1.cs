@@ -20,8 +20,8 @@ public static class ToteWallCodes
 
 /// <summary>
 /// <c>tote-wall@1</c>: a free-standing 2x4 rack for 27-gallon totes that slide in on ripped
-/// rails (EP-Tote-Wall). This story gives it its identity, its inputs and its safety checks;
-/// the parts, hardware and steps arrive with ST-02.
+/// rails (EP-Tote-Wall). ST-01 gave it its identity, inputs and safety checks; ST-02 builds its
+/// parts, hardware, steps and summary (see <see cref="ToteWallGenerator"/>).
 /// </summary>
 public sealed class ToteWallV1 : IPlanGenerator
 {
@@ -78,9 +78,13 @@ public sealed class ToteWallV1 : IPlanGenerator
         return messages;
     }
 
-    /// <summary>Parts, hardware, steps and summary come with EP-Tote-Wall/ST-02.</summary>
-    public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference) =>
-        throw new NotImplementedException("The tote wall's parts are built in EP-Tote-Wall/ST-02.");
+    /// <summary>The parts, hardware, steps and summary for inputs that passed <see cref="Validate"/> (EP-Tote-Wall/ST-02).</summary>
+    public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(reference);
+        return ToteWallGenerator.Build(inputs, reference);
+    }
 
     private static void AddIfAny(List<ValidationMessage> messages, ValidationMessage? message)
     {
