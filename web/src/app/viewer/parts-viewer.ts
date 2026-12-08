@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  computed,
   ElementRef,
   afterNextRender,
   effect,
@@ -40,6 +41,9 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
       width: 100%;
       height: 100%;
     }
+    canvas[hidden] {
+      display: none;
+    }
     .empty {
       position: absolute;
       inset: 0;
@@ -64,7 +68,11 @@ export class PartsViewer {
   /** Scale the model away, e.g. while the home switcher shows a plan that isn't ready. */
   readonly hidden = input(false);
 
-  protected readonly empty = () => this.failed() || this.parts().length === 0;
+  /** The drawing couldn't start (no WebGL, or three.js didn't download): the same quiet message. */
+  private readonly cannotDraw = signal(false);
+  protected readonly empty = computed(
+    () => this.failed() || this.cannotDraw() || this.parts().length === 0,
+  );
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private scene?: PartsScene;
@@ -109,14 +117,21 @@ export class PartsViewer {
   private async start(): Promise<void> {
     if (this.starting) return;
     this.starting = true;
-    const { createPartsScene } = await import('./parts-scene');
-    if (this.destroyed) return;
-    const scene = createPartsScene(this.canvas().nativeElement, this.mode());
-    scene.setParts(this.empty() ? [] : this.parts()); // whatever the inputs are by now, not when we started
-    scene.setOffsetX(this.offsetX());
-    scene.setHidden(this.hidden());
-    this.scene = scene;
-    this.canvas().nativeElement.dataset['ready'] = ''; // for browser tests: the model is up
+    try {
+      const { createPartsScene } = await import('./parts-scene');
+      if (this.destroyed) return;
+      const scene = createPartsScene(this.canvas().nativeElement, this.mode());
+      scene.setParts(this.empty() ? [] : this.parts()); // whatever the inputs are by now, not when we started
+      scene.setOffsetX(this.offsetX());
+      scene.setHidden(this.hidden());
+      this.scene = scene;
+      this.canvas().nativeElement.dataset['ready'] = ''; // for browser tests: the model is up
+    } catch {
+      // shortcut: no retry, since a missing WebGL won't fix itself; a reload tries again.
+      this.cannotDraw.set(true);
+    } finally {
+      this.starting = false;
+    }
   }
 
   /** For the configurator's 3D / Front / Side buttons. */

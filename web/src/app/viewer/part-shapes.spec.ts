@@ -225,6 +225,13 @@ describe('ST-02 generic parts viewer: look and arrival', () => {
     expect(bodyBox.max.y - bodyBox.min.y).toBeCloseTo(hints.lipHeight, 3);
   });
 
+  it('ST02_AC4 hints that do not fit the container draw it as a plain block, never broken geometry', () => {
+    const crate = part('crate');
+    const tooWide = { ...crate, containerHints: { ...crate.containerHints!, rim: 6 } }; // 9 wide, 12 of rim
+    const tooTall = { ...crate, containerHints: { ...crate.containerHints!, lipHeight: 9 } }; // 8 tall
+    for (const odd of [tooWide, tooTall]) expectBoxEquals(boxOf(draw(odd)), crate);
+  });
+
   it('ST02_AC4 each arrival style maps to its own motion; an unknown one drops', () => {
     const base = part('square');
     expect(motionFor({ ...base, assemble: 'grow' })).toBe('grow');

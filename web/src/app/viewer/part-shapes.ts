@@ -137,6 +137,19 @@ function extrudedBlank(part: Part, axis: Axis): THREE.BufferGeometry {
   return geometry;
 }
 
+/** The hints leave a body and a lid with real size; if not, the container is drawn as a plain block. */
+function hintsFit(part: Part): boolean {
+  const h = part.containerHints;
+  if (!h) return false;
+  const { x, y, z } = part.size;
+  return (
+    h.lipHeight > 0 &&
+    h.lipHeight < y &&
+    x - 2 * h.rim - 2 * h.bottomInsetX > 0 &&
+    z - 2 * h.rim - 2 * h.bottomInsetZ > 0
+  );
+}
+
 /** A bin-like container: charcoal body narrowing toward the bottom, full-width lid from the lip up. */
 function containerShape(part: Part, look: Look): THREE.Object3D[] {
   const hints = part.containerHints!;
@@ -171,7 +184,7 @@ export function buildPart(part: Part, look: Look): THREE.Group {
   );
   const axis = thicknessAxis(part);
   const upright = axis === 'y' && !part.rotation;
-  if (part.appearance === 'container' && part.containerHints && upright) {
+  if (part.appearance === 'container' && upright && hintsFit(part)) {
     holder.add(...containerShape(part, look));
     return holder;
   }

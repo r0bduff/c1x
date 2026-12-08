@@ -62,6 +62,18 @@ describe('PartsViewer empty and error states', () => {
     fixture.destroy();
   });
 
+  it('ST02_AC7 if the drawing cannot start (no WebGL), the message shows instead of a blank box', async () => {
+    const fixture = await render({ parts }); // getContext gives nothing, so three.js cannot start
+    const el = fixture.nativeElement as HTMLElement;
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.textContent).toContain(message);
+    });
+    expect(el.querySelector('canvas')!.hidden).toBe(true);
+    fixture.destroy();
+  });
+
   it('ST02_AC7 with parts and no failure there is no message', async () => {
     const fixture = await render({ parts });
     const el = fixture.nativeElement as HTMLElement;
