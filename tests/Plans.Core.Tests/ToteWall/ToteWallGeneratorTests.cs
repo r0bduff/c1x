@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Plans.Core.Engine;
 using Plans.Core.Results;
+using Plans.Core.Tests.Engine;
 
 namespace Plans.Core.Tests.ToteWall;
 
@@ -473,12 +474,15 @@ public class ToteWallGeneratorTests
     [Fact]
     public void ST02_AC10_WallMountedBuildsTheWallStepAndCountsStuds()
     {
+        var expected = Expected("TW-GC-13");
         var wall = Build("TW-GC-13");
 
-        Assert.Equal(["Build the back and front frames", "Install the rails".Replace("Install", "Rip and install"), "Attach the rack to the wall", "Slide in the totes"],
-            wall.Steps.Select(s => s.Title));
-        Assert.Equal(6, wall.Hardware.Single(h => h.Code == "wall-screw").Quantity);   // floor(91.5 / 16) + 1
-        Assert.Equal(30m, Single(wall, "overallDepth").Value);
+        Assert.Equal("Attach the rack to the wall", wall.Steps.Single(s => s.Number == 3).Title);
+        Assert.Empty(wall.Steps.Single(s => s.Number == 3).PartNumbers);
+        // floor(overallWidth / 16) + 1 studs, and no brace space behind the frames (TW-D4, TW-D25).
+        Assert.Equal(expected.GetProperty("hardware").GetProperty("wall-screw").GetInt32(),
+            wall.Hardware.Single(h => h.Code == "wall-screw").Quantity);
+        Assert.Equal(expected.GetProperty("overallDepth").GetDecimal(), Single(wall, "overallDepth").Value);
     }
 
     // ---- ST-02.AC11 -------------------------------------------------------------------------------
@@ -493,6 +497,7 @@ public class ToteWallGeneratorTests
         var expected = Expected(caseId).GetProperty("braces").EnumerateArray()
             .Select(b => b.GetProperty("bays").GetInt32());
         Assert.Equal(bays, expected);   // the case is what the story says it is
+        Assert.Equal(boardFeet, Expected(caseId).GetProperty("boardLengthFeet").GetInt32());
 
         var result = Build(caseId);
         var pitch = Pitch(result);
@@ -509,7 +514,8 @@ public class ToteWallGeneratorTests
         var result = Build(caseId);
         var withoutBraces = result.Parts.Where(p => p.Role == PartRole.Cut && !p.Id.StartsWith("brace-", StringComparison.Ordinal))
             .Max(p => p.Length);
-        var shortestBoard = new[] { 96m, 120m, 144m, 192m }.First(length => length >= withoutBraces) / 12;
+        var shortestBoard = InMemoryReferenceDataProvider.TwoByFour.LengthsAvailable.Order()
+            .First(length => length >= withoutBraces) / 12;
 
         Assert.Equal(shortestBoard, Single(result, "boardLength").Value);
     }
