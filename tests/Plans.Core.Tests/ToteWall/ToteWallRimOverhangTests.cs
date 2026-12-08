@@ -236,6 +236,7 @@ public class ToteWallRimOverhangTests
         Assert.DoesNotContain("customRimOverhang", configured.Inputs.Keys);
         Assert.Equal(ConfigureOutcome.Ok, configured.Outcome);
         Assert.Equal(baseline.Validation.Select(m => m.Code), configured.Validation.Select(m => m.Code));
+        Assert.Contains("\"Min\":{\"X\":", Fingerprint(baseline.Result!), StringComparison.Ordinal);   // the fingerprint sees positions
         Assert.Equal(Fingerprint(baseline.Result!), Fingerprint(configured.Result!));
     }
 
@@ -277,12 +278,15 @@ public class ToteWallRimOverhangTests
     private static decimal Single(PlanResult result, string key) =>
         Assert.IsType<SingleSummaryValue>(result.Summary.Single(s => s.Key == key)).Value;
 
-    /// <summary>Everything about a result that would show if two racks differed.</summary>
+    /// <summary>
+    /// Everything about a result that would show if two racks differed. Anonymous objects, not
+    /// value tuples: System.Text.Json skips fields, so a tuple would serialize as <c>{}</c>.
+    /// </summary>
     private static string Fingerprint(PlanResult result) =>
         JsonSerializer.Serialize(new
         {
-            Parts = result.Parts.Select(p => (p.Id, p.PartNumber, p.Stock, p.Length, p.Width, p.Thickness, p.Min, p.ContainerHints)),
-            Hardware = result.Hardware.Select(h => (h.Code, h.Quantity)),
+            Parts = result.Parts.Select(p => new { p.Id, p.PartNumber, p.Stock, p.Length, p.Width, p.Thickness, p.Min, p.ContainerHints }),
+            Hardware = result.Hardware.Select(h => new { h.Code, h.Quantity }),
             Steps = result.Steps.Select(s => s.Title),
         });
 }
