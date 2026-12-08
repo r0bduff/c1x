@@ -44,4 +44,29 @@ This story is complete when every configure result returns its overall extent fr
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built**
+- `Plans.Core/Results/PlanExtent.cs`: a small value type, `PlanExtent(Min, Size)`, with `Max` and an internal `Union`.
+- `Plans.Core/Results/FinishedOutline.cs`: the finished-outline code that used to live privately in `PlanResultChecker` (rule 2.6), moved here so it is shared. `Corners` is the old `OutlinePoints`, unchanged; `TurnedPoints` turns and places it; `BoundsOf(part)` gives one part's box (the part's own box when not turned, the outline's bounds plus the thickness when turned).
+- `PlanResult.Extent` (`PlanExtent?`): the union of `BoundsOf` over every part, cut and reference; `null` with no parts.
+- `PlanResultChecker.LowestY` now reads `FinishedOutline.TurnedPoints` instead of its own copy (Req 1: reuse, don't copy). The floor-check tests (CR-A, ST-03 AC4) pass unchanged.
+- `Plans.Api`: `ConfigureResponseDto.Extent` (`ExtentDto`: `min`, `size`, `widthText`, `heightText`, `depthText`), always present on the wire and `null` when the outcome is `invalid`. Texts come from the shared `DisplayText.Inches` (X = width, Y = height, Z = depth).
+
+**Left open by the story, my call**
+- Thickness side of a turned part: the extent runs from `Min` to `Min + Thickness` on the thickness axis, as `Part.Size` does.
+- A slot or hole is ignored when working out the outline, as rule 2.6 already does, so a part's extent can only be a hair larger than the part, never smaller.
+- `extent` is a required, nullable field in the OpenAPI document, matching how `rotation` is described. The existing ST-08 test that lists the response's required fields now includes `extent`.
+
+**Not done**
+- **AC1 on the real tote wall.** EP-Tote-Wall ST-02 isn't built, so there is no tote wall plan to configure and no `overallWidth`/`overallHeight`/`overallDepth` summary to compare texts with. As the story's Assumptions allow, the AC1 test uses a stand-in rack: a stringer, upright and rail spanning 91 1/2 × 84 1/2 × 31 1/2 plus the paper test's turned back brace. It does not read TW-GC-01 from `golden-cases.json`. When ST-02 lands, a test that configures `tote-wall` with TW-GC-01's inputs and compares the three texts with the summary's is still needed.
+- **The generated TypeScript client** isn't in the repo yet (EP-Configurator generates it), so AC3 ("the generated client has `extent`") is proven on the OpenAPI document the client is generated from.
+- No `web/` change (the viewer reads `extent` in EP-Model-Viewer ST-06/ST-09).
+
+**Tests** (acceptance criteria are the story's `CR-11.AC1`–`AC4`)
+- `Plans.Core.Tests/Results/PlanExtentTests.cs`
+  - `CR11_AC1_ARackWithATurnedBackBraceMeasuresItsFinishedSize` (stand-in rack, within 1/16 in)
+  - `CR11_AC2_WithNoTurnedPartsTheExtentIsExactlyTheUnionOfTheBoxes`, `CR11_AC2_APartFarFromTheOriginMovesTheMinimumCorner`
+  - `CR11_AC3_ATurnedClippedPartMeasuresItsFinishedOutlineNotItsBox` (to 1e-20 in, smaller than its box), plus the unclipped and other-face-plane cases
+  - `CR11_AC4_AResultWithNoPartsHasNoExtent`
+- `Plans.Api.Tests/ConfigureTests.cs`: `CR11_AC2_TheResponseCarriesTheOverallExtentWithItsText`, `CR11_AC4_AnInvalidResultHasNoExtent`
+- `Plans.Api.Tests/OpenApiTests.cs`: `CR11_AC3_TheConfigureResponseSchemaHasExtent`; `ST08_AC8_…` updated for the new required field.
