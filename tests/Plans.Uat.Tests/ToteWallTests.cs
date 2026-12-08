@@ -29,7 +29,7 @@ public class ToteWallTests(UatFixture uat)
     public async Task ST04_AC2_TheDefaultToteWallInUatMatchesTWGC01()
     {
         // No inputs at all: the default build.
-        var response = await Configure("{}");
+        var response = await Configure(new { version = ToteWallComparison.Plan().Version });
 
         ToteWallComparison.AssertNone(ToteWallComparison.EveryValue(ToteWallComparison.Case("TW-GC-01"), response));
     }
@@ -56,11 +56,15 @@ public class ToteWallTests(UatFixture uat)
     private async Task AssertOutcomeBracesAndHardware(string caseId)
     {
         var golden = ToteWallComparison.Case(caseId);
-        var response = await Configure(JsonSerializer.Serialize(new { inputs = golden.GetProperty("inputs") }));
+        var response = await Configure(new { version = ToteWallComparison.Plan().Version, inputs = golden.GetProperty("inputs") });
 
         ToteWallComparison.AssertNone(ToteWallComparison.OutcomeBracesAndHardware(golden, response));
     }
 
-    private Task<JsonElement> Configure(string body) =>
-        uat.PostJson($"/api/v1/plans/{ToteWallComparison.Plan().Id}/configure", body);
+    /// <summary>
+    /// Configures the golden file's plan. The body always names its version (<c>tote-wall@1</c>):
+    /// left out, UAT would build the latest version, which a later tote-wall@2 would change.
+    /// </summary>
+    private Task<JsonElement> Configure(object body) =>
+        uat.PostJson($"/api/v1/plans/{ToteWallComparison.Plan().Id}/configure", JsonSerializer.Serialize(body));
 }

@@ -74,23 +74,27 @@ internal static class ToteWallComparison
         var wanted = expected.TryGetProperty("hardware", out var hardware)
             ? hardware.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt32())
             : [];
+        // A code listed twice shows both quantities, so it can't match and the line says why.
         var got = response.GetProperty("hardware").EnumerateArray()
-            .ToDictionary(h => h.GetProperty("code").GetString()!, h => h.GetProperty("quantity").GetInt32());
+            .GroupBy(h => h.GetProperty("code").GetString()!)
+            .ToDictionary(g => g.Key, g => string.Join(" and ", g.Select(h => Text(h.GetProperty("quantity").GetInt32()))));
         foreach (var code in wanted.Keys.Union(got.Keys))
             differences.Value($"hardware {code}",
                 wanted.TryGetValue(code, out var w) ? Text(w) : "none",
-                got.TryGetValue(code, out var g) ? Text(g) : "none");
+                got.TryGetValue(code, out var g) ? g : "none");
     }
 
     private static void CompareBraces(Differences differences, JsonElement expected, JsonElement response)
     {
         // A case with no "braces" (wall-mounted, or invalid) must have no brace parts.
+        // The golden file lists braces left to right, so the response's are ordered by position.
         var wanted = expected.TryGetProperty("braces", out var braces) ? braces.EnumerateArray().ToList() : [];
         var parts = response.GetProperty("parts").EnumerateArray().ToList();
         var got = parts
             .Where(p => Str(p, "id").StartsWith("brace-", StringComparison.Ordinal)
                         || Str(p, "partNumber").StartsWith("X-", StringComparison.Ordinal))
-            .OrderBy(p => Str(p, "id"), StringComparer.Ordinal)
+            .OrderBy(p => Number(p.GetProperty("min"), "x"))
+            .ThenBy(p => Str(p, "id"), StringComparer.Ordinal)
             .ToList();
 
         var wantedIds = wanted.Select(b => Str(b, "id")).ToList();
@@ -111,7 +115,8 @@ internal static class ToteWallComparison
             var endCut = Number(brace, "endCut");
             var cuts = part.GetProperty("cuts").EnumerateArray().Select(c => Number(c, "du")).ToList();
             if (cuts.Count != 2 || cuts.Any(du => du != endCut))
-                differences.Add($"{name} endCut", Text(endCut), cuts.Count == 0 ? "none" : string.Join(" and ", cuts.Select(Text).Distinct()));
+                differences.Add($"{name} endCut", $"{Text(endCut)} at both ends",
+                    cuts.Count == 0 ? "no end cuts" : $"{Text(cuts.Count)} cut{(cuts.Count == 1 ? "" : "s")} at {string.Join(" and ", cuts.Select(Text))}");
 
             var rotation = part.GetProperty("rotation");
             if (rotation.ValueKind != JsonValueKind.Object)
@@ -125,19 +130,29 @@ internal static class ToteWallComparison
             if (Math.Abs(degrees - brace.GetProperty("angleDegrees").GetDouble()) > AngleTolerance)
                 differences.Add($"{name} angleDegrees", Text(Number(brace, "angleDegrees")), degrees.ToString("0.##", CultureInfo.InvariantCulture));
 
-            differences.Value($"{name} bays", brace.GetProperty("bays").GetInt32(), BaysSpanned(parts, part, radians));
+            var expectedBays = brace.GetProperty("bays").GetInt32();
+            var bays = BaysSpanned(parts, part, radians);
+            if (bays is null)
+                differences.Add($"{name} bays", Text(expectedBays), "unknown (no upright-0-back and upright-1-back to measure the bay from)");
+            else
+                differences.Value($"{name} bays", expectedBays, bays.Value);
         }
     }
 
     /// <summary>
     /// How many bays a brace crosses. The finished brace runs from the left face of one upright to
     /// the right face of another: its blank's length and width, turned by the brace's angle.
+    /// Null when the first two back uprights can't be found once each.
     /// </summary>
-    private static int BaysSpanned(IReadOnlyList<JsonElement> parts, JsonElement brace, double radians)
+    private static int? BaysSpanned(IReadOnlyList<JsonElement> parts, JsonElement brace, double radians)
     {
-        JsonElement Upright(int i) => parts.Single(p => Str(p, "id") == $"upright-{i}-back");
-        var pitch = (double)(Number(Upright(1).GetProperty("min"), "x") - Number(Upright(0).GetProperty("min"), "x"));
-        var uprightWidth = (double)Number(Upright(0).GetProperty("size"), "x");
+        var first = parts.Where(p => Str(p, "id") == "upright-0-back").ToList();
+        var second = parts.Where(p => Str(p, "id") == "upright-1-back").ToList();
+        if (first.Count != 1 || second.Count != 1)
+            return null;
+
+        var pitch = (double)(Number(second[0].GetProperty("min"), "x") - Number(first[0].GetProperty("min"), "x"));
+        var uprightWidth = (double)Number(first[0].GetProperty("size"), "x");
 
         var span = (double)Number(brace, "length") * Math.Cos(radians) - (double)Number(brace, "width") * Math.Sin(radians);
         return (int)Math.Round((span - uprightWidth) / pitch);

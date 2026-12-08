@@ -48,7 +48,7 @@ public class ToteWallComparisonTests
         { "braces brace-1 partNumber", e => e["braces"]![0]!["partNumber"] = "X-02", "expected X-02, got X-01" },
         { "braces brace-1 bays", e => e["braces"]![0]!["bays"] = 3, "expected 3, got 2" },
         { "braces brace-1 length", e => e["braces"]![0]!["length"] = 94m, "expected 94, got 93.75" },
-        { "braces brace-1 endCut", e => e["braces"]![0]!["endCut"] = 6m, "expected 6, got 5.625" },
+        { "braces brace-1 endCut", e => e["braces"]![0]!["endCut"] = 6m, "expected 6 at both ends, got 2 cuts at 5.625 and 5.625" },
         { "braces brace-1 angleDegrees", e => e["braces"]![0]!["angleDegrees"] = 58.3m, "expected 58.3, got 58.15" },
         { "braces", e => e["braces"]![0]!["id"] = "brace-9", "brace-9" },
         { "hardware screw-3in", e => e["hardware"]!["screw-3in"] = 50, "expected 50, got 52" },
@@ -84,6 +84,45 @@ public class ToteWallComparisonTests
         var golden = Changed(e => e["braces"]![0]!["angleDegrees"] = 58.18m);
 
         Assert.Empty(ToteWallComparison.EveryValue(golden, Recorded()));
+    }
+
+    /// <summary>The recorded answer with one thing changed, as a broken rc might send it.</summary>
+    private static JsonElement Broken(Action<JsonNode> change)
+    {
+        var response = JsonNode.Parse(Recorded().GetRawText())!;
+        change(response);
+        return JsonSerializer.SerializeToElement(response);
+    }
+
+    private static JsonNode Part(JsonNode response, string id) =>
+        response["parts"]!.AsArray().Single(p => (string)p!["id"]! == id)!;
+
+    [Fact]
+    public void ST04_AC5_ABraceMissingAnEndCutIsReportedWithHowManyCutsItHas()
+    {
+        var response = Broken(r => Part(r, "brace-1")["cuts"]!.AsArray().RemoveAt(1));
+
+        var difference = Assert.Single(ToteWallComparison.EveryValue(ToteWallComparison.Case("TW-GC-01"), response));
+        Assert.StartsWith("TW-GC-01 braces brace-1 endCut: expected ", difference);
+        Assert.Contains("got 1 cut at ", difference);
+    }
+
+    [Fact]
+    public void ST04_AC5_HardwareListedTwiceIsReportedNotThrown()
+    {
+        var response = Broken(r => r["hardware"]!.AsArray().Add(r["hardware"]![0]!.DeepClone()));
+
+        var difference = Assert.Single(ToteWallComparison.EveryValue(ToteWallComparison.Case("TW-GC-01"), response));
+        Assert.Matches(@"^TW-GC-01 hardware \S+: expected \d+, got \d+ and \d+$", difference);
+    }
+
+    [Fact]
+    public void ST04_AC5_MissingBackUprightsAreReportedNotThrown()
+    {
+        var response = Broken(r => Part(r, "upright-0-back")["id"] = "upright-back-0");
+
+        Assert.Contains(ToteWallComparison.EveryValue(ToteWallComparison.Case("TW-GC-01"), response),
+            d => d.StartsWith("TW-GC-01 braces brace-1 bays: expected ", StringComparison.Ordinal) && d.Contains(", got unknown", StringComparison.Ordinal));
     }
 
     [Fact]

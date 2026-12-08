@@ -67,13 +67,20 @@ public sealed class UatFixture : IDisposable
         }
 
         var status = (int)response.StatusCode;
-
-        if (status is >= 300 and < 400 || response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-            Assert.Fail($"{what}: {status} (location: {response.Headers.Location?.Host ?? "none"}). " +
-                        "Cloudflare Access refused the request: check C1X_UAT_CF_ACCESS_CLIENT_ID and C1X_UAT_CF_ACCESS_CLIENT_SECRET, " +
-                        $"that the token hasn't expired, and that {UatSettings.UrlVariable} is the https:// address.");
-        Assert.True(response.StatusCode == HttpStatusCode.OK, $"{what}: expected 200, got {status}.");
-        return response;
+        try
+        {
+            if (status is >= 300 and < 400 || response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                Assert.Fail($"{what}: {status} (location: {response.Headers.Location?.Host ?? "none"}). " +
+                            "Cloudflare Access refused the request: check C1X_UAT_CF_ACCESS_CLIENT_ID and C1X_UAT_CF_ACCESS_CLIENT_SECRET, " +
+                            $"that the token hasn't expired, and that {UatSettings.UrlVariable} is the https:// address.");
+            Assert.True(response.StatusCode == HttpStatusCode.OK, $"{what}: expected 200, got {status}.");
+            return response;
+        }
+        catch
+        {
+            response.Dispose(); // the caller's using never sees a response that failed here
+            throw;
+        }
     }
 
     private async Task<JsonElement> Json(string what, HttpResponseMessage response)
@@ -100,8 +107,12 @@ public sealed class UatFixture : IDisposable
     public void Dispose() => Client.Dispose();
 }
 
-/// <summary>All UAT checks share one <see cref="UatFixture"/> (and so one settings check).</summary>
-[CollectionDefinition(Name)]
+/// <summary>
+/// All UAT checks share one <see cref="UatFixture"/> (and so one settings check). The collection
+/// runs on its own, after the offline tests: xUnit 2 only honours a test's <c>Timeout</c>
+/// (ST-04 Req 4, 10 s) when it isn't running in parallel with other collections.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class UatCollection : ICollectionFixture<UatFixture>
 {
     public const string Name = "UAT";
