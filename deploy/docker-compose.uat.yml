@@ -1,0 +1,74 @@
+# UAT stack (EP-Release-Pipeline/ST-03, RP-D14-RP-D17): a private, fully separate copy of the site
+# at c1x-uat.duffhome.net, on the same VM as production. On the VM it lives in /opt/c1x-uat with
+# its own .env (see .env.uat.example); deploy/HANDOFF-uat.md has the steps.
+#
+# Separate from production by construction:
+#   - its own compose project (name below), so every container, network and volume is
+#     prefixed c1x-uat_ / c1x-uat-;
+#   - its own network and database volume, with names production doesn't use;
+#   - its own Postgres, seeded by the app's migrations only, never production data;
+#   - its own cloudflared connector for the c1x-uat tunnel.
+# Nothing is published to the host: the only way in is the tunnel, behind Cloudflare Access.
+#
+# Run (VM):    docker compose -p c1x-uat -f docker-compose.uat.yml up -d
+# Run (local, a locally built image, no tunnel), from deploy/ with .env.uat copied from the example:
+#   docker build -f Dockerfile -t c1x-app:local ..
+#   UAT_APP_IMAGE=c1x-app:local docker compose -p c1x-uat -f docker-compose.uat.yml --env-file .env.uat up -d app db
+#   docker run --rm --network c1x-uat_uat curlimages/curl -s --retry 20 --retry-connrefused --retry-delay 2 http://app:8080/api/v1/health
+
+name: c1x-uat
+
+services:
+  app:
+    # The Deploy to UAT button pushes :uat; the VM's update timer pulls it.
+    image: ${UAT_APP_IMAGE:-ghcr.io/r0bduff/c1x-app:uat}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: UAT
+      ConnectionStrings__Plans: "Host=db;Port=5432;Database=plans;Username=plans;Password=${UAT_POSTGRES_PASSWORD}"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [uat]
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: plans
+      POSTGRES_USER: plans
+      POSTGRES_PASSWORD: ${UAT_POSTGRES_PASSWORD:?set UAT_POSTGRES_PASSWORD in .env}
+    volumes:
+      - uat-pgdata:/var/lib/postgresql   # Postgres 18+ mount point (not .../data)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plans -d plans"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [uat]
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${UAT_TUNNEL_TOKEN:?set UAT_TUNNEL_TOKEN in .env}
+    depends_on:
+      - app
+    networks: [uat]
+    # In the Cloudflare dashboard, tunnel c1x-uat routes c1x-uat.duffhome.net -> http://app:8080,
+    # behind the Cloudflare Access application (never without it).
+
+networks:
+  uat:   # becomes c1x-uat_uat; production uses c1x_default
+
+volumes:
+  uat-pgdata:   # becomes c1x-uat_uat-pgdata; production uses c1x_pgdata

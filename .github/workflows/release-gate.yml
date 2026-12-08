@@ -1,0 +1,38 @@
+# Release gate (EP-Release-Pipeline/ST-02, RP-D9): a check on every PR into main. It passes when
+# the PR changes only docs (docs/, prototypes/, *.md), or when it comes from release/<version> and:
+#   - VersionPrefix is <version>, and v<version> isn't tagged yet;
+#   - the head commit has a v<version>-rc.* tag (it was deployed to UAT);
+#   - CHANGELOG.md has a "## [<version>]" section;
+#   - docs/requirements/releases/REL-<version>.md says Approved.
+# Each unmet condition is named in the job summary. The rules are in .github/scripts/release.mjs.
+#
+# Branch protection on main requires this check (Robert turns that on after 0.2.0 ships; see
+# docs/adr/0012-release-numbering-release-branches-and-uat.md). If you deploy to UAT or approve
+# after opening the PR, re-run this check: a new tag doesn't re-trigger it.
+name: Release gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  release-gate:
+    name: release-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}   # the release branch itself, not a merge preview
+          fetch-depth: 0                                   # history for the diff, and all tags
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - env:
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/release.mjs gate

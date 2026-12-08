@@ -169,7 +169,7 @@ Robert's basement build (rail tops 13⅜ … 74⅜) used the older floor gap / t
 - Health: `GET /api/v1/health` → 200
 - Env: `ConnectionStrings__Plans`, `ASPNETCORE_ENVIRONMENT=Production`
 - DB: `db` service (`postgres:18-alpine`) on the internal compose network only, never published; the app connects with `Host=db`
-- The homelab side (VM, firewall, tunnel, update timer) is specified in `HOMELAB-c1x-infra.md`
+- The homelab side (VM, firewall, tunnel, update timer) is specified in `HOMELAB-c1x-infra.md`; the UAT stack's VM side in [`deploy/HANDOFF-uat.md`](deploy/HANDOFF-uat.md) (Phase B: bring it up, update timer, database reset, checks), after Phase A in `docs/requirements/EP-Release-Pipeline/handoffs/homelab-agent.md`
 
 ### CI/CD
 - `.github/workflows/ci.yml` — on PR: restore, build, test, Angular build
