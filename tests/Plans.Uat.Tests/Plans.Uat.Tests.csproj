@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- UAT checks (EP-Release-Pipeline/ST-05): run against the deployed UAT site, through
+       Cloudflare Access, by Robert or the QA agent. Deliberately NOT in Plans.sln, so
+       `dotnet test Plans.sln` and CI's test step never run them (ST-05 AC4).
+       Run:  dotnet test tests/Plans.Uat.Tests      (how-to: docs/qa/README.md) -->
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The linked GoldenCases loader's namespace, so checks can call GoldenCases.Load(...) directly. -->
+    <Using Include="Plans.Core.Tests" />
+  </ItemGroup>
+
+  <!-- The same golden-case loader the engine tests use (Plans.Core.Tests/GoldenCases.cs), linked
+       rather than copied, so a plan epic's UAT checks read expected values from the same
+       golden-cases.json. A plan epic adds its file here, e.g.:
+         <None Include="..\..\docs\requirements\EP-Tote-Wall\golden-cases.json"
+               Link="GoldenCases\EP-Tote-Wall.json" CopyToOutputDirectory="PreserveNewest" />
+       and loads it with GoldenCases.Load("EP-Tote-Wall"). -->
+  <ItemGroup>
+    <Compile Include="..\Plans.Core.Tests\GoldenCases.cs" Link="Shared\GoldenCases.cs" />
+  </ItemGroup>
+
+</Project>
