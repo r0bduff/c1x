@@ -104,7 +104,9 @@ run_step() {
   stamp="$(date +%Y%m%d-%H%M%S)"
   log="$STATE/$stamp-$kind-$n.log"
   say "$kind #$n on $model (log: $log)"
-  ( cd "$WORK" && STORY_STICK_AGENT="loop-$stamp-$kind-$n" \
+  # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
+  # reaches claude.exe; MSYS2_ARG_CONV_EXCL leaves arguments starting /build or /review alone.
+  ( cd "$WORK" && STORY_STICK_AGENT="loop-$stamp-$kind-$n" MSYS2_ARG_CONV_EXCL="/build;/review" \
       "${CLAUDE[@]}" -p "$prompt" --model "$model" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" ) \
     > "$log" 2>&1 || say "$kind #$n: session ended with exit $? (see its log)"
 }
