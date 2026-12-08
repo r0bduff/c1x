@@ -18,11 +18,14 @@ const apiNames = new Set(
 
 /** Names declared in `source` that copy an API type's name without pointing at the generated one. */
 export function copies(source) {
-  const declaration = /^\s*(?:export\s+)?(?:declare\s+)?(interface|type|enum)\s+(\w+)([^\n]*)/gm;
+  // The declaration runs to its first `;` or `{`, so an alias prettier wraps onto two lines is read whole.
+  const declaration =
+    /^\s*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?(?:const\s+)?(interface|type|enum|class)\s+(\w+)([^;{]*)([;{]?)/gm;
   return [...source.matchAll(declaration)]
     .filter(([, , name]) => apiNames.has(name))
     .filter(
-      ([, kind, , rest]) => !(kind === 'type' && /=\s*(Schemas|components)\b[^{]*;/.test(rest)),
+      ([, kind, , rest, end]) =>
+        !(kind === 'type' && end === ';' && /=\s*(Schemas|components|paths)\b/.test(rest)),
     )
     .map(([, , name]) => name);
 }
@@ -30,7 +33,12 @@ export function copies(source) {
 test('ST01_AC4 the check catches a hand-written copy and allows an alias of the generated type', () => {
   assert.deepEqual(copies('export interface Vec3 {\n  x: number;\n}'), ['Vec3']);
   assert.deepEqual(copies("type PartRole = 'cut' | 'reference';"), ['PartRole']);
+  assert.deepEqual(copies('export class Vec3 {\n  x = 0;\n}'), ['Vec3']);
+  assert.deepEqual(copies("export const enum PartRole {\n  Cut = 'cut',\n}"), ['PartRole']);
+  assert.deepEqual(copies("export type Vec3 = Schemas['Vec3Dto'] & { w: number };"), ['Vec3']);
   assert.deepEqual(copies("export type Vec3 = Schemas['Vec3Dto'];"), []);
+  assert.deepEqual(copies("export type PartDto =\n  components['schemas']['PartDto'];"), []);
+  assert.deepEqual(copies("type Vec3 = paths['/x']['get']['responses'][200];"), []);
 });
 
 test('ST01_AC4 no hand-written duplicate of any API type remains in web/', () => {

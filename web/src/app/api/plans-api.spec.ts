@@ -144,6 +144,18 @@ describe('PlansApi (EP-Model-Viewer/ST-01)', () => {
     http.expectOne('/api/v1/plans/a%2F..%2Fb%3Fx').flush(detail);
   });
 
+  it('ST01_Req3 an empty, "." or ".." id fails like an unknown plan and sends nothing', () => {
+    const statuses: number[] = [];
+    const failed = { error: (error: HttpErrorResponse) => statuses.push(error.status) };
+    for (const id of ['', '.', '..']) {
+      api.get(id).subscribe(failed);
+      api.configure(id).subscribe(failed);
+    }
+
+    http.expectNone(() => true); // `/api/v1/plans/..` would have become `/api/v1/`
+    expect(statuses).toEqual([404, 404, 404, 404, 404, 404]);
+  });
+
   it('ST01_Req3 an unknown plan errors with the status', () => {
     let status: number | undefined;
     api.get('nope').subscribe({ error: (error: HttpErrorResponse) => (status = error.status) });

@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import type { paths } from './schema';
 
 /** The 200 body the API description gives for a path and method. */
@@ -26,7 +26,8 @@ export class PlansApi {
 
   /** One plan: its identity, inputs, catalog options and showcase builds. */
   get(id: string): Observable<OkBody<'/api/v1/plans/{id}', 'get'>> {
-    return this.http.get<OkBody<'/api/v1/plans/{id}', 'get'>>(planUrl(id));
+    const url = planUrl(id);
+    return url ? this.http.get<OkBody<'/api/v1/plans/{id}', 'get'>>(url) : notAPlan(id);
   }
 
   /**
@@ -37,13 +38,26 @@ export class PlansApi {
     id: string,
     request: paths['/api/v1/plans/{id}/configure']['post']['requestBody']['content']['application/json'] = {},
   ): Observable<OkBody<'/api/v1/plans/{id}/configure', 'post'>> {
-    return this.http.post<OkBody<'/api/v1/plans/{id}/configure', 'post'>>(
-      `${planUrl(id)}/configure`,
-      request,
-    );
+    const url = planUrl(id);
+    return url
+      ? this.http.post<OkBody<'/api/v1/plans/{id}/configure', 'post'>>(`${url}/configure`, request)
+      : notAPlan(id);
   }
 }
 
-function planUrl(id: string): string {
-  return `/api/v1/plans/${encodeURIComponent(id)}`;
+/**
+ * The plan's URL, or null when the id would leave /api/v1/plans/{id}. `encodeURIComponent` keeps
+ * `/`, `?` and `#` inside the segment, but the URL parser still rewrites an empty id, `.` or `..`
+ * (`/api/v1/plans/..` becomes `/api/v1/`). No plan id can be one of those.
+ */
+function planUrl(id: string): string | null {
+  return id === '' || id === '.' || id === '..' ? null : `/api/v1/plans/${encodeURIComponent(id)}`;
+}
+
+/** Fails like an unknown plan, without sending anything. */
+function notAPlan(id: string): Observable<never> {
+  return throwError(
+    () =>
+      new HttpErrorResponse({ status: 404, statusText: 'Not Found', url: `/api/v1/plans/${id}` }),
+  );
 }
