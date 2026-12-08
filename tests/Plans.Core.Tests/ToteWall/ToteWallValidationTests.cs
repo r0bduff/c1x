@@ -28,10 +28,9 @@ public class ToteWallValidationTests
     [Fact]
     public void ST01_AC3_TheGoldenCasesWereLoaded()
     {
-        // Guards against the file silently failing to copy (an empty theory passes). Nineteen
-        // cases exist; TW-GC-18 and TW-GC-19 belong to ST-03 (they send customRimOverhang).
+        // Guards against the file silently failing to copy (an empty theory passes).
         Assert.Equal(19, ToteWallTestKit.CaseCount);
-        Assert.Equal(17, ToteWallTestKit.Cases().Count());
+        Assert.Equal(19, ToteWallTestKit.Cases().Count());
     }
 
     [Theory]
@@ -163,7 +162,7 @@ public class ToteWallValidationTests
 
         Assert.Equal(
             ["bays", "rows", "gap", "tote", "customRimWidth", "customDepth", "customHeight", "customLipHeight",
-                "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
+                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
             inputs.Select(i => i.Key));
 
         // (group, label, min, max, step, default) for each number: TW-D12, TW-D13.
@@ -180,8 +179,8 @@ public class ToteWallValidationTests
         Assert.Null(ceiling.Default);
         Assert.Equal((48m, 144m, 0.5m), (ceiling.Min, ceiling.Max, ceiling.Step));
 
-        // Only the four custom measurements wait for tote = custom.
-        Assert.Equal(["customRimWidth", "customDepth", "customHeight", "customLipHeight"],
+        // Only the four custom measurements and the rim overhang wait for tote = custom.
+        Assert.Equal(["customRimWidth", "customDepth", "customHeight", "customLipHeight", "customRimOverhang"],
             inputs.Where(i => i.VisibleWhen is not null).Select(i => i.Key));
         Assert.All(inputs.Where(i => i.VisibleWhen is not null), i => Assert.Equal(new VisibleWhen("tote", "custom"), i.VisibleWhen));
 
@@ -230,7 +229,7 @@ public class ToteWallValidationTests
         var tote = ToteWallGeometry.ResolveTote(inputs, reference);
 
         Assert.Equal((19.625m, 28.5m, 15.25m, 13.25m), (tote.RimWidth, tote.Depth, tote.HeightWithLid, tote.LipHeight));
-        Assert.Equal(1.25m, tote.RimThickness);   // display only (TW-D13)
+        Assert.Equal(1.25m, tote.RimThickness);   // the rim overhang's default (TW-D13, ST-03)
         Assert.Equal("custom", tote.Id);
     }
 

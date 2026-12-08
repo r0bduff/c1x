@@ -14,6 +14,12 @@ public static class ToteWallCodes
     /// <summary>A custom tote whose lip is not below its overall height. An error (TW-D14 rule 1).</summary>
     public const string ToteLipInvalid = "TOTE_LIP_INVALID";
 
+    /// <summary>
+    /// A custom tote whose lip would rest on each rail by less than the minimum, because the rim
+    /// sticks out too little past the body. An error (TW-D14 rule 1b, TW-D29).
+    /// </summary>
+    public const string ToteRimTooNarrow = "TOTE_RIM_TOO_NARROW";
+
     /// <summary>The rack is wider than the longest board the stringers come in. An error (TW-D14 rule 2).</summary>
     public const string StringerTooLong = "STRINGER_TOO_LONG";
 }
@@ -51,19 +57,34 @@ public sealed class ToteWallV1 : IPlanGenerator
 
     /// <summary>
     /// The checks, in the order TW-D14 lists them, returning every message that applies. A custom
-    /// tote whose lip isn't below its height stops there: the sizes after it would mean nothing.
+    /// tote with a bad lip height or a rim too narrow to hang on the rails stops there: the sizes
+    /// after it would mean nothing.
     /// </summary>
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
 
-        var tote = ToteWallGeometry.ResolveTote(inputs, reference);
-        if (inputs.GetCatalogRef(Keys.Tote) == CatalogRefInput.Custom && tote.LipHeight >= tote.HeightWithLid)
-            return [ToteLipInvalid(tote)];
+        var messages = new List<ValidationMessage>();
+
+        // Only a custom tote can fail the tote checks (a catalog tote is verified). Both run, and
+        // if either fires the sizes after them would mean nothing, so the other checks are skipped.
+        if (inputs.GetCatalogRef(Keys.Tote) == CatalogRefInput.Custom)
+        {
+            var tote = ToteWallGeometry.ResolveTote(inputs, reference);
+            if (tote.LipHeight >= tote.HeightWithLid)
+                messages.Add(ToteLipInvalid(tote));
+
+            var thickness = reference.GetStock(StudStock).ActualThickness;
+            var overlap = ToteWallGeometry.LipOverlapFor(tote, thickness);
+            if (overlap < ToteWallGeometry.MinLipOverlap)
+                messages.Add(ToteRimTooNarrow(tote, overlap));
+
+            if (messages.Count > 0)
+                return messages;
+        }
 
         var geometry = ToteWallGeometry.From(inputs, reference);
-        var messages = new List<ValidationMessage>();
 
         if (geometry.OverallWidth > geometry.LongestStringerBoard)
             messages.Add(StringerTooLong(geometry));
@@ -103,6 +124,20 @@ public sealed class ToteWallV1 : IPlanGenerator
         {
             ["lipHeight"] = tote.LipHeight,
             ["heightWithLid"] = tote.HeightWithLid,
+        },
+    };
+
+    private static ValidationMessage ToteRimTooNarrow(ToteSpec tote, decimal lipOverlap) => new()
+    {
+        Severity = ValidationSeverity.Error,
+        Code = ToteWallCodes.ToteRimTooNarrow,
+        InputKey = Keys.CustomRimOverhang,
+        Message = "This tote's rim is too narrow to hang safely on the rails.",
+        Values = new Dictionary<string, decimal>
+        {
+            ["rimOverhang"] = tote.RimThickness,
+            ["lipOverlap"] = lipOverlap,
+            ["minLipOverlap"] = ToteWallGeometry.MinLipOverlap,
         },
     };
 
