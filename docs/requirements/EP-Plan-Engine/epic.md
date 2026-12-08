@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Released in [0.1.0](../releases/REL-0.1.0.md) (merged to `main` in PR #17, 2026-12-06, before release branches existed). CR-09 `Ready` for release 0.3.0. |
-| Branch | none now: CR-09 branches from and PRs into `release/0.3.0` (RP-D22) |
+| Status | Released in [0.1.0](../releases/REL-0.1.0.md) (merged to `main` in PR #17, 2026-12-06, before release branches existed). CR-09, CR-10 and CR-11 `Ready` for release 0.3.0. |
+| Branch | none now: CR-09–CR-11 branch from and PRs into `release/0.3.0` (RP-D22) |
 | Agents | Back end |
 | Key | `PE` |
 | Design | [plan engine design](../../superpowers/specs/2026-12-06-plan-engine-design.md) §5.1–5.7 |
@@ -49,6 +49,8 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [ST-07](ST-07_Reference-data.md) | Reference data: totes and lumber | Back end | Done |
 | [ST-08](ST-08_Plan-API-endpoints.md) | Plan API endpoints | Back end | Done |
 | [CR-09](CR-09_Feet-summary-unit.md) | Feet as a summary unit (→ ST-03, ST-08), for release 0.3.0 | Back end | Ready |
+| [CR-10](CR-10_Showcase-presets.md) | Plans can name a few showcase builds (→ ST-05, ST-08), for release 0.3.0 | Back end | Ready |
+| [CR-11](CR-11_Overall-extent.md) | The result says how big the whole build really is (→ ST-03, ST-08), for release 0.3.0 | Back end | Ready |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

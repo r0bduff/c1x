@@ -4,7 +4,7 @@
 |---|---|
 | Type | Plan epic |
 | Plan | `tote-wall@1` · Live · Free (forever) · Category "Storage" |
-| Status | Ready: Gate TW-G1 passed again 2026-12-07 (brace, mounting, lumber limits; golden cases TW-GC-01–17 confirmed) |
+| Status | Ready, waiting on `release/0.3.0` ([BUILD-ORDER](../BUILD-ORDER.md) R7). Gate TW-G1 passed again 2026-12-07 (TW-GC-01–17); review 2026-12-08 added ST-03–ST-05 and TW-GC-18–19 (confirmed) |
 | Branch | none: stories branch from and PR into `release/0.3.0` (RP-D22) |
 | Agents | Back end |
 | Key | `TW` |
@@ -15,9 +15,10 @@ The tote wall is C1X's first plan and its permanent free plan: the thing that wi
 
 ## Goals
 - `tote-wall@1` registered in the plan catalog, served by the EP-Plan-Engine endpoints.
-- Inputs: bays, rows, one even gap, tote model (Greenmade 27 gal or custom), rip rails or not (no table saw), pressure-treated bottom or not, mounting (free-standing with a back brace, or screwed to the wall), optional ceiling height.
+- Inputs: bays, rows, one even gap, tote model (Greenmade 27 gal or custom, with its rim overhang so the rails are spaced to fit, TW-D29), rip rails or not (no table saw), pressure-treated bottom or not, mounting (free-standing with a back brace, or screwed to the wall), optional ceiling height.
 - Parts for the back and front frames (stringers and uprights), ripped rails, diagonal back braces when free-standing, and the totes (as reference parts), with part numbers, display hints and assembly steps.
-- Golden cases pass exactly.
+- Golden cases pass exactly, in the unit tests and against every UAT release candidate (ST-04).
+- Four showcase builds for the home page and plain tote names for the tote pop-up (ST-05).
 
 ## Non-goals
 - Anything in `web/` except the front-end fixture in ST-02 (drawing the model is EP-Model-Viewer; see BUILD-ORDER).
@@ -60,6 +61,9 @@ Constraints from the dev review, for writing these up:
 |---|---|---|---|
 | [ST-01](ST-01_Inputs-and-validation.md) | Tote wall inputs and validation | Back end | Ready |
 | [ST-02](ST-02_Generator.md) | Tote wall generator | Back end | Ready (after ST-01 and EP-Plan-Engine CR-09) |
+| [ST-03](ST-03_Totes-cannot-bind.md) | Rail spacing that keeps every tote from binding | Back end | Ready (after ST-02) |
+| [ST-04](ST-04_UAT-checks-the-default-tote-wall.md) | UAT checks the default tote wall | Back end | Ready (after ST-02 and Gate RP-G2) |
+| [ST-05](ST-05_Showcase-builds-and-tote-names.md) | Tote wall showcase builds and tote names | Back end | Ready (after ST-02 and EP-Plan-Engine CR-10) |
 
 ## Release
 Not released alone: it ships in **0.3.0** with EP-Model-Viewer, which draws its default build on the home page and `/tote-wall` (see [REL-0.3.0](../releases/REL-0.3.0.md)). Adjusting it comes with EP-Configurator in 0.4.0. Gate TW-G2 reviews the model through EP-Model-Viewer, locally or in UAT.

@@ -1,0 +1,46 @@
+# ST-09: Height, width and depth lines on the tote wall page
+
+| Field | Value |
+|---|---|
+| Epic | EP-Model-Viewer |
+| Type | Story |
+| Agent | Front end |
+| Status | Tracked in [epic.md](epic.md) only |
+| Depends on | ST-04, ST-06, ST-07, EP-Plan-Engine CR-11 |
+| Design refs | [decisions.md](decisions.md) MV-D11, MV-D14; brand tokens (orange dimension line) |
+
+## Intent
+To draw the build's overall height, width and depth as dimension lines on the model, each labelled along its line, so the user can see at a glance how much floor and wall the rack takes, because size is the first thing someone checks against their space.
+
+## Definition of done
+This story is complete when `/tote-wall` shows three labelled dimension lines (width, height, depth) on the model from the API's extent, readable on phone and desktop, in every view.
+
+## Verified when
+1. On `/tote-wall`, the default rack shows 91½ along the floor at the front, 84½ up one front corner and 31½ along the floor at the side.
+2. Turning the model, the labels stay upright, readable and on their lines.
+3. In Front view the width and height lines show; in Side view the depth and height lines show.
+
+## Requirements
+1. **Lines** (MV-D14), from `extent` (CR-11), in the orange dimension style already used for the floor line: **width** along the floor at the front edge (X), **height** up the front-right corner (Y), **depth** along the floor at the right side (Z). Each has end ticks and sits a small fixed gap outside the model so it never touches a part.
+2. **Labels** along each line, centred on it, using `extent`'s `widthText`, `heightText` and `depthText` (plus " in" if the text has no unit); always face the camera and stay upright.
+3. Lines and labels follow ST-07's updates (they move with the extent).
+4. Front view hides the depth line; Side view hides the width line; 3D shows all three.
+5. On `/tote-wall` (`drag` mode) only. The home hero keeps its single floor line (MV-D14).
+6. **Phones:** labels at least 12 px tall at 375 × 812 and never clipped by the canvas; tapping a label does nothing.
+7. Not in this story: dimensions of single parts, metric.
+
+## Assumptions
+- ST-04, ST-06 and ST-07 are done; the fixture carries `extent`.
+
+## Acceptance criteria
+1. **ST-09.AC1** Given the default fixture on `/tote-wall`, then three lines are drawn spanning the extent's width, height and depth (within 0.01 in) with labels "91½", "84½" and "31½" as the API texts them.
+2. **ST-09.AC2** Given Front view, then only width and height lines are visible; given Side view, only depth and height.
+3. **ST-09.AC3** Given an update to the 5 × 5 fixture, then the width label reads the new extent's text after the animation.
+4. **ST-09.AC4** Given the home hero, then only the floor width line is drawn.
+5. **ST-09.AC5** Browser tests (ST-05): on both projects all three labels are inside the canvas and at least 12 px tall; no console errors. PR screenshots in 3D, Front and Side at both sizes.
+
+## Questions
+(none)
+
+## Implementation notes
+(filled in by the build agent)
