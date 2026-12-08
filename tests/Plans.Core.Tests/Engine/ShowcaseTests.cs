@@ -45,6 +45,7 @@ public class ShowcaseTests
     [Theory]
     [InlineData("Small", "Small")]
     [InlineData("Small", "small")]
+    [InlineData("Small", "Small ")]
     public void CR10_AC3_ADuplicateNameFailsNamingThePlanAndProblem(string first, string second)
     {
         var message = RegistrationError(Preset(first), Preset(second));
@@ -80,8 +81,32 @@ public class ShowcaseTests
         Assert.Contains("test-shelf@1: showcase preset 1 is null.", RegistrationError([null!]));
         Assert.Contains("test-shelf@1: showcase preset \"A\" has no inputs (use an empty set for the defaults).",
             RegistrationError(new ShowcasePreset { Name = "A", Inputs = null! }));
-        Assert.Contains("test-shelf@1: showcase preset \"A\" sets \"width\" to null.",
-            RegistrationError(Preset("A", ("width", null!))));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void CR10_Req2_ABlankValueFailsRegistration(string? value)
+    {
+        var message = RegistrationError(Preset("A", ("width", value!)));
+
+        Assert.Contains("test-shelf@1: showcase preset \"A\" gives \"width\" no value", message);
+    }
+
+    [Fact]
+    public void CR10_Req2_PresettingARepeatingGroupFailsRegistration()
+    {
+        var group = new RepeatingGroupInput
+        {
+            Key = "drawers", Label = "Drawers", Group = "Size", Order = 1, MinItems = 1, MaxItems = 2, DefaultItems = 1,
+            Items = [new BoolInput { Key = "lid", Label = "Lid", Group = "Size", Order = 1, Default = true }],
+        };
+        var plan = new StubPlan("stub", 1, new InputSchema([group])) { Showcase = [Preset("A", ("drawers", "3"))] };
+
+        var message = Assert.Throws<InvalidOperationException>(() => new PlanCatalog([plan])).Message;
+
+        Assert.Contains("stub@1: showcase preset \"A\" sets \"drawers\", a repeating group, which can't be preset.", message);
     }
 
     [Fact]

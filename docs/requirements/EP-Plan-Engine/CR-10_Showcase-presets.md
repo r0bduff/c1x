@@ -49,12 +49,12 @@ Built on `story/EP-Plan-Engine/CR-10` off `release/0.3.0`.
 **What was built**
 - `Plans.Core/Engine/ShowcasePreset.cs`: `Name` and `Inputs` (text by input key), with the limits (4 per plan, 40 characters).
 - `IPlanGenerator.Showcase`: a default interface member returning an empty list, so a plan with no presets writes nothing.
-- `PlanCatalog`: refuses at startup more than 4 presets, a duplicate or out-of-range name, an unknown input key, and null entries or values.
+- `PlanCatalog`: refuses at startup more than 4 presets, a duplicate or out-of-range name, an unknown input key, a repeating-group key, null entries and blank values (blank would silently become the default).
 - `GET /api/v1/plans/{id}`: `showcase` (`ShowcasePresetDto`) in declared order, in the OpenAPI document.
 - `ShowcaseCheck` (`Plans.Core.Tests`): configures every preset of the plans given and lists errors and notices. `Plans.Data.Tests/ShowcasePresetTests.cs` runs it over every plan `AddPlans()` registers, against the seeded reference rows (no database needed). So `Plans.Data.Tests` now references `Plans.Core.Tests`.
 
 **Decisions the story left open**
-- Names that differ only in case ("Small", "small") count as duplicates. A name of only spaces counts as empty.
+- Names that differ only in case or outer spaces ("Small", "small ") count as duplicates. A name of only spaces counts as empty.
 - Preset inputs are single values only, matching `{ name, inputs }`. Repeating groups can't be preset; no plan uses one yet (PE-D11).
 - A preset value for an input that is hidden by another input is dropped without a notice (ST-04), so the preset test doesn't flag it.
 

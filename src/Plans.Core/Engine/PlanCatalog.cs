@@ -153,17 +153,24 @@ public sealed class PlanCatalog : IPlanCatalog
             foreach (var (key, value) in preset.Inputs)
             {
                 // A null schema is already reported, and leaves nothing to check keys against.
-                if (plan.Schema is { } schema && !schema.TryGet(key, out _))
-                    yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", which isn't an input of this plan.";
+                if (plan.Schema is { } schema)
+                {
+                    if (!schema.TryGet(key, out var input))
+                        yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", which isn't an input of this plan.";
+                    else if (input is RepeatingGroupInput)
+                        yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", a repeating group, which can't be preset.";
+                }
 
-                if (value is null)
-                    yield return $"showcase preset \"{preset.Name}\" sets \"{key}\" to null.";
+                // The normalizer reads blank as "not sent" and uses the default without a notice,
+                // so the preset test could never catch it.
+                if (string.IsNullOrWhiteSpace(value))
+                    yield return $"showcase preset \"{preset.Name}\" gives \"{key}\" no value (leave the key out for the default).";
             }
         }
 
-        // Ignoring case: "Small" and "small" would read as the same choice.
+        // Ignoring case and outer spaces: "Small" and "small " would read as the same choice.
         foreach (var repeated in presets.Where(p => !string.IsNullOrWhiteSpace(p?.Name))
-            .GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
+            .GroupBy(p => p.Name.Trim(), StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
             yield return $"showcase preset name \"{repeated.Key}\" is used more than once.";
     }
 
