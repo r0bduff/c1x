@@ -9,7 +9,7 @@
 #   board.sh clear <issue#> "<Field>"             remove a field's value (e.g. release the Agent claim)
 #   board.sh get <issue#> "<Field>"               print a field's value (empty if unset)
 #   board.sh list <status-key> [<version>]        issue numbers in that column (optionally one release), lowest first
-#   board.sh ready [<version>]                    Ready issues, open, not blocked, no question label (optionally one release), lowest first
+#   board.sh ready [<version>]                    Ready issues, open, every blocker merged (In UAT/Done/closed), no question label, lowest first
 #   board.sh release                              version of the one open release branch (empty if none)
 #   board.sh questions                            open issues waiting on Robert (the question label), lowest first
 #   board.sh parent <child#> <parent#>            make child a sub-issue of parent
@@ -186,6 +186,19 @@ current_release() {
   printf '%s\n' "$branches" | sed '/^$/d'
 }
 
+# A blocker is satisfied once its work is merged into the release branch: its card is In UAT or
+# Done, or its issue is closed. Cards only close when their release ships, so GitHub's own
+# "is:blocked" (any open blocker) would hold every dependent until the release that needs it ships.
+unblocked() {
+  local b st uat done_
+  uat="$(status_name uat)"; done_="$(status_name done)"
+  for b in $(gh api --paginate "repos/$REPO/issues/$1/dependencies/blocked_by" --jq '.[] | select(.state == "open") | .number'); do
+    st="$(get_field "$b" Status)"
+    [ "$st" = "$uat" ] || [ "$st" = "$done_" ] || return 1
+  done
+  return 0
+}
+
 db_id() { gh api "repos/$REPO/issues/$1" --jq .id; }
 
 cmd="${1:-}"; shift || true
@@ -199,11 +212,12 @@ case "$cmd" in
   release)    current_release ;;
   questions)  gh issue list --repo "$REPO" --state open --label "$(cfg questionLabel)" --limit 500 --json number --jq '.[].number' | sort -n ;;
   ready)
-    # Not pickable: blocked by another issue, or waiting on a question to Robert (the question label).
-    blocked="$( { gh issue list --repo "$REPO" --state open --search "is:blocked" --limit 500 --json number --jq '.[].number'
-                  gh issue list --repo "$REPO" --state open --label "$(cfg questionLabel)" --limit 500 --json number --jq '.[].number'; } | sort -nu)"
+    # Not pickable: waiting on a question to Robert (the question label), or blocked by a card that
+    # isn't merged yet (see unblocked).
+    questions="$(gh issue list --repo "$REPO" --state open --label "$(cfg questionLabel)" --limit 500 --json number --jq '.[].number')"
     list_status ready "${1:-}" | while read -r n; do
-      echo "$blocked" | grep -qx "$n" || echo "$n"
+      echo "$questions" | grep -qx "$n" && continue
+      unblocked "$n" < /dev/null && echo "$n"
     done ;;
   parent)
     gh api -X POST "repos/$REPO/issues/$2/sub_issues" -F sub_issue_id="$(db_id "$1")" >/dev/null
