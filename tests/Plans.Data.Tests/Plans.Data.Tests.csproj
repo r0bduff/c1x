@@ -17,10 +17,12 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <!-- Data is what's under test; Api is referenced so AC1 can start the real app (Program.cs). -->
+  <!-- Data is what's under test; Api is referenced so AC1 can start the real app (Program.cs).
+       Plans.Core.Tests is referenced only for CR-10's public ShowcaseCheck. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\Plans.Data\Plans.Data.csproj" />
     <ProjectReference Include="..\..\src\Plans.Api\Plans.Api.csproj" />
+    <ProjectReference Include="..\Plans.Core.Tests\Plans.Core.Tests.csproj" />
   </ItemGroup>
 
 </Project>

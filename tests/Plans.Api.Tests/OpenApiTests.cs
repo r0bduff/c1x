@@ -115,6 +115,23 @@ public class OpenApiTests
     }
 
     [Fact]
+    public async Task CR10_Req4_ThePlanDetailSchemaHasShowcase()
+    {
+        var document = await Document();
+        var detail = Schema(document, "PlanDetailDto");
+
+        Assert.Contains("showcase", Required(detail));
+        var showcase = detail.GetProperty("properties").GetProperty("showcase");
+        Assert.Equal("array", showcase.Str("type"));
+
+        var preset = Schema(document, RefName(showcase.GetProperty("items")));
+        Assert.Equal(["name", "inputs"], Required(preset));
+        Assert.Equal("string", preset.GetProperty("properties").GetProperty("name").Str("type"));
+        Assert.Equal("string", preset.GetProperty("properties").GetProperty("inputs")
+            .GetProperty("additionalProperties").Str("type"));
+    }
+
+    [Fact]
     public async Task ST08_Req5_TheDocumentIsNotServedOutsideDevelopment()
     {
         using var app = new ApiFactory();

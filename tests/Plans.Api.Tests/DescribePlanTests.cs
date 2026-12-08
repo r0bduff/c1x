@@ -144,6 +144,42 @@ public class DescribePlanTests
     }
 
     [Fact]
+    public async Task CR10_AC1_ShowcaseListsEveryPresetInDeclaredOrderWithNameAndInputs()
+    {
+        using var app = new ApiFactory
+        {
+            Plans =
+            [
+                new TestShelfPlan
+                {
+                    Showcase =
+                    [
+                        new() { Name = "Tall", Inputs = new Dictionary<string, string> { ["shelves"] = "5", ["width"] = "24" } },
+                        new() { Name = "Painted", Inputs = new Dictionary<string, string> { ["finish"] = "painted" } },
+                    ],
+                },
+            ],
+        };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/test-shelf");
+
+        var showcase = plan.Items("showcase");
+        Assert.Equal(["Tall", "Painted"], showcase.Select(p => p.Str("name")));
+        Assert.Equal([("shelves", "5"), ("width", "24")],
+            showcase[0].GetProperty("inputs").EnumerateObject().Select(i => (i.Name, i.Value.GetString()!)).Order());
+        Assert.Equal("painted", showcase[1].GetProperty("inputs").Str("finish"));
+    }
+
+    [Fact]
+    public async Task CR10_AC2_ShowcaseIsAnEmptyListForAPlanWithNone()
+    {
+        // FormPlan doesn't mention Showcase at all, so this is the contract's default.
+        using var app = new ApiFactory { Plans = [new FormPlan()] };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
+
+        Assert.Empty(plan.Items("showcase"));
+    }
+
+    [Fact]
     public async Task ST08_AC6_UnknownPlanIdIs404ProblemDetails()
     {
         using var app = new ApiFactory();
