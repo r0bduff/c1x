@@ -33,7 +33,7 @@
     { "id": "PE-GC-40", "status": "proposed", "value": 96, "expected": "8'", "description": "whole feet: feet only, no 0 inches" },
     { "id": "PE-GC-41", "status": "proposed", "value": 126.25, "expected": "10' 6 1/4\"", "description": "Robert's example (2026-12-08)" },
     { "id": "PE-GC-42", "status": "proposed", "value": 91.5, "expected": "7' 7 1/2\"", "description": "default tote wall width" },
-    { "id": "PE-GC-43", "status": "proposed", "value": 84.5, "expected": "7' 0 1/2\"", "description": "under an inch left: keep the 0 so it is not read as 7 1/2 ft" },
+    { "id": "PE-GC-43", "status": "proposed", "value": 84.5, "expected": "7' 1/2\"", "description": "under an inch left: just the fraction, no 0 (Robert, 2026-12-08)" },
     { "id": "PE-GC-44", "status": "proposed", "value": 31.5, "expected": "2' 7 1/2\"", "description": "default tote wall depth" },
     { "id": "PE-GC-45", "status": "proposed", "value": 24, "expected": "2'", "description": "switches to feet at 24 in" },
     { "id": "PE-GC-46", "status": "proposed", "value": 23.5, "expected": "23 1/2\"", "description": "under 24 in stays in inches" },
