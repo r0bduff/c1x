@@ -2,8 +2,8 @@ import { Component, DestroyRef, computed, inject, signal, viewChild } from '@ang
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PartsViewer } from '../../viewer/parts-viewer';
-import { demoInches, demoToteWall } from '../../viewer/demo-tote-wall';
-import { ViewerPreset } from '../../viewer/viewer-box';
+import { demoInches, demoToteWall } from '../demo-tote-wall';
+import { ViewerPreset } from '../../viewer/viewer-types';
 
 // TEMPORARY: limits come from the plan's parameter schema via the API (ADR 2, M2).
 const BAYS = { min: 1, max: 8, default: 5 };

@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PartsViewer } from '../../viewer/parts-viewer';
-import { demoToteWall } from '../../viewer/demo-tote-wall';
+import { demoToteWall } from '../demo-tote-wall';
 
 /** One entry of the home page's plan switcher (not the API's plan summary). */
 interface SwitcherPlan {

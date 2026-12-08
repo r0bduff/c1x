@@ -1,0 +1,49 @@
+// EP-Model-Viewer/ST-02 AC5: the viewer knows no plan. Nothing in its code (not its tests, which
+// read the fixtures) may name a plan, a part id pattern, a stock id or a tote. Run: npm run api:test
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const web = fileURLToPath(new URL('../', import.meta.url));
+const viewer = join(web, 'src', 'app', 'viewer');
+
+/** What one plan calls things: the word tote (also in its plan id), its part id patterns, its stock ids. */
+const planWords = [
+  /tote/i,
+  /\b(upright|stringer|rail|brace)s?-/i, // part ids look like "upright-0-back"
+  /\b[1-9]\d?x\d{1,2}\b|greenmade/i, // stock ids: "2x4", "2x4-treated", "greenmade-27"
+];
+
+/** The lines of `source` that name a plan, so a failure says where. */
+export function planLines(source) {
+  return source
+    .split('\n')
+    .map((text, i) => ({ line: i + 1, text }))
+    .filter(({ text }) => planWords.some((word) => word.test(text)));
+}
+
+test('ST02_AC5 no plan, part id, stock id or tote in the viewer code', () => {
+  const files = readdirSync(viewer).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
+  assert.ok(files.length >= 3, 'found the viewer folder');
+  const found = files.flatMap((f) =>
+    planLines(readFileSync(join(viewer, f), 'utf8')).map(
+      ({ line, text }) => `${relative(web, join(viewer, f))}:${line}: ${text.trim()}`,
+    ),
+  );
+  assert.deepEqual(found, []);
+});
+
+test('ST02_AC5 the check itself catches each kind of plan knowledge', () => {
+  for (const text of [
+    "const id = 'tote-wall'",
+    'draw the Totes',
+    "if (part.id.startsWith('brace-'))",
+    'match(/^upright-\\d/)',
+    "stock === '2x4-treated'",
+  ]) {
+    assert.equal(planLines(text).length, 1, text);
+  }
+  assert.equal(planLines('const spin = angle * 0.18').length, 0);
+});
