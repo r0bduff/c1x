@@ -235,6 +235,8 @@ export function createPartsScene(
       if (mode === 'drag' && e.pointerType === 'mouse') hover(pickAt(e));
       return;
     }
+    // Once it has gone past the slop it is a drag, even if it ends back where it began.
+    if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) >= TAP_SLOP) downAt = null;
     extra += (e.clientX - dragX) * 0.01;
     dragX = e.clientX;
     idleUntil = performance.now() + 3000;

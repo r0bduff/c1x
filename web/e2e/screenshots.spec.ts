@@ -61,7 +61,7 @@ for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']
 }
 
 // ST-10: a tote tapped out of the rack, with its pop-up.
-test('screenshot tote-wall tote out', async ({ page, isMobile }, info) => {
+test('ST10_AC6 screenshot tote-wall tote out', async ({ page, isMobile }, info) => {
   await page.goto('/tote-wall');
   const canvas = page.locator('app-parts-viewer canvas[data-ready]');
   await canvas.scrollIntoViewIfNeeded();

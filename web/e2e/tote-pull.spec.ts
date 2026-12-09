@@ -153,6 +153,19 @@ test('ST10_AC4 the pop-up fits inside the screen, and a drag that starts on a to
   expect(moved(at, await where(canvas, NEAR))).toBeGreaterThan(3); // the model turned: the tote is somewhere else
 });
 
+test('ST10_AC4 desktop: a drag out and back to where it began is still a drag', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse drag');
+  const { canvas, popup } = await open(page);
+  const at = await where(canvas, NEAR);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 60, at.y, { steps: 10 });
+  await page.mouse.move(at.x, at.y, { steps: 10 }); // turns the model back, so the tote is under the pointer again
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(popup).toBeHidden();
+});
+
 test('ST10_AC5 with reduced motion the pop-up opens and the tote does not move', async ({ page, isMobile }) => {
   const { canvas, popup } = await open(page);
   const before = await where(canvas, NEAR);
