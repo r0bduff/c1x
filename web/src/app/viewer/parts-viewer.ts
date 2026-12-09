@@ -129,8 +129,8 @@ export class PartsViewer {
     // Each effect re-runs when the inputs it reads change, and pushes the new value into the scene.
     effect(() => {
       const parts = this.empty() ? [] : this.parts();
+      const extent = this.extent(); // read before the guard so an extent change always re-runs this
       if (!this.near()) return;
-      const extent = this.extent();
       if (this.scene) this.scene.setParts(parts, extent);
       else if (parts.length > 0) void this.start();
     });

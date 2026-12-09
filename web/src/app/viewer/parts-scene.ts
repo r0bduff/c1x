@@ -236,7 +236,10 @@ export function createPartsScene(
   // spins and always lies inside the canvas (the line is inside the framed sphere).
   const onScreen = new THREE.Vector3();
   function placeLabel(): void {
-    if (!framing) return;
+    if (!framing) {
+      label.style.opacity = '0'; // no model, no label
+      return;
+    }
     camera.updateMatrixWorld();
     model.localToWorld(onScreen.copy(lineMiddle)).project(camera);
     const x = ((onScreen.x + 1) / 2) * canvas.clientWidth;
