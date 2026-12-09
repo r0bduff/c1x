@@ -211,7 +211,7 @@ export function createPartsScene(
   }
 
   // Each label is centred on its line's middle on screen, so it follows the model as it spins and always
-  // upright. It is hidden when its line isn't shown, or (on /tote-wall) when part of the model is between it and the
+  // upright. It is hidden when its line isn't shown, or (in drag mode) when part of the model is between it and the
   // camera (ST-09). Kept inside the canvas whatever the spin, so a phone never clips it.
   const world = new THREE.Vector3();
   const onScreen = new THREE.Vector3();
