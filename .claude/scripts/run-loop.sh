@@ -4,8 +4,9 @@
 #   In review card      -> claude -p "/review" --model opus
 #   sent-back card      -> claude -p "/build <n>" --model <card's Model>   (In progress, no "Claimed by")
 #   next Ready card     -> claude -p "/build <n>" --model <card's Model>
-# Cards with the question label are skipped. Stops when there's nothing to do, on `stop`, after
-# loop.maxSteps steps, or when the same step on the same card comes up twice in a row (no progress).
+# Cards with the question label are skipped. Stops when there's nothing to do, on `stop`, or after
+# loop.maxSteps steps. A card whose step comes up twice in a row without progress is parked (question
+# label plus a comment) and the loop carries on with other cards; it stops only if parking fails.
 # Usage limit: the loop waits for the reset (the time in Claude's message, else 15 minutes) and
 # retries; the wait isn't a step. A build that ends with its card still In progress and claimed by
 # that session (limit, crash) has the claim released, so the next step picks that card up again.
@@ -159,6 +160,13 @@ run_step() {
   return 0
 }
 
+park() {  # park <n> <step>: label the card so next_step skips it until Robert removes the label
+  local repo label; repo="$(cfg repo)"; label="$(cfg questionLabel question)"
+  gh issue edit "$1" --repo "$repo" --add-label "$label" >/dev/null || return 1
+  gh issue comment "$1" --repo "$repo" --body "Parked by the build/review loop: \`$2\` ran twice without moving this card on, so the loop set it aside and carried on with other cards. The step logs are in \`.uat/loop/\` on the loop's machine (\`*-${2% *}-$1.log\`). Remove the \`$label\` label to let the loop try it again." >/dev/null || true
+  say "#$1: no progress ($2 twice); parked it with the $label label and carrying on with other cards"
+}
+
 loop() {
   if ! command -v "${CLAUDE[0]}" >/dev/null 2>&1; then
     say "can't find the Claude Code CLI ('${CLAUDE[0]}'). Install it (see docs/story-stick/workflow.md, One-time setup), open a new terminal, and start the loop again."
@@ -176,7 +184,10 @@ loop() {
     if [ "$steps" -ge "$MAX" ]; then say "reached $MAX steps; stopping (run it again to continue)"; return 0; fi
     if [ "$step" = "$last" ]; then
       repeats=$((repeats + 1))
-      if [ "$repeats" -ge 2 ]; then say "no progress on #${step#* } ($step twice); stopping. Check its card and log."; return 1; fi
+      if [ "$repeats" -ge 2 ]; then   # stuck: set this card aside for Robert and build what else we can
+        park "${step#* }" "$step" || { say "no progress on #${step#* } ($step twice) and couldn't park it; stopping. Check its card and log."; return 1; }
+        last=""; repeats=0; continue
+      fi
     else
       repeats=0
     fi
