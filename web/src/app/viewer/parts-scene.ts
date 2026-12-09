@@ -4,7 +4,8 @@
  * stays out of the first download and only loads when a viewer is about to appear.
  */
 import * as THREE from 'three';
-import type { Part } from '../api/models';
+import type { Extent, Part } from '../api/models';
+import { FOV, Framing, cameraDistance, frameOf } from './framing';
 import { Look, Motion, buildPart, createLook, motionFor } from './part-shapes';
 import { ViewerMode, ViewerPreset } from './viewer-types';
 
@@ -18,12 +19,12 @@ const COLORS = {
 const AUTO_SPIN = 0.18; // radians per second
 const START_ANGLE = -0.5;
 const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2 };
-const FOV = 30; // degrees, top to bottom
 const PART_SECONDS = 0.55; // one part's arrival
 const LOAD_SECONDS = 2; // the whole build, first part starting to last part landed
 
 export interface PartsScene {
-  setParts(parts: Part[]): void;
+  /** The parts to draw and the engine's extent of them: the camera and the floor line follow the extent. */
+  setParts(parts: Part[], extent: Extent | null): void;
   setView(preset: ViewerPreset): void;
   /** Sideways shift in inches (home desktop: 48, phones: 0). Eases into place. */
   setOffsetX(inches: number): void;
@@ -39,7 +40,12 @@ interface AnimatedPart {
   delay: number;
 }
 
-export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): PartsScene {
+/** `label` is the page element holding the floor line's text; the scene only moves it next to the line. */
+export function createPartsScene(
+  canvas: HTMLCanvasElement,
+  mode: ViewerMode,
+  label: HTMLElement,
+): PartsScene {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -64,7 +70,8 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
 
   let parts: AnimatedPart[] = [];
   let start = performance.now();
-  let framing = { radius: 72.5, centreY: 38 }; // set from the parts in setParts
+  let framing: Framing | undefined; // set from the extent in setParts
+  const lineMiddle = new THREE.Vector3(); // the floor line's middle, in the model's own space
 
   function disposeModel(): void {
     model.traverse((o) => {
@@ -74,9 +81,11 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
     parts = [];
   }
 
-  function setParts(list: Part[]): void {
+  function setParts(list: Part[], extent: Extent | null): void {
     disposeModel();
-    if (list.length === 0) return; // nothing to draw, and no stand-in geometry (MV-D5)
+    framing = undefined;
+    // Nothing to draw, and no stand-in geometry or box-union framing (MV-D5, MV-D11).
+    if (list.length === 0 || !extent) return;
 
     // Arrival order: by step, then as listed, spread evenly so the whole build lands in about 2 s.
     const order = list.map((_, i) => i).sort((a, b) => list[a].step - list[b].step || a - b);
@@ -93,32 +102,26 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
       };
     });
 
-    // The box around every part: it sets the floor dimension line and the camera framing.
-    const box = new THREE.Box3();
-    for (const p of list) {
-      box.expandByPoint(new THREE.Vector3(p.min.x, p.min.y, p.min.z));
-      box.expandByPoint(
-        new THREE.Vector3(p.min.x + p.size.x, p.min.y + p.size.y, p.min.z + p.size.z),
-      );
-    }
+    // The engine's extent (finished outlines) sets the floor dimension line and the camera framing,
+    // not the parts' boxes: a braced part's box includes waste cut off its ends (MV-D11).
+    framing = frameOf(extent);
+    const { x0, x1, z } = framing.line;
     // Orange dimension line on the floor in front of the build, with end ticks.
-    const z = box.min.z - 8;
     const points = [
-      [box.min.x, z],
-      [box.max.x, z],
-      [box.min.x, z + 4],
-      [box.min.x, z - 4],
-      [box.max.x, z + 4],
-      [box.max.x, z - 4],
+      [x0, z],
+      [x1, z],
+      [x0, z + 4],
+      [x0, z - 4],
+      [x1, z + 4],
+      [x1, z - 4],
     ].map(([x, zz]) => new THREE.Vector3(x, 0.2, zz));
     model.add(
       new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), dimensionMaterial),
     );
+    lineMiddle.set((x0 + x1) / 2, 0.2, z);
 
     // Centre the footprint on the spin axis.
-    const centre = box.getCenter(new THREE.Vector3());
-    model.position.set(-centre.x, 0, -centre.z);
-    framing = { radius: box.getSize(new THREE.Vector3()).length() / 2, centreY: centre.y };
+    model.position.set(-framing.centre.x, 0, -framing.centre.z);
     fit();
     start = performance.now(); // replay the assembly
   }
@@ -129,11 +132,11 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
     const h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const vertical = (FOV * Math.PI) / 180 / 2;
-    const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
-    const dist = (framing.radius * 1.15) / Math.sin(Math.min(vertical, horizontal));
-    camera.position.set(0, framing.centreY + dist * 0.29, dist);
-    camera.lookAt(0, framing.centreY, 0);
+    if (framing) {
+      const dist = cameraDistance(framing.radius, camera.aspect);
+      camera.position.set(0, framing.centre.y + dist * 0.29, dist);
+      camera.lookAt(0, framing.centre.y, 0);
+    }
     camera.updateProjectionMatrix();
   }
   const resizeObserver = new ResizeObserver(fit);
@@ -223,6 +226,20 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
     const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
     rig.scale.setScalar(Math.max(scale, 0.001));
     renderer.render(scene, camera);
+    placeLabel();
+  }
+
+  // The floor line's text sits just below the line's middle on screen, so it follows the model as it
+  // spins and always lies inside the canvas (the line is inside the framed sphere).
+  const onScreen = new THREE.Vector3();
+  function placeLabel(): void {
+    if (!framing) return;
+    camera.updateMatrixWorld();
+    model.localToWorld(onScreen.copy(lineMiddle)).project(camera);
+    const x = ((onScreen.x + 1) / 2) * canvas.clientWidth;
+    const y = ((1 - onScreen.y) / 2) * canvas.clientHeight;
+    label.style.transform = `translate(${x}px, ${y}px) translate(-50%, 6px)`;
+    label.style.opacity = String(rig.scale.x); // fades with the model when it's scaled away
   }
   frame = requestAnimationFrame(tick);
 

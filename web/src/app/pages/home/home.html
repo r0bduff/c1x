@@ -20,9 +20,10 @@
   </div>
 
   <div class="stage" [class.failed]="failed() && !comingPicked()">
-    @if (parts(); as list) {
+    @if (build(); as shownBuild) {
       <app-parts-viewer
-        [parts]="list"
+        [parts]="shownBuild.parts"
+        [extent]="shownBuild.extent"
         [failed]="failed()"
         mode="hero"
         [offsetX]="wide() ? 48 : 0"

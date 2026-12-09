@@ -62,6 +62,11 @@ describe('Home', () => {
     fixture.detectChanges();
   }
 
+  it('ST06_AC2 the hero viewer is given the response\'s own extent to frame by', () => {
+    answer();
+    expect(viewer()!.extent()).toEqual(build.extent);
+  });
+
   it('ST03_AC1 the hero viewer receives exactly the parts of the default build', () => {
     listCall().flush(plans);
     const call = configureCall();
