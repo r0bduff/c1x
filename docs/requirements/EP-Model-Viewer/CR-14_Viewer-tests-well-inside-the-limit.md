@@ -45,4 +45,34 @@ This change is complete when both tests pass on CI at phone and desktop size in 
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Where the time went.** On CI's software graphics the spinning model keeps the page busy drawing, about 1 s a
+frame, and every call the test makes into the page waits for that.
+- "The label stays inside the canvas as the model turns" made 24 such calls (two box reads per look, 12 looks) plus
+  6 s of waiting: 27–28 s on `/tote-wall` and 42–45 s on `/` (the home page's bigger canvas draws slower).
+- "A bigger build ends centred" ran with normal motion: after each of three changes `settled()` took pictures
+  (about 1 s each) until the camera's per-frame easing came to rest, then `modelBounds()` took one more.
+
+**What changed (tests only; no site file is touched).**
+- `e2e/frame-by-extent.spec.ts`: the label check now runs inside the page in one call. It reads the label's and
+  canvas's boxes on every frame the page draws for 6 s (and at least 12 frames) and returns any frame where the
+  label is outside. That is the same 6 s window as before and at least as many looks: every drawn position,
+  not 12 samples of it. The model still spins by itself (normal motion), since this test is about the turning.
+- `e2e/model-update.spec.ts`: "ends centred" runs with reduced motion, as the CR suggests for a test about where
+  the model ends. Each change then lands at once; the easing on the way is checked by ST07_AC2/AC3's unit tests in
+  `model-stage.spec.ts`. It also measures the picture `settled()` returns instead of taking another.
+- `e2e/helpers.ts`: `modelBounds()` takes an optional picture already taken.
+- Not touched: the other model tests, the 60 s limit, CI's job limit.
+
+**Measured locally** (one worker, phone / desktop): label on `/tote-wall` 10.1 / 10.9 s → 6.7 / 6.6 s; on `/`
+12.4 / 14.3 s → 6.9 / 6.8 s; ends centred 14.3 / 15.6 s → 6.3 / 6.8 s. Locally the browser is about 3× faster
+than CI, so CI should be roughly 15–20 s; AC1 is read from this PR's CI run.
+
+**Tests that prove each AC.**
+- AC1: this PR's CI browser-test jobs (phone and desktop), timings in the PR.
+- AC2: `test.describe.configure({ timeout: 60_000 })` unchanged in both files.
+- AC3: broken on purpose locally, then put back. Label moved a canvas width to the right in `parts-scene.ts`: all
+  four label tests (both pages, both sizes) failed from the first frame. Camera kept on the first build's framing in
+  `model-stage.ts`: "ends centred" failed at "5 x 5 build: across" at both sizes. Partner tests "a change really
+  changes the picture" and "ST07_AC4 with reduced motion…" still pass.
+- AC4: no site file changed; full suite passes (96 passed, 20 phone-only/desktop-only skips); screenshots
+  `test-results/shots/{phone,desktop}-tote-wall-change-{before,after}.png` (default and 5 × 5) in the PR.
