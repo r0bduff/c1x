@@ -4,6 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // Playwright's default is half the cores: 12 browsers on a 24-core PC, pinning the CPU and making the
+  // timing tests flaky. CI keeps the default (1 on a 2-core runner); `--workers=N` still overrides.
+  workers: process.env['CI'] ? undefined : 4,
   forbidOnly: !!process.env['CI'],
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
