@@ -78,6 +78,10 @@
       "command": "cd web && npx ng test --watch=false"
     },
     {
+      "name": "web api checks",
+      "command": "npm --prefix web run api:test"
+    },
+    {
       "name": "release scripts",
       "command": "node --test .github/scripts/"
     }
