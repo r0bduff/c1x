@@ -7,7 +7,7 @@ import { giveModel as give, modelBounds, settled, swipe } from './helpers';
 import small from '../src/testing/fixtures/tote-wall-default.json';
 import big from '../src/testing/fixtures/tote-wall-5x5.json';
 
-test.describe.configure({ timeout: 180_000 }); // software WebGL in CI, like the other viewer specs
+test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the other viewer specs
 
 async function open(page: Page): Promise<Locator> {
   await page.goto('/tote-wall');

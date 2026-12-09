@@ -3,10 +3,9 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { settled, swipe } from './helpers';
 
-// Software WebGL is slow when every test runs at once, and these take many screenshots. The shaped
-// containers (CR-12) about double each frame's cost on CI's software renderer: the Front/Side test
-// went from 46 s to 1.9 min there, so 60 s, and then 120 s, were too tight.
-test.describe.configure({ timeout: 180_000 });
+// Software WebGL is slow when every test runs at once, and these take many screenshots. Reduced motion
+// lands the model's turn and shift at once (parts-scene.ts), so the picture settles in a couple of shots.
+test.describe.configure({ timeout: 60_000 });
 
 const readyCanvas = (page: Page) => page.locator('app-parts-viewer canvas[data-ready]').first();
 
