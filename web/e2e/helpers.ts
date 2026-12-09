@@ -13,6 +13,32 @@ export async function settled(canvas: Locator): Promise<Buffer> {
   throw new Error('the model never stopped moving');
 }
 
+/**
+ * The model's screen bounds as fractions of the canvas (0 to 1): the smallest box around every pixel
+ * that is darker than the page and its grid lines. Pine, charcoal, orange and the graphite edges are
+ * all darker; the page (#FBFBF8) and the floor grid (#D9D7D0 and paler) are not.
+ */
+export async function modelBounds(canvas: Locator) {
+  const png = (await canvas.screenshot()).toString('base64');
+  return canvas.page().evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    let [x0, y0, x1, y1] = [width, height, -1, -1];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        if (data[i + 3] > 0 && 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 200) {
+          [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x + 1), Math.max(y1, y + 1)];
+        }
+      }
+    }
+    return { x0: x0 / width, y0: y0 / height, x1: x1 / width, y1: y1 / height };
+  }, png);
+}
+
 /** One finger down at `from`, dragged to `to`, then lifted: real touch input through the browser. */
 export async function swipe(
   page: Page,
