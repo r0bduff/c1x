@@ -35,6 +35,17 @@ test('ST02_AC5 no plan, part id, stock id or tote in the viewer code', () => {
   assert.deepEqual(found, []);
 });
 
+test("ST04_AC3 the tote wall page names none of its summary's fields", () => {
+  const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
+  const { summary } = JSON.parse(read('testing/fixtures/tote-wall-default.json'));
+  const code = ['ts', 'html'].map((ext) => read(`app/pages/tote-wall/tote-wall.${ext}`)).join('\n');
+  assert.ok(summary.length > 0);
+  assert.deepEqual(
+    summary.map((v) => v.key).filter((key) => code.includes(key)),
+    [],
+  );
+});
+
 test('ST02_AC5 the check itself catches each kind of plan knowledge', () => {
   for (const text of [
     "const id = 'tote-wall'",
