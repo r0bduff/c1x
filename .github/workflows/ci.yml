@@ -5,6 +5,11 @@ name: CI
 on:
   pull_request:
   workflow_call:
+    inputs:
+      browser-tests:
+        description: Run the browser tests (off for Deploy to UAT, which deploys code the PR already tested; RP-D24)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -43,6 +48,7 @@ jobs:
   # EP-Model-Viewer/ST-05: the built app in a real browser, phone and desktop reported separately.
   e2e:
     name: Browser tests
+    if: ${{ inputs.browser-tests != false }} # pull_request has no inputs, so PRs always run them
     runs-on: ubuntu-latest
     timeout-minutes: 15 # shortcut: desktop run is ~11-12 min since ST-07; CR-13 (#94) brings it back down, then lower this again
     strategy:
