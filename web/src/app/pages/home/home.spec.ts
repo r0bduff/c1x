@@ -300,7 +300,7 @@ describe('Home', () => {
     };
     afterEach(() => delete (document as { hidden?: boolean }).hidden);
 
-    it('asks for nothing and changes nothing until it is visible again', () => {
+    it('asks for no showcase build and changes nothing until it is visible again', () => {
       vi.useFakeTimers();
       open();
       tab(true);
@@ -341,7 +341,7 @@ describe('Home', () => {
     });
   });
 
-  it('ST08_Req5 visiting a coming plan and coming back keeps the build the live plan was on', () => {
+  it('ST08 switcher: visiting a coming plan and coming back keeps the build the live plan was on', () => {
     showcase(['Default', 'Three by four', 'Five wide']);
     expect(nextBuild()).toEqual(showcaseBuilds['Three by four'].parts);
 

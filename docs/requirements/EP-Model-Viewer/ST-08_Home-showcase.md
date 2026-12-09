@@ -52,7 +52,8 @@ This story is complete when the home hero cycles the live plan's showcase builds
 - The caption has a small backing pill (like the floor-line label) because the rack runs behind it on desktop; it is not a live region (it changes every 6 s).
 - "Hidden or off-screen" is a hidden tab (`visibilitychange`) or the hero stage out of view (IntersectionObserver). While paused, nothing is fetched and the build stays where it is; resuming carries on from it. The viewer already stopped drawing and spinning in both cases.
 - Reduced motion still reads the plan (to name the first build for the caption) but configures no other preset and starts no timer.
-- A coming plan being picked in the switcher pauses the cycle and hides the caption; picking a plan again restarts at its first build.
+- A coming plan being picked in the switcher pauses the cycle and hides the caption; coming back to the live plan carries on from the build it was on.
+- AC3 is read as the showcase calls: the default build is still asked for in a hidden tab, as ST-03 does (requirement 1), so the page isn't empty when it's first seen.
 - Recorded responses: `tote-wall-3x4.json` (TW-GC-03), `tote-wall-on-the-wall.json` (TW-GC-13) and `tote-wall-plan.json` (the plan's own description, with its four showcase presets) were added to `ToteWallFixtureTests`, which records and checks them against the real endpoint like the two existing ones. `tote-wall-5x5.json` (TW-GC-17) is the "Five wide" build.
 - Browser-test server (`e2e/fixtures.ts`) now answers a tote wall configure call by its posted inputs (no inputs = default, else the matching preset).
 

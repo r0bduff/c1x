@@ -57,6 +57,24 @@ public class ToteWallFixtureTests
         await CheckOrRecord("tote-wall-plan.json", plan);
     }
 
+    /// <summary>
+    /// The browser tests answer each showcase preset with the file named here (web/e2e/fixtures.ts), so each file must be
+    /// what the endpoint returns for that preset's own inputs, not only for the golden case it was recorded from.
+    /// </summary>
+    [Theory]
+    [InlineData("Three by four", "tote-wall-3x4.json")]
+    [InlineData("Five wide", "tote-wall-5x5.json")]
+    [InlineData("On the wall", "tote-wall-on-the-wall.json")]
+    public async Task ST08_EachShowcasePresetGetsItsRecordedBuild(string preset, string fileName)
+    {
+        using var app = Factory();
+        var client = app.CreateClient();
+        var plan = await client.GetJson("/api/v1/plans/tote-wall");
+        var inputs = plan.GetProperty("showcase").EnumerateArray().Single(p => p.Str("name") == preset).GetProperty("inputs");
+        var response = await client.PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{inputs.GetRawText()}} }""");
+        await CheckOrRecord(fileName, response);
+    }
+
     private static string GoldenInputs(string id) =>
         JsonSerializer.Serialize(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(id)));
 

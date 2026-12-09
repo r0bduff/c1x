@@ -1,14 +1,22 @@
 // EP-Model-Viewer/ST-06: the floor line's label in a real browser, at phone and desktop size.
 import { expect, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import defaultWall from '../src/testing/fixtures/tote-wall-default.json';
+import plan from '../src/testing/fixtures/tote-wall-plan.json';
 
 test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the other viewer specs
 
 const widthText = defaultWall.extent.widthText; // "91 1/2\"" as the API wrote it
 
+/** Opens the page; on `/` the plan has no showcase, so the home model holds the default build (ST-08 would change it every 6 s). */
+async function open(page: Page, path: string): Promise<void> {
+  if (path === '/') await page.route('**/api/v1/plans/tote-wall', (r) => r.fulfill({ json: { ...plan, showcase: [] } }));
+  await page.goto(path);
+}
+
 for (const path of ['/tote-wall', '/']) {
   test(`ST06_AC2 ${path} the floor line is labelled with the API's width text`, async ({ page }) => {
-    await page.goto(path);
+    await open(page, path);
     await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded();
     await expect(page.locator('app-parts-viewer canvas[data-ready]').first()).toBeVisible();
 
@@ -18,7 +26,7 @@ for (const path of ['/tote-wall', '/']) {
   });
 
   test(`ST06_AC3 ${path} the label stays inside the canvas as the model turns`, async ({ page }) => {
-    await page.goto(path);
+    await open(page, path);
     await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded();
     await expect(page.locator('app-parts-viewer canvas[data-ready]').first()).toBeVisible();
     const canvas = page.locator('app-parts-viewer canvas').first();
