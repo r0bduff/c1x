@@ -47,17 +47,32 @@ export interface PartsScene {
   setOffsetX(inches: number): void;
   /** Scale the model away (true) or back (false), e.g. when the home switcher shows a plan that isn't ready. */
   setHidden(hidden: boolean): void;
+  /** Slides whatever is pulled out back in (the page closing its pop-up). */
+  putBack(): void;
+  /** Where the part is on screen, in canvas pixels, or null when it isn't drawn. For browser tests. */
+  screenPointOf(id: string): { x: number; y: number } | null;
   dispose(): void;
 }
+
+/** What the page shows for a tapped container (ST-10): the scene moves `popup`, and `picked` says which part (null: none). */
+export interface TapTarget {
+  popup: HTMLElement;
+  picked(id: string | null): void;
+}
+
+/** A touch or click that moves less than this many px is a tap; more is a drag (ST-10). */
+const TAP_SLOP = 10;
 
 /**
  * `labels` are the page elements holding each dimension's text; the scene only moves them onto their lines.
  * The home hero draws just the width line; the configurator draws all three, by view (ST-09, MV-D14).
+ * In `drag` mode a tap on a container slides it out and `tap.picked` hears about it (ST-10); the hero has no taps.
  */
 export function createPartsScene(
   canvas: HTMLCanvasElement,
   mode: ViewerMode,
   labels: Record<Dimension, HTMLElement>,
+  tap: TapTarget,
 ): PartsScene {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -97,6 +112,7 @@ export function createPartsScene(
   }
 
   function setParts(list: Part[], extent: Extent | null): void {
+    pulledId = null; // the stage's new parts start in place; the page closes its pop-up itself
     stage.setParts(list, extent, performance.now());
     place();
   }
@@ -151,15 +167,77 @@ export function createPartsScene(
     if (lastScrollY !== null) extra += (y - lastScrollY) * 0.006;
     lastScrollY = y;
   };
+  // Tapping (ST-10): a tap on a container slides it out; tapping it again, or anything else, slides it back.
+  const picker = new THREE.Raycaster(); // its own: the label check below changes `far` on its raycaster
+  const pointer = new THREE.Vector2();
+  const corner = new THREE.Vector3();
+  const partBox = new THREE.Box3();
+  let pulledId: string | null = null;
+  let downAt: { x: number; y: number } | null = null;
+
+  function pickAt(e: PointerEvent): string | null {
+    const r = canvas.getBoundingClientRect();
+    pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    picker.setFromCamera(pointer, camera);
+    return stage.pick(picker);
+  }
+
+  function pull(id: string | null): void {
+    pulledId = id;
+    stage.pull(id, performance.now());
+    placePopup();
+  }
+
+  /** The part's box on screen, in canvas pixels. */
+  function screenBox(id: string) {
+    const holder = stage.holderOf(id);
+    if (!holder || !holder.visible) return null;
+    camera.updateMatrixWorld();
+    partBox.setFromObject(holder);
+    const b = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    for (const x of [partBox.min.x, partBox.max.x]) {
+      for (const y of [partBox.min.y, partBox.max.y]) {
+        for (const z of [partBox.min.z, partBox.max.z]) {
+          corner.set(x, y, z).project(camera);
+          const px = ((corner.x + 1) / 2) * canvas.clientWidth;
+          const py = ((1 - corner.y) / 2) * canvas.clientHeight;
+          [b.left, b.right, b.top, b.bottom] = [Math.min(b.left, px), Math.max(b.right, px), Math.min(b.top, py), Math.max(b.bottom, py)];
+        }
+      }
+    }
+    return b;
+  }
+
+  // The pop-up sits beside the part, on the side with room, and follows it as it slides and turns. On a phone the
+  // page's CSS ignores these and docks it as a bottom sheet.
+  function placePopup(): void {
+    const b = pulledId && screenBox(pulledId);
+    if (!b) return;
+    const { offsetWidth: w, offsetHeight: h } = tap.popup;
+    const gap = 8;
+    const x = b.right + gap + w <= canvas.clientWidth ? b.right + gap : Math.max(b.left - gap - w, 0);
+    const y = Math.min(Math.max((b.top + b.bottom) / 2 - h / 2, 0), Math.max(canvas.clientHeight - h, 0));
+    tap.popup.style.setProperty('--popup-x', `${x}px`);
+    tap.popup.style.setProperty('--popup-y', `${y}px`);
+  }
+
   const onDown = (e: PointerEvent) => {
+    hover(null); // a drag swings the hovered part away; the glow shouldn't follow it
     dragging = true;
     touched = true;
     dragX = e.clientX;
+    // Only the main button or first finger can make a tap: not a right-click, and not the second finger of a pinch.
+    downAt = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
     canvas.style.cursor = 'grabbing';
     canvas.setPointerCapture(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
-    if (!dragging) return;
+    if (!dragging) {
+      if (mode === 'drag' && e.pointerType === 'mouse') hover(pickAt(e));
+      return;
+    }
+    // Once it has gone past the slop it is a drag, even if it ends back where it began.
+    if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) >= TAP_SLOP) downAt = null;
     extra += (e.clientX - dragX) * 0.01;
     dragX = e.clientX;
     idleUntil = performance.now() + 3000;
@@ -169,14 +247,31 @@ export function createPartsScene(
     canvas.style.cursor = 'grab';
     idleUntil = performance.now() + 3000;
   };
+  const onRelease = (e: PointerEvent) => {
+    onUp();
+    const start = downAt;
+    downAt = null;
+    if (mode !== 'drag' || !start || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
+    const hit = pickAt(e);
+    const next = hit === pulledId ? null : hit; // the same one again puts it back
+    if (next === pulledId) return; // nothing out, nothing hit
+    pull(next);
+    tap.picked(next);
+  };
+  const onLeave = () => hover(null);
+  function hover(id: string | null): void {
+    stage.hover(id);
+    canvas.style.cursor = id ? 'pointer' : 'grab';
+  }
 
   // pan-y: on phones a vertical swipe still scrolls the page; only sideways drags turn the model.
   canvas.style.touchAction = 'pan-y';
   canvas.style.cursor = 'grab';
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('pointerup', onRelease);
+  canvas.addEventListener('pointercancel', onUp); // the browser took the touch to scroll the page: not a tap
+  canvas.addEventListener('pointerleave', onLeave);
   if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
   // Skip rendering while off-screen.
@@ -208,6 +303,7 @@ export function createPartsScene(
     rig.scale.setScalar(Math.max(scale, 0.001));
     renderer.render(scene, camera);
     placeLabels();
+    placePopup();
   }
 
   // Each label is centred on its line's middle on screen, so it follows the model as it spins and always
@@ -255,6 +351,13 @@ export function createPartsScene(
     setHidden(hidden) {
       targetScale = hidden ? 0 : 1;
     },
+    putBack() {
+      if (pulledId) pull(null);
+    },
+    screenPointOf(id) {
+      const b = screenBox(id);
+      return b && { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
+    },
     setView(preset) {
       touched = true;
       extra = 0;
@@ -269,8 +372,9 @@ export function createPartsScene(
       window.removeEventListener('scroll', onScroll);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointerup', onRelease);
       canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('pointerleave', onLeave);
       stage.dispose();
       DIMENSIONS.forEach((d) => lines[d].geometry.dispose());
       look.dispose();

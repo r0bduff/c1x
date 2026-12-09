@@ -59,3 +59,23 @@ for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']
     });
   });
 }
+
+// ST-10: a tote tapped out of the rack, with its pop-up.
+test('ST10_AC6 screenshot tote-wall tote out', async ({ page, isMobile }, info) => {
+  await page.goto('/tote-wall');
+  const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(canvas).toBeVisible();
+  await page.getByRole('button', { name: 'Front', exact: true }).click(); // stops the spin
+  await page.waitForTimeout(2500);
+  await canvas.evaluate((el) => el.dispatchEvent(new CustomEvent('c1x:locate', { detail: 'tote-b2-r3' })));
+  const [x, y] = (await canvas.getAttribute('data-at'))!.split(',').map(Number);
+  const box = (await canvas.boundingBox())!;
+  if (isMobile) await page.touchscreen.tap(box.x + x, box.y + y);
+  else await page.mouse.click(box.x + x, box.y + y);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.waitForTimeout(1000); // the slide
+  await page.locator('app-parts-viewer').screenshot({
+    path: `test-results/shots/${info.project.name}-tote-wall-tote-out.png`,
+  });
+});

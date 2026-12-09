@@ -9,10 +9,11 @@ import {
   input,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
-import type { Extent, Part } from '../api/models';
+import type { Axis, Extent, Part } from '../api/models';
 import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
 import { ViewerMode, ViewerPreset } from './viewer-types';
@@ -41,6 +42,14 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
     @for (d of dimensions; track d) {
       <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty()">{{ text(d) }}</span>
     }
+    <!-- ST-10: what a tapped container is. The scene places it beside the part (a bottom sheet on phones, by CSS). -->
+    <div #popup class="popup" role="dialog" [attr.aria-label]="open()?.name" [hidden]="!open()">
+      <div class="popup-text">
+        <b class="type-body">{{ open()?.name }}</b>
+        <span class="type-dimension">{{ open()?.size }}</span>
+      </div>
+      <button type="button" class="popup-close" aria-label="Close" (click)="close()">&times;</button>
+    </div>
     @if (empty()) {
       <p class="empty type-body">The model is taking a break. Try again in a moment.</p>
     }
@@ -77,6 +86,57 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
     .dimension[hidden] {
       display: none;
     }
+    .popup {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translate(var(--popup-x, 0), var(--popup-y, 0));
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      max-width: min(420px, calc(100% - 2 * var(--space-8))); /* the size fits on one line */
+      padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+      color: var(--ink);
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+    }
+    .popup[hidden] {
+      display: none;
+    }
+    .popup-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .popup-close {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: inherit;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .popup-close:hover {
+      background: var(--hairline);
+    }
+    /* A phone: a bottom sheet over the lower canvas, inside a 360 px screen. */
+    @media (max-width: 599.98px) {
+      .popup {
+        transform: none;
+        top: auto;
+        left: var(--space-8);
+        right: var(--space-8);
+        bottom: var(--space-8);
+        max-width: none;
+        justify-content: space-between;
+      }
+    }
     .empty {
       position: absolute;
       inset: 0;
@@ -111,7 +171,11 @@ export class PartsViewer {
     () => this.failed() || this.cannotDraw() || this.parts().length === 0 || !this.extent(),
   );
 
+  /** The container pulled out right now, as the pop-up words it (ST-10). */
+  protected readonly open = signal<{ name: string; size: string } | null>(null);
+
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly popup = viewChild.required<ElementRef<HTMLElement>>('popup');
   protected readonly dimensions: Dimension[] = ['width', 'height', 'depth'];
   private readonly dimension = viewChildren<ElementRef<HTMLElement>>('dimension');
   private scene?: PartsScene;
@@ -143,7 +207,26 @@ export class PartsViewer {
         const detail = (e as CustomEvent<{ parts: Part[]; extent: Extent | null } | null>).detail;
         if (!Array.isArray(detail?.parts)) return;
         this.labelled.set(detail.extent);
+        this.close();
         this.scene?.setParts(detail.parts, detail.extent);
+      });
+      // For browser tests only: says where a part is on screen, so a test can tap it (ST-10).
+      this.canvas().nativeElement.addEventListener('c1x:locate', (e) => {
+        const at = this.scene?.screenPointOf((e as CustomEvent<string>).detail);
+        this.canvas().nativeElement.dataset['at'] = at ? `${at.x},${at.y}` : '';
+      });
+
+      // Anything outside the model and its pop-up closes the pop-up; so does Escape. (A tap inside the model is the scene's.)
+      const away = (e: PointerEvent) => {
+        const target = e.target as Node;
+        if (this.open() && target !== this.canvas().nativeElement && !this.popup().nativeElement.contains(target)) this.close();
+      };
+      const escape = (e: KeyboardEvent) => e.key === 'Escape' && this.open() && this.close();
+      document.addEventListener('pointerdown', away);
+      document.addEventListener('keydown', escape);
+      destroyRef.onDestroy(() => {
+        document.removeEventListener('pointerdown', away);
+        document.removeEventListener('keydown', escape);
       });
     });
 
@@ -154,6 +237,12 @@ export class PartsViewer {
       if (!this.near()) return;
       if (this.scene) this.scene.setParts(parts, extent);
       else if (parts.length > 0) void this.start();
+    });
+    // A new build replaces the parts, so whatever was pulled out goes back (ST-10).
+    effect(() => {
+      this.parts();
+      this.extent();
+      untracked(() => this.close());
     });
     effect(() => this.scene?.setOffsetX(this.offsetX()));
     effect(() => this.scene?.setHidden(this.hidden()));
@@ -173,7 +262,13 @@ export class PartsViewer {
       const labels = Object.fromEntries(
         this.dimensions.map((d, i) => [d, this.dimension()[i].nativeElement]),
       ) as Record<Dimension, HTMLElement>;
-      const scene = createPartsScene(this.canvas().nativeElement, this.mode(), labels);
+      const scene = createPartsScene(this.canvas().nativeElement, this.mode(), labels, {
+        popup: this.popup().nativeElement,
+        picked: (id) => {
+          this.open.set(id ? this.describe(id) : null);
+          if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
+        },
+      });
       // Whatever the inputs are by now, not when we started.
       scene.setParts(this.empty() ? [] : this.parts(), this.extent());
       scene.setOffsetX(this.offsetX());
@@ -196,9 +291,25 @@ export class PartsViewer {
     return /\d$/.test(t) ? `${t} in` : t;
   }
 
+  /** The part's name, and its size across the world's X (wide), Z (deep) and Y (tall) from the API's own texts. */
+  private describe(id: string): { name: string; size: string } | null {
+    const part = this.parts().find((p) => p.id === id);
+    if (!part) return null;
+    const text = { length: part.lengthText, width: part.widthText, thickness: part.thicknessText };
+    const along = (axis: Axis) => text[part.orientation[axis]];
+    return { name: part.name, size: `${along('x')} wide × ${along('z')} deep × ${along('y')} tall` };
+  }
+
+  /** Closes the pop-up and slides what was pulled out back in. */
+  protected close(): void {
+    this.open.set(null);
+    this.scene?.putBack();
+  }
+
   /** For the configurator's 3D / Front / Side buttons. */
   setView(preset: ViewerPreset): void {
     this.preset = preset;
+    this.close();
     this.scene?.setView(preset);
   }
 }

@@ -13,6 +13,9 @@ import { Look, Motion, buildPart, motionFor } from './part-shapes';
 const PART_SECONDS = 0.55; // one part's arrival
 const LOAD_SECONDS = 2; // a first build: first part starting to last part landed
 const CHANGE_SECONDS = 0.8; // a change: everything moving, arriving or fading, and the camera
+const SLIDE_SECONDS = 0.4; // a container sliding out or back (ST-10)
+const SLIDE_SHARE = 2 / 3; // how far out, as a share of its depth (MV-D15)
+const HOVER_GLOW = 0xf47a3c; // --orange
 
 const ease = (k: number) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
 
@@ -28,6 +31,10 @@ interface OnStage {
   rest?: Rest;
   /** Set on a kept part until its move ends: the drawn shape's centre and size it started from. */
   from?: { centre: THREE.Vector3; size: THREE.Vector3 };
+  /** A container can be pulled out (ST-10): how far toward the room (+Z), else 0; and every other part can't. */
+  reach: number;
+  /** The pull-out so far along Z, where this slide started and where it is headed, and when it began (seconds). */
+  slide: { now: number; from: number; to: number; begin: number };
 }
 
 /**
@@ -73,6 +80,8 @@ export class ModelStage {
   private parts: OnStage[] = [];
   private leaving: Leaving[] = [];
   private change?: { from: Framing; to: Framing; begin: number };
+  /** The part under the pointer, with the materials to put back when it leaves. */
+  private hovered?: { id: string; originals: Map<THREE.Mesh, THREE.Material> };
 
   /** `model` holds the parts. With `reduced` (reduced motion) every change lands in one frame. */
   constructor(
@@ -83,6 +92,7 @@ export class ModelStage {
 
   /** `now` is in milliseconds, as performance.now() gives. No parts or no extent clears the stage (MV-D5). */
   setParts(list: Part[], extent: Extent | null, now: number): void {
+    this.unhover(); // the highlighted holders are about to be replaced
     if (list.length === 0 || !extent) return this.clear();
     const t = now / 1000;
     const first = this.reduced || this.parts.length === 0;
@@ -102,6 +112,9 @@ export class ModelStage {
         home: holder.position.clone(),
         motion: motionFor(part),
         begin: t + (delays.get(part.id) ?? 0),
+        // A pulled-out part that a change replaces starts here again, and its morph eases it back.
+        reach: part.appearance === 'container' ? part.size.z * SLIDE_SHARE : 0,
+        slide: { now: 0, from: 0, to: 0, begin: 0 },
       };
       const before = old.get(part.id);
       if (before?.holder.visible) {
@@ -148,6 +161,8 @@ export class ModelStage {
     const t = now / 1000;
     for (const p of this.parts) {
       const h = p.holder;
+      const s = p.slide;
+      s.now = s.from + (s.to - s.from) * ease((t - s.begin) / SLIDE_SECONDS);
       if (p.from) {
         const e = this.reduced ? 1 : ease((t - p.begin) / CHANGE_SECONDS);
         if (e >= 1) {
@@ -161,10 +176,12 @@ export class ModelStage {
             .lerpVectors(p.from.centre, rest.offset.clone().add(p.home), e)
             .sub(rest.offset.clone().multiply(h.scale));
         }
+        h.position.z += s.now;
         continue;
       }
       const k = this.reduced ? 1 : ease((t - p.begin) / PART_SECONDS);
       h.visible = k > 0;
+      h.position.z = p.home.z + s.now;
       if (p.motion === 'grow') {
         // Scale about the floor (y = 0), so a part that starts above the floor rises with it.
         h.scale.y = Math.max(k, 0.001);
@@ -172,7 +189,7 @@ export class ModelStage {
       } else if (p.motion === 'drop') {
         h.position.y = p.home.y + (1 - k) * 40;
       } else {
-        h.position.z = p.home.z + (1 - k) * 60;
+        h.position.z += (1 - k) * 60;
       }
     }
 
@@ -194,11 +211,65 @@ export class ModelStage {
     }
   }
 
+  /**
+   * Slides the container with this id out toward the room by two-thirds of its depth, and every other part back
+   * (null: all back), about 0.4 s eased (ST-10). With reduced motion nothing moves.
+   */
+  pull(id: string | null, now: number): void {
+    for (const p of this.parts) {
+      const to = !this.reduced && p.id === id ? p.reach : 0;
+      if (to !== p.slide.to) p.slide = { now: p.slide.now, from: p.slide.now, to, begin: now / 1000 };
+    }
+  }
+
+  /** The id of the container the ray hits first, or null when it hits nothing or something that isn't one. */
+  pick(ray: THREE.Raycaster): string | null {
+    const owner = new Map<THREE.Object3D, OnStage>();
+    for (const p of this.parts) {
+      if (p.holder.visible) p.holder.traverse((o) => (o as THREE.Mesh).isMesh && owner.set(o, p));
+    }
+    const hit = ray.intersectObjects([...owner.keys()], false)[0];
+    const part = hit && owner.get(hit.object);
+    return part && part.reach > 0 ? part.id : null;
+  }
+
+  /** The holder drawn for this part id, if it is on stage. */
+  holderOf(id: string): THREE.Group | undefined {
+    return this.parts.find((p) => p.id === id)?.holder;
+  }
+
+  /** A faint glow on the container under the pointer (null: none), so people see it can be tapped. */
+  hover(id: string | null): void {
+    if (id === (this.hovered?.id ?? null)) return;
+    this.unhover();
+    const holder = id ? this.holderOf(id) : undefined;
+    if (!id || !holder) return;
+    const originals = new Map<THREE.Mesh, THREE.Material>();
+    holder.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !(o.material instanceof THREE.MeshStandardMaterial)) return;
+      originals.set(o, o.material);
+      const glow = o.material.clone(); // its own copy: the original is shared by every part that looks alike
+      glow.emissive.set(HOVER_GLOW);
+      glow.emissiveIntensity = 0.25;
+      o.material = glow;
+    });
+    this.hovered = { id, originals };
+  }
+
+  private unhover(): void {
+    this.hovered?.originals.forEach((original, mesh) => {
+      (mesh.material as THREE.Material).dispose();
+      mesh.material = original;
+    });
+    this.hovered = undefined;
+  }
+
   dispose(): void {
     this.clear();
   }
 
   private clear(): void {
+    this.unhover();
     this.parts.forEach((p) => this.release(p.holder));
     this.leaving.forEach((l) => this.release(l.holder, l.fades));
     this.parts = [];
