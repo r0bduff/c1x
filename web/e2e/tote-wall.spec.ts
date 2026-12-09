@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { settled } from './helpers';
 
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 180_000 }); // software WebGL screenshots (parts-viewer.spec.ts)
 
 async function open(page: Page) {
   await page.goto('/tote-wall');

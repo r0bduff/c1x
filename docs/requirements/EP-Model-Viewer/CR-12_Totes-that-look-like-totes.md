@@ -58,4 +58,32 @@ This story is complete when every tote in the 3D model on the home page and `/to
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built** (all in `web/src/app/viewer/`)
+- `container-shape.ts` (new): the container look from the reference model's "panels" style, built only from the part's size and container hints, with no WebGL so tests can measure it. A container is a set of named pieces: `body` (tapered, rounded corners), 2 `skid`s, 8 `panel`s (2 per long side, 2 per end, each laid on the leaning wall), `lip`, and the lid: `lid-skirt`, `lid-deck`, 9 `lid-rib`s (perimeter frame 4, centre 1, X 4) and 4 `lid-slot`s.
+- `part-shapes.ts`: `buildPart` uses it for an upright container whose hints fit (`containerFits`, replacing `hintsFit`). The look gets a `slot` material and a `shapes` cache; the container body colour is now `--blade` (#232325) instead of the old charcoal, the lid stays `--orange`. `reference-body` keeps its charcoal.
+- Identical containers (same size and hints) share one set of geometries through the cache on the look; `look.dispose()` frees them, and so does every rebuild of the model (`setParts`), so sizes no longer drawn don't pile up in memory.
+
+**Decisions the CR left open**
+- **Inside the box.** The body is the footprint less `max(rim, 0.28 in)` per side, so a panel (0.28 in proud) never passes the footprint even if a rim hint is thinner than a panel. The lip flange and lid skirt are exactly the footprint (the reference sketch's lid is 0.15 in wider; Requirement 2 says not to).
+- **Small sizes.** Panel gap and taper, rib height and the lip thickness shrink on small parts so the geometry never folds; a container whose body bottom is under 4 in wide or deep is drawn as a plain block (AC5).
+- **Panels flush with the wall.** The reference sinks panels 0.03 in into the wall; I put the back face exactly on the wall (gap 0) so AC2 can be measured, and checked the faces wind outward (a test counts each piece's signed volume).
+- **No outline lines** on container pieces (the reference has none, and ~27 pieces per container would clutter); other parts keep their graphite edges.
+- Container materials are smoother than lumber (body 0.6, lid 0.45 roughness, as in the reference).
+- Pieces are separate meshes (about 29 per container, so about 580 draw calls for the default build). Geometry is shared, so loading is fast; if a low-end phone drops frames while turning the model, merging the pieces per colour is the next step.
+
+**Not done**
+- Other side styles and a style hint (Requirement 7, a later change).
+- **AC8:** the full-page pictures at both sizes come from `npx playwright test screenshots` (`web/test-results/shots/`, not committed). A close-up crop of one container is in `closeup-default.png` there; the page's camera cannot zoom further, so panels read faintly from the home angle. I did not put a reference-model picture beside it (the reference page needs the network and a manual camera); Robert, please compare in UAT with `reference/tote-models.html` open.
+- Chromium only, like ST-05; Safari/iPhone untested.
+
+**Tests that prove each AC**
+- AC1: `CR12_AC1` ×2 in `viewer/container-shape.spec.ts` (piece counts on the default build; colours).
+- AC2: `CR12_AC2` ×3 there (default, smallest and largest custom sizes; panel top and bottom edges against the body wall, under 0.02 in).
+- AC3: `CR12_AC3` ×4 there (the same three sizes, plus a rim thinner than a panel), and `ST02_AC1` still passes for every part of the default build.
+- AC4: `CR12_AC4` ×2 there (the twenty containers use one set of geometries; a different size gets its own).
+- AC5: `CR12_AC5` there (no room, no lid, no hints → one plain block of the part's size) and the existing `ST02_AC4` hints test.
+- AC6: `ST02_AC5` in `scripts/viewer-generic.test.mjs` (run by `npm run api:test`).
+- AC7: `ST02_AC9` (both pages, both sizes, no console errors) and `CR12_AC7` in `e2e/parts-viewer.spec.ts` (phone: the model is ready under 3 s).
+- Req 1 (outward faces): `CR12_Req1` ×3 there.
+- Changed ST-02 tests: `ST02_AC4` colour now `--blade` for containers, and the container-from-hints test checks the named body and lid pieces instead of two boxes.
