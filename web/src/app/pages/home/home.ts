@@ -210,9 +210,9 @@ export class Home {
 
   protected pick(i: number): void {
     this.planIndex.set(i);
-    this.at.set(0);
     const plan = this.plans()[i];
     if (!plan.id) return;
+    if (plan.id !== this.shown()?.id) this.at.set(0); // a coming plan in between keeps the live plan's place
     this.shown.set(plan);
     this.load(plan.id);
   }
@@ -261,7 +261,8 @@ export class Home {
           ),
         ).subscribe((builds) => keep([firstBuild, ...builds.filter((b) => b !== null)]));
       },
-      error: () => {}, // no showcase: the default build just stays, uncaptioned
+      // No showcase: the default build just stays, uncaptioned. Asking again waits for the next time the page comes into view.
+      error: () => this.showcaseAsked.delete(id),
     });
   }
 

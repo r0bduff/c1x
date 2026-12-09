@@ -231,7 +231,8 @@ app-parts-viewer.away {
   /* On desktop the rack can run behind it, so it carries its own backing like the floor-line label. */
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  /* Not a full pill: on a phone the words can wrap to two lines, and a pill's corners would cut into them. */
+  border-radius: var(--radius-sm);
   padding: 0 var(--space-8);
 }
 

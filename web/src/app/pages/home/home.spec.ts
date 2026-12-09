@@ -317,6 +317,16 @@ describe('Home', () => {
       expect(nextBuild()).toEqual(showcaseBuilds['Three by four'].parts);
     });
 
+    it('asks for the plan again after a failed call, once the page is seen again', () => {
+      answer();
+      planCall().flush('down', down);
+      fixture.detectChanges();
+
+      tab(true);
+      tab(false);
+      planCall().flush({ ...plan, showcase: [] }); // asked again (expectOne)
+    });
+
     it('holds the current build while hidden and carries on from it', () => {
       showcase(['Default', 'Three by four', 'Five wide']);
       expect(nextBuild()).toEqual(showcaseBuilds['Three by four'].parts);
@@ -329,6 +339,18 @@ describe('Home', () => {
       tab(false);
       expect(nextBuild()).toEqual(showcaseBuilds['Five wide'].parts);
     });
+  });
+
+  it('ST08_Req5 visiting a coming plan and coming back keeps the build the live plan was on', () => {
+    showcase(['Default', 'Three by four', 'Five wide']);
+    expect(nextBuild()).toEqual(showcaseBuilds['Three by four'].parts);
+
+    arrow('Previous').click(); // wraps to a coming plan: no model, no cycling
+    fixture.detectChanges();
+    arrow('Next').click();
+    fixture.detectChanges();
+
+    expect(viewer()!.parts()).toEqual(showcaseBuilds['Three by four'].parts);
   });
 
   it('ST08_Req5 a hero scrolled out of view pauses the cycle and resumes where it left off', () => {
