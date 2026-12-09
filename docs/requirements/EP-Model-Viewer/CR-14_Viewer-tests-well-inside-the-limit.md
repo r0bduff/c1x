@@ -55,8 +55,11 @@ frame, and every call the test makes into the page waits for that.
 **What changed (tests only; no site file is touched).**
 - `e2e/frame-by-extent.spec.ts`: the label check now runs inside the page in one call. It reads the label's and
   canvas's boxes on every frame the page draws for 6 s (and at least 12 frames) and returns any frame where the
-  label is outside. That is the same 6 s window as before and at least as many looks: every drawn position,
-  not 12 samples of it. The model still spins by itself (normal motion), since this test is about the turning.
+  label is outside. That is the same 6 s window and every drawn position in it, not 12 samples. The model still
+  spins by itself (normal motion), since this test is about the turning.
+  Review note: the spin moves at most 0.009 rad per drawn frame (`parts-scene.ts` caps a frame's step at 0.05 s).
+  On CI (about 1 frame a second) the test now sees about 12 frames, roughly 0.1 rad of the turn. Before, it saw
+  about 0.3 rad over its ~40 s. Neither covers much of a full turn; the label's edge clamp is what keeps it inside.
 - `e2e/model-update.spec.ts`: "ends centred" runs with reduced motion, as the CR suggests for a test about where
   the model ends. Each change then lands at once; the easing on the way is checked by ST07_AC2/AC3's unit tests in
   `model-stage.spec.ts`. It also measures the picture `settled()` returns instead of taking another.
