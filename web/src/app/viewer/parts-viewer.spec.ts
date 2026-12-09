@@ -124,6 +124,21 @@ describe('PartsViewer empty and error states', () => {
     fixture.destroy();
   });
 
+  it('ST10_AC2 a new build from the page closes the pop-up', async () => {
+    const fixture = await render({ parts });
+    const popup = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.popup')!;
+    (fixture.componentInstance as unknown as { open: { set(v: unknown): void } }).open.set({ name: 'A', size: 'B' });
+    fixture.detectChanges();
+    expect(popup.hidden).toBe(false);
+
+    fixture.componentRef.setInput('parts', [...parts]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(popup.hidden).toBe(true);
+    fixture.destroy();
+  });
+
   it('ST02_AC7 with parts and no failure there is no message', async () => {
     const fixture = await render({ parts });
     const el = fixture.nativeElement as HTMLElement;
