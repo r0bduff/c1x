@@ -45,4 +45,23 @@ This story is complete when the home hero cycles the live plan's showcase builds
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** the home hero now cycles the live plan's showcase builds every 6 s while the viewer keeps spinning. `pages/home/home.ts` draws the default build as ST-03 does; once it is drawn and someone can see the page, it reads the plan (`GET /api/v1/plans/{id}`), takes the first preset as the default build already on screen, and configures each other preset once (kept). A timer then hands the viewer the next build (ST-07 does the morph and re-centre). The caption under the model (`.build-caption`, in the switcher block) is the preset name, then the headline summary values as `"{text} {label}"` in the API's own text (e.g. `Default · 91 1/2" wide · 20 totes`); no plan field names in page code.
+
+**Decisions the story left open:**
+- Caption text uses each headline value's API `text` plus its `label` in lower case (`91 1/2" wide`), since the API gives the unit in the text and the noun in the label. The story's "114 in wide" is an example, not the API's wording.
+- The caption has a small backing pill (like the floor-line label) because the rack runs behind it on desktop; it is not a live region (it changes every 6 s).
+- "Hidden or off-screen" is a hidden tab (`visibilitychange`) or the hero stage out of view (IntersectionObserver). While paused, nothing is fetched and the build stays where it is; resuming carries on from it. The viewer already stopped drawing and spinning in both cases.
+- Reduced motion still reads the plan (to name the first build for the caption) but configures no other preset and starts no timer.
+- A coming plan being picked in the switcher pauses the cycle and hides the caption; picking a plan again restarts at its first build.
+- Recorded responses: `tote-wall-3x4.json` (TW-GC-03), `tote-wall-on-the-wall.json` (TW-GC-13) and `tote-wall-plan.json` (the plan's own description, with its four showcase presets) were added to `ToteWallFixtureTests`, which records and checks them against the real endpoint like the two existing ones. `tote-wall-5x5.json` (TW-GC-17) is the "Five wide" build.
+- Browser-test server (`e2e/fixtures.ts`) now answers a tote wall configure call by its posted inputs (no inputs = default, else the matching preset).
+
+**Not done / notes:** AC6 is Robert's manual check in UAT. In a full local run of the whole browser suite (all workers at once, software WebGL) a few older timing tests (`CR12_AC7` 3 s, ST-07 and ST-06 tests) failed under load; every one passes when run in smaller groups, and the new tests pass in both runs. CR-14 already covers those.
+
+**Tests:**
+- ST-08.AC1: `home.spec.ts` `ST08_AC1 every 6 s the viewer gets the next preset's parts…` (fake timers; 6, 12, 18 s).
+- ST-08.AC2: `ST08_AC2 a preset that fails is skipped…` (no console error); also `ST08_Req4` invalid / no usable preset / no showcase / failed plan call.
+- ST-08.AC3: `ST08_AC3 a hidden page` (nothing asked until visible; holds the build while hidden) and `ST08_Req5` (hero out of view pauses and resumes).
+- ST-08.AC4: `ST08_AC4 reduced motion…` (unit, no 6 s timer, no other configure call) and `e2e/home-showcase.spec.ts` `ST08_AC4 reduced motion…`.
+- ST-08.AC5: `e2e/home-showcase.spec.ts` `ST08_AC5 the caption changes with each build…` (four builds in order, caption inside the screen on one or two lines at 375 px, and at 360 px, no sideways scroll, no console errors) and `ST08_AC5 phone: a vertical swipe over the hero scrolls the page`; screenshots of two builds at both sizes from `screenshot home showcase` (`test-results/shots/`).
+- ST-08.AC6: manual, by Robert in UAT.

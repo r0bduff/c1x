@@ -1,7 +1,19 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
-import type { Extent, Part } from '../../api/models';
+import type { ConfigureResponse, Extent, Part } from '../../api/models';
 import { PartsViewer } from '../../viewer/parts-viewer';
 
 /** One entry of the home page's plan switcher (not the API's plan summary). */
@@ -14,10 +26,27 @@ interface SwitcherPlan {
 // MV-D6: stand-ins from the approved design until the catalog lists its own coming plans.
 const COMING: SwitcherPlan[] = [{ name: 'Workbench' }, { name: 'Lumber cart' }];
 
-/** A plan's default build as the viewer needs it: the parts and the engine's overall size of them. */
+/** How long each showcase build stays on screen (ST-08). */
+const SHOWCASE_MS = 6000;
+
+/**
+ * A build as the viewer needs it: the parts and the engine's overall size of them. A showcase build
+ * (ST-08) also carries its preset's name and the headline summary values, in the API's own text.
+ */
 interface Build {
   parts: Part[];
   extent: Extent | null;
+  name?: string;
+  headline?: string;
+}
+
+/** The build a configure answer describes, or null when it has no model to draw. */
+function toBuild(result: ConfigureResponse): Build | null {
+  if (result.outcome !== 'ok' || !result.parts.length || !result.extent) return null;
+  const headline = result.summary
+    .flatMap((v) => (v.kind === 'single' && v.isHeadline ? [`${v.text} ${v.label.toLowerCase()}`] : []))
+    .join(' · ');
+  return { parts: result.parts, extent: result.extent, headline };
 }
 
 interface ShopItem {
@@ -74,10 +103,26 @@ export class Home {
   private readonly asked = new Set<string>();
   private readonly model = computed(() => this.models()[this.shown()?.id ?? '']);
   protected readonly failed = computed(() => this.noCatalog() || this.model() === 'failed');
+
+  /** Each plan's usable showcase builds, the default first (ST-08). Absent until fetched; one entry means no cycling. */
+  private readonly cycles = signal<Record<string, Build[]>>({});
+  private readonly cycle = computed(() => this.cycles()[this.shown()?.id ?? ''] ?? []);
+  private readonly at = signal(0);
+  private readonly reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly tabVisible = signal(!document.hidden);
+  private readonly heroInView = signal(true);
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
+
   /** Undefined while loading, so the viewer isn't there to apologise too early. */
   protected readonly build = computed((): Build | undefined => {
     const model = this.model();
-    return this.failed() || model === 'failed' ? { parts: [], extent: null } : model;
+    if (this.failed() || model === 'failed') return { parts: [], extent: null };
+    return this.cycle()[this.at()] ?? model;
+  });
+  /** "Five wide · 114 in wide · 25 totes": the build's name, then its headline values. Empty until the plan names it. */
+  protected readonly buildCaption = computed(() => {
+    const build = this.build();
+    return build?.name ? [build.name, build.headline].filter(Boolean).join(' · ') : '';
   });
 
   /** Desktop shifts the model right of the title; phones centre it. Tracks the one 900px breakpoint. */
@@ -118,7 +163,36 @@ export class Home {
     this.wide.set(query.matches);
     const onChange = (e: MediaQueryListEvent) => this.wide.set(e.matches);
     query.addEventListener('change', onChange);
-    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', onChange));
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
+
+    // The showcase only works while someone can see it (requirement 5): a hidden tab or a scrolled-past hero
+    // fetches and changes nothing. The viewer itself already stops drawing and spinning in both cases.
+    const onVisibility = () => this.tabVisible.set(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', onVisibility));
+    afterNextRender(() => {
+      const watcher = new IntersectionObserver(([entry]) => this.heroInView.set(entry.isIntersecting));
+      watcher.observe(this.stage().nativeElement);
+      destroyRef.onDestroy(() => watcher.disconnect());
+    });
+
+    const watching = computed(() => this.tabVisible() && this.heroInView());
+    // Once the default build is drawn and someone is looking, fetch the plan's other builds, once.
+    effect(() => {
+      const id = this.shown()?.id;
+      const model = this.model();
+      if (!id || !model || model === 'failed' || !watching() || this.showcaseAsked.has(id)) return;
+      this.showcaseAsked.add(id);
+      untracked(() => this.loadShowcase(id, model));
+    });
+    // Every 6 s hand the viewer the next build. Pausing leaves `at` where it is, so it resumes from there.
+    effect((onCleanup) => {
+      const count = this.cycle().length;
+      if (count < 2 || this.reduced || !watching() || this.comingPicked()) return;
+      const timer = setInterval(() => this.at.update((i) => (i + 1) % count), SHOWCASE_MS);
+      onCleanup(() => clearInterval(timer));
+    });
 
     this.api.list().subscribe({
       next: (all) => {
@@ -136,6 +210,7 @@ export class Home {
 
   protected pick(i: number): void {
     this.planIndex.set(i);
+    this.at.set(0);
     const plan = this.plans()[i];
     if (!plan.id) return;
     this.shown.set(plan);
@@ -154,13 +229,39 @@ export class Home {
     this.asked.add(id);
     const keep = (model: Build | 'failed') => this.models.update((m) => ({ ...m, [id]: model }));
     this.api.configure(id).subscribe({
-      next: (result) =>
-        keep(
-          result.outcome === 'ok' && result.parts.length && result.extent
-            ? { parts: result.parts, extent: result.extent }
-            : 'failed',
-        ),
+      next: (result) => keep(toBuild(result) ?? 'failed'),
       error: () => keep('failed'),
+    });
+  }
+
+  private readonly showcaseAsked = new Set<string>();
+
+  /**
+   * The plan's showcase (ST-08): the first preset is the default build already drawn; each other one is
+   * configured once and kept. A preset that fails or comes back invalid is skipped, and a plan with fewer
+   * than two usable builds simply doesn't cycle. Reduced motion draws only the first, still.
+   */
+  private loadShowcase(id: string, first: Build): void {
+    const keep = (builds: Build[]) => this.cycles.update((c) => ({ ...c, [id]: builds }));
+    this.api.get(id).subscribe({
+      next: ({ showcase }) => {
+        if (!showcase.length) return;
+        const firstBuild = { ...first, name: showcase[0].name };
+        const others = this.reduced ? [] : showcase.slice(1);
+        if (!others.length) return keep([firstBuild]);
+        forkJoin(
+          others.map((preset) =>
+            this.api.configure(id, { inputs: preset.inputs }).pipe(
+              map((result) => {
+                const build = toBuild(result);
+                return build && { ...build, name: preset.name };
+              }),
+              catchError(() => of(null)),
+            ),
+          ),
+        ).subscribe((builds) => keep([firstBuild, ...builds.filter((b) => b !== null)]));
+      },
+      error: () => {}, // no showcase: the default build just stays, uncaptioned
     });
   }
 
