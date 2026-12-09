@@ -2,7 +2,7 @@
 import { expect, test } from './fixtures';
 import defaultWall from '../src/testing/fixtures/tote-wall-default.json';
 
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 180_000 }); // software WebGL in CI, like the other viewer specs
 
 const widthText = defaultWall.extent.widthText; // "91 1/2\"" as the API wrote it
 
