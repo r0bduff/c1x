@@ -11,6 +11,7 @@
 # retries; the wait isn't a step. A build that ends with its card still In progress and claimed by
 # that session (limit, crash) has the claim released, so the next step picks that card up again.
 #
+# Usage per step (tokens, cost, the card's Size) is logged to loop.log as "usage #<n> <kind> ...".
 # Usage:
 #   run-loop.sh start    run in the background (log: .uat/loop/loop.log)
 #   run-loop.sh run      run in the foreground
@@ -142,6 +143,33 @@ release_stranded() {  # release_stranded <n> <claim before the step>: the build 
 
 LIMIT_LOG=""   # set by run_step when the session hit the usage limit
 
+# The session's reply goes into <log> as before; its usage report (<log>.json) becomes one line in
+# loop.log per step, with the card's Size, for comparing cost against the estimate.
+log_usage() {  # log_usage <log> <kind> <n> <model>
+  local line
+  line="$(python3 - "$1.json" "$1" <<'PY'
+import json, sys
+src, log = sys.argv[1], sys.argv[2]
+raw = open(src, encoding='utf-8', errors='replace').read()
+try:
+    d = json.loads(raw)
+except ValueError:
+    open(log, 'a', encoding='utf-8').write(raw)   # not a usage report (crash): keep whatever it printed
+    sys.exit(0)
+open(log, 'a', encoding='utf-8').write(str(d.get('result') or '') + '\n')
+mu = d.get('modelUsage') or {}
+keys = ('inputTokens', 'outputTokens', 'cacheReadInputTokens', 'cacheCreationInputTokens')
+t = [sum(m.get(k, 0) for m in mu.values()) for k in keys]
+cost = d.get('total_cost_usd') or sum(m.get('costUSD', 0) for m in mu.values())
+print(f"tokens={sum(t)} (in {t[0]}, out {t[1]}, cache read {t[2]}, cache write {t[3]}) "
+      f"cost=${cost:.2f} turns={d.get('num_turns')} minutes={d.get('duration_ms', 0) / 60000:.0f} "
+      f"models={'+'.join(mu) or '-'}")
+PY
+)" || return 0
+  [ -n "$line" ] && say "usage #$3 $2 size=$("${BOARD[@]}" get "$3" Size 2>/dev/null || echo ?) model=$4 $line"
+  return 0
+}
+
 run_step() {
   local kind="$1" n="$2" model prompt stamp log agent
   if [ "$kind" = review ]; then model=opus; prompt="/review"; else model="$(model_for "$n")"; prompt="/build $n"; fi
@@ -153,8 +181,9 @@ run_step() {
   agent="loop-$stamp-$kind-$n"; LIMIT_LOG=""
   local before=""; [ "$kind" = build ] && before="$("${BOARD[@]}" get "$n" "Claimed by")"
   ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/build;/review" \
-      "${CLAUDE[@]}" -p "$prompt" --model "$model" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" ) \
-    > "$log" 2>&1 || say "$kind #$n: session ended with exit $? (see its log)"
+      "${CLAUDE[@]}" -p "$prompt" --model "$model" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
+      --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$kind #$n: session ended with exit $? (see its log)"
+  log_usage "$log" "$kind" "$n" "$model"
   hit_limit "$log" && LIMIT_LOG="$log"
   if [ "$kind" = build ]; then release_stranded "$n" "$before"; fi
   return 0
