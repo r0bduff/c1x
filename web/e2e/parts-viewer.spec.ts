@@ -3,8 +3,10 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { settled, swipe } from './helpers';
 
-// Software WebGL is slow when every test runs at once, and these take many screenshots.
-test.describe.configure({ timeout: 60_000 });
+// Software WebGL is slow when every test runs at once, and these take many screenshots. The shaped
+// containers (CR-12) about double each frame's cost on CI's software renderer: the Front/Side test
+// went from 46 s to 1.9 min there, so 60 s, and then 120 s, were too tight.
+test.describe.configure({ timeout: 180_000 });
 
 const readyCanvas = (page: Page) => page.locator('app-parts-viewer canvas[data-ready]').first();
 
@@ -90,4 +92,15 @@ test('ST02_AC9 turning the phone sideways keeps the model in proportion', async 
     const box = (await canvas.boundingBox())!;
     expect(box.width).toBeLessThanOrEqual(size.width);
   }
+});
+
+test('CR12_AC7 phone: /tote-wall draws the default build, every container shaped, within 3 s', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'phone only');
+  const start = Date.now();
+  await page.goto('/tote-wall');
+  await expect(readyCanvas(page)).toBeVisible();
+  expect(Date.now() - start).toBeLessThan(3000); // fixtures.ts fails the test on any console error
 });

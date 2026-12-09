@@ -3,9 +3,11 @@
  * comes from the part's generic fields (docs/requirements/EP-Plan-Engine/paper-test.md §5.6).
  * No WebGL here, so unit tests can build parts and measure them.
  * Only parts-scene.ts imports this file, lazily, so three.js stays out of the first download.
+ * A container's shape is in container-shape.ts (CR-12).
  */
 import * as THREE from 'three';
 import type { Axis, Part } from '../api/models';
+import { Paint, PieceCache, containerFits, containerMeshes } from './container-shape';
 
 // three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
 const COLORS = {
@@ -13,6 +15,8 @@ const COLORS = {
   lumberTreated: 0xb5a369, // --pine with a faint green tint (pressure-treated wood)
   sheet: 0xe1cdad, // --pine, paler (plywood)
   charcoal: 0x3a3b3f, // --hairline (dark)
+  blade: 0x232325, // --blade
+  slot: 0x3a2a20, // a dark shade of --orange, so tie-down slots read as holes
   orange: 0xf47a3c, // --orange
   edge: 0x55575b, // --graphite
 };
@@ -30,31 +34,40 @@ export type Motion = 'grow' | 'drop' | 'slide-in';
 export interface Look {
   body: Record<string, THREE.Material>;
   lid: THREE.Material;
+  slot: THREE.Material;
   edge: THREE.LineBasicMaterial;
+  /** Container pieces, built once per size and hints and shared by identical containers. */
+  shapes: PieceCache;
   dispose(): void;
 }
 
 export function createLook(): Look {
-  const material = (color: number) =>
-    new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
+  const material = (color: number, roughness = 0.85) =>
+    new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
   const body = {
     lumber: material(COLORS.lumber),
     'lumber-treated': material(COLORS.lumberTreated),
     sheet: material(COLORS.sheet),
-    container: material(COLORS.charcoal),
+    container: material(COLORS.blade, 0.6),
     'reference-body': material(COLORS.charcoal),
     'reference-accent': material(COLORS.orange),
   };
-  const lid = material(COLORS.orange);
+  const lid = material(COLORS.orange, 0.45);
+  const slot = new THREE.MeshBasicMaterial({ color: COLORS.slot });
   const edge = new THREE.LineBasicMaterial({ color: COLORS.edge });
+  const shapes: PieceCache = new Map();
   return {
     body,
     lid,
+    slot,
     edge,
+    shapes,
     dispose() {
       Object.values(body).forEach((m) => m.dispose());
       lid.dispose();
+      slot.dispose();
       edge.dispose();
+      shapes.forEach((pieces) => pieces.forEach((p) => p.geometry.dispose()));
     },
   };
 }
@@ -137,40 +150,6 @@ function extrudedBlank(part: Part, axis: Axis): THREE.BufferGeometry {
   return geometry;
 }
 
-/** The hints leave a body and a lid with real size; if not, the container is drawn as a plain block. */
-function hintsFit(part: Part): boolean {
-  const h = part.containerHints;
-  if (!h) return false;
-  const { x, y, z } = part.size;
-  return (
-    h.lipHeight > 0 &&
-    h.lipHeight < y &&
-    x - 2 * h.rim - 2 * h.bottomInsetX > 0 &&
-    z - 2 * h.rim - 2 * h.bottomInsetZ > 0
-  );
-}
-
-/** A bin-like container: charcoal body narrowing toward the bottom, full-width lid from the lip up. */
-function containerShape(part: Part, look: Look): THREE.Object3D[] {
-  const hints = part.containerHints!;
-  const { x, y, z } = part.size;
-  const bodyHeight = hints.lipHeight;
-  const body = new THREE.BoxGeometry(x - 2 * hints.rim, bodyHeight, z - 2 * hints.rim);
-  const at = body.attributes['position'];
-  for (let i = 0; i < at.count; i++) {
-    if (at.getY(i) < 0) {
-      at.setX(i, at.getX(i) * (1 - (2 * hints.bottomInsetX) / (x - 2 * hints.rim)));
-      at.setZ(i, at.getZ(i) * (1 - (2 * hints.bottomInsetZ) / (z - 2 * hints.rim)));
-    }
-  }
-  const bodyMesh = solid(body, bodyMaterial(look, part.appearance), look);
-  bodyMesh.position.y = -y / 2 + bodyHeight / 2;
-  const lidHeight = y - bodyHeight;
-  const lidMesh = solid(new THREE.BoxGeometry(x, lidHeight, z), look.lid, look);
-  lidMesh.position.y = -y / 2 + bodyHeight + lidHeight / 2;
-  return [bodyMesh, lidMesh];
-}
-
 /**
  * Builds one part, ready to add to the model. The returned group sits at the part's centre
  * (`min + size / 2`); what's inside is turned about the thickness axis when the part has a rotation.
@@ -184,8 +163,13 @@ export function buildPart(part: Part, look: Look): THREE.Group {
   );
   const axis = thicknessAxis(part);
   const upright = axis === 'y' && !part.rotation;
-  if (part.appearance === 'container' && upright && hintsFit(part)) {
-    holder.add(...containerShape(part, look));
+  if (part.appearance === 'container' && upright && containerFits(part)) {
+    const paints: Record<Paint, THREE.Material> = {
+      body: bodyMaterial(look, part.appearance),
+      lid: look.lid,
+      slot: look.slot,
+    };
+    holder.add(...containerMeshes(part, paints, look.shapes));
     return holder;
   }
 

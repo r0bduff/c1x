@@ -194,7 +194,7 @@ describe('ST-02 generic parts viewer: look and arrival', () => {
     expect(hex(bodyMaterial(look, 'sheet'))).not.toBe(lumber);
     expect(hex(bodyMaterial(look, 'reference-body'))).toBe(0x3a3b3f); // charcoal
     expect(hex(bodyMaterial(look, 'reference-accent'))).toBe(0xf47a3c); // orange
-    expect(hex(bodyMaterial(look, 'container'))).toBe(0x3a3b3f);
+    expect(hex(bodyMaterial(look, 'container'))).toBe(0x232325); // --blade (CR-12)
   });
 
   it('ST02_AC4 an appearance the viewer does not know is drawn as lumber', () => {
@@ -203,26 +203,21 @@ describe('ST-02 generic parts viewer: look and arrival', () => {
     expect(() => draw(odd)).not.toThrow();
   });
 
-  it('ST02_AC4 a container is a charcoal body under an orange lid, from its hints', () => {
+  it('ST02_AC4 a container is a body under an orange lid, from its hints (look: CR-12)', () => {
     const crate = part('crate');
     const meshes: THREE.Mesh[] = [];
     draw(crate).traverse((o) => {
       if (o instanceof THREE.Mesh) meshes.push(o);
     });
-    expect(meshes.map((m) => hex(m.material as THREE.Material)).sort((a, b) => a - b)).toEqual([
-      0x3a3b3f, 0xf47a3c,
-    ]);
-    const [body, lid] =
-      meshes[0].position.y < meshes[1].position.y ? meshes : [meshes[1], meshes[0]];
+    const colours = new Set(meshes.map((m) => hex(m.material as THREE.Material)));
+    expect(colours.has(0x232325) && colours.has(0xf47a3c)).toBe(true);
     const hints = crate.containerHints!;
-    // The lid starts at the lip; the body narrows by the rim on each side, and more at the bottom.
-    expect(lid.position.y).toBeCloseTo(
-      -crate.thickness / 2 + hints.lipHeight + (crate.thickness - hints.lipHeight) / 2,
-      3,
-    );
-    const bodyBox = new THREE.Box3().setFromObject(body, true);
+    // The body narrows by the rim on each side and ends at the lip; the lid starts there.
+    const bodyBox = new THREE.Box3().setFromObject(meshes.find((m) => m.name === 'body')!, true);
     expect(bodyBox.max.x - bodyBox.min.x).toBeCloseTo(crate.size.x - 2 * hints.rim, 3);
     expect(bodyBox.max.y - bodyBox.min.y).toBeCloseTo(hints.lipHeight, 3);
+    const skirtBox = new THREE.Box3().setFromObject(meshes.find((m) => m.name === 'lid-skirt')!, true);
+    expect(skirtBox.min.y - bodyBox.min.y).toBeCloseTo(hints.lipHeight, 3);
   });
 
   it('ST02_AC4 hints that do not fit the container draw it as a plain block, never broken geometry', () => {
