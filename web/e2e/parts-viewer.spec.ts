@@ -1,7 +1,8 @@
-// EP-Model-Viewer/ST-02: the viewer in a real browser (WebGL, touch, resizing). Pages still draw
-// their stand-in model until ST-03 and ST-04; the viewer behaves the same with the real parts.
+// EP-Model-Viewer/ST-02: the viewer in a real browser (WebGL, touch, resizing). /tote-wall still
+// draws its stand-in model until ST-04; the viewer behaves the same with the real parts.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { settled, swipe } from './helpers';
 
 // Software WebGL is slow when every test runs at once, and these take many screenshots.
 test.describe.configure({ timeout: 60_000 });
@@ -15,33 +16,6 @@ async function open(page: Page, path: string): Promise<Locator> {
   const canvas = readyCanvas(page);
   await expect(canvas).toBeVisible();
   return canvas;
-}
-
-/** Waits until the picture stops changing, then returns it. */
-async function settled(canvas: Locator): Promise<Buffer> {
-  let last = await canvas.screenshot();
-  for (let tries = 0; tries < 20; tries++) {
-    await canvas.page().waitForTimeout(250);
-    const next = await canvas.screenshot();
-    if (next.equals(last)) return next;
-    last = next;
-  }
-  throw new Error('the model never stopped moving');
-}
-
-/** One finger down at `from`, dragged to `to`, then lifted: real touch input through the browser. */
-async function swipe(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
-  const cdp = await page.context().newCDPSession(page);
-  const at = (t: number) => ({
-    x: from.x + (to.x - from.x) * t,
-    y: from.y + (to.y - from.y) * t,
-  });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
-  for (let i = 1; i <= 10; i++) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(i / 10)] });
-  }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await cdp.detach();
 }
 
 for (const path of ['/', '/tote-wall']) {

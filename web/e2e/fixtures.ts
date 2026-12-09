@@ -10,6 +10,8 @@ const recorded = join(__dirname, '../src/testing/fixtures');
 /** "METHOD /path" → file in src/testing/fixtures/. A call that isn't listed fails the test. */
 const api: Record<string, string> = {
   'GET /api/v1/health': 'health.json',
+  'GET /api/v1/plans': 'plans.json',
+  'POST /api/v1/plans/tote-wall/configure': 'tote-wall-default.json',
 };
 
 export const test = base.extend<{ noErrors: void }>({
