@@ -14,6 +14,6 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 ## CI/CD
 - `.github/workflows/ci.yml` — on PR: restore, build, test, Angular build
 - `.github/workflows/publish.yml` — on push to `main`: build + push image to GHCR (`GITHUB_TOKEN`, `packages: write`); with EP-Release-Pipeline, also tags the release and skips docs-only pushes
-- `.github/workflows/deploy-uat.yml` and `release-gate.yml` — added by EP-Release-Pipeline (UAT button; required check on PRs into `main`)
+- `.github/workflows/deploy-uat.yml` and `release-gate.yml` — added by EP-Release-Pipeline (required check on PRs into `main`). Since CR-06, `deploy-uat.yml` also runs on every non-docs push to the newest `release/*` branch (the button redeploys any release branch) and then moves the build's cards to In UAT; `publish.yml` moves the release's cards to Done. Both need the repo secret `PROJECT_TOKEN` (scopes `project` and `repo`); without it they deploy anyway and say the board wasn't updated. Board names live in `.github/board.json`.
 - Repo is public (portfolio) → Actions + GHCR free. Keep the GitHub Actions/Packages spending limit at $0.
 - No self-hosted runners (public repo PRs could execute code on the server).
