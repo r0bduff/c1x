@@ -222,6 +222,7 @@ export function createPartsScene(
   }
 
   const onDown = (e: PointerEvent) => {
+    hover(null); // a drag swings the hovered part away; the glow shouldn't follow it
     dragging = true;
     touched = true;
     dragX = e.clientX;
