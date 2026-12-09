@@ -71,6 +71,9 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
       if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose();
     });
     model.clear();
+    // Container pieces are shared per size; free them with the model so sizes no longer drawn don't pile up.
+    look.shapes.forEach((pieces) => pieces.forEach((p) => p.geometry.dispose()));
+    look.shapes.clear();
     parts = [];
   }
 

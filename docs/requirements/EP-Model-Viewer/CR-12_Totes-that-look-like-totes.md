@@ -62,7 +62,7 @@ This story is complete when every tote in the 3D model on the home page and `/to
 **What was built** (all in `web/src/app/viewer/`)
 - `container-shape.ts` (new): the container look from the reference model's "panels" style, built only from the part's size and container hints, with no WebGL so tests can measure it. A container is a set of named pieces: `body` (tapered, rounded corners), 2 `skid`s, 8 `panel`s (2 per long side, 2 per end, each laid on the leaning wall), `lip`, and the lid: `lid-skirt`, `lid-deck`, 9 `lid-rib`s (perimeter frame 4, centre 1, X 4) and 4 `lid-slot`s.
 - `part-shapes.ts`: `buildPart` uses it for an upright container whose hints fit (`containerFits`, replacing `hintsFit`). The look gets a `slot` material and a `shapes` cache; the container body colour is now `--blade` (#232325) instead of the old charcoal, the lid stays `--orange`. `reference-body` keeps its charcoal.
-- Identical containers (same size and hints) share one set of geometries through the cache on the look; `look.dispose()` frees them.
+- Identical containers (same size and hints) share one set of geometries through the cache on the look; `look.dispose()` frees them, and so does every rebuild of the model (`setParts`), so sizes no longer drawn don't pile up in memory.
 
 **Decisions the CR left open**
 - **Inside the box.** The body is the footprint less `max(rim, 0.28 in)` per side, so a panel (0.28 in proud) never passes the footprint even if a rim hint is thinner than a panel. The lip flange and lid skirt are exactly the footprint (the reference sketch's lid is 0.15 in wider; Requirement 2 says not to).
