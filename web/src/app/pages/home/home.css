@@ -40,7 +40,8 @@
 
 /* The "taking a break" message sits where the model would, clear of the words. */
 .stage.failed {
-  left: 240px;
+  /* Where the words end: their left edge plus their 480px column. */
+  left: calc(max(32px, (100% - 1320px) / 2 + 32px) + 480px);
 }
 
 app-parts-viewer.away {

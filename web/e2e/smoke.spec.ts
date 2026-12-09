@@ -8,6 +8,8 @@ async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('app-env-banner')).toBeVisible(); // health has answered; layout is settled
+  // Home's switcher and button only exist once the plan list has answered.
+  if (path === '/') await expect(page.locator('.switcher-row')).toBeVisible();
 }
 
 /** How far the page is wider than the screen, in px. 0 = no sideways scroll. */

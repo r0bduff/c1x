@@ -19,7 +19,7 @@
     </div>
   </div>
 
-  <div class="stage" [class.failed]="failed()">
+  <div class="stage" [class.failed]="failed() && !comingPicked()">
     @if (parts(); as list) {
       <app-parts-viewer
         [parts]="list"
