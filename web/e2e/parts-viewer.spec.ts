@@ -91,3 +91,14 @@ test('ST02_AC9 turning the phone sideways keeps the model in proportion', async 
     expect(box.width).toBeLessThanOrEqual(size.width);
   }
 });
+
+test('CR12_AC7 phone: /tote-wall draws the default build, every container shaped, within 3 s', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'phone only');
+  const start = Date.now();
+  await page.goto('/tote-wall');
+  await expect(readyCanvas(page)).toBeVisible();
+  expect(Date.now() - start).toBeLessThan(3000); // fixtures.ts fails the test on any console error
+});
