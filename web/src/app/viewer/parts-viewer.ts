@@ -9,8 +9,10 @@ import {
   input,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import type { Extent, Part } from '../api/models';
+import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
 import { ViewerMode, ViewerPreset } from './viewer-types';
 
@@ -19,8 +21,9 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
  * It knows nothing about any plan (ADR 1): every shape, place, turn and look comes from the parts' own fields.
  * With no parts, or when told the load failed, it shows a quiet message and never draws stand-in geometry (MV-D5).
  *
- * The camera and the orange floor line follow the response's `extent` (the finished parts' overall size), and the
- * line is labelled with the extent's width text (ST-06). The viewer does no size maths of its own.
+ * The camera and the orange dimension lines follow the response's `extent` (the finished parts' overall size), and
+ * each line is labelled with the extent's text for it (ST-06, ST-09): `hero` mode draws just the floor width line,
+ * `drag` mode all three by view. The viewer does no size maths of its own.
  *
  * Give it new `parts` and `extent` and it changes in place (ST-07): parts are matched by id, kept ones move and
  * resize, new ones arrive, gone ones fade, and the camera eases to centre and fit the new extent, keeping the
@@ -32,10 +35,11 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
   selector: 'app-parts-viewer',
   template: `
     <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty()"></canvas>
-    <!-- The scene moves this next to the floor line. Hidden from screen readers: the page's summary says the same. -->
-    <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty()">{{
-      extent()?.widthText
-    }}</span>
+    <!-- The scene moves each onto its dimension line (width, height, depth, in that order) and hides the ones
+         that aren't showing. Hidden from screen readers: the page's summary says the same. -->
+    @for (d of dimensions; track d) {
+      <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty()">{{ text(d) }}</span>
+    }
     @if (empty()) {
       <p class="empty type-body">The model is taking a break. Try again in a moment.</p>
     }
@@ -100,12 +104,15 @@ export class PartsViewer {
 
   /** The drawing couldn't start (no WebGL, or three.js didn't download): the same quiet message. */
   private readonly cannotDraw = signal(false);
+  /** The extent a browser test handed the model through the event below, so the labels follow it like the picture. */
+  private readonly hooked = signal<Extent | null>(null);
   protected readonly empty = computed(
     () => this.failed() || this.cannotDraw() || this.parts().length === 0 || !this.extent(),
   );
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly dimension = viewChild.required<ElementRef<HTMLElement>>('dimension');
+  protected readonly dimensions: Dimension[] = ['width', 'height', 'depth'];
+  private readonly dimension = viewChildren<ElementRef<HTMLElement>>('dimension');
   private scene?: PartsScene;
   private preset?: ViewerPreset;
   private starting = false;
@@ -133,7 +140,9 @@ export class PartsViewer {
       // the inputs above), so a test hands the drawn model a new build with this event (ST-07.AC5).
       this.canvas().nativeElement.addEventListener('c1x:set-model', (e) => {
         const detail = (e as CustomEvent<{ parts: Part[]; extent: Extent | null } | null>).detail;
-        if (Array.isArray(detail?.parts)) this.scene?.setParts(detail.parts, detail.extent);
+        if (!Array.isArray(detail?.parts)) return;
+        this.hooked.set(detail.extent);
+        this.scene?.setParts(detail.parts, detail.extent);
       });
     });
 
@@ -160,11 +169,10 @@ export class PartsViewer {
     try {
       const { createPartsScene } = await import('./parts-scene');
       if (this.destroyed) return;
-      const scene = createPartsScene(
-        this.canvas().nativeElement,
-        this.mode(),
-        this.dimension().nativeElement,
-      );
+      const labels = Object.fromEntries(
+        this.dimensions.map((d, i) => [d, this.dimension()[i].nativeElement]),
+      ) as Record<Dimension, HTMLElement>;
+      const scene = createPartsScene(this.canvas().nativeElement, this.mode(), labels);
       // Whatever the inputs are by now, not when we started.
       scene.setParts(this.empty() ? [] : this.parts(), this.extent());
       scene.setOffsetX(this.offsetX());
@@ -178,6 +186,13 @@ export class PartsViewer {
     } finally {
       this.starting = false;
     }
+  }
+
+  /** The API's text for a dimension, with " in" added if it came without a unit. */
+  protected text(d: Dimension): string {
+    const e = this.hooked() ?? this.extent();
+    const t = e ? { width: e.widthText, height: e.heightText, depth: e.depthText }[d] : '';
+    return /\d$/.test(t) ? `${t} in` : t;
   }
 
   /** For the configurator's 3D / Front / Side buttons. */

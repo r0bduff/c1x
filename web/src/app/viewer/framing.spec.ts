@@ -1,9 +1,10 @@
 // EP-Model-Viewer/ST-06: the camera and the floor line follow the engine's extent, measured without a screen.
 import * as THREE from 'three';
 import defaultWall from '../../testing/fixtures/tote-wall-default.json';
+import big from '../../testing/fixtures/tote-wall-5x5.json';
 import fixtureJson from '../../testing/fixtures/viewer-parts.json';
 import type { ConfigureResponse, Extent, Part } from '../api/models';
-import { FOV, cameraDistance, frameOf } from './framing';
+import { DIMENSION_GAP, FOV, cameraDistance, dimensionLines, frameOf } from './framing';
 import { buildPart, createLook } from './part-shapes';
 
 const wall = defaultWall as unknown as ConfigureResponse;
@@ -37,11 +38,11 @@ describe('framing by the finished outlines', () => {
     const extent = extentOfBox(box.clone().expandByVector(new THREE.Vector3(10, 7, 5)));
 
     const frame = frameOf(extent);
+    const { width } = dimensionLines(frame);
 
-    expect(frame.line.x0).toBeCloseTo(extent.min.x, 6);
-    expect(frame.line.x1).toBeCloseTo(extent.min.x + extent.size.x, 6);
-    expect(frame.line.x1 - frame.line.x0).toBeGreaterThan(box.max.x - box.min.x + 1);
-    expect(frame.line.z).toBeCloseTo(extent.min.z - 8, 6);
+    expect(width.from.x).toBeCloseTo(extent.min.x, 6);
+    expect(width.to.x).toBeCloseTo(extent.min.x + extent.size.x, 6);
+    expect(width.to.x - width.from.x).toBeGreaterThan(box.max.x - box.min.x + 1);
     expect(frame.centre.y).toBeCloseTo(extent.min.y + extent.size.y / 2, 6);
     expect(frame.radius).toBeCloseTo(
       Math.hypot(extent.size.x, extent.size.y, extent.size.z) / 2,
@@ -50,10 +51,10 @@ describe('framing by the finished outlines', () => {
   });
 
   it('ST06_AC2 the default tote wall\'s floor line spans X 0 to 91.5, not the braces\' wider boxes', () => {
-    const frame = frameOf(wall.extent!);
+    const { width } = dimensionLines(frameOf(wall.extent!));
 
-    expect(Math.abs(frame.line.x0 - 0)).toBeLessThanOrEqual(SIXTEENTH);
-    expect(Math.abs(frame.line.x1 - 91.5)).toBeLessThanOrEqual(SIXTEENTH);
+    expect(Math.abs(width.from.x - 0)).toBeLessThanOrEqual(SIXTEENTH);
+    expect(Math.abs(width.to.x - 91.5)).toBeLessThanOrEqual(SIXTEENTH);
     // The reason for the story: the parts' boxes are wider than the rack because of the braces' waste.
     const boxes = boxOfParts(wall.parts);
     expect(boxes.max.x - boxes.min.x).toBeGreaterThan(91.5 + 1);
@@ -106,11 +107,13 @@ describe('framing by the finished outlines', () => {
               expect(Math.abs(onScreen.x), `x at spin ${spin}`).toBeLessThanOrEqual(1);
               expect(Math.abs(onScreen.y), `y at spin ${spin}`).toBeLessThanOrEqual(1);
             }
-        // and the floor line's ends, where the label sits
-        for (const x of [frame.line.x0, frame.line.x1]) {
-          const onScreen = model.localToWorld(new THREE.Vector3(x, 0.2, frame.line.z)).project(camera);
-          expect(Math.abs(onScreen.x), `line x at spin ${spin}`).toBeLessThanOrEqual(1);
-          expect(Math.abs(onScreen.y), `line y at spin ${spin}`).toBeLessThanOrEqual(1);
+        // and the dimension lines' ends (ST-09), which sit just outside the build
+        for (const [name, line] of Object.entries(dimensionLines(frame))) {
+          for (const end of [line.from, line.to]) {
+            const onScreen = model.localToWorld(new THREE.Vector3(end.x, end.y, end.z)).project(camera);
+            expect(Math.abs(onScreen.x), `${name} line x at spin ${spin}`).toBeLessThanOrEqual(1);
+            expect(Math.abs(onScreen.y), `${name} line y at spin ${spin}`).toBeLessThanOrEqual(1);
+          }
         }
       }
     });
@@ -125,12 +128,54 @@ describe('framing by the finished outlines', () => {
 
     // ST-02's own numbers, worked out from the box the way it did.
     const old = {
-      line: { x0: box.min.x, x1: box.max.x, z: box.min.z - 8 },
       centre: box.getCenter(new THREE.Vector3()),
       radius: box.getSize(new THREE.Vector3()).length() / 2,
     };
-    expect(frame.line).toEqual(old.line);
+    expect(frame.min).toEqual({ x: box.min.x, y: box.min.y, z: box.min.z });
+    expect(frame.max).toEqual({ x: box.max.x, y: box.max.y, z: box.max.z });
     expect(frame.centre).toEqual({ x: old.centre.x, y: old.centre.y, z: old.centre.z });
     expect(frame.radius).toBeCloseTo(old.radius, 9);
+  });
+});
+
+describe('dimension lines', () => {
+  const length = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) =>
+    Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+  it('ST09_AC1 the default rack gets width, height and depth lines spanning the extent', () => {
+    const extent = wall.extent!;
+    const { width, height, depth } = dimensionLines(frameOf(extent));
+
+    expect(Math.abs(length(width.from, width.to) - extent.size.x)).toBeLessThan(0.01);
+    expect(Math.abs(length(height.from, height.to) - extent.size.y)).toBeLessThan(0.01);
+    expect(Math.abs(length(depth.from, depth.to) - extent.size.z)).toBeLessThan(0.01);
+    expect([extent.widthText, extent.heightText, extent.depthText]).toEqual(['91 1/2"', '84 1/2"', '31 1/2"']);
+  });
+
+  it('ST09_AC1 the lines sit outside the front and right of the build, at a fixed gap, and the front is away from the wall', () => {
+    const extent = wall.extent!;
+    const right = extent.min.x + extent.size.x;
+    const front = extent.min.z + extent.size.z; // Z points out of the wall, so the back bracing is at low Z
+    const { width, height, depth } = dimensionLines(frameOf(extent));
+
+    expect(width.from.z).toBeCloseTo(front + DIMENSION_GAP, 6); // along the floor at the front
+    expect(width.from.y).toBeLessThan(1);
+    expect(height.from.x).toBeCloseTo(right + DIMENSION_GAP, 6); // up the front-right corner
+    expect(height.from.z).toBeCloseTo(front + DIMENSION_GAP, 6);
+    expect(height.from.y).toBeLessThan(1);
+    expect(height.to.y).toBeCloseTo(extent.min.y + extent.size.y, 6);
+    expect(depth.from.x).toBeCloseTo(right + DIMENSION_GAP, 6); // along the floor at the right side
+    expect(depth.from.z).toBeCloseTo(extent.min.z, 6);
+    expect(depth.to.z).toBeCloseTo(front, 6);
+  });
+
+  it('ST09_AC3 the lines follow a new extent: the 5 x 5 build is wider and taller', () => {
+    const next = (big as unknown as ConfigureResponse).extent!;
+    const before = dimensionLines(frameOf(wall.extent!));
+    const after = dimensionLines(frameOf(next));
+
+    expect(Math.abs(length(after.width.from, after.width.to) - next.size.x)).toBeLessThan(0.01);
+    expect(Math.abs(length(after.height.from, after.height.to) - next.size.y)).toBeLessThan(0.01);
+    expect(length(after.width.from, after.width.to)).toBeGreaterThan(length(before.width.from, before.width.to));
   });
 });
