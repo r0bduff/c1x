@@ -1,6 +1,6 @@
 // EP-Model-Viewer/CR-11: the site icons are the C1X banner logo (made by scripts/make-favicons.mjs).
 import type { Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from './fixtures';
 
@@ -74,6 +74,8 @@ test.describe('icon files', () => {
     expect(pngSize((await get(page, 'favicon-32.png')).body)).toEqual([32, 32]);
     expect(pngSize((await get(page, 'apple-touch-icon.png')).body)).toEqual([180, 180]);
     expect(pngSize((await get(page, 'icon-512.png')).body)).toEqual([512, 512]);
+    // Tools ask for a bare /favicon.ico: it must sit at the site root (live, ASP.NET serves the root's files).
+    expect(existsSync(join(__dirname, '../dist/web/browser/favicon.ico')), 'favicon.ico at the site root').toBe(true);
     const ico = icoImages((await get(page, 'favicon.ico')).body);
     expect(ico.map((i) => i.size)).toEqual([16, 32, 48]);
     for (const { size, png } of ico) expect(pngSize(png), `${size}px in favicon.ico`).toEqual([size, size]);
@@ -130,9 +132,9 @@ for (const path of ['/', '/tote-wall']) {
         all.map((l) => [l.getAttribute('rel'), l.getAttribute('type'), l.getAttribute('sizes'), l.getAttribute('href')]),
       );
     expect(links).toEqual([
-      ['icon', 'image/svg+xml', null, 'favicon.svg?v=2'],
+      ['icon', null, '32x32', 'favicon.ico?v=2'],
       ['icon', 'image/png', '32x32', 'favicon-32.png?v=2'],
-      ['icon', null, null, 'favicon.ico?v=2'],
+      ['icon', 'image/svg+xml', null, 'favicon.svg?v=2'],
       ['apple-touch-icon', null, null, 'apple-touch-icon.png?v=2'],
     ]);
     for (const [, , , href] of links) {

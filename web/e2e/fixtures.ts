@@ -64,7 +64,7 @@ export const test = base.extend<{ noErrors: void }>({
         // Anything that isn't a file is an app route, so it gets index.html, as the API does live.
         const isFile = existsSync(file) && statSync(file).isFile();
         // Playwright doesn't know .ico; the live server (ASP.NET static files) sends image/x-icon.
-        const contentType = file.endsWith('.ico') ? 'image/x-icon' : undefined;
+        const contentType = isFile && file.endsWith('.ico') ? 'image/x-icon' : undefined;
         return route.fulfill({ path: isFile ? file : join(app, 'index.html'), contentType });
       });
 

@@ -1,23 +1,28 @@
-// EP-Model-Viewer/CR-11: makes the site icons from the C1X banner logo. Run from web/:
-//   node scripts/make-favicons.mjs
-// Writes the five icons to public/ and the same bytes to docs/design/brand/favicon/.
+// EP-Model-Viewer/CR-11: makes the site icons from the C1X banner logo:
+//   node web/scripts/make-favicons.mjs
+// Writes the five icons to web/public/ and the same bytes to docs/design/brand/favicon/.
 import { chromium } from '@playwright/test';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const logos = '../docs/design/brand/logos';
-const out = ['public', '../docs/design/brand/favicon'];
+const repo = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
+const logos = 'docs/design/brand/logos';
+const out = ['web/public', 'docs/design/brand/favicon'];
 const offWhite = '#FBFBF8';
 
 // favicon.svg: the banner, unchanged, on a square canvas as wide as the banner and centred top to
 // bottom; in dark mode its slab gains the on-dark file's orange rim.
-const banner = readFileSync(join(logos, 'c1x-banner.svg'), 'utf8');
-const onDark = readFileSync(join(logos, 'c1x-banner-on-dark.svg'), 'utf8');
-const [x, y, w, h] = banner.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
-const square = `${x} ${(y - (w - h) / 2).toFixed(2)} ${w} ${w}`;
+const banner = readFileSync(repo(`${logos}/c1x-banner.svg`), 'utf8');
+const onDark = readFileSync(repo(`${logos}/c1x-banner-on-dark.svg`), 'utf8');
+const changed = () => new Error('banner art changed shape; update this script');
+const viewBox = banner.match(/viewBox="([^"]+)"/);
+const stroke = onDark.match(/<path fill="#232325" (stroke[^]*?) d=/);
 const slab = '<path fill="#232325" ';
-const rim = onDark.match(/<path fill="#232325" (stroke[^]*?) d=/)[1].replace(/="/g, ':').replace(/" ?/g, ';');
-if (!banner.includes(slab) || !rim.includes('stroke:#F47A3C')) throw new Error('banner art changed shape; update this script');
+if (!viewBox || !stroke || !banner.includes(slab)) throw changed();
+const [x, y, w, h] = viewBox[1].split(' ').map(Number);
+const square = `${x} ${(y - (w - h) / 2).toFixed(2)} ${w} ${w}`;
+const rim = stroke[1].replace(/="/g, ':').replace(/" ?/g, ';');
+if (!rim.includes('stroke:#F47A3C')) throw changed();
 const svg = banner
   .replace(/viewBox="[^"]+"/, `viewBox="${square}"`)
   .replace(slab, `<style>@media (prefers-color-scheme: dark){.slab{${rim}}}</style><path class="slab" fill="#232325" `);
@@ -54,19 +59,23 @@ function ico(images) {
   return Buffer.concat([head, ...images.map((i) => i.data)]);
 }
 
-const icoImages = [];
-for (const px of [16, 32, 48]) icoImages.push({ px, data: await png(px) }); // one page: one at a time
-const files = {
-  'favicon.svg': svg,
-  'favicon-32.png': await png(32),
-  'favicon.ico': ico(icoImages),
-  'apple-touch-icon.png': await png(180, offWhite),
-  'icon-512.png': await png(512, offWhite),
-};
-await browser.close();
+let files;
+try {
+  const icoImages = [];
+  for (const px of [16, 32, 48]) icoImages.push({ px, data: await png(px) }); // one page: one at a time
+  files = {
+    'favicon.svg': svg,
+    'favicon-32.png': await png(32),
+    'favicon.ico': ico(icoImages),
+    'apple-touch-icon.png': await png(180, offWhite),
+    'icon-512.png': await png(512, offWhite),
+  };
+} finally {
+  await browser.close();
+}
 
 for (const [name, data] of Object.entries(files)) {
-  writeFileSync(join(out[0], name), data);
-  copyFileSync(join(out[0], name), join(out[1], name));
+  writeFileSync(repo(`${out[0]}/${name}`), data);
+  copyFileSync(repo(`${out[0]}/${name}`), repo(`${out[1]}/${name}`));
 }
 console.log(`Wrote ${Object.keys(files).join(', ')} to ${out.join(' and ')}`);
