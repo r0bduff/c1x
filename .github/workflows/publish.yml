@@ -131,6 +131,7 @@ jobs:
       # script always exits 0 and the summary says what it did or why it didn't. Safe to re-run.
       - name: Move the release's cards to Done
         continue-on-error: true
+        timeout-minutes: 5   # a stalled GitHub call must not hold the run
         env:
           VERSION: ${{ needs.check.outputs.version }}
           PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}

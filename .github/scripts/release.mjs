@@ -328,8 +328,14 @@ function withBoard(title, work) {
 const cardList = (numbers) => (numbers.length > 0 ? numbers.map((n) => `#${n}`).join(', ') : 'none');
 
 const commands = {
-  /** env BRANCH. Outputs deploy=false (with a notice) when a newer release branch is open. */
+  /** env BRANCH, CREATED. Outputs deploy=false (with a notice) for a just-created branch or when a newer release branch is open. */
   'push-check'() {
+    // cut-release creates the branch from main before its version bump lands, so there is nothing to deploy yet.
+    if (process.env.CREATED === 'true') {
+      summary(`### Deploy to UAT skipped\n\n${required('BRANCH')} was just created; its first merge deploys.`);
+      output({ deploy: 'false' });
+      return 0;
+    }
     const open = lines(git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/release/')).map((r) => r.replace(/^origin\//, ''));
     const result = checkPush({ branch: required('BRANCH'), branches: open });
     if (!result.deploy) summary(`### Deploy to UAT skipped\n\n${result.notice}`);
@@ -337,13 +343,13 @@ const commands = {
     return 0;
   },
 
-  /** env TAG (the rc just deployed), PROJECT_TOKEN, GITHUB_REPOSITORY; optional BASE_REF (default origin/main). */
+  /** env TAG (the rc just deployed), PROJECT_TOKEN, GITHUB_REPOSITORY. The first rc counts from origin/main. */
   'uat-cards'() {
     return withBoard('Board: cards to In UAT', (token, config, repo) => {
       const tag = required('TAG');
       const rc = RC_TAG.exec(tag);
       if (!rc) throw new Error(`"${tag}" is not an rc tag.`);
-      const base = previousRcTag(rc[1], Number(rc[2]), allTags()) ?? process.env.BASE_REF ?? 'origin/main';
+      const base = previousRcTag(rc[1], Number(rc[2]), allTags()) ?? 'origin/main';
 
       const problems = [];
       const prs = [];
@@ -386,9 +392,11 @@ const commands = {
 
       const moved = [];
       const problems = [];
-      for (const item of move) {
+      // A Done card whose issue is still open is one an earlier run moved but failed to close: finish it.
+      const reopened = finished.filter((i) => i.state === 'OPEN');
+      for (const item of [...move, ...reopened]) {
         try {
-          board.setStatus(item.itemId, config.done);
+          if (item.status !== config.done) board.setStatus(item.itemId, config.done);
           closeIssue(token, repo, item.number, `Released in v${version}`);
           moved.push(item.number);
         } catch (error) {
@@ -398,7 +406,7 @@ const commands = {
       return [
         `Release ${version}`,
         `- Moved to ${config.done} and closed: ${cardList(moved)}`,
-        `- Already ${config.done}: ${cardList(finished.map((i) => i.number))}`,
+        `- Already ${config.done}: ${cardList(finished.filter((i) => i.state !== 'OPEN').map((i) => i.number))}`,
         `- Not shipped, left where they are: ${left.length > 0 ? left.map((i) => `#${i.number} (${i.status ?? 'no status'})`).join(', ') : 'none'}`,
         ...problems.map((p) => `- Problem: ${p}`),
       ].join('\n');

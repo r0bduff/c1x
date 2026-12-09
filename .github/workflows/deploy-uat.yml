@@ -48,6 +48,7 @@ jobs:
         if: github.event_name == 'push'
         env:
           BRANCH: ${{ github.ref_name }}
+          CREATED: ${{ github.event.created }}
         run: node .github/scripts/release.mjs push-check
       - id: check
         if: steps.push.outputs.deploy != 'false'
@@ -142,6 +143,7 @@ jobs:
       # what it did or why it didn't; continue-on-error covers anything unexpected.
       - name: Move the build's cards to In UAT
         continue-on-error: true
+        timeout-minutes: 5   # a stalled GitHub call must not hold the run
         env:
           TAG: ${{ steps.rc.outputs.tag }}
           PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}

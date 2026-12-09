@@ -440,6 +440,13 @@ describe('command line in a git repository', () => {
     assert.match(run('push-check', { BRANCH: 'release/0.4.0' }).out, /deploy=true/);
   });
 
+  test('CR06 Req 2: the push that creates a release branch does not deploy', () => {
+    const created = run('push-check', { BRANCH: 'release/0.4.0', CREATED: 'true' });
+    assert.equal(created.code, 0);
+    assert.match(created.out, /deploy=false/);
+    assert.match(run('push-check', { BRANCH: 'release/0.4.0', CREATED: 'false' }).out, /deploy=true/);
+  });
+
   test('CR06_AC6: with no PROJECT_TOKEN the board commands pass and say the board was not updated', () => {
     for (const command of ['uat-cards', 'release-cards']) {
       const result = run(command, { PROJECT_TOKEN: '', TAG: 'v0.5.0-rc.4', VERSION: '0.5.0' });
