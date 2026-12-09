@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # run-loop.sh - Story Stick build/review loop. Runs on Robert's PC (Git Bash on Windows).
 # Each step is a fresh headless Claude Code session in the loop's own worktree:
-#   In review card      -> claude -p "/review" --model opus
+#   In review card      -> claude -p "/review <n>" --model opus   (that card, not the skill's own pick)
 #   sent-back card      -> claude -p "/build <n>" --model <card's Model>   (In progress, no "Claimed by")
 #   next Ready card     -> claude -p "/build <n>" --model <card's Model>
 # Cards with the question label are skipped. Stops when there's nothing to do, on `stop`, or after
@@ -172,7 +172,7 @@ PY
 
 run_step() {
   local kind="$1" n="$2" model prompt stamp log agent
-  if [ "$kind" = review ]; then model=opus; prompt="/review"; else model="$(model_for "$n")"; prompt="/build $n"; fi
+  if [ "$kind" = review ]; then model=opus; prompt="/review $n"; else model="$(model_for "$n")"; prompt="/build $n"; fi
   stamp="$(date +%Y%m%d-%H%M%S)"
   log="$STATE/$stamp-$kind-$n.log"
   say "$kind #$n on $model (log: $log)"
