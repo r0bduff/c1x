@@ -1,0 +1,48 @@
+# CR-14: Two slow model browser tests finish well inside the limit
+
+| Field | Value |
+|---|---|
+| Epic | EP-Model-Viewer |
+| Type | Change request (→ ST-06, ST-07) |
+| Agent | Front end |
+| Status | Tracked on the board |
+| Depends on | CR-13 (put the 60-second limit back) |
+| Design refs | ST-05 (browser tests on phone and desktop); CR-13; review of PR #100 |
+
+## Intent
+To make the two slowest browser tests of the 3D model finish with plenty of room under their 60-second limit on CI, so later stories can merge without these tests timing out now and then, because on CR-13's CI run they took about 52 seconds each, close enough that an ordinary slow run could push them over (follow-up from #94).
+
+## What changes
+- **ST-06 built** "the label stays inside the canvas as the model turns" and **ST-07 built** "a bigger build ends centred and whole in the canvas, and so does the way back". Both wait for the model to settle, with normal motion, on CI's software graphics.
+- **CR-13** put every model test back to a 60-second limit. On its CI run (desktop) these two took 52.6 s and 51.8 s; every other model test finished far sooner. CR-13's fix only sped up tests that use reduced motion, and these two don't.
+- **It now says:** both tests finish in under 30 s each on CI at both sizes, and still check the same things.
+
+## Definition of done
+This change is complete when both tests pass on CI at phone and desktop size in under 30 seconds each, the 60-second limit is unchanged, and each still fails when the behaviour it checks breaks.
+
+## Verified when
+1. The latest CI run's browser test jobs (phone and desktop) pass, and neither test takes more than 30 s in their logs.
+2. The per-test limit in their files is still 60 s.
+3. Each test's partner check that proves it can fail (for example "a change really changes the picture") still passes.
+
+## Requirements
+1. Find where the time goes in each test: how many pictures it takes, how long each picture costs on software graphics, and how long the model keeps moving before two pictures match.
+2. Make the waiting cheaper without weakening what the tests check. The build agent chooses and says why, for example: check the end state with reduced motion where the test is about where the model ends, not how it moves there; take fewer or smaller pictures; check positions from the page instead of comparing pictures. A test that is about the movement itself must still see the movement.
+3. The site's own behaviour must not change. This is a test-only change unless the cause turns out to be in the site, and then the change must not alter what a person sees on a phone or desktop.
+4. Not in this change: the other model tests (already well inside the limit), the per-test limit itself, and CI's job time limit.
+
+## Assumptions
+- CR-13 is merged into the release, with every model test at 60 s.
+- CI's browser test jobs still run on GitHub's software graphics (no GPU).
+
+## Acceptance criteria
+1. **CR-14.AC1** Given CI's browser test jobs at phone (375 × 812, touch) and desktop (1280 × 800), when they run on this change, then "the label stays inside the canvas as the model turns" and "a bigger build ends centred and whole in the canvas, and so does the way back" each pass in under 30 s, and every other test still passes.
+2. **CR-14.AC2** Given the two test files, when read, then each still sets a per-test limit of 60 s.
+3. **CR-14.AC3** Given each of the two tests, when the behaviour it checks is broken on purpose (the label placed outside the canvas; the model left off-centre after a change), then the test fails (stated in the PR with how it was tried).
+4. **CR-14.AC4** Given the site at phone and desktop size, when the default build and the 5 × 5 build are drawn, then they look and move the same as before this change (screenshots in the PR at both sizes).
+
+## Questions
+(none — build agents add questions here and set the story to Blocked)
+
+## Implementation notes
+(filled in by the build agent)
