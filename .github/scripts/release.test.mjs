@@ -15,13 +15,19 @@ import {
   alreadyReleasedMessage,
   changelogSection,
   checkDeploy,
+  cardsFromPrs,
   checkGate,
   checkPublish,
+  checkPush,
   isDocsOnly,
   nextRc,
+  previousRcTag,
+  prNumbersBetween,
+  prNumbersFromSubjects,
   readVersionPrefix,
   releaseBranchVersion,
   releaseRecordStatus,
+  splitReleaseItems,
 } from './release.mjs';
 
 const props = (version) => `<Project>\n  <PropertyGroup>\n    <VersionPrefix>${version}</VersionPrefix>\n  </PropertyGroup>\n</Project>\n`;
@@ -195,6 +201,74 @@ describe('rules', () => {
   test('AC3: an rc tag for another version on the head does not count', () => {
     assert.deepEqual(releaseGate({ headTags: ['v0.2.0-rc.4'] }).failures.map((f) => f.name), ['deployed to UAT']);
   });
+
+  // CR-06 (merges deploy to UAT and move board cards). Tests are named CR06_AC<n>.
+
+  test('CR06_AC1: Card lines are read in any case; a PR with none is reported as unlinked', () => {
+    const result = cardsFromPrs([
+      { number: 101, body: 'Does a thing.\n\nCard: #12\n' },
+      { number: 102, body: 'card: #13' },
+      { number: 103, body: 'No card here, only #14 in passing.' },
+      { number: 104, body: null },
+      { number: 105, body: 'Card: #12' }, // the same card twice is one card
+    ]);
+    assert.deepEqual(result, { cards: [12, 13], unlinked: [103, 104] });
+  });
+
+  test('CR06_AC2: the previous rc is the highest earlier rc of the same version, if any', () => {
+    const tags = ['v0.3.0-rc.3', 'v0.3.0-rc.4', 'v0.4.0-rc.9', 'v0.3.0'];
+    assert.equal(previousRcTag('0.3.0', 4, tags), 'v0.3.0-rc.3');
+    assert.equal(previousRcTag('0.3.0', 5, ['v0.3.0-rc.1', 'v0.3.0-rc.3']), 'v0.3.0-rc.3'); // rc.4 never tagged
+    assert.equal(previousRcTag('0.3.0', 1, tags), null);
+    assert.equal(previousRcTag('0.5.0', 1, tags), null);
+  });
+
+  test('CR06_AC2: PR numbers come from squash and merge-commit subjects, once each', () => {
+    assert.deepEqual(
+      prNumbersFromSubjects(['Add a thing (#21)', 'Merge pull request #22 from r0bduff/x', 'Pushed straight to the branch', 'Add a thing again (#21)']),
+      [21, 22],
+    );
+  });
+
+  test('CR06_AC3: with release/0.3.1 and release/0.4.0 open, a push to 0.3.1 skips with the notice and 0.4.0 deploys', () => {
+    const branches = ['release/0.3.1', 'release/0.4.0'];
+    assert.deepEqual(checkPush({ branch: 'release/0.3.1', branches }), {
+      deploy: false,
+      notice: 'release/0.3.1 is open alongside release/0.4.0; use the Deploy to UAT button.',
+    });
+    assert.equal(checkPush({ branch: 'release/0.4.0', branches }).deploy, true);
+    assert.equal(checkPush({ branch: 'release/0.3.0', branches: ['release/0.3.0'] }).deploy, true); // alone
+    assert.equal(checkPush({ branch: 'release/0.9.0', branches: ['release/0.9.0', 'release/0.10.0'] }).deploy, false); // 0.10 is newer than 0.9
+  });
+
+  test('CR06_AC4: at release time only Release = 0.3.0 items in In UAT move; the rest are listed', () => {
+    const item = (number, release, status) => ({ itemId: `PVTI_${number}`, number, release, status });
+    const result = splitReleaseItems(
+      [
+        item(1, '0.3.0', 'In UAT'),
+        item(2, '0.3.0', 'In UAT'),
+        item(3, '0.3.0', 'In review'), // didn't ship
+        item(4, '0.3.0', 'Done'), // a re-run: already finished
+        item(5, '0.4.0', 'In UAT'), // another release
+        item(6, null, 'In UAT'), // no release
+      ],
+      '0.3.0',
+      { inUat: 'In UAT', done: 'Done' },
+    );
+    assert.deepEqual(result.move.map((i) => i.number), [1, 2]);
+    assert.deepEqual(result.left.map((i) => i.number), [3]);
+    assert.deepEqual(result.finished.map((i) => i.number), [4]);
+  });
+
+  test('CR06_AC5: the push trigger skips the same docs paths as publish.yml', () => {
+    const ignored = (file) => {
+      const text = readFileSync(join(repoRoot(), '.github', 'workflows', file), 'utf8');
+      return [...text.match(/paths-ignore:[^\n]*\n((?:\s+- '.*'[^\n]*\n)+)/)[1].matchAll(/- '([^']+)'/g)].map((m) => m[1]);
+    };
+    assert.deepEqual(ignored('deploy-uat.yml'), ignored('publish.yml'));
+    assert.match(readFileSync(join(repoRoot(), '.github', 'workflows', 'deploy-uat.yml'), 'utf8'), /push:\s+branches: \['release\/\*\*'\]/);
+    assert.equal(isDocsOnly(['docs/requirements/README.md', 'CLAUDE.md']), true); // what paths-ignore skips
+  });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -337,5 +411,47 @@ describe('command line in a git repository', () => {
     assert.equal(run('changelog', {}, ['0.3.0', out]).code, 0);
     assert.equal(readFileSync(out, 'utf8'), '- Tote wall.\n- Configurator.\n');
     assert.equal(run('changelog', {}, ['9.9.9', out]).code, 1);
+  });
+
+  test('CR06_AC2: over a real history, only the PRs merged between the two rc tags are selected', () => {
+    const merge = (n) => {
+      write('src/app.txt', `change ${n}`);
+      commit(`Story ${n} (#${n})`);
+    };
+    merge(10);
+    git('tag', '-a', 'v0.5.0-rc.3', '-m', 'rc.3');
+    merge(11);
+    merge(12);
+    write('src/app.txt', 'direct push'); // no PR: nothing to find
+    commit('Pushed straight to the branch');
+    git('tag', '-a', 'v0.5.0-rc.4', '-m', 'rc.4');
+    merge(13);
+
+    assert.deepEqual(prNumbersBetween('v0.5.0-rc.3', 'v0.5.0-rc.4', repo), [11, 12]);
+  });
+
+  test('CR06_AC3: push-check lists the open release branches and skips a branch that is not the newest', () => {
+    for (const version of ['0.3.1', '0.4.0']) git('update-ref', `refs/remotes/origin/release/${version}`, 'HEAD');
+
+    const old = run('push-check', { BRANCH: 'release/0.3.1' });
+    assert.equal(old.code, 0);
+    assert.match(old.out, /release\/0\.3\.1 is open alongside release\/0\.4\.0; use the Deploy to UAT button\./);
+    assert.match(old.out, /deploy=false/);
+    assert.match(run('push-check', { BRANCH: 'release/0.4.0' }).out, /deploy=true/);
+  });
+
+  test('CR06_AC6: with no PROJECT_TOKEN the board commands pass and say the board was not updated', () => {
+    for (const command of ['uat-cards', 'release-cards']) {
+      const result = run(command, { PROJECT_TOKEN: '', TAG: 'v0.5.0-rc.4', VERSION: '0.5.0' });
+      assert.equal(result.code, 0, command);
+      assert.match(result.out, /Board not updated: the PROJECT_TOKEN secret is not set\./);
+    }
+  });
+
+  test('CR06 Req 6: any other board problem also passes, with the reason in the summary', () => {
+    // A token is set, but this throwaway repository has no .github/board.json (and no network is needed to find that out).
+    const result = run('uat-cards', { PROJECT_TOKEN: 'not-a-real-token', TAG: 'v0.5.0-rc.4', GITHUB_REPOSITORY: 'owner/name' });
+    assert.equal(result.code, 0);
+    assert.match(result.out, /Board not updated: .*board\.json/);
   });
 });

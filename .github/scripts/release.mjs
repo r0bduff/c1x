@@ -6,8 +6,8 @@
 // only gather facts (git tags, changed files) and act on the answer (tag, build, push). That way
 // the rules can be proven locally and in CI, before the workflows themselves can run on `main`.
 //
-//   deploy-uat.yml   ->  deploy-check, rc
-//   publish.yml      ->  publish-check, changelog
+//   deploy-uat.yml   ->  push-check, deploy-check, rc, uat-cards
+//   publish.yml      ->  publish-check, changelog, release-cards
 //   release-gate.yml ->  gate
 //
 // Run the tests:  node --test .github/scripts/
@@ -16,6 +16,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { closeIssue, openBoard, readBoardConfig, readPr } from './board.mjs';
 
 // ---------------------------------------------------------------------------------------------
 // Rules (pure functions: no git, no files, no environment)
@@ -94,6 +95,72 @@ export function nextRc({ version, tags, headTags }) {
   const existing = rcNumbers(version, tags);
   const rc = Math.max(0, existing.length, ...existing) + 1;
   return { rc, rcVersion: `${version}-rc.${rc}`, tag: `v${version}-rc.${rc}`, create: true };
+}
+
+/** Numeric, part by part (0.10.0 is newer than 0.9.0): negative, zero or positive like a sort comparator. */
+const compareVersions = (a, b) => {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+};
+
+/**
+ * A push to a release branch deploys only if it is the newest open release branch (CR-06 Req 2),
+ * so a patch branch opened beside the next release never overwrites UAT. `branches` are the open
+ * branch names. The Deploy to UAT button doesn't ask this: it deploys any release branch.
+ */
+export function checkPush({ branch, branches }) {
+  const version = releaseBranchVersion(branch);
+  const newest = branches
+    .map(releaseBranchVersion)
+    .filter(Boolean)
+    .reduce((a, b) => (compareVersions(b, a) > 0 ? b : a), version ?? '0.0.0');
+  if (version && compareVersions(newest, version) > 0)
+    return { deploy: false, notice: `release/${version} is open alongside release/${newest}; use the Deploy to UAT button.` };
+  return { deploy: true, notice: null };
+}
+
+/**
+ * The cards named by pull request bodies (CR-06 Req 3): every `Card: #<issue>` line, any case.
+ * `prs` is [{ number, body }]. A PR with no such line is returned in `unlinked`, not as an error.
+ */
+export function cardsFromPrs(prs) {
+  const cards = [];
+  const unlinked = [];
+  for (const { number, body } of prs) {
+    const named = [...(body ?? '').matchAll(/^[ \t]*card:[ \t]*#(\d+)/gim)].map((m) => Number(m[1]));
+    if (named.length === 0) unlinked.push(number);
+    for (const card of named) if (!cards.includes(card)) cards.push(card);
+  }
+  return { cards, unlinked };
+}
+
+/** The rc tag before `rc` for this version (v0.3.0-rc.3 for rc 4), or null for the first. */
+export function previousRcTag(version, rc, tags) {
+  const earlier = rcNumbers(version, tags).filter((n) => n < rc);
+  return earlier.length > 0 ? `v${version}-rc.${Math.max(...earlier)}` : null;
+}
+
+/** PR numbers from merge commit subjects: a squash merge ends "(#12)", a merge commit reads "Merge pull request #12 from …". */
+export function prNumbersFromSubjects(subjects) {
+  const numbers = subjects
+    .map((s) => /\(#(\d+)\)\s*$/.exec(s) ?? /^Merge pull request #(\d+) /.exec(s))
+    .filter(Boolean)
+    .map((m) => Number(m[1]));
+  return [...new Set(numbers)];
+}
+
+/**
+ * Release time (CR-06 Req 4): of the board's issues, those whose Release is `version` and whose
+ * status is In UAT are `move`d to Done; ones already Done are `finished`; any other column is
+ * `left` alone, because that work didn't ship. `names` holds the board's `inUat` and `done` names.
+ */
+export function splitReleaseItems(items, version, names) {
+  const mine = items.filter((i) => i.release === version);
+  return {
+    move: mine.filter((i) => i.status === names.inUat),
+    finished: mine.filter((i) => i.status === names.done),
+    left: mine.filter((i) => i.status !== names.inUat && i.status !== names.done),
+  };
 }
 
 export const alreadyReleasedMessage = (version) =>
@@ -191,9 +258,11 @@ export function checkGate({ headBranch, files, versionPrefix, tags, headTags, ch
 // writes step outputs and the job summary. Exit code 1 = the check failed.
 // ---------------------------------------------------------------------------------------------
 
-function git(...args) {
-  return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+function gitIn(cwd, ...args) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
+
+const git = (...args) => gitIn(undefined, ...args);
 
 function lines(text) {
   return text.split('\n').map((l) => l.trim()).filter((l) => l !== '');
@@ -217,6 +286,10 @@ function tagCommit(tag) {
  *  app code into docs/ can't pass as a docs-only change. */
 const changedFiles = (from, to) => lines(git('diff', '--name-only', '--no-renames', `${from}...${to}`));
 
+/** The PRs merged into a branch after `from` up to and including `to` (CR-06 Req 3), oldest first. */
+export const prNumbersBetween = (from, to, cwd) =>
+  prNumbersFromSubjects(lines(gitIn(cwd, 'log', '--first-parent', '--reverse', '--format=%s', `${from}..${to}`)));
+
 function output(values) {
   for (const [key, value] of Object.entries(values)) {
     console.log(`${key}=${value}`);
@@ -235,7 +308,103 @@ function required(name) {
   return value;
 }
 
+/**
+ * Board work never fails a deploy or a release (CR-06 Req 6): with no PROJECT_TOKEN, or when GitHub
+ * refuses, the run summary says the board was not updated and the run still passes.
+ * `work(token, boardConfig, repo)` returns the summary text when it succeeds.
+ */
+function withBoard(title, work) {
+  let text;
+  try {
+    const token = process.env.PROJECT_TOKEN;
+    text = token ? work(token, readBoardConfig(), required('GITHUB_REPOSITORY')) : 'Board not updated: the PROJECT_TOKEN secret is not set.';
+  } catch (error) {
+    text = `Board not updated: ${error.message}`;
+  }
+  summary(`### ${title}\n\n${text}`);
+  return 0;
+}
+
+const cardList = (numbers) => (numbers.length > 0 ? numbers.map((n) => `#${n}`).join(', ') : 'none');
+
 const commands = {
+  /** env BRANCH. Outputs deploy=false (with a notice) when a newer release branch is open. */
+  'push-check'() {
+    const open = lines(git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/release/')).map((r) => r.replace(/^origin\//, ''));
+    const result = checkPush({ branch: required('BRANCH'), branches: open });
+    if (!result.deploy) summary(`### Deploy to UAT skipped\n\n${result.notice}`);
+    output({ deploy: String(result.deploy) });
+    return 0;
+  },
+
+  /** env TAG (the rc just deployed), PROJECT_TOKEN, GITHUB_REPOSITORY; optional BASE_REF (default origin/main). */
+  'uat-cards'() {
+    return withBoard('Board: cards to In UAT', (token, config, repo) => {
+      const tag = required('TAG');
+      const rc = RC_TAG.exec(tag);
+      if (!rc) throw new Error(`"${tag}" is not an rc tag.`);
+      const base = previousRcTag(rc[1], Number(rc[2]), allTags()) ?? process.env.BASE_REF ?? 'origin/main';
+
+      const problems = [];
+      const prs = [];
+      for (const number of prNumbersBetween(base, tag)) {
+        try {
+          prs.push(readPr(token, repo, number));
+        } catch (error) {
+          problems.push(`PR #${number} could not be read: ${error.message}`);
+        }
+      }
+      const { cards, unlinked } = cardsFromPrs(prs);
+
+      const board = openBoard(token, config);
+      const moved = [];
+      for (const card of cards) {
+        try {
+          const item = board.itemFor(repo, card);
+          if (!item) throw new Error('it is not on the board');
+          board.setStatus(item, config.inUat);
+          moved.push(card);
+        } catch (error) {
+          problems.push(`Card #${card} not moved: ${error.message}`);
+        }
+      }
+      return [
+        `Merged since ${base}: ${cardList(prs.map((p) => p.number))}`,
+        `- Moved to ${config.inUat}: ${cardList(moved)}`,
+        `- PRs with no \`Card:\` line: ${cardList(unlinked)}`,
+        ...problems.map((p) => `- Problem: ${p}`),
+      ].join('\n');
+    });
+  },
+
+  /** env VERSION (just released), PROJECT_TOKEN, GITHUB_REPOSITORY. */
+  'release-cards'() {
+    return withBoard('Board: release cards to Done', (token, config, repo) => {
+      const version = required('VERSION');
+      const board = openBoard(token, config);
+      const { move, finished, left } = splitReleaseItems(board.issues(), version, { inUat: config.inUat, done: config.done });
+
+      const moved = [];
+      const problems = [];
+      for (const item of move) {
+        try {
+          board.setStatus(item.itemId, config.done);
+          closeIssue(token, repo, item.number, `Released in v${version}`);
+          moved.push(item.number);
+        } catch (error) {
+          problems.push(`Card #${item.number} not finished: ${error.message}`);
+        }
+      }
+      return [
+        `Release ${version}`,
+        `- Moved to ${config.done} and closed: ${cardList(moved)}`,
+        `- Already ${config.done}: ${cardList(finished.map((i) => i.number))}`,
+        `- Not shipped, left where they are: ${left.length > 0 ? left.map((i) => `#${i.number} (${i.status ?? 'no status'})`).join(', ') : 'none'}`,
+        ...problems.map((p) => `- Problem: ${p}`),
+      ].join('\n');
+    });
+  },
+
   /** env BRANCH. Outputs version. */
   'deploy-check'() {
     const result = checkDeploy({ branch: required('BRANCH'), versionPrefix: versionPrefixHere(), tags: allTags() });

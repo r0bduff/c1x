@@ -126,3 +126,12 @@ jobs:
             echo ""
             echo "The VM picks this up within about 5 minutes; check \`https://c1x.duffhome.net/api/v1/health\` shows \`$VERSION\`."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # CR-06: the release's cards go to Done and their issues close. Never blocks a release: the
+      # script always exits 0 and the summary says what it did or why it didn't. Safe to re-run.
+      - name: Move the release's cards to Done
+        continue-on-error: true
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: node .github/scripts/release.mjs release-cards
