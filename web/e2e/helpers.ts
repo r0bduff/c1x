@@ -26,7 +26,8 @@ export const giveModel = (canvas: Locator, build: { parts: unknown; extent: unkn
 /**
  * The model's screen bounds as fractions of the canvas (0 to 1): the smallest box around every pixel
  * that is darker than the page and its grid lines. Pine, charcoal, orange and the graphite edges are
- * all darker; the page (#FBFBF8) and the floor grid (#D9D7D0 and paler) are not.
+ * all darker; the page (#FBFBF8) and the floor grid (#D9D7D0 and paler) are not. Orange-hued pixels are
+ * left out: the dimension lines (ST-09) are orange and lie outside the build, and totes' orange lids lie inside it.
  */
 export async function modelBounds(canvas: Locator) {
   const png = (await canvas.screenshot()).toString('base64');
@@ -40,7 +41,11 @@ export async function modelBounds(canvas: Locator) {
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4;
-        if (data[i + 3] > 0 && 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 200) {
+        const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+        // Orange's hue stays the same as a thin line blends into the page: green is a third of the way from blue
+        // to red. Pine, in any light, is three fifths of the way.
+        const orange = r - b > 25 && g - b < 0.45 * (r - b);
+        if (data[i + 3] > 0 && !orange && 0.299 * r + 0.587 * g + 0.114 * b < 200) {
           [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x + 1), Math.max(y1, y + 1)];
         }
       }
