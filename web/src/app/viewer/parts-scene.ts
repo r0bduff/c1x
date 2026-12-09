@@ -174,8 +174,10 @@ export function createPartsScene(
 
     const spinning = mode === 'hero' ? !dragging && now > idleUntil : !touched;
     if (!reduced && spinning) angle += dt * AUTO_SPIN;
-    rig.rotation.y += (angle + extra - rig.rotation.y) * 0.08;
-    rig.position.x += (offsetX - rig.position.x) * 0.1;
+    // Reduced motion lands every move at once, like the scale below; the easing is per frame, so on a slow
+    // (software) renderer it would keep the picture changing for seconds after the model is up.
+    rig.rotation.y = reduced ? angle + extra : rig.rotation.y + (angle + extra - rig.rotation.y) * 0.08;
+    rig.position.x = reduced ? offsetX : rig.position.x + (offsetX - rig.position.x) * 0.1;
     const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
     rig.scale.setScalar(Math.max(scale, 0.001));
     renderer.render(scene, camera);

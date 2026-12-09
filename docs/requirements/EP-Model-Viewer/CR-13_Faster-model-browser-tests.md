@@ -45,4 +45,31 @@ This story is complete when every browser test of the 3D model passes on CI at p
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Where the time went.** With reduced motion, `parts-scene.ts` already snapped the model's scale but still eased
+its turn (8 % of the gap per frame) and its sideways shift (10 % per frame). Easing per frame is slow in
+wall-clock time when frames are slow, which is exactly CI's software graphics: the picture kept changing for
+seconds after "ready", so `settled()` kept taking more pictures (about 1 s each).
+
+**What changed.**
+- `web/src/app/viewer/parts-scene.ts`: with reduced motion the turn and the shift land at once, like the scale
+  already did. Without reduced motion nothing changes, so phones keep the same easing. (A reduced-motion visitor
+  who drags now sees the model follow the finger directly instead of easing after it.)
+- The five viewer browser-test files set a 60 s limit again (`parts-viewer`, `home`, `tote-wall`, as named here,
+  plus `frame-by-extent` and `model-update`, which ST-06 and ST-07 added with the same 180 s). Explicit 60 s
+  rather than "none", since Playwright's default would be 30 s.
+- `settled()` itself is unchanged: the tests check the same things, only the wait is shorter.
+
+**Measured locally** (desktop, one worker, same three tests, with the old scene file then the new one):
+home desktop layout 10.9 s → 3.9 s; reduced motion 12.9 s → 5.6 s; Front and Side buttons 20.1 s → 5.6 s.
+
+**Not done / risk.** The CI timing (AC1) can only be read from CI's run on this PR; local graphics are faster
+than CI's. `ST07_AC5` "a bigger build ends centred" and `ST06_AC3` "/ the label stays inside the canvas" took
+about 43 s and 40 s locally under a full parallel run (not reduced motion, so unchanged by this fix). If either
+passes locally but not on CI at 60 s, that is the next thing to look at. `CR12_AC7` (ready within 3 s) failed
+once locally under full parallel load and passes alone in 0.6 s; it is not a settling test and was not touched.
+
+**Tests that prove each AC.**
+- AC1: CI's browser-test jobs on this PR (phone and desktop).
+- AC2: the five `test.describe.configure({ timeout: 60_000 })` lines.
+- AC3: `ST02_AC6 with reduced motion nothing spins or animates` and `ST02_AC6 without reduced motion the same model does spin` both pass (local desktop and phone runs).
+- AC4: the default build is drawn the same; screenshots `web/test-results/shots/{phone,desktop}-{home,tote-wall}.png` (from `npx playwright test screenshots`) attached to the PR.
