@@ -22,6 +22,10 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
  * The camera and the orange floor line follow the response's `extent` (the finished parts' overall size), and the
  * line is labelled with the extent's width text (ST-06). The viewer does no size maths of its own.
  *
+ * Give it new `parts` and `extent` and it changes in place (ST-07): parts are matched by id, kept ones move and
+ * resize, new ones arrive, gone ones fade, and the camera eases to centre and fit the new extent, keeping the
+ * user's spin. With reduced motion the change lands in one frame.
+ *
  * Usage: <app-parts-viewer [parts]="response.parts" [extent]="response.extent" mode="hero" label="3D model of ..." />
  */
 @Component({
@@ -124,6 +128,13 @@ export class PartsViewer {
       );
       nearScreen.observe(this.canvas().nativeElement);
       destroyRef.onDestroy(() => nearScreen.disconnect());
+
+      // For browser tests only: no page can change the model yet (ST-08 and EP-Configurator will, through
+      // the inputs above), so a test hands the drawn model a new build with this event (ST-07.AC5).
+      this.canvas().nativeElement.addEventListener('c1x:set-model', (e) => {
+        const detail = (e as CustomEvent<{ parts: Part[]; extent: Extent | null } | null>).detail;
+        if (Array.isArray(detail?.parts)) this.scene?.setParts(detail.parts, detail.extent);
+      });
     });
 
     // Each effect re-runs when the inputs it reads change, and pushes the new value into the scene.

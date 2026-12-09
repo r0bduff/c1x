@@ -1,5 +1,7 @@
 // Not a check: full-page pictures of each screen at both sizes, for PR descriptions (README.md).
 import { expect, test } from './fixtures';
+import { giveModel } from './helpers';
+import big from '../src/testing/fixtures/tote-wall-5x5.json';
 
 for (const [name, path] of [
   ['home', '/'],
@@ -24,3 +26,20 @@ for (const [name, path] of [
     });
   });
 }
+
+// ST-07: the tote wall page before and after its model changes to a 5 x 5 build, as the configurator will change it.
+test('screenshot tote-wall change', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, not mid-animation
+  await page.goto('/tote-wall');
+  const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(canvas).toBeVisible();
+  await page.waitForTimeout(1000);
+  const shot = (when: string) =>
+    page.screenshot({ path: `test-results/shots/${info.project.name}-tote-wall-change-${when}.png` });
+
+  await shot('before');
+  await giveModel(canvas, big);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await shot('after');
+});

@@ -5,8 +5,9 @@
  */
 import * as THREE from 'three';
 import type { Extent, Part } from '../api/models';
-import { FOV, Framing, cameraDistance, frameOf } from './framing';
-import { Look, Motion, buildPart, createLook, motionFor } from './part-shapes';
+import { FOV, cameraDistance } from './framing';
+import { ModelStage } from './model-stage';
+import { Look, createLook } from './part-shapes';
 import { ViewerMode, ViewerPreset } from './viewer-types';
 
 // three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
@@ -19,11 +20,12 @@ const COLORS = {
 const AUTO_SPIN = 0.18; // radians per second
 const START_ANGLE = -0.5;
 const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2 };
-const PART_SECONDS = 0.55; // one part's arrival
-const LOAD_SECONDS = 2; // the whole build, first part starting to last part landed
 
 export interface PartsScene {
-  /** The parts to draw and the engine's extent of them: the camera and the floor line follow the extent. */
+  /**
+   * The parts to draw and the engine's extent of them: the camera and the floor line follow the extent.
+   * The first build arrives part by part; a later one morphs from what is there, by part id (ST-07).
+   */
   setParts(parts: Part[], extent: Extent | null): void;
   setView(preset: ViewerPreset): void;
   /** Sideways shift in inches (home desktop: 48, phones: 0). Eases into place. */
@@ -31,13 +33,6 @@ export interface PartsScene {
   /** Scale the model away (true) or back (false), e.g. when the home switcher shows a plan that isn't ready. */
   setHidden(hidden: boolean): void;
   dispose(): void;
-}
-
-interface AnimatedPart {
-  holder: THREE.Group;
-  home: THREE.Vector3;
-  motion: Motion;
-  delay: number;
 }
 
 /** `label` is the page element holding the floor line's text; the scene only moves it next to the line. */
@@ -68,79 +63,47 @@ export function createPartsScene(
   const look: Look = createLook();
   const dimensionMaterial = new THREE.LineBasicMaterial({ color: COLORS.dimension });
 
-  let parts: AnimatedPart[] = [];
-  let start = performance.now();
-  let framing: Framing | undefined; // set from the extent in setParts
+  const stage = new ModelStage(model, look, reduced);
+  // The orange floor line in front of the build, with end ticks: three segments, moved as the framing eases.
+  const linePoints = new THREE.BufferAttribute(new Float32Array(18), 3);
+  const lineGeometry = new THREE.BufferGeometry().setAttribute('position', linePoints);
+  const line = new THREE.LineSegments(lineGeometry, dimensionMaterial);
+  line.frustumCulled = false; // its bounds are never recomputed as it moves
+  model.add(line);
   const lineMiddle = new THREE.Vector3(); // the floor line's middle, in the model's own space
 
-  function disposeModel(): void {
-    model.traverse((o) => {
-      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose();
-    });
-    model.clear();
-    // Container pieces are shared per size; free them with the model so sizes no longer drawn don't pile up.
-    look.shapes.forEach((pieces) => pieces.forEach((p) => p.geometry.dispose()));
-    look.shapes.clear();
-    parts = [];
-  }
-
   function setParts(list: Part[], extent: Extent | null): void {
-    disposeModel();
-    framing = undefined;
-    // Nothing to draw, and no stand-in geometry or box-union framing (MV-D5, MV-D11).
-    if (list.length === 0 || !extent) return;
-
-    // Arrival order: by step, then as listed, spread evenly so the whole build lands in about 2 s.
-    const order = list.map((_, i) => i).sort((a, b) => list[a].step - list[b].step || a - b);
-    const spread = Math.max(LOAD_SECONDS - PART_SECONDS, 0) / Math.max(list.length - 1, 1);
-    const rank = new Map(order.map((i, r) => [i, r]));
-    parts = list.map((part, i) => {
-      const holder = buildPart(part, look);
-      model.add(holder);
-      return {
-        holder,
-        home: holder.position.clone(),
-        motion: motionFor(part),
-        delay: rank.get(i)! * spread,
-      };
-    });
-
-    // The engine's extent (finished outlines) sets the floor dimension line and the camera framing,
-    // not the parts' boxes: a braced part's box includes waste cut off its ends (MV-D11).
-    framing = frameOf(extent);
-    const { x0, x1, z } = framing.line;
-    // Orange dimension line on the floor in front of the build, with end ticks.
-    const points = [
-      [x0, z],
-      [x1, z],
-      [x0, z + 4],
-      [x0, z - 4],
-      [x1, z + 4],
-      [x1, z - 4],
-    ].map(([x, zz]) => new THREE.Vector3(x, 0.2, zz));
-    model.add(
-      new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), dimensionMaterial),
-    );
-    lineMiddle.set((x0 + x1) / 2, 0.2, z);
-
-    // Centre the footprint on the spin axis.
-    model.position.set(-framing.centre.x, 0, -framing.centre.z);
-    fit();
-    start = performance.now(); // replay the assembly
+    stage.setParts(list, extent, performance.now());
+    place();
   }
 
-  // Keep the whole build in frame at any aspect ratio (narrow screens pull the camera back).
+  // Put the build, the floor line and the camera where the stage's framing says. The framing is the engine's
+  // extent (finished outlines), not the parts' boxes: a braced part's box includes waste cut off its ends
+  // (MV-D11). It eases to a new build's, so the camera centres and refits as the model changes (ST-07).
+  function place(): void {
+    const f = stage.framing;
+    line.visible = !!f;
+    if (!f) return; // nothing to draw: no stand-in geometry (MV-D5)
+    const { x0, x1, z } = f.line;
+    [[x0, z], [x1, z], [x0, z + 4], [x0, z - 4], [x1, z + 4], [x1, z - 4]].forEach(([x, zz], i) =>
+      linePoints.setXYZ(i, x, 0.2, zz),
+    );
+    linePoints.needsUpdate = true;
+    lineMiddle.set((x0 + x1) / 2, 0.2, z);
+    model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
+    // Pull back far enough to keep the whole build in frame at any aspect ratio (narrow screens pull back).
+    const dist = cameraDistance(f.radius, camera.aspect);
+    camera.position.set(0, f.centre.y + dist * 0.29, dist);
+    camera.lookAt(0, f.centre.y, 0);
+  }
+
   function fit(): void {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    if (framing) {
-      const dist = cameraDistance(framing.radius, camera.aspect);
-      camera.position.set(0, framing.centre.y + dist * 0.29, dist);
-      camera.lookAt(0, framing.centre.y, 0);
-    }
     camera.updateProjectionMatrix();
+    place();
   }
   const resizeObserver = new ResizeObserver(fit);
   resizeObserver.observe(canvas);
@@ -197,7 +160,6 @@ export function createPartsScene(
   );
   intersectionObserver.observe(canvas);
 
-  const ease = (k: number) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
   let last = performance.now();
   let frame = 0;
 
@@ -207,20 +169,8 @@ export function createPartsScene(
     last = now;
     if (!visible) return;
 
-    const t = (now - start) / 1000;
-    for (const p of parts) {
-      const k = reduced ? 1 : ease((t - p.delay) / PART_SECONDS);
-      p.holder.visible = k > 0;
-      if (p.motion === 'grow') {
-        // Scale about the floor (y = 0), so a part that starts above the floor rises with it.
-        p.holder.scale.y = Math.max(k, 0.001);
-        p.holder.position.y = p.home.y * k;
-      } else if (p.motion === 'drop') {
-        p.holder.position.y = p.home.y + (1 - k) * 40;
-      } else {
-        p.holder.position.z = p.home.z + (1 - k) * 60;
-      }
-    }
+    stage.tick(now);
+    place();
 
     const spinning = mode === 'hero' ? !dragging && now > idleUntil : !touched;
     if (!reduced && spinning) angle += dt * AUTO_SPIN;
@@ -236,7 +186,7 @@ export function createPartsScene(
   // spins and always lies inside the canvas (the line is inside the framed sphere).
   const onScreen = new THREE.Vector3();
   function placeLabel(): void {
-    if (!framing) {
+    if (!stage.framing) {
       label.style.opacity = '0'; // no model, no label
       return;
     }
@@ -271,7 +221,8 @@ export function createPartsScene(
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
-      disposeModel();
+      stage.dispose();
+      lineGeometry.dispose();
       look.dispose();
       dimensionMaterial.dispose();
       renderer.dispose();
