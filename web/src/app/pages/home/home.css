@@ -542,8 +542,8 @@ app-parts-viewer.away {
     left: auto;
     bottom: auto;
     transform: none;
-    /* Held open while the plan list loads: arrows, gap and caption. */
-    min-height: 74px;
+    /* Held open while the plan list and showcase load: build caption (two lines + border), gap, arrows, gap and caption. */
+    min-height: 126px;
   }
 
   /* Two lines on a 360px phone; held open so a longer name doesn't push the page down as the builds change. */
