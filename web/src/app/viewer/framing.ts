@@ -79,8 +79,9 @@ export function dimensionLines({ min, max }: Framing): Record<Dimension, Dimensi
   };
   const none = { x: 0, y: 0, z: 0 };
   const post = { x: 0, y: 6, z: 0 }; // floor lines: a short post up from each end
-  const slash = { x: 3, y: 0, z: 3 }; // the height line: a mark across it, which shows from the front and the side
-  const unslash = { x: -3, y: 0, z: -3 };
+  // the height line: a mark across it at 45° in Front and Side; this diagonal (not x = z) stays across the screen in 3D
+  const slash = { x: 3, y: 0, z: -3 };
+  const unslash = { x: -3, y: 0, z: 3 };
 
   const width = { from: { x: min.x, y, z }, to: { x: max.x, y, z } };
   const height = { from: { x, y: min.y, z }, to: { x, y: max.y, z } };
