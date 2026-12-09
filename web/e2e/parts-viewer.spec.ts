@@ -1,5 +1,4 @@
-// EP-Model-Viewer/ST-02: the viewer in a real browser (WebGL, touch, resizing). /tote-wall still
-// draws its stand-in model until ST-04; the viewer behaves the same with the real parts.
+// EP-Model-Viewer/ST-02: the viewer in a real browser (WebGL, touch, resizing).
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { settled, swipe } from './helpers';
@@ -7,7 +6,7 @@ import { settled, swipe } from './helpers';
 // Software WebGL is slow when every test runs at once, and these take many screenshots.
 test.describe.configure({ timeout: 60_000 });
 
-const readyCanvas =(page: Page) => page.locator('app-parts-viewer canvas[data-ready]').first();
+const readyCanvas = (page: Page) => page.locator('app-parts-viewer canvas[data-ready]').first();
 
 async function open(page: Page, path: string): Promise<Locator> {
   await page.goto(path);

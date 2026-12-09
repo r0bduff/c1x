@@ -76,6 +76,7 @@ export class PartsViewer {
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private scene?: PartsScene;
+  private preset?: ViewerPreset;
   private starting = false;
   private destroyed = false;
   /** Set once the canvas is within 200px of the screen: three.js is only downloaded then. */
@@ -124,6 +125,7 @@ export class PartsViewer {
       scene.setParts(this.empty() ? [] : this.parts()); // whatever the inputs are by now, not when we started
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
+      if (this.preset) scene.setView(this.preset); // a button pressed while three.js was downloading
       this.scene = scene;
       this.canvas().nativeElement.dataset['ready'] = ''; // for browser tests: the model is up
     } catch {
@@ -136,6 +138,7 @@ export class PartsViewer {
 
   /** For the configurator's 3D / Front / Side buttons. */
   setView(preset: ViewerPreset): void {
+    this.preset = preset;
     this.scene?.setView(preset);
   }
 }
