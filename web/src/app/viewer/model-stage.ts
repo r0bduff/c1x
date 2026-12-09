@@ -46,7 +46,9 @@ function restOf(holder: THREE.Group): Rest {
   probe.scale.set(1, 1, 1);
   probe.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(probe, true);
-  return { offset: box.getCenter(new THREE.Vector3()), size: box.getSize(new THREE.Vector3()) };
+  // A flat shape has no size along one axis; keep it above zero because the morph divides by it.
+  const size = box.getSize(new THREE.Vector3()).max(new THREE.Vector3(1e-6, 1e-6, 1e-6));
+  return { offset: box.getCenter(new THREE.Vector3()), size };
 }
 
 interface Leaving {

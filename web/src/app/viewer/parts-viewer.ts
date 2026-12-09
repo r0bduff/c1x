@@ -132,8 +132,8 @@ export class PartsViewer {
       // For browser tests only: no page can change the model yet (ST-08 and EP-Configurator will, through
       // the inputs above), so a test hands the drawn model a new build with this event (ST-07.AC5).
       this.canvas().nativeElement.addEventListener('c1x:set-model', (e) => {
-        const { parts, extent } = (e as CustomEvent<{ parts: Part[]; extent: Extent | null }>).detail;
-        this.scene?.setParts(parts, extent);
+        const detail = (e as CustomEvent<{ parts: Part[]; extent: Extent | null } | null>).detail;
+        if (Array.isArray(detail?.parts)) this.scene?.setParts(detail.parts, detail.extent);
       });
     });
 
