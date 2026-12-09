@@ -8,7 +8,9 @@ effort: high
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
 Adapted from DevStride's review gate (MIT): review first, merge once, people keep their decisions.
 
-Arguments: $ARGUMENTS — a PR number, or nothing for the oldest card in In review.
+Arguments: $ARGUMENTS — a card number or a PR number (GitHub numbers issues and PRs in one sequence, so
+`gh issue view <n>` tells which), or nothing for the oldest card in In review. A card number: review that
+card's PR, found by its `Card: #<n>` line below. The loop always passes the card it chose.
 
 **Run this in a different session from the one that built it** (a fresh session, not a forked
 subagent: `security-check` starts subagents of its own).
@@ -29,7 +31,8 @@ subagent: `security-check` starts subagents of its own).
 
 ### 1. Pick the PR
 
-With no argument: `board.sh list inReview <open release>`, oldest first. Find its PR by the
+With no argument: `board.sh list inReview <open release>`, oldest first, skipping cards labelled
+`question` (they wait on Robert). Find its PR by the
 `Card: #<n>` line (`gh pr list --state open --base release/<version> --limit 500 --json number,body,headRefName`).
 Its base must be the open release branch; otherwise stop and say so.
 
