@@ -55,7 +55,7 @@ This story is complete when `/tote-wall` draws the default build from the config
 - Share this build stays, with the plain `/tote-wall` address. The page no longer reads or writes `?bays=&rows=` (URL state is EP-Configurator).
 - Phones: the two panels dissolve and CSS orders their pieces, so a screen reader still meets the (disabled) inputs and warnings before the model.
 - Phones: the model fills the column inside the folder (291px at 375), not the screen edge to edge.
-- The viewer now remembers a 3D / Front / Side press made before the model finished loading.
+- The 3D / Front / Side buttons are off until the build arrives, and the viewer remembers a press made while the 3D drawing is still loading.
 
 **Not done:** AC6 (manual UAT check, including the 3 s load on a phone).
 

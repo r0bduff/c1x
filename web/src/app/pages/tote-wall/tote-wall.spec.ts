@@ -126,6 +126,16 @@ describe('ToteWall', () => {
     hidden();
   });
 
+  it('ST04_Req1 the view buttons wait for the model, so no press is lost', () => {
+    const off = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('.view-btn')].map((b) => b.disabled);
+    expect(off()).toEqual([true, true, true]);
+
+    answer();
+
+    expect(off()).toEqual([false, false, false]);
+  });
+
   it('ST04_Req4 the inputs are off, show no numbers and say why', () => {
     answer();
 

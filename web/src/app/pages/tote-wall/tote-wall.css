@@ -206,6 +206,11 @@ h1 {
   cursor: pointer;
 }
 
+.view-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .view-btn[aria-pressed='true'] {
   border-color: var(--ink);
   background: var(--ink);

@@ -75,7 +75,7 @@
         <div class="preview-bar">
           <div role="group" aria-label="View" class="views">
             @for (v of views; track v.id) {
-              <button type="button" class="view-btn" [attr.aria-pressed]="view() === v.id" (click)="setView(v.id)">{{ v.label }}</button>
+              <button type="button" class="view-btn" [disabled]="!result()" [attr.aria-pressed]="view() === v.id" (click)="setView(v.id)">{{ v.label }}</button>
             }
           </div>
           @if (singles().length) {
