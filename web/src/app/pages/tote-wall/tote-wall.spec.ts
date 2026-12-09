@@ -50,6 +50,11 @@ describe('ToteWall', () => {
   const clean = (e: Element) => e.textContent!.replace(/\s+/g, ' ').trim();
   const all = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
 
+  it('ST06_AC2 the viewer is given the response\'s own extent to frame by', () => {
+    answer();
+    expect(viewer()!.extent()).toEqual(build.extent);
+  });
+
   it('ST04_AC1 the viewer gets the parts and the summary shows every value, in order', () => {
     const request = call();
     expect(request.request.method).toBe('POST');

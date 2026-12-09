@@ -91,6 +91,7 @@
           @if (result() !== undefined) {
             <app-parts-viewer
               [parts]="result()?.parts ?? []"
+              [extent]="result()?.extent ?? null"
               [failed]="result() === null"
               mode="drag"
               label="3D model of the tote storage wall. Drag to turn it."

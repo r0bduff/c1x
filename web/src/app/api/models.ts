@@ -12,6 +12,8 @@ export type PlanDetail = Schemas['PlanDetailDto'];
 export type ConfigureRequest = Schemas['ConfigureRequest'];
 export type ConfigureResponse = Schemas['ConfigureResponseDto'];
 export type Part = Schemas['PartDto'];
+/** The whole build's size from the finished parts (EP-Plan-Engine CR-11): what the viewer frames and labels. */
+export type Extent = Schemas['ExtentDto'];
 /** A union: narrow on `kind` (`hole`, `slot`, `clip`). */
 export type Cut = Schemas['CutDto'];
 export type AssembleStyle = Schemas['AssembleStyle'];
