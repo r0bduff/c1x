@@ -1,9 +1,9 @@
 // EP-Model-Viewer/ST-07: the model changes in place and re-centres, in a real browser (WebGL, touch).
 // Nothing in the app changes the model yet (ST-08 and the configurator will), so each test hands the drawn
-// model a new build through the event PartsViewer listens for, the way a page will give it new inputs.
+// model a new build with giveModel (helpers.ts), the way a page will give it new inputs.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { modelBounds, settled, swipe } from './helpers';
+import { giveModel as give, modelBounds, settled, swipe } from './helpers';
 import small from '../src/testing/fixtures/tote-wall-default.json';
 import big from '../src/testing/fixtures/tote-wall-5x5.json';
 
@@ -19,13 +19,6 @@ async function open(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: 'Front' }).click(); // stops the spin, so every look is the same view
   return canvas;
 }
-
-const give = (canvas: Locator, build: typeof small) =>
-  canvas.evaluate(
-    (el, b) =>
-      el.dispatchEvent(new CustomEvent('c1x:set-model', { detail: { parts: b.parts, extent: b.extent } })),
-    build,
-  );
 
 // The story allows 5 %. The real result is within 1 %, and a camera that never re-centred misses by 4 to 6 %
 // on the 5 x 5 swap, so 2 % keeps this check able to fail at both sizes.

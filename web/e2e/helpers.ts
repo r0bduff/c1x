@@ -14,6 +14,16 @@ export async function settled(canvas: Locator): Promise<Buffer> {
 }
 
 /**
+ * Hands the drawn model a new build, the way a page will give it new inputs. No page changes the model yet
+ * (ST-08 and the configurator will), so PartsViewer listens for this event on its canvas (ST-07).
+ */
+export const giveModel = (canvas: Locator, build: { parts: unknown; extent: unknown }) =>
+  canvas.evaluate((el, b) => el.dispatchEvent(new CustomEvent('c1x:set-model', { detail: b })), {
+    parts: build.parts,
+    extent: build.extent,
+  });
+
+/**
  * The model's screen bounds as fractions of the canvas (0 to 1): the smallest box around every pixel
  * that is darker than the page and its grid lines. Pine, charcoal, orange and the graphite edges are
  * all darker; the page (#FBFBF8) and the floor grid (#D9D7D0 and paler) are not.
