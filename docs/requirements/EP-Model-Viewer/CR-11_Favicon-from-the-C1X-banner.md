@@ -65,4 +65,24 @@ This change is complete when a visitor on a phone or a desktop sees the C1X bann
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `web/scripts/make-favicons.mjs` makes all five icons from the two banner files and writes them to `web/public/` and `docs/design/brand/favicon/` (run `node web/scripts/make-favicons.mjs` if the banner changes). `index.html` links the SVG, 32px PNG, `favicon.ico` and apple-touch icon, each with `?v=2`.
+
+**How the icons are made (requirement 5).**
+- `favicon.svg` is `c1x-banner.svg` as is, with its viewBox widened top and bottom into a square (same width, banner centred). A `prefers-color-scheme: dark` rule gives the slab the stroke attributes read from `c1x-banner-on-dark.svg` (orange, 3 wide, mitred), so the dark version is the on-dark art. The script stops if either banner file changes shape so the regexes no longer match.
+- The PNGs are that square SVG drawn by Playwright's Chromium at each size (light mode): transparent for 32px and the ICO's 16/32/48, on `#FBFBF8` for 180 and 512.
+- `favicon.ico` packs the 16, 32 and 48px PNGs into one ICO (PNG-in-ICO, written by the script, no new package).
+
+**Decisions the story left open.**
+- Link order is ICO, 32px PNG, then SVG: Firefox uses the last icon link and Chrome prefers an SVG, so both show the SVG (and its dark-mode rim). Not checked in a real Firefox; worth a look in UAT dark mode.
+- The test server (`e2e/fixtures.ts`) now sends `.ico` as `image/x-icon`, the type ASP.NET's static files send live; Playwright's own guess was `application/octet-stream`.
+
+**Not done.** AC7 is Robert's in UAT. The test browser refuses a fetch of a bare `/favicon.ico` (a Chromium quirk), so the file checks fetch `/favicon.ico?v=2`, the URL the page links, and AC1 also checks the built site has `favicon.ico` at its root. The review's UAT smoke check can confirm the bare path on the live server.
+
+**Tests** (`web/e2e/favicon.spec.ts`):
+- AC1 `CR11_AC1 each icon loads as an image at its exact size` (reads the PNG headers and the ICO directory).
+- AC2 `CR11_AC2 / …` and `CR11_AC2 /tote-wall …`, at phone and desktop.
+- AC3 `CR11_AC3 favicon.svg gains the orange rim only in dark mode, on a transparent square`, plus screenshots `favicon-svg-light/dark.png`.
+- AC4 `CR11_AC4 the 32px PNG and the 16px ICO image have transparent corners`, plus 8× screenshots.
+- AC5 `CR11_AC5 home-screen and 512px icons are off-white edge to edge, no transparency`.
+- AC6 `CR11_AC6 the design folder holds the same five icons as the site` (byte for byte).
+- File checks (AC1, 3–6) run once, on desktop; they don't depend on screen size.
