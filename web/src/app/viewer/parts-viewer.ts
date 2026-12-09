@@ -94,7 +94,7 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
       display: flex;
       align-items: center;
       gap: var(--space-8);
-      max-width: min(280px, calc(100% - 2 * var(--space-8)));
+      max-width: min(420px, calc(100% - 2 * var(--space-8))); /* the size fits on one line */
       padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
       color: var(--ink);
       background: var(--surface-raised);
