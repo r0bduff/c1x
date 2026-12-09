@@ -10,6 +10,8 @@ for (const [name, path] of [
     await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, not mid-animation
     await page.goto(path);
     await expect(page.locator('app-env-banner')).toBeVisible();
+    // Home adds its viewer only after the API answers.
+    if (path !== '/share') await page.locator('app-parts-viewer canvas').first().waitFor();
     // The model only loads once it's near the screen: scroll to it, let it draw, scroll back.
     for (const canvas of await page.locator('app-parts-viewer canvas').all()) {
       await canvas.scrollIntoViewIfNeeded();

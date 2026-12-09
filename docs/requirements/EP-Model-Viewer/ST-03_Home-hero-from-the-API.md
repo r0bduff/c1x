@@ -46,4 +46,20 @@ This story is complete when the home page lists live plans from the API, draws e
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (`web/src/app/pages/home/`): the switcher lists the live plans from `GET /api/v1/plans` plus the two placeholders; the hero draws the picked plan's default build from the configure call, asked once per plan and kept. On phones the model is full width, 360px tall, and ignores touch. The home page no longer uses demo data.
+
+**Decisions the story left open**
+- While loading, the viewer is not on the page yet (so it can't show the "taking a break" message early). Its space, the button row and the switcher are held open so nothing jumps.
+- If the plan list fails or has no live plan, the empty state shows and the switcher and button are left out: there is no plan to name or link to. The header's links still work.
+- Requirement 7 ("doesn't catch touch") is followed for the home page on phones, so a finger can't turn that model. SPEC "Home" and MV-D10 describe a sideways drag turning the viewer; that still applies on `/tote-wall` and to the home page on desktop.
+- A failed configure call is not retried until the page is reloaded.
+
+**Not done**
+- `demo-tote-wall.ts` still exists, because `/tote-wall` uses it until ST-04. Per requirement 6 the story that merges second deletes it, so AC4 and "Verified when" 3 are met by ST-04.
+- AC6 is a manual check in UAT.
+
+**Tests**
+- AC1, AC2, AC3, requirements 1, 3, 5: `web/src/app/pages/home/home.spec.ts`.
+- AC4: partly (see Not done); `home.ts` has no demo import.
+- AC5: `web/e2e/home.spec.ts` (phone and desktop), with `web/src/testing/fixtures/plans.json` (hand-written from the plan's metadata) and `tote-wall-default.json`.
+- AC6: manual, UAT release 0.3.0.

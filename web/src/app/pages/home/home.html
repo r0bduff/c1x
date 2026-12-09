@@ -9,53 +9,61 @@
       <li><span class="num">03</span><span><b>Download</b> the cut list, shopping list and steps.</span></li>
     </ol>
     <div class="cta-row">
-      @if (current().live) {
-        <a [routerLink]="current().path" class="btn btn-orange btn-big">Configure the {{ current().name.toLowerCase() }}</a>
-      } @else {
-        <span class="soon-pill">{{ current().name }} is in the shop.</span>
+      @if (current(); as plan) {
+        @if (plan.id) {
+          <a [routerLink]="['/', plan.id]" class="btn btn-orange btn-big">Configure the {{ plan.name.toLowerCase() }}</a>
+        } @else {
+          <span class="soon-pill">{{ plan.name }} is in the shop.</span>
+        }
       }
     </div>
   </div>
 
-  <div class="stage">
-    <app-parts-viewer
-      [parts]="model.parts"
-      mode="hero"
-      [offsetX]="wide() ? 48 : 0"
-      [hidden]="!current().live"
-      label="3D model of a tote storage wall. Drag to turn it."
-    />
-    @if (!current().live) {
+  <div class="stage" [class.failed]="failed() && !comingPicked()">
+    @if (parts(); as list) {
+      <app-parts-viewer
+        [parts]="list"
+        [failed]="failed()"
+        mode="hero"
+        [offsetX]="wide() ? 48 : 0"
+        [hidden]="comingPicked()"
+        [class.away]="failed() && comingPicked()"
+        [label]="'3D model of the ' + (shown()?.name ?? 'plan').toLowerCase() + (wide() ? '. Drag to turn it.' : '')"
+      />
+    }
+    @if (comingPicked()) {
       <div class="soon-card">
         <span class="type-label eyebrow">In the shop</span>
-        <span class="soon-name">{{ current().name }}</span>
+        <span class="soon-name">{{ current()!.name }}</span>
         <span class="soon-text">Plan being drawn up now.</span>
       </div>
     }
   </div>
 
   <div class="switcher">
-    <div role="group" aria-label="Choose a plan" class="switcher-row">
-      <button type="button" class="arrow" aria-label="Previous plan" (click)="step(-1)">
-        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>
-      </button>
-      <div class="dots">
-        @for (plan of plans; track plan.name; let i = $index) {
-          <button
-            type="button"
-            class="dot-btn"
-            [attr.aria-label]="plan.live ? plan.name : plan.name + ' (in the shop)'"
-            [attr.aria-current]="i === planIndex()"
-            (click)="pick(i)"
-          >
-            <span class="dot" [class.on]="i === planIndex()" [class.live]="plan.live"></span>
-          </button>
-        }
+    @if (current()) {
+      <div role="group" aria-label="Choose a plan" class="switcher-row">
+        <button type="button" class="arrow" aria-label="Previous plan" (click)="step(-1)">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>
+        </button>
+        <div class="dots">
+          @for (plan of plans(); track plan.name; let i = $index) {
+            <button
+              type="button"
+              class="dot-btn"
+              [attr.aria-label]="plan.id ? plan.name : plan.name + ' (in the shop)'"
+              [attr.aria-current]="i === planIndex()"
+              (click)="pick(i)"
+            >
+              <span class="dot" [class.on]="i === planIndex()" [class.live]="plan.id"></span>
+            </button>
+          }
+        </div>
+        <button type="button" class="arrow" aria-label="Next plan" (click)="step(1)">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg>
+        </button>
       </div>
-      <button type="button" class="arrow" aria-label="Next plan" (click)="step(1)">
-        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg>
-      </button>
-    </div>
+    }
     <span class="type-dimension caption" aria-live="polite">{{ caption() }}</span>
   </div>
 </section>
