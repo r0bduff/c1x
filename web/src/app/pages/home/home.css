@@ -224,6 +224,18 @@ app-parts-viewer.away {
   color: var(--ink);
 }
 
+/* The showcase build's name and size line, under the model. */
+.build-caption {
+  color: var(--ink);
+  text-align: center;
+  /* On desktop the rack can run behind it, so it carries its own backing like the floor-line label. */
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  /* Not a full pill: on a phone the words can wrap to two lines, and a pill's corners would cut into them. */
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-8);
+}
+
 /* ---------- 2. Everything after the opener ---------- */
 .sheet {
   background: var(--paper);
@@ -530,8 +542,13 @@ app-parts-viewer.away {
     left: auto;
     bottom: auto;
     transform: none;
-    /* Held open while the plan list loads: arrows, gap and caption. */
-    min-height: 74px;
+    /* Held open while the plan list and showcase load: build caption (two lines + border), gap, arrows, gap and caption. */
+    min-height: 126px;
+  }
+
+  /* Two lines on a 360px phone; held open so a longer name doesn't push the page down as the builds change. */
+  .build-caption {
+    min-height: 2lh;
   }
 
   .shop,

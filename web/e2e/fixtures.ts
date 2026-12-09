@@ -1,7 +1,7 @@
 // Every test imports `test` from here. It serves the built app and the recorded API responses
 // itself (no web server, no back end, no network) and fails the test on any console error.
 import { test as base, expect } from '@playwright/test';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const app = join(__dirname, '../dist/web/browser');
@@ -11,8 +11,26 @@ const recorded = join(__dirname, '../src/testing/fixtures');
 const api: Record<string, string> = {
   'GET /api/v1/health': 'health.json',
   'GET /api/v1/plans': 'plans.json',
-  'POST /api/v1/plans/tote-wall/configure': 'tote-wall-default.json',
+  'GET /api/v1/plans/tote-wall': 'tote-wall-plan.json',
 };
+
+/** The tote wall's showcase builds (ST-08), by name; the default build is what a configure call with no inputs returns. */
+const showcaseFiles: Record<string, string> = {
+  Default: 'tote-wall-default.json',
+  'Three by four': 'tote-wall-3x4.json',
+  'Five wide': 'tote-wall-5x5.json',
+  'On the wall': 'tote-wall-on-the-wall.json',
+};
+const showcase: { name: string; inputs: unknown }[] = JSON.parse(
+  readFileSync(join(recorded, 'tote-wall-plan.json'), 'utf8'),
+).showcase;
+
+/** The recorded answer to a tote wall configure call: no inputs is the default build, else the preset with those inputs. */
+function configureFile(body: { inputs?: Record<string, string> } | null): string | undefined {
+  if (!body || !body.inputs || Object.keys(body.inputs).length === 0) return showcaseFiles['Default'];
+  const preset = showcase.find((p) => JSON.stringify(p.inputs) === JSON.stringify(body.inputs));
+  return preset && showcaseFiles[preset.name];
+}
 
 export const test = base.extend<{ noErrors: void }>({
   noErrors: [
@@ -35,6 +53,10 @@ export const test = base.extend<{ noErrors: void }>({
         if (url.pathname.startsWith('/api/')) {
           const call = `${route.request().method()} ${url.pathname}`;
           if (api[call]) return route.fulfill({ path: join(recorded, api[call]) });
+          if (call === 'POST /api/v1/plans/tote-wall/configure') {
+            const file = configureFile(route.request().postDataJSON());
+            if (file) return route.fulfill({ path: join(recorded, file) });
+          }
           errors.push(`No recorded response for ${call} (add it in e2e/fixtures.ts)`);
           return route.abort();
         }
