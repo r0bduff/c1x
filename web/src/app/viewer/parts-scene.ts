@@ -230,8 +230,8 @@ export function createPartsScene(
       }
       model.localToWorld(world.copy(lines[d].middle));
       toLabel.copy(world).sub(camera.position);
-      raycaster.set(camera.position, toLabel.clone().normalize());
       raycaster.far = toLabel.length();
+      raycaster.set(camera.position, toLabel.normalize());
       const behind = raycaster.intersectObjects(blockers, false).length > 0;
       label.style.visibility = behind ? 'hidden' : 'visible';
       if (behind) continue;

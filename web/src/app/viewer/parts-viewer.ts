@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
   viewChildren,
@@ -104,8 +105,8 @@ export class PartsViewer {
 
   /** The drawing couldn't start (no WebGL, or three.js didn't download): the same quiet message. */
   private readonly cannotDraw = signal(false);
-  /** The extent a browser test handed the model through the event below, so the labels follow it like the picture. */
-  private readonly hooked = signal<Extent | null>(null);
+  /** The extent the labels read: the input's, until a browser test hands the model another through the event below. */
+  private readonly labelled = linkedSignal(() => this.extent());
   protected readonly empty = computed(
     () => this.failed() || this.cannotDraw() || this.parts().length === 0 || !this.extent(),
   );
@@ -141,7 +142,7 @@ export class PartsViewer {
       this.canvas().nativeElement.addEventListener('c1x:set-model', (e) => {
         const detail = (e as CustomEvent<{ parts: Part[]; extent: Extent | null } | null>).detail;
         if (!Array.isArray(detail?.parts)) return;
-        this.hooked.set(detail.extent);
+        this.labelled.set(detail.extent);
         this.scene?.setParts(detail.parts, detail.extent);
       });
     });
@@ -190,7 +191,7 @@ export class PartsViewer {
 
   /** The API's text for a dimension, with " in" added if it came without a unit. */
   protected text(d: Dimension): string {
-    const e = this.hooked() ?? this.extent();
+    const e = this.labelled();
     const t = e ? { width: e.widthText, height: e.heightText, depth: e.depthText }[d] : '';
     return /\d$/.test(t) ? `${t} in` : t;
   }

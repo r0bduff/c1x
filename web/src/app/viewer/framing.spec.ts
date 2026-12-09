@@ -77,13 +77,15 @@ describe('framing by the finished outlines', () => {
   });
 
   // Phone and desktop canvases: every corner of the extent stays inside the picture however the model has spun.
-  for (const [size, width, height] of [
-    ['phone', 375, 812],
-    ['phone turned sideways', 812, 375],
-    ['desktop', 1280, 800],
+  // A one-bay, five-row rack is the tallest and narrowest the plan makes, so its lines come closest to the edge.
+  const oneBay: Extent = { ...wall.extent!, size: { x: 25, y: 84.5, z: 31.5 } };
+  for (const [size, width, height, extent] of [
+    ['phone', 375, 812, wall.extent!],
+    ['phone turned sideways', 812, 375, wall.extent!],
+    ['desktop', 1280, 800, wall.extent!],
+    ['phone, one bay', 375, 812, oneBay],
   ] as const) {
     it(`ST06_AC3 the whole rack is inside the picture on a ${size} canvas, at any spin`, () => {
-      const extent = wall.extent!;
       const frame = frameOf(extent);
       const aspect = width / height;
       const camera = new THREE.PerspectiveCamera(FOV, aspect, 1, 4000);

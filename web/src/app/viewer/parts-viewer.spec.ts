@@ -101,6 +101,21 @@ describe('PartsViewer empty and error states', () => {
     fixture.destroy();
   });
 
+  it('ST09 a new extent from the page replaces whatever a test hook put on the labels', async () => {
+    const fixture = await render({ parts });
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector('canvas')!.dispatchEvent(
+      new CustomEvent('c1x:set-model', { detail: { parts, extent: { ...extent, widthText: '114"' } } }),
+    );
+    fixture.detectChanges();
+    expect(el.querySelector('.dimension')!.textContent!.trim()).toBe('114"');
+
+    fixture.componentRef.setInput('extent', { ...extent, widthText: '60"' });
+    fixture.detectChanges();
+    expect(el.querySelector('.dimension')!.textContent!.trim()).toBe('60"');
+    fixture.destroy();
+  });
+
   it('ST09 a text that comes without a unit gets " in" added', async () => {
     const fixture = await render({ parts, extent: { ...extent, widthText: '91.5', heightText: '7 ft', depthText: '31 1/2"' } });
     const labels = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.dimension')];
