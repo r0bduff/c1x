@@ -264,7 +264,10 @@ export class PartsViewer {
       ) as Record<Dimension, HTMLElement>;
       const scene = createPartsScene(this.canvas().nativeElement, this.mode(), labels, {
         popup: this.popup().nativeElement,
-        picked: (id) => this.open.set(id ? this.describe(id) : null),
+        picked: (id) => {
+          this.open.set(id ? this.describe(id) : null);
+          if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
+        },
       });
       // Whatever the inputs are by now, not when we started.
       scene.setParts(this.empty() ? [] : this.parts(), this.extent());

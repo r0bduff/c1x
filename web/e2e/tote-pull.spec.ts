@@ -177,6 +177,16 @@ test('ST10_AC1 desktop: hovering a tote shows a pointer cursor, and leaving it b
   await expect(canvas).toHaveCSS('cursor', 'grab');
 });
 
+test('ST10_AC1 desktop: a right-click on a tote opens nothing', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'there is no right button on a phone');
+  const { canvas, popup } = await open(page);
+  const at = await where(canvas, NEAR);
+
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+
+  await expect(popup).toBeHidden();
+});
+
 test('ST10_AC4 the home page model has no taps', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

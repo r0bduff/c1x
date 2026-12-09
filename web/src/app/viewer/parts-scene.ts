@@ -225,7 +225,8 @@ export function createPartsScene(
     dragging = true;
     touched = true;
     dragX = e.clientX;
-    downAt = { x: e.clientX, y: e.clientY };
+    // Only the main button or first finger can make a tap: not a right-click, and not the second finger of a pinch.
+    downAt = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
     canvas.style.cursor = 'grabbing';
     canvas.setPointerCapture(e.pointerId);
   };
