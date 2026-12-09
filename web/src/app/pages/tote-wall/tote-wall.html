@@ -12,53 +12,61 @@
       <aside class="settings" aria-label="Settings">
         <h1>Tote storage wall</h1>
 
-        <div class="field">
-          <span class="field-label" id="bays-label">Bays</span>
-          <div class="stepper" role="group" aria-labelledby="bays-label">
-            <button type="button" aria-label="Fewer bays" [disabled]="bays() <= limits.bays.min" (click)="change('bays', -1)">−</button>
-            <span class="type-dimension value" aria-live="polite">{{ bays() }}</span>
-            <button type="button" aria-label="More bays" [disabled]="bays() >= limits.bays.max" (click)="change('bays', 1)">+</button>
+        <!-- The preview's inputs, empty and off until the form stories replace them. -->
+        <fieldset class="inputs" disabled aria-describedby="adjust-note">
+          <p class="hint" id="adjust-note">Adjusting comes next</p>
+
+          <div class="field">
+            <span class="field-label" id="bays-label">Bays</span>
+            <div class="stepper" role="group" aria-labelledby="bays-label">
+              <button type="button" aria-label="Fewer bays">−</button>
+              <span class="value"></span>
+              <button type="button" aria-label="More bays">+</button>
+            </div>
+            <span class="hint">Columns of totes.</span>
           </div>
-          <span class="hint">Columns of totes, {{ limits.bays.min }} to {{ limits.bays.max }}.</span>
-        </div>
 
-        <div class="field">
-          <span class="field-label" id="rows-label">Rows</span>
-          <div class="stepper" role="group" aria-labelledby="rows-label">
-            <button type="button" aria-label="Fewer rows" [disabled]="rows() <= limits.rows.min" (click)="change('rows', -1)">−</button>
-            <span class="type-dimension value" aria-live="polite">{{ rows() }}</span>
-            <button type="button" aria-label="More rows" [disabled]="rows() >= limits.rows.max" (click)="change('rows', 1)">+</button>
+          <div class="field">
+            <span class="field-label" id="rows-label">Rows</span>
+            <div class="stepper" role="group" aria-labelledby="rows-label">
+              <button type="button" aria-label="Fewer rows">−</button>
+              <span class="value"></span>
+              <button type="button" aria-label="More rows">+</button>
+            </div>
+            <span class="hint">Totes per column.</span>
           </div>
-          <span class="hint">Totes per column, {{ limits.rows.min }} to {{ limits.rows.max }}.</span>
-        </div>
 
-        <!-- Gaps are read-only in the preview: parsing "1/2 in" belongs to the engine's units utility (M1). -->
-        <div class="field">
-          <label for="floor-gap" class="field-label">Floor gap</label>
-          <input id="floor-gap" class="input type-dimension" value="1/2 in" readonly aria-describedby="floor-gap-hint">
-          <span class="hint" id="floor-gap-hint">Space under the bottom tote.</span>
-        </div>
+          <div class="field">
+            <label for="floor-gap" class="field-label">Floor gap</label>
+            <input id="floor-gap" class="input type-dimension" aria-describedby="floor-gap-hint">
+            <span class="hint" id="floor-gap-hint">Space under the bottom tote.</span>
+          </div>
 
-        <div class="field">
-          <label for="tote-gap" class="field-label">Tote gap</label>
-          <input id="tote-gap" class="input type-dimension" value="3/4 in" readonly aria-describedby="tote-gap-hint">
-          <span class="hint" id="tote-gap-hint">Air between stacked totes.</span>
-        </div>
+          <div class="field">
+            <label for="tote-gap" class="field-label">Tote gap</label>
+            <input id="tote-gap" class="input type-dimension" aria-describedby="tote-gap-hint">
+            <span class="hint" id="tote-gap-hint">Air between stacked totes.</span>
+          </div>
 
-        <div class="field">
-          <label for="tote" class="field-label">Tote</label>
-          <select id="tote" class="input">
-            <option>Greenmade 27 gal (Costco)</option>
-          </select>
-        </div>
+          <div class="field">
+            <label for="tote" class="field-label">Tote</label>
+            <select id="tote" class="input">
+              <option>Greenmade 27 gal (Costco)</option>
+            </select>
+          </div>
+        </fieldset>
 
-        @if (highTopRow()) {
-          <div role="status" class="notice">
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M10 2 L19 18 H1 Z" stroke-linejoin="round" />
-              <path d="M10 8 V12 M10 14.5 V15" stroke-linecap="round" />
-            </svg>
-            <p><b>Heads up:</b> the top row sits at <span class="type-dimension">{{ topRail() }}</span>. Plan on a step stool.</p>
+        @if (warnings().length) {
+          <div class="warnings">
+            @for (w of warnings(); track $index) {
+              <div role="status" class="notice">
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 2 L19 18 H1 Z" stroke-linejoin="round" />
+                  <path d="M10 8 V12 M10 14.5 V15" stroke-linecap="round" />
+                </svg>
+                <p><b>Heads up:</b> {{ w.message }}</p>
+              </div>
+            }
           </div>
         }
       </aside>
@@ -67,45 +75,64 @@
         <div class="preview-bar">
           <div role="group" aria-label="View" class="views">
             @for (v of views; track v.id) {
-              <button type="button" class="view-btn" [attr.aria-pressed]="view() === v.id" (click)="setView(v.id)">{{ v.label }}</button>
+              <button type="button" class="view-btn" [disabled]="!result()" [attr.aria-pressed]="view() === v.id" (click)="setView(v.id)">{{ v.label }}</button>
             }
           </div>
-          <span class="type-dimension muted">{{ widthText() }} wide · {{ totes() }} totes</span>
+          @if (singles().length) {
+            <ul class="summary type-dimension" aria-label="Summary">
+              @for (v of singles(); track v.key) {
+                <li>{{ v.text }} <span class="summary-label">{{ v.label }}</span></li>
+              }
+            </ul>
+          }
         </div>
 
         <div class="frame">
-          <app-parts-viewer
-            [parts]="model().parts"
-            mode="drag"
-            [label]="'3D model of a ' + bays() + ' bay by ' + rows() + ' row tote wall, ' + widthText() + ' wide'"
-          />
-          <span class="type-label frame-hint">Drag to turn</span>
+          @if (result() !== undefined) {
+            <app-parts-viewer
+              [parts]="result()?.parts ?? []"
+              [failed]="result() === null"
+              mode="drag"
+              label="3D model of the tote storage wall. Drag to turn it."
+            />
+          }
+          @if (result()) {
+            <span class="type-label frame-hint">Drag to turn</span>
+          }
         </div>
 
         <div class="outputs">
-          <div class="rails">
-            <h2>Rail heights</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Row</th>
-                  <th scope="col" class="right">Rail top</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (rail of railRows(); track $index) {
-                  <tr>
-                    <td>Row {{ $index + 1 }}</td>
-                    <td class="right type-dimension">{{ rail }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          @if (tables().length) {
+            <div class="tables">
+              @for (table of tables(); track table.key) {
+                <div>
+                  <h2>{{ table.label }}</h2>
+                  <table>
+                    <thead>
+                      <tr>
+                        @for (column of table.columns; track $index) {
+                          <th scope="col" [class.right]="!$first">{{ column }}</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of table.rows; track $index) {
+                        <tr>
+                          @for (cell of row; track $index) {
+                            <td [class.right]="!$first" [class.type-dimension]="cell.kind === 'number'">{{ cell.text }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          }
 
           <div class="shop">
             <h2>Take it to the shop</h2>
-            <!-- Outputs arrive in M4; the buttons are here so the layout is real. -->
+            <!-- Outputs arrive with EP-Builds-and-Guide; the buttons are here so the layout is real. -->
             <button type="button" class="btn btn-orange" disabled>Download cut list</button>
             <button type="button" class="btn btn-outline" disabled>Shopping list</button>
             <button type="button" class="btn btn-outline" disabled>Build steps</button>
@@ -114,7 +141,7 @@
             <div class="share">
               <span class="field-label">Share this build</span>
               <div class="share-row">
-                <code #shareUrlEl class="type-dimension share-url">{{ shareUrl() }}</code>
+                <code #shareUrlEl class="type-dimension share-url">{{ shareUrl }}</code>
                 <button type="button" class="copy-btn" (click)="copyLink(shareUrlEl)">{{ copyLabel[copyState()] }}</button>
               </div>
               <span class="sr-only" aria-live="polite">{{ copyAnnouncement[copyState()] }}</span>

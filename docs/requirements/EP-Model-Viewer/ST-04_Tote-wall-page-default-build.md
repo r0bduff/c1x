@@ -46,4 +46,21 @@ This story is complete when `/tote-wall` draws the default build from the config
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** `/tote-wall` calls the configure endpoint once with no inputs and shows the answer: the parts in the viewer (`drag` mode), the single summary values as one mono line, table values as tables, and the warnings in the advisory box. `demo-tote-wall.ts` is deleted (EP-Model-Viewer/ST-03 Req 6).
+
+**Decisions the story left open:**
+- The summary line is `<text> <label>` for every single value in API order (`91 1/2" wide · 20 totes · …`). Headline values look the same as the others.
+- An `invalid` outcome or an empty part list counts as a failed call.
+- The disabled inputs are empty, and their hints no longer state limits ("1 to 8"). The tote select keeps its one name.
+- Share this build stays, with the plain `/tote-wall` address. The page no longer reads or writes `?bays=&rows=` (URL state is EP-Configurator).
+- Phones: the two panels dissolve and CSS orders their pieces, so a screen reader still meets the (disabled) inputs and warnings before the model.
+- Phones: the model fills the column inside the folder (291px at 375), not the screen edge to edge.
+- The 3D / Front / Side buttons are off until the build arrives, and the viewer remembers a press made while the 3D drawing is still loading.
+
+**Not done:** AC6 (manual UAT check, including the 3 s load on a phone).
+
+**Tests:**
+- AC1, AC2, AC4: `tote-wall.spec.ts` (`ST04_AC1`, `ST04_AC2`, `ST04_AC4`).
+- AC3: `ST04_AC3` in `tote-wall.spec.ts` and `scripts/viewer-generic.test.mjs`.
+- AC5: `e2e/tote-wall.spec.ts` (phone order, desktop panels), `e2e/parts-viewer.spec.ts` (`/tote-wall` drag and swipe), console errors checked on every browser test; `e2e/screenshots.spec.ts`.
+- AC6: manual in UAT.
