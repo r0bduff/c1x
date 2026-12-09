@@ -38,6 +38,16 @@
   inset: 0;
 }
 
+/* The "taking a break" message sits where the model would, clear of the words. */
+.stage.failed {
+  /* Where the words end: their left edge plus their 480px column. */
+  left: calc(max(32px, (100% - 1320px) / 2 + 32px) + 480px);
+}
+
+app-parts-viewer.away {
+  visibility: hidden;
+}
+
 .opener-text {
   position: absolute;
   /* Align with the 1320px content column. */
@@ -93,6 +103,8 @@
   gap: var(--space-16);
   align-items: center;
   flex-wrap: wrap;
+  /* Held open while the plan list loads, so the words don't jump. */
+  min-height: 52px;
 }
 
 .soon-pill {
@@ -498,10 +510,14 @@
     font-size: 72px;
   }
 
-  .stage {
+  /* Full width, and a finger goes straight through to the page (ST-03 requirement 7). */
+  .stage,
+  .stage.failed {
     position: relative;
     inset: auto;
     height: 360px;
+    margin-inline: calc(-1 * var(--space-24));
+    pointer-events: none;
   }
 
   .soon-card {
@@ -514,6 +530,8 @@
     left: auto;
     bottom: auto;
     transform: none;
+    /* Held open while the plan list loads: arrows, gap and caption. */
+    min-height: 74px;
   }
 
   .shop,
