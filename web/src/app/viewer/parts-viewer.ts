@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import type { Part } from '../api/models';
+import type { Extent, Part } from '../api/models';
 import type { PartsScene } from './parts-scene';
 import { ViewerMode, ViewerPreset } from './viewer-types';
 
@@ -19,12 +19,19 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
  * It knows nothing about any plan (ADR 1): every shape, place, turn and look comes from the parts' own fields.
  * With no parts, or when told the load failed, it shows a quiet message and never draws stand-in geometry (MV-D5).
  *
- * Usage: <app-parts-viewer [parts]="response.parts" mode="hero" label="3D model of ..." />
+ * The camera and the orange floor line follow the response's `extent` (the finished parts' overall size), and the
+ * line is labelled with the extent's width text (ST-06). The viewer does no size maths of its own.
+ *
+ * Usage: <app-parts-viewer [parts]="response.parts" [extent]="response.extent" mode="hero" label="3D model of ..." />
  */
 @Component({
   selector: 'app-parts-viewer',
   template: `
     <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty()"></canvas>
+    <!-- The scene moves this next to the floor line. Hidden from screen readers: the page's summary says the same. -->
+    <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty()">{{
+      extent()?.widthText
+    }}</span>
     @if (empty()) {
       <p class="empty type-body">The model is taking a break. Try again in a moment.</p>
     }
@@ -44,6 +51,23 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
     canvas[hidden] {
       display: none;
     }
+    .dimension {
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0; /* the scene shows it once it has placed it */
+      pointer-events: none;
+      white-space: nowrap;
+      color: var(--orange-ink);
+      /* The line can run behind the rack, so the text carries its own backing to stay readable over any part. */
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      padding: 0 var(--space-8);
+    }
+    .dimension[hidden] {
+      display: none;
+    }
     .empty {
       position: absolute;
       inset: 0;
@@ -58,6 +82,8 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
 })
 export class PartsViewer {
   readonly parts = input.required<Part[]>();
+  /** The build's overall size from the engine, from the same response as the parts. Null shows the quiet message. */
+  readonly extent = input.required<Extent | null>();
   /** True when the parts couldn't be loaded: shows the quiet message instead of the model. */
   readonly failed = input(false);
   readonly mode = input<ViewerMode>('hero');
@@ -71,10 +97,11 @@ export class PartsViewer {
   /** The drawing couldn't start (no WebGL, or three.js didn't download): the same quiet message. */
   private readonly cannotDraw = signal(false);
   protected readonly empty = computed(
-    () => this.failed() || this.cannotDraw() || this.parts().length === 0,
+    () => this.failed() || this.cannotDraw() || this.parts().length === 0 || !this.extent(),
   );
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly dimension = viewChild.required<ElementRef<HTMLElement>>('dimension');
   private scene?: PartsScene;
   private preset?: ViewerPreset;
   private starting = false;
@@ -102,8 +129,9 @@ export class PartsViewer {
     // Each effect re-runs when the inputs it reads change, and pushes the new value into the scene.
     effect(() => {
       const parts = this.empty() ? [] : this.parts();
+      const extent = this.extent(); // read before the guard so an extent change always re-runs this
       if (!this.near()) return;
-      if (this.scene) this.scene.setParts(parts);
+      if (this.scene) this.scene.setParts(parts, extent);
       else if (parts.length > 0) void this.start();
     });
     effect(() => this.scene?.setOffsetX(this.offsetX()));
@@ -121,8 +149,13 @@ export class PartsViewer {
     try {
       const { createPartsScene } = await import('./parts-scene');
       if (this.destroyed) return;
-      const scene = createPartsScene(this.canvas().nativeElement, this.mode());
-      scene.setParts(this.empty() ? [] : this.parts()); // whatever the inputs are by now, not when we started
+      const scene = createPartsScene(
+        this.canvas().nativeElement,
+        this.mode(),
+        this.dimension().nativeElement,
+      );
+      // Whatever the inputs are by now, not when we started.
+      scene.setParts(this.empty() ? [] : this.parts(), this.extent());
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
       if (this.preset) scene.setView(this.preset); // a button pressed while three.js was downloading

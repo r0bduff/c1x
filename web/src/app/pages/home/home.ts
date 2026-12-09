@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlansApi } from '../../api/plans-api';
-import type { Part } from '../../api/models';
+import type { Extent, Part } from '../../api/models';
 import { PartsViewer } from '../../viewer/parts-viewer';
 
 /** One entry of the home page's plan switcher (not the API's plan summary). */
@@ -13,6 +13,12 @@ interface SwitcherPlan {
 
 // MV-D6: stand-ins from the approved design until the catalog lists its own coming plans.
 const COMING: SwitcherPlan[] = [{ name: 'Workbench' }, { name: 'Lumber cart' }];
+
+/** A plan's default build as the viewer needs it: the parts and the engine's overall size of them. */
+interface Build {
+  parts: Part[];
+  extent: Extent | null;
+}
 
 interface ShopItem {
   letter: string;
@@ -64,14 +70,14 @@ export class Home {
   /** The live plan in the viewer. It stays there, scaled away, while a coming plan is picked. */
   protected readonly shown = signal<SwitcherPlan | undefined>(undefined);
   /** Default builds by plan id, kept once fetched. */
-  private readonly models = signal<Record<string, Part[] | 'failed'>>({});
+  private readonly models = signal<Record<string, Build | 'failed'>>({});
   private readonly asked = new Set<string>();
   private readonly model = computed(() => this.models()[this.shown()?.id ?? '']);
   protected readonly failed = computed(() => this.noCatalog() || this.model() === 'failed');
   /** Undefined while loading, so the viewer isn't there to apologise too early. */
-  protected readonly parts = computed(() => {
+  protected readonly build = computed((): Build | undefined => {
     const model = this.model();
-    return this.failed() || model === 'failed' ? [] : model;
+    return this.failed() || model === 'failed' ? { parts: [], extent: null } : model;
   });
 
   /** Desktop shifts the model right of the title; phones centre it. Tracks the one 900px breakpoint. */
@@ -146,10 +152,14 @@ export class Home {
   private load(id: string): void {
     if (this.asked.has(id)) return;
     this.asked.add(id);
-    const keep = (model: Part[] | 'failed') => this.models.update((m) => ({ ...m, [id]: model }));
+    const keep = (model: Build | 'failed') => this.models.update((m) => ({ ...m, [id]: model }));
     this.api.configure(id).subscribe({
       next: (result) =>
-        keep(result.outcome === 'ok' && result.parts.length ? result.parts : 'failed'),
+        keep(
+          result.outcome === 'ok' && result.parts.length && result.extent
+            ? { parts: result.parts, extent: result.extent }
+            : 'failed',
+        ),
       error: () => keep('failed'),
     });
   }
