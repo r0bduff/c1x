@@ -35,19 +35,68 @@ public class ToteWallFixtureTests
         await AssertFixture("tote-wall-5x5.json", inputs, expectedBays: 5, expectedRows: 5);
     }
 
+    // EP-Model-Viewer/ST-08: the home page's other two showcase builds and the plan's own description (its showcase list).
+    [Fact]
+    public async Task ST08_TheThreeByFourFixtureIsWhatTheEndpointReturnsForTWGC03()
+    {
+        await AssertFixture("tote-wall-3x4.json", GoldenInputs("TW-GC-03"), expectedBays: 3, expectedRows: 4);
+    }
+
+    [Fact]
+    public async Task ST08_TheOnTheWallFixtureIsWhatTheEndpointReturnsForTWGC13()
+    {
+        await AssertFixture("tote-wall-on-the-wall.json", GoldenInputs("TW-GC-13"), expectedBays: 4, expectedRows: 5);
+    }
+
+    [Fact]
+    public async Task ST08_ThePlanFixtureIsWhatTheEndpointReturnsForTheToteWall()
+    {
+        using var app = Factory();
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/tote-wall");
+        Assert.Equal(4, plan.GetProperty("showcase").GetArrayLength());
+        await CheckOrRecord("tote-wall-plan.json", plan);
+    }
+
+    /// <summary>
+    /// The browser tests answer each showcase preset with the file named here (web/e2e/fixtures.ts), so each file must be
+    /// what the endpoint returns for that preset's own inputs, not only for the golden case it was recorded from.
+    /// </summary>
+    [Theory]
+    [InlineData("Three by four", "tote-wall-3x4.json")]
+    [InlineData("Five wide", "tote-wall-5x5.json")]
+    [InlineData("On the wall", "tote-wall-on-the-wall.json")]
+    public async Task ST08_EachShowcasePresetGetsItsRecordedBuild(string preset, string fileName)
+    {
+        using var app = Factory();
+        var client = app.CreateClient();
+        var plan = await client.GetJson("/api/v1/plans/tote-wall");
+        var inputs = plan.GetProperty("showcase").EnumerateArray().Single(p => p.Str("name") == preset).GetProperty("inputs");
+        var response = await client.PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{inputs.GetRawText()}} }""");
+        await CheckOrRecord(fileName, response);
+    }
+
+    private static string GoldenInputs(string id) =>
+        JsonSerializer.Serialize(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(id)));
+
+    private static ApiFactory Factory() => new()
+    {
+        Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
+    };
+
     private static async Task AssertFixture(string fileName, string inputsJson, int expectedBays, int expectedRows)
     {
-        using var app = new ApiFactory
-        {
-            Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
-        };
+        using var app = Factory();
         var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{inputsJson}} }""");
 
         // A sanity check that the recorded build is the one the file's name says.
         Assert.Equal("ok", response.Str("outcome"));
         Assert.Equal((expectedBays.ToString(), expectedRows.ToString()),
             (response.GetProperty("inputs").Str("bays"), response.GetProperty("inputs").Str("rows")));
+        await CheckOrRecord(fileName, response);
+    }
 
+    private static async Task CheckOrRecord(string fileName, JsonElement response)
+    {
         var path = Path.Combine(RepositoryRoot(), "web", "src", "testing", "fixtures", fileName);
         // Always LF, so the files read the same on Windows and in CI (indented JSON uses the machine's newline).
         var recorded = JsonSerializer.Serialize(response, Indented).Replace("\r\n", "\n") + "\n";

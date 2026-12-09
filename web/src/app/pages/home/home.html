@@ -19,7 +19,7 @@
     </div>
   </div>
 
-  <div class="stage" [class.failed]="failed() && !comingPicked()">
+  <div #stage class="stage" [class.failed]="failed() && !comingPicked()">
     @if (build(); as shownBuild) {
       <app-parts-viewer
         [parts]="shownBuild.parts"
@@ -42,6 +42,10 @@
   </div>
 
   <div class="switcher">
+    <!-- Not a live region: it changes every 6 s and would talk over the page. -->
+    @if (buildCaption() && !comingPicked()) {
+      <span class="type-dimension build-caption">{{ buildCaption() }}</span>
+    }
     @if (current()) {
       <div role="group" aria-label="Choose a plan" class="switcher-row">
         <button type="button" class="arrow" aria-label="Previous plan" (click)="step(-1)">

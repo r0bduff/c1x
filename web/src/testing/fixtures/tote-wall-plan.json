@@ -1,0 +1,266 @@
+{
+  "id": "tote-wall",
+  "version": 1,
+  "name": "Tote Wall",
+  "status": "live",
+  "access": "free",
+  "category": "Storage",
+  "inputs": [
+    {
+      "type": "number",
+      "unit": "count",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "optional": false,
+      "key": "bays",
+      "label": "Bays",
+      "group": "Size",
+      "order": 10,
+      "help": null,
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "count",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 5,
+      "optional": false,
+      "key": "rows",
+      "label": "Rows",
+      "group": "Size",
+      "order": 20,
+      "help": null,
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.25,
+      "default": 1.5,
+      "optional": false,
+      "key": "gap",
+      "label": "Gap",
+      "group": "Spacing",
+      "order": 30,
+      "help": "Clear space above the bottom stringer, between totes and under the top stringer.",
+      "visibleWhen": null
+    },
+    {
+      "type": "catalog-ref",
+      "catalog": "totes",
+      "allowCustom": true,
+      "default": "greenmade-27",
+      "key": "tote",
+      "label": "Tote",
+      "group": "Tote",
+      "order": 40,
+      "help": null,
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 14,
+      "max": 28,
+      "step": 0.0625,
+      "default": 20.25,
+      "optional": false,
+      "key": "customRimWidth",
+      "label": "Rim width",
+      "group": "Tote",
+      "order": 41,
+      "help": "Measure your own tote.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 18,
+      "max": 36,
+      "step": 0.0625,
+      "default": 30,
+      "optional": false,
+      "key": "customDepth",
+      "label": "Depth",
+      "group": "Tote",
+      "order": 42,
+      "help": "Measure your own tote.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 8,
+      "max": 24,
+      "step": 0.0625,
+      "default": 14.5,
+      "optional": false,
+      "key": "customHeight",
+      "label": "Height with lid",
+      "group": "Tote",
+      "order": 43,
+      "help": "Measure your own tote.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 6,
+      "max": 22,
+      "step": 0.0625,
+      "default": 12.875,
+      "optional": false,
+      "key": "customLipHeight",
+      "label": "Bottom to underside of lip",
+      "group": "Tote",
+      "order": 44,
+      "help": "Measure your own tote.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.0625,
+      "default": 1.25,
+      "optional": false,
+      "key": "customRimOverhang",
+      "label": "Rim overhang",
+      "group": "Tote",
+      "order": 45,
+      "help": "How far the lip sticks out past the side of the tote, measured just below the lip.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "bool",
+      "default": true,
+      "key": "ripRails",
+      "label": "Rip rails on a table saw",
+      "group": "Build",
+      "order": 50,
+      "help": "Turn off if you don\u0027t have a table saw: each rail is a whole 2x4 on edge instead. Uses twice the rail lumber.",
+      "visibleWhen": null
+    },
+    {
+      "type": "bool",
+      "default": true,
+      "key": "treatedBottom",
+      "label": "Pressure-treated bottom stringers",
+      "group": "Build",
+      "order": 60,
+      "help": "Recommended for garage and basement floors, where concrete holds moisture.",
+      "visibleWhen": null
+    },
+    {
+      "type": "choice",
+      "options": [
+        {
+          "value": "freestanding",
+          "label": "Free-standing, braced"
+        },
+        {
+          "value": "wall",
+          "label": "Screwed to the wall"
+        }
+      ],
+      "default": "freestanding",
+      "key": "mounting",
+      "label": "Mounting",
+      "group": "Room",
+      "order": 70,
+      "help": "Free-standing racks get a diagonal brace across the back. Screw the rack to the wall instead if it\u0027s tall, or you\u0027d rather not brace it.",
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 48,
+      "max": 144,
+      "step": 0.5,
+      "default": null,
+      "optional": true,
+      "key": "ceilingHeight",
+      "label": "Ceiling height",
+      "group": "Room",
+      "order": 80,
+      "help": null,
+      "visibleWhen": null
+    }
+  ],
+  "catalogs": {
+    "totes": [
+      {
+        "id": "greenmade-27",
+        "displayName": "Greenmade 27 gal (Costco)",
+        "brand": "Greenmade",
+        "store": "Costco",
+        "verified": true,
+        "rimWidth": 20.25,
+        "depth": 30,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875
+      }
+    ]
+  },
+  "showcase": [
+    {
+      "name": "Default",
+      "inputs": {
+        "bays": "4",
+        "rows": "5",
+        "gap": "1.5",
+        "tote": "greenmade-27"
+      }
+    },
+    {
+      "name": "Three by four",
+      "inputs": {
+        "bays": "3",
+        "rows": "4",
+        "gap": "1",
+        "tote": "greenmade-27"
+      }
+    },
+    {
+      "name": "Five wide",
+      "inputs": {
+        "bays": "5",
+        "rows": "5",
+        "gap": "1.5",
+        "tote": "greenmade-27"
+      }
+    },
+    {
+      "name": "On the wall",
+      "inputs": {
+        "bays": "4",
+        "rows": "5",
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "mounting": "wall"
+      }
+    }
+  ]
+}
