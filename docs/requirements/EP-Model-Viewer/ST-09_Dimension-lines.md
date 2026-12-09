@@ -21,13 +21,13 @@ This story is complete when `/tote-wall` shows three labelled dimension lines (w
 3. In Front view the width and height lines show; in Side view the depth and height lines show.
 
 ## Requirements
-1. **Lines** (MV-D14), from `extent` (CR-11), in the orange dimension style already used for the floor line: **width** along the floor at the front edge (X), **height** up the front-right corner (Y), **depth** along the floor at the right side (Z). Each has end ticks and sits a small fixed gap outside the model so it never touches a part.
-2. **Labels** along each line, centred on it, using `extent`'s `widthText`, `heightText` and `depthText` (plus " in" if the text has no unit); always face the camera and stay upright.
+1. **Lines** (MV-D14), from `extent` (CR-11), in the orange dimension style already used for the floor line: **width** along the floor at the front edge (X), **height** up the front-right corner (Y), **depth** along the floor at the right side (Z). Each has end ticks and sits a small fixed gap outside the model so it never touches a part. The front of the model is defined by the side opposite the back bracing. 
+2. **Labels** along each line, centred on it, using `extent`'s `widthText`, `heightText` and `depthText` (plus " in" if the text has no unit); always face the camera and stay upright. If the labels ever disappear behind the model, they are hidden. The labels do not show through every object, only when in view. 
 3. Lines and labels follow ST-07's updates (they move with the extent).
 4. Front view hides the depth line; Side view hides the width line; 3D shows all three.
-5. On `/tote-wall` (`drag` mode) only. The home hero keeps its single floor line (MV-D14).
-6. **Phones:** labels at least 12 px tall at 375 × 812 and never clipped by the canvas; tapping a label does nothing.
-7. Not in this story: dimensions of single parts, metric.
+5. On `/tote-wall` (`drag` mode) only. The home hero keeps its single floor line (MV-D14). The single floor line should be on the front of the model, opposite side of the back bracing. 
+7. **Phones:** labels at least 12 px tall at 375 × 812 and never clipped by the canvas; tapping a label does nothing.
+8. Not in this story: dimensions of single parts, metric.
 
 ## Assumptions
 - ST-04, ST-06 and ST-07 are done; the fixture carries `extent`.
