@@ -34,7 +34,10 @@ test('ST09_AC1 the default rack shows 91 1/2", 84 1/2" and 31 1/2" on its three 
   await expect(m.width).toHaveText('91 1/2"');
   await expect(m.height).toHaveText('84 1/2"');
   await expect(m.depth).toHaveText('31 1/2"');
-  for (const label of [m.width, m.height, m.depth]) await expect(label).toBeVisible();
+  for (const label of [m.width, m.height, m.depth]) {
+    await expect(label).toBeVisible();
+    await expect(label).toHaveCSS('opacity', '1'); // placed by the scene; toBeVisible counts opacity 0 as visible
+  }
   expect(defaultWall.extent.widthText).toBe('91 1/2"'); // the texts are the API's, not worked out in the page
 });
 
@@ -72,6 +75,7 @@ test('ST09_AC4 the home hero draws only its floor width line', async ({ page }) 
 
   await expect(m.width).toHaveText('91 1/2"');
   await expect(m.width).toBeVisible();
+  await expect(m.width).toHaveCSS('opacity', '1');
   await expect(m.height).toBeHidden();
   await expect(m.depth).toBeHidden();
 });
@@ -85,7 +89,8 @@ for (const preset of ['3D', 'Front', 'Side'] as const) {
     const c = (await m.canvas.boundingBox())!;
     for (const label of shown) {
       await expect(label).toBeVisible();
-      const l = (await label.boundingBox())!;
+      await expect(label).toHaveCSS('opacity', '1');
+      const l =(await label.boundingBox())!;
       expect(l.height).toBeGreaterThanOrEqual(12);
       expect(l.x).toBeGreaterThanOrEqual(c.x);
       expect(l.x + l.width).toBeLessThanOrEqual(c.x + c.width);

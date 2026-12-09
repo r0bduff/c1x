@@ -38,7 +38,7 @@ interface DrawnLine {
 
 export interface PartsScene {
   /**
-   * The parts to draw and the engine's extent of them: the camera and the floor line follow the extent.
+   * The parts to draw and the engine's extent of them: the camera and the dimension lines follow the extent.
    * The first build arrives part by part; a later one morphs from what is there, by part id (ST-07).
    */
   setParts(parts: Part[], extent: Extent | null): void;
@@ -211,8 +211,8 @@ export function createPartsScene(
   }
 
   // Each label is centred on its line's middle on screen, so it follows the model as it spins and always
-  // upright. It is hidden when its line isn't shown, or when part of the model is between it and the camera
-  // (ST-09). Kept inside the canvas whatever the spin, so a phone never clips it.
+  // upright. It is hidden when its line isn't shown, or (on /tote-wall) when part of the model is between it and the
+  // camera (ST-09). Kept inside the canvas whatever the spin, so a phone never clips it.
   const world = new THREE.Vector3();
   const onScreen = new THREE.Vector3();
   const toLabel = new THREE.Vector3();
@@ -232,7 +232,8 @@ export function createPartsScene(
       toLabel.copy(world).sub(camera.position);
       raycaster.far = toLabel.length();
       raycaster.set(camera.position, toLabel.normalize());
-      const behind = raycaster.intersectObjects(blockers, false).length > 0;
+      // drag only: the home hero keeps its always-shown floor label (ST-09 requirement 5)
+      const behind = mode === 'drag' && raycaster.intersectObjects(blockers, false).length > 0;
       label.style.visibility = behind ? 'hidden' : 'visible';
       if (behind) continue;
       onScreen.copy(world).project(camera);

@@ -53,7 +53,7 @@ This story is complete when `/tote-wall` shows three labelled dimension lines (w
 
 **Decisions the story left open.**
 - *Which side is the front.* The viewer can't know plan parts (ADR 1), so it uses the engine's coordinate rule (Z points out of the wall, the back bracing is at low Z): front = the high-Z side. The old floor line was at low Z, which put it behind the rack. A wall-mounted build (no back brace) gets the same front.
-- *Hidden behind the model.* Each frame a ray goes from the camera to the label's anchor on its line; if any visible part mesh is in the way, the label is hidden. It also hides when its line isn't shown in the current view. The lines themselves hide through the normal depth test.
+- *Hidden behind the model.* Each frame a ray goes from the camera to the label's anchor on its line; if any visible part mesh is in the way, the label is hidden. This is on `/tote-wall` only: the home hero's width label always shows, as before (requirement 5; review fix). It also hides when its line isn't shown in the current view. The lines themselves hide through the normal depth test.
 - *Kept inside the canvas.* Label positions are clamped so a label's whole box stays in the canvas.
 - *Ticks.* Floor lines get a short post up from each end; the height line gets a diagonal mark across it. Both read from the front and from the side.
 - *Preset-driven.* Front/Side hide a line by the button chosen, not by how far the model is turned afterwards.

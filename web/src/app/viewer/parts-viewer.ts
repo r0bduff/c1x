@@ -68,7 +68,7 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
       pointer-events: none;
       white-space: nowrap;
       color: var(--orange-ink);
-      /* The line can run behind the rack, so the text carries its own backing to stay readable over any part. */
+      /* A label can sit over the rack (and the home one shows even behind it), so it carries its own backing. */
       background: var(--surface-raised);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-pill);
