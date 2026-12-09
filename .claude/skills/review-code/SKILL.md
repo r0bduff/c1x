@@ -28,7 +28,9 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
    `## Implementation notes` are filled; no requirement text, golden-case value or decision was
    changed; a Back end card stayed out of `web/`; tests load golden cases from JSON.
 
-3. **Code review (ponytail).** Run the ponytail plugin's review on the PR branch:
+3. **Code review (ponytail), in a subagent.** Start one subagent (the `Agent` tool) and have it run the
+   ponytail plugin's review on the PR branch and return the report. Run inside this session, the review's own
+   output rules make its report this session's final reply, and the review ends there (#50, #53). The subagent's prompt:
    `/ponytail-review the changes on this branch against origin/release/<version> (PR #<pr>); also apply every rule in REVIEW.md`.
    It reads the code the change touches, not only the diff, and reports bugs, risks, load, missing
    tests, speed and code that shouldn't exist; `REVIEW.md` holds C1X's own rules, which it doesn't
