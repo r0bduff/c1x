@@ -65,6 +65,8 @@ jobs:
     needs: check
     if: needs.check.outputs.deploy == 'true'
     uses: ./.github/workflows/ci.yml
+    with:
+      browser-tests: false # RP-D24: the PR's CI already ran them on this code
 
   deploy:
     name: Tag and push the UAT image
