@@ -1,18 +1,30 @@
-# Deploy to UAT (EP-Release-Pipeline/ST-02, RP-D15): the button. In GitHub: Actions -> Deploy to UAT
-# -> Run workflow -> pick the release/<version> branch. It checks the branch, runs CI, gives the
-# build its release-candidate number <version>-rc.<n>, pushes the image as :uat and
-# :<version>-rc.<n>, then tags the commit v<version>-rc.<n>. The VM pulls :uat every 5 minutes; nothing connects inbound to it.
+# Deploy to UAT (EP-Release-Pipeline/ST-02, CR-06, RP-D15, RP-D23). Starts two ways:
+#   - a merge into release/<version> (a push), unless the push changed only docs (RP-D10) or a
+#     newer release branch is open (then use the button);
+#   - the button: Actions -> Deploy to UAT -> Run workflow -> pick any release/<version> branch.
+# It checks the branch, runs CI, gives the build its release-candidate number <version>-rc.<n>,
+# pushes the image as :uat and :<version>-rc.<n>, tags the commit v<version>-rc.<n>, then moves the
+# cards of the PRs in that build to In UAT. The VM pulls :uat every 5 minutes; nothing connects
+# inbound to it.
 #
-# The decisions (which branch, which rc number) are in .github/scripts/release.mjs, with tests.
-# GitHub lists this workflow only once the file is on main.
+# The decisions (which branch, which rc number, which cards) are in .github/scripts/release.mjs,
+# with tests; board.json says which board. GitHub lists the button only once the file is on main.
 name: Deploy to UAT
 
 on:
+  push:
+    branches: ['release/**']
+    paths-ignore:   # same list as publish.yml
+      - 'docs/**'
+      - 'prototypes/**'
+      - '**/*.md'
   workflow_dispatch:
 
-# One UAT deploy at a time, so two runs can't pick the same rc number. A second click waits.
+# Runs for one branch go one at a time, in order, so two quick merges give two rcs and can't pick
+# the same number. A run waiting behind another is replaced by a newer one, which builds the
+# branch head anyway; the cards in between are found from the rc tags.
 concurrency:
-  group: deploy-uat
+  group: deploy-uat-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -24,14 +36,22 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.check.outputs.version }}
+      deploy: ${{ steps.push.outputs.deploy || 'true' }}   # the button always deploys
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0   # all history and tags: the version must not be released yet
+          fetch-depth: 0   # all history, branches and tags: the version must not be released yet
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+      - id: push
+        if: github.event_name == 'push'
+        env:
+          BRANCH: ${{ github.ref_name }}
+          CREATED: ${{ github.event.created }}
+        run: node .github/scripts/release.mjs push-check
       - id: check
+        if: steps.push.outputs.deploy != 'false'
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
@@ -43,11 +63,12 @@ jobs:
 
   ci:
     needs: check
+    if: needs.check.outputs.deploy == 'true'
     uses: ./.github/workflows/ci.yml
 
   deploy:
     name: Tag and push the UAT image
-    needs: [check, ci]
+    needs: [check, ci]   # skipped (not failed) when check says another release branch is newer
     runs-on: ubuntu-latest
     permissions:
       contents: write   # push the rc tag
@@ -117,3 +138,13 @@ jobs:
             if [ "$REUSED" = "true" ]; then echo "This commit already had this rc number, so it was reused."; echo ""; fi
             echo "The VM picks this up within about 5 minutes; check \`https://c1x-uat.duffhome.net/api/v1/health\` shows \`$RC_VERSION\`."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # The board never blocks a deploy (CR-06 Req 6): the script always exits 0 and the summary says
+      # what it did or why it didn't; continue-on-error covers anything unexpected.
+      - name: Move the build's cards to In UAT
+        continue-on-error: true
+        timeout-minutes: 5   # a stalled GitHub call must not hold the run
+        env:
+          TAG: ${{ steps.rc.outputs.tag }}
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: node .github/scripts/release.mjs uat-cards
