@@ -35,6 +35,8 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
    know otherwise. Wait for its findings. Report only: don't let it edit, since findings are sorted
    in step 5 and posted once in step 7. **Plugin not installed** (no `ponytail-review` skill) → run
    Claude Code's `/code-review high <pr>` instead (it reads `REVIEW.md` itself) and say so in step 7.
+   Its report ("Looks good. Ship." or a findings list) is one input to this review, not its end: go
+   on to step 4.
 
 4. **Security review, when it applies.** Run the `security-check` skill if the diff
    (`gh pr diff <pr> --name-only`, plus the content) touches any of:
