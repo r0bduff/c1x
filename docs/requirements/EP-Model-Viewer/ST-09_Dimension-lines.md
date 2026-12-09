@@ -43,4 +43,30 @@ This story is complete when `/tote-wall` shows three labelled dimension lines (w
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**Built.** `/tote-wall` draws three orange dimension lines just outside the finished build, each with end marks and a label centred on it. Width runs along the floor at the front, height up the front-right corner, depth along the floor at the right side. Labels use the API's `widthText`, `heightText` and `depthText` (plus " in" if the text ends in a digit, i.e. has no unit). The home hero draws only its width line, now at the front too.
+
+**Where the code is** (all in `web/src/app/viewer/`):
+- `framing.ts`: `Framing` now carries the extent's `min` and `max` corners instead of the old back-side floor `line`; new `dimensionLines()` and `DIMENSION_GAP` (8 in) work out the three lines. Pure maths, unit-tested.
+- `parts-scene.ts`: draws the three lines, shows them by view (3D all; Front hides depth; Side hides width; hero width only), and places each label every frame.
+- `parts-viewer.ts`: three label elements instead of one; text from the extent.
+
+**Decisions the story left open.**
+- *Which side is the front.* The viewer can't know plan parts (ADR 1), so it uses the engine's coordinate rule (Z points out of the wall, the back bracing is at low Z): front = the high-Z side. The old floor line was at low Z, which put it behind the rack. A wall-mounted build (no back brace) gets the same front.
+- *Hidden behind the model.* Each frame a ray goes from the camera to the label's anchor on its line; if any visible part mesh is in the way, the label is hidden. This is on `/tote-wall` only: the home hero's width label always shows, as before (requirement 5; review fix). It also hides when its line isn't shown in the current view. The lines themselves hide through the normal depth test.
+- *Kept inside the canvas.* Label positions are clamped so a label's whole box stays in the canvas.
+- *Ticks.* Floor lines get a short post up from each end; the height line gets a diagonal mark across it. Both read from the front and from the side.
+- *Preset-driven.* Front/Side hide a line by the button chosen, not by how far the model is turned afterwards.
+- *Test hook.* The `c1x:set-model` event used by ST-07's tests now also hands the labels their extent, so AC3 can be proved in the browser before a page changes the model through inputs.
+- *Browser test helper.* `modelBounds` now ignores orange-hued pixels: the new lines are orange and lie outside the rack, so counting them moved the measured centre by about 3 %. Tote lids are orange but inside the rack, so the bounds are unchanged.
+
+**Not done.** Nothing from the story. Drawn fractions (ST-07, 0.4.0), part dimensions and metric are out of scope as written.
+
+**Tests that prove each AC.**
+- AC1: `framing.spec.ts` `ST09_AC1` (lines span the extent within 0.01 in, sit at the front/right, gap fixed); `parts-viewer.spec.ts` `ST09_AC1` (labels read `91 1/2"`, `84 1/2"`, `31 1/2"`); `e2e/dimension-lines.spec.ts` `ST09_AC1` (in the browser, and a label behind the model is hidden then returns).
+- AC2: `e2e/dimension-lines.spec.ts` `ST09_AC2`.
+- AC3: `framing.spec.ts` `ST09_AC3` (lines follow the 5 × 5 extent); `e2e/dimension-lines.spec.ts` `ST09_AC3` (label reads `114"`).
+- AC4: `e2e/dimension-lines.spec.ts` `ST09_AC4`.
+- AC5: `e2e/dimension-lines.spec.ts` `ST09_AC5` (3D, Front, Side at both sizes: inside the canvas, at least 12 px tall; the fixture fails any console error). Screenshots: `e2e/screenshots.spec.ts`, "tote-wall dimensions".
+
+**Also changed:** `ST06` and `ST07` unit tests that read the old `line` now read `min`/`max` or the new lines.

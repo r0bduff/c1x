@@ -43,3 +43,19 @@ test('screenshot tote-wall change', async ({ page }, info) => {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await shot('after');
 });
+
+// ST-09: the tote wall's model with its dimension lines and labels, in each view.
+for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']]) {
+  test(`screenshot tote-wall dimensions ${name}`, async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, still
+    await page.goto('/tote-wall');
+    const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+    await canvas.scrollIntoViewIfNeeded();
+    await expect(canvas).toBeVisible();
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await page.waitForTimeout(1000);
+    await page.locator('app-parts-viewer').screenshot({
+      path: `test-results/shots/${info.project.name}-tote-wall-dimensions-${name}.png`,
+    });
+  });
+}

@@ -91,12 +91,36 @@ describe('PartsViewer empty and error states', () => {
     fixture.destroy();
   });
 
-  it('ST06_AC2 the floor line is labelled with the extent\'s own width text', async () => {
+  it('ST09_AC1 the width, height and depth labels carry the extent\'s own texts, in that order', async () => {
     const fixture = await render({ parts });
-    const label = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.dimension')!;
+    const labels = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.dimension')];
 
-    expect(label.textContent!.trim()).toBe(extent.widthText);
-    expect(label.hidden).toBe(false);
+    expect(labels.map((l) => l.textContent!.trim())).toEqual([extent.widthText, extent.heightText, extent.depthText]);
+    expect(labels.map((l) => l.textContent!.trim())).toEqual(['91 1/2"', '84 1/2"', '31 1/2"']);
+    expect(labels.every((l) => !l.hidden)).toBe(true);
+    fixture.destroy();
+  });
+
+  it('ST09 a new extent from the page replaces whatever a test hook put on the labels', async () => {
+    const fixture = await render({ parts });
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector('canvas')!.dispatchEvent(
+      new CustomEvent('c1x:set-model', { detail: { parts, extent: { ...extent, widthText: '114"' } } }),
+    );
+    fixture.detectChanges();
+    expect(el.querySelector('.dimension')!.textContent!.trim()).toBe('114"');
+
+    fixture.componentRef.setInput('extent', { ...extent, widthText: '60"' });
+    fixture.detectChanges();
+    expect(el.querySelector('.dimension')!.textContent!.trim()).toBe('60"');
+    fixture.destroy();
+  });
+
+  it('ST09 a text that comes without a unit gets " in" added', async () => {
+    const fixture = await render({ parts, extent: { ...extent, widthText: '91.5', heightText: '7 ft', depthText: '31 1/2"' } });
+    const labels = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.dimension')];
+
+    expect(labels.map((l) => l.textContent!.trim())).toEqual(['91.5 in', '7 ft', '31 1/2"']);
     fixture.destroy();
   });
 

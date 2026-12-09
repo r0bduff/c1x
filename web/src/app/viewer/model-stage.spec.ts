@@ -170,7 +170,8 @@ describe('ModelStage framing', () => {
       expect(Math.abs(end.centre[axis] - want.centre[axis]), axis).toBeLessThan(0.01);
     }
     expect(end.radius).toBeCloseTo(want.radius, 6);
-    expect(end.line).toEqual(want.line);
+    expect(end.min).toEqual(want.min); // the dimension lines are drawn from these
+    expect(end.max).toEqual(want.max);
   });
 
   it('ST07_AC2 going back to the smaller build re-centres and zooms in again', () => {
