@@ -44,7 +44,7 @@ jobs:
   e2e:
     name: Browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15 # shortcut: desktop run is ~11-12 min since ST-07; CR-13 (#94) brings it back down, then lower this again
     strategy:
       fail-fast: false
       matrix:
