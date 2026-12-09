@@ -29,20 +29,32 @@ for (const path of ['/tote-wall', '/']) {
     await open(page, path);
     await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded();
     await expect(page.locator('app-parts-viewer canvas[data-ready]').first()).toBeVisible();
-    const canvas = page.locator('app-parts-viewer canvas').first();
     const label = page.locator('app-parts-viewer .dimension').first();
     await expect(label).toBeVisible();
 
-    // The model spins by itself: look at it a number of times over a good part of a turn.
-    for (let look = 0; look < 12; look++) {
-      const c = (await canvas.boundingBox())!;
-      const l = (await label.boundingBox())!;
-      expect(l.x, `look ${look}: left`).toBeGreaterThanOrEqual(c.x);
-      expect(l.x + l.width, `look ${look}: right`).toBeLessThanOrEqual(c.x + c.width);
-      expect(l.y, `look ${look}: top`).toBeGreaterThanOrEqual(c.y);
-      expect(l.y + l.height, `look ${look}: bottom`).toBeLessThanOrEqual(c.y + c.height);
-      await page.waitForTimeout(500);
-    }
+    // The model spins by itself: look at every frame it draws for 6 s (and at least 12), all inside the page.
+    // One call instead of two box reads per look: each read waits on a frame, about 1 s on CI's software graphics (CR-14).
+    const outside = await page.evaluate(
+      () =>
+        new Promise<string[]>((done) => {
+          const canvas = document.querySelector('app-parts-viewer canvas')!;
+          const label = document.querySelector('app-parts-viewer .dimension')!;
+          const misses: string[] = [];
+          const end = performance.now() + 6000;
+          let look = 0;
+          const check = () => {
+            const c = canvas.getBoundingClientRect();
+            const l = label.getBoundingClientRect();
+            if (l.left < c.left || l.right > c.right || l.top < c.top || l.bottom > c.bottom) {
+              misses.push(`look ${look}: label ${JSON.stringify(l)} canvas ${JSON.stringify(c)}`);
+            }
+            if (++look < 12 || performance.now() < end) requestAnimationFrame(check);
+            else done(misses);
+          };
+          requestAnimationFrame(check);
+        }),
+    );
+    expect(outside).toEqual([]);
   });
 }
 

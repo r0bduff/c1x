@@ -29,8 +29,9 @@ export const giveModel = (canvas: Locator, build: { parts: unknown; extent: unkn
  * all darker; the page (#FBFBF8) and the floor grid (#D9D7D0 and paler) are not. Orange-hued pixels are
  * left out: the dimension lines (ST-09) are orange and lie outside the build, and totes' orange lids lie inside it.
  */
-export async function modelBounds(canvas: Locator) {
-  const png = (await canvas.screenshot()).toString('base64');
+export async function modelBounds(canvas: Locator, picture?: Buffer) {
+  // A picture already taken (settled() returns one) saves a screenshot: about 1 s each on CI (CR-14).
+  const png = (picture ?? (await canvas.screenshot())).toString('base64');
   return canvas.page().evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));

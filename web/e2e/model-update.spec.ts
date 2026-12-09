@@ -25,8 +25,8 @@ async function open(page: Page): Promise<Locator> {
 const CENTRED = 0.02;
 
 /** The model is in the middle of the canvas and not touching its edges. */
-async function expectCentred(canvas: Locator, what: string): Promise<void> {
-  const b = await modelBounds(canvas);
+async function expectCentred(canvas: Locator, what: string, picture?: Buffer): Promise<void> {
+  const b = await modelBounds(canvas, picture);
   expect(b.x1, `${what}: found the model`).toBeGreaterThan(0);
   expect(Math.abs((b.x0 + b.x1) / 2 - 0.5), `${what}: across`).toBeLessThanOrEqual(CENTRED);
   expect(Math.abs((b.y0 + b.y1) / 2 - 0.5), `${what}: up and down`).toBeLessThanOrEqual(CENTRED);
@@ -39,17 +39,17 @@ async function expectCentred(canvas: Locator, what: string): Promise<void> {
 test('ST07_AC5 a bigger build ends centred and whole in the canvas, and so does the way back', async ({
   page,
 }) => {
+  // This checks where the model ends, not how it gets there (the easing on the way is ST07_AC2's unit test), so
+  // reduced motion lands each change at once instead of easing for ~40 s on CI's software graphics (CR-14).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const canvas = await open(page);
-  await settled(canvas);
-  await expectCentred(canvas, 'default build');
+  await expectCentred(canvas, 'default build', await settled(canvas));
 
   await give(canvas, big);
-  await settled(canvas);
-  await expectCentred(canvas, '5 x 5 build');
+  await expectCentred(canvas, '5 x 5 build', await settled(canvas));
 
   await give(canvas, small);
-  await settled(canvas);
-  await expectCentred(canvas, 'back to the default build');
+  await expectCentred(canvas, 'back to the default build', await settled(canvas));
 });
 
 test('ST07_AC5 a change really changes the picture (so the checks above can fail)', async ({ page }) => {
