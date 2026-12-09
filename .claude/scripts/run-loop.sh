@@ -129,8 +129,11 @@ wait_for_reset() {  # wait_for_reset <seconds>, checking for `stop` every TICK s
   done
 }
 
-release_stranded() {  # release_stranded <n> <agent>: the build ended without handing the card on
-  [ "$("${BOARD[@]}" get "$1" "Claimed by")" = "$2" ] || return 0      # not ours, or never claimed
+release_stranded() {  # release_stranded <n> <claim before the step>: the build ended without handing the card on
+  # A claim that appeared during this step is this session's, whatever name it chose: the session
+  # can't read STORY_STICK_AGENT (no allowed command prints it), so `claim` makes up agent-<time>-<xxxx>.
+  local now; now="$("${BOARD[@]}" get "$1" "Claimed by")"
+  [ -n "$now" ] && [ -z "$2" ] || return 0                             # not claimed now, or held before
   [ "$("${BOARD[@]}" get "$1" Status)" = "$IN_PROGRESS" ] || return 0  # In review keeps its claim
   "${BOARD[@]}" clear "$1" "Claimed by" >/dev/null &&
     say "#$1: the session ended before handing it on; released its claim so the next step picks it up again"
@@ -147,11 +150,12 @@ run_step() {
   # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
   # reaches claude.exe; MSYS2_ARG_CONV_EXCL leaves arguments starting /build or /review alone.
   agent="loop-$stamp-$kind-$n"; LIMIT_LOG=""
+  local before=""; [ "$kind" = build ] && before="$("${BOARD[@]}" get "$n" "Claimed by")"
   ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/build;/review" \
       "${CLAUDE[@]}" -p "$prompt" --model "$model" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" ) \
     > "$log" 2>&1 || say "$kind #$n: session ended with exit $? (see its log)"
   hit_limit "$log" && LIMIT_LOG="$log"
-  if [ "$kind" = build ]; then release_stranded "$n" "$agent"; fi
+  if [ "$kind" = build ]; then release_stranded "$n" "$before"; fi
   return 0
 }
 
