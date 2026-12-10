@@ -55,35 +55,48 @@
   "checks": [
     {
       "name": "api restore",
-      "command": "dotnet restore Plans.sln"
+      "command": "dotnet restore Plans.sln",
+      "paths": "^(src|tests)/|\\.sln$|^Directory\\.Build\\.props$|^global\\.json$"
     },
     {
       "name": "api build",
-      "command": "dotnet build Plans.sln --no-restore -c Release"
+      "command": "dotnet build Plans.sln --no-restore -c Release",
+      "paths": "^(src|tests)/|\\.sln$|^Directory\\.Build\\.props$|^global\\.json$"
     },
     {
       "name": "api tests",
-      "command": "dotnet test Plans.sln --no-build -c Release --verbosity quiet"
+      "command": "dotnet test Plans.sln --no-build -c Release --verbosity quiet",
+      "paths": "^(src|tests)/|\\.sln$|^Directory\\.Build\\.props$|^global\\.json$"
+    },
+    {
+      "name": "api client",
+      "command": "cd web && npm ci && npm run api:generate && git diff --exit-code --stat -- src/app/api",
+      "paths": "^src/|^web/src/app/api/"
     },
     {
       "name": "web install",
-      "command": "npm --prefix web ci"
+      "command": "npm --prefix web ci",
+      "paths": "^web/"
     },
     {
       "name": "web build",
-      "command": "npm --prefix web run build"
+      "command": "npm --prefix web run build",
+      "paths": "^web/"
     },
     {
       "name": "web tests",
-      "command": "cd web && npx ng test --watch=false"
+      "command": "cd web && npx ng test --watch=false",
+      "paths": "^web/"
     },
     {
       "name": "web api checks",
-      "command": "npm --prefix web run api:test"
+      "command": "npm --prefix web run api:test",
+      "paths": "^web/"
     },
     {
       "name": "release scripts",
-      "command": "node --test .github/scripts/"
+      "command": "node --test .github/scripts/",
+      "paths": "^\\.github/scripts/"
     }
   ],
   "uat": {
@@ -142,6 +155,7 @@
       "Bash(date:*)",
       "Bash(wc:*)",
       "Bash(sleep:*)"
-    ]
+    ],
+    "builders": 2
   }
 }

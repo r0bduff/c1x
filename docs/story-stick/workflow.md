@@ -39,8 +39,8 @@ gitGraph
   merge back into it after review. **The review agent merges them** (Robert, 2026-12-07).
 - **Requirement changes** go through `req/<slug>` PRs into the release branch (Robert, 2026-12-07),
   even when they plan a later release. Docs-only merges don't deploy.
-- **Each code merge deploys UAT** as the next release candidate (`0.3.0-rc.N`): automatically once
-  CR-06 ships, by the Deploy to UAT button (pressed by `deploy-uat`) until then.
+- **Each code merge deploys UAT** as the next release candidate (`0.3.0-rc.N`), automatically (CR-06).
+  `deploy-uat` presses the button only where a merge didn't (a patch release, `ship-release`).
 - **Shipping:** you approve an rc, `ship-release` opens `release/<version>` → `main`, you merge it,
   `publish.yml` tags `v<version>` and deploys.
 
@@ -95,18 +95,36 @@ Also there when you need them: `status`, `hotfix`, `revert-story`, `update-requi
 
 ## The loop
 
-`plan`, `create-story`, `defect` and `cut-release` start it when there's Ready work; one runs at a
-time, so starting it again is harmless. Each step is a **fresh headless Claude Code session**
-(`claude -p`) in the loop's own worktree (`.uat/loop/worktree`), so it never touches your checkout:
+`plan`, `create-story`, `defect` and `cut-release` start it when there's Ready work; starting it
+again is harmless (running workers are left alone). It runs **workers**, each in its own worktree
+under `.uat/loop/<worker>/`, so they never touch your checkout. Each step is a **fresh headless
+Claude Code session** (`claude -p`):
 
-1. A card **In review** (no `question` label) → `/review` on opus.
-2. A card **In progress** with no `Claimed by` (review sent it back) → `/build <n>`.
-3. The first **Ready** card (not blocked, no `question` label) → `/build <n>`.
+- **`build-1` … `build-N`** (`loop.builders`, default 2) build in parallel: a sent-back card
+  (In progress, no `Claimed by`) first, then the first **Ready** card (not blocked, no `question`
+  label) that no other worker holds. `/build` runs on the card's **Model** field, at effort medium
+  for an XS/S card, high otherwise.
+- **`review`** (one) reviews every **In review** card, one at a time, so merges never race. It picks
+  a tier per PR (below) and merges; each merge deploys UAT on its own (CR-06). It keeps waiting while
+  builders run, and builds sent-back cards itself once they've stopped.
 
-`/build` runs on the card's **Model** field (Sonnet or Opus). After each step it looks again, so a
-story goes build → review → UAT, then the next one starts. It stops when nothing is left, when you
-run `stop`, after 30 steps (`loop.maxSteps`), or when the same step on the same card comes up twice
-in a row (no progress: check that card and its log).
+| Review tier | When | Model, effort | Depth |
+|---|---|---|---|
+| light | Size XS/S, diff only in `web/` or docs | sonnet, medium | ACs + reading the diff |
+| standard | everything else | sonnet, medium | ACs + ponytail review |
+| full | Opus card, L/XL, or API, config, workflows, deploy, `.claude/` touched | opus, high | ACs + ponytail review |
+
+Every tier runs `security-check` when its triggers match, and relies on CI instead of rebuilding
+locally. The smoke check and the deep whole-release review run once, in `ship-release`.
+
+**Parallel work and blockers:** a card blocked by another card becomes buildable once the blocker is
+merged. Only mark "blocked by" for a real code dependency (`create-story` step 2); two stories that
+merely touch the same area build side by side, and review updates the branch on a conflict. A chain
+A → B → C still builds one at a time.
+
+A worker stops when nothing is left, when you run `stop`, or after 30 steps (`loop.maxSteps`). A card
+whose step comes up twice in a row without progress is parked (`question` label and a comment) and
+the worker carries on with other cards.
 
 **Usage limit:** when a session hits Claude's limit, the loop waits until the reset time in the
 message (15 minutes if it gives none) and picks up where it left off; `stop` still works while it
@@ -114,9 +132,9 @@ waits. If a build ends early (limit or crash) with its card still In progress an
 session, the loop releases the claim, so that card is the next one built.
 
 ```bash
-bash .claude/scripts/run-loop.sh start    # in the background
-bash .claude/scripts/run-loop.sh status   # running? last lines of the log
-bash .claude/scripts/run-loop.sh stop     # stop after the current step
+bash .claude/scripts/run-loop.sh start    # all workers, in the background
+bash .claude/scripts/run-loop.sh status   # which workers run, on which card; last lines of the log
+bash .claude/scripts/run-loop.sh stop     # every worker stops after its current step
 ```
 
 Moved a card to Ready by hand? Run `start` (or any of the four skills will). Logs: `.uat/loop/loop.log`
@@ -135,13 +153,13 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 | `cut-release` | ● | | | | | | ● | |
 | `claim` | | | | ● | | | | |
 | `branch` | | | | ● | | | | |
-| `run-checks` | | | | ● | ● | ● | | ● |
+| `run-checks` | | | | ● | | ● | | ● |
 | `open-pr` | | | | ● | | | | |
 | `move-card` | | | | ● | ● | ● | | ● |
 | `review-code` (ACs + `/ponytail-review`) | | | | | ● | | | |
-| `security-check` (APIs, auth, config, deploy) | | | | | ● | | | |
-| `deploy-uat` | | | | | ● | ● | | ● |
-| `smoke-check` | | | | | ● | ● | | ● |
+| `security-check` (APIs, auth, config, deploy) | | | | | ● | ● | | |
+| `deploy-uat` | | | | | | ● | | ● |
+| `smoke-check` | | | | | | ● | | ● |
 | `record-decision` (question label) | any workflow, whenever a question comes up | | | | | | | |
 
 ## A story's life
@@ -152,9 +170,9 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
    branches `story/<EP>/<ST-NN>` off `release/<version>`.
 3. **PR.** `build` follows C1X's agent rules, fills the story's Implementation notes, opens the PR
    `<EP>/<ST-NN>: <title>` with `Card: #<n>`, and moves the card to In review.
-4. **Reviewed and merged.** `review`, in a fresh session, checks the ACs, runs Claude Code's built-in
-   code review and a security review when APIs, auth or config change, merges into the release
-   branch, confirms UAT serves the new rc and runs the UAT checks.
+4. **Reviewed and merged.** `review`, in a fresh session, checks the ACs, runs the code review its
+   tier calls for and a security review when APIs, auth or config change, waits for CI and merges
+   into the release branch. The merge deploys UAT as the next rc.
 5. **Tested.** You try the "Verified when" checks in UAT on your phone and desktop (or ask the QA
    agent). A problem becomes a defect card in the same release, or `revert-story` pulls the story out.
 6. **Shipped.** `ship-release` asks which rc you approve, writes the release notes and CHANGELOG,
@@ -163,10 +181,12 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 
 ## Models
 
-Workflows set their model in frontmatter: `plan`, `create-story`, `defect`, `review`: opus;
-`build`, `cut-release`, `ship-release`, `revert-story`, `hotfix`, `update-requirements`: sonnet;
-`status`: haiku. A card's **Model** field overrides `build`'s model for that card (the loop starts
-each build on it). Step skills run on the calling workflow's model. `review` runs in a fresh session,
+`plan`, `create-story`, `defect` and `ship-release` set `model: opus` in frontmatter;
+`cut-release`, `revert-story`, `hotfix`, `update-requirements`: sonnet; `status`: haiku. `build` and
+`review` set no model or effort: the loop passes both (`build`: the card's **Model** field, effort by
+Size; `review`: by tier, above), and a hand-started run uses your session's. A model or effort in a
+skill's frontmatter overrides the session's, which is why those two leave it out. Step skills run on
+the calling workflow's model. `review` runs in a fresh session,
 not a forked subagent, because `security-check` starts subagents of its own.
 
 ## One-time setup
@@ -192,7 +212,7 @@ not a forked subagent, because `security-check` starts subagents of its own.
    Node also runs the docs guard hook `install.sh` adds to `.claude/settings.json` (a `PreToolUse`
    hook running `node "$CLAUDE_PROJECT_DIR/.claude/scripts/guard-docs.mjs"` on Edit, Write, MultiEdit
    and NotebookEdit). If `install.sh` reported your settings file as invalid JSON, add it by hand.
-9. `git remote set-head origin -a` once, so `security-check` can compare against `origin/HEAD`.
+9. `git remote set-head origin -a` once, so a hand-run `security-check` with no base can use `origin/HEAD`.
 10. Land the kit and the C1X doc changes listed in the Story Stick README through a PR into the open
    release (or `main` if none is open). `review-code` has `/ponytail-review` apply `REVIEW.md`.
 11. **Cards for existing stories.** C1X's stories exist as files but have no cards yet. Run

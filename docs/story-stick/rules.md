@@ -50,7 +50,8 @@ stories, CRs and defects from the files that exist. Create a card before writing
 
 ## Receipts, not claims
 
-"Passed" means the command ran in this session and its output is attached. A check that did not run
+"Passed" means the command ran in this session and its output is attached. A green CI run on the exact head commit
+is also a receipt (quote the check names); `review` uses CI instead of re-running the build locally. A check that did not run
 is **not run**. A check with no command in config is **not configured**.
 
 ## Who does what
@@ -68,6 +69,18 @@ Agents never:
 - set a REL record's status or sign-off without Robert's yes,
 - delete branches, issues or data Robert did not ask to delete,
 - print or store the UAT Access secrets.
+
+## Follow-ups
+
+Work found during a build or review that the story didn't ask for, or a should-fix the review didn't
+fix, becomes a **follow-up card**, not a requirement file: no `create-story`, no PR, no epic reading.
+- `gh issue create --title "Follow-up from #<n>: <short outcome>" --body-file <file>`: what's wrong
+  or missing, where (file and line), why it matters, the suggested fix, and "Card: #<n>".
+- `board.sh add <new>`, `board.sh set <new> "Card type" Story`, `board.sh status <new> backlog`.
+  No release, no blockers.
+- List its number in the PR comment or recap.
+Robert turns one into a real story with `create-story` when he wants it built; `claim` refuses a
+card with no spec, so a follow-up can't be built by accident.
 
 ## Questions
 

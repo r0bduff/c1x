@@ -5,7 +5,7 @@ description: "Step: as an agent that did not build it, check a PR against its is
 
 Step skill. If not already read this run, read `docs/story-stick/rules.md` and `docs/story-stick/plain-language.md`.
 
-Arguments: $ARGUMENTS — the PR number.
+Arguments: $ARGUMENTS — the PR number and the tier (`light`, `standard` or `full`; default `full`).
 
 ## Verdict
 
@@ -23,12 +23,16 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
 2. **Acceptance criteria (ours; the code review doesn't know them).** The PR's `Card: #<n>` and
    `Spec:` lines give the card and the requirement file; read the file on the PR branch (its ACs,
    numbered `ST-NN.AC<n>`, and "Verified when"), plus its golden cases. For each AC, find the
-   evidence: a test named after it, or for UI a stated manual check and screenshots at phone and
-   desktop. No evidence = not met = **must fix**. Also check C1X's agent rules: the story's
+   evidence: a test named after it, or for UI a stated manual check and the build's screenshots at
+   phone and desktop (look at them; don't take new ones). No evidence = not met = **must fix**. Also check C1X's agent rules: the story's
    `## Implementation notes` are filled; no requirement text, golden-case value or decision was
    changed; a Back end card stayed out of `web/`; tests load golden cases from JSON.
 
-3. **Code review (ponytail), in a subagent.** Start one subagent (the `Agent` tool) and have it run the
+3. **Code review, by tier.** `light`: no subagent; read `gh pr diff <pr>` yourself against
+   `REVIEW.md` and go on to step 4. `standard` and `full`: the ponytail review below (its fallback is
+   `/code-review medium <pr>` for `standard`, `high` for `full`).
+
+   **Ponytail review, in a subagent.** Start one subagent (the `Agent` tool) and have it run the
    ponytail plugin's review on the PR branch and return the report. Run inside this session, the review's own
    output rules make its report this session's final reply, and the review ends there (#50, #53). The subagent's prompt:
    `/ponytail-review the changes on this branch against origin/release/<version> (PR #<pr>); also apply every rule in REVIEW.md`.
@@ -40,7 +44,8 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
    Its report ("Looks good. Ship." or a findings list) is one input to this review, not its end: go
    on to step 4.
 
-4. **Security review, when it applies.** Run the `security-check` skill if the diff
+4. **Security review, when it applies (every tier).** Run `security-check origin/<PR base branch>`
+   (e.g. `origin/release/0.4.0`, so it sees this PR only, not the whole release) if the diff
    (`gh pr diff <pr> --name-only`, plus the content) touches any of:
    - API endpoints: controllers, `[Http*]` attributes, minimal API `Map*` calls, request/response models
    - auth, CORS, middleware, `Program.cs`, `appsettings*.json`
@@ -58,11 +63,12 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
    - **Note:** cleanup and style.
 
 6. **Act:**
-   - Must-fix you can fix confidently → fix on the branch, commit, run `run-checks`. `FIXED <k>`.
-     If a security fix was made, run `security-check` again.
+   - Must-fix you can fix confidently → fix on the branch, commit, push; CI re-runs and `review`
+     waits for it (no local `run-checks`). `FIXED <k>`. If a security fix was made, run
+     `security-check` again.
    - Must-fix that needs a design choice → `record-decision`, `QUESTION`.
    - Must-fix too big for here → `SENT BACK`, with exactly what to change.
-   - Should-fix: fix if small; otherwise `create-story deferred #<n>`.
+   - Should-fix: fix if small; otherwise a follow-up card (`rules.md`, Follow-ups).
    - Notes: mention only.
 
 7. **Post one PR comment** in plain language: the verdict; each criterion met / not met; code
