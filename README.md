@@ -108,20 +108,20 @@ Health check: `GET /api/v1/health`.
 
 ## How work gets done
 
-Requirements drive the code. Robert, the product owner, works out each feature with a
+Requirements drive the code. The product owner, works out each feature with a
 requirements agent into an **epic** of **stories**, each with numbered acceptance criteria and
 **golden cases** (exact inputs and expected outputs that the tests load directly). Each story
-becomes a card on a GitHub Project board, and Robert approves it by moving it to Ready.
+becomes a card on a GitHub Project board, and The product owner approves it by moving it to Ready.
 
 From there an agent loop called **Story Stick** takes over:
 
 ```
 Ready card → build agent (branch + PR) → fresh review agent (checks the ACs, merges)
-          → UAT build → Robert tests → release PR → live site
+          → UAT build → Owner tests → release PR → live site
 ```
 
 Stories merge into a `release/<version>` branch, and each merge goes to UAT as the next
-release candidate. When Robert is happy with a release, it merges to `main`, which deploys the live site.
+release candidate. When the product owner is happy with a release, it merges to `main`, which deploys the live site.
 Defects get their own IDs and a golden case that would have caught them.
 
 ## Docs
