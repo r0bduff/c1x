@@ -76,7 +76,7 @@ final commit.
 MERGED into release/<version>: UAT deploys it as the next rc on its own
 - **<Outcome headline> (<EP>/<ST-NN>, #<n>).** <now / before>
 Review (<tier>)
-- <ACs met k of k; code review findings and what happened to each; security check: passed / findings / not needed; follow-ups filed: #...>
+- <first review or re-review; ACs met k of k; code review findings and what happened to each; security check: passed / findings / not needed; follow-ups filed (pre-existing bugs marked): #...>
 CI
 - <each check: passed / failed>
 Steps the agent does
