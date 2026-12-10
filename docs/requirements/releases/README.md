@@ -91,7 +91,7 @@ main ─────────────────────────
 
 | Version | Status | Scope |
 |---|---|---|
-| [0.3.1](REL-0.3.1.md) | Approved | Build/review loop: parallel builders, tiered reviews, scoped checks (tooling only) |
+| [0.3.1](REL-0.3.1.md) | Released | Build/review loop: parallel builders, tiered reviews, scoped checks (tooling only) |
 | [0.4.0](REL-0.4.0.md) | Planned | EP-Configurator (adjust a plan; home page showcase) |
 | [0.3.0](REL-0.3.0.md) | Released | First UAT release; EP-Tote-Wall + EP-Model-Viewer (default tote wall from the backend) |
 | [0.2.0](REL-0.2.0.md) | Released | EP-Release-Pipeline |
