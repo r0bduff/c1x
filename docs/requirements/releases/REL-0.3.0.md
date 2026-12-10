@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.3.0 |
-| Status | Planned |
+| Status | Approved |
 | Branch | `release/0.3.0` (create from `main` after 0.2.0 is released) |
 | Previous release | 0.2.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.2.0`) |
 | Released | – |
@@ -29,7 +29,11 @@
 |---|---|---|---|
 
 ## Sign-off
-–
+Robert approves build `0.3.0-rc.27` on 2026-12-09.
 
 ## Release notes
-(written before approval)
+- **The tote wall plan is here.** Pick it and C1X works out the whole rack for 27-gallon totes: every board sized, placed and numbered. The default is 4 bays by 5 rows, 91½" wide and 84½" tall, all from 8 ft boards.
+- **The 3D model is the real build.** The home page spins the actual tote wall and moves through four example builds, changing smoothly and staying centred.
+- **See the rack on the tote wall page.** The default build is drawn with its height, width and depth marked; tap a tote to slide it out and see its size.
+- **Totes look like real totes** in the model.
+- **A new C1X icon** in your browser tab and on your phone's home screen.
