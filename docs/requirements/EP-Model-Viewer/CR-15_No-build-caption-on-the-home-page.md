@@ -38,4 +38,17 @@ This change is complete when the home page shows no build caption at any size, t
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** the home hero no longer shows a caption naming each showcase build. `pages/home/home.html` drops the `.build-caption` span; `home.css` drops its pill styling and the phone `min-height: 2lh`, and the phone switcher's held-open height goes back to its ST-03 value (74px: arrows, gap and caption). `home.ts` drops `buildCaption` and everything that only fed it: the preset name and headline text on each build, and naming the first build (so reduced motion now keeps nothing from the plan call, but still makes it, as ST08_AC4's unit test expects). The cycle, its timing, pausing, reduced motion and the plan switcher are untouched.
+
+**Decisions the CR left open:**
+- The browser test tells builds apart by the viewer's size labels (`.stage .dimension`: width, height, depth), which read the extent the viewer was handed. The four recorded builds differ in at least one of the three (91 1/2" / 69" / 114" / 91 1/2" wide, and "On the wall" is 30" deep), and the test checks that before relying on it. Expected sizes are read from the recorded responses, not copied. Watching configure calls wouldn't do: all presets are configured up front, so they'd still arrive if the cycle stopped.
+- The width label on the floor line (ST-06) stays; it's the build's size line from the viewer, not the removed per-build caption.
+- Tests that checked the caption alongside other things kept their other checks and lost only the caption line: `ST08_Req4` (no usable preset, no showcase, failed plan call; "uncaptioned" dropped from two titles) and `ST08_AC4` (unit and browser; the browser test now waits for the default build by its size instead of its caption). The phone swipe test waits for the default build the same way.
+
+**Not done / notes:** CR-15's "Verified when" 1–3 are Robert's look in UAT.
+
+**Tests:**
+- CR-15.AC1: `home.spec.ts` `CR15_AC1 no caption names the build or its size while the showcase cycles` (three builds, no `.build-caption`, no build name or size words in the switcher); `e2e/home-showcase.spec.ts` `CR15_AC2 …` checks no `.build-caption` and no build name in the opener at each of the four builds, phone (375) and desktop (1280).
+- CR-15.AC2: `e2e/home-showcase.spec.ts` `CR15_AC2 the model changes with each build, no caption names it, and the page has no console errors` (four builds in order, both sizes; console errors fail every test through `fixtures.ts`). Checked to fail with the cycle frozen (`at` never advancing): it times out waiting for "Three by four". Phone swipe: `ST08_AC5 phone: a vertical swipe over the hero scrolls the page`, unchanged apart from what it waits for. Screenshots of two builds at both sizes from `screenshot home showcase`.
+- CR-15.AC3: `ST03_AC2 … captioned 01 / 03` unchanged and passing; the browser test also checks `01 / 03 · Tote Wall` after the cycle.
+- CR-15.AC4: `ST08_Req3` removed; ST08_AC1–AC3 and the other unit and browser tests are unchanged except the caption lines listed above.

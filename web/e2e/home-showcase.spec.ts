@@ -24,8 +24,8 @@ const builds = (
 });
 
 /**
- * Waits until the model in the hero is this build. The viewer's size labels (hidden on the home page) read the
- * extent it was handed, and no two showcase builds share all three sizes.
+ * Waits until the model in the hero is this build. The viewer's size labels (only the width shows on the home page)
+ * read the extent it was handed, and no two showcase builds share all three sizes.
  */
 const showing = (page: Page, build: (typeof builds)[number], timeout = 15_000) =>
   expect(page.locator('.stage .dimension')).toHaveText(build.size, { timeout });
