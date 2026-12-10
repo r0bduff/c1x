@@ -14,7 +14,36 @@ on:
 permissions:
   contents: read
 
+# A new commit on a PR cancels that PR's older CI run. Called runs (deploy, publish) get a group of
+# their own, so they never cancel anything or wait on their caller's group.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Which parts a PR touches. The browser tests run the built web app against recorded API responses
+  # (web/e2e/fixtures.ts), so only changes under web/ (or this file) can change their result.
+  changes:
+    name: What changed
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.diff.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --name-only "$BASE...$HEAD" | grep -qE '^(web/|\.github/workflows/ci\.yml$)'; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "web=false" >> "$GITHUB_OUTPUT"; echo "No web/ changes: browser tests skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   api:
     name: .NET build + test
     runs-on: ubuntu-latest
@@ -48,9 +77,11 @@ jobs:
   # EP-Model-Viewer/ST-05: the built app in a real browser, phone and desktop reported separately.
   e2e:
     name: Browser tests
-    # Always on a PR. When called (deploy, publish), only if asked: a missing input on a PR would compare
-    # equal to false in GitHub's expressions, so don't test the input alone.
-    if: ${{ github.event_name == 'pull_request' || inputs.browser-tests }}
+    # On a PR: when web/ changed, or when the check of what changed didn't succeed (never skip on doubt).
+    # When called (deploy, publish): only if asked. Don't test inputs.browser-tests alone on a PR: a
+    # missing input compares equal to false in GitHub's expressions.
+    needs: changes
+    if: ${{ always() && ((github.event_name == 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true')) || (github.event_name != 'pull_request' && inputs.browser-tests)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15 # shortcut: desktop run is ~11-12 min since ST-07; CR-13 (#94) brings it back down, then lower this again
     strategy:
