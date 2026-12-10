@@ -178,6 +178,14 @@ prepare_worktree() {  # a clean checkout of the release branch, apart from Rober
   git -C "$WORK" switch -q --detach "origin/release/$version"
 }
 
+cost_of() {  # "$1.23, 14 min" from the session's JSON result (the log's last JSON line)
+  python3 - "$1" <<'PY' 2>/dev/null || echo "cost unknown"
+import json, sys
+r = json.loads([l for l in open(sys.argv[1], encoding="utf-8", errors="replace") if l.startswith("{")][-1])
+print(f"${r.get('total_cost_usd', 0):.2f}, {r.get('duration_ms', 0) / 60000:.0f} min")
+PY
+}
+
 run_step() {
   local kind="$1" n="$2" version="$3" model prompt stamp log pr tier
   if [ "$kind" = review ]; then
@@ -191,8 +199,9 @@ run_step() {
   log="$STATE/$stamp-$kind-$n.log"
   say "$kind #$n on $model${tier:+ ($tier review)} (log: $log)"
   ( cd "$WORK" && STORY_STICK_AGENT="loop-$stamp-$kind-$n" \
-      "${CLAUDE[@]}" -p "$prompt" --model "$model" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" ) \
+      "${CLAUDE[@]}" -p "$prompt" --model "$model" --permission-mode acceptEdits --output-format json --allowedTools "${TOOLS[@]}" ) \
     > "$log" 2>&1 || say "$kind #$n: session ended with exit $? (see its log)"
+  say "$kind #$n${tier:+ ($tier)} on $model: $(cost_of "$log")"
   rm -f "$STATE/$WORKER/card"
 }
 

@@ -43,8 +43,14 @@ the newest requirements are. No release open → `main`.
   file in the folder.
 - **Card fields.** Release (default for Ready work: the open release, `board.sh release`; Backlog may
   have none), Agent (Back end / Front end), Model (Sonnet, or Opus for hard or large work), Size
-  (XS / S / M / L / XL; L or bigger → suggest splitting). Column Backlog, or Ready with `--ready` or
-  when Robert says so.
+  (XS / S / M / L / XL; L or bigger → suggest splitting; Size also sets review depth, so an XS/S
+  web-only change gets the light review). Column Backlog, or Ready with `--ready` or when Robert
+  says so.
+- **Depends on** (becomes the card's "blocked by", which stops the loop building it until the blocker
+  is merged). List a story only for a **real code dependency**: this one calls, extends or tests code
+  that story adds. Not for touching the same page, files or area: those build side by side, and
+  review updates the branch if they conflict. Not for reading order or "feels related". A true chain
+  (A → B → C) still builds one at a time; that's correct. Say in one line why each dependency is real.
 
 ### 3. Draft the file
 
