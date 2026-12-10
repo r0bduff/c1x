@@ -17,4 +17,22 @@ rules from `CLAUDE.md` and `docs/requirements/README.md`. Keep it short; it appl
 - **Phones first.** Front-end changes work at 375×812 with touch (44px targets, no hover-only
   controls, vertical swipes scroll) and at 1280×800, with Playwright tests at both.
 - **No secrets in the repo.** Keys, tokens and connection strings come from the environment.
-- **Don't flag:** formatting a formatter would fix, or naming preferences, unless the name is misleading.
+
+## What must fix means here
+
+A bug this PR adds that breaks an acceptance criterion or golden case, puts a wrong number in front
+of a user, leaks data or a secret, or blocks a rollback. Style, naming and refactoring are notes at
+most. A bug that was there before this PR is **pre-existing**: reported, never blocking.
+
+## Evidence
+
+Every finding names a `file:line` and shows the problem in the code, or the input that breaks it.
+Not an inference from a name, a comment or a guess about code you didn't open.
+
+## Keep it short
+
+- At most five notes per review.
+- Don't report anything CI already enforces: build warnings, failing tests, formatting.
+- Don't review generated files: `web/src/app/api/schema.ts` and `openapi.json` (regenerate with
+  `npm run api:generate` instead), lockfiles.
+- Don't flag naming preferences unless the name is misleading.
