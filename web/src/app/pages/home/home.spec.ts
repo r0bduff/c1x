@@ -186,7 +186,6 @@ describe('Home', () => {
   // ---- EP-Model-Viewer/ST-08: the hero cycles the plan's showcase builds ----
 
   const planCall = () => http.expectOne('/api/v1/plans/tote-wall');
-  const caption = () => text('.build-caption');
   /** Whether the page started its 6 s cycle (jsdom's own animation timers are ignored). */
   const cycleStarted = (spy: { mock: { calls: unknown[][] } }) =>
     spy.mock.calls.some(([, ms]) => ms === 6000);
@@ -235,12 +234,16 @@ describe('Home', () => {
     expect(nextBuild()).toEqual(build.parts);
   });
 
-  it('ST08_Req3 the caption is the build\'s name, then its headline values in the API\'s own text', () => {
-    showcase(['Default', 'Three by four']);
+  it('CR15_AC1 no caption names the build or its size while the showcase cycles', () => {
+    showcase(['Default', 'Three by four', 'Five wide']);
+    const switcher = () => text('.switcher');
 
-    expect(caption()).toBe('Default · 91 1/2" wide · 20 totes');
-    nextBuild();
-    expect(caption()).toMatch(/^Three by four · \d[\d /]*" wide · 12 totes$/);
+    for (let i = 0; i < 3; i++) {
+      expect(el.querySelector('.build-caption')).toBeNull();
+      expect(switcher()).not.toMatch(/Default|Three by four|Five wide|totes|wide/);
+      expect(text('.caption')).toBe('01 / 03 · Tote Wall');
+      nextBuild();
+    }
   });
 
   it('ST08_AC2 a preset that fails is skipped and the cycle goes on without a console error', () => {
@@ -269,27 +272,24 @@ describe('Home', () => {
 
     expect(cycleStarted(timer)).toBe(false);
     expect(nextBuild()).toEqual(build.parts);
-    expect(caption()).toBe('Default · 91 1/2" wide · 20 totes');
   });
 
-  it('ST08_Req4 a plan with no showcase shows the default build, uncaptioned, and nothing cycles', () => {
+  it('ST08_Req4 a plan with no showcase shows the default build and nothing cycles', () => {
     const timer = vi.spyOn(globalThis, 'setInterval');
     answer();
     planCall().flush({ ...plan, showcase: [] });
     fixture.detectChanges();
 
     expect(viewer()!.parts()).toEqual(build.parts);
-    expect(caption()).toBeUndefined();
     expect(cycleStarted(timer)).toBe(false);
   });
 
-  it('ST08_Req4 a failed plan call leaves the default build, uncaptioned', () => {
+  it('ST08_Req4 a failed plan call leaves the default build', () => {
     answer();
     planCall().flush('down', down);
     fixture.detectChanges();
 
     expect(viewer()!.parts()).toEqual(build.parts);
-    expect(caption()).toBeUndefined();
   });
 
   describe('ST08_AC3 a hidden page', () => {
@@ -388,7 +388,6 @@ describe('Home', () => {
     fixture.detectChanges();
 
     expect(viewer()!.parts()).toEqual(build.parts);
-    expect(caption()).toBe('Default · 91 1/2" wide · 20 totes');
     expect(cycleStarted(timer)).toBe(false);
   });
 });
