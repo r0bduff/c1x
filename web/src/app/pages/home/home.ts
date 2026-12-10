@@ -29,24 +29,16 @@ const COMING: SwitcherPlan[] = [{ name: 'Workbench' }, { name: 'Lumber cart' }];
 /** How long each showcase build stays on screen (ST-08). */
 const SHOWCASE_MS = 6000;
 
-/**
- * A build as the viewer needs it: the parts and the engine's overall size of them. A showcase build
- * (ST-08) also carries its preset's name and the headline summary values, in the API's own text.
- */
+/** A build as the viewer needs it: the parts and the engine's overall size of them. */
 interface Build {
   parts: Part[];
   extent: Extent | null;
-  name?: string;
-  headline?: string;
 }
 
 /** The build a configure answer describes, or null when it has no model to draw. */
 function toBuild(result: ConfigureResponse): Build | null {
   if (result.outcome !== 'ok' || !result.parts.length || !result.extent) return null;
-  const headline = result.summary
-    .flatMap((v) => (v.kind === 'single' && v.isHeadline ? [`${v.text} ${v.label.toLowerCase()}`] : []))
-    .join(' · ');
-  return { parts: result.parts, extent: result.extent, headline };
+  return { parts: result.parts, extent: result.extent };
 }
 
 interface ShopItem {
@@ -118,11 +110,6 @@ export class Home {
     const model = this.model();
     if (this.failed() || model === 'failed') return { parts: [], extent: null };
     return this.cycle()[this.at()] ?? model;
-  });
-  /** "Five wide · 114 in wide · 25 totes": the build's name, then its headline values. Empty until the plan names it. */
-  protected readonly buildCaption = computed(() => {
-    const build = this.build();
-    return build?.name ? [build.name, build.headline].filter(Boolean).join(' · ') : '';
   });
 
   /** Desktop shifts the model right of the title; phones centre it. Tracks the one 900px breakpoint. */
@@ -245,23 +232,18 @@ export class Home {
     const keep = (builds: Build[]) => this.cycles.update((c) => ({ ...c, [id]: builds }));
     this.api.get(id).subscribe({
       next: ({ showcase }) => {
-        if (!showcase.length) return;
-        const firstBuild = { ...first, name: showcase[0].name };
         const others = this.reduced ? [] : showcase.slice(1);
-        if (!others.length) return keep([firstBuild]);
+        if (!others.length) return;
         forkJoin(
           others.map((preset) =>
             this.api.configure(id, { inputs: preset.inputs }).pipe(
-              map((result) => {
-                const build = toBuild(result);
-                return build && { ...build, name: preset.name };
-              }),
+              map(toBuild),
               catchError(() => of(null)),
             ),
           ),
-        ).subscribe((builds) => keep([firstBuild, ...builds.filter((b) => b !== null)]));
+        ).subscribe((builds) => keep([first, ...builds.filter((b) => b !== null)]));
       },
-      // No showcase: the default build just stays, uncaptioned. Asking again waits for the next time the page comes into view.
+      // No showcase: the default build just stays. Asking again waits for the next time the page comes into view.
       error: () => this.showcaseAsked.delete(id),
     });
   }

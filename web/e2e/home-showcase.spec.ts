@@ -1,62 +1,62 @@
-// EP-Model-Viewer/ST-08: the home hero cycles the tote wall's four showcase builds, answered from the recorded responses.
+// EP-Model-Viewer/ST-08 and CR-15: the home hero cycles the tote wall's four showcase builds, answered from the
+// recorded responses, with no caption naming them.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { swipe } from './helpers';
 
 test.describe.configure({ timeout: 60_000 }); // four builds at 6 s each, with software WebGL in CI
 
-const builds = ['Default', 'Three by four', 'Five wide', 'On the wall'];
-const TWO_LINES = 2 * 20 + 2 + 1; // two 20px lines, the 1px border top and bottom, and a pixel of rounding
+/** Each showcase build's name and the overall size its recorded response gives (width, height, depth). */
+const builds = (
+  [
+    ['Default', 'default'],
+    ['Three by four', '3x4'],
+    ['Five wide', '5x5'],
+    ['On the wall', 'on-the-wall'],
+  ] as const
+).map(([name, file]) => {
+  const { extent } = JSON.parse(
+    readFileSync(join(__dirname, `../src/testing/fixtures/tote-wall-${file}.json`), 'utf8'),
+  );
+  return { name, size: [extent.widthText, extent.heightText, extent.depthText] as string[] };
+});
 
-test('ST08_AC5 the caption changes with each build, fits the screen, and the page has no console errors', async ({
+/**
+ * Waits until the model in the hero is this build. The viewer's size labels (hidden on the home page) read the
+ * extent it was handed, and no two showcase builds share all three sizes.
+ */
+const showing = (page: Page, build: (typeof builds)[number], timeout = 15_000) =>
+  expect(page.locator('.stage .dimension')).toHaveText(build.size, { timeout });
+
+test('CR15_AC2 the model changes with each build, no caption names it, and the page has no console errors', async ({
   page,
 }) => {
+  expect(new Set(builds.map((b) => b.size.join())).size, 'the four builds can be told apart').toBe(4);
   await page.goto('/');
-  const caption = page.locator('.build-caption');
-  const viewport = page.viewportSize()!;
-  const seen: string[] = [];
 
-  for (const name of builds) {
+  for (const build of builds) {
     // The first needs the plan and the model to load; each later one is 6 s on (the cycle's own timer).
-    await expect(caption).toHaveText(new RegExp(`^${name} · `), { timeout: 15_000 });
-    seen.push((await caption.textContent())!);
-
-    const box = (await caption.boundingBox())!;
-    expect(box.x, `${name}: left edge`).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width, `${name}: right edge`).toBeLessThanOrEqual(viewport.width);
-    expect(box.height, `${name}: one or two lines`).toBeLessThanOrEqual(TWO_LINES);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${name}: no sideways scroll`).toBe(
-      viewport.width,
-    );
-
+    await showing(page, build);
+    // CR15_AC1: no per-build caption, at this size, while it cycles.
+    await expect(page.locator('.build-caption')).toHaveCount(0);
+    await expect(page.locator('.opener')).not.toContainText(build.name);
   }
-
-  // Four different builds, each named, each with the plan's own size text.
-  expect(new Set(seen).size).toBe(4);
-  expect(seen[0]).toBe('Default · 91 1/2" wide · 20 totes');
-  expect(seen[2]).toContain('25 totes');
-
-  // The narrowest phone: the same four captions, set in place, still take one or two lines inside the screen.
-  await page.setViewportSize({ width: 360, height: 812 });
-  for (const text of seen) {
-    await caption.evaluate((el, t) => (el.textContent = t), text);
-    const box = (await caption.boundingBox())!;
-    expect(box.x + box.width, `360px: ${text}`).toBeLessThanOrEqual(360);
-    expect(box.height, `360px: ${text}`).toBeLessThanOrEqual(TWO_LINES);
-  }
+  // CR15_AC3 in the browser: the plan switcher's own caption is still there.
+  await expect(page.locator('.switcher .caption')).toHaveText('01 / 03 · Tote Wall');
 });
 
 // Not a check: two builds' pictures for the PR (e2e/README.md). Its own test, so a slow screenshot under load
-// can't make the caption test above miss a build; it waits for each build by name, and the cycle comes round.
+// can't make the test above miss a build; it waits for each build by size, and the cycle comes round.
 test('screenshot home showcase', async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.goto('/');
-  for (const name of ['Default', 'Five wide']) {
-    await expect(page.locator('.build-caption')).toHaveText(new RegExp(`^${name} · `), { timeout: 40_000 });
+  for (const build of [builds[0], builds[2]]) {
+    await showing(page, build, 40_000);
     await page.waitForTimeout(1500); // let the model settle into the new build
-    // The cycle can move on while a slow machine takes the picture, so the file is named for what is showing now.
-    const shown = (await page.locator('.build-caption').textContent())!.split(' · ')[0];
     await page.locator('.opener').screenshot({
-      path: `test-results/shots/${info.project.name}-home-showcase-${shown.toLowerCase().replaceAll(' ', '-')}.png`,
+      path: `test-results/shots/${info.project.name}-home-showcase-${build.name.toLowerCase().replaceAll(' ', '-')}.png`,
     });
   }
 });
@@ -64,7 +64,7 @@ test('screenshot home showcase', async ({ page }, info) => {
 test('ST08_AC5 phone: a vertical swipe over the hero scrolls the page', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
   await page.goto('/');
-  await expect(page.locator('.build-caption')).toBeVisible();
+  await showing(page, builds[0]);
   await page.locator('.stage').scrollIntoViewIfNeeded();
   const from = await page.evaluate(() => scrollY);
   const stage = (await page.locator('.stage').boundingBox())!;
@@ -80,10 +80,9 @@ test('ST08_AC4 reduced motion: the first build stays, nothing changes', async ({
   let configures = 0;
   page.on('request', (r) => r.url().endsWith('/configure') && configures++);
   await page.goto('/');
-  const caption = page.locator('.build-caption');
-  await expect(caption).toHaveText(/^Default · /);
+  await showing(page, builds[0]);
 
   await page.waitForTimeout(7000); // longer than one 6 s turn
-  await expect(caption).toHaveText(/^Default · /);
+  await showing(page, builds[0]);
   expect(configures, 'only the default build was asked for').toBe(1);
 });
