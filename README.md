@@ -15,9 +15,6 @@ C1X is a parametric woodworking plan configurator. You pick a plan, adjust it wi
 a shopping list and step-by-step build instructions. The first plan is a free-standing 2x4 storage
 wall for 27-gallon totes.
 
-**The name:** the old shop rule is *measure twice, cut once*. Robert's dad's boat is the
-*Measure Twice* (M2X); C1X is named after the tender that ferries out to it.
-
 ## Where it stands
 
 The live site runs the latest release. Each release is planned, built and tested in a private test
