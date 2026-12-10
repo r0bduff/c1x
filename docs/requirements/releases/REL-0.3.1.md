@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Version | 0.3.1 |
-| Status | Approved |
+| Status | Released |
 | Branch | `release/0.3.1` |
 | Previous release | 0.3.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.3.0`) |
-| Released | – (date, commit) |
+| Released | 2026-12-10, `e886b22` |
 
 ## Scope
 - Story Stick build/review loop efficiency ([#127](https://github.com/r0bduff/c1x/pull/127), Robert, 2026-12-10): parallel build workers, review tiers that set model, effort and review depth, CI instead of local re-runs in review, one whole-release review and smoke check in `ship-release`, security check scoped to the PR, checks scoped to what a branch changed (with an API client check so back-end API changes still run the web checks), follow-up note cards, and blocked-by only for real code dependencies.
