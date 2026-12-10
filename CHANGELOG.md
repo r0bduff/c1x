@@ -4,6 +4,10 @@ What changed in each released version of C1X, newest first. One short, user-faci
 release, written on the release branch before it ships; the publish workflow copies the section
 into the GitHub Release. How releases work: [docs/requirements/releases/](docs/requirements/releases/README.md).
 
+## [0.3.1]
+
+- **Nothing changes on the site.** Behind the scenes, new features now get built and checked faster: several are worked on at once, and small changes get a lighter review.
+
 ## [0.3.0]
 
 - **The tote wall plan is here.** Pick it and C1X works out the whole rack for 27-gallon totes: every board sized, placed and numbered. The default is 4 bays by 5 rows, 91½" wide and 84½" tall, all from 8 ft boards.
