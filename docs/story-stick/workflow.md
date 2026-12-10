@@ -108,6 +108,11 @@ story goes build → review → UAT, then the next one starts. It stops when not
 run `stop`, after 30 steps (`loop.maxSteps`), or when the same step on the same card comes up twice
 in a row (no progress: check that card and its log).
 
+**Usage limit:** when a session hits Claude's limit, the loop waits until the reset time in the
+message (15 minutes if it gives none) and picks up where it left off; `stop` still works while it
+waits. If a build ends early (limit or crash) with its card still In progress and claimed by that
+session, the loop releases the claim, so that card is the next one built.
+
 ```bash
 bash .claude/scripts/run-loop.sh start    # in the background
 bash .claude/scripts/run-loop.sh status   # running? last lines of the log
@@ -133,7 +138,7 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 | `run-checks` | | | | ● | ● | ● | | ● |
 | `open-pr` | | | | ● | | | | |
 | `move-card` | | | | ● | ● | ● | | ● |
-| `review-code` (ACs + built-in `/code-review`) | | | | | ● | | | |
+| `review-code` (ACs + `/ponytail-review`) | | | | | ● | | | |
 | `security-check` (APIs, auth, config, deploy) | | | | | ● | | | |
 | `deploy-uat` | | | | | ● | ● | | ● |
 | `smoke-check` | | | | | ● | ● | | ● |
@@ -162,7 +167,7 @@ Workflows set their model in frontmatter: `plan`, `create-story`, `defect`, `rev
 `build`, `cut-release`, `ship-release`, `revert-story`, `hotfix`, `update-requirements`: sonnet;
 `status`: haiku. A card's **Model** field overrides `build`'s model for that card (the loop starts
 each build on it). Step skills run on the calling workflow's model. `review` runs in a fresh session,
-not a forked subagent, because `/code-review` and `security-check` start subagents of their own.
+not a forked subagent, because `security-check` starts subagents of its own.
 
 ## One-time setup
 
@@ -179,14 +184,18 @@ not a forked subagent, because `/code-review` and `security-check` start subagen
    https://claude.com/claude-code (Windows: the PowerShell installer), sign in once with `claude`,
    then open a new terminal so it's on the PATH. The loop runs under Git Bash and inherits your user
    environment, including the `C1X_UAT_*` variables from step 5.
-7. `npm i -D playwright && npx playwright install chromium` for the page screenshots in `smoke-check`.
+7. **Ponytail plugin** (for `build` and `review-code`): in Claude Code, `/plugin marketplace add
+   DietrichGebert/ponytail`, then `/plugin install ponytail@ponytail`. It's installed for your whole
+   PC, so the loop's sessions get it too. Leave its level at `full`. Without it, `build` follows the
+   same rule from its own text and `review-code` falls back to the built-in `/code-review`.
+8. `npm i -D playwright && npx playwright install chromium` for the page screenshots in `smoke-check`.
    Node also runs the docs guard hook `install.sh` adds to `.claude/settings.json` (a `PreToolUse`
    hook running `node "$CLAUDE_PROJECT_DIR/.claude/scripts/guard-docs.mjs"` on Edit, Write, MultiEdit
    and NotebookEdit). If `install.sh` reported your settings file as invalid JSON, add it by hand.
-8. `git remote set-head origin -a` once, so `security-check` can compare against `origin/HEAD`.
-9. Land the kit and the C1X doc changes listed in the Story Stick README through a PR into the open
-   release (or `main` if none is open). The built-in code review reads `REVIEW.md` from `main`.
-10. **Cards for existing stories.** C1X's stories exist as files but have no cards yet. Run
+9. `git remote set-head origin -a` once, so `security-check` can compare against `origin/HEAD`.
+10. Land the kit and the C1X doc changes listed in the Story Stick README through a PR into the open
+   release (or `main` if none is open). `review-code` has `/ponytail-review` apply `REVIEW.md`.
+11. **Cards for existing stories.** C1X's stories exist as files but have no cards yet. Run
    `plan docs/requirements/EP-<Name>/` for each epic in the next releases (0.3.0: EP-Tote-Wall,
    EP-Model-Viewer, EP-Release-Pipeline CR-06, EP-Plan-Engine CR-09). It proposes the cards from
    the files and their `epic.md` tables, files them after your yes, and opens release 0.3.0.

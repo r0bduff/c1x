@@ -5,8 +5,8 @@ using Plans.Core.Reference;
 namespace Plans.Api.Contracts;
 
 /// <summary>
-/// One plan, ready to build its form (ST-08 Req 2): the latest version's identity, every input
-/// and the options of each catalog its inputs pick from.
+/// One plan, ready to build its form (ST-08 Req 2): the latest version's identity, every input,
+/// the options of each catalog its inputs pick from and its showcase presets (CR-10).
 /// </summary>
 public sealed record PlanDetailDto(
     string Id,
@@ -16,15 +16,26 @@ public sealed record PlanDetailDto(
     PlanAccess Access,
     string Category,
     IReadOnlyList<InputDto> Inputs,
-    CatalogsDto Catalogs)
+    CatalogsDto Catalogs,
+    IReadOnlyList<ShowcasePresetDto> Showcase)
 {
     public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData)
     {
         var identity = plan.Identity;
         return new(identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category,
             [.. plan.Schema.Inputs.Select(InputDto.From)],
-            CatalogsDto.For(plan.Schema, referenceData));
+            CatalogsDto.For(plan.Schema, referenceData),
+            [.. plan.Showcase.Select(ShowcasePresetDto.From)]);
     }
+}
+
+/// <summary>
+/// An example build of the plan (CR-10): a name to show and the inputs to configure it with, in
+/// the same form <c>configure</c> takes them. Inputs left out take their default.
+/// </summary>
+public sealed record ShowcasePresetDto(string Name, IReadOnlyDictionary<string, string> Inputs)
+{
+    public static ShowcasePresetDto From(ShowcasePreset preset) => new(preset.Name, preset.Inputs);
 }
 
 /// <summary>

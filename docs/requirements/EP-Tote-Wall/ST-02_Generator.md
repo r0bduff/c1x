@@ -75,4 +75,33 @@ This story is complete when configuring any valid tote wall returns the full res
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built.** `ToteWallV1.Generate` now builds the whole rack through a new internal class, `src/Plans.Core/Plans/ToteWall/ToteWallGenerator.cs`, using the `ToteWallGeometry` from ST-01 for every size (no second copy of any formula). It returns the stringers, uprights, rails, back braces (free-standing only) and totes as parts, the hardware, the four steps, and the summary (Wide, Totes, Tall, Deep, Boards, rail heights). Ids, part numbers, display hints, steps, hardware and summary follow TW-D15, TW-D16, TW-D18–TW-D21 and TW-D23–TW-D27; every Z moves out by `T` when free-standing (`zb`, TW-D25), except the braces. No file outside the tote wall's folder changed in `src/`.
+
+**Decisions the story left open**
+- **Brace numbers.** One `X-NN` per distinct (length, end cut), numbered left to right.
+- **Identical boards share a number (PE-D7).** If a custom tote makes two kinds of board the same size (a 1-bay rack of a 24 in deep tote is 24 in wide, so a whole 2x4 rail equals a top stringer), the later part takes the earlier part's number, so the result still passes `PlanResultChecker`. Not in any golden case; covered by `ST02_Req2_BoardsThatCoincide…`.
+- **Rail heights table cells** are numbers: the row as a count, the rail top in inches.
+- **Step title keys** are `build-frames`, `rip-and-install-rails` / `install-rails`, `brace-back` / `attach-to-wall`, `slide-in-totes`. A step lists the part numbers of the parts in it, sorted.
+- **Part names** are descriptive ("Top stringer, back", "Upright 3, front", "Left rail, bay 2 row 4", "Back brace 1"); a tote is named with the tote's catalog display name. TW-D31's tote names are ST-05's.
+- **Tote rim hint** is the catalog tote's rim thickness (1¼ for a custom tote, as ST-01 left it); ST-03 changes this when it adds the rim-overhang input.
+- **Output order** is by step, then by id (ordinal); ids are single-digit in every number, so this is the natural order.
+
+**Existing tests changed.** ST-01's test kit ran the plan through a stand-in whose `Generate` built nothing; it now runs the real plan. ST-01's `ST01_Req8_GenerateWaitsForST02` (asserting `Generate` throws) is removed, because ST-02 is what ends that wait.
+
+**Overall size.** The braces' end cuts are rounded to 1/16", so their plumb ends can stick out about 0.005 in past the frame: the configure response's `extent` is 91.505 wide for TW-GC-01, not exactly 91.5. EP-Plan-Engine CR-12 already allows 1/16 in for this, and the story's AC5 allows it for the brace ends. The summary's `overallWidth` is exactly 91.5.
+
+**Front-end fixtures (Req 7).** `web/src/testing/fixtures/tote-wall-default.json` (no inputs, TW-GC-01) and `tote-wall-5x5.json` (TW-GC-17, inputs read from `golden-cases.json`) were written by the real endpoint through `tests/Plans.Api.Tests/ToteWallFixtureTests.cs`, which fails when either file stops matching the response. To re-record both: `dotnet test tests/Plans.Api.Tests -e C1X_RECORD_FIXTURES=1 --filter ToteWallFixtureTests`. These are the only files added under `web/`.
+
+**Not done / not in this story.** Cut-list grouping, end-cut marks in the guide, optimization, step text beyond titles (Req 8).
+
+**Tests that prove each AC** (all in `tests/Plans.Core.Tests/ToteWall/ToteWallGeneratorTests.cs`; every golden case is loaded from `golden-cases.json`; TW-GC-07 follows its `sameOutputAs`)
+- AC1: `ST02_AC1_SummaryHasTheExpectedRailTopsAndOverallSize` (each ok case) and `ST02_AC1_TheDefaultRack…`.
+- AC2: `ST02_AC2_GroupingCutPartsByNumberGivesTheExpectedCutList` (each ok case, cut and reference).
+- AC3: `ST02_AC3_HardwareAndStepTitlesMatch` (each ok case); `ST02_Req3_…`, `ST02_Req4_…` for names and per-step lists.
+- AC4: `ST02_AC4_TheResultPassesThePlanResultChecker` (each ok case).
+- AC5: six `ST02_AC5_…` tests: no overlap on finished outlines (braces' boxes overlap but not their shapes), rails' tops and flush sides, totes' lips and ⅜" play, gaps above and below, braces' lowest and highest points, plumb ends and Z 0 … T.
+- AC6: `ST02_AC6_IdsFor5x5ContainEveryIdFor4x4`. AC7: `ST02_AC7_…`. AC8: two `ST02_AC8_…` tests. AC9: `ST02_AC9_…` (each case with braces). AC10: two `ST02_AC10_…` tests.
+- AC11: `ST02_AC11_BraceSectionsFollowTWD24` (TW-GC-01, 17, 05, 15) and `ST02_AC11_BoardLengthIsTheSameWithAndWithoutTheBraces` (each ok case). AC12: `ST02_AC12_…` (each ok case).
+- Req 6 order and determinism, display hints, custom tote, and the engine path: `ST02_Req6_…`, `ST02_Req2_…`, `ST02_ConfiguringThroughTheEngine…`.
+- Req 7: `ST02_Req7_…` (two tests, in `tests/Plans.Api.Tests/ToteWallFixtureTests.cs`).

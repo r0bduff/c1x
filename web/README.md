@@ -12,6 +12,18 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## API types
+
+After changing anything the API sends or receives, run:
+
+```bash
+npm run api:generate
+```
+
+It builds the API (which writes `src/app/api/openapi.json`) and regenerates `src/app/api/schema.ts`.
+Commit both; CI fails if they are out of date. Needs the .NET SDK, no database. Import types from
+`src/app/api/models.ts` and call the API through `PlansApi`.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

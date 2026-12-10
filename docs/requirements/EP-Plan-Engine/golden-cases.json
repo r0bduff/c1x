@@ -1,6 +1,6 @@
 {
   "epic": "EP-Plan-Engine",
-  "notes": "Units golden cases for ST-02. All values are decimal inches. 'format' cases: value -> display string. 'snap' cases: raw value + input definition -> normalized value + notice kind (none | snapped | clamped).",
+  "notes": "Units golden cases for ST-02. All values are decimal inches. 'format' cases: value -> display string (Cut style, ST-02). 'formatSize' cases: value in inches -> Size style text (CR-13). 'feetText' cases: summary value in feet -> its text (CR-13, replaces CR-09's decimal feet). 'snap' cases: raw value + input definition -> normalized value + notice kind (none | snapped | clamped).",
   "format": [
     { "id": "PE-GC-01", "status": "confirmed", "value": 13.375, "expected": "13 3/8\"" },
     { "id": "PE-GC-02", "status": "confirmed", "value": 114, "expected": "114\"" },
@@ -28,5 +28,27 @@
     { "id": "PE-GC-28", "status": "confirmed", "input": { "min": 0.25, "max": 4, "step": 0.25 }, "raw": 0.75, "expected": 0.75, "notice": "none" },
     { "id": "PE-GC-29", "status": "confirmed", "input": { "min": 0.25, "max": 4, "step": 0.25 }, "raw": 4.2, "expected": 4, "notice": "clamped", "description": "snaps to 4.25 first, then clamps" },
     { "id": "PE-GC-30", "status": "confirmed", "input": { "min": 1, "max": 8, "step": 1 }, "raw": 2.5, "expected": 3, "notice": "snapped", "description": "count midpoint away from zero" }
+  ],
+  "formatSize": [
+    { "id": "PE-GC-40", "status": "proposed", "value": 96, "expected": "8'", "description": "whole feet: feet only, no 0 inches" },
+    { "id": "PE-GC-41", "status": "proposed", "value": 126.25, "expected": "10' 6 1/4\"", "description": "Robert's example (2026-12-08)" },
+    { "id": "PE-GC-42", "status": "proposed", "value": 91.5, "expected": "7' 7 1/2\"", "description": "default tote wall width" },
+    { "id": "PE-GC-43", "status": "proposed", "value": 84.5, "expected": "7' 1/2\"", "description": "under an inch left: just the fraction, no 0 (Robert, 2026-12-08)" },
+    { "id": "PE-GC-44", "status": "proposed", "value": 31.5, "expected": "2' 7 1/2\"", "description": "default tote wall depth" },
+    { "id": "PE-GC-45", "status": "proposed", "value": 24, "expected": "2'", "description": "switches to feet at 24 in" },
+    { "id": "PE-GC-46", "status": "proposed", "value": 23.5, "expected": "23 1/2\"", "description": "under 24 in stays in inches" },
+    { "id": "PE-GC-47", "status": "proposed", "value": 23.97, "expected": "2'", "description": "rounds to 24 in first, then switches" },
+    { "id": "PE-GC-48", "status": "proposed", "value": 143.97, "expected": "12'", "description": "15.52/16 rounds up and carries into the next foot, never 11' 12\"" },
+    { "id": "PE-GC-49", "status": "proposed", "value": 30, "expected": "2' 6\"" },
+    { "id": "PE-GC-50", "status": "proposed", "value": 183, "expected": "15' 3\"", "description": "TW-GC edge case width" },
+    { "id": "PE-GC-51", "status": "proposed", "value": 157.5, "expected": "13' 1 1/2\"", "description": "TW-GC edge case height" },
+    { "id": "PE-GC-52", "status": "proposed", "value": 0, "expected": "0\"" },
+    { "id": "PE-GC-53", "status": "proposed", "value": -30, "expected": "-2' 6\"", "description": "negative: leading minus, 24 in rule on the magnitude" }
+  ],
+  "feetText": [
+    { "id": "PE-GC-54", "status": "proposed", "value": 8, "expected": "8'", "description": "board length" },
+    { "id": "PE-GC-55", "status": "proposed", "value": 10.5, "expected": "10' 6\"", "description": "was 10.5 ft (CR-09)" },
+    { "id": "PE-GC-56", "status": "proposed", "value": 10.25, "expected": "10' 3\"", "description": "was 10.3 ft (CR-09)" },
+    { "id": "PE-GC-57", "status": "proposed", "value": 16, "expected": "16'", "description": "longest board (TW-D28)" }
   ]
 }

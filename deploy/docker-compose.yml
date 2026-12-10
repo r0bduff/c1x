@@ -4,7 +4,8 @@
 
 services:
   app:
-    image: ghcr.io/r0bduff/c1x-app:main
+    # APP_IMAGE in .env pins a build (e.g. :0.3.0) or rolls back; unset, it follows :main. Same as UAT_APP_IMAGE.
+    image: ${APP_IMAGE:-ghcr.io/r0bduff/c1x-app:main}
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production

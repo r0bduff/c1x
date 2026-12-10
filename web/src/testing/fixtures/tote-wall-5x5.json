@@ -1,0 +1,4068 @@
+{
+  "plan": {
+    "id": "tote-wall",
+    "version": 1
+  },
+  "outcome": "ok",
+  "inputs": {
+    "bays": "5",
+    "gap": "1.5",
+    "mounting": "freestanding",
+    "ripRails": "true",
+    "rows": "5",
+    "tote": "greenmade-27",
+    "treatedBottom": "true"
+  },
+  "notices": [],
+  "validation": [
+    {
+      "severity": "warning",
+      "code": "REACH_HIGH",
+      "inputKey": "rows",
+      "message": "Top row rail is at 79 7/8\u0022, above 72\u0022: lifting things down from there will be awkward.",
+      "values": {
+        "height": 79.875,
+        "threshold": 72
+      }
+    }
+  ],
+  "reference": {
+    "totes": {
+      "tote": {
+        "id": "greenmade-27",
+        "displayName": "Greenmade 27 gal (Costco)",
+        "brand": "Greenmade",
+        "model": "27 gal",
+        "store": "Costco",
+        "nominalGallons": 27,
+        "rimWidth": 20.25,
+        "depth": 30,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875,
+        "rimThickness": 1.25,
+        "verified": true
+      }
+    },
+    "stock": {
+      "2x4": {
+        "id": "2x4",
+        "displayName": "2x4 (kiln-dried stud)",
+        "actualThickness": 1.5,
+        "actualWidth": 3.5,
+        "treated": false,
+        "lengthsAvailable": [
+          96,
+          120,
+          144,
+          192
+        ]
+      },
+      "2x4-treated": {
+        "id": "2x4-treated",
+        "displayName": "2x4 pressure-treated",
+        "actualThickness": 1.5,
+        "actualWidth": 3.5,
+        "treated": true,
+        "lengthsAvailable": [
+          96,
+          120,
+          144,
+          192
+        ]
+      }
+    }
+  },
+  "parts": [
+    {
+      "id": "stringer-bottom-back",
+      "partNumber": "S-02",
+      "name": "Bottom stringer, back",
+      "role": "cut",
+      "stock": "2x4-treated",
+      "length": 114.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0,
+        "y": 0,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber-treated",
+      "assemble": "slide-in",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 114.000,
+        "y": 1.5,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "114\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "stringer-bottom-front",
+      "partNumber": "S-02",
+      "name": "Bottom stringer, front",
+      "role": "cut",
+      "stock": "2x4-treated",
+      "length": 114.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0,
+        "y": 0,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber-treated",
+      "assemble": "slide-in",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 114.000,
+        "y": 1.5,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "114\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "stringer-top-back",
+      "partNumber": "S-01",
+      "name": "Top stringer, back",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 114.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0,
+        "y": 83.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 114.000,
+        "y": 1.5,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "114\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "stringer-top-front",
+      "partNumber": "S-01",
+      "name": "Top stringer, front",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 114.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0,
+        "y": 83.000,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 114.000,
+        "y": 1.5,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "114\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-0-back",
+      "partNumber": "U-01",
+      "name": "Upright 1, back",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0.000,
+        "y": 1.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-0-front",
+      "partNumber": "U-01",
+      "name": "Upright 1, front",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0.000,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-1-back",
+      "partNumber": "U-01",
+      "name": "Upright 2, back",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 22.500,
+        "y": 1.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-1-front",
+      "partNumber": "U-01",
+      "name": "Upright 2, front",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 22.500,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-2-back",
+      "partNumber": "U-01",
+      "name": "Upright 3, back",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 45.000,
+        "y": 1.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-2-front",
+      "partNumber": "U-01",
+      "name": "Upright 3, front",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 45.000,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-3-back",
+      "partNumber": "U-01",
+      "name": "Upright 4, back",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 67.500,
+        "y": 1.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-3-front",
+      "partNumber": "U-01",
+      "name": "Upright 4, front",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 67.500,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-4-back",
+      "partNumber": "U-01",
+      "name": "Upright 5, back",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 90.000,
+        "y": 1.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-4-front",
+      "partNumber": "U-01",
+      "name": "Upright 5, front",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 90.000,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-5-back",
+      "partNumber": "U-01",
+      "name": "Upright 6, back",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 112.500,
+        "y": 1.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-5-front",
+      "partNumber": "U-01",
+      "name": "Upright 6, front",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 81.500,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 112.500,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 81.500,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "81 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r1-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 1 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 1.500,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r1-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 1 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 21.000,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r2-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 1 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 1.500,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r2-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 1 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 21.000,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r3-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 1 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 1.500,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r3-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 1 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 21.000,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r4-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 1 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 1.500,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r4-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 1 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 21.000,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r5-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 1 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 1.500,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b1-r5-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 1 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 21.000,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r1-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 2 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 24.000,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r1-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 2 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 43.500,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r2-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 2 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 24.000,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r2-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 2 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 43.500,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r3-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 2 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 24.000,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r3-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 2 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 43.500,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r4-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 2 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 24.000,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r4-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 2 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 43.500,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r5-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 2 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 24.000,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b2-r5-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 2 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 43.500,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r1-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 3 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 46.500,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r1-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 3 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 66.000,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r2-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 3 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 46.500,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r2-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 3 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 66.000,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r3-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 3 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 46.500,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r3-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 3 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 66.000,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r4-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 3 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 46.500,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r4-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 3 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 66.000,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r5-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 3 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 46.500,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b3-r5-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 3 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 66.000,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r1-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 4 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 69.000,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r1-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 4 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 88.500,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r2-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 4 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 69.000,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r2-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 4 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 88.500,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r3-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 4 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 69.000,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r3-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 4 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 88.500,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r4-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 4 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 69.000,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r4-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 4 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 88.500,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r5-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 4 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 69.000,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b4-r5-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 4 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 88.500,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r1-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 5 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 91.500,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r1-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 5 row 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 111.000,
+        "y": 14.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r2-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 5 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 91.500,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r2-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 5 row 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 111.000,
+        "y": 30.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r3-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 5 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 91.500,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r3-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 5 row 3",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 111.000,
+        "y": 46.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r4-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 5 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 91.500,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r4-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 5 row 4",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 111.000,
+        "y": 62.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r5-L",
+      "partNumber": "R-01",
+      "name": "Left rail, bay 5 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 91.500,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "rail-b5-r5-R",
+      "partNumber": "R-01",
+      "name": "Right rail, bay 5 row 5",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.6875,
+      "thickness": 1.5,
+      "min": {
+        "x": 111.000,
+        "y": 78.1875,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 1.6875,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 11/16\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "brace-1",
+      "partNumber": "X-01",
+      "name": "Back brace 1",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 106.6875,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": -2.5956418554633328673976093582,
+        "y": 1.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": {
+        "run": 7646.6875000,
+        "rise": 8453.5312500
+      },
+      "cuts": [
+        {
+          "kind": "clip",
+          "corner": "u-min-v-max",
+          "du": 3.875,
+          "dv": 3.5
+        },
+        {
+          "kind": "clip",
+          "corner": "u-max-v-min",
+          "du": 3.875,
+          "dv": 3.5
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 3,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 74.164723155525709518563898419,
+        "y": 81.46862774978002997648039703,
+        "z": 1.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "106 11/16\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "brace-2",
+      "partNumber": "X-02",
+      "name": "Back brace 2",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 93.75,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 64.526827028977179292659390238,
+        "y": 1.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": {
+        "run": 4644.62500,
+        "rise": 7477.87500
+      },
+      "cuts": [
+        {
+          "kind": "clip",
+          "corner": "u-min-v-max",
+          "du": 5.625,
+          "dv": 3.5
+        },
+        {
+          "kind": "clip",
+          "corner": "u-max-v-min",
+          "du": 5.625,
+          "dv": 3.5
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 3,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 52.437927964456552458262542390,
+        "y": 81.48524591024708064627694222,
+        "z": 1.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "93 3/4\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "tote-b1-r1",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 1.875,
+        "y": 3.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b1-r2",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 1.875,
+        "y": 19.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b1-r3",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 1.875,
+        "y": 35.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b1-r4",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 1.875,
+        "y": 51.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b1-r5",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 1.875,
+        "y": 67.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b2-r1",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 24.375,
+        "y": 3.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b2-r2",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 24.375,
+        "y": 19.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b2-r3",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 24.375,
+        "y": 35.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b2-r4",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 24.375,
+        "y": 51.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b2-r5",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 24.375,
+        "y": 67.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b3-r1",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 46.875,
+        "y": 3.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b3-r2",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 46.875,
+        "y": 19.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b3-r3",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 46.875,
+        "y": 35.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b3-r4",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 46.875,
+        "y": 51.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b3-r5",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 46.875,
+        "y": 67.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b4-r1",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 69.375,
+        "y": 3.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b4-r2",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 69.375,
+        "y": 19.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b4-r3",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 69.375,
+        "y": 35.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b4-r4",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 69.375,
+        "y": 51.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b4-r5",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 69.375,
+        "y": 67.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b5-r1",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 91.875,
+        "y": 3.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b5-r2",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 91.875,
+        "y": 19.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b5-r3",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 91.875,
+        "y": 35.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b5-r4",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 91.875,
+        "y": 51.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
+      "id": "tote-b5-r5",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 91.875,
+        "y": 67.000,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 4,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    }
+  ],
+  "hardware": [
+    {
+      "code": "screw-3in",
+      "name": "3 in construction screws",
+      "quantity": 62,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "screw-2-5in",
+      "name": "2 1/2 in construction screws",
+      "quantity": 200,
+      "unit": "each",
+      "note": null
+    }
+  ],
+  "steps": [
+    {
+      "number": 1,
+      "titleKey": "build-frames",
+      "title": "Build the back and front frames",
+      "partNumbers": [
+        "S-01",
+        "S-02",
+        "U-01"
+      ],
+      "hardwareCodes": [
+        "screw-3in"
+      ]
+    },
+    {
+      "number": 2,
+      "titleKey": "rip-and-install-rails",
+      "title": "Rip and install the rails",
+      "partNumbers": [
+        "R-01"
+      ],
+      "hardwareCodes": [
+        "screw-2-5in"
+      ]
+    },
+    {
+      "number": 3,
+      "titleKey": "brace-back",
+      "title": "Brace the back",
+      "partNumbers": [
+        "X-01",
+        "X-02"
+      ],
+      "hardwareCodes": [
+        "screw-3in"
+      ]
+    },
+    {
+      "number": 4,
+      "titleKey": "slide-in-totes",
+      "title": "Slide in the totes",
+      "partNumbers": [
+        "B-01"
+      ],
+      "hardwareCodes": []
+    }
+  ],
+  "summary": [
+    {
+      "kind": "single",
+      "value": 114.000,
+      "unit": "in",
+      "text": "114\u0022",
+      "key": "overallWidth",
+      "label": "Wide",
+      "isHeadline": true
+    },
+    {
+      "kind": "single",
+      "value": 25,
+      "unit": "count",
+      "text": "25",
+      "key": "toteCount",
+      "label": "Totes",
+      "isHeadline": true
+    },
+    {
+      "kind": "single",
+      "value": 84.500,
+      "unit": "in",
+      "text": "84 1/2\u0022",
+      "key": "overallHeight",
+      "label": "Tall",
+      "isHeadline": false
+    },
+    {
+      "kind": "single",
+      "value": 31.5,
+      "unit": "in",
+      "text": "31 1/2\u0022",
+      "key": "overallDepth",
+      "label": "Deep",
+      "isHeadline": false
+    },
+    {
+      "kind": "single",
+      "value": 10,
+      "unit": "ft",
+      "text": "10 ft",
+      "key": "boardLength",
+      "label": "Boards",
+      "isHeadline": false
+    },
+    {
+      "kind": "table",
+      "columns": [
+        "Row",
+        "Rail top"
+      ],
+      "rows": [
+        [
+          {
+            "kind": "number",
+            "value": 1,
+            "unit": "count",
+            "text": "1"
+          },
+          {
+            "kind": "number",
+            "value": 15.875,
+            "unit": "in",
+            "text": "15 7/8\u0022"
+          }
+        ],
+        [
+          {
+            "kind": "number",
+            "value": 2,
+            "unit": "count",
+            "text": "2"
+          },
+          {
+            "kind": "number",
+            "value": 31.875,
+            "unit": "in",
+            "text": "31 7/8\u0022"
+          }
+        ],
+        [
+          {
+            "kind": "number",
+            "value": 3,
+            "unit": "count",
+            "text": "3"
+          },
+          {
+            "kind": "number",
+            "value": 47.875,
+            "unit": "in",
+            "text": "47 7/8\u0022"
+          }
+        ],
+        [
+          {
+            "kind": "number",
+            "value": 4,
+            "unit": "count",
+            "text": "4"
+          },
+          {
+            "kind": "number",
+            "value": 63.875,
+            "unit": "in",
+            "text": "63 7/8\u0022"
+          }
+        ],
+        [
+          {
+            "kind": "number",
+            "value": 5,
+            "unit": "count",
+            "text": "5"
+          },
+          {
+            "kind": "number",
+            "value": 79.875,
+            "unit": "in",
+            "text": "79 7/8\u0022"
+          }
+        ]
+      ],
+      "key": "railHeights",
+      "label": "Rail heights",
+      "isHeadline": false
+    }
+  ],
+  "extent": {
+    "min": {
+      "x": 0.000,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 114.000,
+      "y": 84.500,
+      "z": 31.5
+    },
+    "widthText": "114\u0022",
+    "heightText": "84 1/2\u0022",
+    "depthText": "31 1/2\u0022"
+  }
+}

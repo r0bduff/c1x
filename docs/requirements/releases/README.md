@@ -92,6 +92,6 @@ main ─────────────────────────
 | Version | Status | Scope |
 |---|---|---|
 | [0.4.0](REL-0.4.0.md) | Planned | EP-Configurator (adjust a plan; home page showcase) |
-| [0.3.0](REL-0.3.0.md) | Planned | First UAT release; EP-Tote-Wall + EP-Model-Viewer (default tote wall from the backend) |
+| [0.3.0](REL-0.3.0.md) | Approved | First UAT release; EP-Tote-Wall + EP-Model-Viewer (default tote wall from the backend) |
 | [0.2.0](REL-0.2.0.md) | Released | EP-Release-Pipeline |
 | [0.1.0](REL-0.1.0.md) | Released | Walking skeleton; EP-Plan-Engine |

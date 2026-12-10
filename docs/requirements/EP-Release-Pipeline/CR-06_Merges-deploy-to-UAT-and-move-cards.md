@@ -53,4 +53,25 @@ This change is complete when merging a story PR into `release/<version>` deploys
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built**
+- `deploy-uat.yml` also runs on a push to `release/**`, with the same `paths-ignore` list as `publish.yml` (docs-only pushes skip). Its first job runs `push-check`, which skips the deploy with the Req 2 notice when a newer release branch is open; the button always deploys. After the rc tag is pushed, a last step runs `uat-cards`.
+- `publish.yml` gets a last step, `release-cards`.
+- `.github/scripts/release.mjs` gains the rules (`checkPush`, `cardsFromPrs`, `previousRcTag`, `prNumbersFromSubjects`, `splitReleaseItems`) and the commands `push-check`, `uat-cards`, `release-cards`. The new `.github/scripts/board.mjs` is the only file that talks to GitHub's board (through `gh`). `.github/board.json` holds the names (also the marker Story Stick reads to know CR-06 is live).
+- `docs/deployment.md` mentions the new triggers and `PROJECT_TOKEN`.
+
+**Choices the story left open**
+- *Which PRs are "in a build":* the commits on the branch's first-parent line between the previous rc tag and this one, read from their subjects (a squash merge ends `(#n)`, a merge commit reads `Merge pull request #n`). The first rc of a version starts from `origin/main`. A commit with no PR number (a direct push) is ignored. This also covers runs GitHub drops while another is waiting: the next run's range includes their PRs.
+- *Concurrency:* one group per branch (`deploy-uat-<ref>`), as Req 1 says, so a button run on a patch branch is not held up by the main release, and the other way round.
+- *One token:* `PROJECT_TOKEN` does all the board work (reading PR bodies, moving cards, closing issues), so the jobs gain no extra permissions.
+- *Release re-runs:* `release-cards` also runs when `publish.yml` is re-run (`rebuild`). Cards already Done are listed as "Already Done", not as "didn't ship", so a retry after a board failure is clean.
+- *Only issues count:* pull requests and draft items on the board are ignored.
+- *Board errors:* any failure (no token, GitHub refuses, missing `board.json`) is written to the run summary and the script exits 0; the step is also `continue-on-error`. A card that can't be moved is listed with the reason and the rest still move.
+
+**Not done / to know**
+- The GitHub calls (`board.mjs`) have no automated test; they can't run without a real board. I ran each against the live board with my own login: list issues, find a card's item, read a PR body, and a no-op status set on this card. The first real proof is AC7: the next story merged into `release/0.3.0`.
+- `PROJECT_TOKEN` must exist as a repo secret for cards to move; until it does, deploys still work and the summary says so (AC6).
+
+**Tests (`node --test .github/scripts/`, 38 pass)**
+- AC1 `CR06_AC1_…` cards from PR bodies; AC2 `CR06_AC2_…` previous rc, PR numbers from subjects, and a real git history between two rc tags; AC3 `CR06_AC3_…` rule and the `push-check` command; AC4 `CR06_AC4_…` release filtering; AC5 `CR06_AC5_…` the push trigger's ignore list equals `publish.yml`'s; AC6 `CR06_AC6_…` no token, plus another board failure, both pass with the notice.
+- AC7 is Robert's post-merge check in UAT.

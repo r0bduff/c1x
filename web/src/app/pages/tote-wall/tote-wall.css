@@ -16,6 +16,7 @@
 }
 
 .tab {
+  position: relative; /* keeps the .sr-only text inside the strip; loose, it widens the page on phones */
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -112,7 +113,31 @@ h1 {
 
 .value {
   min-width: 48px;
-  text-align: center;
+}
+
+/* A fieldset only so one `disabled` turns every input off. */
+.inputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.inputs p {
+  margin: 0;
+}
+
+.inputs .field {
+  opacity: 0.55;
+}
+
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 /* Measurements in inputs use the mono dimension face (the global .input style sets the body font). */
@@ -181,18 +206,40 @@ h1 {
   cursor: pointer;
 }
 
+.view-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .view-btn[aria-pressed='true'] {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
 }
 
-.muted {
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-8);
+  row-gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   color: var(--graphite);
+}
+
+.summary li:not(:last-child)::after {
+  content: '·';
+  margin-left: var(--space-8);
+}
+
+.summary-label {
+  text-transform: lowercase;
 }
 
 .frame {
   position: relative;
+  box-sizing: border-box;
   width: 100%;
   aspect-ratio: 16 / 10;
   background: var(--surface-raised);
@@ -223,9 +270,12 @@ h1 {
   line-height: 1.1;
 }
 
-.rails {
+.tables {
   flex: 1 1 260px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
 }
 
 table {
@@ -305,6 +355,8 @@ td {
   white-space: nowrap;
 }
 
+/* Phones (MV-D10): one column, model first. The two panels dissolve so their pieces can be ordered:
+   name, view pills, model, summary, warnings, tables, inputs, shop buttons. */
 @media (max-width: 899.98px) {
   .page {
     padding-inline: var(--space-16);
@@ -314,14 +366,48 @@ td {
     padding: 10px;
   }
 
-  .settings {
-    max-width: none;
-    border-right: 0;
-    border-bottom: 1px solid var(--hairline);
-    padding: var(--space-24);
+  .sheet {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--space-24);
+    padding: var(--space-24) var(--space-16);
   }
 
-  .preview {
-    padding: var(--space-24) var(--space-16);
+  .settings,
+  .preview,
+  .preview-bar,
+  .outputs {
+    display: contents;
+  }
+
+  .views {
+    order: 1;
+  }
+
+  .frame {
+    order: 2;
+    aspect-ratio: 4 / 3;
+  }
+
+  .summary {
+    order: 3;
+  }
+
+  .warnings {
+    order: 4;
+  }
+
+  .tables {
+    order: 5;
+    flex: none;
+  }
+
+  .inputs {
+    order: 6;
+  }
+
+  .shop {
+    order: 7;
+    flex: none;
   }
 }

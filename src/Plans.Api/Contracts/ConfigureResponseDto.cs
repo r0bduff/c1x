@@ -54,6 +54,12 @@ public sealed record ConfigureResponseDto
     /// <summary>Empty when <c>invalid</c>.</summary>
     public required IReadOnlyList<SummaryValueDto> Summary { get; init; }
 
+    /// <summary>
+    /// How big the whole build really is, measured on the finished parts (CR-11). Null when
+    /// <c>invalid</c> (there are no parts).
+    /// </summary>
+    public required ExtentDto? Extent { get; init; }
+
     /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
     public static ConfigureResponseDto From(ConfigureResult result)
     {
@@ -73,8 +79,23 @@ public sealed record ConfigureResponseDto
             Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
+            Extent = model?.Extent is { } extent ? ExtentDto.From(extent) : null,
         };
     }
+}
+
+/// <summary>
+/// The overall size of the build (CR-11): its minimum corner and size in decimal inches, and the
+/// width (X), height (Y) and depth (Z) as a tape measure reads them, e.g. <c>91 1/2"</c>.
+/// </summary>
+public sealed record ExtentDto(Vec3Dto Min, Vec3Dto Size, string WidthText, string HeightText, string DepthText)
+{
+    public static ExtentDto From(PlanExtent extent) => new(
+        Vec3Dto.From(extent.Min),
+        Vec3Dto.From(extent.Size),
+        DisplayText.Inches(extent.Size.X),
+        DisplayText.Inches(extent.Size.Y),
+        DisplayText.Inches(extent.Size.Z));
 }
 
 /// <summary>Which plan version answered.</summary>

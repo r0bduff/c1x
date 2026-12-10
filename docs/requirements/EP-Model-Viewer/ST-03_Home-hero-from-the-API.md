@@ -40,10 +40,26 @@ This story is complete when the home page lists live plans from the API, draws e
 3. **ST-03.AC3** With the configure call failing, the empty state shows and no error escapes to the console as unhandled.
 4. **ST-03.AC4** No file in `web/` imports `demo-tote-wall`.
 5. **ST-03.AC5** Browser tests (ST-05), with the recorded fixture: on the phone project the text comes before the model, the model fills the width, a vertical swipe over the model scrolls the page, and there is no sideways scroll; on the desktop project the model sits to the right of the text. Both: no console errors. PR screenshots at both sizes.
-6. **ST-03.AC6** Manual check in UAT (release 0.3.0), on Robert's phone and on a desktop: `/` shows the braced default tote wall within 3 s, and its width matches the API's `overallWidth` (91½ in).
+6. **ST-03.AC6** Manual check in UAT (release 0.3.0), on Robert's phone and on a desktop: `/` shows the braced default tote wall within 3 s, and its width matches the API's `overallWidth` (`91 1/2"`).
 
 ## Questions
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (`web/src/app/pages/home/`): the switcher lists the live plans from `GET /api/v1/plans` plus the two placeholders; the hero draws the picked plan's default build from the configure call, asked once per plan and kept. On phones the model is full width, 360px tall, and ignores touch. The home page no longer uses demo data.
+
+**Decisions the story left open**
+- While loading, the viewer is not on the page yet (so it can't show the "taking a break" message early). Its space, the button row and the switcher are held open so nothing jumps.
+- If the plan list fails or has no live plan, the empty state shows and the switcher and button are left out: there is no plan to name or link to. The header's links still work.
+- Requirement 7 ("doesn't catch touch") is followed for the home page on phones, so a finger can't turn that model. SPEC "Home" and MV-D10 describe a sideways drag turning the viewer; that still applies on `/tote-wall` and to the home page on desktop.
+- A failed configure call is not retried until the page is reloaded.
+
+**Not done**
+- `demo-tote-wall.ts` still exists, because `/tote-wall` uses it until ST-04. Per requirement 6 the story that merges second deletes it, so AC4 and "Verified when" 3 are met by ST-04.
+- AC6 is a manual check in UAT.
+
+**Tests**
+- AC1, AC2, AC3, requirements 1, 3, 5: `web/src/app/pages/home/home.spec.ts`.
+- AC4: partly (see Not done); `home.ts` has no demo import.
+- AC5: `web/e2e/home.spec.ts` (phone and desktop), with `web/src/testing/fixtures/plans.json` (hand-written from the plan's metadata) and `tote-wall-default.json`.
+- AC6: manual, UAT release 0.3.0.

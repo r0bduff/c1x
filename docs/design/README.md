@@ -14,7 +14,7 @@ Approved brand and screen designs for the C1X front end. Unzip into the repo at 
 | `brand/c1x-tokens.css` | Every token as a CSS custom property, plus the Google Fonts import and `.type-*` classes. Goes in `web/src/styles/` and is imported first. |
 | `brand/tokens.json` | The same tokens as data, each with a usage note (handy for three.js materials). |
 | `brand/logos/` | `cut-once-logo*` (saw blade: site header), `c1x-banner*` (footer), `cut-once-banner*` (spare). `-on-dark` versions for dark grounds. |
-| `brand/favicon/` | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` (180), `icon-512.png` (web manifest). Goes in `web/public/`. |
+| `brand/favicon/` | `favicon.svg`, `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png` (180), `icon-512.png`, all made from the C1X banner logo (EP-Model-Viewer/CR-11). Goes in `web/public/`. |
 | `mockups/home.mockup.html` | Home: grid opener with the plan switcher, "What you take to the shop", the "Built with C1X" strip, About with the tip card, the footer, the header and the phone menu. |
 | `mockups/configurator.mockup.html` | The open plan folder: settings, the 3D view, outputs. |
 | `mockups/share-your-build.mockup.html` | The "Show us your build" form. |
@@ -28,4 +28,4 @@ Approved brand and screen designs for the C1X front end. Unzip into the repo at 
 ## Update CLAUDE.md
 If its brand line still describes the old yellow and red logo, replace it with:
 
-> **Brand:** see `docs/design/` (start with `README.md`). Short name C1X; saw-blade "Cut Once" logo top-left in the site header, C1X banner in the footer, C1X icon for the favicon. Orange #F47A3C on off-white #FBFBF8, charcoal plan folders, pill-rounded controls, a drafting-grid home opener. Always use the tokens in `docs/design/brand/c1x-tokens.css`.
+> **Brand:** see `docs/design/` (start with `README.md`). Short name C1X; saw-blade "Cut Once" logo top-left in the site header, C1X banner in the footer and as the favicon. Orange #F47A3C on off-white #FBFBF8, charcoal plan folders, pill-rounded controls, a drafting-grid home opener. Always use the tokens in `docs/design/brand/c1x-tokens.css`.

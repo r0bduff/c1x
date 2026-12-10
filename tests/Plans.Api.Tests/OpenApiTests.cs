@@ -35,7 +35,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "inputs", "notices", "validation", "reference", "parts", "hardware", "steps", "summary"],
+            ["plan", "outcome", "inputs", "notices", "validation", "reference", "parts", "hardware", "steps", "summary", "extent"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
@@ -84,7 +84,7 @@ public class OpenApiTests
         var role = Schema(document, "PartRole");
         Assert.Equal("string", role.Str("type"));
         Assert.Equal(["cut", "reference"], role.Items("enum").Select(e => e.GetString()));
-        Assert.Equal(["in", "count", "sqft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
+        Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
     }
 
     [Fact]
@@ -105,6 +105,27 @@ public class OpenApiTests
     }
 
     [Fact]
+    public async Task CR11_AC3_TheConfigureResponseSchemaHasExtent()
+    {
+        var document = await Document();
+        var response = Schema(document, "ConfigureResponseDto");
+
+        // Always present on the wire, and null when the result is invalid.
+        Assert.Contains("extent", Required(response));
+        var extent = response.GetProperty("properties").GetProperty("extent");
+        Assert.Contains(extent.Items("oneOf"), s => s.TryGetProperty("type", out var t) && t.GetString() == "null");
+        var reference = Assert.Single(extent.Items("oneOf"), s => s.TryGetProperty("$ref", out _));
+
+        var schema = Schema(document, RefName(reference));
+        Assert.Equal(["min", "size", "widthText", "heightText", "depthText"], Required(schema));
+        var properties = schema.GetProperty("properties");
+        Assert.Equal("Vec3Dto", RefName(properties.GetProperty("min")));
+        Assert.Equal("Vec3Dto", RefName(properties.GetProperty("size")));
+        foreach (var text in new[] { "widthText", "heightText", "depthText" })
+            Assert.Equal("string", properties.GetProperty(text).Str("type"));
+    }
+
+    [Fact]
     public async Task ST08_Req5_TheRequestTakesStringValues()
     {
         var document = await Document();
@@ -112,6 +133,23 @@ public class OpenApiTests
 
         Assert.Equal("string", request.GetProperty("inputs").GetProperty("additionalProperties").Str("type"));
         Assert.Equal(["integer", "null"], request.GetProperty("version").Items("type").Select(t => t.GetString()).Order());
+    }
+
+    [Fact]
+    public async Task CR10_Req4_ThePlanDetailSchemaHasShowcase()
+    {
+        var document = await Document();
+        var detail = Schema(document, "PlanDetailDto");
+
+        Assert.Contains("showcase", Required(detail));
+        var showcase = detail.GetProperty("properties").GetProperty("showcase");
+        Assert.Equal("array", showcase.Str("type"));
+
+        var preset = Schema(document, RefName(showcase.GetProperty("items")));
+        Assert.Equal(["name", "inputs"], Required(preset));
+        Assert.Equal("string", preset.GetProperty("properties").GetProperty("name").Str("type"));
+        Assert.Equal("string", preset.GetProperty("properties").GetProperty("inputs")
+            .GetProperty("additionalProperties").Str("type"));
     }
 
     [Fact]

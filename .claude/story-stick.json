@@ -78,6 +78,10 @@
       "command": "cd web && npx ng test --watch=false"
     },
     {
+      "name": "web api checks",
+      "command": "npm --prefix web run api:test"
+    },
+    {
       "name": "release scripts",
       "command": "node --test .github/scripts/"
     }
@@ -88,8 +92,8 @@
     "health": "/api/v1/health",
     "smokeCommand": "dotnet test tests/Plans.Uat.Tests",
     "pages": [
-      "/",
-      "/tote-wall"
+      ".",
+      "tote-wall"
     ]
   },
   "production": {
