@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Version | 0.3.0 |
-| Status | Approved |
+| Status | Released |
 | Branch | `release/0.3.0` (create from `main` after 0.2.0 is released) |
 | Previous release | 0.2.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.2.0`) |
-| Released | – |
+| Released | 2026-12-10, `43ee100` |
 
 ## Scope
 - First release through UAT. The branch is created right after 0.2.0 ships; its first build, `0.3.0-rc.1`, is 0.2.0 plus the version bump and exists to prove the pipeline: Gates RP-G1 (UAT live behind Access) and RP-G2 (QA smoke check passes).
