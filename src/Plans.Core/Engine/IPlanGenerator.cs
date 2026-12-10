@@ -25,6 +25,16 @@ public interface IPlanGenerator
     IReadOnlyList<string> StockIds { get; }
 
     /// <summary>
+    /// Optional example builds, in the order to show them (CR-10): at most
+    /// <see cref="ShowcasePreset.MaxPerPlan"/>. A plan that declares none needn't mention this.
+    /// </summary>
+    /// <remarks>
+    /// Declare it on the class that lists <see cref="IPlanGenerator"/>. A property added only on a
+    /// subclass doesn't replace this default (a C# rule for default interface members).
+    /// </remarks>
+    IReadOnlyList<ShowcasePreset> Showcase => [];
+
+    /// <summary>
     /// The plan's own checks, as data (PE-D14): never throw for bad input. Any
     /// <see cref="ValidationSeverity.Error"/> stops <see cref="Generate"/> from being called;
     /// warnings are returned alongside the result.

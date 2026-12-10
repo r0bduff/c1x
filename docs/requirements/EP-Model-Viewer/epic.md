@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Ready: ST-01–ST-05 written (2026-12-07), ST-06–ST-10 added 2026-12-08; phones first (MV-D10) |
+| Status | Ready: ST-01–ST-05 written (2026-12-07), ST-06–ST-10 added 2026-12-08; CR-11 (site icon) added 2026-12-08, Backlog; CR-12 (tote look) added 2026-12-08; phones first (MV-D10) |
 | Release | [0.3.0](../releases/REL-0.3.0.md), with EP-Tote-Wall: the proof of concept that the back end and front end work together |
 | Branch | none: stories branch from and PR into `release/0.3.0` (RP-D22) |
 | Agents | Front end |
@@ -43,6 +43,11 @@ Today the home page and `/tote-wall` draw hard-coded demo data (`demo-tote-wall.
 | [ST-08](ST-08_Home-showcase.md) | The home page model changes builds as it spins | Front end | Ready (needs ST-03, ST-07, EP-Plan-Engine CR-10, EP-Tote-Wall ST-05) |
 | [ST-09](ST-09_Dimension-lines.md) | Height, width and depth lines on the tote wall page | Front end | Ready (needs ST-04, ST-06, ST-07, EP-Plan-Engine CR-11) |
 | [ST-10](ST-10_Tap-a-tote-to-pull-it-out.md) | Tap a tote to slide it out and see its size | Front end | Ready (needs ST-04, ST-07, EP-Tote-Wall ST-05) |
+| [CR-11](CR-11_Favicon-from-the-C1X-banner.md) | Tab and home-screen icon from the C1X banner | Front end | Backlog |
+| [CR-12](CR-12_Totes-that-look-like-totes.md) | Totes that look like real totes (→ ST-02) | Front end | Ready (needs ST-02) |
+| [CR-13](CR-13_Faster-model-browser-tests.md) | Faster browser tests for the 3D model (→ ST-05) | Front end | Backlog (follow-up from CR-12's review; needs CR-12) |
+| [CR-14](CR-14_Viewer-tests-well-inside-the-limit.md) | Two slow model browser tests finish well inside the limit (→ ST-06, ST-07) | Front end | Backlog (follow-up from CR-13's review; needs CR-13) |
+| [CR-15](CR-15_No-build-caption-on-the-home-page.md) | No build caption on the home page (→ ST-08) | Front end | Ready, 0.3.0 (Robert, 2026-12-10) |
 
 ## Release
 Ships in 0.3.0 with EP-Tote-Wall and EP-Plan-Engine CR-09, through UAT. Live, the home page and `/tote-wall` show the real default tote wall; `/tote-wall`'s inputs stay disabled ("Adjusting comes next") until EP-Configurator ships in 0.4.0. Gate TW-G2 (Robert reviews the model) can use ST-03/ST-04 locally or in UAT.

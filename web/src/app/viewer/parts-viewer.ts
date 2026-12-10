@@ -1,33 +1,160 @@
 import {
   Component,
   DestroyRef,
+  computed,
   ElementRef,
   afterNextRender,
   effect,
   inject,
   input,
+  linkedSignal,
+  signal,
+  untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
+import type { Axis, Extent, Part } from '../api/models';
+import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
-import { ViewerBox, ViewerMode, ViewerPreset } from './viewer-box';
+import { ViewerMode, ViewerPreset } from './viewer-types';
 
 /**
- * Generic 3D parts viewer. Give it boxes; it draws, assembles and spins them.
- * PROOF OF CONCEPT: a port of docs/design/reference/parts-viewer.js, to be built out properly in M3.
+ * Generic 3D parts viewer: give it the API's part list and it draws, assembles and spins the build.
+ * It knows nothing about any plan (ADR 1): every shape, place, turn and look comes from the parts' own fields.
+ * With no parts, or when told the load failed, it shows a quiet message and never draws stand-in geometry (MV-D5).
  *
- * Usage: <app-parts-viewer [boxes]="boxes" [overallWidth]="114" mode="hero" label="3D model of ..." />
+ * The camera and the orange dimension lines follow the response's `extent` (the finished parts' overall size), and
+ * each line is labelled with the extent's text for it (ST-06, ST-09): `hero` mode draws just the floor width line,
+ * `drag` mode all three by view. The viewer does no size maths of its own.
+ *
+ * Give it new `parts` and `extent` and it changes in place (ST-07): parts are matched by id, kept ones move and
+ * resize, new ones arrive, gone ones fade, and the camera eases to centre and fit the new extent, keeping the
+ * user's spin. With reduced motion the change lands in one frame.
+ *
+ * Usage: <app-parts-viewer [parts]="response.parts" [extent]="response.extent" mode="hero" label="3D model of ..." />
  */
 @Component({
   selector: 'app-parts-viewer',
-  template: `<canvas #canvas role="img" [attr.aria-label]="label()"></canvas>`,
+  template: `
+    <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty()"></canvas>
+    <!-- The scene moves each onto its dimension line (width, height, depth, in that order) and hides the ones
+         that aren't showing. Hidden from screen readers: the page's summary says the same. -->
+    @for (d of dimensions; track d) {
+      <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty()">{{ text(d) }}</span>
+    }
+    <!-- ST-10: what a tapped container is. The scene places it beside the part (a bottom sheet on phones, by CSS). -->
+    <div #popup class="popup" role="dialog" [attr.aria-label]="open()?.name" [hidden]="!open()">
+      <div class="popup-text">
+        <b class="type-body">{{ open()?.name }}</b>
+        <span class="type-dimension">{{ open()?.size }}</span>
+      </div>
+      <button type="button" class="popup-close" aria-label="Close" (click)="close()">&times;</button>
+    </div>
+    @if (empty()) {
+      <p class="empty type-body">The model is taking a break. Try again in a moment.</p>
+    }
+  `,
   styles: `
-    :host { display: block; width: 100%; height: 100%; }
-    canvas { display: block; width: 100%; height: 100%; }
+    :host {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    canvas[hidden] {
+      display: none;
+    }
+    .dimension {
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0; /* the scene shows it once it has placed it */
+      pointer-events: none;
+      white-space: nowrap;
+      color: var(--orange-ink);
+      /* A label can sit over the rack (and the home one shows even behind it), so it carries its own backing. */
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      padding: 0 var(--space-8);
+    }
+    .dimension[hidden] {
+      display: none;
+    }
+    .popup {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translate(var(--popup-x, 0), var(--popup-y, 0));
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      max-width: min(420px, calc(100% - 2 * var(--space-8))); /* the size fits on one line */
+      padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+      color: var(--ink);
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+    }
+    .popup[hidden] {
+      display: none;
+    }
+    .popup-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .popup-close {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: inherit;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .popup-close:hover {
+      background: var(--hairline);
+    }
+    /* A phone: a bottom sheet over the lower canvas, inside a 360 px screen. */
+    @media (max-width: 599.98px) {
+      .popup {
+        transform: none;
+        top: auto;
+        left: var(--space-8);
+        right: var(--space-8);
+        bottom: var(--space-8);
+        max-width: none;
+        justify-content: space-between;
+      }
+    }
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 16px;
+      text-align: center;
+      color: var(--graphite);
+    }
   `,
 })
 export class PartsViewer {
-  readonly boxes = input.required<ViewerBox[]>();
-  readonly overallWidth = input.required<number>();
+  readonly parts = input.required<Part[]>();
+  /** The build's overall size from the engine, from the same response as the parts. Null shows the quiet message. */
+  readonly extent = input.required<Extent | null>();
+  /** True when the parts couldn't be loaded: shows the quiet message instead of the model. */
+  readonly failed = input(false);
   readonly mode = input<ViewerMode>('hero');
   /** Text for screen readers, since the canvas itself has no words. */
   readonly label = input('3D model');
@@ -36,40 +163,86 @@ export class PartsViewer {
   /** Scale the model away, e.g. while the home switcher shows a plan that isn't ready. */
   readonly hidden = input(false);
 
+  /** The drawing couldn't start (no WebGL, or three.js didn't download): the same quiet message. */
+  private readonly cannotDraw = signal(false);
+  /** The extent the labels read: the input's, until a browser test hands the model another through the event below. */
+  private readonly labelled = linkedSignal(() => this.extent());
+  protected readonly empty = computed(
+    () => this.failed() || this.cannotDraw() || this.parts().length === 0 || !this.extent(),
+  );
+
+  /** The container pulled out right now, as the pop-up words it (ST-10). */
+  protected readonly open = signal<{ name: string; size: string } | null>(null);
+
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly popup = viewChild.required<ElementRef<HTMLElement>>('popup');
+  protected readonly dimensions: Dimension[] = ['width', 'height', 'depth'];
+  private readonly dimension = viewChildren<ElementRef<HTMLElement>>('dimension');
   private scene?: PartsScene;
+  private preset?: ViewerPreset;
+  private starting = false;
   private destroyed = false;
+  /** Set once the canvas is within 200px of the screen: three.js is only downloaded then. */
+  private readonly near = signal(false);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
 
     // afterNextRender: runs once, in the browser only, after the canvas exists in the page.
     afterNextRender(() => {
-      const canvas = this.canvas().nativeElement;
-      // Only download three.js when the viewer is near the screen.
       const nearScreen = new IntersectionObserver(
-        async ([entry]) => {
+        ([entry]) => {
           if (!entry.isIntersecting) return;
           nearScreen.disconnect();
-          const { createPartsScene } = await import('./parts-scene');
-          if (this.destroyed) return;
-          const scene = createPartsScene(canvas, this.mode());
-          scene.setBoxes(this.boxes(), this.overallWidth());
-          scene.setOffsetX(this.offsetX());
-          scene.setHidden(this.hidden());
-          this.scene = scene;
+          this.near.set(true);
         },
         { rootMargin: '200px' },
       );
-      nearScreen.observe(canvas);
+      nearScreen.observe(this.canvas().nativeElement);
       destroyRef.onDestroy(() => nearScreen.disconnect());
+
+      // For browser tests only: no page can change the model yet (ST-08 and EP-Configurator will, through
+      // the inputs above), so a test hands the drawn model a new build with this event (ST-07.AC5).
+      this.canvas().nativeElement.addEventListener('c1x:set-model', (e) => {
+        const detail = (e as CustomEvent<{ parts: Part[]; extent: Extent | null } | null>).detail;
+        if (!Array.isArray(detail?.parts)) return;
+        this.labelled.set(detail.extent);
+        this.close();
+        this.scene?.setParts(detail.parts, detail.extent);
+      });
+      // For browser tests only: says where a part is on screen, so a test can tap it (ST-10).
+      this.canvas().nativeElement.addEventListener('c1x:locate', (e) => {
+        const at = this.scene?.screenPointOf((e as CustomEvent<string>).detail);
+        this.canvas().nativeElement.dataset['at'] = at ? `${at.x},${at.y}` : '';
+      });
+
+      // Anything outside the model and its pop-up closes the pop-up; so does Escape. (A tap inside the model is the scene's.)
+      const away = (e: PointerEvent) => {
+        const target = e.target as Node;
+        if (this.open() && target !== this.canvas().nativeElement && !this.popup().nativeElement.contains(target)) this.close();
+      };
+      const escape = (e: KeyboardEvent) => e.key === 'Escape' && this.open() && this.close();
+      document.addEventListener('pointerdown', away);
+      document.addEventListener('keydown', escape);
+      destroyRef.onDestroy(() => {
+        document.removeEventListener('pointerdown', away);
+        document.removeEventListener('keydown', escape);
+      });
     });
 
     // Each effect re-runs when the inputs it reads change, and pushes the new value into the scene.
     effect(() => {
-      const boxes = this.boxes();
-      const width = this.overallWidth();
-      this.scene?.setBoxes(boxes, width);
+      const parts = this.empty() ? [] : this.parts();
+      const extent = this.extent(); // read before the guard so an extent change always re-runs this
+      if (!this.near()) return;
+      if (this.scene) this.scene.setParts(parts, extent);
+      else if (parts.length > 0) void this.start();
+    });
+    // A new build replaces the parts, so whatever was pulled out goes back (ST-10).
+    effect(() => {
+      this.parts();
+      this.extent();
+      untracked(() => this.close());
     });
     effect(() => this.scene?.setOffsetX(this.offsetX()));
     effect(() => this.scene?.setHidden(this.hidden()));
@@ -80,8 +253,63 @@ export class PartsViewer {
     });
   }
 
+  private async start(): Promise<void> {
+    if (this.starting) return;
+    this.starting = true;
+    try {
+      const { createPartsScene } = await import('./parts-scene');
+      if (this.destroyed) return;
+      const labels = Object.fromEntries(
+        this.dimensions.map((d, i) => [d, this.dimension()[i].nativeElement]),
+      ) as Record<Dimension, HTMLElement>;
+      const scene = createPartsScene(this.canvas().nativeElement, this.mode(), labels, {
+        popup: this.popup().nativeElement,
+        picked: (id) => {
+          this.open.set(id ? this.describe(id) : null);
+          if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
+        },
+      });
+      // Whatever the inputs are by now, not when we started.
+      scene.setParts(this.empty() ? [] : this.parts(), this.extent());
+      scene.setOffsetX(this.offsetX());
+      scene.setHidden(this.hidden());
+      if (this.preset) scene.setView(this.preset); // a button pressed while three.js was downloading
+      this.scene = scene;
+      this.canvas().nativeElement.dataset['ready'] = ''; // for browser tests: the model is up
+    } catch {
+      // shortcut: no retry, since a missing WebGL won't fix itself; a reload tries again.
+      this.cannotDraw.set(true);
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  /** The API's text for a dimension, with " in" added if it came without a unit. */
+  protected text(d: Dimension): string {
+    const e = this.labelled();
+    const t = e ? { width: e.widthText, height: e.heightText, depth: e.depthText }[d] : '';
+    return /\d$/.test(t) ? `${t} in` : t;
+  }
+
+  /** The part's name, and its size across the world's X (wide), Z (deep) and Y (tall) from the API's own texts. */
+  private describe(id: string): { name: string; size: string } | null {
+    const part = this.parts().find((p) => p.id === id);
+    if (!part) return null;
+    const text = { length: part.lengthText, width: part.widthText, thickness: part.thicknessText };
+    const along = (axis: Axis) => text[part.orientation[axis]];
+    return { name: part.name, size: `${along('x')} wide × ${along('z')} deep × ${along('y')} tall` };
+  }
+
+  /** Closes the pop-up and slides what was pulled out back in. */
+  protected close(): void {
+    this.open.set(null);
+    this.scene?.putBack();
+  }
+
   /** For the configurator's 3D / Front / Side buttons. */
   setView(preset: ViewerPreset): void {
+    this.preset = preset;
+    this.close();
     this.scene?.setView(preset);
   }
 }

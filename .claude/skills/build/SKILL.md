@@ -42,8 +42,14 @@ its fix list is the work. Nothing else unless the story needs it.
 ### 5. Implement
 
 - Build only what the story says. Anything else is a follow-up card (`rules.md`, Follow-ups).
+- **Code the ponytail way** (the ponytail plugin, level `full`; its startup hook turns it on). Not
+  loaded? Follow its rule anyway: the smallest change that fully solves the story; reuse what the
+  codebase, standard library or an installed package already has before writing new code; no options,
+  layers or "for later" code nobody asked for; never cut validation, error handling, security or
+  accessibility.
 - **Lane:** the card's Agent field. Back end stays out of `web/` (unless the story names a `web/`
-  file); Front end works in `web/`. Respect the layer rules in `CLAUDE.md`.
+  file), except the generated API client in `web/src/app/api/`, which a back-end change to the API
+  must regenerate and commit (`run-checks`' api client check says when); Front end works in `web/`. Respect the layer rules in `CLAUDE.md`.
 - **Tests prove the ACs:** each AC gets a test named after it (`ST02_AC3_…`, `DF007_…`); golden cases
   are loaded from `golden-cases.json`, never copied. Front-end stories add Playwright tests at phone
   (375×812, touch) and desktop (1280×800) and take screenshots of every screen touched, both sizes.
@@ -71,7 +77,7 @@ Checked
 Next
 - Review runs in a separate session. PR: <link> into release/<version>
 Steps the agent does
-- review: acceptance criteria, code review at the card's tier, security check if needed, merge into release/<version>; the loop then deploys UAT
+- review: acceptance criteria, code review at the card's tier, security check if needed, merge into release/<version>; the merge deploys UAT
 Steps you must do
 - nothing required from you
 ```

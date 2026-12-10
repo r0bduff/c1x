@@ -51,6 +51,8 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-09](CR-09_Feet-summary-unit.md) | Feet as a summary unit (→ ST-03, ST-08), for release 0.3.0 | Back end | Ready |
 | [CR-10](CR-10_Showcase-presets.md) | Plans can name a few showcase builds (→ ST-05, ST-08), for release 0.3.0 | Back end | Ready |
 | [CR-11](CR-11_Overall-extent.md) | The result says how big the whole build really is (→ ST-03, ST-08), for release 0.3.0 | Back end | Ready |
+| [CR-12](CR-12_Tote-wall-extent-check.md) | The default tote wall's overall size is checked against its summary (→ CR-11), follow-up from #41, release not set | Back end | Backlog |
+| [CR-13](CR-13_Feet-and-inches.md) | Big sizes and board lengths read in feet and inches (→ ST-02, ST-03, ST-08, CR-09, CR-11), for release 0.4.0 | Back end | Proposed |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

@@ -4,12 +4,12 @@ description: "Step: security review of the current branch's changes against a ba
 allowed-tools: Bash(git diff:*), Bash(git status:*), Bash(git log:*), Bash(git show:*), Bash(git remote show:*), Read, Glob, Grep, LS, Task, Agent
 ---
 
-<!-- Prompt below is Anthropic's security-review.md from github.com/anthropics/claude-code-security-review (MIT, see THIRD_PARTY_NOTICES.md), with a C1X section added before START ANALYSIS. The base is an argument (the diff used to be injected against origin/HEAD = main, which made every story PR re-review the whole release). -->
+<!-- Prompt below is Anthropic's security-review.md from github.com/anthropics/claude-code-security-review (MIT, see THIRD_PARTY_NOTICES.md), with a C1X section added before START ANALYSIS and its last line scoped to standalone runs. The base is an argument: injected against origin/HEAD (main), every story PR re-reviewed the whole release. -->
 
 
 You are a senior security engineer conducting a focused security review of the changes on this branch.
 
-Arguments: $ARGUMENTS — the base to compare with: the PR's base branch (e.g. `origin/release/0.3.0`)
+Arguments: $ARGUMENTS — the base to compare with: the PR's base branch (e.g. `origin/release/0.4.0`)
 when reviewing a story or fix PR; `origin/main` for a whole release. Default `origin/HEAD`.
 
 First run these yourself, with <base> from the arguments:
@@ -184,8 +184,11 @@ START ANALYSIS:
 
 Begin your analysis now. Do this in 3 steps:
 
-1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above.
+1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above and the diff from the last command.
 2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions.
 3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8.
 
-Your final reply must contain the markdown report and nothing else.
+When this skill runs on its own, your final reply must contain the markdown report and nothing else.
+When it runs as a step of another workflow (`review-code`, inside `review` or `build`), the report is
+that step's result, not the end of the session: hand it back and carry on with the calling
+workflow's next step.

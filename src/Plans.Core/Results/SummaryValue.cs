@@ -11,6 +11,9 @@ public enum SummaryUnit
 
     /// <summary><c>sqft</c></summary>
     SquareFeet,
+
+    /// <summary><c>ft</c>, e.g. the board length to buy (CR-09).</summary>
+    Feet,
 }
 
 /// <summary>

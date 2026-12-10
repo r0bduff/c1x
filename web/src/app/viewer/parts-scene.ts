@@ -4,14 +4,14 @@
  * stays out of the first download and only loads when a viewer is about to appear.
  */
 import * as THREE from 'three';
-import { ViewerBox, ViewerMode, ViewerPreset } from './viewer-box';
+import type { Extent, Part } from '../api/models';
+import { Dimension, FOV, cameraDistance, dimensionLines } from './framing';
+import { ModelStage } from './model-stage';
+import { Look, createLook } from './part-shapes';
+import { ViewerMode, ViewerPreset } from './viewer-types';
 
-// three.js needs numbers, not CSS variables. Each matches a brand token (docs/design/brand/tokens.json).
+// three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
 const COLORS = {
-  lumber: 0xc9a46a, // --pine
-  edge: 0x55575b, // --graphite
-  contextBody: 0x3a3b3f, // charcoal tote body
-  contextLid: 0xf47a3c, // --orange
   dimension: 0xf47a3c, // --orange
   gridMajor: 0xd9d7d0, // --hairline
   gridMinor: 0xe8e6e0,
@@ -19,35 +19,67 @@ const COLORS = {
 
 const AUTO_SPIN = 0.18; // radians per second
 const START_ANGLE = -0.5;
-/** Bounding-sphere radius (in) of the golden 5 bay × 5 row wall plus its floor dimension line; the camera framing was tuned on it. */
-const GOLDEN_RADIUS = 72.5;
 const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2 };
+const DIMENSIONS: Dimension[] = ['width', 'height', 'depth'];
+// Which dimension lines each view shows (ST-09): the ones that lie across the view, not along the line of sight.
+const SHOWN: Record<ViewerPreset, Dimension[]> = {
+  iso: DIMENSIONS,
+  front: ['width', 'height'],
+  side: ['depth', 'height'],
+};
+
+interface DrawnLine {
+  points: THREE.BufferAttribute;
+  geometry: THREE.BufferGeometry;
+  object: THREE.LineSegments;
+  /** In the model's own space: where the label sits. */
+  middle: THREE.Vector3;
+}
 
 export interface PartsScene {
-  setBoxes(boxes: ViewerBox[], overallWidth: number): void;
+  /**
+   * The parts to draw and the engine's extent of them: the camera and the dimension lines follow the extent.
+   * The first build arrives part by part; a later one morphs from what is there, by part id (ST-07).
+   */
+  setParts(parts: Part[], extent: Extent | null): void;
   setView(preset: ViewerPreset): void;
   /** Sideways shift in inches (home desktop: 48, phones: 0). Eases into place. */
   setOffsetX(inches: number): void;
   /** Scale the model away (true) or back (false), e.g. when the home switcher shows a plan that isn't ready. */
   setHidden(hidden: boolean): void;
+  /** Slides whatever is pulled out back in (the page closing its pop-up). */
+  putBack(): void;
+  /** Where the part is on screen, in canvas pixels, or null when it isn't drawn. For browser tests. */
+  screenPointOf(id: string): { x: number; y: number } | null;
   dispose(): void;
 }
 
-interface AnimatedPart {
-  holder: THREE.Group;
-  home: THREE.Vector3;
-  height: number;
-  assemble: ViewerBox['assemble'];
-  delay: number;
+/** What the page shows for a tapped container (ST-10): the scene moves `popup`, and `picked` says which part (null: none). */
+export interface TapTarget {
+  popup: HTMLElement;
+  picked(id: string | null): void;
 }
 
-export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): PartsScene {
+/** A touch or click that moves less than this many px is a tap; more is a drag (ST-10). */
+const TAP_SLOP = 10;
+
+/**
+ * `labels` are the page elements holding each dimension's text; the scene only moves them onto their lines.
+ * The home hero draws just the width line; the configurator draws all three, by view (ST-09, MV-D14).
+ * In `drag` mode a tap on a container slides it out and `tap.picked` hears about it (ST-10); the hero has no taps.
+ */
+export function createPartsScene(
+  canvas: HTMLCanvasElement,
+  mode: ViewerMode,
+  labels: Record<Dimension, HTMLElement>,
+  tap: TapTarget,
+): PartsScene {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 4000);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 4000);
   // The reference was tuned on three r149. Newer three uses physical light units, so scale by π to match.
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d7d0, 0.95 * Math.PI));
   const sun = new THREE.DirectionalLight(0xffffff, 0.55 * Math.PI);
@@ -61,72 +93,59 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
   rig.add(model);
   scene.add(rig);
 
-  const material = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
-  const materials: Record<ViewerBox['kind'], THREE.Material> = {
-    upright: material(COLORS.lumber),
-    rail: material(COLORS.lumber),
-    'context-body': material(COLORS.contextBody),
-    'context-lid': material(COLORS.contextLid),
-  };
-  const edgeMaterial = new THREE.LineBasicMaterial({ color: COLORS.edge });
+  const look: Look = createLook();
   const dimensionMaterial = new THREE.LineBasicMaterial({ color: COLORS.dimension });
 
-  let parts: AnimatedPart[] = [];
-  let start = performance.now();
-  let fitScale = 1; // 1 = golden framing; set from the model's size in setBoxes
-
-  function disposeModel(): void {
-    model.traverse((o) => {
-      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose();
-    });
-    model.clear();
+  const stage = new ModelStage(model, look, reduced);
+  // The orange dimension lines just outside the build, each with end ticks: three segments of two points and
+  // four tick points, moved as the framing eases.
+  let view: ViewerPreset = 'iso';
+  const shows = (d: Dimension) => (mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
+  const lines = {} as Record<Dimension, DrawnLine>;
+  for (const d of DIMENSIONS) {
+    const points = new THREE.BufferAttribute(new Float32Array(18), 3);
+    const geometry = new THREE.BufferGeometry().setAttribute('position', points);
+    const object = new THREE.LineSegments(geometry, dimensionMaterial);
+    object.frustumCulled = false; // its bounds are never recomputed as it moves
+    model.add(object);
+    lines[d] = { points, geometry, object, middle: new THREE.Vector3() };
   }
 
-  function setBoxes(boxes: ViewerBox[], overallWidth: number): void {
-    disposeModel();
-    parts = boxes.map((b) => {
-      const geometry = new THREE.BoxGeometry(b.size.x, b.size.y, b.size.z);
-      const mesh = new THREE.Mesh(geometry, materials[b.kind] ?? materials.upright);
-      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), edgeMaterial));
-      const holder = new THREE.Group();
-      holder.position.set(b.min.x + b.size.x / 2, b.min.y + b.size.y / 2, b.min.z + b.size.z / 2);
-      holder.add(mesh);
-      model.add(holder);
-      return { holder, home: holder.position.clone(), height: b.size.y, assemble: b.assemble, delay: b.delay };
-    });
-
-    // Orange dimension line on the floor in front of the build, with end ticks.
-    const z = -8;
-    const points = [
-      [0, z], [overallWidth, z],
-      [0, z + 4], [0, z - 4],
-      [overallWidth, z + 4], [overallWidth, z - 4],
-    ].map(([x, zz]) => new THREE.Vector3(x, 0.2, zz));
-    model.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), dimensionMaterial));
-
-    // Centre the footprint on the spin axis.
-    model.position.set(0, 0, 0);
-    const bounds = new THREE.Box3().setFromObject(model);
-    const centre = bounds.getCenter(new THREE.Vector3());
-    model.position.set(-centre.x, 0, -centre.z);
-    // Frame bigger builds by scaling the golden 5×5 framing; smaller ones keep it so they don't jump in close.
-    fitScale = Math.max(1, bounds.getBoundingSphere(new THREE.Sphere()).radius / GOLDEN_RADIUS);
-    fit();
-    start = performance.now(); // replay the assembly
+  function setParts(list: Part[], extent: Extent | null): void {
+    pulledId = null; // the stage's new parts start in place; the page closes its pop-up itself
+    stage.setParts(list, extent, performance.now());
+    place();
   }
 
-  // Keep the whole build in frame at any aspect ratio (narrow screens pull the camera back).
-  // The numbers were tuned on the golden 114 in, 5-row wall; fitScale grows them for bigger builds.
+  // Put the build, the dimension lines and the camera where the stage's framing says. The framing is the engine's
+  // extent (finished outlines), not the parts' boxes: a braced part's box includes waste cut off its ends
+  // (MV-D11). It eases to a new build's, so the camera centres and refits as the model changes (ST-07).
+  function place(): void {
+    const f = stage.framing;
+    const drawn = f && dimensionLines(f);
+    for (const d of DIMENSIONS) {
+      lines[d].object.visible = !!drawn && shows(d); // nothing to draw: no stand-in geometry (MV-D5)
+      if (!drawn) continue;
+      const { from, to, ticks } = drawn[d];
+      [from, to, ...ticks].forEach((p, i) => lines[d].points.setXYZ(i, p.x, p.y, p.z));
+      lines[d].points.needsUpdate = true;
+      lines[d].middle.set((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
+    }
+    if (!f) return;
+    model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
+    // Pull back far enough to keep the whole build in frame at any aspect ratio (narrow screens pull back).
+    const dist = cameraDistance(f.radius, camera.aspect);
+    camera.position.set(0, f.centre.y + dist * 0.29, dist);
+    camera.lookAt(0, f.centre.y, 0);
+  }
+
   function fit(): void {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const half = Math.tan((30 * Math.PI) / 180 / 2);
-    const dist = fitScale * Math.max(330, 85 / (half * camera.aspect) + 40);
-    camera.position.set(0, (95 * dist) / 330, dist);
-    camera.lookAt(0, 34 * fitScale, 0);
     camera.updateProjectionMatrix();
+    place();
   }
   const resizeObserver = new ResizeObserver(fit);
   resizeObserver.observe(canvas);
@@ -148,15 +167,77 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
     if (lastScrollY !== null) extra += (y - lastScrollY) * 0.006;
     lastScrollY = y;
   };
+  // Tapping (ST-10): a tap on a container slides it out; tapping it again, or anything else, slides it back.
+  const picker = new THREE.Raycaster(); // its own: the label check below changes `far` on its raycaster
+  const pointer = new THREE.Vector2();
+  const corner = new THREE.Vector3();
+  const partBox = new THREE.Box3();
+  let pulledId: string | null = null;
+  let downAt: { x: number; y: number } | null = null;
+
+  function pickAt(e: PointerEvent): string | null {
+    const r = canvas.getBoundingClientRect();
+    pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    picker.setFromCamera(pointer, camera);
+    return stage.pick(picker);
+  }
+
+  function pull(id: string | null): void {
+    pulledId = id;
+    stage.pull(id, performance.now());
+    placePopup();
+  }
+
+  /** The part's box on screen, in canvas pixels. */
+  function screenBox(id: string) {
+    const holder = stage.holderOf(id);
+    if (!holder || !holder.visible) return null;
+    camera.updateMatrixWorld();
+    partBox.setFromObject(holder);
+    const b = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    for (const x of [partBox.min.x, partBox.max.x]) {
+      for (const y of [partBox.min.y, partBox.max.y]) {
+        for (const z of [partBox.min.z, partBox.max.z]) {
+          corner.set(x, y, z).project(camera);
+          const px = ((corner.x + 1) / 2) * canvas.clientWidth;
+          const py = ((1 - corner.y) / 2) * canvas.clientHeight;
+          [b.left, b.right, b.top, b.bottom] = [Math.min(b.left, px), Math.max(b.right, px), Math.min(b.top, py), Math.max(b.bottom, py)];
+        }
+      }
+    }
+    return b;
+  }
+
+  // The pop-up sits beside the part, on the side with room, and follows it as it slides and turns. On a phone the
+  // page's CSS ignores these and docks it as a bottom sheet.
+  function placePopup(): void {
+    const b = pulledId && screenBox(pulledId);
+    if (!b) return;
+    const { offsetWidth: w, offsetHeight: h } = tap.popup;
+    const gap = 8;
+    const x = b.right + gap + w <= canvas.clientWidth ? b.right + gap : Math.max(b.left - gap - w, 0);
+    const y = Math.min(Math.max((b.top + b.bottom) / 2 - h / 2, 0), Math.max(canvas.clientHeight - h, 0));
+    tap.popup.style.setProperty('--popup-x', `${x}px`);
+    tap.popup.style.setProperty('--popup-y', `${y}px`);
+  }
+
   const onDown = (e: PointerEvent) => {
+    hover(null); // a drag swings the hovered part away; the glow shouldn't follow it
     dragging = true;
     touched = true;
     dragX = e.clientX;
+    // Only the main button or first finger can make a tap: not a right-click, and not the second finger of a pinch.
+    downAt = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
     canvas.style.cursor = 'grabbing';
     canvas.setPointerCapture(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
-    if (!dragging) return;
+    if (!dragging) {
+      if (mode === 'drag' && e.pointerType === 'mouse') hover(pickAt(e));
+      return;
+    }
+    // Once it has gone past the slop it is a drag, even if it ends back where it began.
+    if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) >= TAP_SLOP) downAt = null;
     extra += (e.clientX - dragX) * 0.01;
     dragX = e.clientX;
     idleUntil = performance.now() + 3000;
@@ -166,22 +247,40 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
     canvas.style.cursor = 'grab';
     idleUntil = performance.now() + 3000;
   };
+  const onRelease = (e: PointerEvent) => {
+    onUp();
+    const start = downAt;
+    downAt = null;
+    if (mode !== 'drag' || !start || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
+    const hit = pickAt(e);
+    const next = hit === pulledId ? null : hit; // the same one again puts it back
+    if (next === pulledId) return; // nothing out, nothing hit
+    pull(next);
+    tap.picked(next);
+  };
+  const onLeave = () => hover(null);
+  function hover(id: string | null): void {
+    stage.hover(id);
+    canvas.style.cursor = id ? 'pointer' : 'grab';
+  }
 
   // pan-y: on phones a vertical swipe still scrolls the page; only sideways drags turn the model.
   canvas.style.touchAction = 'pan-y';
   canvas.style.cursor = 'grab';
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('pointerup', onRelease);
+  canvas.addEventListener('pointercancel', onUp); // the browser took the touch to scroll the page: not a tap
+  canvas.addEventListener('pointerleave', onLeave);
   if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
   // Skip rendering while off-screen.
   let visible = true;
-  const intersectionObserver = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
+  const intersectionObserver = new IntersectionObserver(
+    ([entry]) => (visible = entry.isIntersecting),
+  );
   intersectionObserver.observe(canvas);
 
-  const ease = (k: number) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
   let last = performance.now();
   let frame = 0;
 
@@ -191,42 +290,80 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
     last = now;
     if (!visible) return;
 
-    const t = (now - start) / 1000;
-    for (const p of parts) {
-      const k = reduced ? 1 : ease((t - p.delay) / 0.55);
-      p.holder.visible = k > 0;
-      if (p.assemble === 'grow') {
-        p.holder.scale.y = Math.max(k, 0.001);
-        p.holder.position.y = (p.height / 2) * k;
-      } else if (p.assemble === 'drop') {
-        p.holder.position.y = p.home.y + (1 - k) * 40;
-      } else {
-        p.holder.position.z = p.home.z + (1 - k) * 60;
-      }
-    }
+    stage.tick(now);
+    place();
 
     const spinning = mode === 'hero' ? !dragging && now > idleUntil : !touched;
     if (!reduced && spinning) angle += dt * AUTO_SPIN;
-    rig.rotation.y += (angle + extra - rig.rotation.y) * 0.08;
-    rig.position.x += (offsetX - rig.position.x) * 0.1;
+    // Reduced motion lands every move at once, like the scale below; the easing is per frame, so on a slow
+    // (software) renderer it would keep the picture changing for seconds after the model is up.
+    rig.rotation.y = reduced ? angle + extra : rig.rotation.y + (angle + extra - rig.rotation.y) * 0.08;
+    rig.position.x = reduced ? offsetX : rig.position.x + (offsetX - rig.position.x) * 0.1;
     const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
     rig.scale.setScalar(Math.max(scale, 0.001));
     renderer.render(scene, camera);
+    placeLabels();
+    placePopup();
+  }
+
+  // Each label is centred on its line's middle on screen, so it follows the model as it spins and always
+  // upright. It is hidden when its line isn't shown, or (in drag mode) when part of the model is between it and the
+  // camera (ST-09). Kept inside the canvas whatever the spin, so a phone never clips it.
+  const world = new THREE.Vector3();
+  const onScreen = new THREE.Vector3();
+  const toLabel = new THREE.Vector3();
+  const raycaster = new THREE.Raycaster();
+  const blockers: THREE.Object3D[] = [];
+  function placeLabels(): void {
+    camera.updateMatrixWorld();
+    blockers.length = 0;
+    model.traverseVisible((o) => (o as THREE.Mesh).isMesh && blockers.push(o));
+    for (const d of DIMENSIONS) {
+      const label = labels[d];
+      if (!stage.framing || !shows(d)) {
+        label.style.visibility = 'hidden'; // no model, no label
+        continue;
+      }
+      model.localToWorld(world.copy(lines[d].middle));
+      toLabel.copy(world).sub(camera.position);
+      raycaster.far = toLabel.length();
+      raycaster.set(camera.position, toLabel.normalize());
+      // drag only: the home hero keeps its always-shown floor label (ST-09 requirement 5)
+      const behind = mode === 'drag' && raycaster.intersectObjects(blockers, false).length > 0;
+      label.style.visibility = behind ? 'hidden' : 'visible';
+      if (behind) continue;
+      onScreen.copy(world).project(camera);
+      const halfW = label.offsetWidth / 2;
+      const halfH = label.offsetHeight / 2;
+      const x = Math.min(Math.max(((onScreen.x + 1) / 2) * canvas.clientWidth, halfW), canvas.clientWidth - halfW);
+      const y = Math.min(Math.max(((1 - onScreen.y) / 2) * canvas.clientHeight, halfH), canvas.clientHeight - halfH);
+      label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      label.style.opacity = String(rig.scale.x); // fades with the model when it's scaled away
+    }
   }
   frame = requestAnimationFrame(tick);
 
   return {
-    setBoxes,
+    setParts,
     setOffsetX(inches) {
       offsetX = inches;
     },
     setHidden(hidden) {
       targetScale = hidden ? 0 : 1;
     },
+    putBack() {
+      if (pulledId) pull(null);
+    },
+    screenPointOf(id) {
+      const b = screenBox(id);
+      return b && { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
+    },
     setView(preset) {
       touched = true;
       extra = 0;
       angle = PRESETS[preset];
+      view = preset;
+      place();
     },
     dispose() {
       cancelAnimationFrame(frame);
@@ -235,11 +372,12 @@ export function createPartsScene(canvas: HTMLCanvasElement, mode: ViewerMode): P
       window.removeEventListener('scroll', onScroll);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointerup', onRelease);
       canvas.removeEventListener('pointercancel', onUp);
-      disposeModel();
-      Object.values(materials).forEach((m) => m.dispose());
-      edgeMaterial.dispose();
+      canvas.removeEventListener('pointerleave', onLeave);
+      stage.dispose();
+      DIMENSIONS.forEach((d) => lines[d].geometry.dispose());
+      look.dispose();
       dimensionMaterial.dispose();
       renderer.dispose();
     },

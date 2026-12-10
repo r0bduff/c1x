@@ -23,6 +23,19 @@ public class RegistrationTests
     }
 
     [Fact]
+    public void CR10_AC3_FivePresetsStopTheAppAtStartUp()
+    {
+        var presets = Enumerable.Range(1, 5)
+            .Select(n => new ShowcasePreset { Name = $"Preset {n}", Inputs = new Dictionary<string, string>() })
+            .ToList();
+        using var app = new ApiFactory { Plans = [new TestShelfPlan { Showcase = presets }] };
+
+        var error = Assert.Throws<InvalidOperationException>(() => app.CreateClient());
+
+        Assert.Contains("test-shelf@1: Showcase has 5 presets", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ST08_Req6_TheApiDefinesNoPlanOfItsOwn()
     {
         var api = typeof(Plans.Api.Configuration.PlansServiceCollectionExtensions).Assembly;

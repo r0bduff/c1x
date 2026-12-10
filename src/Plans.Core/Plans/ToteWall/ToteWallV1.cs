@@ -1,0 +1,176 @@
+using Plans.Core.Engine;
+using Plans.Core.Inputs;
+using Plans.Core.Reference;
+using Plans.Core.Results;
+using Plans.Core.Rules;
+using Plans.Core.Units;
+using Keys = Plans.Core.Plans.ToteWall.ToteWallInputs.Keys;
+
+namespace Plans.Core.Plans.ToteWall;
+
+/// <summary>The tote wall's own validation codes. Stable once released, like the shared ones (<see cref="RuleCodes"/>).</summary>
+public static class ToteWallCodes
+{
+    /// <summary>A custom tote whose lip is not below its overall height. An error (TW-D14 rule 1).</summary>
+    public const string ToteLipInvalid = "TOTE_LIP_INVALID";
+
+    /// <summary>
+    /// A custom tote whose lip would rest on each rail by less than the minimum, because the rim
+    /// sticks out too little past the body. An error (TW-D14 rule 1b, TW-D29).
+    /// </summary>
+    public const string ToteRimTooNarrow = "TOTE_RIM_TOO_NARROW";
+
+    /// <summary>The rack is wider than the longest board the stringers come in. An error (TW-D14 rule 2).</summary>
+    public const string StringerTooLong = "STRINGER_TOO_LONG";
+}
+
+/// <summary>
+/// <c>tote-wall@1</c>: a free-standing 2x4 rack for 27-gallon totes that slide in on ripped
+/// rails (EP-Tote-Wall). ST-01 gave it its identity, inputs and safety checks; ST-02 builds its
+/// parts, hardware, steps and summary (see <see cref="ToteWallGenerator"/>).
+/// </summary>
+public sealed class ToteWallV1 : IPlanGenerator
+{
+    public const string Id = "tote-wall";
+
+    /// <summary>The kiln-dried 2x4 stock: stringers, uprights, rails and braces.</summary>
+    public const string StudStock = "2x4";
+
+    /// <summary>The pressure-treated 2x4 stock, used for the bottom stringers when asked for.</summary>
+    public const string TreatedStock = "2x4-treated";
+
+    /// <summary>A top rail above this is awkward to lift totes down from (TW-D14 rule 4).</summary>
+    public const decimal ReachLimit = 72m;
+
+    /// <summary>Taller than this many times its depth, an unanchored rack can tip (TW-D14 rule 5).</summary>
+    public const decimal MaxTipRatio = 3m;
+
+    public PlanIdentity Identity { get; } = new()
+    {
+        Id = Id, Version = 1, Name = "Tote Wall", Status = PlanStatus.Live,
+        Access = PlanAccess.Free, Category = "Storage",
+    };
+
+    public InputSchema Schema { get; } = ToteWallInputs.Schema();
+
+    public IReadOnlyList<string> StockIds { get; } = [StudStock, TreatedStock];
+
+    /// <summary>
+    /// The four example builds (TW-D30), each the inputs of a confirmed golden case: TW-GC-01, TW-GC-03,
+    /// TW-GC-17 and TW-GC-13 (EP-Tote-Wall/ST-05).
+    /// </summary>
+    public IReadOnlyList<ShowcasePreset> Showcase { get; } =
+    [
+        Preset("Default", (Keys.Bays, "4"), (Keys.Rows, "5"), (Keys.Gap, "1.5"), (Keys.Tote, "greenmade-27")),
+        Preset("Three by four", (Keys.Bays, "3"), (Keys.Rows, "4"), (Keys.Gap, "1"), (Keys.Tote, "greenmade-27")),
+        Preset("Five wide", (Keys.Bays, "5"), (Keys.Rows, "5"), (Keys.Gap, "1.5"), (Keys.Tote, "greenmade-27")),
+        Preset("On the wall", (Keys.Bays, "4"), (Keys.Rows, "5"), (Keys.Gap, "1.5"), (Keys.Tote, "greenmade-27"), (Keys.Mounting, ToteWallInputs.MountingOptions.Wall)),
+    ];
+
+    /// <summary>
+    /// The checks, in the order TW-D14 lists them, returning every message that applies. A custom
+    /// tote with a bad lip height or a rim too narrow to hang on the rails stops there: the sizes
+    /// after it would mean nothing.
+    /// </summary>
+    public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(reference);
+
+        var messages = new List<ValidationMessage>();
+
+        // Only a custom tote can fail the tote checks (a catalog tote is verified). Both run, and
+        // if either fires the sizes after them would mean nothing, so the other checks are skipped.
+        if (inputs.GetCatalogRef(Keys.Tote) == CatalogRefInput.Custom)
+        {
+            var tote = ToteWallGeometry.ResolveTote(inputs, reference);
+            if (tote.LipHeight >= tote.HeightWithLid)
+                messages.Add(ToteLipInvalid(tote));
+
+            var thickness = reference.GetStock(StudStock).ActualThickness;
+            var overlap = ToteWallGeometry.LipOverlapFor(tote, thickness);
+            if (overlap < ToteWallGeometry.MinLipOverlap)
+                messages.Add(ToteRimTooNarrow(tote, overlap));
+
+            if (messages.Count > 0)
+                return messages;
+        }
+
+        var geometry = ToteWallGeometry.From(inputs, reference);
+
+        if (geometry.OverallWidth > geometry.LongestStringerBoard)
+            messages.Add(StringerTooLong(geometry));
+
+        AddIfAny(messages, SharedRules.CheckCeiling(
+            geometry.OverallHeight, inputs.GetNumber(Keys.CeilingHeight), Keys.CeilingHeight));
+        AddIfAny(messages, SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row rail", Keys.Rows));
+        // Screwed to the wall, the rack is anchored: the tip-over warning is for free-standing racks only.
+        AddIfAny(messages, SharedRules.CheckTipOver(
+            geometry.OverallHeight, geometry.FrameDepth, MaxTipRatio, isAnchored: !geometry.FreeStanding, Keys.Rows));
+
+        return messages;
+    }
+
+    /// <summary>The parts, hardware, steps and summary for inputs that passed <see cref="Validate"/> (EP-Tote-Wall/ST-02).</summary>
+    public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(reference);
+        return ToteWallGenerator.Build(inputs, reference);
+    }
+
+    private static ShowcasePreset Preset(string name, params (string Key, string Value)[] inputs) =>
+        new() { Name = name, Inputs = inputs.ToDictionary(i => i.Key, i => i.Value) };
+
+    private static void AddIfAny(List<ValidationMessage> messages, ValidationMessage? message)
+    {
+        if (message is not null)
+            messages.Add(message);
+    }
+
+    private static ValidationMessage ToteLipInvalid(ToteSpec tote) => new()
+    {
+        Severity = ValidationSeverity.Error,
+        Code = ToteWallCodes.ToteLipInvalid,
+        InputKey = Keys.CustomLipHeight,
+        Message = $"The lip ({InchFormatter.Format(tote.LipHeight)} up from the bottom) has to be below " +
+                  $"the tote's full height ({InchFormatter.Format(tote.HeightWithLid)}). Check your measurements.",
+        Values = new Dictionary<string, decimal>
+        {
+            ["lipHeight"] = tote.LipHeight,
+            ["heightWithLid"] = tote.HeightWithLid,
+        },
+    };
+
+    private static ValidationMessage ToteRimTooNarrow(ToteSpec tote, decimal lipOverlap) => new()
+    {
+        Severity = ValidationSeverity.Error,
+        Code = ToteWallCodes.ToteRimTooNarrow,
+        InputKey = Keys.CustomRimOverhang,
+        Message = "This tote's rim is too narrow to hang safely on the rails.",
+        Values = new Dictionary<string, decimal>
+        {
+            ["rimOverhang"] = tote.RimThickness,
+            ["lipOverlap"] = lipOverlap,
+            ["minLipOverlap"] = ToteWallGeometry.MinLipOverlap,
+        },
+    };
+
+    private static ValidationMessage StringerTooLong(ToteWallGeometry geometry) => new()
+    {
+        Severity = ValidationSeverity.Error,
+        Code = ToteWallCodes.StringerTooLong,
+        InputKey = Keys.Bays,
+        Message = $"The rack would be {InchFormatter.Format(geometry.OverallWidth)} wide, wider than the longest " +
+                  $"board ({FormatBoard(geometry.LongestStringerBoard)}), so build two racks side by side.",
+        Values = new Dictionary<string, decimal>
+        {
+            ["overallWidth"] = geometry.OverallWidth,
+            ["longestBoard"] = geometry.LongestStringerBoard,
+        },
+    };
+
+    /// <summary>"16 ft" for a board sold in whole feet (they all are today), otherwise inches.</summary>
+    private static string FormatBoard(decimal inches) =>
+        inches % 12 == 0 ? $"{inches / 12} ft" : InchFormatter.Format(inches);
+}

@@ -69,9 +69,9 @@ For both: clear space is the height of the "C" on every side. Don't recolour, ou
 
 **C1X banner logo** is the short form of the banner: "C1X" built in the same blocky, split, slanted letters on the same charcoal slab. Use it where "Cut Once" is too long: compact headers and mobile nav, social avatars, merch, and anywhere the short name is the point.
 - `c1x-banner.svg` on light grounds; `c1x-banner-on-dark.svg` adds a thin orange rim for dark grounds.
-- Minimum width 64px. Don't pair it with a Cut Once logo on the same screen.
+- Minimum width 64px, except as the site icon (below). Don't pair it with a Cut Once logo on the same screen.
 
-**C1X icon** is for small sizes only: favicon, browser tab, app or home-screen icon, social avatar. It's "C1X" split the same way, on a square `blade` tile. Don't use it as the site's header logo; that's the banner logo. Files: `c1x-icon.svg` plus PNGs at 512, 180 (apple-touch-icon) and 32 (favicon).
+**Tab and home-screen icon** is the C1X banner logo, whole: on a transparent square for browser tabs (the on-dark version when the browser is dark), on an off-white `#FBFBF8` square for phone home screens and the 512px icon. Don't crop it to the letters or put it on a charcoal tile. Files in `favicon/`: `favicon.svg`, `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png` (180), `icon-512.png`. (Replaced the old "C1X on a charcoal tile" icon, Robert, 2026-12-08.)
 
 "C1X" is still the short name in text and the URL; the Cut Once logos are how it looks.
 

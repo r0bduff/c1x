@@ -32,8 +32,8 @@ except for the two changes Robert made on 2026-12-07 (marked **Robert, 2026-12-0
 - **Every card belongs to a release** (the `Release` field). Agents only build cards in the open release.
 - **Branches:** `story/<EP-Name>/<ST-NN>` for stories and CRs, `fix/DF-NNN` for defects, both off the
   release branch and back into it. Never branch from, or open a story PR against, `main`.
-- **Code merged into the release branch deploys UAT** as the next rc: each merge once CR-06 ships;
-  until then the loop presses the button when its review queue empties. Docs-only merges don't deploy.
+- **Each merge into the release branch deploys UAT** as the next rc (once CR-06 ships; until then
+  `deploy-uat` presses the button). Docs-only merges don't deploy.
 - **Production changes only when Robert merges the release PR into `main`.** `publish.yml` tags and
   publishes; agents never tag a release.
 

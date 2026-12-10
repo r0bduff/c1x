@@ -42,4 +42,26 @@ This story is complete when the app can list plans and configure a plan through 
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built**
+- Every .NET build of the API writes `web/src/app/api/openapi.json` (`Microsoft.Extensions.ApiDescription.Server`, settings in `Plans.Api.csproj`).
+- `npm run api:generate` (in `web/`) rebuilds the API and regenerates `web/src/app/api/schema.ts`.
+- `PlansApi` (`web/src/app/api/plans-api.ts`) has `list()`, `get(id)` and `configure(id, request)`; short type names are in `models.ts`.
+- New CI job "API client is up to date" regenerates both files and fails if they differ from what is committed.
+- The dev proxy for `/api` already existed (`web/proxy.conf.json`).
+
+**Decisions made here**
+- Tool: **openapi-typescript**. It generates types only, so the service stays a few lines of plain `HttpClient`, and each cut, input and summary value is a union that narrows on `kind` / `type`. NSwag would generate classes and its own HTTP code. openapi-typescript asks for TypeScript 5 and the app is on 6, so `package.json` has an `overrides` entry; generation and the build work on 6.
+- `Program.cs` skips the database steps while the build is writing the description (it runs the app's start-up with no database).
+- Where `web/` is not present (the Dockerfile's API stage) no description is written.
+- Existing hand-written copies now point at the generated types: the health response, the viewer's `Vec3` and assemble styles. The home switcher's own `PlanSummary` was renamed `SwitcherPlan`; it is not the API's shape.
+- This front-end story touches `Plans.Api` (project file and start-up), `.gitattributes` and `ci.yml`, as requirements 1 and 4 need.
+
+**Not done:** no page uses `PlansApi` yet (ST-03, ST-04). No screen changed, so there are no screenshots or browser tests.
+
+**Proof**
+| AC | Proof |
+|---|---|
+| ST-01.AC1 | CI job "API client is up to date"; run locally on the committed code: no diff. |
+| ST-01.AC2 | `web/src/app/api/plans-api.spec.ts`, `ST01_AC2_…` (includes a turned part with a clip). |
+| ST-01.AC3 | Same CI job. Checked by hand: renaming `PlanRefDto.Version` and regenerating changed both committed files, which fails the job; then reverted. |
+| ST-01.AC4 | `web/scripts/api-types.test.mjs`, `ST01_AC4_…` (`npm run api:test`, run in CI). It matches by name: a copy under a different name would not be caught. |

@@ -25,6 +25,9 @@ Arguments: $ARGUMENTS — none, or `all` to run every check whatever changed.
    `git diff --name-only origin/release/<board.sh release>...HEAD`. Skip a check whose `paths` regex
    (in config) matches none of them, and record it as **skipped (no changes under its paths)**: CI
    still runs every check on the PR. Any other branch, `all`, or a check with no `paths` → run it.
+   **api client failed** = the change altered the API the web app calls. Run
+   `npm --prefix web run api:generate`, commit `web/src/app/api/`, and run `run-checks` again: the web
+   checks now run too, because `web/` changed. That's how a back-end change gets its front-end check.
 5. **Run** each remaining command in order. Record command, pass/fail, a count if the tool prints one (tests
    passed, warnings), and the last 40 lines of output for any failure. **Stop at the first
    failure** → `FAIL`, naming the check and quoting the error lines that matter.
@@ -39,6 +42,6 @@ Arguments: $ARGUMENTS — none, or `all` to run every check whatever changed.
    - api build: passed
    - api tests: passed (48 tests)
    - web build: failed (see below)
-   - api tests: skipped (no changes under its paths)
+   - web tests: skipped (no changes under its paths)
    ```
    Fix-and-rerun is the caller's job. Never edit tests or config to make a check pass.

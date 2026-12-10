@@ -45,4 +45,24 @@ This story is complete when the system asks for a custom tote's rim overhang, sp
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built** (all in `Plans.Core` and its tests; nothing in `web/`):
+- `ToteWallInputs`: new `customRimOverhang` input exactly as Req 1 words it, order 45 (after `customLipHeight`, before `ripRails`).
+- `ToteWallGeometry`: one shared `BayOpeningFor(tote, T)` (Req 3) used by the geometry's `BayOpening`, so pitch, width, rails, totes and braces all follow it; `LipOverlapFor(tote, T)` for the lip overlap; constants `BodyClearance` (⅛) and `MinLipOverlap` (¾). `ResolveTote` now gives a custom tote's `RimThickness` the overhang, which replaces the fixed 1¼ and flows into the container hint (Req 2).
+- `ToteWallV1.Validate`: for a custom tote, `TOTE_LIP_INVALID` then `TOTE_RIM_TOO_NARROW` (key `customRimOverhang`, the message from Req 4, with the overhang and overlap in `Values`); if either fires the other checks are skipped.
+
+**Decisions the story left open:**
+- If a custom tote has both a bad lip and a narrow rim, both errors are returned (lip first), because Req 4 says the check "runs right after" the lip check and skips only the *remaining* checks. No golden case covers both together.
+- The lip overlap works out to `min(1⅛, overhang − ⅛)` for any rim width, so the error fires exactly when the overhang is under ⅞" (⅞" is allowed, 13/16" is not).
+- `ToteWallTestKit.Cases()` no longer filters out `customRimOverhang` cases: the existing ST-01/ST-02 theories now cover TW-GC-18 and TW-GC-19 too, and their expected counts were updated (19 cases, 14 buildable). The API test's exact input list gained the new input.
+
+**Not done:** nothing from the story is left out. No golden-case values, decisions or requirement text were changed.
+
+**Tests** (`ToteWallRimOverhangTests.cs` unless noted):
+- AC1: `ST03_AC1_TheSchemaAsksForTheRimOverhang…` (schema, self-check, catalog registration), and the API's `ST01_AC2_TheDescriptionHasEveryInput…` (`ToteWallApiTests.cs`) for `GET /api/v1/plans/tote-wall`.
+- AC2: `ST03_AC2_TheExistingGoldenCasesStillComeOutExactlyAsBefore` (TW-GC-01 to 17), `ST03_AC2_TheGreenmadeOpeningIsStill21Inches`, plus the existing golden-case theories in `ToteWallValidationTests`, `ToteWallGeneratorTests`, `ToteWallGeometryTests`.
+- AC3: `ST03_AC3_ATotesWithAThreeQuarterInchOverhang…` (TW-GC-18), the boundary theory (⅞", 13/16", ½", 2) and `ST03_AC3_TheErrorStopsTheOtherChecks…`.
+- AC4: `ST03_AC4_TheOverhangOfOneInchGivesTheGoldenRack` (TW-GC-19: summary, cut list, hardware, steps, validation, braces from the JSON), plus the same case in the existing theories.
+- AC5: `ST03_AC5_EveryToteBodyClearsItsRails…` (TW-GC-19, all 20 totes, ⅞" overlap) and a theory over overhangs ⅞" to 2" for the clearances.
+- AC6: `ST03_AC6_ACatalogToteIgnoresAnOverhangInTheRequest`.
+- AC7: `ST03_AC7_TheTotesContainerHintCarriesTheOverhang…` (rim 1) and the default-custom case (rim 1¼).

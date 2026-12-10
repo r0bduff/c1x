@@ -1,30 +1,33 @@
 ---
 name: review
-description: "Workflow: in a fresh session, review the next In review PR against its story's acceptance criteria at the depth its tier calls for, fix or send it back, wait for CI, merge it into the release branch and move the card to In UAT. UAT deploys follow in batches; the whole-release review runs once in ship-release."
+description: "Workflow: in a fresh session, review the next In review PR against its story's acceptance criteria at the depth its tier calls for, fix or send it back, wait for CI, and merge it into the release branch. The merge deploys UAT on its own (CR-06); the whole-release review and smoke check run once, in ship-release."
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
 Adapted from DevStride's review gate (MIT): review first, merge once, people keep their decisions.
 
-Arguments: $ARGUMENTS — `<pr> <tier>`, or nothing for the oldest card in In review at tier `full`.
+Arguments: $ARGUMENTS — a card number or a PR number (GitHub numbers issues and PRs in one sequence, so
+`gh issue view <n>` tells which), then optionally the tier (`light`, `standard`, `full`; default `full`),
+or nothing for the oldest card in In review. A card number: review that card's PR, found by its
+`Card: #<n>` line below. The loop always passes the card it chose and its tier.
 
 **Run this in a different session from the one that built it** (a fresh session, not a forked
-subagent: `/code-review` and `security-check` start subagents of their own).
+subagent: `security-check` starts subagents of its own).
 
 ## Tiers
 
-The loop picks the tier and the model before the session starts (`review_tier` in
+The loop picks the tier, model and effort before the session starts (`review_tier` in
 `.claude/scripts/run-loop.sh`). Spend only what the tier allows.
 
-| Tier | When | Model | Code review |
+| Tier | When | Model, effort | Code review |
 |---|---|---|---|
-| `light` | Size XS/S, diff only in `web/` or docs | sonnet | none: read the diff yourself |
-| `standard` | everything else | sonnet | `/code-review medium` |
-| `full` | Opus card, Size L/XL, or `src/Plans.Api/`, config, workflows, deploy, `.claude/` touched | opus | `/code-review high` |
+| `light` | Size XS/S, diff only in `web/` or docs | sonnet, medium | none: read the diff yourself |
+| `standard` | everything else | sonnet, medium | ponytail review subagent |
+| `full` | Opus card, Size L/XL, or `src/Plans.Api/`, config, workflows, deploy, `.claude/` touched | opus, high | ponytail review subagent |
 
 Every tier checks the acceptance criteria, and `security-check` still runs whenever review-code's
-triggers match. No tier runs local builds, UAT deploys or smoke checks: CI proves the build, the loop
-deploys UAT in batches, and `ship-release` runs the whole-release review and smoke check once.
+triggers match. No tier builds locally, deploys or smoke-checks: CI proves the build, each merge
+deploys UAT on its own, and `ship-release` runs the whole-release review and smoke check once.
 
 ## Steps
 
@@ -35,14 +38,20 @@ deploys UAT in batches, and `ship-release` runs the whole-release review and smo
 | 3 | CI on the head commit | FAIL → see below |
 | 4 | Follow-ups | a follow-up card (`rules.md`, Follow-ups) for each should-fix not fixed |
 | 5 | Merge into the release branch | conflict or base moved → see below |
-| 6 | `move-card <n> uat` | LEFT TO CR-06 is fine |
+| 6 | `move-card <n> uat` | LEFT TO CR-06 is fine: the deploy moves it |
 | 7 | Recap | — |
 
 ### 1. Pick the PR
 
-With no argument: `board.sh list inReview <open release>`, oldest first. Find its PR by the
-`Card: #<n>` line (`gh pr list --state open --base release/<version> --json number,body,headRefName`).
+With no argument: `board.sh list inReview <open release>`, oldest first, skipping cards labelled
+`question` (they wait on Robert). Find its PR by the
+`Card: #<n>` line (`gh pr list --state open --base release/<version> --limit 500 --json number,body,headRefName`).
 Its base must be the open release branch; otherwise stop and say so.
+
+**Already merged?** If no open PR has the card's line, look among merged ones
+(`gh pr list --state merged --base release/<version> --limit 500 --json number,body`). A merged PR
+means an earlier review stopped after step 5: don't review it again, go to step 6. Only when neither
+an open nor a merged PR has the card's line, report "nothing to review" and stop.
 
 ### 3. CI
 
@@ -64,13 +73,15 @@ final commit.
 ### 7. Recap
 
 ```text
-MERGED into release/<version> (UAT deploys with the next batch)
+MERGED into release/<version>: UAT deploys it as the next rc on its own
 - **<Outcome headline> (<EP>/<ST-NN>, #<n>).** <now / before>
 Review (<tier>)
 - <ACs met k of k; code review findings and what happened to each; security check: passed / findings / not needed; follow-ups filed: #...>
 CI
 - <each check: passed / failed>
+Steps the agent does
+- nothing further for this story; the loop builds the next one
 Steps you must do
-1. Once the loop reports the new rc, open <uat.url> on phone and desktop and try each "Verified when" check.
+1. Once the card shows In UAT, open <uat.url> on your phone and desktop and try each "Verified when" check.
 2. Problem → run defect with what's wrong (it goes into this release), or revert-story #<n> to pull it out.
 ```

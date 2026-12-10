@@ -16,4 +16,22 @@ public class DisplayTextTests
     [InlineData("16", SummaryUnit.SquareFeet, "16.0 sq ft")]
     public void ST08_Req3_SummaryTextByUnit(string value, SummaryUnit unit, string expected) =>
         Assert.Equal(expected, DisplayText.For(decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture), unit));
+
+    [Fact]
+    public void CR11_AC1_ExtentTextFromATurnedPartRoundsToTheSummarysText()
+    {
+        // A turned brace's outline lands a hair off the exact size (sin/cos are not exact decimals).
+        // The extent's texts must still read like the summary's inch values for the same sizes.
+        var hair = 0.0000000000000000001m;
+        var extent = new PlanExtent(new Vec3(0m, 0m, 0m), new Vec3(91.5m - hair, 84.5m + hair, 31.5m - hair));
+
+        var dto = ExtentDto.From(extent);
+
+        Assert.Equal("91 1/2\"", dto.WidthText);
+        Assert.Equal("84 1/2\"", dto.HeightText);
+        Assert.Equal("31 1/2\"", dto.DepthText);
+        Assert.Equal(DisplayText.For(91.5m, SummaryUnit.Inches), dto.WidthText);
+        Assert.Equal(DisplayText.For(84.5m, SummaryUnit.Inches), dto.HeightText);
+        Assert.Equal(DisplayText.For(31.5m, SummaryUnit.Inches), dto.DepthText);
+    }
 }

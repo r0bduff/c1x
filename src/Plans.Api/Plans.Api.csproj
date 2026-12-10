@@ -2,12 +2,26 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Plans.Core\Plans.Core.csproj" />
     <ProjectReference Include="..\Plans.Data\Plans.Data.csproj" />
   </ItemGroup>
+
+  <!-- The API description (EP-Model-Viewer/ST-01, MV-D7): every build writes it into web/, where
+       it is committed and the TypeScript types are generated from it (`npm run api:generate` in
+       web/). CI fails if the committed files are out of date. Where web/ isn't there (the
+       Dockerfile's API stage) nothing is written. -->
+  <PropertyGroup>
+    <OpenApiDocumentsDirectory>$(MSBuildThisFileDirectory)../../web/src/app/api</OpenApiDocumentsDirectory>
+    <OpenApiGenerateDocumentsOptions>--file-name openapi</OpenApiGenerateDocumentsOptions>
+    <OpenApiGenerateDocumentsOnBuild Condition="!Exists('$(MSBuildThisFileDirectory)../../web/package.json')">false</OpenApiGenerateDocumentsOnBuild>
+  </PropertyGroup>
 
   <!-- Build info (EP-Release-Pipeline/ST-01), baked into the assembly and reported by
        GET /api/v1/health. The Dockerfile passes BuildVersion, BuildCommit and BuiltAt from its

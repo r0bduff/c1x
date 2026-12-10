@@ -41,4 +41,22 @@ This story is complete when CI runs browser tests against the built app at 375 �
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** Playwright in `web/` (`playwright.config.ts`, `e2e/`), Chromium only, projects `phone` (375 × 812, touch, Android mobile user agent) and `desktop` (1280 × 800). CI job "Browser tests" runs once per size on every PR and uploads screenshots of every screen and an HTML report, plus traces of any failure. How to run and extend: [`web/e2e/README.md`](../../../web/e2e/README.md).
+
+**Decisions the story left open**
+- No web server: the tests answer every request themselves from the built app and `src/testing/fixtures/` (new: `health.json`, a UAT build, so the build banner is part of every layout). An unrecorded API call, a call to another site or a console error fails the test. The browser also resolves no host names.
+- The CI job runs on every PR, not only those touching `web/` (as `ng test` does).
+- Web fonts come back empty, so tests use fallback fonts. Screenshots look slightly different from the live site.
+- No pixel-diff baselines. `e2e/screenshots.spec.ts` takes pictures for PR descriptions.
+- Safari (WebKit) is not tested.
+
+**Layout bugs the new checks found, fixed here**
+- Tote wall page scrolled sideways by 95px on a phone (hidden screen-reader text in the plan tabs).
+- Home plan-switcher dots were 28px wide (now 44px; they sit a little further apart).
+- The "Show us your build" link in the home "Be the first" card was 21px tall.
+
+**Proof** (`web/e2e/smoke.spec.ts`)
+- AC1: the CI job's two runs, "Browser tests (phone)" and "(desktop)".
+- AC2: the `ST05_AC2` tests (console errors, header, sideways scroll at 375 and 360, 44px targets including the open phone menu, home stacking order).
+- AC3: `ST05_AC3`. Also checked by hand: pulling the home model up under the heading fails the stacking test.
+- AC4: `ST05_AC4`.

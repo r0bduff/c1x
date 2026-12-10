@@ -29,6 +29,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <summary>The plans to register; ST-05's <c>test-shelf@1</c> by default.</summary>
     public IReadOnlyList<IPlanGenerator> Plans { get; init; } = [new TestShelfPlan()];
 
+    /// <summary>
+    /// False (the default) swaps every plan <c>AddPlans()</c> registered for <see cref="Plans"/>, so a
+    /// test sees only the plans it asked for. True keeps the real registrations, to prove them.
+    /// </summary>
+    public bool KeepRegisteredPlans { get; init; }
+
     public IReferenceDataProvider ReferenceData { get; init; } = InMemoryReferenceDataProvider.Default();
 
     /// <summary>
@@ -66,6 +72,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IReferenceDataProvider>();
             services.AddSingleton(ReferenceData);
 
+            if (!KeepRegisteredPlans)
+                services.RemoveAll<IPlanGenerator>();
             foreach (var plan in Plans)
                 services.AddSingleton(plan);
 

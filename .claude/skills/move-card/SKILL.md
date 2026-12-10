@@ -19,12 +19,14 @@ Arguments: $ARGUMENTS — `<card#> <status-key> [reason]`. Keys from `statuses` 
 | Ready | In progress | `claim` |
 | In progress | In review | PR opened |
 | In review | In progress | review sent it back |
-| In review | In UAT | `review` merged it into the release branch (the loop deploys UAT in batches), **only if CR-06 isn't live** |
+| In review | In UAT | `review` merged it (the merge deploys UAT), **only if CR-06 isn't live** |
 | In UAT | Done | `ship-release finish` after production is live, **only if CR-06 isn't live** |
 | In UAT | Ready | `revert-story`, only when Robert asked for it |
 
-**CR-06 live** = `.github/board.json` (`cr06Marker`) exists on the release branch. Then the deploy
+**CR-06 live** = `.github/board.json` (`cr06Marker`) exists on the release branch **and** the repo has the
+`PROJECT_TOKEN` secret (`gh secret list --repo <repo>` lists it; it shows names only). Then the deploy
 and publish workflows move cards to In UAT and Done; a request for those moves → `LEFT TO CR-06`.
+Without the secret the workflows skip the board (CR-06.AC6), so make the move yourself as before.
 
 Agents never move a card to **Backlog**, or **Ready** from Backlog (Robert approves work). Questions
 don't move cards: they use the `question` label (`record-decision`). Anything outside the table →

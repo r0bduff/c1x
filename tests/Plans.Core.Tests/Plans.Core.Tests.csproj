@@ -25,6 +25,9 @@
     <None Include="..\..\docs\requirements\EP-Plan-Engine\golden-cases.json"
           Link="GoldenCases\EP-Plan-Engine.json"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\requirements\EP-Tote-Wall\golden-cases.json"
+          Link="GoldenCases\EP-Tote-Wall.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Architecture tests read Core's project files to check they reference nothing. -->
