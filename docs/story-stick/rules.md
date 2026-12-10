@@ -32,8 +32,8 @@ except for the two changes Robert made on 2026-12-07 (marked **Robert, 2026-12-0
 - **Every card belongs to a release** (the `Release` field). Agents only build cards in the open release.
 - **Branches:** `story/<EP-Name>/<ST-NN>` for stories and CRs, `fix/DF-NNN` for defects, both off the
   release branch and back into it. Never branch from, or open a story PR against, `main`.
-- **Each merge into the release branch deploys UAT** as the next rc (once CR-06 ships; until then
-  `deploy-uat` presses the button). Docs-only merges don't deploy.
+- **Code merged into the release branch deploys UAT** as the next rc: each merge once CR-06 ships;
+  until then the loop presses the button when its review queue empties. Docs-only merges don't deploy.
 - **Production changes only when Robert merges the release PR into `main`.** `publish.yml` tags and
   publishes; agents never tag a release.
 
@@ -69,6 +69,18 @@ Agents never:
 - set a REL record's status or sign-off without Robert's yes,
 - delete branches, issues or data Robert did not ask to delete,
 - print or store the UAT Access secrets.
+
+## Follow-ups
+
+Work found during a build or review that the story didn't ask for, or a should-fix the review didn't
+fix, becomes a **follow-up card**, not a requirement file: no `create-story`, no PR, no epic reading.
+- `gh issue create --title "Follow-up from #<n>: <short outcome>" --body-file <file>`: what's wrong
+  or missing, where (file and line), why it matters, the suggested fix, and "Card: #<n>".
+- `board.sh add <new>`, `board.sh set <new> "Card type" Story`, `board.sh status <new> backlog`.
+  No release, no blockers.
+- List its number in the PR comment or recap.
+Robert turns one into a real story with `create-story` when he wants it built; `claim` refuses a
+card with no spec, so a follow-up can't be built by accident.
 
 ## Questions
 

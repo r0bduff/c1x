@@ -55,31 +55,38 @@
   "checks": [
     {
       "name": "api restore",
-      "command": "dotnet restore Plans.sln"
+      "command": "dotnet restore Plans.sln",
+      "paths": "^(src|tests)/|\\.sln$|^Directory\\.Build\\.props$|^global\\.json$"
     },
     {
       "name": "api build",
-      "command": "dotnet build Plans.sln --no-restore -c Release"
+      "command": "dotnet build Plans.sln --no-restore -c Release",
+      "paths": "^(src|tests)/|\\.sln$|^Directory\\.Build\\.props$|^global\\.json$"
     },
     {
       "name": "api tests",
-      "command": "dotnet test Plans.sln --no-build -c Release --verbosity quiet"
+      "command": "dotnet test Plans.sln --no-build -c Release --verbosity quiet",
+      "paths": "^(src|tests)/|\\.sln$|^Directory\\.Build\\.props$|^global\\.json$"
     },
     {
       "name": "web install",
-      "command": "npm --prefix web ci"
+      "command": "npm --prefix web ci",
+      "paths": "^web/"
     },
     {
       "name": "web build",
-      "command": "npm --prefix web run build"
+      "command": "npm --prefix web run build",
+      "paths": "^web/"
     },
     {
       "name": "web tests",
-      "command": "cd web && npx ng test --watch=false"
+      "command": "cd web && npx ng test --watch=false",
+      "paths": "^web/"
     },
     {
       "name": "release scripts",
-      "command": "node --test .github/scripts/"
+      "command": "node --test .github/scripts/",
+      "paths": "^\\.github/scripts/"
     }
   ],
   "uat": {

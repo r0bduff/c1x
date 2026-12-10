@@ -1,6 +1,5 @@
 ---
 name: build
-effort: high
 description: "Workflow: take the next Ready card in the open release (or a sent-back one), build its story file on story/<EP>/<ST-NN> or fix/DF-NNN per C1X's agent rules, run checks, fill in the story's implementation notes, open the PR into the release branch, and move the card to In review."
 ---
 
@@ -42,7 +41,7 @@ its fix list is the work. Nothing else unless the story needs it.
 
 ### 5. Implement
 
-- Build only what the story says. Anything else is a follow-up (`create-story deferred #<n>`).
+- Build only what the story says. Anything else is a follow-up card (`rules.md`, Follow-ups).
 - **Lane:** the card's Agent field. Back end stays out of `web/` (unless the story names a `web/`
   file); Front end works in `web/`. Respect the layer rules in `CLAUDE.md`.
 - **Tests prove the ACs:** each AC gets a test named after it (`ST02_AC3_…`, `DF007_…`); golden cases
@@ -72,7 +71,7 @@ Checked
 Next
 - Review runs in a separate session. PR: <link> into release/<version>
 Steps the agent does
-- review: code and security review, merge into release/<version>, UAT deploy, smoke check
+- review: acceptance criteria, code review at the card's tier, security check if needed, merge into release/<version>; the loop then deploys UAT
 Steps you must do
 - nothing required from you
 ```

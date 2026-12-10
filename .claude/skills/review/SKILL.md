@@ -33,7 +33,7 @@ deploys UAT in batches, and `ship-release` runs the whole-release review and smo
 | 1 | Pick the PR | none in In review → report and stop |
 | 2 | `review-code <pr> <tier>` | SENT BACK → `move-card <n> inProgress "<fix list>"`, stop. QUESTION → stop |
 | 3 | CI on the head commit | FAIL → see below |
-| 4 | Follow-ups | `create-story deferred #<n>` for each should-fix not fixed |
+| 4 | Follow-ups | a follow-up card (`rules.md`, Follow-ups) for each should-fix not fixed |
 | 5 | Merge into the release branch | conflict or base moved → see below |
 | 6 | `move-card <n> uat` | LEFT TO CR-06 is fine |
 | 7 | Recap | — |

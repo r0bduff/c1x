@@ -103,18 +103,18 @@ Claude Code session** (`claude -p`):
 
 - **`build-1` … `build-N`** (`loop.builders`, default 2) build in parallel: a sent-back card
   (In progress, no `Claimed by`) first, then the first **Ready** card that no other worker holds.
-  `/build` runs on the card's **Model** field.
+  `/build` runs on the card's **Model** field, at effort medium for an XS/S card, high otherwise.
 - **`review`** (one) reviews every **In review** card, one at a time, so merges never race. It picks
   a tier per PR (below), merges, and moves the card to In UAT. When the review queue is empty and
   code was merged since the last rc, it presses **Deploy to UAT** itself (a script, no Claude
   session) and waits for it, so several merges often ship as one rc. It keeps waiting while
   builders run, and builds sent-back cards itself once they've stopped.
 
-| Review tier | When | Model | Depth |
+| Review tier | When | Model, effort | Depth |
 |---|---|---|---|
-| light | Size XS/S, diff only in `web/` or docs | sonnet | ACs + reading the diff |
-| standard | everything else | sonnet | ACs + `/code-review medium` |
-| full | Opus card, L/XL, or API, config, workflows, deploy, `.claude/` touched | opus | ACs + `/code-review high` |
+| light | Size XS/S, diff only in `web/` or docs | sonnet, medium | ACs + reading the diff |
+| standard | everything else | sonnet, medium | ACs + `/code-review medium` |
+| full | Opus card, L/XL, or API, config, workflows, deploy, `.claude/` touched | opus, high | ACs + `/code-review high` |
 
 Every tier runs `security-check` when its triggers match, and relies on CI instead of rebuilding
 locally. Smoke checks and the deep whole-release code review run once, in `ship-release`.
@@ -179,7 +179,7 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 
 `plan`, `create-story`, `defect` and `ship-release` set `model: opus` in frontmatter;
 `cut-release`, `revert-story`, `hotfix`, `update-requirements`: sonnet; `status`: haiku. `build` and
-`review` set no model: the loop passes it (`build`: the card's **Model** field; `review`: by tier,
+`review` set no model or effort: the loop passes both (`build`: the card's **Model** field; `review`: by tier,
 above), and a hand-started run uses your session's model. A model in a skill's frontmatter overrides
 the session's, which is why those two leave it out. Step skills run on the calling workflow's model.
 `review` runs in a fresh session, not a forked subagent, because `/code-review` and `security-check`

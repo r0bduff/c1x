@@ -56,7 +56,7 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
      `security-check` again.
    - Must-fix that needs a design choice → `record-decision`, `QUESTION`.
    - Must-fix too big for here → `SENT BACK`, with exactly what to change.
-   - Should-fix: fix if small; otherwise `create-story deferred #<n>`.
+   - Should-fix: fix if small; otherwise a follow-up card (`rules.md`, Follow-ups).
    - Notes: mention only.
 
 7. **Post one PR comment** in plain language: the verdict; each criterion met / not met; code

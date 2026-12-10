@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # run-loop.sh - Story Stick build/review loop. Runs on Robert's PC (Git Bash on Windows).
 # Workers, each in its own worktree, each step a fresh headless Claude Code session:
-#   review     In review card  -> claude -p "/review <pr> <tier>" --model <sonnet, or opus for tier full>
+#   review     In review card  -> claude -p "/review <pr> <tier>": sonnet/medium, or opus/high for tier full
 #              sent-back card  -> claude -p "/build <n>" (only when no builder is running)
 #              review queue empty and code merged since the last rc -> Deploy to UAT (no Claude session)
 #              waits while builders run, so their PRs get reviewed
-#   build-<i>  sent-back card, then next Ready card -> claude -p "/build <n>" --model <card's Model>
+#   build-<i>  sent-back card, then next Ready card -> claude -p "/build <n>" on the card's Model,
+#              effort medium for an XS/S card, high otherwise
 #              (loop.builders of them, default 2; a card another worker holds is skipped)
 # Cards with the question label are skipped. A worker stops when it has nothing to do, on `stop`,
 # after loop.maxSteps steps, or when the same step on the same card comes up twice (no progress).
@@ -187,19 +188,20 @@ PY
 }
 
 run_step() {
-  local kind="$1" n="$2" version="$3" model prompt stamp log pr tier
+  local kind="$1" n="$2" version="$3" model prompt stamp log pr tier effort=high
   if [ "$kind" = review ]; then
     pr="$(pr_for "$n" "$version")"
     if [ -n "$pr" ]; then tier="$(review_tier "$n" "$pr")"; prompt="/review $pr $tier"; else tier=full; prompt="/review"; fi
-    if [ "$tier" = full ]; then model=opus; else model=sonnet; fi
+    if [ "$tier" = full ]; then model=opus; else model=sonnet; effort=medium; fi
   else
     model="$(model_for "$n")"; prompt="/build $n"
+    case "$("${BOARD[@]}" get "$n" Size | tr '[:lower:]' '[:upper:]')" in XS|S) effort=medium ;; esac
   fi
   stamp="$(date +%Y%m%d-%H%M%S)"
   log="$STATE/$stamp-$kind-$n.log"
-  say "$kind #$n on $model${tier:+ ($tier review)} (log: $log)"
+  say "$kind #$n on $model, effort $effort${tier:+ ($tier review)} (log: $log)"
   ( cd "$WORK" && STORY_STICK_AGENT="loop-$stamp-$kind-$n" \
-      "${CLAUDE[@]}" -p "$prompt" --model "$model" --permission-mode acceptEdits --output-format json --allowedTools "${TOOLS[@]}" ) \
+      "${CLAUDE[@]}" -p "$prompt" --model "$model" --effort "$effort" --permission-mode acceptEdits --output-format json --allowedTools "${TOOLS[@]}" ) \
     > "$log" 2>&1 || say "$kind #$n: session ended with exit $? (see its log)"
   say "$kind #$n${tier:+ ($tier)} on $model: $(cost_of "$log")"
   rm -f "$STATE/$WORKER/card"
