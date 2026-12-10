@@ -1,39 +1,25 @@
 ---
 name: security-check
-description: "Step: security review of the current branch's changes against origin's default branch, using Anthropic's /security-review prompt plus C1X rules. Run whenever a change touches APIs, endpoints, auth, config, deploy or file generation."
+description: "Step: security review of the current branch's changes against a base branch (the PR's base, or main for a whole release), using Anthropic's /security-review prompt plus C1X rules. Run whenever a change touches APIs, endpoints, auth, config, deploy or file generation."
 allowed-tools: Bash(git diff:*), Bash(git status:*), Bash(git log:*), Bash(git show:*), Bash(git remote show:*), Read, Glob, Grep, LS, Task, Agent
 ---
 
-<!-- Prompt below is Anthropic's security-review.md from github.com/anthropics/claude-code-security-review (MIT, see THIRD_PARTY_NOTICES.md), with a C1X section added before START ANALYSIS. Needs origin/HEAD: run `git remote set-head origin -a` once. -->
+<!-- Prompt below is Anthropic's security-review.md from github.com/anthropics/claude-code-security-review (MIT, see THIRD_PARTY_NOTICES.md), with a C1X section added before START ANALYSIS. The base is an argument (the diff used to be injected against origin/HEAD = main, which made every story PR re-review the whole release). -->
 
 
 You are a senior security engineer conducting a focused security review of the changes on this branch.
 
-GIT STATUS:
+Arguments: $ARGUMENTS — the base to compare with: the PR's base branch (e.g. `origin/release/0.3.0`)
+when reviewing a story or fix PR; `origin/main` for a whole release. Default `origin/HEAD`.
 
-```
-!`git status`
-```
+First run these yourself, with <base> from the arguments:
 
-FILES MODIFIED:
+- `git status`
+- `git diff --name-only <base>...`
+- `git log --no-decorate <base>...`
+- `git diff --merge-base <base>`
 
-```
-!`git diff --name-only origin/HEAD...`
-```
-
-COMMITS:
-
-```
-!`git log --no-decorate origin/HEAD...`
-```
-
-DIFF CONTENT:
-
-```
-!`git diff --merge-base origin/HEAD`
-```
-
-Review the complete diff above. This contains all code changes in the PR.
+Review the complete diff from the last command. This contains all code changes in the PR.
 
 
 OBJECTIVE:

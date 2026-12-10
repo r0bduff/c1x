@@ -1,7 +1,7 @@
 ---
 name: ship-release
 description: "Workflow: when Robert asks, check the open release is complete and tested in UAT, write its release notes and CHANGELOG section, record Robert's approval of a specific rc in the REL record, and open the release PR into main for him to merge; after he merges, confirm production is live, mark the release Released and close it out."
-model: sonnet
+model: opus
 effort: high
 ---
 
@@ -34,7 +34,13 @@ Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after R
 5. **Tested what ships.** Latest rc: `git tag --list "v<version>-rc.*" --sort=-v:refname | head -1`.
    It must be on the branch head, or everything after it must be docs-only
    (`git diff --name-only <rc> origin/release/<version>` lists only `docs/`, `prototypes/` or `*.md`).
-   Otherwise `deploy-uat` + `smoke-check` the head first.
+   Otherwise `deploy-uat` the head first. Then `smoke-check` the latest rc (story reviews don't
+   smoke-check; this is the one run per release).
+   **Whole-release review** (the deep check story reviews skip), once per release head:
+   `/code-review high` on the diff `origin/main...origin/release/<version>`, and
+   `security-check origin/main` if any story touched APIs, auth, config or deploy. Must-fix findings
+   become `defect` cards in this release and the release is `NOT READY` until they're fixed; the rest
+   go in step 6's message. Re-run only on what changed since the last run, unless Robert asks.
 6. **Ask which rc Robert approves.** Show the latest rc, what's in it (the cards), and any defects in
    the REL record that aren't Fixed or Verified. Ask: **"Approve <version>-rc.<n> for release?"**
    Not yet → stop.

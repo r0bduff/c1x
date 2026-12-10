@@ -1,6 +1,5 @@
 ---
 name: build
-model: sonnet
 effort: high
 description: "Workflow: take the next Ready card in the open release (or a sent-back one), build its story file on story/<EP>/<ST-NN> or fix/DF-NNN per C1X's agent rules, run checks, fill in the story's implementation notes, open the PR into the release branch, and move the card to In review."
 ---

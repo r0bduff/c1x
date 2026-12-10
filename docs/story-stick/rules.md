@@ -50,7 +50,8 @@ stories, CRs and defects from the files that exist. Create a card before writing
 
 ## Receipts, not claims
 
-"Passed" means the command ran in this session and its output is attached. A check that did not run
+"Passed" means the command ran in this session and its output is attached. A green CI run on the exact head commit
+is also a receipt (quote the check names); `review` uses CI instead of re-running the build locally. A check that did not run
 is **not run**. A check with no command in config is **not configured**.
 
 ## Who does what

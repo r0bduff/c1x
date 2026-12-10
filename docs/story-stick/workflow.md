@@ -39,8 +39,9 @@ gitGraph
   merge back into it after review. **The review agent merges them** (Robert, 2026-12-07).
 - **Requirement changes** go through `req/<slug>` PRs into the release branch (Robert, 2026-12-07),
   even when they plan a later release. Docs-only merges don't deploy.
-- **Each code merge deploys UAT** as the next release candidate (`0.3.0-rc.N`): automatically once
-  CR-06 ships, by the Deploy to UAT button (pressed by `deploy-uat`) until then.
+- **Code merges deploy UAT** as the next release candidate (`0.3.0-rc.N`): each merge automatically
+  once CR-06 ships; until then the loop presses the Deploy to UAT button whenever its review queue
+  empties, so one rc can carry several stories (`deploy-uat` by hand).
 - **Shipping:** you approve an rc, `ship-release` opens `release/<version>` → `main`, you merge it,
   `publish.yml` tags `v<version>` and deploys.
 
@@ -95,23 +96,41 @@ Also there when you need them: `status`, `hotfix`, `revert-story`, `update-requi
 
 ## The loop
 
-`plan`, `create-story`, `defect` and `cut-release` start it when there's Ready work; one runs at a
-time, so starting it again is harmless. Each step is a **fresh headless Claude Code session**
-(`claude -p`) in the loop's own worktree (`.uat/loop/worktree`), so it never touches your checkout:
+`plan`, `create-story`, `defect` and `cut-release` start it when there's Ready work; starting it
+again is harmless (running workers are left alone). It runs **workers**, each in its own worktree
+under `.uat/loop/<worker>/`, so they never touch your checkout. Each step is a **fresh headless
+Claude Code session** (`claude -p`):
 
-1. A card **In review** (no `question` label) → `/review` on opus.
-2. A card **In progress** with no `Claimed by` (review sent it back) → `/build <n>`.
-3. The first **Ready** card (not blocked, no `question` label) → `/build <n>`.
+- **`build-1` … `build-N`** (`loop.builders`, default 2) build in parallel: a sent-back card
+  (In progress, no `Claimed by`) first, then the first **Ready** card that no other worker holds.
+  `/build` runs on the card's **Model** field.
+- **`review`** (one) reviews every **In review** card, one at a time, so merges never race. It picks
+  a tier per PR (below), merges, and moves the card to In UAT. When the review queue is empty and
+  code was merged since the last rc, it presses **Deploy to UAT** itself (a script, no Claude
+  session) and waits for it, so several merges often ship as one rc. It keeps waiting while
+  builders run, and builds sent-back cards itself once they've stopped.
 
-`/build` runs on the card's **Model** field (Sonnet or Opus). After each step it looks again, so a
-story goes build → review → UAT, then the next one starts. It stops when nothing is left, when you
-run `stop`, after 30 steps (`loop.maxSteps`), or when the same step on the same card comes up twice
-in a row (no progress: check that card and its log).
+| Review tier | When | Model | Depth |
+|---|---|---|---|
+| light | Size XS/S, diff only in `web/` or docs | sonnet | ACs + reading the diff |
+| standard | everything else | sonnet | ACs + `/code-review medium` |
+| full | Opus card, L/XL, or API, config, workflows, deploy, `.claude/` touched | opus | ACs + `/code-review high` |
+
+Every tier runs `security-check` when its triggers match, and relies on CI instead of rebuilding
+locally. Smoke checks and the deep whole-release code review run once, in `ship-release`.
+
+**Parallel work and blockers:** a card blocked by another card becomes buildable as soon as the
+blocker is **In UAT** (merged), not when it's Done. Only mark "blocked by" for a real code
+dependency; two stories that merely touch the same area can build side by side (review updates the
+branch on a conflict). A chain A → B → C still builds one at a time.
+
+A worker stops when nothing is left, when you run `stop`, after 30 steps (`loop.maxSteps`), or when
+the same step on the same card comes up twice in a row (no progress: check that card and its log).
 
 ```bash
-bash .claude/scripts/run-loop.sh start    # in the background
-bash .claude/scripts/run-loop.sh status   # running? last lines of the log
-bash .claude/scripts/run-loop.sh stop     # stop after the current step
+bash .claude/scripts/run-loop.sh start    # all workers, in the background
+bash .claude/scripts/run-loop.sh status   # which workers run, on which card; last lines of the log
+bash .claude/scripts/run-loop.sh stop     # every worker stops after its current step
 ```
 
 Moved a card to Ready by hand? Run `start` (or any of the four skills will). Logs: `.uat/loop/loop.log`
@@ -130,13 +149,13 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 | `cut-release` | ● | | | | | | ● | |
 | `claim` | | | | ● | | | | |
 | `branch` | | | | ● | | | | |
-| `run-checks` | | | | ● | ● | ● | | ● |
+| `run-checks` | | | | ● | | ● | | ● |
 | `open-pr` | | | | ● | | | | |
 | `move-card` | | | | ● | ● | ● | | ● |
 | `review-code` (ACs + built-in `/code-review`) | | | | | ● | | | |
-| `security-check` (APIs, auth, config, deploy) | | | | | ● | | | |
-| `deploy-uat` | | | | | ● | ● | | ● |
-| `smoke-check` | | | | | ● | ● | | ● |
+| `security-check` (APIs, auth, config, deploy) | | | | | ● | ● | | |
+| `deploy-uat` | | | | | | ● | | ● |
+| `smoke-check` | | | | | | ● | | ● |
 | `record-decision` (question label) | any workflow, whenever a question comes up | | | | | | | |
 
 ## A story's life
@@ -148,8 +167,8 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 3. **PR.** `build` follows C1X's agent rules, fills the story's Implementation notes, opens the PR
    `<EP>/<ST-NN>: <title>` with `Card: #<n>`, and moves the card to In review.
 4. **Reviewed and merged.** `review`, in a fresh session, checks the ACs, runs Claude Code's built-in
-   code review and a security review when APIs, auth or config change, merges into the release
-   branch, confirms UAT serves the new rc and runs the UAT checks.
+   code review at its tier's depth and a security review when APIs, auth or config change, waits for
+   CI, and merges into the release branch. The loop deploys UAT once the review queue is empty.
 5. **Tested.** You try the "Verified when" checks in UAT on your phone and desktop (or ask the QA
    agent). A problem becomes a defect card in the same release, or `revert-story` pulls the story out.
 6. **Shipped.** `ship-release` asks which rc you approve, writes the release notes and CHANGELOG,
@@ -158,11 +177,13 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 
 ## Models
 
-Workflows set their model in frontmatter: `plan`, `create-story`, `defect`, `review`: opus;
-`build`, `cut-release`, `ship-release`, `revert-story`, `hotfix`, `update-requirements`: sonnet;
-`status`: haiku. A card's **Model** field overrides `build`'s model for that card (the loop starts
-each build on it). Step skills run on the calling workflow's model. `review` runs in a fresh session,
-not a forked subagent, because `/code-review` and `security-check` start subagents of their own.
+`plan`, `create-story`, `defect` and `ship-release` set `model: opus` in frontmatter;
+`cut-release`, `revert-story`, `hotfix`, `update-requirements`: sonnet; `status`: haiku. `build` and
+`review` set no model: the loop passes it (`build`: the card's **Model** field; `review`: by tier,
+above), and a hand-started run uses your session's model. A model in a skill's frontmatter overrides
+the session's, which is why those two leave it out. Step skills run on the calling workflow's model.
+`review` runs in a fresh session, not a forked subagent, because `/code-review` and `security-check`
+start subagents of their own.
 
 ## One-time setup
 

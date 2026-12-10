@@ -9,7 +9,7 @@
 #   board.sh clear <issue#> "<Field>"             remove a field's value (e.g. release the Agent claim)
 #   board.sh get <issue#> "<Field>"               print a field's value (empty if unset)
 #   board.sh list <status-key> [<version>]        issue numbers in that column (optionally one release), lowest first
-#   board.sh ready [<version>]                    Ready issues, open, not blocked, no question label (optionally one release), lowest first
+#   board.sh ready [<version>]                    Ready issues, open, no question label, not blocked by an unmerged card (optionally one release), lowest first
 #   board.sh release                              version of the one open release branch (empty if none)
 #   board.sh questions                            open issues waiting on Robert (the question label), lowest first
 #   board.sh parent <child#> <parent#>            make child a sub-issue of parent
@@ -151,11 +151,20 @@ case "$cmd" in
   release)    current_release ;;
   questions)  gh issue list --repo "$REPO" --state open --label "$(cfg questionLabel)" --limit 500 --json number --jq '.[].number' | sort -n ;;
   ready)
-    # Not pickable: blocked by another issue, or waiting on a question to Robert (the question label).
-    blocked="$( { gh issue list --repo "$REPO" --state open --search "is:blocked" --limit 500 --json number --jq '.[].number'
-                  gh issue list --repo "$REPO" --state open --label "$(cfg questionLabel)" --limit 500 --json number --jq '.[].number'; } | sort -nu)"
+    # Not pickable: waiting on a question to Robert (the question label), or blocked by an open issue
+    # that isn't merged yet. Issues close only when their release ships, so a blocker In UAT counts
+    # as done: its code is already in the release branch.
+    blocked="$(gh issue list --repo "$REPO" --state open --search "is:blocked" --limit 500 --json number --jq '.[].number')"
+    questions="$(gh issue list --repo "$REPO" --state open --label "$(cfg questionLabel)" --limit 500 --json number --jq '.[].number')"
+    merged="$(list_status uat)"
     list_status ready "${1:-}" | while read -r n; do
-      echo "$blocked" | grep -qx "$n" || echo "$n"
+      grep -qx "$n" <<< "$questions" && continue
+      if grep -qx "$n" <<< "$blocked"; then
+        waiting="$(gh api "repos/$REPO/issues/$n/dependencies/blocked_by" --jq '.[] | select(.state == "open") | .number' \
+                   | grep -vxF -f <(printf '%s\n' "$merged") || true)"
+        [ -n "$waiting" ] && continue
+      fi
+      echo "$n"
     done ;;
   parent)
     gh api -X POST "repos/$REPO/issues/$2/sub_issues" -F sub_issue_id="$(db_id "$1")" >/dev/null

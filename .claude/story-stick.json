@@ -110,6 +110,7 @@
   },
   "loop": {
     "maxSteps": 30,
+    "builders": 2,
     "allowedTools": [
       "Read",
       "Edit",
