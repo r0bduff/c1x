@@ -10,6 +10,6 @@
        when the release is planned (release/0.3.0 -> 0.3.0). The workflows read it from here,
        and the API reports it from GET /api/v1/health (EP-Release-Pipeline/ST-01). -->
   <PropertyGroup>
-    <VersionPrefix>0.3.0</VersionPrefix>
+    <VersionPrefix>0.3.1</VersionPrefix>
   </PropertyGroup>
 </Project>
