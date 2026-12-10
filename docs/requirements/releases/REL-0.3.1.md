@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.3.1 |
-| Status | Planned |
+| Status | Approved |
 | Branch | `release/0.3.1` |
 | Previous release | 0.3.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.3.0`) |
 | Released | – (date, commit) |
@@ -21,7 +21,7 @@
 |---|---|---|---|
 
 ## Sign-off
-Robert approves build `0.3.1-rc.<n>` on <date>.
+Robert approves build `0.3.1-rc.2` on 2026-12-10 (by merging the release PR, #130).
 
 ## Release notes
-(Short, user-facing; copied into CHANGELOG.md.)
+- **Nothing changes on the site.** Behind the scenes, new features now get built and checked faster: several are worked on at once, and small changes get a lighter review.
