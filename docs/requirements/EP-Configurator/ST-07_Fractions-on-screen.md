@@ -16,7 +16,7 @@ To draw every length the engine sends as a real fraction on screen (`91½"`, `7'
 This story is complete when every length the engine sends that appears on screen (summary values, dimension labels, the tote pop-up) shows its fraction drawn as a fraction, the same way everywhere, readable on phone and desktop, and any other text is shown untouched.
 
 ## Verified when
-1. On `/tote-wall`, the summary width reads `7' 7½"` (or `91½"` before CR-13) with a small raised 1 over a lowered 2, not `1/2`.
+1. On `/tote-wall`, the summary width reads `91½"` with a small raised 1 over a lowered 2, not `1/2`.
 2. The width line's label and a tote's pop-up show their fractions the same way.
 3. A screen reader reads the plain API text (`7' 7 1/2"`), and copying it gives the plain text.
 
@@ -26,7 +26,7 @@ This story is complete when every length the engine sends that appears on screen
 3. **Drawing** (PE-D26): the fraction `N/D` becomes a built-up fraction: numerator small and raised, a fraction slash, denominator small and lowered, in the same font and colour as the text around it. The space between the whole number and the fraction is dropped (`91½"`); the space after the feet mark stays (`7' 7½"`). Every denominator (2, 4, 8, 16) is drawn the same way, so `5/16` looks like `1/2`. Never use the ready-made fraction characters (½ ¼ ¾ ⅛ …): they stop at eighths, so sixteenths would look different (Robert, 2026-12-08).
 4. **Plain text kept:** the drawn value's accessible name is the API text unchanged, and selecting and copying it gives that text.
 5. **Where:**
-   1. Summary single values and table number cells whose unit is `in`, `ft` or `ftin` (EP-Model-Viewer ST-04). Counts and `sq ft` stay as sent.
+   1. Summary single values and table number cells whose unit is `in` or `ft` (EP-Model-Viewer ST-04). Counts and `sq ft` stay as sent.
    2. Dimension line labels from `extent` (EP-Model-Viewer ST-09). Labels must be HTML (not painted into the 3D canvas) so the fraction can be drawn; if ST-09 built them otherwise, change them.
    3. The tote pop-up's sizes (EP-Model-Viewer ST-10).
 6. **Phones:** at 375 × 812 the numerator and denominator are each at least 9 px tall and never overlap the next character or the inch mark; nothing reflows sideways.
