@@ -99,7 +99,9 @@ export class PlanSettings {
       this.said.set(`${i.label} is at its ${direction > 0 ? 'maximum' : 'minimum'}`);
       return;
     }
-    const steps = Math.round((this.number(i) + direction * i.step - i.min) / i.step);
+    // The next grid point in the pressed direction; 1e-9 keeps a value already on the grid from counting as between.
+    const at = (this.number(i) - i.min) / i.step;
+    const steps = direction > 0 ? Math.floor(at + 1e-9) + 1 : Math.ceil(at - 1e-9) - 1;
     const next = Math.min(i.max, Math.max(i.min, i.min + steps * i.step));
     this.set(i.key, String(+next.toFixed(6))); // toFixed: 0.1-style steps would add float dust
     const limit = this.atMax(i) ? ', the maximum' : this.atMin(i) ? ', the minimum' : '';
@@ -125,10 +127,13 @@ export class PlanSettings {
     return text !== '' && Number.isFinite(Number(text)) ? Number(text) : (i.default ?? i.min);
   }
 
-  /** An input not at its default, which keeps its collapsed group open so a shared link hides nothing. */
+  /** An input not at its default, or with a notice, which keeps its collapsed group open so nothing is hidden. */
   private changed(group: InputGroup): boolean {
     const values = this.values();
-    return this.plan().inputs.some((i) => i.group === group.name && i.key in values && values[i.key] !== defaultText(i));
+    const noticed = new Set(this.notices().map((n) => n.inputKey));
+    return this.plan().inputs.some(
+      (i) => i.group === group.name && ((i.key in values && values[i.key] !== defaultText(i)) || noticed.has(i.key)),
+    );
   }
 
   /** Not hidden by the plan's "shown when" rule, judged against `values`. */

@@ -162,6 +162,17 @@ describe('PlanSettings', () => {
     expect(button('Decrease Width').getAttribute('aria-disabled')).toBe('true');
     expect(said()).toBe('Width 10, the minimum');
 
+    // A value between steps moves to the next step in the pressed direction, never past it.
+    for (const [from, name, to] of [
+      ['12.26', 'Increase Width', '12.5'],
+      ['12.74', 'Decrease Width', '12.5'],
+    ]) {
+      fixture.componentRef.setInput('values', { width: from });
+      fixture.detectChanges();
+      press(name);
+      expect(values()['width'], `${from} ${name}`).toBe(to);
+    }
+
     // The tote wall's Bays, by its own step and limit.
     const bays = byKey(toteWall, 'bays') as Extract<PlanInput, { type: 'number' }>;
     show(toteWall, build.inputs);
@@ -276,5 +287,11 @@ describe('PlanSettings', () => {
     show(madeUp, { glue: 'false' });
     expect(more().getAttribute('aria-expanded')).toBe('true');
     expect(extras().hidden).toBe(false);
+
+    // A value the engine threw away comes back at the default with a notice: the group opens so the notice shows.
+    const notice: InputNotice = { inputKey: 'glue', kind: 'invalid', message: 'Glue: not yes or no', rawValue: 'maybe', usedValue: 'true' };
+    show(madeUp, { glue: 'true' }, [notice]);
+    expect(extras().hidden).toBe(false);
+    expect(text(control('glue')!.querySelector('.notice'))).toBe(notice.message);
   });
 });
