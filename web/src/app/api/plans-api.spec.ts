@@ -30,6 +30,7 @@ const detail: PlanDetail = {
       default: true,
     },
   ],
+  groups: [{ name: 'Frame', collapsed: false }],
   catalogs: { totes: null },
   showcase: [{ name: 'Small', inputs: { width: '24' } }],
   views: [],

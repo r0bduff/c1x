@@ -11,9 +11,10 @@ public sealed class InputSchema
     private readonly Dictionary<string, InputSchema> _itemSchemas = new(StringComparer.Ordinal);
     private readonly Lazy<IReadOnlyList<SchemaProblem>> _problems;
 
-    public InputSchema(IEnumerable<InputDefinition> inputs)
+    public InputSchema(IEnumerable<InputDefinition> inputs, IEnumerable<string>? collapsedGroups = null)
     {
         ArgumentNullException.ThrowIfNull(inputs);
+        CollapsedGroups = [.. collapsedGroups ?? []];
 
         // OrderBy is a stable sort, so equal Orders keep the order the plan declared them in.
         Inputs = [.. inputs.OrderBy(i => i.Order)];
@@ -32,6 +33,13 @@ public sealed class InputSchema
     /// <summary>The inputs in form order: the order they're normalized and their notices reported in.</summary>
     public IReadOnlyList<InputDefinition> Inputs { get; }
 
+    /// <summary>The groups the plan starts collapsed (CR-19). A group not listed is open.</summary>
+    public IReadOnlyList<string> CollapsedGroups { get; }
+
+    /// <summary>Every group an input uses, in form order (the group of the lowest-<c>Order</c> input first), with its collapsed flag.</summary>
+    public IReadOnlyList<InputGroup> Groups =>
+        [.. Inputs.Select(i => i.Group).Distinct(StringComparer.Ordinal).Select(g => new InputGroup(g, CollapsedGroups.Contains(g)))];
+
     /// <summary>
     /// Every problem in the declaration (ST-04 Req 2), in form order; empty when the schema is
     /// usable. Run at startup (ST-05) so a broken plan fails registration, not a user's request.
@@ -44,6 +52,9 @@ public sealed class InputSchema
     internal InputSchema ItemSchema(string groupKey) => _itemSchemas[groupKey];
 }
 
+/// <summary>A form section and whether it starts collapsed under "More options" (CR-19).</summary>
+public sealed record InputGroup(string Name, bool Collapsed);
+
 /// <summary>The rules behind <see cref="InputSchema.Check"/>.</summary>
 internal static class SchemaCheck
 {
@@ -51,6 +62,8 @@ internal static class SchemaCheck
     {
         var problems = new List<SchemaProblem>();
         CheckLevel(schema, keyPrefix: "", isItemLevel: false, problems);
+        foreach (var name in schema.CollapsedGroups.Where(n => schema.Inputs.All(i => i.Group != n)))
+            problems.Add(new(name, SchemaProblemKind.InvalidDefinition, $"Collapsed group \"{name}\" isn't used by any input."));
         return problems;
     }
 

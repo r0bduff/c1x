@@ -1091,6 +1091,21 @@
           }
         }
       },
+      "InputGroupDto": {
+        "required": [
+          "name",
+          "collapsed"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "collapsed": {
+            "type": "boolean"
+          }
+        }
+      },
       "InputNoticeDto": {
         "required": [
           "inputKey",
@@ -1310,6 +1325,7 @@
           "category",
           "summary",
           "inputs",
+          "groups",
           "catalogs",
           "showcase",
           "views"
@@ -1342,6 +1358,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InputDto"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputGroupDto"
             }
           },
           "catalogs": {
