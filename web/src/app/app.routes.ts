@@ -19,6 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/share/share').then((m) => m.Share),
   },
   {
+    path: 'support',
+    title: 'Support · C1X',
+    loadComponent: () => import('./pages/support/support').then((m) => m.Support),
+  },
+  {
     path: '**',
     title: 'Page not found · C1X',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
