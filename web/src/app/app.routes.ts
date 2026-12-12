@@ -19,6 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/share/share').then((m) => m.Share),
   },
   {
+    path: 'legal',
+    title: 'Legal · C1X',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+  },
+  {
     path: 'drawing-test', // only for browser tests (EP-Drawings/ST-01); nothing links to it
     title: 'Drawing test · C1X',
     loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),

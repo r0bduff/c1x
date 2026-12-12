@@ -1,0 +1,5 @@
+/* A section reached by a plain browser jump (a pill) stops below the sticky UAT banner; app.config.ts does the same
+   for router jumps (Angular ignores scroll-margin). */
+.text-page-section {
+  scroll-margin-top: var(--env-banner-height, 0px);
+}
