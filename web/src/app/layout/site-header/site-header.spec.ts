@@ -17,6 +17,7 @@ const plan = (id: string, status: PlanSummary['status'] = 'live'): PlanSummary =
   status,
   access: 'free',
   category: 'Storage',
+  summary: 'A plan made up for the tests.',
 });
 
 @Component({ template: '' })
