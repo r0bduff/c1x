@@ -396,6 +396,14 @@ describe('SiteHeader', () => {
     expect(isShown(el)).toBe(false);
   });
 
+  it('ST04_AC1 resizing the window puts the open panel away (where it hangs is worked out when it opens)', async () => {
+    const { el, fixture } = await render('/');
+    toggle(el).click();
+    fixture.detectChanges();
+    expect(isShown(el)).toBe(true);
+    expect(press(el, fixture, () => window.dispatchEvent(new Event('resize')))).toBe(false);
+  });
+
   it('ST03_AC7 the floating placement is a switch on the header', async () => {
     const fixture = TestBed.createComponent(FloatingHost);
     fixture.detectChanges();

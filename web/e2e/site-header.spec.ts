@@ -490,6 +490,8 @@ test('ST04_AC7 desktop: the open panel is fully visible above the 3D model, and 
   await expect(page.locator('canvas').first()).toBeVisible(); // the model really is on this page
 
   await page.setViewportSize({ width: 900, height: 800 }); // the narrowest wide layout
+  await expect(panel(page)).toBeHidden(); // a resize puts the panel away: where it hangs is worked out when it opens
+  await toggle(page).click();
   await expect(panel(page)).toBeVisible();
   const b = (await panel(page).boundingBox())!;
   expect(b.x).toBeGreaterThanOrEqual(0);

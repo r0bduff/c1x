@@ -41,6 +41,8 @@ const links = [
   host: {
     '(document:keydown.escape)': 'onEscape($event)',
     '(document:click)': 'onDocumentClick($event)',
+    // Where the panel hangs was worked out for the old width; reopening works it out again.
+    '(window:resize)': 'plansOpen.set(false)',
   },
 })
 export class SiteHeader {
