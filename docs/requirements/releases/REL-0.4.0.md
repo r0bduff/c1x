@@ -9,7 +9,7 @@
 | Released | – |
 
 ## Scope
-- [EP-Configurator](../EP-Configurator/epic.md): adjust a plan on `/tote-wall` and watch the model change (schema-driven form, URL state, live configure, validation display). Builds on EP-Model-Viewer (0.3.0).
+- [EP-Plan-Page](../EP-Plan-Page/epic.md): the plan page: settings built from the plan's inputs, live model, address that holds the design, Checks, share link, Plan → Build steps, limit box, shopping list and Save design wireframes. Replaces EP-Configurator's outline (PP-D1); its fractions story (ST-07) stays in [EP-Configurator](../EP-Configurator/epic.md). Builds on EP-Model-Viewer (0.3.0).
 - ~~Home page showcase~~: moved to [0.3.0](REL-0.3.0.md) (Robert, 2026-12-08).
 - Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
