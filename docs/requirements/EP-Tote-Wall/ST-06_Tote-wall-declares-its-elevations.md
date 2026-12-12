@@ -18,7 +18,7 @@ This story is complete when the tote wall's plan answer lists a front elevation 
 
 ## Verified when
 1. `GET /api/v1/plans/tote-wall` lists one view: "Front elevation".
-2. Both name the rail heights as their height marks, and the rail heights table in a configured result is what they point at.
+2. It names the rail heights as its height marks, and the rail heights table in a configured result is what they point at.
 3. Every tote wall golden case still passes.
 
 ## Requirements

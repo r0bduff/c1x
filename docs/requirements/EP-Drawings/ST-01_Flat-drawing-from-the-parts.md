@@ -50,7 +50,7 @@ This story is complete when a reusable drawing shows the default tote wall's par
 6. **ST-01.AC6** Given a view with `showReference` false, then no reference outline is drawn; given TW-GC-13 (DR-GC-03), then the front view has 54 lumber shapes and 20 reference outlines.
 7. **ST-01.AC7** Given the drawing's styles, then fills and lines read the brand tokens (a test finds no hard-coded hex), reference outlines are dashed with no fill, treated lumber differs from plain lumber, and every line is 1 px at 343 px and at 1200 px wide.
 8. **ST-01.AC8** Given widths of 343 and 1200 px, then the drawing's width equals the width given, its proportions are the build's (width : height), and it redraws when the width changes.
-9. **ST-01.AC9** Given the drawing, then it has the accessible name "Front elevation, 91 1/2" wide by 84 1/2" tall" for DR-GC-01, and no focusable children.
+9. **ST-01.AC9** Given the drawing, then it has the accessible name "Front elevation, 91 1/2" wide by 84 1/2" tall" for DR-GC-01, and no focusable children. (These are today's inch texts. If EP-Plan-Engine/CR-13 ships first, overall sizes come as feet and inches, for example `7' 7 1/2"`; the expected labels are then the fixture's texts, re-recorded, and rail heights stay in inches.)
 10. **ST-01.AC10** Given an answer with no parts, then the drawing shows "Nothing to draw yet." and no shapes.
 11. **ST-01.AC11** Given a made-up plan fixture (two parts, one view), then it draws with no change to the component, and the component's code contains no tote-wall words or keys.
 12. **ST-01.AC12** Given the production build, then the chunk that holds the drawing contains no three.js code, and the Home and plan pages' first downloads are no larger than before by more than the drawing itself.

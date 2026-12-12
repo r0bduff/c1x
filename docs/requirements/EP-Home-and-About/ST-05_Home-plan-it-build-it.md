@@ -39,7 +39,7 @@ This story is complete when the home page, below the opener, shows the "Plan it.
 
 ## Acceptance criteria
 1. **ST-05.AC1** Given the page, then "How it works", both intro paragraphs and an `h2` reading "Plan it. Then build it." appear in that order, below the opener.
-2. **ST-05.AC2** Given the default-build fixture (TW-GC-01), then FIG_01 is drawn from its parts and its labels read the engine's width and height text for 91.5 in and 84.5 in ("91½ in" and "84½ in"); no other numbers are typed into the page for it.
+2. **ST-05.AC2** Given the default-build fixture (TW-GC-01), then FIG_01 is drawn from its parts and its labels read the engine's width and height text for 91.5 in and 84.5 in (`91 1/2"` and `84 1/2"`, drawn as fractions once EP-Configurator ST-07 exists); no other numbers are typed into the page for it. (These are today's inch texts. If EP-Plan-Engine/CR-13 ships first, overall sizes come as feet and inches, for example `7' 7 1/2"`; the expected labels are then the fixture's texts, re-recorded, and rail heights stay in inches.)
 3. **ST-05.AC3** Given the figure's build fails, then FIG_01's frame shows "The drawing is taking a break." and the rest of the section is unchanged.
 4. **ST-05.AC4** Given the rows list, then exactly the rows *Size it*, *3D model and drawings* and *Problems caught early* are live and the other seven show "Soon".
 5. **ST-05.AC5** Given the Build half, then it contains no link and no button, and the text "Build guides are coming soon." appears.

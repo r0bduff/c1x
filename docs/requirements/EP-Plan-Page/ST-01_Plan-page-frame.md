@@ -6,7 +6,7 @@
 | Type | Story (replaces the layout built in EP-Model-Viewer ST-04) |
 | Agent | Front end |
 | Status | Tracked on the board |
-| Depends on | Site shell ST-08 (the reusable 404) and ST-03 (the shared plans list and plan-to-address service). Their final IDs are updated once the shell thread files them. |
+| Depends on | EP-Site-Shell/ST-08 (the reusable 404) and EP-Site-Shell/ST-03 (the shared plans list and plan-to-address service). |
 | Design refs | Design canvas boards "Plan · tote wall" (desktop, phone); decisions PP-D2, PP-D8, PP-D10–PP-D12; EP-Model-Viewer ST-04 (what it replaces) |
 
 ## Intent

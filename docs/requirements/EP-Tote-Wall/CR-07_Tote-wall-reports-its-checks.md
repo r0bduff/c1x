@@ -32,7 +32,7 @@ Checks, in this order (the order of the design's panel):
 5. **Fits under your ceiling** (`CEILING_EXCEEDED`). Status `fail` (red ×, as drawn in the design) with severity `Warning`, so it never blocks. Raised when the build's height is **equal to or more than** the max height (Robert, 2026-12-12). `ok` with the spare room in the detail otherwise, and `ok` with "No max height set" when the optional input is empty. Points at the ceiling input.
 6. **Wording.** Titles and detail follow the design's panel text: "Totes slide out", "Room to lift lids" / "Tight to lift lids", "Top row in easy reach" / "Top row needs a step stool", "Fits under your ceiling" / "Too tall for your ceiling". The width check is added in CR-08.
 7. **Custom totes that fail their own checks** (`TOTE_LIP_INVALID`, `TOTE_RIM_TOO_NARROW`) return their `fail` check and stop the rest, as today.
-8. `view` stays empty for every check in 0.4.0; the Drawings epic fills it in once the plan declares its views.
+8. `view` stays empty for every check in 0.4.0; no 0.4.0 story links a check to a figure.
 9. The plan stays `tote-wall@1`: checks and the width limit (CR-08) add no parts and change no part, so saved builds regenerate identically (record in decisions).
 10. Existing errors and warnings are unchanged, except the ceiling rule above; TW-GC-04 is the only golden case that changes.
 
@@ -47,10 +47,10 @@ Checks, in this order (the order of the design's panel):
 4. **CR-07.AC4** Given the default build (height 84 1/2) with max height 84.5, then the ceiling check is `fail` (severity `Warning`), `validation` holds a `CEILING_EXCEEDED` warning, and the outcome is `ok` with parts. With max height 85 it is `ok` ("1/2\" to spare"). Given max height 72 (TW-GC-04's input), then the warning, and TW-GC-04's expected outcome is updated from `invalid` to `ok` with that warning.
 5. **CR-07.AC5** Given a custom tote that fails `TOTE_RIM_TOO_NARROW`, then `checks` holds that one `fail` and nothing after it.
 6. **CR-07.AC6** Every existing tote wall golden case except TW-GC-04 (AC7) still produces its confirmed expected values, and the Plan API tests for the tote wall pass.
-7. **CR-07.AC7** `golden-cases.json` TW-GC-04 is updated in the same PR as the code: outcome `ok` with the default build's parts (as TW-GC-01) and validation `CEILING_EXCEEDED` (warning) then `REACH_HIGH` (warning); its description says it builds with a warning. Until then the current file stays, so the existing golden test keeps passing.
+7. **CR-07.AC7** `golden-cases.json` TW-GC-04 is updated in the same PR as the code: outcome `ok` with the default build's parts (as TW-GC-01) and validation `REACH_HIGH` (warning) then `CEILING_EXCEEDED` (warning), because `validation` follows the checks order (CR-16); its description says it builds with a warning. Until then the current file stays, so the existing golden test keeps passing.
 
 ## Questions
-- (none) Titles are locked to the design's panel text; golden-case expectations (TW-GC-20 and up) are confirmed in the requirements PR review. Reach stays at 72 in (Robert, 2026-12-12); the tip-over row is kept.
+- (none) Titles are locked to the design's panel text; the build agent adds the new golden cases (TW-GC-20 and up) to `golden-cases.json` from the numbers in these acceptance criteria, in the same PR, and the review checks them against the criteria. Reach stays at 72 in (Robert, 2026-12-12); the tip-over row is kept.
 
 ## Implementation notes
 (filled in by the build agent)

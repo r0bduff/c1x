@@ -38,7 +38,7 @@ This story is complete when CI has one job that builds the app image, the browse
 5. **ST-10.AC5** Given the `main` ruleset, when its required checks are read, then "Docker image builds" is not among them (Robert's check, noted in the PR or the release record).
 
 ## Questions
-Open for Robert (epic.md Q5): is the "duplicate Docker check" the `Docker image builds` job, and is 10 minutes the number you want?
+(none: Q5 answered 2026-12-12, SS-D11: the duplicate is `Docker image builds`, and the limit is 10 minutes.)
 
 ## Implementation notes
 (filled in by the build agent)
