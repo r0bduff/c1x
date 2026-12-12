@@ -13,10 +13,10 @@ test('ST08_AC1_AC2_shows_in_the_shell_and_buttons_go_on', async ({ page }) => {
   await expect(page.locator('app-site-header [aria-current]')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Go home' }).click();
-  expect(new URL(page.url()).pathname).toBe('/');
+  await expect(page).toHaveURL(/\/$/);
   await page.goBack();
   await page.getByRole('link', { name: 'See the plans' }).click();
-  expect(new URL(page.url()).pathname).toBe('/plans');
+  await expect(page).toHaveURL(/\/plans$/);
 });
 
 test('ST08_AC3_deeper_unknown_addresses_show_it', async ({ page }) => {

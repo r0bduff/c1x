@@ -14,6 +14,7 @@ const standIn = [{ path: 'plan-page', component: NotFound }];
 
 describe('NotFound', () => {
   async function open(url: string, table = routes) {
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [provideRouter(table)] });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
