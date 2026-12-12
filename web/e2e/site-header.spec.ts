@@ -29,7 +29,7 @@ const shortControls = (page: Page) =>
         .filter((el) => el.checkVisibility())
         .map((el) => ({ el, box: el.getBoundingClientRect() }))
         .filter(({ box }) => box.height < 43.5)
-        .map(({ el, box }) => `${el.textContent?.trim() || el.getAttribute('alt')}: ${box.height}`),
+        .map(({ el, box }) => `${el.textContent?.trim() || el.getAttribute('aria-label')}: ${box.height}`),
     );
 
 const sidewaysScroll = (page: Page) =>
@@ -59,7 +59,7 @@ test('ST03_AC1 desktop: logo left; Home · Plans · About and an orange button r
   await open(page);
   const logo = header(page).getByRole('link', { name: 'Cut Once' });
   const bar = header(page).getByRole('navigation', { name: 'Main' });
-  const links = bar.getByRole('link');
+  const links = bar.locator('a.link');
 
   await expect(logo).toHaveAttribute('href', '/');
   await expect(links).toHaveText(['Home', 'Plans', 'About']);
@@ -73,7 +73,7 @@ test('ST03_AC1 desktop: logo left; Home · Plans · About and an orange button r
     const css = (el: Element, p: string) => getComputedStyle(el).getPropertyValue(p);
     const q = (s: string) => hd.querySelector(s)!;
     const barEl = q('nav.links');
-    const all = [...barEl.querySelectorAll('a')];
+    const all = [...barEl.querySelectorAll('a.link')]; // not the plans menu's rows (ST-04)
     const named = (text: string) => all.find((a) => a.textContent?.trim() === text)!;
     return {
       header: box(hd),
@@ -153,7 +153,7 @@ test('ST03_AC2 phone: only the logo and Menu show; Menu opens the links and the 
   const contentBefore = (await content.boundingBox())!.y;
   await menu.tap();
 
-  const rows = header(page).getByRole('navigation', { name: 'Main' }).getByRole('link');
+  const rows = header(page).getByRole('navigation', { name: 'Main' }).locator('a.link');
   await expect(rows).toHaveText(['Home', 'Plans', 'About']);
   await expect(planButton(page)).toBeVisible();
   const close = header(page).getByRole('button', { name: 'Close' });
@@ -258,8 +258,8 @@ test('ST03_AC5 on a plan page (with a query string) Plans is current and "Plan y
   await open(page, '/tote-wall?bays=6');
   const bar = header(page).getByRole('navigation', { name: 'Main' });
   if (page.viewportSize()!.width < 900) await header(page).getByRole('button', { name: 'Menu' }).tap();
-  await expect(bar.getByRole('link', { name: 'Plans' })).toHaveAttribute('aria-current', 'page');
-  await expect(bar.locator('[aria-current]')).toHaveCount(1);
+  await expect(bar.locator('a.link', { hasText: 'Plans' })).toHaveAttribute('aria-current', 'page');
+  await expect(bar.locator('a.link[aria-current]')).toHaveCount(1); // the plan's own row in the menu is marked too (ST-04)
   await expect(planButton(page)).toHaveCount(0);
 });
 
@@ -331,8 +331,9 @@ test('ST03_AC8 on desktop the link bar and button are 40 px and 48 px; nothing o
   await open(page);
   expect(await sidewaysScroll(page)).toBe(0);
   const short = await shortControls(page);
-  // Only the 40 px links of the design's wide bar (Req 1); the logo and the button are taller.
-  expect(short.sort()).toEqual(['About: 40', 'Home: 40', 'Plans: 40']);
+  // Only the 40 px links of the design's wide bar (Req 1) and the ⌄ toggle in the Plans pill, whose tap area
+  // reaches 44 px (ST-04); the logo and the button are taller.
+  expect(short.sort()).toEqual(['About: 40', 'Home: 40', 'Plans: 40', 'Show plans: 40']);
 });
 
 test('ST03_AC9 the old header is gone: no "How it works", no "Show us your build", no menu dialog', async ({
@@ -354,10 +355,327 @@ test('ST03_AC1 keyboard: Tab reaches the logo, links and button in reading order
   test.skip(isMobile, 'desktop only (the phone menu is tapped)');
   await open(page);
   const order: string[] = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await page.keyboard.press('Tab');
-    order.push(await page.evaluate(() => document.activeElement?.textContent?.trim() || 'logo'));
+    order.push(
+      await page.evaluate(
+        () =>
+          document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim() || 'logo',
+      ),
+    );
   }
-  expect(order.slice(0, 5)).toEqual(['logo', 'Home', 'Plans', 'About', 'Plan your build']);
+  expect(order).toEqual(['logo', 'Home', 'Plans', 'Show plans', 'About', 'Plan your build']);
   expect(await style(planButton(page), 'outline-width')).toBe('2px');
+});
+
+// --- Plans menu (EP-Site-Shell/ST-04). The panel is measured on /tote-wall (the page with the 3D model under it) ---
+// Screenshots: test-results/shots/<size>-plans-menu*.png.
+const toggle = (page: Page) => header(page).getByRole('button', { name: 'Show plans' });
+const panel = (page: Page) => header(page).locator('#plans-panel');
+const menuButton = (page: Page) => header(page).getByRole('button', { name: /^(Menu|Close)$/ });
+
+/** Shows the plans: the ⌄ toggle on desktop, the Menu on a phone. */
+async function showPlans(page: Page, isMobile: boolean): Promise<void> {
+  if (isMobile) await menuButton(page).tap();
+  else await toggle(page).click();
+  await expect(panel(page)).toBeVisible();
+}
+
+test("ST04_AC1 desktop: hovering opens nothing; the ⌄ toggle opens the panel and the design's sizes hold", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'desktop only (the phone lists the plans in the Menu)');
+  await open(page, '/tote-wall');
+  await header(page).locator('a.link', { hasText: 'Plans' }).hover();
+  await toggle(page).hover();
+  await page.waitForTimeout(300);
+  await expect(panel(page)).toBeHidden();
+  await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle(page).click();
+  await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel(page)).toBeVisible();
+
+  const m = await header(page).evaluate((hd) => {
+    const box = (el: Element) => el.getBoundingClientRect().toJSON();
+    const css = (el: Element, p: string) => getComputedStyle(el).getPropertyValue(p);
+    const q = (s: string) => hd.querySelector(s)!;
+    const panelEl = q('#plans-panel');
+    const row = q('.plan-row');
+    const all = q('.all-plans');
+    return {
+      bar: box(q('nav.links')),
+      pill: box(q('.plans-item')),
+      toggle: box(q('.plans-toggle')),
+      panel: box(panelEl),
+      panelStyle: {
+        background: css(panelEl, 'background-color'),
+        border: `${css(panelEl, 'border-top-width')} ${css(panelEl, 'border-top-color')}`,
+        radius: css(panelEl, 'border-top-left-radius'),
+        padding: `${css(panelEl, 'padding-top')} ${css(panelEl, 'padding-left')}`,
+      },
+      rows: panelEl.querySelectorAll('.plan-row').length,
+      row: box(row),
+      rowStyle: {
+        padding: css(row, 'padding-left'),
+        size: css(row, 'font-size'),
+        weight: css(row, 'font-weight'),
+        family: css(row, 'font-family'),
+        transform: css(row, 'text-transform'),
+        background: css(row, 'background-color'), // the page you are on
+      },
+      chip: css(q('.plan-row .chip'), 'background-color'),
+      all: box(all),
+      allStyle: {
+        color: css(all, 'color'),
+        weight: css(all, 'font-weight'),
+        border: `${css(all, 'border-top-width')} ${css(all, 'border-top-color')}`,
+      },
+    };
+  });
+
+  expect(m.panel.width).toBe(340);
+  expect(m.panel.y).toBe(m.bar.y + m.bar.height + 8); // 8 px below the bar
+  // On a plan's page "Plan your build" is gone and the pill sits at the right: the panel hangs from its right edge.
+  expect(m.panel.x + m.panel.width).toBe(m.pill.x + m.pill.width);
+  expect(m.toggle.width).toBe(44); // the toggle sits inside the pill
+  expect(m.toggle.x + m.toggle.width).toBeLessThanOrEqual(m.pill.x + m.pill.width);
+  expect(m.panelStyle).toEqual({
+    background: 'rgb(251, 251, 248)', // --paper
+    border: '1px rgb(217, 215, 208)', // --hairline
+    radius: '24px',
+    padding: '8px 8px',
+  });
+  expect(m.rows).toBe(1);
+  expect(m.row.height).toBe(52);
+  expect(m.rowStyle).toMatchObject({ padding: '14px', size: '22px', weight: '800', transform: 'uppercase' });
+  expect(m.rowStyle.family).toContain('Barlow Condensed');
+  expect(m.rowStyle.background).toBe('rgb(236, 232, 223)'); // --paper-tint: the plan you are on
+  expect(m.chip).toBe('rgb(244, 122, 60)'); // --orange
+  expect(m.all.height).toBe(44);
+  expect(m.allStyle).toEqual({ color: 'rgb(168, 74, 26)', weight: '600', border: '1px rgb(217, 215, 208)' });
+  await expect(panel(page).locator('.plan-row .chip')).toHaveText('Ready');
+  await expect(panel(page).locator('.all-plans')).toHaveText('All plans →');
+
+  await toggle(page).click();
+  await expect(panel(page)).toBeHidden();
+});
+
+test('ST04_AC7 desktop: the open panel is fully visible above the 3D model, and inside the screen at 900 px', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'desktop only');
+  await open(page, '/tote-wall');
+  await toggle(page).click();
+  await expect(panel(page)).toBeVisible();
+  await page.screenshot({ path: 'test-results/shots/desktop-plans-menu-open.png' });
+
+  // The topmost element at the middle and the four inner corners of the panel is the panel, not the canvas.
+  const covered = await panel(page).evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    const points = [
+      [b.x + b.width / 2, b.y + b.height / 2],
+      [b.x + 12, b.y + 12],
+      [b.right - 12, b.y + 12],
+      [b.x + 12, b.bottom - 12],
+      [b.right - 12, b.bottom - 12],
+    ];
+    return points.filter(([x, y]) => !document.elementFromPoint(x, y)?.closest('#plans-panel')).length;
+  });
+  expect(covered).toBe(0);
+  const wide = (await panel(page).boundingBox())!;
+  expect(wide.x + wide.width).toBeLessThanOrEqual(1280);
+  await expect(page.locator('canvas').first()).toBeVisible(); // the model really is on this page
+
+  await page.setViewportSize({ width: 900, height: 800 }); // the narrowest wide layout
+  await expect(panel(page)).toBeHidden(); // a resize puts the panel away: where it hangs is worked out when it opens
+  await toggle(page).click();
+  await expect(panel(page)).toBeVisible();
+  const b = (await panel(page).boundingBox())!;
+  expect(b.x).toBeGreaterThanOrEqual(0);
+  expect(b.x + b.width).toBeLessThanOrEqual(900);
+  expect(await sidewaysScroll(page)).toBe(0);
+});
+
+test('ST04_AC2 the rows follow the API order; a coming plan is text with "In the shop" and does nothing', async ({
+  page,
+  isMobile,
+}) => {
+  await answerPlansWith(page, [plan('a', 'Alpha'), plan('b', 'Beta', 'coming'), plan('c', 'Gamma', 'coming')]);
+  await open(page, '/share');
+  await showPlans(page, isMobile);
+
+  const rows = panel(page).locator('.plan-row');
+  await expect(rows.locator('> span:first-child')).toHaveText(['Alpha', 'Beta', 'Gamma']);
+  await expect(rows.locator('.chip')).toHaveText(['Ready', 'In the shop', 'In the shop']);
+  await expect(rows.nth(0)).toHaveAttribute('href', '/a');
+  for (const i of [1, 2]) {
+    await expect(rows.nth(i)).not.toHaveAttribute('href', /.*/);
+    await expect(rows.nth(i)).toHaveAttribute('aria-disabled', 'true');
+    expect(await style(rows.nth(i), 'color')).toBe('rgb(85, 87, 91)'); // --graphite
+  }
+  expect(await rows.evaluateAll((all) => all.map((r) => r.tagName))).toEqual(['A', 'SPAN', 'SPAN']);
+
+  // Tapping a coming plan does nothing: same address, panel (or Menu) still showing.
+  if (isMobile) await rows.nth(1).tap();
+  else await rows.nth(1).click();
+  await expect(page).toHaveURL('/share');
+  await expect(panel(page)).toBeVisible();
+});
+
+test('ST04_AC3 keyboard: Enter on the toggle opens; Tab goes through the rows then on to About; Escape closes and returns focus', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'desktop only');
+  await open(page, '/');
+  const focused = () =>
+    page.evaluate(
+      () => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim(),
+    );
+
+  await toggle(page).focus();
+  await expect(panel(page)).toBeHidden(); // focus alone opens nothing
+  await page.keyboard.press('Enter');
+  await expect(panel(page)).toBeVisible();
+  await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+
+  await page.keyboard.press('Tab');
+  expect(await focused()).toBe('Tote WallReady'); // the plan's row (name and chip)
+  await page.keyboard.press('Tab');
+  expect(await focused()).toBe('All plans →');
+  await page.keyboard.press('Tab');
+  expect(await focused()).toBe('About');
+  await expect(panel(page)).toBeHidden(); // focus left the pill
+
+  await toggle(page).focus();
+  await page.keyboard.press('Space');
+  await expect(panel(page)).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+  await expect(toggle(page)).toBeFocused();
+});
+
+test('ST04_AC1 desktop: with room to spare the panel hangs from the left edge of the Plans pill', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'desktop only');
+  await open(page, '/support'); // "Plan your build" shows here, so the pill is well left of the edge
+  await toggle(page).click();
+  const pill = (await header(page).locator('.plans-item').boundingBox())!;
+  const box = (await panel(page).boundingBox())!;
+  expect(box.x).toBe(pill.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(1280 - 16);
+});
+
+test('ST04_AC3 a click anywhere else closes the panel', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop only');
+  await open(page, '/support');
+  await toggle(page).click();
+  await expect(panel(page)).toBeVisible();
+  await page.mouse.click(5, 600);
+  await expect(panel(page)).toBeHidden();
+});
+
+test('ST04_AC4 the Plans link goes to /plans and leaves the panel as it was', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop only');
+  await open(page, '/support');
+  const link = header(page).locator('a.link', { hasText: 'Plans' });
+  await link.click();
+  await expect(page).toHaveURL('/plans');
+  await expect(panel(page)).toBeHidden();
+
+  await toggle(page).click();
+  await expect(panel(page)).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL('/plans');
+  await expect(panel(page)).toBeVisible();
+});
+
+for (const [name, answer] of [
+  ['empty', []],
+  ['failing', 'not json'],
+] as const) {
+  test(`ST04_AC5 with the plan list ${name} the panel holds only "All plans →" and no error shows`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'desktop only (the phone Menu has no "All plans" row)');
+    await page.route('**/api/v1/plans', (route) =>
+      typeof answer === 'string' ? route.fulfill({ body: answer }) : route.fulfill({ json: answer }),
+    );
+    await open(page, '/share');
+    await toggle(page).click();
+    await expect(panel(page).locator('li')).toHaveText(['All plans →']);
+    await expect(panel(page).locator('.plan-row')).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+}
+
+test('ST04_AC6 phone: Menu lists Home, Plans, the plans with their chips, then About; a live plan goes to its page and closes the Menu', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'phone only');
+  await open(page, '/tote-wall');
+  await showPlans(page, true);
+
+  const order = await header(page)
+    .locator('nav.links')
+    .evaluate((nav) =>
+      [...nav.querySelectorAll('a.link, .plan-row')]
+        .filter((el) => el.checkVisibility())
+        .map((el) =>
+          el.classList.contains('plan-row')
+            ? `${el.children[0].textContent?.trim()}|${el.children[1].textContent?.trim()}`
+            : el.textContent?.trim(),
+        ),
+    );
+  expect(order).toEqual(['Home', 'Plans', 'Tote Wall|Ready', 'About']);
+  await expect(toggle(page)).toBeHidden();
+  await expect(panel(page).locator('.all-plans')).toBeHidden();
+
+  const row = panel(page).locator('.plan-row');
+  expect((await row.boundingBox())!.height).toBe(48);
+  expect(await style(row, 'font-size')).toBe('20px');
+  expect(await style(row, 'padding-left')).toBe('12px');
+  expect(await style(row, 'border-top-left-radius')).toBe('16px');
+  expect(await style(row, 'background-color')).toBe('rgb(236, 232, 223)'); // --paper-tint: the plan you are on
+  await expect(header(page).locator('a.link', { hasText: 'Plans' })).toHaveAttribute('href', '/plans');
+  await page.screenshot({ path: 'test-results/shots/phone-plans-menu-open.png' });
+
+  // From another page, tapping the plan goes there and puts the Menu away.
+  await page.goto('/support');
+  await expect(header(page)).toBeVisible();
+  await showPlans(page, true);
+  await row.tap();
+  await expect(page).toHaveURL('/tote-wall');
+  await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('ST04_AC8 a made-up plan list shows that plan in the menu', async ({ page, isMobile }) => {
+  await answerPlansWith(page, [plan('bench-hook', 'Bench Hook')]);
+  await open(page, '/share');
+  await showPlans(page, isMobile);
+  await expect(panel(page).locator('.plan-row')).toHaveText(/Bench Hook/);
+  await expect(panel(page).locator('.plan-row')).toHaveAttribute('href', '/bench-hook');
+  await expect(panel(page)).not.toContainText('Tote');
+});
+
+test('ST04 at 360 px wide the open Menu with plans has no sideways scroll and no control under 44 px', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'phone only');
+  await answerPlansWith(page, [plan('a', 'Power tool & battery rack', 'coming'), plan('b', 'Tote Wall')]);
+  await page.setViewportSize({ width: 360, height: 812 });
+  await open(page, '/share');
+  await showPlans(page, true);
+  expect(await sidewaysScroll(page)).toBe(0);
+  expect(await shortControls(page)).toEqual([]);
+  await page.screenshot({ path: 'test-results/shots/phone-plans-menu-360.png' });
 });

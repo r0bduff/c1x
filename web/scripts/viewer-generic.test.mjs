@@ -55,7 +55,8 @@ test("ST01_AC3 the plan page names no plan, none of its summary's fields and non
   assert.deepEqual(planLines(code), []);
 });
 
-test("ST03_AC6 the site header and the shared plan list name no plan, and no plan's name or id", () => {
+// The Plans menu (ST-04) is part of the header, so the one check covers both stories.
+for (const ac of ['ST03_AC6', 'ST04_AC8']) test(`${ac} the site header, its Plans menu and the shared plan list name no plan, and no plan's name or id`, () => {
   const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
   const plans = JSON.parse(read('testing/fixtures/plans.json'));
   const code = [
