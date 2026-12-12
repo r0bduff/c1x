@@ -35,7 +35,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "inputs", "notices", "validation", "reference", "parts", "hardware", "steps", "summary", "extent"],
+            ["plan", "outcome", "inputs", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
@@ -123,6 +123,29 @@ public class OpenApiTests
         Assert.Equal("Vec3Dto", RefName(properties.GetProperty("size")));
         foreach (var text in new[] { "widthText", "heightText", "depthText" })
             Assert.Equal("string", properties.GetProperty(text).Str("type"));
+    }
+
+    [Fact]
+    public async Task CR16_AC6_ChecksAreDescribedWithTheThreeStatuses()
+    {
+        var document = await Document();
+
+        var checks = Schema(document, "ConfigureResponseDto").GetProperty("properties").GetProperty("checks");
+        Assert.Equal("array", checks.Str("type"));
+        var check = Schema(document, RefName(checks.GetProperty("items")));
+        Assert.Equal(["code", "status", "title", "detail", "inputKey", "view", "limit", "values"], Required(check));
+
+        var properties = check.GetProperty("properties");
+        Assert.Equal(["ok", "warn", "fail"], Schema(document, RefName(properties.GetProperty("status"))).Items("enum").Select(e => e.GetString()));
+        Assert.Equal("string", properties.GetProperty("title").Str("type"));
+        Assert.Equal(["null", "string"], properties.GetProperty("detail").Items("type").Select(t => t.GetString()).Order());
+        Assert.Equal(["null", "string"], properties.GetProperty("view").Items("type").Select(t => t.GetString()).Order());
+
+        var limit = properties.GetProperty("limit");
+        Assert.Contains(limit.Items("oneOf"), s => s.TryGetProperty("type", out var t) && t.GetString() == "null");
+        var limitSchema = Schema(document, RefName(Assert.Single(limit.Items("oneOf"), s => s.TryGetProperty("$ref", out _))));
+        Assert.Equal(["axis", "value", "valueText", "label"], Required(limitSchema));
+        Assert.Equal("number", limitSchema.GetProperty("properties").GetProperty("value").Str("type"));
     }
 
     [Fact]

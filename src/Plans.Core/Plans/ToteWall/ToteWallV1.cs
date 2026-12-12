@@ -101,11 +101,15 @@ public sealed class ToteWallV1 : IPlanGenerator
         if (geometry.OverallWidth > geometry.LongestStringerBoard)
             messages.Add(StringerTooLong(geometry));
 
-        AddIfAny(messages, SharedRules.CheckCeiling(
-            geometry.OverallHeight, inputs.GetNumber(Keys.CeilingHeight), Keys.CeilingHeight));
-        AddIfAny(messages, SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row rail", Keys.Rows));
+        // shortcut: the ceiling stays today's blocking error, raised only when over (TW-GC-04), and
+        // passes are left out; EP-Tote-Wall/CR-07 switches the tote wall to the full checks list.
+        var ceiling = inputs.GetNumber(Keys.CeilingHeight);
+        if (geometry.OverallHeight > ceiling)
+            messages.Add(SharedRules.CheckSizeLimit(geometry.OverallHeight, ceiling, Axis.Y, "Ceiling height", Keys.CeilingHeight)
+                with { Severity = ValidationSeverity.Error });
+        AddUnlessPassed(messages, SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row rail", Keys.Rows));
         // Screwed to the wall, the rack is anchored: the tip-over warning is for free-standing racks only.
-        AddIfAny(messages, SharedRules.CheckTipOver(
+        AddUnlessPassed(messages, SharedRules.CheckTipOver(
             geometry.OverallHeight, geometry.FrameDepth, MaxTipRatio, isAnchored: !geometry.FreeStanding, Keys.Rows));
 
         return messages;
@@ -122,9 +126,9 @@ public sealed class ToteWallV1 : IPlanGenerator
     private static ShowcasePreset Preset(string name, params (string Key, string Value)[] inputs) =>
         new() { Name = name, Inputs = inputs.ToDictionary(i => i.Key, i => i.Value) };
 
-    private static void AddIfAny(List<ValidationMessage> messages, ValidationMessage? message)
+    private static void AddUnlessPassed(List<ValidationMessage> messages, ValidationMessage message)
     {
-        if (message is not null)
+        if (message.Severity != ValidationSeverity.Pass)
             messages.Add(message);
     }
 

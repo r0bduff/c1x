@@ -242,6 +242,97 @@
           }
         }
       },
+      "CheckDto": {
+        "required": [
+          "code",
+          "status",
+          "title",
+          "detail",
+          "inputKey",
+          "view",
+          "limit",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inputKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "view": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "limit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CheckLimitDto"
+              }
+            ]
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        }
+      },
+      "CheckLimitDto": {
+        "required": [
+          "axis",
+          "value",
+          "valueText",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "axis": {
+            "$ref": "#/components/schemas/Axis"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "valueText": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckStatus": {
+        "enum": [
+          "ok",
+          "warn",
+          "fail"
+        ],
+        "type": "string"
+      },
       "ChoiceOptionDto": {
         "required": [
           "value",
@@ -316,6 +407,7 @@
           "inputs",
           "notices",
           "validation",
+          "checks",
           "reference",
           "parts",
           "hardware",
@@ -347,6 +439,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ValidationMessageDto"
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckDto"
             }
           },
           "reference": {
@@ -1850,7 +1948,8 @@
       "ValidationSeverity": {
         "enum": [
           "error",
-          "warning"
+          "warning",
+          "pass"
         ],
         "type": "string"
       },
