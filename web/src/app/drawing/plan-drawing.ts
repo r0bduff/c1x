@@ -83,7 +83,7 @@ import { canDraw, layoutDrawing } from './drawing-layout';
       fill: none;
       stroke-dasharray: 4 3;
     }
-    /* Dimension lines: orange, 1.5 px, always solid; limit lines are the only dashed lines besides the totes. */
+    /* Dimension lines are solid orange 1.5 px; only limit lines and reference outlines are dashed. */
     .size line,
     .mark line {
       stroke: var(--orange);
