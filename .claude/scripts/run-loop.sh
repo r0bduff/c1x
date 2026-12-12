@@ -285,7 +285,12 @@ loop() {  # loop <worker>
     else
       repeats=0
     fi
+    # Pick under a lock: two builders can choose the same card in the same second (sent-back or Ready).
+    # shortcut: a worker killed while holding pick.lock leaves it behind; delete $STATE/pick.lock by hand.
+    until mkdir "$STATE/pick.lock" 2>/dev/null; do sleep 1; done
+    if in_list "${step#* }" "$(held)"; then rmdir "$STATE/pick.lock"; sleep 5; continue; fi
     echo "${step#* }" > "$STATE/$WORKER/card"   # before the fetch, so other builders skip it sooner
+    rmdir "$STATE/pick.lock"
     prepare_worktree "$version"
     run_step ${step} "$version"
     rm -f "$STATE/$WORKER/card"
