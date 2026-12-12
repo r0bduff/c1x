@@ -11,7 +11,7 @@ internal sealed class StubPlan(string id, int version, InputSchema? schema = nul
     public PlanIdentity Identity { get; init; } = new()
     {
         Id = id, Version = version, Name = $"Stub {id}", Status = PlanStatus.Coming,
-        Access = PlanAccess.Free, Category = "Test",
+        Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
     };
 
     public InputSchema Schema { get; init; } = schema ?? new([]);

@@ -48,7 +48,8 @@ public sealed class ToteWallV1 : IPlanGenerator
     public PlanIdentity Identity { get; } = new()
     {
         Id = Id, Version = 1, Name = "Tote Wall", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Storage",
+        Access = PlanAccess.Free, Category = "Storage", Position = 1,
+        Summary = "Wall shelving for 27-gallon storage totes that slide out like drawers, sized to your wall and ceiling.",
     };
 
     public InputSchema Schema { get; } = ToteWallInputs.Schema();
