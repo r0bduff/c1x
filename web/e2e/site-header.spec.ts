@@ -60,45 +60,70 @@ test('ST03_AC1 desktop: logo left; Home · Plans · About and an orange button r
   const logo = header(page).getByRole('link', { name: 'Cut Once' });
   const bar = header(page).getByRole('navigation', { name: 'Main' });
   const links = bar.getByRole('link');
-  const button = planButton(page);
 
   await expect(logo).toHaveAttribute('href', '/');
   await expect(links).toHaveText(['Home', 'Plans', 'About']);
   await expect(bar.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   await expect(bar.locator('[aria-current]')).toHaveCount(1);
 
+  // Every measurement in one browser call: the home page runs the 3D viewer, and on a slow CI runner
+  // ~25 separate round trips to that busy page passed the 30 s test limit.
+  const m = await header(page).evaluate((hd) => {
+    const box = (el: Element) => el.getBoundingClientRect().toJSON();
+    const css = (el: Element, p: string) => getComputedStyle(el).getPropertyValue(p);
+    const q = (s: string) => hd.querySelector(s)!;
+    const barEl = q('nav.links');
+    const all = [...barEl.querySelectorAll('a')];
+    const named = (text: string) => all.find((a) => a.textContent?.trim() === text)!;
+    return {
+      header: box(hd),
+      logo: box(q('a.logo-link')),
+      bar: box(barEl),
+      button: box(q('a.plan-button')),
+      barBackground: css(barEl, 'background-color'),
+      barPadding: css(barEl, 'padding-left'),
+      links: all.map((a) => ({
+        height: box(a).height,
+        size: css(a, 'font-size'),
+        weight: css(a, 'font-weight'),
+        padding: css(a, 'padding-left'),
+      })),
+      homeBackground: css(named('Home'), 'background-color'),
+      homeColor: css(named('Home'), 'color'),
+      aboutColor: css(named('About'), 'color'),
+      buttonBackground: css(q('a.plan-button'), 'background-color'),
+      buttonColor: css(q('a.plan-button'), 'color'),
+      headerPosition: css(hd, 'position'),
+    };
+  });
+
   // One row: the logo, then the bar, then the button, left to right, centred on each other.
-  const [l, b, btn] = [logo, bar, button].map(async (el) => (await el.boundingBox())!);
-  const [logoBox, barBox, buttonBox] = await Promise.all([l, b, btn]);
-  expect(logoBox.x).toBe(32);
-  expect(logoBox.width).toBe(150);
-  expect(barBox.x).toBeGreaterThan(logoBox.x + logoBox.width);
-  expect(buttonBox.x).toBeGreaterThanOrEqual(barBox.x + barBox.width);
-  expect(buttonBox.x + buttonBox.width).toBe(1280 - 32);
+  expect(m.logo.x).toBe(32);
+  expect(m.logo.width).toBe(150);
+  expect(m.bar.x).toBeGreaterThan(m.logo.x + m.logo.width);
+  expect(m.button.x).toBeGreaterThanOrEqual(m.bar.x + m.bar.width);
+  expect(m.button.x + m.button.width).toBe(1280 - 32);
   const centre = (box: { y: number; height: number }) => box.y + box.height / 2;
-  expect(Math.abs(centre(barBox) - centre(logoBox))).toBeLessThan(1);
-  expect(Math.abs(centre(buttonBox) - centre(logoBox))).toBeLessThan(1);
+  expect(Math.abs(centre(m.bar) - centre(m.logo))).toBeLessThan(1);
+  expect(Math.abs(centre(m.button) - centre(m.logo))).toBeLessThan(1);
 
   // The design's sizes and colours.
-  expect(logoBox.y - (await header(page).boundingBox())!.y).toBe(16);
-  expect(buttonBox.height).toBe(48);
-  expect(barBox.height).toBe(48); // 4 + 40 + 4
-  expect(await style(bar, 'background-color')).toBe('rgb(236, 232, 223)'); // --paper-tint
-  expect(await style(bar, 'padding-left')).toBe('4px');
-  for (const link of await links.all()) {
-    expect((await link.boundingBox())!.height).toBe(40);
-    expect(await style(link, 'font-size')).toBe('15px');
-    expect(await style(link, 'font-weight')).toBe('600');
-    expect(await style(link, 'padding-left')).toBe('16px');
+  expect(m.logo.y - m.header.y).toBe(16);
+  expect(m.button.height).toBe(48);
+  expect(m.bar.height).toBe(48); // 4 + 40 + 4
+  expect(m.barBackground).toBe('rgb(236, 232, 223)'); // --paper-tint
+  expect(m.barPadding).toBe('4px');
+  expect(m.links).toHaveLength(3);
+  for (const link of m.links) {
+    expect(link).toEqual({ height: 40, size: '15px', weight: '600', padding: '16px' });
   }
-  const home = bar.getByRole('link', { name: 'Home' });
-  expect(await style(home, 'background-color')).toBe('rgb(251, 251, 248)'); // --paper
-  expect(await style(home, 'color')).toBe('rgb(168, 74, 26)'); // --orange-ink
-  expect(await style(bar.getByRole('link', { name: 'About' }), 'color')).toBe('rgb(0, 0, 0)');
-  expect(await style(button, 'background-color')).toBe('rgb(244, 122, 60)'); // --orange
-  expect(await style(button, 'color')).toBe('rgb(0, 0, 0)');
+  expect(m.homeBackground).toBe('rgb(251, 251, 248)'); // --paper
+  expect(m.homeColor).toBe('rgb(168, 74, 26)'); // --orange-ink
+  expect(m.aboutColor).toBe('rgb(0, 0, 0)');
+  expect(m.buttonBackground).toBe('rgb(244, 122, 60)'); // --orange
+  expect(m.buttonColor).toBe('rgb(0, 0, 0)');
   await expect(header(page).getByRole('button', { name: 'Menu' })).toBeHidden();
-  expect(await style(header(page), 'position')).toBe('static'); // it scrolls away with the page
+  expect(m.headerPosition).toBe('static'); // it scrolls away with the page
 
   await header(page).screenshot({ path: `test-results/shots/${test.info().project.name}-site-header.png` });
 });
