@@ -69,9 +69,11 @@ function silhouette(part: Part): [number, number][] {
   return [[centre.x + x0, centre.y + y0], [centre.x + x1, centre.y + y0], [centre.x + x1, centre.y + y1], [centre.x + x0, centre.y + y1]];
 }
 
+/** Depths in millionths of an inch, so float noise (1e-15) never decides an order. */
+const depth = (z: number) => Math.round(z * 1e6);
 /** Farther from the viewer first (front view: smaller z), so nearer parts paint over them (DR-D8). The id keeps ties in one order. */
 const byDepth = (p: Part, q: Part) =>
-  p.min.z + p.size.z - (q.min.z + q.size.z) || p.min.z - q.min.z || (p.id < q.id ? -1 : p.id > q.id ? 1 : 0);
+  depth(p.min.z + p.size.z) - depth(q.min.z + q.size.z) || depth(p.min.z) - depth(q.min.z) || (p.id < q.id ? -1 : p.id > q.id ? 1 : 0);
 
 /**
  * The drawing of `parts` seen as `view` says, `width` pixels wide, or null when there is nothing to draw
@@ -80,7 +82,7 @@ const byDepth = (p: Part, q: Part) =>
 export function layoutDrawing(parts: Part[], view: PlanView, extent: Extent | null, width: number): Drawing | null {
   if (!canDraw(view) || !extent || parts.length === 0) return null;
   const scale = (width - MARGIN.left - MARGIN.right) / extent.size.x;
-  if (!(scale > 0)) return null;
+  if (!Number.isFinite(scale) || scale <= 0) return null;
 
   const top = extent.min.y + extent.size.y;
   const bottom = Math.min(0, extent.min.y);
