@@ -13,6 +13,7 @@ const summary: PlanSummary = {
   status: 'live',
   access: 'free',
   category: 'storage',
+  summary: 'A shelf made up for the tests.',
 };
 
 const detail: PlanDetail = {

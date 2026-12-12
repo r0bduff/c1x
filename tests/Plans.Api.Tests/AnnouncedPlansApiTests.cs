@@ -46,7 +46,8 @@ public class AnnouncedPlansApiTests
         Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, configure.StatusCode);
         Assert.Equal(unknown.Content.Headers.ContentType, detail.Content.Headers.ContentType);
-        Assert.Contains($"There is no plan \"{id}\".", await detail.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Contains("Plan not found", await detail.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Contains("Plan not found", await configure.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     [Fact]
