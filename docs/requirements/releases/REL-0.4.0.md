@@ -9,13 +9,13 @@
 | Released | – |
 
 ## Scope
-Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each written in its own folder:
+Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each in its own folder:
 - [EP-Site-Shell](../EP-Site-Shell/epic.md): header, Plans menu, footer, shared page look, Legal, Support and 404 pages, the move to www.cutonce.build, and the CI chore (duplicate Docker check, browser-test time limit).
-- Home and About: "Plan it / Build it", plan cards from PlanStatus, About.
-- Plan page: live inputs, 3D model, share link, Checks, the Plan to Build step indicator; Shopping list and Save design wireframed only.
+- [EP-Plan-Page](../EP-Plan-Page/epic.md): the plan page: settings built from the plan's inputs, live model, address that holds the design, Checks, share link, Plan → Build steps, limit box, shopping list and Save design wireframes. Replaces EP-Configurator's outline (PP-D1); its fractions story (ST-07) stays in [EP-Configurator](../EP-Configurator/epic.md). Builds on EP-Model-Viewer (0.3.0).
+- EP-Home-and-About: "Plan it / Build it", plan cards from PlanStatus, About (see its folder).
 - Drawings part 1: views a plan declares, flat drawing from parts, the elevation figure.
 - Engine changes these need, as change requests in EP-Plan-Engine and EP-Tote-Wall.
-- EP-Configurator is folded into the Plan page work (Robert, 2026-12-12); its epic file is kept for reference until the Plan page epic is filed.
+- ~~Home page showcase~~: moved to [0.3.0](REL-0.3.0.md) (Robert, 2026-12-08).
 - Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
 ## UAT builds
