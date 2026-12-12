@@ -235,6 +235,14 @@ a:where(:not([class])):is(:hover, :focus-visible) {
   text-decoration: none;
   font-weight: 600;
   font-size: 15px;
+  position: relative;
+}
+
+/* 44 px touch area around the 40 px pill. */
+.jump-pill::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
 }
 
 .text-page-section {

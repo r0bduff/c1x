@@ -1,79 +1,114 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { IsActiveMatchOptions, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
+import type { PlanSummary } from '../../api/models';
+import { PlansService } from '../../core/plans.service';
 
-interface NavLink {
-  label: string;
-  path: string;
-  fragment?: string;
-  /** Shown in the phone menu too? (The phone menu has no "Home": the logo does that job.) */
-  inMenu: boolean;
-}
+/** The link bar. The Plans menu that opens from "Plans" is ST-04. */
+const links = [
+  { label: 'Home', path: '/' },
+  { label: 'Plans', path: '/plans' },
+  { label: 'About', path: '/about' },
+];
 
 /**
- * Site header (docs/design/SPEC.md, "Site header"). Saw-blade logo top-left; links top-right in a pill bar.
- * Phones get a "Menu" pill that opens a full-screen sheet instead. Wide vs narrow is pure CSS (900px).
- * On the home page the link bar is fixed (always visible); elsewhere it scrolls away with the page.
+ * Site header (EP-Site-Shell/ST-03). Wide: logo left, a pill bar of links and "Plan your build" on the
+ * right. Below 900 px (pure CSS) the links and the button sit behind a Menu pill that opens them under
+ * the bar. The header sits in the page and scrolls away; `floating` lays it over the page's top instead.
  */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
+  host: { '(document:keydown.escape)': 'onEscape($event)' },
 })
 export class SiteHeader {
   private readonly router = inject(Router);
+  private readonly plansService = inject(PlansService);
 
-  /** Match the path only: /tote-wall?bays=6&rows=5 still highlights Plans. */
-  protected readonly activeOptions: IsActiveMatchOptions = {
-    paths: 'exact',
-    queryParams: 'ignored',
-    fragment: 'ignored',
-    matrixParams: 'exact',
-  };
+  /** Float over the top of the page: no background and no logo (the page shows its own). */
+  readonly floating = input(false);
 
-  protected readonly links: NavLink[] = [
-    { label: 'Home', path: '/', inMenu: false },
-    { label: 'Plans', path: '/tote-wall', inMenu: true },
-    { label: 'How it works', path: '/', fragment: 'how', inMenu: true },
-    { label: 'About', path: '/', fragment: 'about-c1x', inMenu: true },
-  ];
-  protected readonly menuLinks = this.links.filter((l) => l.inMenu);
+  protected readonly links = links;
+  protected readonly open = signal(false);
+  private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
 
-  /**
-   * True on the home page. toSignal turns the router's stream of navigation events into a signal
-   * the template can read; it re-checks the URL after every completed navigation.
-   */
-  protected readonly onHome = toSignal(
+  /** The address without its query string or fragment, which never change what is current. */
+  private readonly path = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
-      map(() => this.isHomeUrl()),
+      map(() => this.pathOf()),
     ),
-    { initialValue: this.isHomeUrl() },
+    { initialValue: this.pathOf() },
   );
 
-  protected readonly menuOpen = signal(false);
-  private readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
+  /** Empty until the list answers, and if it fails. */
+  private readonly plans = toSignal(this.plansService.plans$, { initialValue: [] as PlanSummary[] });
 
-  private isHomeUrl(): boolean {
-    return this.router.url.split(/[?#]/)[0] === '/';
+  /** On a plan's page or any page under it (its build page). */
+  protected readonly onPlanPage = computed(() => {
+    const path = this.path();
+    return this.plans()
+      .map((plan) => this.plansService.pagePath(plan))
+      .some((page) => path === page || path.startsWith(`${page}/`));
+  });
+
+  /** The link marked current; none on Legal, Support or an unknown address. */
+  protected readonly currentPath = computed(() => {
+    const path = this.path();
+    if (path === '/' || path === '/about') return path;
+    return path === '/plans' || this.onPlanPage() ? '/plans' : null;
+  });
+
+  /** The live plan's page when exactly one plan is live, otherwise the plans page (also while loading). */
+  protected readonly planYourBuild = computed(() => {
+    const live = this.plans().filter((plan) => plan.status === 'live');
+    return live.length === 1 ? this.plansService.pagePath(live[0]) : '/plans';
+  });
+
+  constructor() {
+    // Any move to another address (the Back button too) puts the Menu away.
+    effect(() => {
+      this.path();
+      untracked(() => this.open.set(false));
+    });
+
+    // Widening past the one breakpoint puts the Menu away.
+    const wide = window.matchMedia('(min-width: 900px)');
+    const onChange = (e: MediaQueryListEvent) => e.matches && this.open.set(false);
+    wide.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => wide.removeEventListener('change', onChange));
   }
 
-  // <dialog>.showModal() gives us a focus trap, Escape-to-close and an inert page behind it, built in.
-  protected openMenu(): void {
-    this.menu().nativeElement.showModal();
-    this.menuOpen.set(true);
-    document.body.style.overflow = 'hidden'; // lock page scroll behind the sheet
+  protected toggle(): void {
+    this.open.update((open) => !open);
   }
 
-  protected closeMenu(): void {
-    this.menu().nativeElement.close();
+  protected close(): void {
+    this.open.set(false);
   }
 
-  /** Runs however the dialog closed: close button, a link, or the Escape key. */
-  protected onMenuClosed(): void {
-    this.menuOpen.set(false);
-    document.body.style.overflow = '';
+  /** Escape that something else already handled (a pop-up, a field) is left to it. */
+  protected onEscape(event: Event): void {
+    if (!this.open() || event.defaultPrevented) return;
+    this.open.set(false);
+    this.menuButton().nativeElement.focus();
+  }
+
+  private pathOf(): string {
+    return this.router.url.split(/[?#]/)[0];
   }
 }

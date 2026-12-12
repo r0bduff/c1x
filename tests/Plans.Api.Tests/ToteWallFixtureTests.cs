@@ -48,6 +48,13 @@ public class ToteWallFixtureTests
         await AssertFixture("tote-wall-on-the-wall.json", GoldenInputs("TW-GC-13"), expectedBays: 4, expectedRows: 5);
     }
 
+    // EP-Drawings/ST-01: the smallest rack, which DR-GC-02 draws.
+    [Fact]
+    public async Task DrawingsST01_TheOneByOneFixtureIsWhatTheEndpointReturnsForTWGC02()
+    {
+        await AssertFixture("tote-wall-1x1.json", GoldenInputs("TW-GC-02"), expectedBays: 1, expectedRows: 1);
+    }
+
     [Fact]
     public async Task ST08_ThePlanFixtureIsWhatTheEndpointReturnsForTheToteWall()
     {

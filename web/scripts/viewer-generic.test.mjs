@@ -24,16 +24,19 @@ export function planLines(source) {
     .filter(({ text }) => planWords.some((word) => word.test(text)));
 }
 
-test('ST02_AC5 no plan, part id, stock id or tote in the viewer code', () => {
-  const files = readdirSync(viewer).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
-  assert.ok(files.length >= 3, 'found the viewer folder');
-  const found = files.flatMap((f) =>
-    planLines(readFileSync(join(viewer, f), 'utf8')).map(
-      ({ line, text }) => `${relative(web, join(viewer, f))}:${line}: ${text.trim()}`,
-    ),
-  );
-  assert.deepEqual(found, []);
-});
+// The flat drawing (EP-Drawings/ST-01.AC11) is held to the same rule as the 3D viewer.
+for (const [dir, ac] of [[viewer, 'ST02_AC5'], [join(web, 'src', 'app', 'drawing'), 'DR_ST01_AC11']]) {
+  test(`${ac} no plan, part id, stock id or tote in ${relative(web, dir)}`, () => {
+    const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
+    assert.ok(files.length >= 2, 'found the folder');
+    const found = files.flatMap((f) =>
+      planLines(readFileSync(join(dir, f), 'utf8')).map(
+        ({ line, text }) => `${relative(web, join(dir, f))}:${line}: ${text.trim()}`,
+      ),
+    );
+    assert.deepEqual(found, []);
+  });
+}
 
 test("ST04_AC3 the tote wall page names none of its summary's fields", () => {
   const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
@@ -44,6 +47,21 @@ test("ST04_AC3 the tote wall page names none of its summary's fields", () => {
     summary.map((v) => v.key).filter((key) => code.includes(key)),
     [],
   );
+});
+
+test("ST03_AC6 the site header and the shared plan list name no plan, and no plan's name or id", () => {
+  const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
+  const plans = JSON.parse(read('testing/fixtures/plans.json'));
+  const code = [
+    ...['ts', 'html', 'css'].map((ext) => read(`app/layout/site-header/site-header.${ext}`)),
+    read('app/core/plans.service.ts'),
+  ].join('\n');
+  assert.ok(plans.length > 0);
+  assert.deepEqual(
+    plans.flatMap((p) => [p.id, p.name]).filter((word) => code.toLowerCase().includes(word.toLowerCase())),
+    [],
+  );
+  assert.deepEqual(planLines(code), []);
 });
 
 test('ST02_AC5 the check itself catches each kind of plan knowledge', () => {
