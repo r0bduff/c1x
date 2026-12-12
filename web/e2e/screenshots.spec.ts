@@ -1,6 +1,6 @@
 // Not a check: full-page pictures of each screen at both sizes, for PR descriptions (README.md).
 import { expect, test } from './fixtures';
-import { giveModel } from './helpers';
+import { giveModel, showView } from './helpers';
 import big from '../src/testing/fixtures/tote-wall-5x5.json';
 
 for (const [name, path] of [
@@ -44,14 +44,14 @@ test('screenshot tote-wall change', async ({ page }, info) => {
 });
 
 // ST-09: the tote wall's model with its dimension lines and labels, in each view.
-for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']]) {
+for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']] as const) {
   test(`screenshot tote-wall dimensions ${name}`, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, still
     await page.goto('/tote-wall');
     const canvas = page.locator('app-parts-viewer canvas[data-ready]');
     await canvas.scrollIntoViewIfNeeded();
     await expect(canvas).toBeVisible();
-    await page.getByRole('button', { name: button, exact: true }).click();
+    await showView(page, button);
     await page.waitForTimeout(1000);
     await page.locator('app-parts-viewer').screenshot({
       path: `test-results/shots/${info.project.name}-tote-wall-dimensions-${name}.png`,
@@ -65,7 +65,7 @@ test('ST10_AC6 screenshot tote-wall tote out', async ({ page, isMobile }, info) 
   const canvas = page.locator('app-parts-viewer canvas[data-ready]');
   await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toBeVisible();
-  await page.getByRole('button', { name: 'Front', exact: true }).click(); // stops the spin
+  await showView(page, 'Front'); // stops the spin
   await page.waitForTimeout(2500);
   await canvas.evaluate((el) => el.dispatchEvent(new CustomEvent('c1x:locate', { detail: 'tote-b2-r3' })));
   const [x, y] = (await canvas.getAttribute('data-at'))!.split(',').map(Number);

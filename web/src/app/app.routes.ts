@@ -9,11 +9,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home').then((m) => m.Home),
   },
   {
-    path: 'tote-wall',
-    title: 'Tote storage wall · C1X',
-    loadComponent: () => import('./pages/tote-wall/tote-wall').then((m) => m.ToteWall),
-  },
-  {
     path: 'legal',
     title: 'Legal · C1X',
     loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
@@ -27,6 +22,12 @@ export const routes: Routes = [
     path: 'support',
     title: 'Support · C1X',
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),
+  },
+  {
+    // Any one-word address: a live plan's page, or the 404 when it isn't one (EP-Plan-Page/ST-01). Pages with
+    // their own word go above this. No `title`: the page sets its own from the plan's name.
+    path: ':planId',
+    loadComponent: () => import('./pages/plan/plan').then((m) => m.PlanPage),
   },
   {
     path: '**',

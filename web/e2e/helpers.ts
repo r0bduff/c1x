@@ -24,6 +24,20 @@ export const giveModel = (canvas: Locator, build: { parts: unknown; extent: unkn
   });
 
 /**
+ * Turns the drawn model to a preset view, as the 3D / Front / Side buttons did before EP-Plan-Page/ST-01 took them
+ * off the page: PartsViewer listens for this event on its canvas. Like the buttons, it stops the spin.
+ */
+export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
+  page
+    .locator('app-parts-viewer canvas')
+    .first()
+    .evaluate((el, view) => el.dispatchEvent(new CustomEvent('c1x:set-view', { detail: view })), {
+      '3D': 'iso',
+      Front: 'front',
+      Side: 'side',
+    }[preset]);
+
+/**
  * The model's screen bounds as fractions of the canvas (0 to 1): the smallest box around every pixel
  * that is darker than the page and its grid lines. Pine, charcoal, orange and the graphite edges are
  * all darker; the page (#FBFBF8) and the floor grid (#D9D7D0 and paler) are not. Orange-hued pixels are

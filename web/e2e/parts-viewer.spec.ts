@@ -1,7 +1,7 @@
 // EP-Model-Viewer/ST-02: the viewer in a real browser (WebGL, touch, resizing).
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { settled, swipe } from './helpers';
+import { settled, showView, swipe } from './helpers';
 
 // Software WebGL is slow when every test runs at once, and these take many screenshots. Reduced motion
 // lands the model's turn and shift at once (parts-scene.ts), so the picture settles in a couple of shots.
@@ -45,7 +45,7 @@ test('ST02_AC9 a sideways touch drag on the model turns it', async ({ page, isMo
   test.skip(!isMobile, 'phone only');
   await page.emulateMedia({ reducedMotion: 'reduce' }); // so only the finger moves it
   const canvas = await open(page, '/tote-wall');
-  await page.getByRole('button', { name: 'Front' }).tap(); // stops the auto-spin and squares the model up
+  await showView(page, 'Front'); // stops the auto-spin and squares the model up
   const before = await settled(canvas);
 
   const box = (await canvas.boundingBox())!;
@@ -63,7 +63,9 @@ test('ST02_AC9 a vertical swipe on the model scrolls the page and does not turn 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const canvas = await open(page, '/tote-wall');
   await page.evaluate(() => scrollTo(0, 0));
-  await page.getByRole('button', { name: 'Front' }).tap();
+  // The plan page is short until its settings and Checks arrive (EP-Plan-Page), so give the swipe room to scroll.
+  await page.addStyleTag({ content: 'body { padding-bottom: 2000px; }' });
+  await showView(page, 'Front');
   const before = await settled(canvas);
   const scrolledFrom = await page.evaluate(() => scrollY);
 
