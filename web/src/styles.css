@@ -13,6 +13,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-8);
+  box-sizing: border-box; /* the outlined button's 1 px border stays inside its 48 px */
   min-height: 48px;
   padding: 0 22px;
   border-radius: var(--radius-pill);
@@ -45,6 +46,12 @@
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--ink);
+}
+
+/* The 44 px size, for a button that sits beside text or in a tight row (footer, menus). */
+.btn-compact {
+  min-height: 44px;
+  font-size: 15px;
 }
 
 button.btn {
@@ -101,8 +108,162 @@ textarea.input {
   white-space: nowrap;
 }
 
-/* A visible keyboard focus ring everywhere. */
+/* A visible keyboard focus ring on every link, button and control: 2 px, offset 2 px. */
 :focus-visible {
   outline: 2px solid var(--orange-ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+
+/* Text links: orange-ink, black on hover and on keyboard focus. Only links without a class, so buttons
+   and component-styled links (nav, footer) keep their own colours. */
+a:where(:not([class])) {
+  color: var(--orange-ink);
+}
+
+a:where(:not([class])):is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+/* Status chips (mono 12 px, pill). Ready = orange fill; In the shop = dashed outline. The words carry the
+   meaning; colour is never the only signal. Same box size either way (1 px border on both). */
+.chip {
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.chip-ready {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--on-orange);
+}
+
+.chip-shop {
+  border: 1px dashed var(--border-strong);
+  color: var(--graphite);
+}
+
+/* Eyebrow: a .type-label line above a heading, in orange-ink. */
+.eyebrow {
+  color: var(--orange-ink);
+}
+
+/* Display headings (Legal, Support, 404): Barlow Condensed 800, uppercase. Pick a size with a modifier. */
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.display-xl {
+  font-size: clamp(56px, 8vw, 88px);
+  line-height: 0.9;
+}
+
+.display-lg {
+  font-size: clamp(44px, 7vw, 72px);
+  line-height: 0.92;
+}
+
+.display-md {
+  font-size: 44px;
+  line-height: 0.95;
+}
+
+/* Page widths: a wide column and a narrow reading column. The side padding is 16 px on a phone and
+   grows to 32 px on desktop. Total width (padding included) never passes the max. */
+.page-wide,
+.page-narrow {
+  box-sizing: border-box;
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-16), 4vw, var(--space-32));
+}
+
+.page-wide {
+  max-width: 1320px;
+}
+
+.page-narrow {
+  max-width: 760px;
+}
+
+/* Text-page frame (Legal, Support): put .page-narrow .text-page on <main>. Inside: a .text-page-head
+   (eyebrow, .display .display-xl h1, optional .text-page-meta, optional .jump-pills), then one
+   .text-page-section per section (h2, optional h3s, paragraphs). */
+.text-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  padding-block: 48px 96px;
+}
+
+.text-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.text-page-meta {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--graphite);
+}
+
+.jump-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.jump-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.text-page-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--hairline);
+}
+
+.text-page-section h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 44px;
+  line-height: 0.95;
+}
+
+.text-page-section h3 {
+  margin: var(--space-8) 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.text-page-section p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 27px;
+  color: var(--graphite);
 }

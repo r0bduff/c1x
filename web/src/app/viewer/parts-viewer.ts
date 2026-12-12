@@ -100,7 +100,7 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
       background: var(--surface-raised);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-md);
-      box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 12%, transparent);
     }
     .popup[hidden] {
       display: none;
