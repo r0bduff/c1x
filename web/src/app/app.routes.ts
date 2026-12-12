@@ -19,6 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),
   },
   {
+    path: 'plan-cards-test', // only for browser tests (EP-Home-and-About/ST-01); nothing links to it
+    title: 'Plan cards test · C1X',
+    loadComponent: () => import('./pages/plan-cards-test/plan-cards-test').then((m) => m.PlanCardsTest),
+  },
+  {
     path: 'support',
     title: 'Support · C1X',
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),

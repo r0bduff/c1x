@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { catchError, of, shareReplay } from 'rxjs';
+import { Observable, catchError, of, shareReplay } from 'rxjs';
 import { PlansApi } from '../api/plans-api';
-import type { PlanSummary } from '../api/models';
+import type { ConfigureResponse, PlanSummary } from '../api/models';
 
 /**
  * The one list of plans the site shows (EP-Site-Shell/ST-03): the header, the Plans menu and the
@@ -10,16 +10,33 @@ import type { PlanSummary } from '../api/models';
  */
 @Injectable({ providedIn: 'root' })
 export class PlansService {
+  private readonly api = inject(PlansApi);
+  private readonly builds = new Map<string, Observable<ConfigureResponse | null>>();
+
   /**
    * The plans in the API's order. The call goes out when the first reader subscribes, once per page
    * load; every later reader gets the same answer. A failed call is an empty list, never an error.
    */
-  readonly plans$ = inject(PlansApi)
-    .list()
-    .pipe(
-      catchError(() => of<PlanSummary[]>([])),
-      shareReplay(1),
-    );
+  readonly plans$ = this.api.list().pipe(
+    catchError(() => of<PlanSummary[]>([])),
+    shareReplay(1),
+  );
+
+  /**
+   * A plan's default build (a configure call with no inputs), asked for once per page load and kept by
+   * plan id (EP-Home-and-About/ST-01). A failed call is null, never an error.
+   */
+  defaultBuild(id: string): Observable<ConfigureResponse | null> {
+    let build = this.builds.get(id);
+    if (!build) {
+      build = this.api.configure(id).pipe(
+        catchError(() => of(null)),
+        shareReplay(1),
+      );
+      this.builds.set(id, build);
+    }
+    return build;
+  }
 
   /** Where a plan's page lives. The only place that decides it. */
   pagePath(plan: Pick<PlanSummary, 'id'>): string {

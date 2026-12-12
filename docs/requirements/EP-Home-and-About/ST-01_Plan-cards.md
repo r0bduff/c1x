@@ -50,4 +50,22 @@ This story is complete when a plan card component renders any plan from the plan
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**Built.** A plan card (`web/src/app/plans/plan-card.*`) and a card area (`plan-cards.ts`) that lists every plan from the shared plans service as `<ul>` of `<li>` cards. A live plan shows "Ready to plan", the name, the summary and a "Plan your build →" link to `PlansService.pagePath`. A plan in the shop shows "In the shop", the name, the summary and a drawing, with no link. `app-plan-cards` is what ST-03 and ST-06 drop in where their cards go. The drawing (`shop-drawing.ts`) holds the two teaser drawings from the design canvas (Plans board) by plan id, and the grid panel with the plan's name for any other id. Colours come from tokens (the raw-colour check forbids hex), so the drawings use `--pine`, `--blade`, `--paper`, `--graphite` and `--orange`.
+
+**The still picture.** The viewer gets a third mode, `still` (`ViewerMode`). It draws the finished build once at the 3D view, with no spin, no pointer or scroll handling, no dimension lines and no grid. It then saves the canvas as a PNG, shows that as an `<img>` (alt = the label), and disposes the scene and forces the WebGL context to be lost. Creating the scene, drawing and freeing it happen in one task with nothing awaited between them, so a page of cards never holds more than one drawing surface at once, whatever the number of cards.
+
+**Shared service.** `PlansService.defaultBuild(id)` is a configure call with no inputs, kept by plan id with `shareReplay`, and a failure is `null`, not an error. The cards use it; the Home opener still calls the API itself (ST-04 moves it onto the service, as its story says).
+
+**Decisions the story left open.**
+- The plans service turns a failed list into an empty list (ST-03's choice), so the card area cannot tell a failed list from an empty one and shows "The plans are taking a break." for both. The catalog always lists at least one plan, so an empty list means something is wrong.
+- Loading holds a 480 px-tall box (about one row of cards on desktop). Phones stack three cards, so they still grow when the list arrives; the story only asks for no broken layout.
+- Card names are `h2`. On Home (ST-06) under a section heading they may want `h3`; that is a one-line change then.
+- `web/e2e/plan-cards.spec.ts` answers the plans list itself with the three plans, rather than changing the shared `plans.json`, which the header and footer tests count on. ST-03 can add the two teasers to the shared fixture.
+- A test-only page, `/plan-cards-test` (like `/drawing-test`), holds the cards for the browser tests. Nothing links to it; delete it once ST-03 puts the cards on the Plans page.
+
+**Not done / not checked.** The "list fails" and "default build fails" states are proved in unit tests only. In a browser a failed request writes a console error, which the browser-test fixture treats as a failure, so there is no recorded failure test and no screenshot of those two states. The context-loss check (AC6) reads the end state, not a peak count of live contexts; the "one at a time" part rests on the build order above.
+
+**Tests.**
+- Unit, `web/src/app/plans/plan-cards.spec.ts`: ST01_AC1 (tag, name, summary, link to `/tote-wall`, viewer given the TW-GC-01 parts and extent, label), ST01_AC2 (both teasers, and an unknown id gets the grid panel), ST01_AC3 (a build the service already holds is not requested again), ST01_AC4 (list fails: message, no console error), ST01_AC5 (build fails or is invalid: words and link stay, message shows), and the loading and order check.
+- Browser, `web/e2e/plan-cards.spec.ts` at phone and desktop: ST01_AC1 (picture is a drawn image, the link opens the plan, a drag leaves the picture unchanged), ST01_AC2 (no link or button, 85% panel), ST01_AC3 (one configure request), ST01_AC6 (three live cards leave at most one canvas with a live WebGL context; none do), ST01_AC7 (cards in full, one column on phone with a 320:200 picture and three in a row on desktop, button at least 44 px, no sideways scroll at 375 and 360; screenshots to `test-results/shots/<size>-plan-cards.png`).
