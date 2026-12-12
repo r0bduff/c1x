@@ -6,7 +6,20 @@ description: "Workflow: take the next Ready card in the open release (or a sent-
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
 Adapted from DevStride's Build workflow (MIT): start → build → hand to review.
 
-Arguments: $ARGUMENTS — a card number, or nothing for the next one in the open release.
+Arguments: $ARGUMENTS — a card number, or nothing for the next one in the open release. The loop may
+pass up to 3 numbers: a **batch** (see below).
+
+## Batches
+
+Cards in the same epic that carry the same `batch:<name>` label (set by Robert or the senior-dev
+review, for tight clusters that touch the same files) can be built together as one PR. The loop
+picks the batch: the first card plus up to 2 Ready, unblocked mates. With several numbers:
+- `claim` each card (one that comes back TAKEN or NOT READY drops out; the rest go ahead).
+- One branch, named for the first card (`branch <first>`), and one PR for all of them.
+- Read and build the cards one at a time, in the order given: **one commit per card**, each ending
+  `Card: #<n>`, and each card's own implementation notes.
+- `open-pr` with every card; `move-card <n> inReview` for each.
+- Sent back: the PR's review comment covers every card on it.
 
 **C1X's agent rules apply in full:** `docs/requirements/README.md` → "Agent rules" (1–10) and
 "Phones first". This skill is how they're carried out; where they differ, the README wins.

@@ -11,6 +11,9 @@ Arguments: $ARGUMENTS — a card number or a PR number (GitHub numbers issues an
 or nothing for the oldest card in In review. A card number: review that card's PR, found by its
 `Card: #<n>` line below. The loop always passes the card it chose and its tier.
 
+**Batch PR** (more than one `Card:` line, built together; `build`, Batches): review every card's
+acceptance criteria, and make step 2's send-back move and step 6's move for every card on it.
+
 **Run this in a different session from the one that built it** (a fresh session, not a forked
 subagent: `security-check` starts subagents of its own).
 
