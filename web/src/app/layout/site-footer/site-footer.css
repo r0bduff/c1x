@@ -133,9 +133,16 @@ ul {
 /* A touch screen this wide (a tablet) still gets 44px targets. */
 @media (pointer: coarse) {
   .link,
-  .soon,
-  .safety .link {
+  .soon {
     display: inline-flex;
+    min-height: 44px;
+  }
+
+  /* On its own line, so the 44px box does not stretch the sentence around it. */
+  .safety .link {
+    display: flex;
+    width: fit-content;
+    align-items: center;
     min-height: 44px;
   }
 }
@@ -156,11 +163,14 @@ ul {
   }
 
   .link,
-  .soon,
-  .safety .link {
+  .soon {
     display: inline-flex;
     min-height: 44px;
     min-width: 44px; /* short words like "Home" are still a 44 × 44 target */
+  }
+
+  .safety .link {
+    min-width: 44px;
   }
 
   .bottom {
