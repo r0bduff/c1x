@@ -28,5 +28,9 @@ export const routes: Routes = [
     title: 'Support · C1X',
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    title: 'Page not found · C1X',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
 ];
