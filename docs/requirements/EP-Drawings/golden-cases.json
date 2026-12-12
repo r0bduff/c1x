@@ -18,7 +18,7 @@
         "id": "front",
         "direction": "front",
         "showReference": true,
-        "heightMarks": "railHeights"
+        "heightMarks": { "table": "railHeights", "column": "Rail top" }
       },
       "expected": {
         "lumberShapes": 56,
@@ -55,7 +55,7 @@
         "id": "front",
         "direction": "front",
         "showReference": true,
-        "heightMarks": "railHeights"
+        "heightMarks": { "table": "railHeights", "column": "Rail top" }
       },
       "expected": {
         "lumberShapes": 11,
@@ -83,7 +83,7 @@
         "id": "front",
         "direction": "front",
         "showReference": true,
-        "heightMarks": "railHeights"
+        "heightMarks": { "table": "railHeights", "column": "Rail top" }
       },
       "expected": {
         "lumberShapes": 54,
@@ -110,7 +110,7 @@
         "id": "front",
         "direction": "front",
         "showReference": true,
-        "heightMarks": "railHeights"
+        "heightMarks": { "table": "railHeights", "column": "Rail top" }
       },
       "expected": {
         "limitLine": {

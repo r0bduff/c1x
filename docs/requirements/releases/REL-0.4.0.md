@@ -12,15 +12,19 @@
 Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each in its own folder:
 - [EP-Site-Shell](../EP-Site-Shell/epic.md): header, Plans menu, footer, shared page look, Legal, Support and 404 pages, the move to www.cutonce.build, and the CI chore (duplicate Docker check, browser-test time limit).
 - [EP-Plan-Page](../EP-Plan-Page/epic.md): the plan page: settings built from the plan's inputs, live model, address that holds the design, Checks, share link, Plan → Build steps, limit box, shopping list and Save design wireframes. Replaces EP-Configurator's outline (PP-D1); its fractions story (ST-07) stays in [EP-Configurator](../EP-Configurator/epic.md). Builds on EP-Model-Viewer (0.3.0).
-- EP-Home-and-About: "Plan it / Build it", plan cards from PlanStatus, About (see its folder).
-- Drawings part 1: views a plan declares, flat drawing from parts, the elevation figure.
-- Engine changes these need, as change requests in EP-Plan-Engine and EP-Tote-Wall.
+- [EP-Home-and-About](../EP-Home-and-About/epic.md): "Plan it / Build it", plan cards from PlanStatus, About (see its folder).
+- [EP-Drawings](../EP-Drawings/epic.md) (Drawings part 1): views a plan declares, flat drawing from parts, the elevation figure.
+- Engine changes these need, as change requests in [EP-Plan-Engine](../EP-Plan-Engine/epic.md) (CR-15 to CR-19) and [EP-Tote-Wall](../EP-Tote-Wall/epic.md) (ST-06, CR-07, CR-08).
 - ~~Home page showcase~~: moved to [0.3.0](REL-0.3.0.md) (Robert, 2026-12-08).
 - Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
 ## UAT builds
 | Build | Commit | Deployed | Tested by | Result | Notes |
 |---|---|---|---|---|---|
+| 0.4.0-rc.1 | c8bf9c5 | 2026-12-12 | – | – | Version set only; no app changes yet. |
+
+## Notes
+- 2026-12-12: PR #180 merged release/0.4.0 into `main` by mistake while it held only requirement docs and the version number. The publish gate refused it (no CHANGELOG 0.4.0 section), so nothing deployed and no v0.4.0 tag exists. Left in place; release/0.4.0 stays the open release.
 
 ## Defects found
 | Defect | Severity | Found in build | Status |

@@ -28,7 +28,7 @@ This story is complete when a person can set a maximum width, a rack as wide as 
 
 ## Requirements
 1. **Input.** `maxWidth`: optional number, inches, step ½, 24 to 240 (Robert, 2026-12-12), group "Room", label "Max width", help text in the same plain style as the ceiling's. Hidden and empty means no limit.
-2. **One shared rule, warning only.** A build as wide as or wider than the limit (`>=`) gets a warning, never an error; the over-width rack still draws. `CheckCeiling` becomes one "size within limit" rule taking the dimension (height or width), its limit, label and code, so height and width share it; ceiling messages and codes stay exactly as today. Width: warning `WIDTH_EXCEEDED` when `overallWidth > maxWidth`, message "91 1/2 in wide, but your space is 72 in: 19 1/2 in too wide." (same pattern as the ceiling); values carry both numbers. It also returns the passing check (ST-01).
+2. **One shared rule, warning only.** A build as wide as or wider than the limit (`>=`) gets a warning, never an error; the over-width rack still draws. `CheckCeiling` becomes one "size within limit" rule taking the dimension (height or width), its limit, label and code, so height and width share it; ceiling messages and codes stay exactly as today. Width: warning `WIDTH_EXCEEDED` when `overallWidth >= maxWidth`, message "91 1/2 in wide, but your space is 72 in: 19 1/2 in too wide." (same pattern as the ceiling); values carry both numbers. It also returns the passing check (ST-01).
 3. **Overall width** is the engine's existing overall width (TW-D10). Nothing about the size formula changes.
 4. **Order of checks.** The width check follows the ceiling check. The existing "wider than the longest board" error (`STRINGER_TOO_LONG`) is unchanged and still comes first.
 5. **No fit suggestions.** The message states the problem only; it never suggests a number of bays (non-goal).
@@ -49,7 +49,7 @@ This story is complete when a person can set a maximum width, a rack as wide as 
 
 ## Questions
 - (none: range and label answered by Robert, 2026-12-12)
-- New golden cases for AC2 to AC4 take their inputs from TW-GC-01 and the numbers above (91 1/2 wide); Robert confirms them as TW-GC-2x.
+- New golden cases for AC2 to AC4 take their inputs from TW-GC-01 and the numbers above (91 1/2 wide); the build agent adds them as the next TW-GC numbers after CR-07's, in the same PR.
 
 ## Implementation notes
 (filled in by the build agent)

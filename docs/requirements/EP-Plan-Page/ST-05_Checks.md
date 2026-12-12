@@ -24,7 +24,7 @@ This story is complete when the Checks panel shows exactly the engine's checks f
 1. **Source:** the answer's `checks` list (EP-Plan-Engine/CR-16), in the engine's order. Title and detail are shown as sent; nothing is written, reworded or added in the front end (PP-D5).
 2. **Rows:** an icon and word for the status that doesn't rely on colour alone (passed ✓, watch-out !, failed ×), then the title, then the detail in mono. The panel is a labelled region; changed rows are announced politely (`aria-live="polite"`), failed ones first in the announcement.
 3. **Failed and watch-out checks** that name an input also show their message under that input (in the error or advisory style), linked to it for screen readers. The message is the matching `validation` message the engine sends for the same code.
-4. **No `figure` links in 0.4.0:** a check's figure name is ignored until the Drawings epic says what it points at.
+4. **No figure links in 0.4.0:** a check's `view` is ignored; no 0.4.0 story links a check to a figure.
 5. **No checks:** when the list is empty the panel is absent.
 6. **While updating or invalid:** Checks keeps the last answer's rows until the next answer. Only an `invalid` outcome dims the model (ST-03); a failed check never does (PP-D13).
 7. **Placement:** below the settings on phones, between settings and shopping list in the right column on desktop (PP-D12).
@@ -40,7 +40,6 @@ This story is complete when the Checks panel shows exactly the engine's checks f
 3. **ST-05.AC3** Given an answer with an empty `checks` list and no validation messages, then no Checks panel shows.
 4. **ST-05.AC4** Given a made-up answer with one passed, one watch-out and one failed check, then all three show in order with their non-colour icons, and the page code contains no rule codes, titles or message text.
 5. **ST-05.AC5** Given a check with no input named, then it shows in Checks only.
- Given an answer with a validation message and no checks, then the message shows as a row.
 6. **ST-05.AC6** Browser tests at phone and desktop: rows readable at 375 and 360 wide, no sideways scroll, no console errors. PR screenshots at both sizes.
 7. **ST-05.AC7** Manual check in UAT: the default build's watch-out and the 72 in max height failure read clearly on Robert's phone.
 

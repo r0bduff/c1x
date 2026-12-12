@@ -7,7 +7,7 @@
 | Agent | Front end |
 | Status | Tracked on the board |
 | Release | 0.4.0 |
-| Depends on | EP-Plan-Engine/CR-17 (provisional number until the files land) (the list needs `summary` and the two plans in the shop); EP-Site-Shell ST-03 (the shared plans service) and its tokens and fonts (colours, drafting grid, type) |
+| Depends on | EP-Plan-Engine/CR-17 (the list needs `summary` and the two plans in the shop); EP-Site-Shell ST-03 (the shared plans service) and its tokens and fonts (colours, drafting grid, type) |
 | Design refs | Canvas boards `Plans`, `PlansPhone`, `Home` ("Projects" section); HA-D2; MV-D5, MV-D10 |
 
 ## Intent
