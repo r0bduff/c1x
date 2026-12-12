@@ -1,0 +1,130 @@
+{
+  "epic": "EP-Drawings",
+  "key": "DR",
+  "notes": [
+    "All lengths in decimal inches on the drawing's own scale; texts are exactly what the API sends (the drawing never formats a number, DR-D6).",
+    "status 'proposed': waiting for Robert's sign-off. Every number is copied from a confirmed EP-Tote-Wall golden case (source); none is new. Agents never change expected values.",
+    "Tests feed the drawing the recorded answer for the source case (the fixtures already in web/src/testing/fixtures where one exists; EP-Drawings ST-01 adds the missing ones) and the view declaration shown here.",
+    "lumberShapes = one shape per cut part; referenceOutlines = one dashed outline per reference part (a tote). Counts are the cutList quantities of the source case added up.",
+    "angleDegrees is compared within 0.05, as in the tote wall golden cases."
+  ],
+  "cases": [
+    {
+      "id": "DR-GC-01",
+      "status": "proposed",
+      "source": "EP-Tote-Wall/TW-GC-01",
+      "description": "Default rack, front elevation: every part drawn, overall sizes and rail heights written on it.",
+      "view": {
+        "id": "front",
+        "direction": "front",
+        "showReference": true,
+        "heightMarks": "railHeights"
+      },
+      "expected": {
+        "lumberShapes": 56,
+        "referenceOutlines": 20,
+        "lumberSpan": {
+          "width": 91.5,
+          "height": 84.5,
+          "tolerance": 0.01
+        },
+        "labels": {
+          "width": "91 1/2\"",
+          "height": "84 1/2\"",
+          "marks": [
+            "15 7/8\"",
+            "31 7/8\"",
+            "47 7/8\"",
+            "63 7/8\"",
+            "79 7/8\""
+          ]
+        },
+        "railEndSeenFromFront": {
+          "partNumber": "R-01",
+          "width": 1.5,
+          "height": 1.6875
+        }
+      }
+    },
+    {
+      "id": "DR-GC-02",
+      "status": "proposed",
+      "source": "EP-Tote-Wall/TW-GC-02",
+      "description": "Smallest rack (1 bay x 1 row), front elevation: the same drawing at its smallest, one rail height mark.",
+      "view": {
+        "id": "front",
+        "direction": "front",
+        "showReference": true,
+        "heightMarks": "railHeights"
+      },
+      "expected": {
+        "lumberShapes": 11,
+        "referenceOutlines": 1,
+        "lumberSpan": {
+          "width": 24,
+          "height": 20.5,
+          "tolerance": 0.01
+        },
+        "labels": {
+          "width": "24\"",
+          "height": "20 1/2\"",
+          "marks": [
+            "15 7/8\""
+          ]
+        }
+      }
+    },
+    {
+      "id": "DR-GC-03",
+      "status": "proposed",
+      "source": "EP-Tote-Wall/TW-GC-13",
+      "description": "Wall-mounted default (no back brace): front elevation has no brace.",
+      "view": {
+        "id": "front",
+        "direction": "front",
+        "showReference": true,
+        "heightMarks": "railHeights"
+      },
+      "expected": {
+        "lumberShapes": 54,
+        "referenceOutlines": 20,
+        "labels": {
+          "width": "91 1/2\"",
+          "height": "84 1/2\"",
+          "marks": [
+            "15 7/8\"",
+            "31 7/8\"",
+            "47 7/8\"",
+            "63 7/8\"",
+            "79 7/8\""
+          ]
+        }
+      }
+    },
+    {
+      "id": "DR-GC-04",
+      "status": "proposed",
+      "source": "EP-Tote-Wall/TW-GC-04 (inputs only; the engine now warns instead of blocking)",
+      "description": "Default rack under a 72 in max height: the build still draws, with the max height line at 72 in, red and marked over.",
+      "view": {
+        "id": "front",
+        "direction": "front",
+        "showReference": true,
+        "heightMarks": "railHeights"
+      },
+      "expected": {
+        "limitLine": {
+          "axis": "height",
+          "at": 72,
+          "colour": "cut-red",
+          "wordOver": true,
+          "source": "the engine's max height check (CR-16 limit, axis Y, value 72)"
+        },
+        "buildFullyVisible": true,
+        "labels": {
+          "height": "84 1/2\""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+# ST-01: A flat drawing from a plan's parts
+
+| Field | Value |
+|---|---|
+| Epic | EP-Drawings |
+| Type | Story |
+| Agent | Front end |
+| Status | Tracked on the board |
+| Release | 0.4.0 (proposed) |
+| Depends on | EP-Plan-Engine CR-15 (the plan's `views` in the generated client) |
+| Design refs | [decisions.md](decisions.md) DR-D1, DR-D3, DR-D5, DR-D8, DR-D9, DR-D11; [golden-cases.json](golden-cases.json) DR-GC-01, -03; EP-Model-Viewer MV-D3, MV-D9, MV-D10; `docs/design/brand/BRAND.md` "Drawings and the 3D viewer"; the design canvas figure frames |
+
+## Intent
+To draw any plan's parts flat, to scale, as seen from one of the plan's declared views, so the user can see the build the way they would hold it against their wall, because a tape measure reads a flat drawing far more easily than a turning 3D model.
+
+## Definition of done
+This story is complete when a reusable drawing shows the default tote wall's parts from the front as flat, to-scale shapes in the site's drawing style, at phone and desktop widths, using only the parts and the view's declaration.
+
+## Verified when
+1. Given the default tote wall and a front view, the drawing shows the frame as pine-coloured boards with graphite edges and the totes as dashed outlines over it.
+2. Given the 3 × 4 tote wall fixture instead, the drawing changes with the parts and nothing from the old build stays.
+3. At 343 px wide (a phone) and 1200 px wide (a desktop) the drawing fills the width, keeps its proportions and its edges stay 1 px thin.
+
+## Requirements
+1. **A drawing component** takes a plan's parts, one view declaration (from the generated client, CR-15), the build's extent and the width it may use, and draws one flat view. It holds no plan name, part id pattern, input key or tote-wall rule (ADR 1; DR anti-goals). It is built to be reused by the plan page (ST-03) and the home page (EP-Home-and-About).
+2. **Directions** (DR-D3). The contract has four (CR-15); 0.4 draws **front** only (screen right is +X). Up is always +Y; the floor (y = 0) is a graphite line under the drawing. *Back*, *left* and *right* are drawn when the first plan declares one: until then a view with one of those directions is skipped (no figure, no error).
+3. **Which parts.** Every cut part is drawn. Reference parts (totes) are drawn only if the view says `showReference` (DR-D5).
+4. **Shape of each part** (DR-D9). A part whose thickness runs along the view direction is seen face-on: its true outline, with turned angles and clipped corners exactly as the 3D model draws them (MV-D3). Any other part is seen edge-on or end-on: the rectangle that covers its finished outline, never its uncut blank (MV-D11).
+5. **Order** (DR-D8). Parts farther from the viewer are painted first; nearer parts are painted over them. Reference outlines are painted last, with no fill, so what is behind them shows.
+6. **Look** (DR-D5; MV-D9; BRAND). Lumber filled `pine`, treated lumber with the 3D model's greenish tint, sheet material as the 3D model has it, edges `graphite` 1 px; reference outlines dashed `graphite`, no fill. Every colour and width comes from the brand tokens (no hex values in the component) and stays 1 px on screen at every size.
+7. **Scale and size.** One function turns the parts, the view and the width given into screen coordinates in pixels (the drawing is not a scaled picture), so a 1 px line and 12 px text are exactly that at every width. The drawing fits the width, keeps its true proportions and leaves room for ST-02's dimensions and for a limit line that lies beyond the build. It redraws when the width changes (for example a phone turned sideways). The same parts and width always give an identical drawing.
+8. **Phone** (MV-D10, DR-D11). At 375 × 812 and 360 wide it fits without sideways scrolling; it has no drag, zoom or tap behaviour, so a vertical swipe over it scrolls the page; nothing on it is a touch target.
+9. **Name for screen readers.** The drawing is one image with a text name made from the view's title and the extent's texts, for example "Front elevation, 91 1/2" wide by 84 1/2" tall". No part is individually focusable.
+10. **No parts** (an empty answer): the drawing shows nothing but the short line "Nothing to draw yet." in the figure's text style; it never draws stale or invented shapes.
+11. **Fixtures.** Add recorded answers for TW-GC-02 and TW-GC-13 if the web fixtures don't have them yet, and `views` on the tote wall plan fixture, in the same way as the existing fixtures (MV-D8). 
+12. **Keep three.js out of the page bundles.** Move the part outline code (and whatever it needs) into a module with no three.js import, which both the 3D viewer and the drawing import. The drawing must not pull the lazily loaded viewer module into the Home or plan page's first download.
+13. Not in this story: dimensions and labels (ST-02), the page and caption (ST-03), part numbers on the drawing, a top view, zoom, hidden lines.
+
+## Assumptions
+- EP-Plan-Engine CR-15 is merged and the generated client carries `views`.
+- EP-Model-Viewer's part outline code (turned parts and clipped corners) is released. It currently lives in the 3D viewer's lazily loaded module, which pulls in three.js (Requirement 12).
+- The brand tokens include `pine`, `graphite`, `paper` and `hairline`.
+
+## Acceptance criteria
+1. **ST-01.AC1** Given the TW-GC-01 fixture and a front view with `showReference` (DR-GC-01), then the drawing has 56 lumber shapes and 20 dashed reference outlines, no other shapes, and the lumber spans 91.5 by 84.5 in within 0.01 in.
+2. **ST-01.AC2** Given the same, then rail R-01, seen from the front, is a 1 1/2 in wide by 1 11/16 in tall rectangle (DR-GC-01).
+3. **ST-01.AC3** Given a view whose direction is back, left or right, then it is skipped: no figure and no error (they arrive with the first plan that declares one).
+4. **ST-01.AC4** Given the TW-GC-01 fixture and then the TW-GC-03 fixture on the same drawing, then the shapes are exactly the second build's, with none left from the first.
+5. **ST-01.AC5** Given two test parts that overlap in the view, then the nearer one is painted after (over) the farther one; and given the same parts in a different input order, the drawing is identical.
+6. **ST-01.AC6** Given a view with `showReference` false, then no reference outline is drawn; given TW-GC-13 (DR-GC-03), then the front view has 54 lumber shapes and 20 reference outlines.
+7. **ST-01.AC7** Given the drawing's styles, then fills and lines read the brand tokens (a test finds no hard-coded hex), reference outlines are dashed with no fill, treated lumber differs from plain lumber, and every line is 1 px at 343 px and at 1200 px wide.
+8. **ST-01.AC8** Given widths of 343 and 1200 px, then the drawing's width equals the width given, its proportions are the build's (width : height), and it redraws when the width changes.
+9. **ST-01.AC9** Given the drawing, then it has the accessible name "Front elevation, 91 1/2" wide by 84 1/2" tall" for DR-GC-01, and no focusable children.
+10. **ST-01.AC10** Given an answer with no parts, then the drawing shows "Nothing to draw yet." and no shapes.
+11. **ST-01.AC11** Given a made-up plan fixture (two parts, one view), then it draws with no change to the component, and the component's code contains no tote-wall words or keys.
+12. **ST-01.AC12** Given the production build, then the chunk that holds the drawing contains no three.js code, and the Home and plan pages' first downloads are no larger than before by more than the drawing itself.
+13. **ST-01.AC13** Browser tests at phone (375 × 812, touch) and desktop (1280 × 800) on a test page that mounts the drawing with the default fixture: no sideways page scroll at 375 or 360, a vertical swipe over the drawing scrolls the page, no console errors. PR screenshots at both sizes in the front view.
+
+## Questions
+(none — build agents add questions here and set the story to Blocked)
+
+## Implementation notes
+(filled in by the build agent)
