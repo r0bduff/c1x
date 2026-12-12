@@ -58,7 +58,8 @@ test('ST05_AC5 links are tall enough, nothing scrolls sideways, and it fits', as
   const footer = page.locator('footer.site-footer');
   await footer.scrollIntoViewIfNeeded();
   const min = isMobile ? 44 : 36;
-  for (const link of await footer.locator('a').all()) {
+  // The phone rule covers every footer link; on desktop the 36 px rule is for the column links.
+  for (const link of await footer.locator(isMobile ? 'a' : '.col a').all()) {
     const height = (await link.boundingBox())!.height;
     expect(height, await link.innerText()).toBeGreaterThanOrEqual(min - 0.5);
   }

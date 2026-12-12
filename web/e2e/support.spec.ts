@@ -14,7 +14,7 @@ test('ST07_AC1 shows the eyebrow, heading and each address as a mail link with i
   await expect(page.locator('.eyebrow')).toHaveText('Help');
   await expect(page.locator('h1')).toHaveText('Support');
   for (const [i, address] of addresses.entries()) {
-    await expect(page.locator(`a[href="mailto:${address}"]`)).toHaveText(address);
+    await expect(page.locator(`main a[href="mailto:${address}"]`)).toHaveText(address);
     await expect(page.locator('.contacts li').nth(i)).toContainText(purposes[i]);
   }
 });
@@ -24,7 +24,7 @@ test('ST07_AC2 lists the four things to include and links safety notes to /legal
   await expect(page.locator('#include li')).toHaveCount(4);
   await expect(page.locator('#include')).toContainText('The page address.');
   await expect(page.locator('#include')).toContainText('A photo, if it is about a build or a cut.');
-  await expect(page.getByRole('link', { name: 'safety notes' })).toHaveAttribute('href', '/legal#safety');
+  await expect(page.locator('main').getByRole('link', { name: 'safety notes' })).toHaveAttribute('href', '/legal#safety');
 });
 
 test('ST07_AC3 the page has no form, input or script of its own', async ({ page }) => {
@@ -43,7 +43,7 @@ test('ST07_AC4 one column, no sideways scroll, address rows at least 44 px tall'
   expect(await page.evaluate((w) => Math.max(0, document.documentElement.scrollWidth - w), width)).toBe(0);
   expect((await page.locator('main').boundingBox())!.width).toBeLessThanOrEqual(760);
   for (const address of addresses) {
-    expect((await page.locator(`a[href="mailto:${address}"]`).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await page.locator(`main a[href="mailto:${address}"]`).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
   await page.screenshot({ path: `test-results/shots/${test.info().project.name}-support.png`, fullPage: true });
 });
