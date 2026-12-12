@@ -18,5 +18,9 @@ export const routes: Routes = [
     title: 'Show us your build · C1X',
     loadComponent: () => import('./pages/share/share').then((m) => m.Share),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    title: 'Page not found · C1X',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
 ];
