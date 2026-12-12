@@ -1,55 +1,42 @@
-<header class="header" [class.on-home]="onHome()">
-  <a routerLink="/" class="logo-link" aria-label="C1X home">
-    <img src="brand/cut-once-logo.svg" alt="" width="150" height="89">
-  </a>
+<header class="header" [class.floating]="floating()" [class.open]="open()">
+  <div class="bar">
+    <a routerLink="/" class="logo-link" (click)="close()">
+      <img src="brand/cut-once-logo.svg" alt="Cut Once" width="150" height="89">
+    </a>
 
-  <div class="nav-wrap">
-    <nav class="nav-bar" aria-label="Main">
-      @for (link of links; track link.label) {
+    <button
+      #menuButton
+      type="button"
+      class="menu-pill"
+      aria-controls="site-menu"
+      [attr.aria-expanded]="open()"
+      (click)="toggle()"
+    >
+      {{ open() ? 'Close' : 'Menu' }}
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        @if (open()) {
+          <path d="M5 5l10 10M15 5L5 15" />
+        } @else {
+          <path d="M3 6h14M3 10h14M3 14h14" />
+        }
+      </svg>
+    </button>
+  </div>
+
+  <div id="site-menu" class="panel">
+    <nav class="links" aria-label="Main">
+      @for (link of links; track link.path) {
         <a
           [routerLink]="link.path"
-          [fragment]="link.fragment"
-          [routerLinkActive]="link.fragment ? '' : 'current'"
-          [routerLinkActiveOptions]="activeOptions"
-          #rla="routerLinkActive"
-          [attr.aria-current]="!link.fragment && rla.isActive ? 'page' : null"
+          [class.current]="currentPath() === link.path"
+          [attr.aria-current]="currentPath() === link.path ? 'page' : null"
+          (click)="close()"
         >{{ link.label }}</a>
       }
     </nav>
 
-    <button type="button" class="menu-pill" [attr.aria-expanded]="menuOpen()" (click)="openMenu()">
-      Menu
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M3 6h14M3 10h14M3 14h14" />
-      </svg>
-    </button>
+    @if (!onPlanPage()) {
+      <a [routerLink]="planYourBuild()" class="btn btn-orange plan-button" (click)="close()">Plan your build</a>
+    }
   </div>
 </header>
-
-<!-- Phone menu: a full-screen sheet. (close) fires however it closes, including Escape. -->
-<dialog #menu class="menu" aria-label="Menu" (close)="onMenuClosed()">
-  <div class="menu-inner">
-    <div class="menu-top">
-      <img src="brand/cut-once-logo.svg" alt="Cut Once" width="120" height="71">
-      <button type="button" class="round-btn" aria-label="Close menu" (click)="closeMenu()">
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M5 5l10 10M15 5L5 15" />
-        </svg>
-      </button>
-    </div>
-
-    <nav class="menu-links" aria-label="Main">
-      @for (link of menuLinks; track link.label; let i = $index) {
-        <a [routerLink]="link.path" [fragment]="link.fragment" (click)="closeMenu()">
-          <span class="menu-num">0{{ i + 1 }}</span>
-          <span class="menu-label">{{ link.label }}</span>
-        </a>
-      }
-    </nav>
-
-    <div class="menu-bottom">
-      <a routerLink="/tote-wall" class="btn btn-orange btn-big" (click)="closeMenu()">Configure a plan</a>
-      <span class="type-small menu-note">Free. No account.</span>
-    </div>
-  </div>
-</dialog>

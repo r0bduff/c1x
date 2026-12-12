@@ -71,7 +71,7 @@ test('ST05_AC2 phone menu: every button and link is at least 44 × 44', async ({
   test.skip(!isMobile, 'phone only');
   await open(page, '/');
   await page.getByRole('button', { name: 'Menu' }).tap();
-  const menu = page.getByRole('dialog', { name: 'Menu' });
+  const menu = page.locator('#site-menu'); // opens under the header bar (EP-Site-Shell/ST-03)
   await expect(menu).toBeVisible();
   expect(await smallTargets(menu)).toEqual([]);
 });
