@@ -1,0 +1,145 @@
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding-block: var(--space-16) var(--space-64);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-24);
+}
+
+.back,
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+}
+
+.back {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--graphite);
+}
+
+.steps [aria-current='step'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+}
+
+.steps [aria-current='step'] .num {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+h1 {
+  margin: 0;
+}
+
+/* Phone: one column, in the order the pieces appear: model, settings, Checks, drawings, shopping list.
+   The two columns dissolve so each piece can be ordered; a story adds its piece with its class. */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.column {
+  display: contents;
+}
+
+.model {
+  order: 1;
+}
+
+.settings {
+  order: 2;
+}
+
+.checks {
+  order: 3;
+}
+
+.figures {
+  order: 4;
+}
+
+.shopping {
+  order: 5;
+}
+
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.frame-hint {
+  position: absolute;
+  left: var(--space-24);
+  top: 20px;
+  color: var(--graphite);
+  pointer-events: none;
+}
+
+.summary {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: var(--space-16) 0 0;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--graphite);
+}
+
+/* Desktop: the model (and drawings) on the left, settings, Checks and the shopping list in a column on the right. */
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+  }
+
+  .frame {
+    aspect-ratio: 16 / 9;
+  }
+}

@@ -1,4 +1,6 @@
 // EP-Site-Shell/ST-08: the page-not-found page, from the catch-all route and from another route.
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -15,9 +17,12 @@ const standIn = [{ path: 'plan-page', component: NotFound }];
 describe('NotFound', () => {
   async function open(url: string, table = routes) {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter(table)] });
+    TestBed.configureTestingModule({ providers: [provideRouter(table), provideHttpClient(), provideHttpClientTesting()] });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
+    // A one-word address goes to the plan page, which asks the plans list whether it is a plan (EP-Plan-Page/ST-01).
+    TestBed.inject(HttpTestingController).match('/api/v1/plans').forEach((call) => call.flush([]));
+    harness.detectChanges();
     return harness;
   }
 
@@ -36,7 +41,12 @@ describe('NotFound', () => {
   }
 
   it('ST08_AC2_buttons_go_to_plans_and_home', async () => {
-    const harness = await open('/no-such-page', [...routes.slice(0, -1), { path: 'plans', component: Blank }, ...routes.slice(-1)]);
+    const plansIndex = routes.findIndex((r) => r.path === ':planId'); // the plans index will sit above the plan page
+    const harness = await open('/no-such-page', [
+      ...routes.slice(0, plansIndex),
+      { path: 'plans', component: Blank },
+      ...routes.slice(plansIndex),
+    ]);
     const [plans, home] = [...harness.routeNativeElement!.querySelectorAll('a.btn')] as HTMLAnchorElement[];
     expect(plans.getAttribute('href')).toBe('/plans');
     expect(home.getAttribute('href')).toBe('/');

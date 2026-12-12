@@ -3,7 +3,7 @@
 // model a new build with giveModel (helpers.ts), the way a page will give it new inputs.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { giveModel as give, modelBounds, settled, swipe } from './helpers';
+import { giveModel as give, modelBounds, settled, showView, swipe } from './helpers';
 import small from '../src/testing/fixtures/tote-wall-default.json';
 import big from '../src/testing/fixtures/tote-wall-5x5.json';
 
@@ -16,7 +16,7 @@ async function open(page: Page): Promise<Locator> {
   await expect(canvas).toBeVisible();
   // The floor line's text and the "Drag to turn" hint are page text over the canvas, not part of the model.
   await page.addStyleTag({ content: '.dimension, .frame-hint { visibility: hidden; }' });
-  await page.getByRole('button', { name: 'Front' }).click(); // stops the spin, so every look is the same view
+  await showView(page, 'Front'); // stops the spin, so every look is the same view
   return canvas;
 }
 

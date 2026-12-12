@@ -3,7 +3,7 @@
 // its line is drawn and in view. (Where the lines run is proved without a screen, in framing.spec.ts.)
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { giveModel, swipe } from './helpers';
+import { giveModel, showView, swipe } from './helpers';
 import defaultWall from '../src/testing/fixtures/tote-wall-default.json';
 import big from '../src/testing/fixtures/tote-wall-5x5.json';
 import plan from '../src/testing/fixtures/tote-wall-plan.json';
@@ -25,7 +25,7 @@ async function open(page: Page, path = '/tote-wall') {
   return { canvas, width: labels.nth(0), height: labels.nth(1), depth: labels.nth(2) };
 }
 
-const view = (page: Page, preset: Preset) => page.getByRole('button', { name: preset, exact: true }).click();
+const view = (page: Page, preset: Preset) => showView(page, preset);
 
 test('ST09_AC1 the default rack shows 91 1/2", 84 1/2" and 31 1/2" on its three lines', async ({ page }) => {
   const m = await open(page);

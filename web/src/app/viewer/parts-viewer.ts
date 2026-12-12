@@ -210,6 +210,12 @@ export class PartsViewer {
         this.close();
         this.scene?.setParts(detail.parts, detail.extent);
       });
+      // For browser tests only: the 3D / Front / Side buttons are gone from the page (EP-Plan-Page/ST-01), so a
+      // test turns the model to a preset with this event ('iso', 'front' or 'side').
+      this.canvas().nativeElement.addEventListener('c1x:set-view', (e) => {
+        const preset = (e as CustomEvent<ViewerPreset>).detail;
+        if (['iso', 'front', 'side'].includes(preset)) this.setView(preset);
+      });
       // For browser tests only: says where a part is on screen, so a test can tap it (ST-10).
       this.canvas().nativeElement.addEventListener('c1x:locate', (e) => {
         const at = this.scene?.screenPointOf((e as CustomEvent<string>).detail);
@@ -306,7 +312,7 @@ export class PartsViewer {
     this.scene?.putBack();
   }
 
-  /** For the configurator's 3D / Front / Side buttons. */
+  /** Turns the model to a preset view (a browser test does it through the canvas's c1x:set-view event). */
   setView(preset: ViewerPreset): void {
     this.preset = preset;
     this.close();

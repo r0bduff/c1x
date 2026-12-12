@@ -38,15 +38,21 @@ for (const [dir, ac] of [[viewer, 'ST02_AC5'], [join(web, 'src', 'app', 'drawing
   });
 }
 
-test("ST04_AC3 the tote wall page names none of its summary's fields", () => {
+test("ST01_AC3 the plan page names no plan, none of its summary's fields and none of the plan words", () => {
   const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
   const { summary } = JSON.parse(read('testing/fixtures/tote-wall-default.json'));
-  const code = ['ts', 'html'].map((ext) => read(`app/pages/tote-wall/tote-wall.${ext}`)).join('\n');
-  assert.ok(summary.length > 0);
+  const plans = JSON.parse(read('testing/fixtures/plans.json'));
+  const code = ['ts', 'html', 'css'].map((ext) => read(`app/pages/plan/plan.${ext}`)).join('\n');
+  assert.ok(summary.length > 0 && plans.length > 0);
   assert.deepEqual(
     summary.map((v) => v.key).filter((key) => code.includes(key)),
     [],
   );
+  assert.deepEqual(
+    plans.flatMap((p) => [p.id, p.name]).filter((word) => code.toLowerCase().includes(word.toLowerCase())),
+    [],
+  );
+  assert.deepEqual(planLines(code), []);
 });
 
 test("ST03_AC6 the site header and the shared plan list name no plan, and no plan's name or id", () => {

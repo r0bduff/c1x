@@ -48,4 +48,33 @@ This story is complete when the plan page for the tote wall opens in the new lay
 (none — build agents add questions here and stop)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end, `web/`)
+- `web/src/app/pages/plan/` (`plan.ts`, `.html`, `.css`, `.spec.ts`) replaces `pages/tote-wall/`. One page for the route `:planId`, placed after the fixed pages (`/legal`, `/support`) and before the catch-all in `app.routes.ts`. It reads the id from the address and asks the shared plans service (EP-Site-Shell/ST-03) whether it is a live plan. Yes: it loads the plan's description (`get`) and default build (`configure` with no inputs) through the generated client. No: it renders the shell's `NotFound` and makes neither call (AC2).
+- The page shows: back link, the Plan → Build steps, the plan's name as the one `h1`, the viewer in `drag` mode, "Drag to turn", and the summary as one pill (each single summary value as `text label`, joined with " · "). Settings, Checks, drawings, shopping list and the action row are not in the page, as the story says; `plan.css` already orders them for a phone (model, settings, Checks, drawings, shopping list: classes `.model`, `.settings`, `.checks`, `.figures`, `.shopping`) and puts the right-hand column at 900 px and up.
+- The tab title is set from the plan's name by the page (`Tote Wall · C1X`, or `Page not found · C1X` for an unknown id). The route has no `title`, because the router would overwrite the page's.
+- The 3D / Front / Side buttons are gone (PP-D10). The old tote-wall "Take it to the shop" buttons, copy-link box, table outputs and warnings are gone with the page they belonged to; later stories (ST-05, ST-06, ST-07) bring their replacements.
+
+**Decisions the story left open**
+- Where the plan's name goes: an `h1` under the top row. The page needs one heading, and the story's list doesn't place it.
+- If the description call fails but the build loads, the model and pill still show and the `h1` is simply absent. If the build fails, the viewer's quiet empty state shows and the pill and "Drag to turn" are absent (AC4); the back link and steps stay.
+- Summary pill text is `text label` per value ("91 1/2" Wide · 20 Totes · …"), as the old page showed them.
+
+**Changes to existing tests (needed because the buttons left the page)**
+- The browser tests used the Front / Side / 3D buttons to stop the spin and set a view (`dimension-lines`, `model-update`, `parts-viewer`, `tote-pull`, `screenshots`). They now use `showView` in `e2e/helpers.ts`, which sends the canvas a `c1x:set-view` event; `PartsViewer` listens for it next to its existing test-only events (`c1x:set-model`, `c1x:locate`). Nothing in the product sends it. What those tests check is unchanged (AC6).
+- `parts-viewer.spec.ts` "vertical swipe scrolls the page": the page is short until later stories add content, so the test adds bottom padding to give the swipe room to scroll. Without it the swipe only had 122 px to scroll and the two screenshots differed by a pixel in the labels' position.
+- `not-found.spec.ts`: a one-word address now goes through the plan page, so the test answers the plans list (empty) before checking the 404; the `/plans` test inserts its route above `:planId`.
+- `scripts/viewer-generic.test.mjs`: the "tote wall page names none of its summary's fields" check now covers the plan page and also asserts it names no plan id, plan name or plan word (AC3).
+
+**Not done / notes**
+- Requirement 4 asks for a 16:9 model on desktop and square on a phone: done (`aspect-ratio`).
+- `/plans` (the back link's target) doesn't exist yet, so the link currently opens the 404 page until the plans index story lands (the story's Assumptions allow this).
+- ST-02 will reuse the description call this page already makes.
+
+**Tests that prove each AC**
+- AC1: `plan.spec.ts` `ST01_AC1…` (unit, in order) and `e2e/plan.spec.ts` `ST01_AC1…` (browser, phone and desktop).
+- AC2: `plan.spec.ts` `ST01_AC2…` (`/no-such-page`, `/share`: no description or build call) and `e2e/plan.spec.ts` `ST01_AC2…`.
+- AC3: `plan.spec.ts` `ST01_AC3…` (made-up plan with one input and one single value) and `scripts/viewer-generic.test.mjs` `ST01_AC3…` (no plan words, ids or summary keys in the page code).
+- AC4: `plan.spec.ts` `ST01_AC4…` (build call fails) and `ST01_Req6…` (an `invalid` answer).
+- AC5: `e2e/plan.spec.ts` `ST01_AC5 phone…` (order, square model, no sideways scroll at 375 and 360, 44 px targets) and `ST01_AC5 desktop…` (two columns, 16:9); sideways drag turns it and vertical swipe scrolls: the existing `parts-viewer.spec.ts` `ST02_AC9` tests on `/tote-wall`; no console errors: the shared fixture fails any test that logs one. Screenshots: `e2e/screenshots.spec.ts` (`test-results/shots/`, both sizes).
+- AC6: no 3D / Front / Side buttons: `e2e/plan.spec.ts` `ST01_AC1…`; dimension lines and tap-a-tote: `dimension-lines.spec.ts` and `tote-pull.spec.ts` still pass.
+- AC7: manual, in UAT (Robert).

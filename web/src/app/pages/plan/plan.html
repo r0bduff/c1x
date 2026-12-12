@@ -1,0 +1,47 @@
+@if (page() === 'missing') {
+  <app-not-found />
+} @else {
+  <main class="page-wide plan">
+    <div class="top">
+      <a class="back" routerLink="/plans">← See all plans</a>
+      <ol class="steps" aria-label="Steps">
+        <li aria-current="step"><span class="num">1</span> Plan</li>
+        <li><span class="num">2</span> Build <span class="hint">Coming soon</span></li>
+        <!-- Build becomes a link when the Build page exists (PP-D8). -->
+      </ol>
+      <!-- The action row (Save design, Share link) goes here (ST-06, ST-07). -->
+    </div>
+
+    @if (name()) {
+      <h1 class="display display-lg">{{ name() }}</h1>
+    }
+
+    <div class="layout">
+      <div class="column">
+        <section class="model" aria-label="Model">
+          <div class="frame">
+            @if (page()) {
+              <app-parts-viewer
+                [parts]="result()?.parts ?? []"
+                [extent]="result()?.extent ?? null"
+                [failed]="!result()"
+                mode="drag"
+                label="3D model of the plan. Drag to turn it."
+              />
+            }
+            @if (result()) {
+              <span class="type-label frame-hint">Drag to turn</span>
+            }
+          </div>
+          @if (summary()) {
+            <p class="summary type-dimension">{{ summary() }}</p>
+          }
+        </section>
+        <!-- Drawings place: .figures (EP-Drawings). -->
+      </div>
+      <div class="column">
+        <!-- Settings (.settings, ST-02), Checks (.checks, ST-05) and the shopping list (.shopping, ST-07). -->
+      </div>
+    </div>
+  </main>
+}

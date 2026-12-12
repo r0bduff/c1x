@@ -1,0 +1,156 @@
+// EP-Plan-Page/ST-01: the plan page frame. Which plan it shows comes from the address; every word comes from the API.
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
+import defaultJson from '../../../testing/fixtures/tote-wall-default.json';
+import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
+import plansJson from '../../../testing/fixtures/plans.json';
+import { PartsViewer } from '../../viewer/parts-viewer';
+import { PlanPage } from './plan';
+
+const build = defaultJson as unknown as ConfigureResponse;
+const detail = detailJson as unknown as PlanDetail;
+const plans = plansJson as unknown as PlanSummary[];
+const message = 'The model is taking a break. Try again in a moment.';
+
+describe('PlanPage', () => {
+  let http: HttpTestingController;
+  let harness: RouterTestingHarness;
+  let el: HTMLElement;
+
+  beforeEach(() => {
+    // jsdom has none. The viewer never counts as on screen, so nothing is drawn here.
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: ':planId', component: PlanPage }]),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
+    vi.unstubAllGlobals();
+  });
+
+  const clean = (e: Element) => e.textContent!.replace(/\s+/g, ' ').trim();
+  const viewer = (): PartsViewer | undefined =>
+    harness.fixture.debugElement.query(By.directive(PartsViewer))?.componentInstance;
+
+  /** Opens the address and answers the plans list; the plan's own calls are left for the test. */
+  async function open(url: string, list: PlanSummary[] = plans) {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    el = harness.routeNativeElement!;
+    http.expectOne('/api/v1/plans').flush(list);
+  }
+  /** Answers the plan's description and its default build. */
+  function answer(id: string, plan: PlanDetail = detail, result: ConfigureResponse | 'down' = build) {
+    http.expectOne(`/api/v1/plans/${id}`).flush(plan);
+    const call = http.expectOne(`/api/v1/plans/${id}/configure`);
+    expect(call.request.body).toEqual({}); // no inputs: the default build
+    if (result === 'down') call.flush('down', { status: 502, statusText: 'Bad Gateway' });
+    else call.flush(result);
+    harness.detectChanges();
+  }
+
+  it('ST01_AC1 the page shows the back link, the steps, the model, its hint and the summary pill, in order', async () => {
+    await open('/tote-wall');
+    expect(viewer()).toBeUndefined(); // loading: no model and no apology yet
+    answer('tote-wall');
+
+    const back = el.querySelector('a.back')!;
+    expect(clean(back)).toBe('← See all plans');
+    expect(back.getAttribute('href')).toBe('/plans');
+
+    const steps = [...el.querySelectorAll('ol li')];
+    expect(steps.map(clean)).toEqual(['1 Plan', '2 Build Coming soon']);
+    expect(steps[0].getAttribute('aria-current')).toBe('step');
+    expect(steps[1].getAttribute('aria-current')).toBeNull();
+    expect(steps[1].querySelector('a, button')).toBeNull(); // Build is plain text in 0.4.0 (PP-D8)
+
+    expect(clean(el.querySelector('h1')!)).toBe(detail.name);
+    expect(viewer()!.parts()).toEqual(build.parts);
+    expect(viewer()!.extent()).toEqual(build.extent);
+    expect(viewer()!.mode()).toBe('drag');
+    expect(clean(el.querySelector('.frame-hint')!)).toBe('Drag to turn');
+    const singles = build.summary.filter((v) => v.kind === 'single');
+    expect(clean(el.querySelector('.summary')!)).toBe(singles.map((v) => `${v.text} ${v.label}`).join(' · '));
+
+    // In order: back link, steps, model, hint, summary.
+    const order = ['a.back', 'ol', 'app-parts-viewer', '.frame-hint', '.summary'].map((s) => el.querySelector(s)!);
+    order.slice(1).forEach((next, i) => {
+      expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
+    });
+    expect([...el.querySelectorAll('button')].map(clean)).toEqual(['×']); // only the pop-up's Close: no 3D / Front / Side (PP-D10)
+  });
+
+  it('ST01_AC2 an address that is not a live plan shows the 404 and asks for no plan', async () => {
+    for (const url of ['/no-such-page', '/share']) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: ':planId', component: PlanPage }])],
+      });
+      http = TestBed.inject(HttpTestingController);
+      await open(url);
+      harness.detectChanges();
+
+      expect(clean(el.querySelector('h1')!)).toBe('Measured twice. Still not here.');
+      expect(el.querySelector('app-parts-viewer, .steps, a.back')).toBeNull();
+      http.expectNone('/api/v1/plans/' + url.slice(1));
+      http.expectNone('/api/v1/plans/' + url.slice(1) + '/configure');
+    }
+  });
+
+  it('ST01_AC3 a made-up plan with one input and one single summary value renders the same frame', async () => {
+    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage' };
+    await open('/made-up', [madeUp]);
+    answer(
+      'made-up',
+      { ...detail, ...madeUp, inputs: [detail.inputs[0]], showcase: [] },
+      {
+        ...build,
+        summary: [{ kind: 'single', key: 'shelfArea', label: 'Shelf', value: 7, unit: 'sqft', text: '7 sq ft', isHeadline: true }],
+      },
+    );
+
+    expect(clean(el.querySelector('h1')!)).toBe('Made-up Shelf');
+    expect([...el.querySelectorAll('ol li')].map(clean)).toEqual(['1 Plan', '2 Build Coming soon']);
+    expect(clean(el.querySelector('a.back')!)).toBe('← See all plans');
+    expect(viewer()!.parts()).toEqual(build.parts);
+    expect(clean(el.querySelector('.summary')!)).toBe('7 sq ft Shelf');
+  });
+
+  const noModel = () => {
+    expect(el.textContent).toContain(message);
+    expect(el.querySelector('.summary, .frame-hint')).toBeNull();
+    expect(el.querySelector('a.back')).not.toBeNull(); // the frame stays
+  };
+
+  it('ST01_AC4 a failed configure call shows the empty state in the model\'s place and no summary', async () => {
+    await open('/tote-wall');
+    answer('tote-wall', detail, 'down');
+
+    noModel();
+  });
+
+  it('ST01_Req6 an answer the engine could not build counts as a failure', async () => {
+    await open('/tote-wall');
+    answer('tote-wall', detail, { ...build, outcome: 'invalid', parts: [] });
+
+    noModel();
+  });
+});

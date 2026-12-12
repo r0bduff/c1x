@@ -1,0 +1,76 @@
+import { Component, computed, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import type { ConfigureResponse, PlanDetail } from '../../api/models';
+import { PlansApi } from '../../api/plans-api';
+import { PlansService } from '../../core/plans.service';
+import { PartsViewer } from '../../viewer/parts-viewer';
+import { NotFound } from '../not-found/not-found';
+
+/**
+ * The page every live plan uses (EP-Plan-Page/ST-01, PP-D2): the address's one word is the plan's id, and
+ * everything on the page comes from the plan's own description and its default build. It names no plan, so a
+ * new plan gets a working page without a front-end change. An id that isn't a live plan shows the site's 404.
+ * Settings, Checks, drawings and the shopping list arrive in later stories, each in its place in the layout
+ * (plan.css); until then the page shows only the frame.
+ */
+@Component({
+  selector: 'app-plan',
+  imports: [RouterLink, PartsViewer, NotFound],
+  templateUrl: './plan.html',
+  styleUrl: './plan.css',
+})
+export class PlanPage {
+  private readonly api = inject(PlansApi);
+  private readonly plans = inject(PlansService);
+
+  /** Undefined while loading; 'missing' when the id isn't a live plan; else what loaded (null where a call failed). */
+  protected readonly page = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(
+      map((params) => params.get('planId')!),
+      switchMap((id) =>
+        this.plans.plans$.pipe(
+          switchMap((list) => (list.some((p) => p.id === id) ? this.load(id) : of('missing' as const))),
+        ),
+      ),
+    ),
+  );
+  /** The default build when it is one to show (MV-D5: a failed or invalid answer is no model at all). */
+  protected readonly result = computed(() => {
+    const page = this.page();
+    return page && page !== 'missing' ? page.result : null;
+  });
+  protected readonly name = computed(() => {
+    const page = this.page();
+    return page && page !== 'missing' ? page.detail?.name : undefined;
+  });
+  /** The API's single summary values as one line. */
+  protected readonly summary = computed(() =>
+    (this.result()?.summary ?? [])
+      .filter((v) => v.kind === 'single')
+      .map((v) => `${v.text} ${v.label}`)
+      .join(' · '),
+  );
+
+  constructor() {
+    const title = inject(Title);
+    // No route title: the router would set it again after this does.
+    effect(() => {
+      const page = this.page();
+      if (page === 'missing') title.setTitle('Page not found · C1X');
+      else if (this.name()) title.setTitle(`${this.name()} · C1X`);
+    });
+  }
+
+  private load(id: string) {
+    return forkJoin({
+      detail: this.api.get(id).pipe(catchError(() => of<PlanDetail | null>(null))),
+      result: this.api.configure(id).pipe(
+        map((r): ConfigureResponse | null => (r.outcome === 'ok' && r.parts.length ? r : null)),
+        catchError(() => of(null)),
+      ),
+    });
+  }
+}
