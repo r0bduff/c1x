@@ -2,7 +2,7 @@
 import { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
-const routes = ['/', '/tote-wall', '/share'];
+const routes = ['/', '/tote-wall'];
 
 async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
@@ -71,7 +71,7 @@ test('ST05_AC2 phone menu: every button and link is at least 44 × 44', async ({
   test.skip(!isMobile, 'phone only');
   await open(page, '/');
   await page.getByRole('button', { name: 'Menu' }).tap();
-  const menu = page.getByRole('dialog', { name: 'Menu' });
+  const menu = page.locator('#site-menu'); // opens under the header bar (EP-Site-Shell/ST-03)
   await expect(menu).toBeVisible();
   expect(await smallTargets(menu)).toEqual([]);
 });
@@ -91,7 +91,7 @@ test('ST05_AC2 home on a phone: words, model and plan switcher stack without ove
 
 test('ST05_AC3 a 500px wide element fails the sideways-scroll check', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
-  await open(page, '/share');
+  await open(page, '/support');
   await page.evaluate(() => {
     const wide = document.createElement('div');
     wide.style.cssText = 'min-width: 500px; height: 10px'; // min-width: a flex row can't shrink it

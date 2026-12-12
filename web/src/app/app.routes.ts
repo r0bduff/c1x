@@ -14,14 +14,23 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tote-wall/tote-wall').then((m) => m.ToteWall),
   },
   {
-    path: 'share',
-    title: 'Show us your build · C1X',
-    loadComponent: () => import('./pages/share/share').then((m) => m.Share),
+    path: 'legal',
+    title: 'Legal · C1X',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+  },
+  {
+    path: 'drawing-test', // only for browser tests (EP-Drawings/ST-01); nothing links to it
+    title: 'Drawing test · C1X',
+    loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),
   },
   {
     path: 'support',
     title: 'Support · C1X',
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    title: 'Page not found · C1X',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
 ];
