@@ -23,5 +23,19 @@ export const routes: Routes = [
     title: 'Legal · C1X',
     loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: 'drawing-test', // only for browser tests (EP-Drawings/ST-01); nothing links to it
+    title: 'Drawing test · C1X',
+    loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),
+  },
+  {
+    path: 'support',
+    title: 'Support · C1X',
+    loadComponent: () => import('./pages/support/support').then((m) => m.Support),
+  },
+  {
+    path: '**',
+    title: 'Page not found · C1X',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
 ];
