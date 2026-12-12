@@ -9,6 +9,7 @@ import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/model
 import defaultJson from '../../../testing/fixtures/tote-wall-default.json';
 import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
+import { PlanSettings } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { PlanPage } from './plan';
 
@@ -102,7 +103,21 @@ describe('PlanPage', () => {
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    expect([...el.querySelectorAll('button')].map(clean)).toEqual(['Save design', '×']); // Save design (ST-07) and the pop-up's Close: no 3D / Front / Side (PP-D10)
+    // Outside the settings (ST-02): Save design (ST-07) and the pop-up's Close: no 3D / Front / Side (PP-D10)
+    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual(['Save design', '×']);
+  });
+
+  it("ST02 the settings start from the engine's default answer and write the page's one set of values", async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+    const settings = harness.fixture.debugElement.query(By.directive(PlanSettings)).componentInstance as PlanSettings;
+    const boxes = [...el.querySelectorAll<HTMLInputElement>('app-plan-settings input[inputmode]')];
+
+    expect(settings.values()).toEqual(build.inputs);
+    expect(boxes.map((b) => b.value)).toEqual(boxes.map((b) => build.inputs[b.id.replace('value-', '')]));
+    el.querySelector<HTMLButtonElement>('app-plan-settings button.step[aria-label^="Increase"]')!.click();
+    harness.detectChanges();
+    expect(settings.values()).not.toEqual(build.inputs); // the page's values: ST-03 sends them, ST-04 keeps them
   });
 
   it('ST01_AC2 an address that is not a live plan shows the 404 and asks for no plan', async () => {

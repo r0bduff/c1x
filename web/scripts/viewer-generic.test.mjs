@@ -83,6 +83,29 @@ test("ST05_AC7 the site footer names no plan, and no plan's name or id", () => {
   assert.deepEqual(planLines(code), []);
 });
 
+test("PP_ST02_AC2 the plan settings name none of the tote wall's input keys, labels, help, options or groups", () => {
+  const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
+  const plan = JSON.parse(read('testing/fixtures/tote-wall-plan.json'));
+  const code = ['ts', 'html', 'css'].map((ext) => read(`app/settings/plan-settings.${ext}`)).join('\n');
+  const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Keys and option values as quoted strings (CSS has its own `gap`); words people read as whole words, case as
+  // written ("Size", a group, is not "Custom size").
+  const keys = plan.inputs.flatMap((i) => [i.key, ...(i.options ?? []).map((o) => o.value)]);
+  const texts = [
+    ...plan.inputs.flatMap((i) => [i.label, i.help, ...(i.options ?? []).map((o) => o.label)]),
+    ...plan.groups.map((g) => g.name),
+  ].filter(Boolean);
+  assert.ok(keys.length > 10 && texts.length > 20, 'read the plan');
+  assert.deepEqual(
+    [
+      ...keys.filter((k) => new RegExp(`['"\`]${escape(k)}['"\`]`).test(code)),
+      ...texts.filter((w) => new RegExp(`\\b${escape(w)}\\b`).test(code)),
+    ],
+    [],
+  );
+  assert.deepEqual(planLines(code), []);
+});
+
 test('ST02_AC5 the check itself catches each kind of plan knowledge', () => {
   for (const text of [
     "const id = 'tote-wall'",

@@ -52,7 +52,16 @@
         }
       </div>
       <div class="column">
-        <!-- Settings (.settings, ST-02) and Checks (.checks, ST-05) go above the shopping list. -->
+        @if (detail(); as plan) {
+          <app-plan-settings
+            class="settings card"
+            [plan]="plan"
+            [(values)]="values"
+            [notices]="result()?.notices ?? []"
+            [reference]="result()?.reference ?? null"
+          />
+        }
+        <!-- Checks (.checks, ST-05) go between the settings and the shopping list. -->
         <!-- Wireframe until 0.5 replaces it (PP-D6): no figures, no prices. The outline is for the eye only. -->
         <section class="shopping card">
           <h2>Shopping list</h2>
