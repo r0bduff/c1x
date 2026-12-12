@@ -41,7 +41,7 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 | Release | `REL-<version>` | `REL-0.3.0` | site-wide; version rules in [releases/](releases/README.md) |
 
 Outside its own epic, qualify an ID: `EP-Tote-Wall/ST-01`, `EP-Tote-Wall/TW-GC-01`.
-Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer.
+Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer, `PP` = Plan-Page.
 
 ## Statuses
 
