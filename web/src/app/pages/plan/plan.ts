@@ -6,6 +6,7 @@ import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
+import { PlanFigures } from '../../drawing/plan-figures';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
 
@@ -13,12 +14,12 @@ import { NotFound } from '../not-found/not-found';
  * The page every live plan uses (EP-Plan-Page/ST-01, PP-D2): the address's one word is the plan's id, and
  * everything on the page comes from the plan's own description and its default build. It names no plan, so a
  * new plan gets a working page without a front-end change. An id that isn't a live plan shows the site's 404.
- * Settings, Checks, drawings and the shopping list arrive in later stories, each in its place in the layout
- * (plan.css); until then the page shows only the frame.
+ * Its drawings come from the plan's declared views (EP-Drawings/ST-03). Settings, Checks and the shopping list
+ * arrive in later stories, each in its place in the layout (plan.css).
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, PartsViewer, NotFound],
+  imports: [RouterLink, PartsViewer, PlanFigures, NotFound],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })
@@ -46,6 +47,11 @@ export class PlanPage {
   protected readonly name = computed(() => {
     const page = this.page();
     return page && page !== 'missing' ? page.detail?.name : undefined;
+  });
+  /** The views the plan declares, in its order; none when its description didn't load. */
+  protected readonly views = computed(() => {
+    const page = this.page();
+    return page && page !== 'missing' ? (page.detail?.views ?? []) : [];
   });
   /** Save design is a wireframe (ST-07, PP-D6): pressing it only shows a note. */
   protected readonly saveNote = signal(false);

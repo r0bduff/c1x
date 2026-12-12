@@ -47,7 +47,9 @@
             <p class="summary type-dimension">{{ summary() }}</p>
           }
         </section>
-        <!-- Drawings place: .figures (EP-Drawings). -->
+        @if (result(); as r) {
+          <app-plan-figures class="figures" [views]="views()" [build]="r" />
+        }
       </div>
       <div class="column">
         <!-- Settings (.settings, ST-02) and Checks (.checks, ST-05) go above the shopping list. -->

@@ -31,6 +31,13 @@ describe('PlanPage', () => {
         disconnect(): void {}
       },
     );
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -180,6 +187,38 @@ describe('PlanPage', () => {
     answer('tote-wall', detail, { ...build, outcome: 'invalid', parts: [] });
 
     noModel();
+  });
+
+  it('ST03_AC2 the page has no figures for a plan whose description declares no views', async () => {
+    await open('/tote-wall');
+    answer('tote-wall', { ...detail, views: [] });
+
+    expect(el.querySelector('app-plan-figures section, app-figure-frame')).toBeNull();
+    expect(viewer()!.parts()).toEqual(build.parts); // the model is unchanged
+  });
+
+  it('ST03_AC4 a first load with an invalid answer, or a failed one, shows no figure', async () => {
+    await open('/tote-wall');
+    answer('tote-wall', detail, { ...build, outcome: 'invalid', parts: [] });
+    expect(el.querySelector('app-plan-figures, app-figure-frame')).toBeNull();
+  });
+
+  it('ST03_AC5 a failed configure call shows no figure and the page its own message', async () => {
+    await open('/tote-wall');
+    answer('tote-wall', detail, 'down');
+    expect(el.querySelector('app-plan-figures, app-figure-frame')).toBeNull();
+    expect(el.textContent).toContain(message);
+  });
+
+  it('ST03_AC1 the figure is in the figures place, after the model, and AC7 asks for nothing of its own', async () => {
+    await open('/tote-wall');
+    answer('tote-wall'); // http.verify() in afterEach fails on any request but the page's two
+
+    const model = el.querySelector('.model')!;
+    const figures = el.querySelector('app-plan-figures.figures')!;
+    expect(figures.getAttribute('class')).toContain('figures');
+    expect(model.compareDocumentPosition(figures) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(figures.querySelectorAll('app-figure-frame')).toHaveLength(1);
   });
 
   it('ST07_AC1 the Shopping list card shows its heading, description and "Coming soon", and the page has no $', async () => {
