@@ -44,7 +44,7 @@
   font-weight: 600;
 }
 
-.links a {
+.links .link {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -55,20 +55,143 @@
   white-space: nowrap;
 }
 
-.links a:hover {
+.links .link:hover {
   color: var(--orange-ink);
 }
 
-.links a.current {
+.links .link.current,
+.plans-item.current {
   background: var(--paper);
   color: var(--orange-ink);
 }
 
 /* A touch screen this wide (a tablet) still gets 44px targets. */
 @media (pointer: coarse) {
-  .links a {
+  .links .link {
     min-height: 44px;
   }
+}
+
+/* Plans menu (ST-04). The "Plans" link and its ⌄ toggle share one pill; the panel hangs under it. */
+.plans-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+}
+
+.plans-item .link {
+  padding-right: var(--space-4);
+}
+
+.plans-toggle {
+  position: relative;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* The pill row is 40px high; this lifts the tap area to 44px without growing the bar. */
+.plans-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+
+.plans-toggle:hover {
+  color: var(--orange-ink);
+}
+
+.plans-toggle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plans-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* 8px below the bar (the bar's own 4px padding is below the pill). Above page content, the 3D viewer too,
+   and below the UAT banner (z-index 20). */
+.plans-panel {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + var(--space-4) + var(--space-8));
+  left: 0;
+  box-sizing: border-box;
+  width: 340px;
+  margin: 0;
+  padding: var(--space-8);
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+
+.shown .plans-panel {
+  display: block;
+}
+
+.align-end .plans-panel {
+  left: auto;
+  right: 0;
+}
+
+.plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: var(--radius-item);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.plan-row .chip {
+  flex: none;
+}
+
+a.plan-row:hover,
+.plan-row.here {
+  background: var(--paper-tint);
+}
+
+.plan-row.coming {
+  color: var(--graphite);
+}
+
+.all-plans {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-top: var(--space-4);
+  padding: 0 14px;
+  border-top: 1px solid var(--hairline);
+  color: var(--orange-ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .menu-pill {
@@ -161,7 +284,7 @@
     border-radius: 0;
   }
 
-  .links a {
+  .links .link {
     box-sizing: border-box;
     min-height: 56px;
     padding: 0;
@@ -174,8 +297,40 @@
     text-transform: uppercase;
   }
 
-  .links a.current {
+  .links .link.current,
+  .plans-item.current {
     background: none;
+  }
+
+  /* The plans sit under the "Plans" row, always listed; the toggle and "All plans" are for the wide panel. */
+  .plans-item {
+    display: block;
+    border-radius: 0;
+  }
+
+  .plans-item .link {
+    display: flex;
+  }
+
+  .plans-toggle,
+  .all-plans-item {
+    display: none;
+  }
+
+  .plans-panel {
+    display: block;
+    position: static;
+    width: auto;
+    padding: 0 0 var(--space-8);
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .plan-row {
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 20px;
   }
 
   .plan-button {

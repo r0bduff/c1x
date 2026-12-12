@@ -47,4 +47,28 @@ This story is complete when "Plans" in the header opens a menu listing the plans
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built** (all in `web/src/app/layout/site-header/`, plus tests):
+- The "Plans" link now sits in a pill with a separate ⌄ toggle button (`aria-label="Show plans"`, `aria-expanded`, `aria-controls="plans-panel"`). The link still goes to `/plans`; the toggle opens and closes a 340 px panel of the plans from the shared list (`PlansService`), one row per plan with a Ready or In the shop chip (ST-02's `.chip` styles), then "All plans →". Nothing opens on hover or focus.
+- One list serves both sizes. Wide: the panel is a drop-down shown while open. Below 900 px (CSS only): the same list is always shown under the "Plans" row inside the open Menu as 48 px rows, the toggle and "All plans →" are hidden, and the Plans row links to `/plans`.
+- A `live` plan is a link (row of the page you are on has the `--paper-tint` fill and `aria-current="page"`); anything else is a `<span aria-disabled="true">` with `--graphite` text, not focusable, no click action.
+- Closing: toggle again, Escape (focus goes back to the toggle), focus moving out of the pill, a click elsewhere, choosing a row, or crossing 900 px. The "Plans" link leaves the panel as it was (AC4). The panel is a plain `<ul>` of links, no `role="menu"`.
+- No plan name, id or address is written in the menu's code; the existing no-plan-names script check (`web/scripts/viewer-generic.test.mjs`) now also runs as `ST04_AC8`.
+
+**Decisions the story left open**
+- **Panel alignment.** On a plan's page "Plan your build" is hidden, so the Plans pill sits near the right edge and a panel hung from its left edge ran off the screen (found by the AC7 browser test). The panel hangs from the pill's left edge when it fits (16 px margin) and from its right edge otherwise; measured each time it opens.
+- **Toggle size.** The toggle is 44 px wide and as tall as the pill's row (40 px; 44 px on a touch screen), with an invisible `::after` lifting its tap area to 44 px so the bar stays 48 px high.
+- **ST-03 tests changed.** The plan rows live inside the bar's `<nav>`, so ST-03's tests that counted every link in it now count only the three bar links (`a.link`), the desktop Tab order gained the toggle, and the 44 px check lists the toggle (40 px visible, 44 px tap area). The three bar links' CSS selector went from `.links a` to `.links .link` for the same reason; nothing about how they look changed.
+- A route change does not close the wide panel on its own (AC4 says the Plans link leaves it as it was); choosing a row closes it.
+
+**Not done:** registering coming plans in the engine (epic.md Q6; EP-Plan-Engine/CR-17), plan pages, the footer's plan list (ST-05), as the story says. The built app has no `/plans` page yet, so tests check where the links go, not the destination.
+
+**Tests that prove each AC**
+- AC1: unit `ST04_AC1 the toggle opens the panel…`, `ST04_AC1 crossing the 900 px breakpoint…`; browser `ST04_AC1 desktop: hovering opens nothing…` (sizes, colours, 8 px gap), `ST04_AC1 … hangs from the left edge`.
+- AC2: unit `ST04_AC2 rows follow the API order…`, `ST04_AC2 the row of the page you are on is marked on …`; browser `ST04_AC2 the rows follow the API order…` (phone and desktop).
+- AC3: unit `ST04_AC3 Escape closes…`, `ST04_AC3 focus leaving the Plans pill…`; browser `ST04_AC3 keyboard…` (Enter, Space, Tab order, Escape, focus back) and `ST04_AC3 a click anywhere else…`.
+- AC4: unit `ST04_AC4 the Plans link goes to /plans…`, `ST04_AC4 choosing a plan or "All plans"…`; browser `ST04_AC4 the Plans link goes to /plans…`.
+- AC5: unit `ST04_AC5 with the plan list empty / failing / not answered yet…`; browser `ST04_AC5 … empty / failing …`.
+- AC6: unit `ST04_AC6 tapping a live plan in the phone Menu…`; browser `ST04_AC6 phone: Menu lists Home, Plans, the plans with their chips, then About…`, plus `ST04 at 360 px wide…` (no sideways scroll, no control under 44 px).
+- AC7: browser `ST04_AC7 desktop: the open panel is fully visible above the 3D model, and inside the screen at 900 px` (the topmost element at five points of the panel is the panel). Screenshots: `web/test-results/shots/desktop-plans-menu-open.png`, `phone-plans-menu-open.png`, `phone-plans-menu-360.png`.
+- AC8: unit `ST04_AC8 a made-up plan list shows that plan`; browser `ST04_AC8 a made-up plan list shows that plan in the menu`; script `ST04_AC8 the site header, its Plans menu and the shared plan list name no plan…`.

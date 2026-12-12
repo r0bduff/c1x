@@ -71,7 +71,7 @@ describe('SiteHeader', () => {
   }
 
   const current = (el: HTMLElement) =>
-    [...el.querySelectorAll('nav a')]
+    [...el.querySelectorAll('nav a.link')]
       .filter((a) => a.getAttribute('aria-current') === 'page')
       .map((a) => a.textContent?.trim());
   const button = (el: HTMLElement) => el.querySelector('.plan-button');
@@ -83,7 +83,7 @@ describe('SiteHeader', () => {
     const logo = el.querySelector<HTMLAnchorElement>('.logo-link')!;
     expect(logo.getAttribute('href')).toBe('/');
     expect(logo.querySelector('img')?.getAttribute('alt')).toBe('Cut Once');
-    expect([...el.querySelectorAll('nav a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+    expect([...el.querySelectorAll('nav a.link')].map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
       ['Home', '/'],
       ['Plans', '/plans'],
       ['About', '/about'],
@@ -225,6 +225,175 @@ describe('SiteHeader', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(menu(el).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  // --- Plans menu (EP-Site-Shell/ST-04). Layout, the phone list and Tab order are in e2e/site-header.spec.ts. ---
+  const toggle = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('.plans-toggle')!;
+  const isShown = (el: HTMLElement) => el.querySelector('.plans-item.shown') !== null;
+  /** Each row of the plans list as its text, chip included. */
+  const rowTexts = (el: HTMLElement) =>
+    [...el.querySelectorAll('.plans-panel li')].map((li) => {
+      const parts = [...li.querySelectorAll('.plan-row > span')];
+      return parts.length ? parts.map((p) => p.textContent?.trim()).join(' ') : li.textContent?.trim();
+    });
+  const press = (el: HTMLElement, fixture: { detectChanges(): void }, what: () => void) => {
+    what();
+    fixture.detectChanges();
+    return isShown(el);
+  };
+
+  it('ST04_AC1 the toggle opens the panel and closes it again; hover and focus alone open nothing', async () => {
+    const { el, fixture } = await render('/');
+    const button = toggle(el);
+    expect(button.getAttribute('aria-label')).toBe('Show plans');
+    expect(button.getAttribute('aria-controls')).toBe('plans-panel');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(el.querySelector('#plans-panel')).not.toBeNull();
+
+    for (const type of ['mouseover', 'mouseenter', 'pointerover']) button.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    button.focus();
+    expect(press(el, fixture, () => el.querySelector<HTMLElement>('.plans-item .link')!.focus())).toBe(false);
+
+    expect(press(el, fixture, () => button.click())).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(rowTexts(el)).toEqual(['Tote Wall Ready', 'All plans →']);
+
+    expect(press(el, fixture, () => button.click())).toBe(false);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('ST04_AC2 rows follow the API order; a live plan is a link, a coming plan is text with "In the shop"', async () => {
+    const { el } = await render('/', [plan('a'), plan('b', 'coming'), plan('c', 'coming')]);
+    expect(rowTexts(el)).toEqual(['Plan a Ready', 'Plan b In the shop', 'Plan c In the shop', 'All plans →']);
+
+    const [live, ...coming] = [...el.querySelectorAll<HTMLElement>('.plan-row')];
+    expect(live.tagName).toBe('A');
+    expect(live.getAttribute('href')).toBe('/a');
+    expect(live.querySelector('.chip-ready')?.textContent?.trim()).toBe('Ready');
+    for (const row of coming) {
+      expect(row.tagName).not.toBe('A');
+      expect(row.getAttribute('href')).toBeNull();
+      expect(row.getAttribute('aria-disabled')).toBe('true');
+      expect(row.querySelector('.chip-shop')?.textContent?.trim()).toBe('In the shop');
+    }
+    expect(el.querySelector<HTMLAnchorElement>('.all-plans')?.getAttribute('href')).toBe('/plans');
+  });
+
+  for (const url of ['/a', '/a?x=1', '/a/build']) {
+    it(`ST04_AC2 the row of the page you are on is marked on ${url}`, async () => {
+      const { el } = await render(url, [plan('a'), plan('b')]);
+      expect([...el.querySelectorAll('.plan-row.here > span:first-child')].map((r) => r.textContent?.trim())).toEqual(['Plan a']);
+      expect(el.querySelector('.plan-row.here')?.getAttribute('aria-current')).toBe('page');
+    });
+  }
+
+  it('ST04_AC3 Escape closes the panel and puts focus back on the toggle; the phone Menu is left alone', async () => {
+    const { el, fixture } = await render('/');
+    toggle(el).click();
+    fixture.detectChanges();
+    el.querySelector<HTMLElement>('.plan-row')!.focus();
+
+    expect(press(el, fixture, () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))).toBe(false);
+    expect(document.activeElement).toBe(toggle(el));
+    expect(menu(el).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('ST04_AC3 focus leaving the Plans pill, or a click elsewhere, closes the panel; focus moving inside does not', async () => {
+    const { el, fixture } = await render('/');
+    const open = () => press(el, fixture, () => toggle(el).click());
+    const row = () => el.querySelector<HTMLElement>('.plan-row')!;
+
+    expect(open()).toBe(true);
+    expect(press(el, fixture, () => row().dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: toggle(el) })))).toBe(true);
+    expect(press(el, fixture, () => row().dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body })))).toBe(false);
+
+    expect(open()).toBe(true);
+    expect(press(el, fixture, () => el.querySelector<HTMLElement>('.plans-panel')!.click())).toBe(true);
+    expect(press(el, fixture, () => document.body.click())).toBe(false);
+  });
+
+  it('ST04_AC4 the Plans link goes to /plans and leaves the panel as it was', async () => {
+    const { el, fixture } = await render('/');
+    const link = () => el.querySelector<HTMLAnchorElement>('.plans-item .link')!;
+    expect(link().getAttribute('href')).toBe('/plans');
+
+    for (const startOpen of [false, true]) {
+      await TestBed.inject(Router).navigateByUrl('/');
+      if (startOpen) toggle(el).click();
+      fixture.detectChanges();
+      expect(isShown(el)).toBe(startOpen);
+      link().click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(TestBed.inject(Router).url).toBe('/plans');
+      expect(isShown(el), startOpen ? 'open stays open' : 'closed stays closed').toBe(startOpen);
+    }
+  });
+
+  it('ST04_AC4 choosing a plan or "All plans" goes there and puts the panel away', async () => {
+    const { el, fixture } = await render('/', [plan('a')]);
+    const router = TestBed.inject(Router);
+    for (const [selector, url] of [['.plan-row', '/a'], ['.all-plans', '/plans']] as const) {
+      await router.navigateByUrl('/');
+      toggle(el).click();
+      fixture.detectChanges();
+      el.querySelector<HTMLElement>(selector)!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(router.url).toBe(url);
+      expect(isShown(el)).toBe(false);
+    }
+  });
+
+  const noPlans: [string, PlanSummary[] | 'fail' | 'pending'][] = [
+    ['empty', []],
+    ['failing', 'fail'],
+    ['not answered yet', 'pending'],
+  ];
+  for (const [when, answer] of noPlans) {
+    it(`ST04_AC5 with the plan list ${when} the panel holds only "All plans →", and no error shows`, async () => {
+      const { el, fixture } = await render('/', answer);
+      toggle(el).click();
+      fixture.detectChanges();
+      expect(rowTexts(el)).toEqual(['All plans →']);
+      expect(el.querySelector('[role="alert"], .error')).toBeNull();
+      expect(el.textContent).not.toMatch(/error|failed|try again/i);
+    });
+  }
+
+  it('ST04_AC6 tapping a live plan in the phone Menu goes there and closes the Menu; a coming plan does nothing', async () => {
+    const { el, fixture } = await render('/', [plan('a'), plan('b', 'coming')]);
+    const router = TestBed.inject(Router);
+    menu(el).click();
+    fixture.detectChanges();
+
+    el.querySelector<HTMLElement>('.plan-row.coming')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/');
+    expect(menu(el).getAttribute('aria-expanded')).toBe('true');
+
+    el.querySelector<HTMLElement>('a.plan-row')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/a');
+    expect(menu(el).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('ST04_AC8 a made-up plan list shows that plan', async () => {
+    const { el } = await render('/', [plan('bench-hook'), plan('mitre-box', 'coming')]);
+    expect(rowTexts(el)).toEqual(['Plan bench-hook Ready', 'Plan mitre-box In the shop', 'All plans →']);
+    expect(el.querySelector('a.plan-row')?.getAttribute('href')).toBe('/bench-hook');
+  });
+
+  it('ST04_AC1 crossing the 900 px breakpoint puts the open panel away', async () => {
+    const { el, fixture } = await render('/');
+    toggle(el).click();
+    fixture.detectChanges();
+    expect(isShown(el)).toBe(true);
+    widen(false);
+    fixture.detectChanges();
+    expect(isShown(el)).toBe(false);
   });
 
   it('ST03_AC7 the floating placement is a switch on the header', async () => {
