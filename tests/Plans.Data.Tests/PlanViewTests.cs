@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Plans.Api.Configuration;
 using Plans.Core.Engine;
 using Plans.Core.Tests.Engine;
-using Plans.Data.Reference;
 
 namespace Plans.Data.Tests;
 
@@ -18,23 +17,8 @@ public class PlanViewTests
     {
         using var services = new ServiceCollection().AddPlans().BuildServiceProvider();
 
-        var problems = ViewCheck.Problems(services.GetServices<IPlanGenerator>(), SeededReferenceData());
+        var problems = ViewCheck.Problems(services.GetServices<IPlanGenerator>(), TestRows.Seeded());
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
-
-    private static EfReferenceDataProvider SeededReferenceData() => new(() => new ReferenceRows(
-        ReferenceSeed.Totes,
-        [
-            .. ReferenceSeed.Stock.Select(stock => new LumberStock
-            {
-                Id = stock.Id,
-                DisplayName = stock.DisplayName,
-                ActualThickness = stock.ActualThickness,
-                ActualWidth = stock.ActualWidth,
-                Treated = stock.Treated,
-                Retired = stock.Retired,
-                Lengths = [.. ReferenceSeed.StockLengths.Where(length => length.StockId == stock.Id)],
-            }),
-        ]));
 }
