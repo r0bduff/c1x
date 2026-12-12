@@ -210,6 +210,28 @@
       "visibleWhen": null
     }
   ],
+  "groups": [
+    {
+      "name": "Size",
+      "collapsed": false
+    },
+    {
+      "name": "Spacing",
+      "collapsed": false
+    },
+    {
+      "name": "Tote",
+      "collapsed": false
+    },
+    {
+      "name": "Build",
+      "collapsed": true
+    },
+    {
+      "name": "Room",
+      "collapsed": false
+    }
+  ],
   "catalogs": {
     "totes": [
       {

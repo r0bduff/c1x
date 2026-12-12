@@ -149,5 +149,5 @@ public static class ToteWallInputs
     /// <summary>Every input, in form order.</summary>
     public static InputSchema Schema() =>
         new([Bays, Rows, Gap, Tote, CustomRimWidth, CustomDepth, CustomHeight, CustomLipHeight,
-            CustomRimOverhang, RipRails, TreatedBottom, Mounting, CeilingHeight]);
+            CustomRimOverhang, RipRails, TreatedBottom, Mounting, CeilingHeight], collapsedGroups: ["Build"]);
 }

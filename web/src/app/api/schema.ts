@@ -425,6 +425,10 @@ export interface components {
             help: null | string;
             visibleWhen: null | components["schemas"]["VisibleWhenDto"];
         };
+        InputGroupDto: {
+            name: string;
+            collapsed: boolean;
+        };
         InputNoticeDto: {
             inputKey: string;
             kind: components["schemas"]["InputNoticeKind"];
@@ -485,6 +489,7 @@ export interface components {
             category: string;
             summary: string;
             inputs: components["schemas"]["InputDto"][];
+            groups: components["schemas"]["InputGroupDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
             showcase: components["schemas"]["ShowcasePresetDto"][];
             views: components["schemas"]["PlanViewDto"][];

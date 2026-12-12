@@ -17,6 +17,7 @@ public sealed record PlanDetailDto(
     string Category,
     string Summary,
     IReadOnlyList<InputDto> Inputs,
+    IReadOnlyList<InputGroupDto> Groups,
     CatalogsDto Catalogs,
     IReadOnlyList<ShowcasePresetDto> Showcase,
     IReadOnlyList<PlanViewDto> Views)
@@ -26,11 +27,15 @@ public sealed record PlanDetailDto(
         var identity = plan.Identity;
         return new(identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary,
             [.. plan.Schema.Inputs.Select(InputDto.From)],
+            [.. plan.Schema.Groups.Select(g => new InputGroupDto(g.Name, g.Collapsed))],
             CatalogsDto.For(plan.Schema, referenceData),
             [.. plan.Showcase.Select(ShowcasePresetDto.From)],
             [.. plan.Views.Select(PlanViewDto.From)]);
     }
 }
+
+/// <summary>A form section, in form order; a collapsed one starts tucked under "More options" (CR-19).</summary>
+public sealed record InputGroupDto(string Name, bool Collapsed);
 
 /// <summary>
 /// An example build of the plan (CR-10): a name to show and the inputs to configure it with, in
