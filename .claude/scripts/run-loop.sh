@@ -140,7 +140,9 @@ next_step() {
   fi
   n="$(sent_back "$version" "$questions" "$busy")"; [ -n "$n" ] && { echo "build $n"; return; }
   for n in $("${BOARD[@]}" ready "$version"); do
-    in_list "$n" "$questions" || in_list "$n" "$busy" || { echo "build $n"; return; }
+    # Read the held cards again: \`ready\` takes minutes, and builders that started it together all
+    # get the same list, so the one that wrote its card file first wins and the rest move on.
+    in_list "$n" "$questions" || in_list "$n" "$(held)" || { echo "build $n"; return; }
   done
   echo idle
 }
