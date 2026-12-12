@@ -1,0 +1,56 @@
+# ST-02: Settings built from the plan's inputs
+
+| Field | Value |
+|---|---|
+| Epic | EP-Plan-Page |
+| Type | Story |
+| Agent | Front end |
+| Status | Tracked on the board |
+| Depends on | ST-01 (the frame it fills); EP-Plan-Engine/CR-18 (typed fractions like `1 1/2`). Wants EP-Tote-Wall/CR-08 (max width) and EP-Plan-Engine/CR-19 (collapsed group), not required to build |
+| Design refs | Design canvas "Customize your plans" panel; EP-Plan-Engine ST-04 (input schema), PE-D3, PE-D10; EP-Tote-Wall TW-D12–TW-D14; decisions PP-D3 |
+
+## Intent
+To show one control for every input the plan declares, with the plan's own labels, help, limits and steps, so the user can change any part of the design with a finger or a keyboard, because a form written by hand for the tote wall would have to be rewritten for every plan.
+
+## Definition of done
+This story is complete when `/tote-wall` shows a settings panel built only from the plan's description, in the plan's order and groups, where every control works and the current values are held in one place for the next stories to use.
+
+## Verified when
+1. The panel shows Bays, Rows, Gap, Tote and the optional Ceiling height with the engine's labels and help, and "More options" (rip rails, treated bottom, mounting, if the plan marks them) starts closed.
+2. Choosing "Custom size" for the tote shows the custom tote measurements; choosing a named tote hides them.
+3. Typing `1.6` in Gap and leaving the box shows `1 1/2` with a note that it was snapped.
+
+## Requirements
+1. **Controls by input type**, all from the plan's description:
+   1. *Number:* a stepper (− value +) with the value also typeable (`inputmode="decimal"`), unit shown, steps and limits from the plan. The typed text is sent to the engine exactly as typed; the page parses nothing (CLAUDE.md decision 3: one tested length utility, in the engine). The value is sent when the person leaves the box or presses Enter; the engine answers with the value it used and a notice if it changed it (ST-03 shows it).
+   2. *Choice* (few options): a pill toggle showing every option's label. *Bool:* a switch. *Catalogue* (tote): a select showing each option's display name (brand and store), with a "Custom size" option when the plan allows it.
+   3. *Optional* number: shown as a "+ Set a max" button until used, then the stepper with a × that clears it.
+2. **Order, groups and help** exactly as the plan describes them; help text under the label; no label or limit written in the front end.
+3. **Hidden inputs** (the plan's "shown when" rule) are not shown, not sent and not kept in the address (PE-D10).
+4. **Collapsed group:** a group the plan marks collapsed shows as a closed "More options" disclosure (button, `aria-expanded`). It opens by tap or key, and opens by itself if any input in it is not at its default (so a shared link never hides a changed value).
+5. **Tote facts:** under the tote select, the chosen tote's measurements from the answer's reference data (rim width, depth, height with lid), and its note ("Measured from a real tote" only if the data says verified). No tote picture in this story.
+6. **One source of values:** the controls read and write one shared set of current values (as strings keyed by input key), which ST-03 sends to the engine and ST-04 keeps in the address.
+7. **Phones:** controls stack in one column, 44 px minimum targets, steppers' buttons at least 48 px wide, numeric keyboard on the typeable value, nothing sideways at 360 wide, the on-screen keyboard never covers the focused box.
+8. **Waiting on the engine:** the "More options" group needs the plan to mark a group collapsed (EP-Plan-Engine/CR-19). Until it exists, this story shows every group open and the closed behaviour is tested with a made-up plan.
+9. Not in this story: sending values to the engine (ST-03), the address (ST-04), messages (ST-03, ST-05). A maximum width control needs no work here: it appears as an ordinary optional number once EP-Tote-Wall/CR-08 declares it.
+
+## Assumptions
+- ST-01 is built. EP-Configurator ST-07's display step may arrive later; until then lengths show as the API's text.
+- The plan description's input shapes are those in EP-Plan-Engine ST-04 and the generated client.
+
+## Acceptance criteria
+1. **ST-02.AC1** Given the tote wall's description, then the panel shows exactly its inputs in its order and groups with its labels, help and units, and nothing else.
+2. **ST-02.AC2** Given a made-up plan description with one input of each type, then each type draws its control, and the page code contains no tote-wall keys or labels.
+3. **ST-02.AC3** Given a number input, when + or − is pressed, then the value moves by the plan's step and stops at the plan's limits (the button disabled at each limit, announced to a screen reader).
+4. **ST-02.AC4** Given a typed `1 1/2`, `1.5`, `3/4` or `abc`, then each is sent to the engine unchanged and the field shows what the engine used, with its notice for `abc`; none throws or blanks the field.
+5. **ST-02.AC5** Given the tote is Custom, then the custom measurement inputs show; given a named tote, they are hidden and absent from the shared values.
+6. **ST-02.AC6** Given an optional number, then it starts as "+ Set a max"; pressing it shows the stepper at the engine's default start (or the plan's minimum if none), and × removes the value.
+7. **ST-02.AC7** Given a made-up plan with a collapsed group, then it starts closed, opens by tap and by keyboard, and starts open when a value in it is not the default.
+8. **ST-02.AC8** Browser tests at phone and desktop: every control reachable and at least 44 px; at 375 and 360 no sideways scroll; focusing a typeable value on the phone project keeps it in view; no console errors. PR screenshots at both sizes.
+9. **ST-02.AC9** Manual check in UAT on Robert's phone: each control works with a finger and the number keyboard appears for typed values.
+
+## Questions
+(none — build agents add questions here and stop)
+
+## Implementation notes
+(filled in by the build agent)

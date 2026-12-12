@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Planned: epic drafted 2026-12-07; open questions below; stories not yet written |
+| Status | **Folded into [EP-Plan-Page](../EP-Plan-Page/epic.md) (PP-D1, 2026-12-12).** Only ST-07 (fractions) remains here, in release 0.4.0. The outline and open questions below are kept for the record. |
 | Release | [0.4.0](../releases/REL-0.4.0.md), after 0.3.0 proves the back end and front end work together |
 | Branch | none: stories branch from and PR into `release/0.4.0` (RP-D22) |
 | Agents | Front end (a back-end CR only if the API needs one) |
