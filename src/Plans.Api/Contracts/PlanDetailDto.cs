@@ -6,7 +6,7 @@ namespace Plans.Api.Contracts;
 
 /// <summary>
 /// One plan, ready to build its form (ST-08 Req 2): the latest version's identity, every input,
-/// the options of each catalog its inputs pick from and its showcase presets (CR-10).
+/// the options of each catalog its inputs pick from and its showcase presets (CR-10) and the views it can be drawn in (CR-15).
 /// </summary>
 public sealed record PlanDetailDto(
     string Id,
@@ -15,17 +15,20 @@ public sealed record PlanDetailDto(
     PlanStatus Status,
     PlanAccess Access,
     string Category,
+    string Summary,
     IReadOnlyList<InputDto> Inputs,
     CatalogsDto Catalogs,
-    IReadOnlyList<ShowcasePresetDto> Showcase)
+    IReadOnlyList<ShowcasePresetDto> Showcase,
+    IReadOnlyList<PlanViewDto> Views)
 {
     public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData)
     {
         var identity = plan.Identity;
-        return new(identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category,
+        return new(identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary,
             [.. plan.Schema.Inputs.Select(InputDto.From)],
             CatalogsDto.For(plan.Schema, referenceData),
-            [.. plan.Showcase.Select(ShowcasePresetDto.From)]);
+            [.. plan.Showcase.Select(ShowcasePresetDto.From)],
+            [.. plan.Views.Select(PlanViewDto.From)]);
     }
 }
 
@@ -37,6 +40,16 @@ public sealed record ShowcasePresetDto(string Name, IReadOnlyDictionary<string, 
 {
     public static ShowcasePresetDto From(ShowcasePreset preset) => new(preset.Name, preset.Inputs);
 }
+
+/// <summary>A flat view the plan can be drawn in (CR-15). <c>HeightMarks</c> is null when the view has none.</summary>
+public sealed record PlanViewDto(string Id, string Title, ViewDirection Direction, bool ShowReference, ViewHeightMarksDto? HeightMarks)
+{
+    public static PlanViewDto From(PlanView view) => new(view.Id, view.Title, view.Direction, view.ShowReference,
+        view.HeightMarks is { } marks ? new(marks.Table, marks.Column) : null);
+}
+
+/// <summary>Where a view's height marks come from: a table summary value's key and its column of lengths.</summary>
+public sealed record ViewHeightMarksDto(string Table, string Column);
 
 /// <summary>
 /// The options of each catalog the plan's inputs pick from (top level or inside a group); a

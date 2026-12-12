@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import defaultWall from '../../testing/fixtures/tote-wall-default.json';
 import fixtureJson from '../../testing/fixtures/viewer-parts.json';
 import type { Axis, ConfigureResponse, Part } from '../api/models';
-import { bodyMaterial, buildPart, createLook, motionFor, partOutline } from './part-shapes';
+import { partOutline } from './part-outline';
+import { bodyMaterial, buildPart, createLook, motionFor } from './part-shapes';
 
 const EPS = 0.001;
 const fixture = (fixtureJson as unknown as ConfigureResponse).parts;

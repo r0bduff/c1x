@@ -48,12 +48,23 @@ public sealed class ToteWallV1 : IPlanGenerator
     public PlanIdentity Identity { get; } = new()
     {
         Id = Id, Version = 1, Name = "Tote Wall", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Storage",
+        Access = PlanAccess.Free, Category = "Storage", Position = 1,
+        Summary = "Wall shelving for 27-gallon storage totes that slide out like drawers, sized to your wall and ceiling.",
     };
 
     public InputSchema Schema { get; } = ToteWallInputs.Schema();
 
     public IReadOnlyList<string> StockIds { get; } = [StudStock, TreatedStock];
+
+    /// <summary>The front drawing: totes shown, rail tops written down the side (ST-06, DR-D4).</summary>
+    public IReadOnlyList<PlanView> Views { get; } =
+    [
+        new PlanView
+        {
+            Id = "front", Title = "Front elevation", Direction = ViewDirection.Front, ShowReference = true,
+            HeightMarks = new ViewHeightMarks("railHeights", "Rail top"),
+        },
+    ];
 
     /// <summary>
     /// The four example builds (TW-D30), each the inputs of a confirmed golden case: TW-GC-01, TW-GC-03,
@@ -101,11 +112,15 @@ public sealed class ToteWallV1 : IPlanGenerator
         if (geometry.OverallWidth > geometry.LongestStringerBoard)
             messages.Add(StringerTooLong(geometry));
 
-        AddIfAny(messages, SharedRules.CheckCeiling(
-            geometry.OverallHeight, inputs.GetNumber(Keys.CeilingHeight), Keys.CeilingHeight));
-        AddIfAny(messages, SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row rail", Keys.Rows));
+        // shortcut: the ceiling stays today's blocking error, raised only when over (TW-GC-04), and
+        // passes are left out; EP-Tote-Wall/CR-07 switches the tote wall to the full checks list.
+        var ceiling = inputs.GetNumber(Keys.CeilingHeight);
+        if (geometry.OverallHeight > ceiling)
+            messages.Add(SharedRules.CheckSizeLimit(geometry.OverallHeight, ceiling, Axis.Y, "Ceiling height", Keys.CeilingHeight)
+                with { Severity = ValidationSeverity.Error });
+        AddUnlessPassed(messages, SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row rail", Keys.Rows));
         // Screwed to the wall, the rack is anchored: the tip-over warning is for free-standing racks only.
-        AddIfAny(messages, SharedRules.CheckTipOver(
+        AddUnlessPassed(messages, SharedRules.CheckTipOver(
             geometry.OverallHeight, geometry.FrameDepth, MaxTipRatio, isAnchored: !geometry.FreeStanding, Keys.Rows));
 
         return messages;
@@ -122,9 +137,9 @@ public sealed class ToteWallV1 : IPlanGenerator
     private static ShowcasePreset Preset(string name, params (string Key, string Value)[] inputs) =>
         new() { Name = name, Inputs = inputs.ToDictionary(i => i.Key, i => i.Value) };
 
-    private static void AddIfAny(List<ValidationMessage> messages, ValidationMessage? message)
+    private static void AddUnlessPassed(List<ValidationMessage> messages, ValidationMessage message)
     {
-        if (message is not null)
+        if (message.Severity != ValidationSeverity.Pass)
             messages.Add(message);
     }
 

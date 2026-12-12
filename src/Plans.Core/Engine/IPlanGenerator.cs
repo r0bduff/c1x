@@ -35,9 +35,17 @@ public interface IPlanGenerator
     IReadOnlyList<ShowcasePreset> Showcase => [];
 
     /// <summary>
-    /// The plan's own checks, as data (PE-D14): never throw for bad input. Any
-    /// <see cref="ValidationSeverity.Error"/> stops <see cref="Generate"/> from being called;
-    /// warnings are returned alongside the result.
+    /// Optional flat views the plan can be drawn in, in the order to show them (CR-15): at most
+    /// <see cref="PlanView.MaxPerPlan"/>. A plan that declares none needn't mention this.
+    /// </summary>
+    /// <remarks>Declare it on the class that lists <see cref="IPlanGenerator"/>, as for <see cref="Showcase"/>.</remarks>
+    IReadOnlyList<PlanView> Views => [];
+
+    /// <summary>
+    /// The plan's own checks, as data (PE-D14): never throw for bad input. Every check, in the
+    /// order to show them, passes included (CR-16 Req 2). Any <see cref="ValidationSeverity.Error"/>
+    /// stops <see cref="Generate"/> from being called; warnings and passes are returned alongside
+    /// the result. A plan that makes no checks returns an empty list.
     /// </summary>
     IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference);
 

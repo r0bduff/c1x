@@ -5,6 +5,7 @@
   "status": "live",
   "access": "free",
   "category": "Storage",
+  "summary": "Wall shelving for 27-gallon storage totes that slide out like drawers, sized to your wall and ceiling.",
   "inputs": [
     {
       "type": "number",
@@ -260,6 +261,18 @@
         "gap": "1.5",
         "tote": "greenmade-27",
         "mounting": "wall"
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "front",
+      "title": "Front elevation",
+      "direction": "front",
+      "showReference": true,
+      "heightMarks": {
+        "table": "railHeights",
+        "column": "Rail top"
       }
     }
   ]

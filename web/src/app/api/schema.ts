@@ -214,6 +214,27 @@ export interface components {
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
+        CheckDto: {
+            code: string;
+            status: components["schemas"]["CheckStatus"];
+            title: string;
+            detail: null | string;
+            inputKey: null | string;
+            view: null | string;
+            limit: null | components["schemas"]["CheckLimitDto"];
+            values: {
+                [key: string]: number;
+            };
+        };
+        CheckLimitDto: {
+            axis: components["schemas"]["Axis"];
+            /** Format: double */
+            value: number;
+            valueText: string;
+            label: string;
+        };
+        /** @enum {string} */
+        CheckStatus: "ok" | "warn" | "fail";
         ChoiceOptionDto: {
             value: string;
             label: string;
@@ -242,6 +263,7 @@ export interface components {
             };
             notices: components["schemas"]["InputNoticeDto"][];
             validation: components["schemas"]["ValidationMessageDto"][];
+            checks: components["schemas"]["CheckDto"][];
             reference: components["schemas"]["ReferenceSnapshotDto"];
             parts: components["schemas"]["PartDto"][];
             hardware: components["schemas"]["HardwareItemDto"][];
@@ -461,9 +483,11 @@ export interface components {
             status: components["schemas"]["PlanStatus"];
             access: components["schemas"]["PlanAccess"];
             category: string;
+            summary: string;
             inputs: components["schemas"]["InputDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
             showcase: components["schemas"]["ShowcasePresetDto"][];
+            views: components["schemas"]["PlanViewDto"][];
         };
         PlanRefDto: {
             id: string;
@@ -480,6 +504,14 @@ export interface components {
             status: components["schemas"]["PlanStatus"];
             access: components["schemas"]["PlanAccess"];
             category: string;
+            summary: string;
+        };
+        PlanViewDto: {
+            id: string;
+            title: string;
+            direction: components["schemas"]["ViewDirection"];
+            showReference: boolean;
+            heightMarks: null | components["schemas"]["ViewHeightMarksDto"];
         };
         ProblemDetails: {
             type?: null | string;
@@ -622,6 +654,12 @@ export interface components {
             y: number;
             /** Format: double */
             z: number;
+        };
+        /** @enum {string} */
+        ViewDirection: "front" | "back" | "left" | "right";
+        ViewHeightMarksDto: {
+            table: string;
+            column: string;
         };
         VisibleWhenDto: {
             key: string;

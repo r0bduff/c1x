@@ -41,4 +41,17 @@ This story is complete when CI has one job that builds the app image, the browse
 (none: Q5 answered 2026-12-12, SS-D11: the duplicate is `Docker image builds`, and the limit is 10 minutes.)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (only `.github/workflows/ci.yml` changed):
+- Removed the `docker` job ("Docker image builds"). `uat-stack` ("UAT stack starts") already builds `deploy/Dockerfile` with build arguments, loads and runs it.
+- Set the browser-test job's `timeout-minutes` from 15 to 10 and removed its stopgap comment. Per-test limits untouched.
+- Searched `.github/` and `.claude/` for "Docker image builds": no other mention (the only hit was the removed job).
+
+**Decisions left open:** none.
+
+**Not done by the agent:** Requirement 4 is Robert's step: remove "Docker image builds" from the `main` ruleset's required checks before the release PR into `main` is opened (AC5).
+
+**Proof:**
+- ST-10.AC1: grep of `.github/` and `.claude/` finds no "Docker image builds".
+- ST-10.AC3: `ci.yml` reads `timeout-minutes: 10` with no comment on the e2e job.
+- ST-10.AC2 and AC4: this PR's own CI run; the PR lists the checks and the phone and desktop durations.
+- ST-10.AC5: Robert's check.

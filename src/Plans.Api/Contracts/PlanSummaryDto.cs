@@ -9,8 +9,9 @@ public sealed record PlanSummaryDto(
     string Name,
     PlanStatus Status,
     PlanAccess Access,
-    string Category)
+    string Category,
+    string Summary)
 {
     public static PlanSummaryDto From(PlanIdentity identity) => new(
-        identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category);
+        identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary);
 }
