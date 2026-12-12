@@ -42,4 +42,23 @@ This story is complete when the plan page has a Shopping list card and a Save de
 (none — build agents add questions here and stop)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end, `web/src/app/pages/plan/`)
+- A "Shopping list" card (`section.shopping`) in the page's right column, below the model on a phone: heading, the one-line description, a "Coming soon" tag and a dashed, empty table outline (`aria-hidden`). No figures anywhere.
+- A "Save design" pill in the top action row. Pressing it shows the note under it (a `saveNote` signal in `plan.ts`; `aria-expanded` follows it). It writes nothing to browser storage and makes no request.
+
+**Decisions the story left open**
+- The note's button that opens Share link is not there: ST-06 isn't built, and a button with nowhere to go would be a dead end. ST-06 (or a follow-up) adds it next to the note.
+- The card sits under the right column's comment for settings and Checks, so those stories' pieces go above it (phone order comes from `.shopping { order: 5 }`, already in `plan.css`).
+
+**Changes to existing tests**
+- `plan.spec.ts` `ST01_AC1…` listed every button on the page (`['×']`); it now expects `['Save design', '×']`. Its point, no 3D / Front / Side buttons, is unchanged.
+
+**Not done**
+- AC5 (Robert's phone in UAT) is manual.
+
+**Tests that prove each AC**
+- AC1: `plan.spec.ts` `ST07_AC1…` (heading, description, "Coming soon", no `$`).
+- AC2: `plan.spec.ts` `ST07_AC2…` (note shows, `setItem` never called, no request: `http.verify()`).
+- AC3: `plan.spec.ts` `ST07_AC3…` (outline `aria-hidden`; visible children are heading, description, status).
+- AC4: `e2e/plan.spec.ts` `ST07_AC4…` at phone and desktop (placement, note under the button, 44 px, no sideways scroll, no `$`; the shared fixture fails on console errors). Screenshots: `test-results/shots/{phone,desktop}-plan-save-note.png`.
+- AC5: manual, in UAT (Robert).

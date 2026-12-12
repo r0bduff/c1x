@@ -62,6 +62,72 @@ h1 {
   margin: 0;
 }
 
+/* Action row: Save design (ST-07) now, Share link (ST-06) later. The note opens under the button. */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.pill {
+  min-height: 44px;
+  padding-inline: var(--space-24);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-note {
+  max-width: 320px;
+  margin: 0;
+  color: var(--graphite);
+}
+
+/* Shopping list wireframe (ST-07). */
+.card {
+  box-sizing: border-box;
+  padding: var(--space-24);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.card h2 {
+  margin: 0 0 var(--space-8);
+}
+
+.card p {
+  margin: 0 0 var(--space-16);
+  color: var(--graphite);
+}
+
+.soon {
+  display: inline-block;
+  padding: var(--space-4) var(--space-16);
+  border: 1px solid var(--orange);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+.outline {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+  opacity: 0.5;
+}
+
+.outline span {
+  height: 20px;
+  border: 1px dashed var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
 /* Phone: one column, in the order the pieces appear: model, settings, Checks, drawings, shopping list.
    The two columns dissolve so each piece can be ordered; a story adds its piece with its class. */
 .layout {

@@ -82,3 +82,29 @@ test('ST01_AC5 desktop: the model on the left, a column for the settings on the 
   expect(frame.width / frame.height).toBeCloseTo(16 / 9, 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
+
+test('ST07_AC4 Shopping list card and Save design note are in place and readable, no sideways scroll', async ({
+  page,
+  isMobile,
+}, info) => {
+  await open(page);
+  const card = page.locator('section.shopping');
+  await expect(card.getByRole('heading', { name: 'Shopping list' })).toBeVisible();
+  await expect(card.getByText('Coming soon')).toBeVisible();
+  await expect(card.locator('.outline')).toBeVisible();
+
+  expect((await box(page, 'button.pill')).height).toBeGreaterThanOrEqual(44);
+  await expect(page.locator('.save-note')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save design' }).click();
+  await expect(page.locator('.save-note')).toHaveText(/^\s*Saving designs is coming in the next release\./);
+  const pill = await box(page, 'button.pill');
+  expect((await box(page, '.save-note')).y).toBeGreaterThanOrEqual(pill.y + pill.height); // under the button
+  expect(await page.locator('body').innerText()).not.toContain('$');
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
+  const model = await box(page, '.model');
+  const shopping = await box(page, '.shopping');
+  if (isMobile) expect(shopping.y).toBeGreaterThanOrEqual(model.y + model.height); // below the model
+  else expect(shopping.x).toBeGreaterThanOrEqual(model.x + model.width); // right column
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-plan-save-note.png`, fullPage: true }); // for the PR
+});

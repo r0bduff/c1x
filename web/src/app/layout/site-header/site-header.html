@@ -24,14 +24,70 @@
   </div>
 
   <div id="site-menu" class="panel">
+    <ng-template #barLink let-link>
+      <a
+        class="link"
+        [routerLink]="link.path"
+        [class.current]="currentPath() === link.path"
+        [attr.aria-current]="currentPath() === link.path ? 'page' : null"
+        (click)="close()"
+      >{{ link.label }}</a>
+    </ng-template>
+
     <nav class="links" aria-label="Main">
       @for (link of links; track link.path) {
-        <a
-          [routerLink]="link.path"
-          [class.current]="currentPath() === link.path"
-          [attr.aria-current]="currentPath() === link.path ? 'page' : null"
-          (click)="close()"
-        >{{ link.label }}</a>
+        @if (link.path === '/plans') {
+          <!-- "Plans" stays a plain link; the ⌄ button beside it opens the list (a disclosure, no hover). -->
+          <div
+            #plansItem
+            class="plans-item"
+            [class.current]="currentPath() === link.path"
+            [class.shown]="plansOpen()"
+            [class.align-end]="alignEnd()"
+            (focusout)="onPlansFocusOut($event)"
+          >
+            <ng-container *ngTemplateOutlet="barLink; context: { $implicit: link }" />
+            <button
+              #plansToggle
+              type="button"
+              class="plans-toggle"
+              aria-label="Show plans"
+              aria-controls="plans-panel"
+              [attr.aria-expanded]="plansOpen()"
+              (click)="togglePlans()"
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" /></svg>
+            </button>
+            <ul #plansPanel id="plans-panel" class="plans-panel">
+              @for (plan of plans(); track plan.id) {
+                <li>
+                  @if (plan.status === 'live') {
+                    <a
+                      class="plan-row"
+                      [routerLink]="pagePath(plan)"
+                      [class.here]="isHere(plan)"
+                      [attr.aria-current]="isHere(plan) ? 'page' : null"
+                      (click)="pick()"
+                    >
+                      <span>{{ plan.name }}</span>
+                      <span class="chip chip-ready">Ready</span>
+                    </a>
+                  } @else {
+                    <span class="plan-row coming" aria-disabled="true">
+                      <span>{{ plan.name }}</span>
+                      <span class="chip chip-shop">In the shop</span>
+                    </span>
+                  }
+                </li>
+              }
+              <li class="all-plans-item">
+                <a class="all-plans" routerLink="/plans" (click)="pick()">All plans →</a>
+              </li>
+            </ul>
+          </div>
+        } @else {
+          <ng-container *ngTemplateOutlet="barLink; context: { $implicit: link }" />
+        }
       }
     </nav>
 
