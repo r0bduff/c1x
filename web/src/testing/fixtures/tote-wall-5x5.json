@@ -89,6 +89,18 @@
       "values": {
         "overallHeight": 84.500
       }
+    },
+    {
+      "code": "WIDTH_EXCEEDED",
+      "status": "ok",
+      "title": "Fits your width",
+      "detail": "No max width set",
+      "inputKey": "maxWidth",
+      "view": null,
+      "limit": null,
+      "values": {
+        "overallWidth": 114.000
+      }
     }
   ],
   "reference": {

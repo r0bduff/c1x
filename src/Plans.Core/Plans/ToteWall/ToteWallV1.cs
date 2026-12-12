@@ -118,8 +118,8 @@ public sealed class ToteWallV1 : IPlanGenerator
         if (geometry.OverallWidth > geometry.LongestStringerBoard)
             messages.Add(StringerTooLong(geometry));
 
-        // The five checks, in the order of the plan page's panel (CR-07). The ceiling is a warning
-        // shown as a fail, so it never blocks. Screwed to the wall the rack is anchored, so only
+        // The six checks, in the order of the plan page's panel (CR-07, CR-08). The height and width
+        // limits are warnings shown as fails, so they never block. Screwed to the wall the rack is anchored, so only
         // free-standing racks can tip.
         messages.Add(TotesSlideOut(geometry));
         messages.Add(LidRoom(geometry));
@@ -128,6 +128,8 @@ public sealed class ToteWallV1 : IPlanGenerator
             geometry.OverallHeight, geometry.FrameDepth, MaxTipRatio, isAnchored: !geometry.FreeStanding, Keys.Rows));
         messages.Add(SharedRules.CheckSizeLimit(
             geometry.OverallHeight, inputs.GetNumber(Keys.CeilingHeight), Axis.Y, "Max height", Keys.CeilingHeight));
+        messages.Add(SharedRules.CheckSizeLimit(
+            geometry.OverallWidth, inputs.GetNumber(Keys.MaxWidth), Axis.X, "Max width", Keys.MaxWidth));
 
         return messages;
     }

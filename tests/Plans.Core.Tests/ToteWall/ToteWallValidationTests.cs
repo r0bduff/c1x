@@ -29,8 +29,8 @@ public class ToteWallValidationTests
     public void ST01_AC3_TheGoldenCasesWereLoaded()
     {
         // Guards against the file silently failing to copy (an empty theory passes).
-        Assert.Equal(21, ToteWallTestKit.CaseCount);
-        Assert.Equal(21, ToteWallTestKit.Cases().Count());
+        Assert.Equal(24, ToteWallTestKit.CaseCount);
+        Assert.Equal(24, ToteWallTestKit.Cases().Count());
     }
 
     [Theory]
@@ -163,7 +163,7 @@ public class ToteWallValidationTests
 
         Assert.Equal(
             ["bays", "rows", "gap", "tote", "customRimWidth", "customDepth", "customHeight", "customLipHeight",
-                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
+                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight", "maxWidth"],
             inputs.Select(i => i.Key));
 
         // (group, label, min, max, step, default) for each number: TW-D12, TW-D13.
@@ -179,6 +179,11 @@ public class ToteWallValidationTests
         Assert.True(ceiling.Optional);
         Assert.Null(ceiling.Default);
         Assert.Equal((48m, 144m, 0.5m), (ceiling.Min, ceiling.Max, ceiling.Step));
+
+        var maxWidth = Assert.IsType<NumberInput>(inputs.Single(i => i.Key == "maxWidth"));
+        Assert.True(maxWidth.Optional);
+        Assert.Null(maxWidth.Default);
+        Assert.Equal(("Room", 24m, 240m, 0.5m), (maxWidth.Group, maxWidth.Min, maxWidth.Max, maxWidth.Step));
 
         // Only the four custom measurements and the rim overhang wait for tote = custom.
         Assert.Equal(["customRimWidth", "customDepth", "customHeight", "customLipHeight", "customRimOverhang"],
@@ -212,7 +217,8 @@ public class ToteWallValidationTests
         Assert.Equal("Mounting", inputs["mounting"].Label);
         Assert.Equal("Free-standing racks get a diagonal brace across the back. Screw the rack to the wall instead if it's tall, or you'd rather not brace it.",
             inputs["mounting"].Help);
-        Assert.Equal("Ceiling height", inputs["ceilingHeight"].Label);
+        Assert.Equal("Max height", inputs["ceilingHeight"].Label);
+        Assert.Equal("Max width", inputs["maxWidth"].Label);
         Assert.All(["customRimWidth", "customDepth", "customHeight", "customLipHeight"],
             key => Assert.Equal("Measure your own tote.", inputs[key].Help));
     }

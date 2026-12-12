@@ -31,7 +31,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" }
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -342,7 +343,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "fail", "title": "Too tall for your ceiling", "detail": "12 1/2\" over" }
+          { "code": "CEILING_EXCEEDED", "status": "fail", "title": "Too tall for your ceiling", "detail": "12 1/2\" over" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -1115,7 +1117,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "Anchored to the wall" },
-          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" }
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -1807,7 +1810,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "fail", "title": "Too tall for your ceiling", "detail": "0\" over" }
+          { "code": "CEILING_EXCEEDED", "status": "fail", "title": "Too tall for your ceiling", "detail": "0\" over" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -1932,7 +1936,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "1/2\" to spare" }
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "1/2\" to spare" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -2010,6 +2015,379 @@
             "severity": "warning",
             "code": "REACH_HIGH",
             "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-22",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Default 4 x 5 (91 1/2 in wide) with max width 72: 19 1/2 in over, so a warning and a failed check, and the rack still builds (CR-08).",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5",
+        "maxWidth": "72"
+      },
+      "expected": {
+        "outcome": "ok",
+        "checks": [
+          { "code": "TOTES_SLIDE_OUT", "status": "ok", "title": "Totes slide out", "detail": "3/8\" from rim to upright each side" },
+          { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
+          { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
+          { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
+          { "code": "WIDTH_EXCEEDED", "status": "fail", "title": "Too wide for your space", "detail": "19 1/2\" over" }
+        ],
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875,
+          79.875
+        ],
+        "overallWidth": 91.5,
+        "overallHeight": 84.5,
+        "overallDepth": 31.5,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 81.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 40,
+            "length": 30,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 93.75,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "greenmade-27",
+            "qty": 20
+          }
+        ],
+        "hardware": {
+          "screw-3in": 52,
+          "screw-2-5in": 160
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Brace the back",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          },
+          {
+            "severity": "warning",
+            "code": "WIDTH_EXCEEDED",
+            "inputKey": "maxWidth"
+          }
+        ],
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-23",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Default 4 x 5 (91 1/2 in wide) with max width 100: fits with 8 1/2 in to spare, so only the reach warning remains (CR-08).",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5",
+        "maxWidth": "100"
+      },
+      "expected": {
+        "outcome": "ok",
+        "checks": [
+          { "code": "TOTES_SLIDE_OUT", "status": "ok", "title": "Totes slide out", "detail": "3/8\" from rim to upright each side" },
+          { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
+          { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
+          { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "8 1/2\" to spare" }
+        ],
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875,
+          79.875
+        ],
+        "overallWidth": 91.5,
+        "overallHeight": 84.5,
+        "overallDepth": 31.5,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 81.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 40,
+            "length": 30,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 93.75,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "greenmade-27",
+            "qty": 20
+          }
+        ],
+        "hardware": {
+          "screw-3in": 52,
+          "screw-2-5in": 160
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Brace the back",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 93.75,
+            "endCut": 5.625,
+            "angleDegrees": 58.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-24",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Default 4 x 5 with max width exactly 91 1/2: reaching the limit warns (0 in over), and the rack still builds (CR-08).",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5",
+        "maxWidth": "91.5"
+      },
+      "expected": {
+        "outcome": "ok",
+        "checks": [
+          { "code": "TOTES_SLIDE_OUT", "status": "ok", "title": "Totes slide out", "detail": "3/8\" from rim to upright each side" },
+          { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
+          { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
+          { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
+          { "code": "WIDTH_EXCEEDED", "status": "fail", "title": "Too wide for your space", "detail": "0\" over" }
+        ],
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875,
+          79.875
+        ],
+        "overallWidth": 91.5,
+        "overallHeight": 84.5,
+        "overallDepth": 31.5,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 81.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 40,
+            "length": 30,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 93.75,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "greenmade-27",
+            "qty": 20
+          }
+        ],
+        "hardware": {
+          "screw-3in": 52,
+          "screw-2-5in": 160
+        },
+        "steps": [
+          "Build the back and front frames",
+          "Rip and install the rails",
+          "Brace the back",
+          "Slide in the totes"
+        ],
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          },
+          {
+            "severity": "warning",
+            "code": "WIDTH_EXCEEDED",
+            "inputKey": "maxWidth"
           }
         ],
         "notices": [],

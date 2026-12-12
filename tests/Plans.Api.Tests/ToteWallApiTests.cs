@@ -39,10 +39,10 @@ public class ToteWallApiTests
         var inputs = plan.Items("inputs");
         Assert.Equal(
             ["bays", "rows", "gap", "tote", "customRimWidth", "customDepth", "customHeight", "customLipHeight",
-                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
+                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight", "maxWidth"],
             inputs.Select(i => i.Str("key")));
         Assert.Equal(["number", "number", "number", "catalog-ref", "number", "number", "number", "number",
-                "number", "bool", "bool", "choice", "number"],
+                "number", "bool", "bool", "choice", "number", "number"],
             inputs.Select(i => i.Str("type")));
 
         var gap = inputs[2];
