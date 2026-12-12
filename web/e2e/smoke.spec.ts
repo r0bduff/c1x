@@ -2,7 +2,7 @@
 import { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
-const routes = ['/', '/tote-wall', '/share'];
+const routes = ['/', '/tote-wall'];
 
 async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
@@ -91,7 +91,7 @@ test('ST05_AC2 home on a phone: words, model and plan switcher stack without ove
 
 test('ST05_AC3 a 500px wide element fails the sideways-scroll check', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
-  await open(page, '/share');
+  await open(page, '/support');
   await page.evaluate(() => {
     const wide = document.createElement('div');
     wide.style.cssText = 'min-width: 500px; height: 10px'; // min-width: a flex row can't shrink it

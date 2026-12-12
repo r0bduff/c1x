@@ -25,7 +25,7 @@ interface NavLink {
 export class SiteHeader {
   private readonly router = inject(Router);
 
-  /** Match the path only: /tote-wall?bays=6&rows=5 still highlights Plans, /share?link=... still highlights Share. */
+  /** Match the path only: /tote-wall?bays=6&rows=5 still highlights Plans. */
   protected readonly activeOptions: IsActiveMatchOptions = {
     paths: 'exact',
     queryParams: 'ignored',
@@ -37,7 +37,6 @@ export class SiteHeader {
     { label: 'Home', path: '/', inMenu: false },
     { label: 'Plans', path: '/tote-wall', inMenu: true },
     { label: 'How it works', path: '/', fragment: 'how', inMenu: true },
-    { label: 'Show us your build', path: '/share', inMenu: true },
     { label: 'About', path: '/', fragment: 'about-c1x', inMenu: true },
   ];
   protected readonly menuLinks = this.links.filter((l) => l.inMenu);
