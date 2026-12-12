@@ -72,6 +72,10 @@ This story is complete when every page shows the new header, wide above 900 px a
 - The button briefly shows on a plan's page until the plan list answers (the page is only known to be a plan page from the list).
 - Home still calls `GET /api/v1/plans` itself, so the home page makes two calls. The Home epic is meant to move it onto `PlansService`.
 
+**Sent back once (review of b28ede8)**
+- The desktop browser test for AC1 timed out in CI: it made about 25 separate calls to the busy home page (3D viewer running). It now reads every box and style in one call (`e2e/site-header.spec.ts`); the checks and expected values are unchanged. No app code changed. Run locally: the header browser tests pass at phone and desktop (22 passed, 6 skipped as size-specific).
+- Review note on AC8 (links 40 px on a mouse desktop vs "at least 44 px"): unchanged, as the review said "mention only"; the story's Req 1 and AC8 disagree and the PR follows Req 1.
+
 **Proof by acceptance criterion**
 - AC1: `ST03_AC1 shows the logo (linking home), the three links and the button, with Home current on /` (`site-header.spec.ts`); browser `ST03_AC1 desktop: logo left; …` measures the row, sizes and colours (`e2e/site-header.spec.ts`), and `ST03_AC1 keyboard: Tab reaches…`.
 - AC2: browser `ST03_AC2 phone: only the logo and Menu show; …` (Close, `aria-expanded`, rows 56 px, page pushed down); unit `ST03_AC2 Menu opens the links and reads Close…`.
