@@ -53,6 +53,10 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-11](CR-11_Overall-extent.md) | The result says how big the whole build really is (→ ST-03, ST-08), for release 0.3.0 | Back end | Ready |
 | [CR-12](CR-12_Tote-wall-extent-check.md) | The default tote wall's overall size is checked against its summary (→ CR-11), follow-up from #41, release not set | Back end | Backlog |
 | [CR-13](CR-13_Feet-and-inches.md) | Big sizes and board lengths read in feet and inches (→ ST-02, ST-03, ST-08, CR-09, CR-11), for release 0.4.0 | Back end | Proposed |
+| [CR-16](CR-16_Checks-list-with-passes.md) | The result lists every check, passed or not (→ ST-03, ST-05, ST-06, ST-08), for release 0.4.0 | Back end | Proposed |
+| [CR-17](CR-17_Plan-cards-and-coming-plans.md) | The plans list has what the cards need (→ ST-05, ST-08), for release 0.4.0 | Back end | Proposed |
+| [CR-18](CR-18_Typed-fractions-accepted.md) | Typed fractions are accepted (→ ST-04), for release 0.4.0 | Back end | Proposed |
+| [CR-19](CR-19_Collapsed-input-groups.md) | A plan can mark an input group as "More options" (→ ST-04, ST-08), for release 0.4.0 | Back end | Proposed |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 
