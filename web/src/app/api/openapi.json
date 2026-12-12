@@ -1308,6 +1308,7 @@
           "status",
           "access",
           "category",
+          "summary",
           "inputs",
           "catalogs",
           "showcase",
@@ -1332,6 +1333,9 @@
             "$ref": "#/components/schemas/PlanAccess"
           },
           "category": {
+            "type": "string"
+          },
+          "summary": {
             "type": "string"
           },
           "inputs": {
@@ -1387,7 +1391,8 @@
           "name",
           "status",
           "access",
-          "category"
+          "category",
+          "summary"
         ],
         "type": "object",
         "properties": {
@@ -1408,6 +1413,9 @@
             "$ref": "#/components/schemas/PlanAccess"
           },
           "category": {
+            "type": "string"
+          },
+          "summary": {
             "type": "string"
           }
         }

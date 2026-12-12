@@ -15,6 +15,7 @@ public sealed record PlanDetailDto(
     PlanStatus Status,
     PlanAccess Access,
     string Category,
+    string Summary,
     IReadOnlyList<InputDto> Inputs,
     CatalogsDto Catalogs,
     IReadOnlyList<ShowcasePresetDto> Showcase,
@@ -23,7 +24,7 @@ public sealed record PlanDetailDto(
     public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData)
     {
         var identity = plan.Identity;
-        return new(identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category,
+        return new(identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary,
             [.. plan.Schema.Inputs.Select(InputDto.From)],
             CatalogsDto.For(plan.Schema, referenceData),
             [.. plan.Showcase.Select(ShowcasePresetDto.From)],

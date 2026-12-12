@@ -2,7 +2,7 @@
 // Screenshots: test-results/shots/<size>-drawing.png.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { swipe } from './helpers';
 
@@ -19,11 +19,12 @@ async function open(page: Page) {
 const sidewaysScroll = (page: Page) =>
   page.evaluate((w) => Math.max(0, document.documentElement.scrollWidth - w), page.viewportSize()!.width);
 
-test('ST01_AC1 the default build draws 56 lumber shapes and 20 dashed outlines, and nothing else', async ({ page }) => {
+test('ST01_AC1 the default build draws 56 lumber shapes and 20 dashed outlines, and nothing else but its dimensions', async ({ page }) => {
   const svg = await open(page);
   expect(await svg.locator('polygon.reference').count()).toBe(20);
   expect(await svg.locator('polygon:not(.reference)').count()).toBe(56);
-  expect(await svg.locator('*').evaluateAll((all) => all.filter((e) => !['polygon', 'line'].includes(e.tagName)).length)).toBe(0);
+  // ST-02 adds the dimension groups: their lines, paper gaps and text.
+  expect(await svg.locator('*').evaluateAll((all) => all.filter((e) => !['polygon', 'line', 'g', 'rect', 'text'].includes(e.tagName)).length)).toBe(0);
 });
 
 test('ST01_AC7 colours come from the brand tokens, reference outlines are dashed and unfilled, lines are 1 px', async ({ page }) => {
@@ -88,7 +89,7 @@ test('ST01_AC8 the drawing is as wide as the room it was given, in the build\'s 
 test('ST01_AC9 one image with a text name, and nothing inside it can be focused', async ({ page }) => {
   const svg = await open(page);
   await expect(svg).toHaveAttribute('role', 'img');
-  await expect(svg).toHaveAttribute('aria-label', 'Front elevation, 91 1/2" wide by 84 1/2" tall');
+  await expect(svg).toHaveAttribute('aria-label', /^Front elevation, 91 1\/2" wide by 84 1\/2" tall/); // ST-02 adds the rail heights after it
   expect(await svg.locator('a, button, [tabindex]').count()).toBe(0);
 });
 
@@ -114,6 +115,106 @@ test('ST01_AC13 a vertical swipe over the drawing scrolls the page', async ({ pa
 test('ST01_AC13 screenshot of the front view', async ({ page }) => {
   const svg = await open(page);
   await page.screenshot({ path: `test-results/shots/${test.info().project.name}-drawing.png`, fullPage: true, clip: { ...(await svg.boundingBox())!, x: 0, width: page.viewportSize()!.width } });
+});
+
+// ---- EP-Drawings/ST-02: sizes, rail heights and limit lines. Screenshots: test-results/shots/<size>-drawing-sizes.png and -drawing-limit.png.
+
+/** Every label's box, the drawing's box and every part's box, in page pixels. */
+async function boxes(svg: Locator) {
+  return svg.evaluate((el) => {
+    const rect = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom, text: e.textContent?.trim() ?? '' };
+    };
+    return {
+      drawing: rect(el),
+      labels: [...el.querySelectorAll('text')].map(rect),
+      parts: [...el.querySelectorAll('polygon')].map(rect),
+    };
+  });
+}
+const meet = (a: { x0: number; x1: number; y0: number; y1: number }, b: typeof a) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+
+test('ST02_AC1 the default build is labelled 91 1/2" under, 84 1/2" on the right and five rail heights', async ({ page }) => {
+  const svg = await open(page);
+  expect(await svg.locator('text').allTextContents()).toEqual(['91 1/2"', '84 1/2"', '15 7/8"', '31 7/8"', '47 7/8"', '63 7/8"', '79 7/8"']);
+});
+
+test('ST02_AC6 dimension lines are solid orange 1.5 px, labels are 12 px mono on a paper gap', async ({ page }) => {
+  const svg = await open(page);
+  const look = await svg.evaluate((el) => {
+    const token = (name: string) => {
+      const probe = document.createElement('div');
+      probe.style.color = `var(${name})`;
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    };
+    const line = getComputedStyle(el.querySelector('g.size line')!);
+    const text = getComputedStyle(el.querySelector('g.size text')!);
+    return {
+      orange: token('--orange'),
+      paper: token('--paper'),
+      stroke: line.stroke,
+      width: line.strokeWidth,
+      dash: line.strokeDasharray,
+      gap: getComputedStyle(el.querySelector('g.size rect')!).fill,
+      size: text.fontSize,
+      family: text.fontFamily,
+    };
+  });
+  expect(look.stroke).toBe(look.orange);
+  expect(look.width).toBe('1.5px');
+  expect(look.dash).toBe('none');
+  expect(look.gap).toBe(look.paper);
+  expect(look.size).toBe('12px');
+  expect(look.family).toContain('IBM Plex Mono');
+});
+
+test('ST02_AC12 every label is inside the drawing, at least 12 px tall, touches no other label and no part', async ({ page }) => {
+  const svg = await open(page);
+  const { drawing, labels, parts } = await boxes(svg);
+  expect(labels).toHaveLength(7);
+  labels.forEach((l, i) => {
+    expect(l.x0, l.text).toBeGreaterThanOrEqual(drawing.x0);
+    expect(l.x1, l.text).toBeLessThanOrEqual(drawing.x1);
+    expect(l.y0, l.text).toBeGreaterThanOrEqual(drawing.y0);
+    expect(l.y1, l.text).toBeLessThanOrEqual(drawing.y1);
+    // A turned label is 12+ px wide on the page and a flat one 12+ px tall: its short side is the text's height.
+    expect(Math.min(l.x1 - l.x0, l.y1 - l.y0), `${l.text} height`).toBeGreaterThanOrEqual(12);
+    labels.slice(i + 1).forEach((o) => expect(meet(l, o), `${l.text} meets ${o.text}`).toBe(false));
+    parts.forEach((p) => expect(meet(l, p), `${l.text} touches a part`).toBe(false));
+  });
+  await page.screenshot({ path: `test-results/shots/${test.info().project.name}-drawing-sizes.png`, fullPage: true, clip: { ...(await svg.boundingBox())!, x: 0, width: page.viewportSize()!.width } });
+});
+
+test('ST02_AC12 a failing max height draws a dashed red line at 72 in marked "over", and the build stays whole', async ({ page }) => {
+  const recorded = JSON.parse(readFileSync(join(__dirname, '../src/testing/fixtures/tote-wall-default.json'), 'utf8'));
+  recorded.checks.push({
+    code: 'MAX_HEIGHT', status: 'warn', title: 'Too tall', detail: null, inputKey: 'rows', view: 'front',
+    limit: { axis: 'y', value: 72, valueText: '72"', label: 'Max height' }, values: {},
+  });
+  await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: recorded }));
+  const svg = await open(page);
+  const line = svg.locator('g.over');
+  await expect(line.locator('text')).toHaveText('Max height 72" over');
+  const style = await line.locator('line').evaluate((el) => {
+    const s = getComputedStyle(el);
+    const probe = document.createElement('div');
+    probe.style.color = 'var(--cut-red)';
+    document.body.append(probe);
+    const red = getComputedStyle(probe).color;
+    probe.remove();
+    return { stroke: s.stroke, red, dashed: s.strokeDasharray !== 'none' };
+  });
+  expect(style.stroke).toBe(style.red);
+  expect(style.dashed).toBe(true);
+  const { drawing, parts, labels } = await boxes(svg);
+  expect(Math.min(...parts.map((p) => p.y0))).toBeGreaterThanOrEqual(drawing.y0);
+  const words = labels.find((l) => l.text.startsWith('Max height'))!;
+  expect([words.x0 >= drawing.x0, words.x1 <= drawing.x1, words.y0 >= drawing.y0, words.y1 <= drawing.y1]).toEqual([true, true, true, true]);
+  await page.screenshot({ path: `test-results/shots/${test.info().project.name}-drawing-limit.png`, fullPage: true, clip: { ...(await svg.boundingBox())!, x: 0, width: page.viewportSize()!.width } });
 });
 
 // AC12: three.js lives in the lazily loaded viewer chunks; the drawing's chunk and everything it loads first must not hold it.

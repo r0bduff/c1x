@@ -483,6 +483,7 @@ export interface components {
             status: components["schemas"]["PlanStatus"];
             access: components["schemas"]["PlanAccess"];
             category: string;
+            summary: string;
             inputs: components["schemas"]["InputDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
             showcase: components["schemas"]["ShowcasePresetDto"][];
@@ -503,6 +504,7 @@ export interface components {
             status: components["schemas"]["PlanStatus"];
             access: components["schemas"]["PlanAccess"];
             category: string;
+            summary: string;
         };
         PlanViewDto: {
             id: string;
