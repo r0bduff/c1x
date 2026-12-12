@@ -26,6 +26,21 @@
       }
     }
   ],
+  "checks": [
+    {
+      "code": "REACH_HIGH",
+      "status": "warn",
+      "title": "Top row rail needs a step stool",
+      "detail": "At 79 7/8\u0022, above 72\u0022",
+      "inputKey": "rows",
+      "view": null,
+      "limit": null,
+      "values": {
+        "height": 79.875,
+        "threshold": 72
+      }
+    }
+  ],
   "reference": {
     "totes": {
       "tote": {
