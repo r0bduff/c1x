@@ -70,6 +70,18 @@ test("ST03_AC6 the site header and the shared plan list name no plan, and no pla
   assert.deepEqual(planLines(code), []);
 });
 
+test("ST05_AC7 the site footer names no plan, and no plan's name or id", () => {
+  const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
+  const plans = JSON.parse(read('testing/fixtures/plans.json'));
+  const code = ['ts', 'html', 'css'].map((ext) => read(`app/layout/site-footer/site-footer.${ext}`)).join('\n');
+  assert.ok(plans.length > 0);
+  assert.deepEqual(
+    plans.flatMap((p) => [p.id, p.name]).filter((word) => code.toLowerCase().includes(word.toLowerCase())),
+    [],
+  );
+  assert.deepEqual(planLines(code), []);
+});
+
 test('ST02_AC5 the check itself catches each kind of plan knowledge', () => {
   for (const text of [
     "const id = 'tote-wall'",

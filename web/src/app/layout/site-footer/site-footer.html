@@ -1,0 +1,67 @@
+<footer class="site-footer">
+  <div class="inner">
+    <nav class="top" aria-label="Footer">
+      <div class="brand">
+        <a routerLink="/" class="brand-logo"><img src="brand/c1x-banner.svg" alt="C1X" height="44" width="59"></a>
+        <p class="tagline">Woodworking plans, sized to you. Free. No account.</p>
+        <a routerLink="/about" fragment="coffee" class="btn btn-outline btn-compact">Buy me a coffee</a>
+      </div>
+
+      <div class="col">
+        <h2 class="type-label label">Plans</h2>
+        <ul>
+          @for (plan of plans(); track plan.id) {
+            <li>
+              @if (plan.status === 'live') {
+                <a [routerLink]="pagePath(plan)" class="link">{{ plan.name }}</a>
+              } @else {
+                <span class="soon">{{ plan.name }}</span>
+              }
+            </li>
+          }
+          <li><a routerLink="/plans" class="link">All plans →</a></li>
+        </ul>
+      </div>
+
+      <div class="col">
+        <h2 class="type-label label">Site</h2>
+        <ul>
+          <li><a routerLink="/" class="link">Home</a></li>
+          <li><a routerLink="/about" class="link">About</a></li>
+        </ul>
+      </div>
+
+      <div class="col">
+        <h2 class="type-label label">Help</h2>
+        <ul>
+          <li><a routerLink="/support" class="link">Support</a></li>
+          <li><a href="mailto:support@cutonce.build" class="link mail">support&#64;cutonce.build</a></li>
+        </ul>
+      </div>
+
+      <div class="col">
+        <h2 class="type-label label">Legal</h2>
+        <ul>
+          <li><a routerLink="/legal" fragment="safety" class="link">Safety</a></li>
+          <li><a routerLink="/legal" fragment="terms" class="link">Terms</a></li>
+          <li><a routerLink="/legal" fragment="privacy" class="link">Privacy</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="bottom">
+      <p class="copyright">
+        © 2026 C1X · Cut Once
+        @if (build(); as b) {
+          @if (b.kind === 'version') {
+            <span class="type-small version">{{ b.text }}</span>
+          }
+        }
+      </p>
+      <p class="type-small safety">
+        Build safely: check every measurement and anchor tall builds.
+        <a routerLink="/legal" fragment="safety" class="link">Safety notes</a>
+      </p>
+    </div>
+  </div>
+</footer>

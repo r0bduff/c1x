@@ -1,12 +1,13 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { HealthService } from './core/health.service';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { EnvBanner } from './layout/env-banner/env-banner';
+import { SiteFooter } from './layout/site-footer/site-footer';
 import { SiteHeader } from './layout/site-header/site-header';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, SiteHeader, EnvBanner],
+  imports: [RouterOutlet, SiteHeader, SiteFooter, EnvBanner],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
