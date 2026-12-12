@@ -1,14 +1,20 @@
-/* Site header from docs/design/SPEC.md. No background bar. */
+/* Site header (EP-Site-Shell/ST-03). Wide: logo left, link bar and button right. Below 900px: logo and a Menu pill,
+   the links and button open under the bar. The header sits in the page and scrolls away with it. */
 .header {
   max-width: 1320px;
   margin: 0 auto;
   box-sizing: border-box;
   width: 100%;
-  padding: var(--space-16) 32px;
+  padding: var(--space-16) clamp(var(--space-16), 4vw, var(--space-32));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: var(--space-32);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
 }
 
 .logo-link {
@@ -22,40 +28,13 @@
   height: auto;
 }
 
-.nav-wrap {
-  min-width: 0;
+.panel {
   display: flex;
   align-items: center;
   gap: var(--space-8);
 }
 
-/* Home: the header floats over the grid opener, and the links stay pinned top-right while you scroll. */
-.header.on-home {
-  position: absolute;
-  /* Below the UAT build banner when there is one (EP-Release-Pipeline/ST-04); 0 in production. */
-  top: var(--env-banner-height, 0px);
-  left: 0;
-  right: 0;
-  max-width: none;
-  z-index: 5;
-  padding-top: 20px;
-  /* Let drags reach the 3D model under the empty parts of the header. */
-  pointer-events: none;
-}
-
-.header.on-home .logo-link {
-  pointer-events: auto;
-}
-
-.header.on-home .nav-wrap {
-  position: fixed;
-  top: calc(20px + var(--env-banner-height, 0px));
-  right: var(--space-24);
-  z-index: 15;
-  pointer-events: auto;
-}
-
-.nav-bar {
+.links {
   display: flex;
   gap: var(--space-4);
   padding: var(--space-4);
@@ -63,11 +42,9 @@
   border-radius: var(--radius-pill);
   font-size: 15px;
   font-weight: 600;
-  max-width: 100%;
-  overflow-x: auto;
 }
 
-.nav-bar a {
+.links a {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -78,13 +55,20 @@
   white-space: nowrap;
 }
 
-.nav-bar a:hover {
+.links a:hover {
   color: var(--orange-ink);
 }
 
-.nav-bar a.current {
+.links a.current {
   background: var(--paper);
   color: var(--orange-ink);
+}
+
+/* A touch screen this wide (a tablet) still gets 44px targets. */
+@media (pointer: coarse) {
+  .links a {
+    min-height: 44px;
+  }
 }
 
 .menu-pill {
@@ -97,120 +81,122 @@
   border-radius: var(--radius-pill);
   background: var(--paper-tint);
   color: var(--ink);
+  font: inherit;
   font-weight: 600;
   font-size: 15px;
   cursor: pointer;
 }
 
-.menu-pill path,
-.round-btn path {
+.menu-pill path {
   fill: none;
   stroke: var(--ink);
   stroke-width: 2;
   stroke-linecap: round;
 }
 
-.round-btn {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--paper-tint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-/* Phone menu sheet */
-.menu {
-  /* A <dialog> has browser default size, border and padding; make it a full-screen sheet. */
-  width: 100%;
+/* Floating: laid over the top of the page, no background, no logo (the page shows its own). */
+.header.floating {
+  position: absolute;
+  /* Below the UAT build banner when there is one (EP-Release-Pipeline/ST-04); 0 in production. */
+  top: var(--env-banner-height, 0px);
+  left: 0;
+  right: 0;
+  z-index: 5;
   max-width: none;
-  height: 100%;
-  max-height: none;
   margin: 0;
-  border: 0;
-  box-sizing: border-box;
-  padding: 20px var(--space-24) 32px;
-  background: var(--paper);
-  color: var(--ink);
+  justify-content: flex-end;
+  background: none;
+  /* Let drags reach whatever is under the empty parts of the header. */
+  pointer-events: none;
 }
 
-.menu-inner {
-  max-width: 1320px;
-  min-height: 100%;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
+.floating .logo-link {
+  display: none;
 }
 
-.menu-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.floating .panel,
+.floating .menu-pill {
+  pointer-events: auto;
 }
 
-.menu-top img {
-  width: 120px;
-  height: auto;
-}
-
-.menu-links {
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--space-24);
-}
-
-.menu-links a {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-16);
-  padding: 14px 0;
-  border-top: 1px solid var(--hairline);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.menu-num {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--orange-ink);
-}
-
-.menu-label {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 40px;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.menu-bottom {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.menu-note {
-  color: var(--graphite);
-}
-
-/* One breakpoint, 900px: below it the link bar becomes the Menu pill. */
+/* One breakpoint, 900px: below it the link bar and button open from the Menu pill. */
 @media (max-width: 899.98px) {
   .header {
-    padding-inline: var(--space-24);
+    display: block;
+    padding-block: 0;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .nav-bar {
-    display: none;
+  .bar {
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo-link img {
+    width: 112px;
   }
 
   .menu-pill {
     display: inline-flex;
+  }
+
+  .panel {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding-bottom: var(--space-24);
+  }
+
+  .open .panel {
+    display: flex;
+  }
+
+  .links {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    width: 100%;
+    background: none;
+    border-radius: 0;
+  }
+
+  .links a {
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 0;
+    border-top: 1px solid var(--hairline);
+    border-radius: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 32px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .links a.current {
+    background: none;
+  }
+
+  .plan-button {
+    min-height: 52px;
+    margin-top: var(--space-24);
+    padding: 0 26px;
+    font-size: 16px;
+  }
+
+  .header.floating {
+    padding-inline: 0;
+    border-bottom: 0;
+  }
+
+  .floating .bar {
+    justify-content: flex-end;
+    padding-inline: clamp(var(--space-16), 4vw, var(--space-32));
+  }
+
+  .floating.open .panel {
+    padding-inline: clamp(var(--space-16), 4vw, var(--space-32));
+    background: var(--paper);
   }
 }
