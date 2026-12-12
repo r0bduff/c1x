@@ -53,7 +53,7 @@ public static class ToteWallTestKit
 
     private static readonly JsonElement Golden = GoldenCases.Load("EP-Tote-Wall");
 
-    /// <summary>Every golden case, TW-GC-01 to TW-GC-19 (18 and 19 are the rim overhang cases, ST-03).</summary>
+    /// <summary>Every golden case, TW-GC-01 to TW-GC-21 (18 and 19 are the rim overhang cases, ST-03; 20 and 21 the ceiling limit, CR-07).</summary>
     public static IEnumerable<JsonElement> Cases() => Golden.GetProperty("cases").EnumerateArray();
 
     public static JsonElement Case(string id) =>

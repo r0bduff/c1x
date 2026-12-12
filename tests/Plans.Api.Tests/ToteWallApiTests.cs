@@ -78,7 +78,7 @@ public class ToteWallApiTests
     }
 
     [Fact]
-    public async Task ST01_AC3_ConfiguringTheDefaultUnderA72InchCeilingIsInvalidWithTheCeilingError()
+    public async Task CR07_AC4_ConfiguringTheDefaultUnderA72InchCeilingBuildsWithTheCeilingWarning()
     {
         // TW-GC-04 (the default 4 x 5 under a 72" ceiling), read from golden-cases.json, never copied.
         var golden = ToteWallTestKit.Case("TW-GC-04");

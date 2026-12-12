@@ -53,4 +53,16 @@ Checks, in this order (the order of the design's panel):
 - (none) Titles are locked to the design's panel text; the build agent adds the new golden cases (TW-GC-20 and up) to `golden-cases.json` from the numbers in these acceptance criteria, in the same PR, and the review checks them against the criteria. Reach stays at 72 in (Robert, 2026-12-12); the tip-over row is kept.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `ToteWallV1.Validate` now returns the five checks in the design's order: `TOTES_SLIDE_OUT`, `LID_ROOM`, `REACH_HIGH`, `TIP_RISK`, `CEILING_EXCEEDED`. Any `STRINGER_TOO_LONG` error comes first. The first two are new passing checks (`ToteWallCodes`). The other three use the shared rules from CR-16; the ceiling uses `CheckSizeLimit` with label "Max height", so it is a warning shown as a fail, at or over the limit, and never blocks. The custom-tote failures (`TOTE_LIP_INVALID`, `TOTE_RIM_TOO_NARROW`) still return alone.
+
+**Decisions the story left open.**
+- Reach title uses the label "Top row" (the design's panel text), so its message now reads "Top row is at …" instead of "Top row rail is at …". Codes and severities are unchanged.
+- Details: slide-out "3/8" from rim to upright each side" (from the real bay opening); lid room "1 1/2" gap between rows". Tip-over is measured on the frame depth (30), as TW-D14 says the brace adds no footprint.
+- `STRINGER_TOO_LONG` stays first; validation order is now stringer, reach, tip, ceiling (was stringer, ceiling, reach, tip).
+- `golden-cases.json`: TW-GC-04 is now `ok` with TW-GC-01's parts and two warnings (AC7); TW-GC-20 (max height 84.5, warns) and TW-GC-21 (max height 85, 1/2" to spare) are new; an additive `checks` column was added to TW-GC-01, 04, 13, 20 and 21. No other expected value changed.
+- The recorded web fixtures (`web/src/testing/fixtures/`) were re-recorded with the fixture test, as its notes say, because the responses now carry two more checks.
+- Plan version stays `tote-wall@1`: no part changed (AC6 tests pass).
+
+**Not done.** Decisions log entry for "plan stays `tote-wall@1`" (requirement 9): agents don't edit `decisions.md`; Robert or the review step can add it. The UAT smoke test for TW-GC-04 compares against the deployed build, so it passes only after this deploys.
+
+**Tests.** AC1/AC2/AC4/AC7: `CR07_AC1_AC2_AC4_TheChecksMatchTheGoldenCase` (TW-GC-01, 04, 13, 20, 21, read from the file), `CR07_AC1_…FiveChecksInOrder…`, `CR07_AC2_…Anchored…`. AC3: `CR07_AC3_…TipOver…` (TW-GC-09). AC4: `CR07_AC4_AnOverTheCeilingRack…` and the API test `CR07_AC4_…72InchCeilingBuilds…`. AC5: `CR07_AC5_…TooNarrowRim…`. AC6: the existing golden-case tests, all green (Core 748, Api 105, Data 32).

@@ -19,7 +19,7 @@
       "severity": "warning",
       "code": "REACH_HIGH",
       "inputKey": "rows",
-      "message": "Top row rail is at 79 7/8\u0022, above 72\u0022: lifting things down from there will be awkward.",
+      "message": "Top row is at 79 7/8\u0022, above 72\u0022: lifting things down from there will be awkward.",
       "values": {
         "height": 79.875,
         "threshold": 72
@@ -28,9 +28,33 @@
   ],
   "checks": [
     {
+      "code": "TOTES_SLIDE_OUT",
+      "status": "ok",
+      "title": "Totes slide out",
+      "detail": "3/8\u0022 from rim to upright each side",
+      "inputKey": "tote",
+      "view": null,
+      "limit": null,
+      "values": {
+        "rimToUpright": 0.375
+      }
+    },
+    {
+      "code": "LID_ROOM",
+      "status": "ok",
+      "title": "Room to lift lids",
+      "detail": "1 1/2\u0022 gap between rows",
+      "inputKey": "gap",
+      "view": null,
+      "limit": null,
+      "values": {
+        "gap": 1.50
+      }
+    },
+    {
       "code": "REACH_HIGH",
       "status": "warn",
-      "title": "Top row rail needs a step stool",
+      "title": "Top row needs a step stool",
       "detail": "At 79 7/8\u0022, above 72\u0022",
       "inputKey": "rows",
       "view": null,
@@ -38,6 +62,32 @@
       "values": {
         "height": 79.875,
         "threshold": 72
+      }
+    },
+    {
+      "code": "TIP_RISK",
+      "status": "ok",
+      "title": "Won\u0027t tip",
+      "detail": "84 1/2\u0022 tall on a 30\u0022 deep base",
+      "inputKey": "rows",
+      "view": null,
+      "limit": null,
+      "values": {
+        "height": 84.500,
+        "baseDepth": 30,
+        "maxRatio": 3
+      }
+    },
+    {
+      "code": "CEILING_EXCEEDED",
+      "status": "ok",
+      "title": "Fits under your ceiling",
+      "detail": "No max height set",
+      "inputKey": "ceilingHeight",
+      "view": null,
+      "limit": null,
+      "values": {
+        "overallHeight": 84.500
       }
     }
   ],

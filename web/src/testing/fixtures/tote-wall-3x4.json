@@ -15,7 +15,71 @@
   },
   "notices": [],
   "validation": [],
-  "checks": [],
+  "checks": [
+    {
+      "code": "TOTES_SLIDE_OUT",
+      "status": "ok",
+      "title": "Totes slide out",
+      "detail": "3/8\u0022 from rim to upright each side",
+      "inputKey": "tote",
+      "view": null,
+      "limit": null,
+      "values": {
+        "rimToUpright": 0.375
+      }
+    },
+    {
+      "code": "LID_ROOM",
+      "status": "ok",
+      "title": "Room to lift lids",
+      "detail": "1\u0022 gap between rows",
+      "inputKey": "gap",
+      "view": null,
+      "limit": null,
+      "values": {
+        "gap": 1.00
+      }
+    },
+    {
+      "code": "REACH_HIGH",
+      "status": "ok",
+      "title": "Top row in easy reach",
+      "detail": "At 61 7/8\u0022, within 72\u0022",
+      "inputKey": "rows",
+      "view": null,
+      "limit": null,
+      "values": {
+        "height": 61.875,
+        "threshold": 72
+      }
+    },
+    {
+      "code": "TIP_RISK",
+      "status": "ok",
+      "title": "Won\u0027t tip",
+      "detail": "66\u0022 tall on a 30\u0022 deep base",
+      "inputKey": "rows",
+      "view": null,
+      "limit": null,
+      "values": {
+        "height": 66.000,
+        "baseDepth": 30,
+        "maxRatio": 3
+      }
+    },
+    {
+      "code": "CEILING_EXCEEDED",
+      "status": "ok",
+      "title": "Fits under your ceiling",
+      "detail": "No max height set",
+      "inputKey": "ceilingHeight",
+      "view": null,
+      "limit": null,
+      "values": {
+        "overallHeight": 66.000
+      }
+    }
+  ],
   "reference": {
     "totes": {
       "tote": {
