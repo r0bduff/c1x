@@ -1,0 +1,280 @@
+// EP-Plan-Page/ST-02: settings built from the plan's inputs. The tote wall comes from the recorded API answers;
+// the generic cases use a made-up plan. AC2's "names no tote-wall key or label" half is scripts/viewer-generic.test.mjs.
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ConfigureResponse, InputNotice, PlanDetail, PlanInput } from '../api/models';
+import defaultJson from '../../testing/fixtures/tote-wall-default.json';
+import detailJson from '../../testing/fixtures/tote-wall-plan.json';
+import { PlanSettings } from './plan-settings';
+
+const build = defaultJson as unknown as ConfigureResponse;
+const toteWall = detailJson as unknown as PlanDetail;
+
+const base = { group: 'Main', help: null, visibleWhen: null } as const;
+const num = { type: 'number', unit: 'in', optional: false } as const;
+const madeUp: PlanDetail = {
+  ...toteWall,
+  id: 'made-up',
+  name: 'Made-up plan',
+  groups: [
+    { name: 'Main', collapsed: false },
+    { name: 'Extras', collapsed: true },
+  ],
+  catalogs: {
+    totes: [{ ...toteWall.catalogs.totes![0], id: 'box-a', displayName: 'Box A (Shop)' }],
+  },
+  inputs: [
+    { ...base, ...num, key: 'width', label: 'Width', order: 1, min: 10, max: 20, step: 0.5, default: 12, help: 'How wide.' },
+    {
+      ...base,
+      type: 'choice',
+      key: 'finish',
+      label: 'Finish',
+      order: 2,
+      default: 'oil',
+      options: [
+        { value: 'oil', label: 'Oil' },
+        { value: 'paint', label: 'Paint' },
+      ],
+    },
+    { ...base, type: 'bool', key: 'feet', label: 'Feet', order: 3, default: false },
+    { ...base, type: 'catalog-ref', key: 'box', label: 'Box', order: 4, catalog: 'totes', allowCustom: true, default: 'box-a' },
+    {
+      ...base,
+      ...num,
+      key: 'boxSize',
+      label: 'Box size',
+      order: 5,
+      min: 1,
+      max: 9,
+      step: 1,
+      default: 4,
+      visibleWhen: { key: 'box', value: 'custom' },
+    },
+    { ...base, ...num, key: 'limit', label: 'Limit', order: 6, min: 30, max: 90, step: 1, default: null, optional: true },
+    { ...base, type: 'bool', key: 'glue', label: 'Glue', group: 'Extras', order: 7, default: true },
+  ],
+};
+
+describe('PlanSettings', () => {
+  let fixture: ComponentFixture<PlanSettings>;
+  let el: HTMLElement;
+
+  function show(plan: PlanDetail, values: Record<string, string> = {}, notices: InputNotice[] = []) {
+    fixture = TestBed.createComponent(PlanSettings);
+    fixture.componentRef.setInput('plan', plan);
+    fixture.componentRef.setInput('values', values);
+    fixture.componentRef.setInput('notices', notices);
+    fixture.componentRef.setInput('reference', build.reference);
+    fixture.detectChanges();
+    el = fixture.nativeElement;
+  }
+  const values = () => fixture.componentInstance.values();
+  const text = (e: Element | null) => e!.textContent!.replace(/\s+/g, ' ').trim();
+  const control = (key: string) => el.querySelector<HTMLElement>(`[data-key="${key}"]`);
+  const box = (key: string) => el.querySelector<HTMLInputElement>(`#value-${key}`)!;
+  const button = (name: string) =>
+    [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => (b.getAttribute('aria-label') ?? text(b)) === name)!;
+  const press = (name: string) => {
+    button(name).click();
+    fixture.detectChanges();
+  };
+  const type = (key: string, typed: string, how: 'change' | 'enter' = 'change') => {
+    box(key).value = typed;
+    box(key).dispatchEvent(how === 'change' ? new Event('change') : new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+  };
+  const pick = (key: string, value: string) => {
+    const select = box(key);
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+  };
+  const byKey = (plan: PlanDetail, key: string) => plan.inputs.find((i) => i.key === key)!;
+
+  it('ST02_AC1 shows exactly the tote wall’s inputs, in its groups and order, with its labels, help and units', () => {
+    show(toteWall, build.inputs);
+    const shown = toteWall.groups.flatMap((g) =>
+      toteWall.inputs.filter((i) => i.group === g.name && !i.visibleWhen).sort((a, b) => a.order - b.order),
+    );
+
+    expect([...el.querySelectorAll('legend')].map(text)).toEqual(toteWall.groups.map((g) => g.name));
+    expect([...el.querySelectorAll('[data-key]')].map((c) => c.getAttribute('data-key'))).toEqual(shown.map((i) => i.key));
+    expect([...el.querySelectorAll('.label')].map(text)).toEqual(shown.map((i) => i.label));
+    expect([...el.querySelectorAll('.control .hint[id^="help-"]')].map(text)).toEqual(shown.filter((i) => i.help).map((i) => i.help));
+    for (const i of shown.filter((i): i is Extract<PlanInput, { type: 'number' }> => i.type === 'number' && !i.optional)) {
+      expect(text(control(i.key)!.querySelector('.stepper')).includes(' in')).toBe(i.unit === 'in');
+      expect(box(i.key).value).toBe(build.inputs[i.key]);
+    }
+    // Collapsed groups start closed behind "More options".
+    for (const [index, g] of toteWall.groups.entries()) {
+      expect(el.querySelector<HTMLElement>(`#group-${index}`)!.hidden).toBe(g.collapsed);
+    }
+    expect(el.querySelectorAll('button.more')).toHaveLength(toteWall.groups.filter((g) => g.collapsed).length);
+    expect(button('More options').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('ST02_AC2 each input type draws its control from a made-up plan', () => {
+    show(madeUp);
+
+    expect(box('width').getAttribute('inputmode')).toBe('decimal');
+    expect(box('width').value).toBe('12');
+    expect(button('Decrease Width')).toBeTruthy();
+    expect(button('Increase Width')).toBeTruthy();
+    expect(text(control('width')!.querySelector('.hint'))).toBe('How wide.');
+
+    const radios = control('finish')!.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input[type="radio"]');
+    expect([...radios].map((r) => text(r.parentElement))).toEqual(['Oil', 'Paint']);
+    expect([...radios].map((r) => r.checked)).toEqual([true, false]);
+
+    const flag = control('feet')!.querySelector<HTMLInputElement>('input[role="switch"]')!;
+    expect(flag.checked).toBe(false);
+
+    expect([...(box('box') as unknown as HTMLSelectElement).options].map((o) => o.text)).toEqual(['Box A (Shop)', 'Custom size']);
+    expect(text(control('limit')!.querySelector('button.set'))).toBe('+ Set a max');
+
+    // Choosing writes the shared values; nothing else changes.
+    control('finish')!.querySelectorAll<HTMLInputElement>('input')[1].click();
+    flag.click();
+    fixture.detectChanges();
+    expect(values()).toEqual({ finish: 'paint', feet: 'true' });
+  });
+
+  it('ST02_AC3 + and − move by the plan’s step and stop at its limits, disabled and announced there', () => {
+    show(madeUp, { width: '19' });
+    const said = () => text(el.querySelector('[aria-live]'));
+
+    press('Increase Width');
+    expect(values()['width']).toBe('19.5');
+    expect(said()).toBe('Width 19.5');
+    press('Increase Width');
+    expect(values()['width']).toBe('20');
+    expect(button('Increase Width').getAttribute('aria-disabled')).toBe('true');
+    expect(said()).toBe('Width 20, the maximum');
+    press('Increase Width');
+    expect(values()['width']).toBe('20');
+    expect(said()).toBe('Width is at its maximum');
+
+    fixture.componentRef.setInput('values', { width: '10.5' });
+    fixture.detectChanges();
+    expect(button('Decrease Width').getAttribute('aria-disabled')).toBe('false');
+    press('Decrease Width');
+    expect(values()['width']).toBe('10');
+    expect(button('Decrease Width').getAttribute('aria-disabled')).toBe('true');
+    expect(said()).toBe('Width 10, the minimum');
+
+    // The tote wall's Bays, by its own step and limit.
+    const bays = byKey(toteWall, 'bays') as Extract<PlanInput, { type: 'number' }>;
+    show(toteWall, build.inputs);
+    for (let n = Number(build.inputs['bays']); n < bays.max + 2; n++) press(`Increase ${bays.label}`);
+    expect(values()['bays']).toBe(String(bays.max));
+  });
+
+  it('ST02_AC4 typed text goes into the values unchanged; the box then shows what the engine used, with its notice', () => {
+    const gap = byKey(toteWall, 'gap');
+    for (const [typed, how] of [
+      ['1 1/2', 'change'],
+      ['1.5', 'enter'],
+      ['3/4', 'change'],
+      ['abc', 'enter'],
+    ] as const) {
+      show(toteWall, build.inputs);
+      expect(() => type('gap', typed, how)).not.toThrow();
+      expect(values()['gap']).toBe(typed);
+      expect(box('gap').value).toBe(typed); // never blanked while the engine answers
+
+      // The engine's answer (ST-03 puts it here): the value it used, and a notice when it changed what was typed.
+      const used = typed === '3/4' ? '0.75' : '1.5';
+      const notices: InputNotice[] =
+        typed === 'abc'
+          ? [{ inputKey: 'gap', kind: 'invalid', message: `${gap.label}: isn't a number`, rawValue: 'abc', usedValue: used }]
+          : [];
+      fixture.componentRef.setInput('values', { ...build.inputs, gap: used });
+      fixture.componentRef.setInput('notices', notices);
+      fixture.detectChanges();
+      expect(box('gap').value).toBe(used);
+      expect([...control('gap')!.querySelectorAll('.notice')].map(text)).toEqual(notices.map((n) => n.message));
+    }
+  });
+
+  it('ST02_AC5 Custom shows the custom measurements; a named tote hides them and drops them from the values', () => {
+    show(toteWall, build.inputs);
+    const tote = byKey(toteWall, 'tote');
+    const custom = toteWall.inputs.filter((i) => i.visibleWhen?.key === tote.key);
+    const keys = () => [...el.querySelectorAll('[data-key]')].map((c) => c.getAttribute('data-key'));
+    expect(custom.length).toBeGreaterThan(0);
+    expect(keys()).not.toContain(custom[0].key);
+
+    pick(tote.key, 'custom');
+    expect(values()[tote.key]).toBe('custom');
+    expect(keys()).toEqual(expect.arrayContaining(custom.map((i) => i.key)));
+    expect(custom.map((i) => box(i.key).value)).toEqual(custom.map((i) => String((i as { default: unknown }).default)));
+    press(`Increase ${custom[0].label}`);
+    expect(values()[custom[0].key]).toBeDefined();
+
+    pick(tote.key, build.inputs[tote.key]);
+    for (const i of custom) {
+      expect(keys()).not.toContain(i.key);
+      expect(Object.keys(values())).not.toContain(i.key);
+    }
+  });
+
+  it('ST02_AC5 the chosen tote’s sizes from the answer, and "Measured from a real tote" only when verified', () => {
+    const chosen = build.reference.totes['tote']; // the answer lists the rows it used by input key
+    expect(chosen.id).toBe(build.inputs['tote']);
+    show(toteWall, build.inputs);
+    const facts = () => text(el.querySelector('app-catalog-facts'));
+    expect(facts()).toBe(
+      `Rim width ${chosen.rimWidth} in · Depth ${chosen.depth} in · Height with lid ${chosen.heightWithLid} in` +
+        (chosen.verified ? ' Measured from a real tote' : ''),
+    );
+
+    fixture.componentRef.setInput('reference', {
+      ...build.reference,
+      totes: { tote: { ...chosen, verified: false } },
+    });
+    fixture.detectChanges();
+    expect(facts()).not.toContain('Measured');
+
+    pick('tote', 'custom');
+    expect(facts()).toBe('');
+  });
+
+  it('ST02_AC6 an optional number starts as "+ Set a max", opens at the plan’s start value, and × removes it', () => {
+    for (const plan of [toteWall, madeUp]) {
+      const optional = plan.inputs.find((i) => i.type === 'number' && i.optional) as Extract<PlanInput, { type: 'number' }>;
+      show(plan);
+      expect(el.querySelector(`#value-${optional.key}`)).toBeNull();
+
+      press('+ Set a max');
+      TestBed.tick(); // focus moves after render
+      expect(values()[optional.key]).toBe(String(optional.default ?? optional.min));
+      expect(box(optional.key).value).toBe(String(optional.default ?? optional.min));
+      expect(document.activeElement).toBe(box(optional.key));
+
+      press(`Clear ${optional.label}`);
+      TestBed.tick();
+      expect(optional.key in values()).toBe(false);
+      expect(document.activeElement).toBe(button('+ Set a max'));
+    }
+  });
+
+  it('ST02_AC7 a collapsed group starts closed, opens when pressed, and starts open when a value in it is changed', () => {
+    show(madeUp);
+    const more = () => button('More options');
+    const extras = () => el.querySelector<HTMLElement>(`#${more().getAttribute('aria-controls')}`)!;
+    expect(more().getAttribute('aria-expanded')).toBe('false');
+    expect(extras().hidden).toBe(true);
+    press('More options');
+    expect(more().getAttribute('aria-expanded')).toBe('true');
+    expect(extras().hidden).toBe(false);
+    expect(control('glue')).toBeTruthy();
+    press('More options');
+    expect(extras().hidden).toBe(true);
+
+    show(madeUp, { glue: 'true' }); // at its default: still closed
+    expect(extras().hidden).toBe(true);
+    show(madeUp, { glue: 'false' });
+    expect(more().getAttribute('aria-expanded')).toBe('true');
+    expect(extras().hidden).toBe(false);
+  });
+});

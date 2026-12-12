@@ -1,0 +1,135 @@
+<h2>Settings</h2>
+@for (g of groups(); track g.group.name) {
+  @let open = isOpen(g.group);
+  @if (g.group.collapsed) {
+    <button
+      type="button"
+      class="more"
+      [attr.aria-expanded]="open"
+      [attr.aria-controls]="'group-' + $index"
+      (click)="toggle(g.group)"
+    >
+More options</button>
+  }
+  <fieldset class="group" [id]="'group-' + $index" [hidden]="!open">
+    <legend class="field-label">{{ g.group.name }}</legend>
+    @for (i of g.inputs; track i.key) {
+      <div class="control" [attr.data-key]="i.key">
+        @switch (i.type) {
+          @case ('number') {
+            <label class="label" [for]="'value-' + i.key">{{ i.label }}</label>
+            @if (i.help) {
+              <p class="hint" [id]="'help-' + i.key">{{ i.help }}</p>
+            }
+            @if (i.optional && values()[i.key] === undefined) {
+              <button type="button" class="set" [id]="'start-' + i.key" (click)="start(i)">+ Set a max</button>
+            } @else {
+              <div class="stepper">
+                <button
+                  type="button"
+                  class="step"
+                  [attr.aria-label]="'Decrease ' + i.label"
+                  [attr.aria-disabled]="atMin(i)"
+                  (click)="step(i, -1)"
+                >
+                  −
+                </button>
+                <input
+                  class="value"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [id]="'value-' + i.key"
+                  [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
+                  [value]="text(i)"
+                  (change)="commit(i, $any($event.target).value)"
+                  (keydown.enter)="commit(i, $any($event.target).value)"
+                />
+                @if (i.unit === 'in') {
+                  <span class="unit">in</span>
+                }
+                <button
+                  type="button"
+                  class="step"
+                  [attr.aria-label]="'Increase ' + i.label"
+                  [attr.aria-disabled]="atMax(i)"
+                  (click)="step(i, 1)"
+                >
+                  +
+                </button>
+              </div>
+              @if (i.optional) {
+                <button type="button" class="clear" [attr.aria-label]="'Clear ' + i.label" (click)="clear(i)">×</button>
+              }
+            }
+          }
+          @case ('choice') {
+            <span class="label" [id]="'label-' + i.key">{{ i.label }}</span>
+            @if (i.help) {
+              <p class="hint" [id]="'help-' + i.key">{{ i.help }}</p>
+            }
+            <div
+              class="pills"
+              role="radiogroup"
+              [attr.aria-labelledby]="'label-' + i.key"
+              [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
+            >
+              @for (o of i.options; track o.value) {
+                <label class="option">
+                  <input
+                    class="sr-only"
+                    type="radio"
+                    [name]="i.key"
+                    [value]="o.value"
+                    [checked]="text(i) === o.value"
+                    (change)="set(i.key, o.value)"
+                  />
+                  {{ o.label }}
+                </label>
+              }
+            </div>
+          }
+          @case ('bool') {
+            <label class="switch">
+              <span class="label">{{ i.label }}</span>
+              <input
+                type="checkbox"
+                role="switch"
+                [checked]="text(i) === 'true'"
+                [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
+                (change)="set(i.key, $any($event.target).checked ? 'true' : 'false')"
+              />
+            </label>
+            @if (i.help) {
+              <p class="hint" [id]="'help-' + i.key">{{ i.help }}</p>
+            }
+          }
+          @case ('catalog-ref') {
+            <label class="label" [for]="'value-' + i.key">{{ i.label }}</label>
+            @if (i.help) {
+              <p class="hint" [id]="'help-' + i.key">{{ i.help }}</p>
+            }
+            <select
+              class="input"
+              [id]="'value-' + i.key"
+              [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
+              (change)="set(i.key, $any($event.target).value)"
+            >
+              @for (o of options(i); track o.id) {
+                <option [value]="o.id" [selected]="text(i) === o.id">{{ o.displayName }}</option>
+              }
+              @if (i.allowCustom) {
+                <option [value]="custom" [selected]="text(i) === custom">Custom size</option>
+              }
+            </select>
+            <app-catalog-facts [catalog]="i.catalog" [inputKey]="i.key" [id]="text(i)" [reference]="reference()" />
+          }
+        }
+        @for (n of noticesFor(i); track $index) {
+          <p class="notice" role="status">{{ n.message }}</p>
+        }
+      </div>
+    }
+  </fieldset>
+}
+<p class="sr-only" aria-live="polite">{{ said() }}</p>

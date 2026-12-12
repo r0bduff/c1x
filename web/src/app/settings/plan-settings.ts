@@ -1,0 +1,149 @@
+import { Component, Injector, afterNextRender, computed, inject, input, model, signal } from '@angular/core';
+import type { InputGroup, InputNotice, PlanDetail, PlanInput, ReferenceSnapshot } from '../api/models';
+import { CatalogFacts } from './catalog-facts';
+
+type NumberInput = Extract<PlanInput, { type: 'number' }>;
+type Values = Record<string, string>;
+
+/** The engine's reserved catalogue value for "the person enters the sizes" (EP-Plan-Engine ST-04). */
+const CUSTOM = 'custom';
+/** The input types this panel draws. A repeating group has no control yet: no plan declares one. */
+const DRAWN = new Set<PlanInput['type']>(['number', 'choice', 'bool', 'catalog-ref']);
+
+/**
+ * The plan's settings (EP-Plan-Page/ST-02): one control per input the plan declares, in its groups and order, with
+ * its labels, help, limits and steps. Nothing here names a plan or an input. `values` is the page's one set of
+ * current values (input key → text): the controls write it, the engine's answer fills it, and a hidden input is
+ * never in it (PE-D10). Typed text goes in exactly as typed; the engine reads it (CLAUDE.md decision 3).
+ */
+@Component({
+  selector: 'app-plan-settings',
+  imports: [CatalogFacts],
+  templateUrl: './plan-settings.html',
+  styleUrl: './plan-settings.css',
+})
+export class PlanSettings {
+  readonly plan = input.required<PlanDetail>();
+  readonly values = model<Values>({});
+  /** The engine's notices from its latest answer, each shown under the input it names. */
+  readonly notices = input<InputNotice[]>([]);
+  /** The catalogue rows the latest answer used, shown under a catalogue select. */
+  readonly reference = input<ReferenceSnapshot | null>(null);
+
+  private readonly injector = inject(Injector);
+  /** Groups the person opened or closed; the rest follow `changed` (ST-02 req 4). */
+  private readonly toggled = signal<Record<string, boolean>>({});
+  /** The last stepper change, read out by screen readers. */
+  protected readonly said = signal('');
+
+  /** The plan's groups in its order, each with its shown inputs in their order; empty groups are left out. */
+  protected readonly groups = computed(() => {
+    const values = this.values();
+    const inputs = [...this.plan().inputs].sort((a, b) => a.order - b.order);
+    return this.plan()
+      .groups.map((group) => ({
+        group,
+        inputs: inputs.filter((i) => i.group === group.name && DRAWN.has(i.type) && this.shown(i, values)),
+      }))
+      .filter((g) => g.inputs.length);
+  });
+
+  protected isOpen(group: InputGroup): boolean {
+    return !group.collapsed || (this.toggled()[group.name] ?? this.changed(group));
+  }
+
+  protected toggle(group: InputGroup): void {
+    this.toggled.update((t) => ({ ...t, [group.name]: !this.isOpen(group) }));
+  }
+
+  /** The text a control shows: its current value, else the plan's default. */
+  protected text(i: PlanInput): string {
+    return this.values()[i.key] ?? defaultText(i) ?? '';
+  }
+
+  protected noticesFor(i: PlanInput): InputNotice[] {
+    return this.notices().filter((n) => n.inputKey === i.key);
+  }
+
+  protected options(i: Extract<PlanInput, { type: 'catalog-ref' }>) {
+    return (this.plan().catalogs as Record<string, { id: string; displayName: string }[] | null>)[i.catalog] ?? [];
+  }
+
+  protected readonly custom = CUSTOM;
+
+  /** Writes one value (undefined clears it) and drops every input that is now hidden (ST-02 req 3). */
+  protected set(key: string, value: string | undefined): void {
+    const next: Values = { ...this.values() };
+    if (value === undefined) delete next[key];
+    else next[key] = value;
+    for (const i of this.plan().inputs) if (!this.shown(i, next)) delete next[i.key];
+    this.values.set(next);
+  }
+
+  /** A typed value, sent exactly as typed when the box is left or Enter is pressed. */
+  protected commit(i: PlanInput, text: string): void {
+    if (this.values()[i.key] !== text) this.set(i.key, text);
+  }
+
+  protected atMin(i: NumberInput): boolean {
+    return this.number(i) <= i.min;
+  }
+
+  protected atMax(i: NumberInput): boolean {
+    return this.number(i) >= i.max;
+  }
+
+  /** + or −: one plan step, on the plan's step grid, never past its limits (ST-02 req 1.1). */
+  protected step(i: NumberInput, direction: 1 | -1): void {
+    if (direction > 0 ? this.atMax(i) : this.atMin(i)) {
+      this.said.set(`${i.label} is at its ${direction > 0 ? 'maximum' : 'minimum'}`);
+      return;
+    }
+    const steps = Math.round((this.number(i) + direction * i.step - i.min) / i.step);
+    const next = Math.min(i.max, Math.max(i.min, i.min + steps * i.step));
+    this.set(i.key, String(+next.toFixed(6))); // toFixed: 0.1-style steps would add float dust
+    const limit = this.atMax(i) ? ', the maximum' : this.atMin(i) ? ', the minimum' : '';
+    this.said.set(`${i.label} ${this.text(i)}${limit}`);
+  }
+
+  /** "+ Set a max": the stepper appears at the plan's default, else its minimum, and the box takes focus. */
+  protected start(i: NumberInput): void {
+    this.set(i.key, String(i.default ?? i.min));
+    this.focusAfterRender(`value-${i.key}`);
+  }
+
+  /** ×: the optional value is gone, and focus goes back to "+ Set a max". */
+  protected clear(i: NumberInput): void {
+    this.set(i.key, undefined);
+    this.focusAfterRender(`start-${i.key}`);
+  }
+
+  /** The stepper's starting point: the value when it is a plain number (the engine's own answers always are). */
+  private number(i: NumberInput): number {
+    const text = this.text(i).trim();
+    // shortcut: typed text like "1 1/2" steps from the default until the engine's answer replaces it (ST-03).
+    return text !== '' && Number.isFinite(Number(text)) ? Number(text) : (i.default ?? i.min);
+  }
+
+  /** An input not at its default, which keeps its collapsed group open so a shared link hides nothing. */
+  private changed(group: InputGroup): boolean {
+    const values = this.values();
+    return this.plan().inputs.some((i) => i.group === group.name && i.key in values && values[i.key] !== defaultText(i));
+  }
+
+  /** Not hidden by the plan's "shown when" rule, judged against `values`. */
+  private shown(i: PlanInput, values: Values): boolean {
+    const when = i.visibleWhen;
+    if (!when) return true;
+    const other = this.plan().inputs.find((o) => o.key === when.key);
+    return (values[when.key] ?? (other && defaultText(other))) === when.value;
+  }
+
+  private focusAfterRender(id: string): void {
+    afterNextRender(() => document.getElementById(id)?.focus(), { injector: this.injector });
+  }
+}
+
+function defaultText(i: PlanInput): string | undefined {
+  return i.type === 'repeating-group' || i.default === null ? undefined : String(i.default);
+}
