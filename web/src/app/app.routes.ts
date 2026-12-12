@@ -14,11 +14,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tote-wall/tote-wall').then((m) => m.ToteWall),
   },
   {
-    path: 'share',
-    title: 'Show us your build · C1X',
-    loadComponent: () => import('./pages/share/share').then((m) => m.Share),
-  },
-  {
     path: 'legal',
     title: 'Legal · C1X',
     loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
