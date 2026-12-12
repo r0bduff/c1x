@@ -1,4 +1,15 @@
-import { DestroyRef, Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -22,7 +33,7 @@ const links = [
   imports: [RouterLink],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
-  host: { '(document:keydown.escape)': 'onEscape()' },
+  host: { '(document:keydown.escape)': 'onEscape($event)' },
 })
 export class SiteHeader {
   private readonly router = inject(Router);
@@ -69,6 +80,12 @@ export class SiteHeader {
   });
 
   constructor() {
+    // Any move to another address (the Back button too) puts the Menu away.
+    effect(() => {
+      this.path();
+      untracked(() => this.open.set(false));
+    });
+
     // Widening past the one breakpoint puts the Menu away.
     const wide = window.matchMedia('(min-width: 900px)');
     const onChange = (e: MediaQueryListEvent) => e.matches && this.open.set(false);
@@ -84,8 +101,9 @@ export class SiteHeader {
     this.open.set(false);
   }
 
-  protected onEscape(): void {
-    if (!this.open()) return;
+  /** Escape that something else already handled (a pop-up, a field) is left to it. */
+  protected onEscape(event: Event): void {
+    if (!this.open() || event.defaultPrevented) return;
     this.open.set(false);
     this.menuButton().nativeElement.focus();
   }

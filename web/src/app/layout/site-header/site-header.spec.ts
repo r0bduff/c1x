@@ -210,6 +210,22 @@ describe('SiteHeader', () => {
     expect(isOpen(), 'widening').toBe(false);
   });
 
+  it('ST03_AC3 any other move to a new address (the Back button) closes it too, and an Escape already handled is left alone', async () => {
+    const { el, fixture } = await render('/');
+    menu(el).click();
+    fixture.detectChanges();
+    const handled = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    handled.preventDefault();
+    document.dispatchEvent(handled);
+    fixture.detectChanges();
+    expect(menu(el).getAttribute('aria-expanded')).toBe('true');
+
+    await TestBed.inject(Router).navigateByUrl('/tote-wall');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(menu(el).getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('ST03_AC7 the floating placement is a switch on the header', async () => {
     const fixture = TestBed.createComponent(FloatingHost);
     fixture.detectChanges();
