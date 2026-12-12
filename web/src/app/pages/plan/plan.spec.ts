@@ -95,7 +95,7 @@ describe('PlanPage', () => {
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    expect([...el.querySelectorAll('button')].map(clean)).toEqual(['×']); // only the pop-up's Close: no 3D / Front / Side (PP-D10)
+    expect([...el.querySelectorAll('button')].map(clean)).toEqual(['Save design', '×']); // Save design (ST-07) and the pop-up's Close: no 3D / Front / Side (PP-D10)
   });
 
   it('ST01_AC2 an address that is not a live plan shows the 404 and asks for no plan', async () => {

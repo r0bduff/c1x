@@ -86,7 +86,7 @@ test('ST01_AC5 desktop: the model on the left, a column for the settings on the 
 test('ST07_AC4 Shopping list card and Save design note are in place and readable, no sideways scroll', async ({
   page,
   isMobile,
-}) => {
+}, info) => {
   await open(page);
   const card = page.locator('section.shopping');
   await expect(card.getByRole('heading', { name: 'Shopping list' })).toBeVisible();
@@ -96,7 +96,7 @@ test('ST07_AC4 Shopping list card and Save design note are in place and readable
   expect((await box(page, 'button.pill')).height).toBeGreaterThanOrEqual(44);
   await expect(page.locator('.save-note')).toHaveCount(0);
   await page.getByRole('button', { name: 'Save design' }).click();
-  await expect(page.locator('.save-note')).toHaveText(/^Saving designs is coming in the next release\./);
+  await expect(page.locator('.save-note')).toHaveText(/^\s*Saving designs is coming in the next release\./);
   const pill = await box(page, 'button.pill');
   expect((await box(page, '.save-note')).y).toBeGreaterThanOrEqual(pill.y + pill.height); // under the button
   expect(await page.locator('body').innerText()).not.toContain('$');
@@ -106,4 +106,5 @@ test('ST07_AC4 Shopping list card and Save design note are in place and readable
   const shopping = await box(page, '.shopping');
   if (isMobile) expect(shopping.y).toBeGreaterThanOrEqual(model.y + model.height); // below the model
   else expect(shopping.x).toBeGreaterThanOrEqual(model.x + model.width); // right column
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-plan-save-note.png`, fullPage: true }); // for the PR
 });
