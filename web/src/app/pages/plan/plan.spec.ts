@@ -115,6 +115,15 @@ describe('PlanPage', () => {
     }
   });
 
+  it('ST01_AC2 an announced plan that is not live yet shows the 404 and asks for no plan', async () => {
+    await open('/coming-soon', [{ ...plans[0], id: 'coming-soon', status: 'coming' }]);
+    harness.detectChanges();
+
+    expect(clean(el.querySelector('h1')!)).toBe('Measured twice. Still not here.');
+    http.expectNone('/api/v1/plans/coming-soon');
+    http.expectNone('/api/v1/plans/coming-soon/configure');
+  });
+
   it('ST01_AC3 a made-up plan with one input and one single summary value renders the same frame', async () => {
     const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage', summary: 'A shelf made up for the tests.' };
     await open('/made-up', [madeUp]);

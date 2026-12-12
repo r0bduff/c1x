@@ -32,7 +32,7 @@ export class PlanPage {
       map((params) => params.get('planId')!),
       switchMap((id) =>
         this.plans.plans$.pipe(
-          switchMap((list) => (list.some((p) => p.id === id) ? this.load(id) : of('missing' as const))),
+          switchMap((list) => (list.some((p) => p.id === id && p.status === 'live') ? this.load(id) : of('missing' as const))),
           startWith(undefined), // a new id never shows the last plan while it loads
         ),
       ),
@@ -61,7 +61,7 @@ export class PlanPage {
     effect(() => {
       const page = this.page();
       if (page === 'missing') title.setTitle('Page not found · C1X');
-      else if (page) title.setTitle(this.name() ? `${this.name()} · C1X` : 'C1X');
+      else title.setTitle(page && this.name() ? `${this.name()} · C1X` : 'C1X'); // plain while a new id loads
     });
   }
 

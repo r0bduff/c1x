@@ -67,6 +67,7 @@ This story is complete when the plan page for the tote wall opens in the new lay
 
 **Not done / notes**
 - After merging `release/0.4.0` into this branch (EP-Plan-Engine/CR-17 made the plans list's `summary` field required), the made-up plan in `plan.spec.ts` ST01_AC3 gained a `summary` text so it still type-checks. Nothing else changed.
+- The same merge brought announced plans (`status: coming`) into the plans list. The page now treats only `status: live` ids as live, so an announced plan's address shows the 404 (test `ST01_AC2 an announced plan…`). While a new id loads, the tab title is plain "C1X" rather than the previous page's.
 - Requirement 4 asks for a 16:9 model on desktop and square on a phone: done (`aspect-ratio`).
 - `/plans` (the back link's target) doesn't exist yet, so the link currently opens the 404 page until the plans index story lands (the story's Assumptions allow this).
 - ST-02 will reuse the description call this page already makes.
