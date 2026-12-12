@@ -16,7 +16,7 @@ import { PlanDrawing } from '../../drawing/plan-drawing';
     <main #room>
       @if (build(); as b) {
         @if (width() > 0) {
-          <app-plan-drawing [parts]="b.parts" [view]="b.view" [extent]="b.extent" [width]="width()" />
+          <app-plan-drawing [parts]="b.parts" [view]="b.view" [extent]="b.extent" [summary]="b.summary" [checks]="b.checks" [width]="width()" />
         }
       }
     </main>
@@ -40,7 +40,7 @@ export class DrawingTest {
   /** Undefined while loading; null if either call fails or the plan declares no view. */
   protected readonly build = toSignal(
     forkJoin([this.api.get('tote-wall'), this.api.configure('tote-wall')]).pipe(
-      map(([plan, answer]) => (plan.views[0] ? { view: plan.views[0], parts: answer.parts, extent: answer.extent } : null)),
+      map(([plan, answer]) => (plan.views[0] ? { view: plan.views[0], parts: answer.parts, extent: answer.extent, summary: answer.summary, checks: answer.checks } : null)),
       catchError(() => of(null)),
     ),
   );

@@ -22,3 +22,7 @@ export type Vec3 = Schemas['Vec3Dto'];
 export type Health = Schemas['HealthDto'];
 /** One flat drawing a plan can be shown as: its title, direction and what it shows (EP-Plan-Engine CR-15). */
 export type PlanView = Schemas['PlanViewDto'];
+/** One thing the engine checked, with the size limit it checked against when it has one (EP-Plan-Engine CR-16). */
+export type Check = Schemas['CheckDto'];
+/** One value the engine adds up for the build: a single number or a table (the tote wall's rail heights). */
+export type SummaryValue = Schemas['SummaryValueDto'];
