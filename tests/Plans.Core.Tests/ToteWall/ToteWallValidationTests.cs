@@ -29,8 +29,8 @@ public class ToteWallValidationTests
     public void ST01_AC3_TheGoldenCasesWereLoaded()
     {
         // Guards against the file silently failing to copy (an empty theory passes).
-        Assert.Equal(19, ToteWallTestKit.CaseCount);
-        Assert.Equal(19, ToteWallTestKit.Cases().Count());
+        Assert.Equal(21, ToteWallTestKit.CaseCount);
+        Assert.Equal(21, ToteWallTestKit.Cases().Count());
     }
 
     [Theory]
@@ -64,9 +64,10 @@ public class ToteWallValidationTests
     }
 
     [Fact]
-    public void ST01_AC3_TheThreeInvalidCasesAreBlocked()
+    public void ST01_AC3_TheTwoInvalidCasesAreBlocked()
     {
-        foreach (var id in new[] { "TW-GC-04", "TW-GC-08", "TW-GC-10" })
+        // TW-GC-04 used to be here: since CR-07 a rack over the ceiling builds, with a warning.
+        foreach (var id in new[] { "TW-GC-08", "TW-GC-10" })
         {
             var result = ToteWallTestKit.Configure(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(id)));
 
@@ -255,8 +256,9 @@ public class ToteWallValidationTests
 
         var result = ToteWallTestKit.Configure(raw);
 
-        Assert.Equal(["STRINGER_TOO_LONG", "CEILING_EXCEEDED", "REACH_HIGH", "TIP_RISK"], result.Validation.Select(m => m.Code));
-        Assert.Equal(["bays", "ceilingHeight", "rows", "rows"], result.Validation.Select(m => m.InputKey));
+        // The ceiling is a warning now (CR-07), so it follows the order of the checks: reach, tip, ceiling.
+        Assert.Equal(["STRINGER_TOO_LONG", "REACH_HIGH", "TIP_RISK", "CEILING_EXCEEDED"], result.Validation.Select(m => m.Code));
+        Assert.Equal(["bays", "rows", "rows", "ceilingHeight"], result.Validation.Select(m => m.InputKey));
     }
 
     [Fact]
