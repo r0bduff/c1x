@@ -57,6 +57,8 @@ public sealed record ValidationMessage
     /// <summary>
     /// How the check shows. Unless the rule sets it: <see cref="ValidationSeverity.Pass"/> → ok,
     /// <see cref="ValidationSeverity.Warning"/> → warn, <see cref="ValidationSeverity.Error"/> → fail.
+    /// A status the rule set is kept by <c>with { Severity = … }</c>, and record equality compares the
+    /// set value, so a set <c>Fail</c> doesn't equal a <c>Fail</c> that came from an error's severity.
     /// </summary>
     public CheckStatus Status
     {

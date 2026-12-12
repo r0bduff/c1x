@@ -85,6 +85,10 @@ public class ChecksApiTests
     }
 
     [Fact]
+    public void CR16_AC7_ValidationMessageDtoRefusesAPass() =>
+        Assert.Throws<ArgumentException>(() => Contracts.ValidationMessageDto.From(ChecksPlan.Ok));
+
+    [Fact]
     public async Task CR16_Req1_ACheckWithNoTitleShowsItsMessage()
     {
         // test-shelf at 40" predates CR-16: its warning has no title or detail of its own.

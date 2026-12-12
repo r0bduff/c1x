@@ -115,6 +115,16 @@ public sealed record InputNoticeDto(string InputKey, InputNoticeKind Kind, strin
         new(notice.InputKey, notice.Kind, notice.Message, notice.RawValue, notice.UsedValue);
 }
 
+/// <summary>
+/// A validation message's severity on the wire: only these two, because <c>validation</c> never holds a
+/// pass (CR-16 Req 6; passes are in <c>checks</c>). Shadows Core's enum of the same name in this namespace.
+/// </summary>
+public enum ValidationSeverity
+{
+    Error,
+    Warning,
+}
+
 /// <summary>An error (blocks the model) or a warning (advice), with the numbers involved.</summary>
 public sealed record ValidationMessageDto(
     ValidationSeverity Severity,
@@ -123,8 +133,15 @@ public sealed record ValidationMessageDto(
     string Message,
     IReadOnlyDictionary<string, decimal> Values)
 {
+    /// <exception cref="ArgumentException">The message is a pass: it belongs in the checks only.</exception>
     public static ValidationMessageDto From(ValidationMessage message) =>
-        new(message.Severity, message.Code, message.InputKey, message.Message, message.Values);
+        new(message.Severity switch
+            {
+                Core.Results.ValidationSeverity.Error => ValidationSeverity.Error,
+                Core.Results.ValidationSeverity.Warning => ValidationSeverity.Warning,
+                _ => throw new ArgumentException($"{message.Code} is a pass: passes go in checks, not validation.", nameof(message)),
+            },
+            message.Code, message.InputKey, message.Message, message.Values);
 }
 
 /// <summary>

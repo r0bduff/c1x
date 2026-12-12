@@ -644,7 +644,7 @@ export interface components {
             };
         };
         /** @enum {string} */
-        ValidationSeverity: "error" | "warning" | "pass";
+        ValidationSeverity: "error" | "warning";
         Vec3Dto: {
             /** Format: double */
             x: number;

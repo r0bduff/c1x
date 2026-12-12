@@ -146,6 +146,9 @@ public class OpenApiTests
         var limitSchema = Schema(document, RefName(Assert.Single(limit.Items("oneOf"), s => s.TryGetProperty("$ref", out _))));
         Assert.Equal(["axis", "value", "valueText", "label"], Required(limitSchema));
         Assert.Equal("number", limitSchema.GetProperty("properties").GetProperty("value").Str("type"));
+
+        // CR-16 AC2: validation is unchanged, so its severity is still only error or warning.
+        Assert.Equal(["error", "warning"], Schema(document, "ValidationSeverity").Items("enum").Select(e => e.GetString()));
     }
 
     [Fact]

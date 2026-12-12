@@ -1948,8 +1948,7 @@
       "ValidationSeverity": {
         "enum": [
           "error",
-          "warning",
-          "pass"
+          "warning"
         ],
         "type": "string"
       },
