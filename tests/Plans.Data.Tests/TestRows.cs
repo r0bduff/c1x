@@ -19,4 +19,21 @@ internal static class TestRows
         Retired = retired, CreatedAt = DateTimeOffset.UnixEpoch,
         Lengths = [.. lengths.Select(l => new LumberStockLength { StockId = id, Length = l })],
     };
+
+    /// <summary>The reference rows the database is seeded with, served without a database.</summary>
+    public static EfReferenceDataProvider Seeded() => new(() => new ReferenceRows(
+        ReferenceSeed.Totes,
+        [
+            .. ReferenceSeed.Stock.Select(stock => new LumberStock
+            {
+                Id = stock.Id,
+                DisplayName = stock.DisplayName,
+                ActualThickness = stock.ActualThickness,
+                ActualWidth = stock.ActualWidth,
+                Treated = stock.Treated,
+                Retired = stock.Retired,
+                // The seed keeps lengths in their own list, as the database does in its own table.
+                Lengths = [.. ReferenceSeed.StockLengths.Where(length => length.StockId == stock.Id)],
+            }),
+        ]));
 }

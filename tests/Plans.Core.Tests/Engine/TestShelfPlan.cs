@@ -75,6 +75,9 @@ public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
     /// <summary>None unless a showcase test (CR-10) supplies some.</summary>
     public IReadOnlyList<ShowcasePreset> Showcase { get; init; } = [];
 
+    /// <summary>None unless a view test (CR-15) supplies some.</summary>
+    public IReadOnlyList<PlanView> Views { get; init; } = [];
+
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
         var width = inputs.GetNumber(Width.Key)!.Value;

@@ -20,6 +20,8 @@ internal sealed class StubPlan(string id, int version, InputSchema? schema = nul
 
     public IReadOnlyList<ShowcasePreset> Showcase { get; init; } = [];
 
+    public IReadOnlyList<PlanView> Views { get; init; } = [];
+
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference) => [];
 
     public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference) => new();

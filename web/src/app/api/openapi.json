@@ -1212,7 +1212,8 @@
           "category",
           "inputs",
           "catalogs",
-          "showcase"
+          "showcase",
+          "views"
         ],
         "type": "object",
         "properties": {
@@ -1248,6 +1249,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ShowcasePresetDto"
+            }
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanViewDto"
             }
           }
         }
@@ -1304,6 +1311,40 @@
           },
           "category": {
             "type": "string"
+          }
+        }
+      },
+      "PlanViewDto": {
+        "required": [
+          "id",
+          "title",
+          "direction",
+          "showReference",
+          "heightMarks"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/ViewDirection"
+          },
+          "showReference": {
+            "type": "boolean"
+          },
+          "heightMarks": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ViewHeightMarksDto"
+              }
+            ]
           }
         }
       },
@@ -1832,6 +1873,30 @@
           "z": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "ViewDirection": {
+        "enum": [
+          "front",
+          "back",
+          "left",
+          "right"
+        ],
+        "type": "string"
+      },
+      "ViewHeightMarksDto": {
+        "required": [
+          "table",
+          "column"
+        ],
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "column": {
+            "type": "string"
           }
         }
       },
