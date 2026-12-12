@@ -16,7 +16,7 @@ internal sealed class FormPlan(bool withTotes = true) : IPlanGenerator
 
     public PlanIdentity Identity { get; } = new()
     {
-        Id = Id, Version = 1, Name = "Form plan", Status = PlanStatus.Coming, Access = PlanAccess.Paid, Category = "Test",
+        Id = Id, Version = 1, Name = "Form plan", Status = PlanStatus.Coming, Access = PlanAccess.Paid, Category = "Test", Summary = "Test plan.", Position = 1,
     };
 
     public InputSchema Schema { get; } = new(withTotes
