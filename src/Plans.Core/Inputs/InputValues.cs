@@ -42,7 +42,8 @@ internal static class InputValues
             && decimal.TryParse(whole, NumberStyles.None, CultureInfo.InvariantCulture, out var w)
             && decimal.TryParse(body[..slash], NumberStyles.None, CultureInfo.InvariantCulture, out var n)
             && decimal.TryParse(body[(slash + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var d)
-            && d != 0)
+            && d != 0
+            && w <= decimal.MaxValue - n / d) // decimal throws on overflow; a huge typed value is refused, not a 500
         {
             value = (w + n / d) * (negative ? -1 : 1);
             return true;

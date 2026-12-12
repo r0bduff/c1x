@@ -40,6 +40,7 @@ public class TypedFractionTests
     [InlineData("1  1/2")]
     [InlineData("1-1/2")]
     [InlineData("- 1/2")]
+    [InlineData("79228162514264337593543950335 1/1")] // past decimal's range: refused, not an overflow crash
     public void CR18_AC2_NotAClearNumberIsRefusedAsBefore(string raw)
     {
         var (inputs, notices) = Normalize(("bays", raw));
