@@ -64,6 +64,8 @@ Constraints from the dev review, for writing these up:
 | [ST-03](ST-03_Totes-cannot-bind.md) | Rail spacing that keeps every tote from binding | Back end | Ready (after ST-02) |
 | [ST-04](ST-04_UAT-checks-the-default-tote-wall.md) | UAT checks the default tote wall | Back end | Ready (after ST-02 and Gate RP-G2) |
 | [ST-05](ST-05_Showcase-builds-and-tote-names.md) | Tote wall showcase builds and tote names | Back end | Ready (after ST-02 and EP-Plan-Engine CR-10) |
+| [CR-07](CR-07_Tote-wall-reports-its-checks.md) | The tote wall reports its checks (→ ST-01), for release 0.4.0 | Back end | Proposed (after EP-Plan-Engine CR-16) |
+| [CR-08](CR-08_Tote-wall-width-limit.md) | Tote wall can be limited to a width (→ ST-01), for release 0.4.0 | Back end | Proposed (after CR-07) |
 
 ## Release
 Not released alone: it ships in **0.3.0** with EP-Model-Viewer, which draws its default build on the home page and `/tote-wall` (see [REL-0.3.0](../releases/REL-0.3.0.md)). Adjusting it comes with EP-Configurator in 0.4.0. Gate TW-G2 reviews the model through EP-Model-Viewer, locally or in UAT.
