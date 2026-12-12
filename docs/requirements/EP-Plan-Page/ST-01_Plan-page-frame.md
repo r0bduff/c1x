@@ -56,7 +56,7 @@ This story is complete when the plan page for the tote wall opens in the new lay
 
 **Decisions the story left open**
 - Where the plan's name goes: an `h1` under the top row. The page needs one heading, and the story's list doesn't place it.
-- If the description call fails but the build loads, the model and pill still show and the `h1` is simply absent. If the build fails, the viewer's quiet empty state shows and the pill and "Drag to turn" are absent (AC4); the back link and steps stay.
+- If the description call fails but the build loads, the model and pill still show, the `h1` is absent and the tab title is plain "C1X". If the build fails, the viewer's quiet empty state shows and the pill and "Drag to turn" are absent (AC4); the back link and steps stay.
 - Summary pill text is `text label` per value ("91 1/2" Wide · 20 Totes · …"), as the old page showed them.
 
 **Changes to existing tests (needed because the buttons left the page)**
@@ -69,6 +69,7 @@ This story is complete when the plan page for the tote wall opens in the new lay
 - Requirement 4 asks for a 16:9 model on desktop and square on a phone: done (`aspect-ratio`).
 - `/plans` (the back link's target) doesn't exist yet, so the link currently opens the 404 page until the plans index story lands (the story's Assumptions allow this).
 - ST-02 will reuse the description call this page already makes.
+- Risk, as Requirement 1 specifies it: liveness comes only from the shared plans service, which turns a failed list call into an empty list for the rest of the page load. If that one call fails, a live plan's address shows the 404 until the page is reloaded. Robert may want the page to double-check with its own call before showing the 404; that would change Requirement 1.
 
 **Tests that prove each AC**
 - AC1: `plan.spec.ts` `ST01_AC1…` (unit, in order) and `e2e/plan.spec.ts` `ST01_AC1…` (browser, phone and desktop).

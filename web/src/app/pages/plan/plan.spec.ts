@@ -2,7 +2,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { By, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
@@ -132,6 +132,25 @@ describe('PlanPage', () => {
     expect(clean(el.querySelector('a.back')!)).toBe('← See all plans');
     expect(viewer()!.parts()).toEqual(build.parts);
     expect(clean(el.querySelector('.summary')!)).toBe('7 sq ft Shelf');
+  });
+
+  it('ST01_Req1 the tab title is the plan\'s name, and plain "C1X" when its description does not load', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+    expect(TestBed.inject(Title).getTitle()).toBe('Tote Wall · C1X');
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: ':planId', component: PlanPage }])],
+    });
+    http = TestBed.inject(HttpTestingController);
+    await open('/tote-wall');
+    http.expectOne('/api/v1/plans/tote-wall').flush('down', { status: 500, statusText: 'Server Error' });
+    http.expectOne('/api/v1/plans/tote-wall/configure').flush(build);
+    harness.detectChanges();
+    expect(TestBed.inject(Title).getTitle()).toBe('C1X');
+    expect(viewer()!.parts()).toEqual(build.parts); // the model still shows
+    expect(el.querySelector('h1')).toBeNull();
   });
 
   const noModel = () => {

@@ -2,7 +2,7 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
@@ -33,6 +33,7 @@ export class PlanPage {
       switchMap((id) =>
         this.plans.plans$.pipe(
           switchMap((list) => (list.some((p) => p.id === id) ? this.load(id) : of('missing' as const))),
+          startWith(undefined), // a new id never shows the last plan while it loads
         ),
       ),
     ),
@@ -60,7 +61,7 @@ export class PlanPage {
     effect(() => {
       const page = this.page();
       if (page === 'missing') title.setTitle('Page not found · C1X');
-      else if (this.name()) title.setTitle(`${this.name()} · C1X`);
+      else if (page) title.setTitle(this.name() ? `${this.name()} · C1X` : 'C1X');
     });
   }
 
