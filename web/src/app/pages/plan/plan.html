@@ -9,7 +9,17 @@
         <li><span class="num">2</span> Build <span class="hint">Coming soon</span></li>
         <!-- Build becomes a link when the Build page exists (PP-D8). -->
       </ol>
-      <!-- The action row (Save design, Share link) goes here (ST-06, ST-07). -->
+      <div class="actions">
+        <!-- Share link (ST-06) joins this row. Save design is a wireframe until 0.5 (PP-D6): it stores nothing. -->
+        <button type="button" class="pill" aria-controls="save-note" [attr.aria-expanded]="saveNote()" (click)="saveNote.set(!saveNote())">
+          Save design
+        </button>
+        @if (saveNote()) {
+          <p id="save-note" class="save-note">
+            Saving designs is coming in the next release. For now, copy the link to keep your design.
+          </p>
+        }
+      </div>
     </div>
 
     @if (name()) {
@@ -40,7 +50,18 @@
         <!-- Drawings place: .figures (EP-Drawings). -->
       </div>
       <div class="column">
-        <!-- Settings (.settings, ST-02), Checks (.checks, ST-05) and the shopping list (.shopping, ST-07). -->
+        <!-- Settings (.settings, ST-02) and Checks (.checks, ST-05) go above the shopping list. -->
+        <!-- Wireframe until 0.5 replaces it (PP-D6): no figures, no prices. The outline is for the eye only. -->
+        <section class="shopping card">
+          <h2>Shopping list</h2>
+          <p>Your boards and screws, with an estimate from prices you type in</p>
+          <span class="soon">Coming soon</span>
+          <div class="outline" aria-hidden="true">
+            @for (row of [1, 2, 3, 4]; track row) {
+              <span></span><span></span><span></span>
+            }
+          </div>
+        </section>
       </div>
     </div>
   </main>
