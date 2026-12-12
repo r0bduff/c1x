@@ -9,13 +9,4 @@
 <!-- The router swaps the current page in here based on the URL (see app.routes.ts). -->
 <router-outlet />
 
-<footer class="site-footer">
-  <a routerLink="/" aria-label="C1X home">
-    <img src="brand/c1x-banner.svg" alt="" height="44" width="59">
-  </a>
-  @if (build(); as b) {
-    @if (b.kind === 'version') {
-      <span class="type-small version">{{ b.text }}</span>
-    }
-  }
-</footer>
+<app-site-footer />

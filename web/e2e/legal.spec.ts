@@ -63,7 +63,7 @@ test('ST06_AC3 no square brackets, and "Effective" is followed by a date', async
 
 test('ST06_AC4 support@cutonce.build is a mailto link', async ({ page }) => {
   await open(page);
-  const link = page.getByRole('link', { name: 'support@cutonce.build' });
+  const link = page.locator('main').getByRole('link', { name: 'support@cutonce.build' });
   await expect(link).toHaveAttribute('href', 'mailto:support@cutonce.build');
   // Every address written in the text is a link.
   const text = await page.locator('main').innerText();
