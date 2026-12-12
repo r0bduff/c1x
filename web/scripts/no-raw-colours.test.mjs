@@ -13,8 +13,10 @@ const src = join(web, 'src');
 const tokenFile = join('src', 'styles', 'c1x-tokens.css');
 const extensions = ['.css', '.ts', '.html', '.json', '.svg'];
 
-// #rgb, #rgba, #rrggbb, #rrggbbaa. shortcut: a link like href="#add" also looks like a colour; rename the anchor.
-const rawColour = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\brgba?\(/i;
+// #rgb, #rgba, #rrggbb, #rrggbbaa, and the rgb()/hsl()/hwb()/lab()/lch()/oklab()/oklch() functions.
+// shortcut: named colours (`color: white`) are not caught; add them if one ever slips in.
+// shortcut: a link like href="#add" also looks like a colour; rename the anchor.
+const rawColour = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i;
 
 /** The lines of `text` that hold a raw colour, as { line, text }. `index.html`'s theme-color line is allowed. */
 export function colourLines(text, { allowThemeColor = false } = {}) {
@@ -55,7 +57,7 @@ test('ST02_AC6 the check finds a hex colour in a component stylesheet and names 
 });
 
 test('ST02_AC6 the check finds every colour form', () => {
-  for (const text of ['#fff', '#FFFF', '#fbfbf8', '#fbfbf8cc', 'rgb(0 0 0 / 0.1)', 'rgba(0,0,0,.1)']) {
+  for (const text of ['#fff', '#FFFF', '#fbfbf8', '#fbfbf8cc', 'rgb(0 0 0 / 0.1)', 'rgba(0,0,0,.1)', 'hsl(20 90% 55%)', 'oklch(0.7 0.15 50)']) {
     assert.equal(colourLines(`x: ${text};`).length, 1, text);
   }
 });
