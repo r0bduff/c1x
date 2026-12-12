@@ -53,4 +53,31 @@ This story is complete when `/tote-wall` shows a settings panel built only from 
 (none — build agents add questions here and stop)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built**
+- `web/src/app/settings/plan-settings.*`: the settings panel. One control per input the plan declares, in its groups and `order`: number → stepper with a typeable box (`inputmode="decimal"`, unit, plan step and limits); choice → pill radio group; bool → switch; catalogue → select with the plan's display names, plus "Custom size" when `allowCustom`; optional number → "+ Set a max", then the stepper and ×. Collapsed groups show a "More options" disclosure (`aria-expanded`, `aria-controls`). The engine's notices for an input show under it (ST-03 fills them).
+- `web/src/app/settings/catalog-facts.ts`: the chosen tote's rim width, depth and height with lid from the answer's reference data, and "Measured from a real tote" only when the row is verified. It is the one piece that knows a catalogue's fields, so the panel itself names nothing from a plan.
+- `web/src/app/pages/plan/plan.*`: the page holds the one set of current values (`values`, input key → text), seeded from the engine's default answer; the panel reads and writes it (`[(values)]`). ST-03 sends it, ST-04 puts it in the address.
+- `web/src/app/api/models.ts`: names for the generated client's input, group, notice and reference types. No API change.
+
+**Decisions the story left open**
+- "+ Set a max", "More options", "Custom size" and "Measured from a real tote" are the story's own words, so they are written in the front end; every label, help, limit, step and default comes from the plan.
+- Typed text is stored exactly as typed. The stepper steps from the typed value when it is a plain number, else from the default, until the engine's answer replaces it (ST-03). This is marked as a `shortcut:` in the code.
+- At a limit, + or − stays focusable with `aria-disabled="true"` and announces "<label> is at its maximum/minimum" through a polite live region instead of being removed from the tab order, so keyboard users hear why nothing moved.
+- Hidden inputs are dropped from the values on every write (PE-D10); a collapsed group starts open when any value in it differs from the plan's default, and the person's own open/close wins after that.
+- A repeating group draws no control: no plan declares one yet.
+
+**Not done, and why**
+- Sending values to the engine, the snapped "1 1/2" display with its note (Verified-when 3), and the address: ST-03 and ST-04, as req 9 says. AC4's "shows what the engine used, with its notice" is proved in the unit test with a recorded answer.
+- AC9 is Robert's manual check on his phone in UAT.
+
+**Tests that prove each AC**
+- AC1: `plan-settings.spec.ts` "ST02_AC1 …" (the tote wall's recorded description: inputs, groups, order, labels, help, units, nothing else).
+- AC2: `plan-settings.spec.ts` "ST02_AC2 …" (a made-up plan with one input of each type); `scripts/viewer-generic.test.mjs` "PP_ST02_AC2 …" (the panel's code contains none of the tote wall's keys, labels, help, options or group names).
+- AC3: `plan-settings.spec.ts` "ST02_AC3 …"; `e2e/settings.spec.ts` "ST02_AC3 …" (stops at the limit, `aria-disabled`, announced).
+- AC4: `plan-settings.spec.ts` "ST02_AC4 …" (`1 1/2`, `1.5`, `3/4`, `abc` stored unchanged; the box then shows the engine's value and its notice); `e2e/settings.spec.ts` "ST02_AC4 …" (nothing throws or blanks the box).
+- AC5: `plan-settings.spec.ts` "ST02_AC5 …" (both); `e2e/settings.spec.ts` "ST02_AC5 …".
+- AC6: `plan-settings.spec.ts` "ST02_AC6 …"; `e2e/settings.spec.ts` "ST02_AC6 …" (focus moves to the box, then back to "+ Set a max").
+- AC7: `plan-settings.spec.ts` "ST02_AC7 …" (made-up plan; starts open when a value is changed); `e2e/settings.spec.ts` "ST02_AC7 …" (the tote wall's real collapsed "Build" group, by tap and by Enter/Space).
+- AC8: `e2e/settings.spec.ts` "ST02_AC8 …" ×2 at phone (375 and 360) and desktop: every control reachable by Tab and at least 44 px, step buttons at least 48 px, no sideways scroll, focused typed boxes stay in view above the keyboard, no console errors (fixtures.ts). Screenshots: `test-results/shots/{phone,desktop}-plan-settings{,-page}.png`.
+- `plan.spec.ts` "ST02 the settings start from the engine's default answer …": the page's one set of values.
