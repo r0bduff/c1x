@@ -18,5 +18,10 @@ export const routes: Routes = [
     title: 'Show us your build · C1X',
     loadComponent: () => import('./pages/share/share').then((m) => m.Share),
   },
+  {
+    path: 'drawing-test', // only for browser tests (EP-Drawings/ST-01); nothing links to it
+    title: 'Drawing test · C1X',
+    loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),
+  },
   { path: '**', redirectTo: '' },
 ];

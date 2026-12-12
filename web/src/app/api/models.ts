@@ -20,3 +20,5 @@ export type AssembleStyle = Schemas['AssembleStyle'];
 export type Axis = Schemas['Axis'];
 export type Vec3 = Schemas['Vec3Dto'];
 export type Health = Schemas['HealthDto'];
+/** One flat drawing a plan can be shown as: its title, direction and what it shows (EP-Plan-Engine CR-15). */
+export type PlanView = Schemas['PlanViewDto'];
