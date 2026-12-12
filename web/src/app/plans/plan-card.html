@@ -1,0 +1,28 @@
+<article class="card">
+  <div class="panel" [class.shop]="plan().status !== 'live'">
+    <span class="number" aria-hidden="true">{{ label() }}</span>
+    <div class="picture">
+      @if (plan().status === 'live') {
+        @if (build(); as shown) {
+          <app-parts-viewer mode="still" [parts]="shown.parts" [extent]="shown.extent" [label]="'Model of the ' + plan().name" />
+        } @else if (build() === null) {
+          <app-parts-viewer mode="still" [parts]="[]" [extent]="null" [failed]="true" [label]="'Model of the ' + plan().name" />
+        }
+      } @else {
+        <app-shop-drawing [id]="plan().id" [name]="plan().name" />
+      }
+    </div>
+  </div>
+  <div class="text">
+    @if (plan().status === 'live') {
+      <span class="chip chip-ready">Ready to plan</span>
+    } @else {
+      <span class="chip chip-shop">In the shop</span>
+    }
+    <h2 class="display">{{ plan().name }}</h2>
+    <p>{{ plan().summary }}</p>
+    @if (plan().status === 'live') {
+      <a class="btn btn-orange" [routerLink]="path()">Plan your build <span aria-hidden="true">→</span></a>
+    }
+  </div>
+</article>
