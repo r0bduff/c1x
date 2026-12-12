@@ -16,14 +16,17 @@
   --pine: #c9a46a;  /* The lumber itself in drawings and the 3D model: 2x4 faces, plywood */
   --hairline: #d9d7d0;  /* Dividers, card borders, grid lines in the plan view */
   --border-strong: #8a8c90;  /* Input and control borders that must be seen (3:1+ on paper) */
+  --grid-fine: #eceae4;  /* The fine 24px grid lines behind the home opener and the 404 panel; the hairline is the coarse 120px line (light only until a dark theme exists) */
   --space-4: 4px;
   --space-8: 8px;
   --space-16: 16px;
   --space-24: 24px;
+  --space-32: 32px;
   --space-40: 40px;
   --space-64: 64px;
   --radius-sm: 12px;
   --radius-md: 24px;
+  --radius-item: 16px;
   --radius-lg: 32px;
   --radius-tab: 22px;
   --radius-pill: 999px;

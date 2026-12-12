@@ -41,4 +41,15 @@ This story is complete when the tote wall's plan answer lists a front elevation 
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `ToteWallV1` now declares one view (`Views` in `ToteWallV1.cs`): id `front`, title "Front elevation", direction Front, reference parts (the totes) shown, height marks from table `railHeights`, column `Rail top`. No part, summary value, rule or `web/` code changed.
+
+**Decisions left open by the story.** None. The recorded browser fixture `web/src/testing/fixtures/tote-wall-plan.json` was re-recorded (the plan's answer gained `views`), as the fixture test's own remarks say to; no other fixture changed.
+
+**Not done.** Nothing.
+
+**Tests proving each AC** (`tests/Plans.Core.Tests/ToteWall/ToteWallViewTests.cs`, golden cases loaded from `golden-cases.json`):
+- AC1: `ST06_AC1_TheToteWallDeclaresExactlyTheFrontElevation`.
+- AC2: `ST06_AC2_AC3_TheMarksPointAtTheRailTopsOfTheGoldenCase` with TW-GC-01 (15 7/8 to 79 7/8).
+- AC3: the same test with TW-GC-13 (wall-mounted).
+- AC4: the existing ST-02 golden-case tests for TW-GC-01 to TW-GC-19, unchanged and passing.
+- CR-15's registered-plans check (`CR15_AC4_EveryRegisteredPlansViewsAreUsable`) now covers the tote wall's view and passes (Req 2).
