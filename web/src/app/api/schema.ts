@@ -464,6 +464,7 @@ export interface components {
             inputs: components["schemas"]["InputDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
             showcase: components["schemas"]["ShowcasePresetDto"][];
+            views: components["schemas"]["PlanViewDto"][];
         };
         PlanRefDto: {
             id: string;
@@ -480,6 +481,13 @@ export interface components {
             status: components["schemas"]["PlanStatus"];
             access: components["schemas"]["PlanAccess"];
             category: string;
+        };
+        PlanViewDto: {
+            id: string;
+            title: string;
+            direction: components["schemas"]["ViewDirection"];
+            showReference: boolean;
+            heightMarks: null | components["schemas"]["ViewHeightMarksDto"];
         };
         ProblemDetails: {
             type?: null | string;
@@ -622,6 +630,12 @@ export interface components {
             y: number;
             /** Format: double */
             z: number;
+        };
+        /** @enum {string} */
+        ViewDirection: "front" | "back" | "left" | "right";
+        ViewHeightMarksDto: {
+            table: string;
+            column: string;
         };
         VisibleWhenDto: {
             key: string;
