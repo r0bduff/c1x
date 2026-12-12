@@ -23,5 +23,10 @@ export const routes: Routes = [
     title: 'Drawing test · C1X',
     loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),
   },
+  {
+    path: 'support',
+    title: 'Support · C1X',
+    loadComponent: () => import('./pages/support/support').then((m) => m.Support),
+  },
   { path: '**', redirectTo: '' },
 ];

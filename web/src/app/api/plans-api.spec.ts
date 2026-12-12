@@ -41,6 +41,7 @@ const configured: ConfigureResponse = {
   inputs: { width: '30' },
   notices: [],
   validation: [],
+  checks: [],
   reference: { totes: {}, stock: {} },
   parts: [
     {

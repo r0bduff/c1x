@@ -214,6 +214,27 @@ export interface components {
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
+        CheckDto: {
+            code: string;
+            status: components["schemas"]["CheckStatus"];
+            title: string;
+            detail: null | string;
+            inputKey: null | string;
+            view: null | string;
+            limit: null | components["schemas"]["CheckLimitDto"];
+            values: {
+                [key: string]: number;
+            };
+        };
+        CheckLimitDto: {
+            axis: components["schemas"]["Axis"];
+            /** Format: double */
+            value: number;
+            valueText: string;
+            label: string;
+        };
+        /** @enum {string} */
+        CheckStatus: "ok" | "warn" | "fail";
         ChoiceOptionDto: {
             value: string;
             label: string;
@@ -242,6 +263,7 @@ export interface components {
             };
             notices: components["schemas"]["InputNoticeDto"][];
             validation: components["schemas"]["ValidationMessageDto"][];
+            checks: components["schemas"]["CheckDto"][];
             reference: components["schemas"]["ReferenceSnapshotDto"];
             parts: components["schemas"]["PartDto"][];
             hardware: components["schemas"]["HardwareItemDto"][];

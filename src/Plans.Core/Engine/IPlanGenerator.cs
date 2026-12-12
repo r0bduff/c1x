@@ -42,9 +42,10 @@ public interface IPlanGenerator
     IReadOnlyList<PlanView> Views => [];
 
     /// <summary>
-    /// The plan's own checks, as data (PE-D14): never throw for bad input. Any
-    /// <see cref="ValidationSeverity.Error"/> stops <see cref="Generate"/> from being called;
-    /// warnings are returned alongside the result.
+    /// The plan's own checks, as data (PE-D14): never throw for bad input. Every check, in the
+    /// order to show them, passes included (CR-16 Req 2). Any <see cref="ValidationSeverity.Error"/>
+    /// stops <see cref="Generate"/> from being called; warnings and passes are returned alongside
+    /// the result. A plan that makes no checks returns an empty list.
     /// </summary>
     IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference);
 

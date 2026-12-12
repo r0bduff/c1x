@@ -36,8 +36,11 @@ public sealed record ConfigureResponseDto
     /// <summary>What was snapped, clamped, replaced or ignored on the way in.</summary>
     public required IReadOnlyList<InputNoticeDto> Notices { get; init; }
 
-    /// <summary>The plan's errors and warnings.</summary>
+    /// <summary>The plan's errors and warnings: <see cref="Checks"/> without the passes.</summary>
     public required IReadOnlyList<ValidationMessageDto> Validation { get; init; }
+
+    /// <summary>Every check the plan made, passed or not, in the plan's order (CR-16). Listed when <c>invalid</c> too.</summary>
+    public required IReadOnlyList<CheckDto> Checks { get; init; }
 
     /// <summary>The reference specs the plan was given (PE-D12).</summary>
     public required ReferenceSnapshotDto Reference { get; init; }
@@ -74,6 +77,7 @@ public sealed record ConfigureResponseDto
             Inputs = result.Inputs,
             Notices = [.. result.Notices.Select(InputNoticeDto.From)],
             Validation = [.. result.Validation.Select(ValidationMessageDto.From)],
+            Checks = [.. result.Checks.Select(CheckDto.From)],
             Reference = ReferenceSnapshotDto.From(result.Reference),
             Parts = model is null ? [] : [.. model.Parts.Select(PartDto.From)],
             Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
@@ -111,6 +115,16 @@ public sealed record InputNoticeDto(string InputKey, InputNoticeKind Kind, strin
         new(notice.InputKey, notice.Kind, notice.Message, notice.RawValue, notice.UsedValue);
 }
 
+/// <summary>
+/// A validation message's severity on the wire: only these two, because <c>validation</c> never holds a
+/// pass (CR-16 Req 6; passes are in <c>checks</c>). Shadows Core's enum of the same name in this namespace.
+/// </summary>
+public enum ValidationSeverity
+{
+    Error,
+    Warning,
+}
+
 /// <summary>An error (blocks the model) or a warning (advice), with the numbers involved.</summary>
 public sealed record ValidationMessageDto(
     ValidationSeverity Severity,
@@ -119,9 +133,44 @@ public sealed record ValidationMessageDto(
     string Message,
     IReadOnlyDictionary<string, decimal> Values)
 {
+    /// <exception cref="ArgumentException">The message is a pass: it belongs in the checks only.</exception>
     public static ValidationMessageDto From(ValidationMessage message) =>
-        new(message.Severity, message.Code, message.InputKey, message.Message, message.Values);
+        new(message.Severity switch
+            {
+                Core.Results.ValidationSeverity.Error => ValidationSeverity.Error,
+                Core.Results.ValidationSeverity.Warning => ValidationSeverity.Warning,
+                _ => throw new ArgumentException($"{message.Code} is a pass: passes go in checks, not validation.", nameof(message)),
+            },
+            message.Code, message.InputKey, message.Message, message.Values);
 }
+
+/// <summary>
+/// One check (CR-16 Req 1): <c>status</c> is how it shows (<c>ok</c>, <c>warn</c> or <c>fail</c>);
+/// whether it blocked the build is the response's <c>outcome</c>. <c>title</c> is the plan's short
+/// statement, or its message when it gave none; <c>detail</c> carries the numbers, already written
+/// out. <c>limit</c> is set only by a size-limit check.
+/// </summary>
+public sealed record CheckDto(
+    string Code,
+    CheckStatus Status,
+    string Title,
+    string? Detail,
+    string? InputKey,
+    string? View,
+    CheckLimitDto? Limit,
+    IReadOnlyDictionary<string, decimal> Values)
+{
+    public static CheckDto From(ValidationMessage check) => new(
+        check.Code, check.Status, check.Title ?? check.Message, check.Detail, check.InputKey, check.View,
+        check.Limit is { } limit ? new CheckLimitDto(limit.Axis, limit.Value, limit.ValueText, limit.Label) : null,
+        check.Values);
+}
+
+/// <summary>
+/// The limit a size check measured against: <c>axis</c> <c>y</c> for a height, <c>x</c> for a width;
+/// <c>value</c> in inches, <c>valueText</c> as shown (e.g. <c>100"</c>); <c>label</c> the limit input's label.
+/// </summary>
+public sealed record CheckLimitDto(Axis Axis, decimal Value, string ValueText, string Label);
 
 /// <summary>The specs a configure call used: totes by input key, stock by id.</summary>
 public sealed record ReferenceSnapshotDto(
