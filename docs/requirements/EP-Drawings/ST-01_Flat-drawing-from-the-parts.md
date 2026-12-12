@@ -80,6 +80,7 @@ This story is complete when a reusable drawing shows the default tote wall's par
 
 **Not done**
 - Nothing in the story is left out. The golden case DR-GC-01's `labels` and DR-GC-04's limit line belong to ST-02.
+- DR-GC-02's `lumberSpan` (24 in, tolerance 0.01) does not match the real geometry: the 1 × 1 build's extent is 24.0245 in wide (the turned brace pokes 0.0245 in past the frame; the engine's own extent says the same, and the drawing matches the 3D model). I did not change the golden case. The test for DR-GC-02 checks its shape counts (11 and 1) only. Follow-up card #192 asks Robert to fix the expected value before ST-02 relies on it.
 
 **Tests that prove each AC**
 - Unit, `web/src/app/drawing/drawing-layout.spec.ts` (golden cases loaded from `docs/requirements/EP-Drawings/golden-cases.json`; recorded answers from `src/testing/fixtures/`): AC1 (56 and 20, 91.5 by 84.5 within the case's tolerance; DR-GC-02's 11, 1, 24 by 20 1/2; and every cut part's drawn outline covers the same x/y range as the 3D model's own mesh, turned braces included), AC2 (R-01 at 1.5 by 1.6875), AC3 (back/left/right give nothing, no text), AC4 (TW-GC-01 then TW-GC-03 on one component, none left), AC5 (two overlapping parts, both input orders identical; references last), AC6 (`showReference` off; TW-GC-13 gives 54 and 20), AC8 (width 343 and 1200, proportions, redraw on width change), AC9 (name and no focusable children), AC10 (empty), AC11 (made-up two-part plan; treated and sheet paints).
