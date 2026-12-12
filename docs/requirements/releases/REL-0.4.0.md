@@ -4,13 +4,18 @@
 |---|---|
 | Version | 0.4.0 |
 | Status | Planned |
-| Branch | `release/0.4.0` (create from `main` after 0.3.0 is released) |
+| Branch | `release/0.4.0` |
 | Previous release | 0.3.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.3.0`) |
 | Released | – |
 
 ## Scope
-- [EP-Configurator](../EP-Configurator/epic.md): adjust a plan on `/tote-wall` and watch the model change (schema-driven form, URL state, live configure, validation display). Builds on EP-Model-Viewer (0.3.0).
-- ~~Home page showcase~~: moved to [0.3.0](REL-0.3.0.md) (Robert, 2026-12-08).
+Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each written in its own folder:
+- [EP-Site-Shell](../EP-Site-Shell/epic.md): header, Plans menu, footer, shared page look, Legal, Support and 404 pages, the move to www.cutonce.build, and the CI chore (duplicate Docker check, browser-test time limit).
+- Home and About: "Plan it / Build it", plan cards from PlanStatus, About.
+- Plan page: live inputs, 3D model, share link, Checks, the Plan to Build step indicator; Shopping list and Save design wireframed only.
+- Drawings part 1: views a plan declares, flat drawing from parts, the elevation figure.
+- Engine changes these need, as change requests in EP-Plan-Engine and EP-Tote-Wall.
+- EP-Configurator is folded into the Plan page work (Robert, 2026-12-12); its epic file is kept for reference until the Plan page epic is filed.
 - Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
 ## UAT builds
