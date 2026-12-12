@@ -125,7 +125,28 @@ sent_back() {  # sent_back <version> <questions> <held>: In progress, no "Claime
   return 0
 }
 
-# Prints "review <n>", "build <n>", "wait" or "idle".
+# A batch: Ready cards with the same "batch:<name>" label and the same parent epic, built as one PR
+# (one commit per card, one "Card:" line each). Robert or the senior-dev review sets the label.
+BATCH_MAX=3
+batch_of() {  # batch_of <n> <candidates>: n, then up to BATCH_MAX-1 candidates in its batch
+  local key m out="$1" count=1 repo; repo="$(cfg repo)"
+  card_key() { gh api "repos/$repo/issues/$1" --jq '([.labels[].name | select(startswith("batch:"))][0] // "") + " " + (.parent_issue_url // "")'; }
+  key="$(card_key "$1")"
+  case "$key" in "batch:"*" "?*) ;; *) echo "$1"; return ;; esac   # no batch label, or no parent epic
+  for m in $2; do
+    [ "$count" -ge "$BATCH_MAX" ] && break
+    [ "$m" != "$1" ] && [ "$(card_key "$m")" = "$key" ] && { out="$out $m"; count=$((count + 1)); }
+  done
+  echo "$out"
+}
+
+pr_cards() {  # pr_cards <card> <version>: every card on the open PR that carries this card (just <card> if none)
+  local pr; pr="$(pr_for "$1" "$2")"
+  [ -n "$pr" ] || { echo "$1"; return; }
+  gh pr view "$pr" --json body --jq '[.body | scan("(?im)^[ \\t]*card:[ \\t]*#([0-9]+)") | .[0]] | join(" ")'
+}
+
+# Prints "review <n>", "build <n> [<n>...]", "wait" or "idle".
 next_step() {
   local version="$1" questions busy n
   questions="$("${BOARD[@]}" questions)"
@@ -135,15 +156,15 @@ next_step() {
       in_list "$n" "$questions" || { echo "review $n"; return; }
     done
     if builders_alive; then echo wait; return; fi
-    n="$(sent_back "$version" "$questions" "$busy")"; [ -n "$n" ] && { echo "build $n"; return; }
+    n="$(sent_back "$version" "$questions" "$busy")"; [ -n "$n" ] && { echo "build $(pr_cards "$n" "$version")"; return; }
     echo idle; return
   fi
-  n="$(sent_back "$version" "$questions" "$busy")"; [ -n "$n" ] && { echo "build $n"; return; }
-  for n in $("${BOARD[@]}" ready "$version"); do
-    # Read the held cards again: \`ready\` takes minutes, and builders that started it together all
-    # get the same list, so the one that wrote its card file first wins and the rest move on.
-    in_list "$n" "$questions" || in_list "$n" "$(held)" || { echo "build $n"; return; }
-  done
+  n="$(sent_back "$version" "$questions" "$busy")"; [ -n "$n" ] && { echo "build $(pr_cards "$n" "$version")"; return; }
+  local ready free=""; ready="$("${BOARD[@]}" ready "$version")"
+  # Read the held cards again: `ready` takes minutes, and builders that started it together all
+  # get the same list, so the one that wrote its card file first wins and the rest move on.
+  for n in $ready; do in_list "$n" "$questions" || in_list "$n" "$(held)" || free="$free $n"; done
+  for n in $free; do echo "build $(batch_of "$n" "$free")"; return; done
   echo idle
 }
 
@@ -225,16 +246,19 @@ PY
   return 0
 }
 
-run_step() {  # run_step <kind> <n> <version>
-  local kind="$1" n="$2" model prompt stamp log agent pr tier="" effort=high
+run_step() {  # run_step <kind> "<n> [<n>...]" <version>: several cards only for a batch build
+  local kind="$1" cards="$2" n="${2%% *}" model prompt stamp log agent pr tier="" effort=high c
   if [ "$kind" = review ]; then
     pr="$(pr_for "$n" "$3")"
     if [ -n "$pr" ]; then tier="$(review_tier "$n" "$pr")"; else tier=full; fi  # no open PR: the skill finds a merged one
     prompt="/review $n $tier"
     if [ "$tier" = full ]; then model=opus; else model=sonnet; effort=medium; fi
   else
-    model="$(model_for "$n")"; prompt="/build $n"
-    case "$("${BOARD[@]}" get "$n" Size | tr '[:lower:]' '[:upper:]')" in XS|S) effort=medium ;; esac
+    model=sonnet; effort=medium; prompt="/build $cards"
+    for c in $cards; do   # the batch gets the strongest model and effort any of its cards asks for
+      [ "$(model_for "$c")" = opus ] && model=opus
+      case "$("${BOARD[@]}" get "$c" Size | tr '[:lower:]' '[:upper:]')" in XS|S) ;; *) effort=high ;; esac
+    done
   fi
   stamp="$(date +%Y%m%d-%H%M%S)"
   log="$STATE/$stamp-$kind-$n.log"
@@ -242,13 +266,15 @@ run_step() {  # run_step <kind> <n> <version>
   # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
   # reaches claude.exe; MSYS2_ARG_CONV_EXCL leaves arguments starting /build or /review alone.
   agent="loop-$stamp-$kind-$n"; LIMIT_LOG=""
-  local before=""; [ "$kind" = build ] && before="$("${BOARD[@]}" get "$n" "Claimed by")"
+  local before=""; [ "$kind" = build ] && for c in $cards; do before="$before $c=$("${BOARD[@]}" get "$c" "Claimed by")"; done
   ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/build;/review" \
       "${CLAUDE[@]}" -p "$prompt" --model "$model" --effort "$effort" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
       --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$kind #$n: session ended with exit $? (see its log)"
   log_usage "$log" "$kind" "$n" "$model/$effort${tier:+/$tier}"
   hit_limit "$log" && LIMIT_LOG="$log"
-  if [ "$kind" = build ]; then release_stranded "$n" "$before"; fi
+  if [ "$kind" = build ]; then
+    for c in $cards; do release_stranded "$c" "$(tr ' ' '\n' <<< "$before" | sed -n "s/^$c=//p")"; done
+  fi
   return 0
 }
 
@@ -267,7 +293,7 @@ loop() {  # loop <worker>
     return 1
   fi
   lock
-  local steps=0 last="" repeats=0 version step
+  local steps=0 last="" repeats=0 version step first taken c
   while :; do
     if [ -f "$STATE/stop" ]; then say "stopped on request"; return 0; fi  # left for the other workers; start clears it
     version="$("${BOARD[@]}" release)"
@@ -279,7 +305,8 @@ loop() {  # loop <worker>
     if [ "$step" = "$last" ]; then
       repeats=$((repeats + 1))
       if [ "$repeats" -ge 2 ]; then   # stuck: set this card aside for Robert and build what else we can
-        park "${step#* }" "$step" || { say "no progress on #${step#* } ($step twice) and couldn't park it; stopping. Check its card and log."; return 1; }
+        first="${step#* }"; first="${first%% *}"   # a batch is parked by its first card
+        park "$first" "$step" || { say "no progress on #$first ($step twice) and couldn't park it; stopping. Check its card and log."; return 1; }
         last=""; repeats=0; continue
       fi
     else
@@ -288,11 +315,12 @@ loop() {  # loop <worker>
     # Pick under a lock: two builders can choose the same card in the same second (sent-back or Ready).
     # shortcut: a worker killed while holding pick.lock leaves it behind; delete $STATE/pick.lock by hand.
     until mkdir "$STATE/pick.lock" 2>/dev/null; do sleep 1; done
-    if in_list "${step#* }" "$(held)"; then rmdir "$STATE/pick.lock"; sleep 5; continue; fi
-    echo "${step#* }" > "$STATE/$WORKER/card"   # before the fetch, so other builders skip it sooner
+    taken=""; for c in ${step#* }; do in_list "$c" "$(held)" && taken=1; done
+    if [ -n "$taken" ]; then rmdir "$STATE/pick.lock"; sleep 5; continue; fi
+    tr ' ' '\n' <<< "${step#* }" > "$STATE/$WORKER/card"   # before the fetch, so other builders skip them sooner
     rmdir "$STATE/pick.lock"
     prepare_worktree "$version"
-    run_step ${step} "$version"
+    run_step "${step%% *}" "${step#* }" "$version"
     rm -f "$STATE/$WORKER/card"
     if [ -n "$LIMIT_LOG" ]; then wait_for_reset "$(reset_in "$LIMIT_LOG")"; continue; fi   # not a step
     last="$step"; steps=$((steps + 1))
