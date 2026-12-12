@@ -10,7 +10,7 @@
 | Depends on | none |
 | Design refs | EP-Drawings DR-D2, DR-D3, DR-D10; CR-10 (showcase presets, the same pattern); ST-03 (summary values); EP-Model-Viewer MV-D7 (generated client) |
 
-*Number checked against the files on 2026-12-12 (CR-13 is the highest in the folder). The Home draft holds CR-14 and the checks work CR-16; if a different number is taken first, this takes the next free one when it is filed.*
+*Filed as CR-15 on 2026-12-12. CR-14 is unused: the Home draft's CR-14 was folded into CR-17.*
 
 ## Intent
 To let each plan say which flat views it can be drawn in, so the plan page and the home page can show a drawing of any plan without plan-specific page code, because only the plan knows which sides of its build are worth drawing and which of its numbers belong on the drawing.
