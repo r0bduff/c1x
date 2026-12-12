@@ -66,6 +66,7 @@ This story is complete when the plan page for the tote wall opens in the new lay
 - `scripts/viewer-generic.test.mjs`: the "tote wall page names none of its summary's fields" check now covers the plan page and also asserts it names no plan id, plan name or plan word (AC3).
 
 **Not done / notes**
+- After merging `release/0.4.0` into this branch (EP-Plan-Engine/CR-17 made the plans list's `summary` field required), the made-up plan in `plan.spec.ts` ST01_AC3 gained a `summary` text so it still type-checks. Nothing else changed.
 - Requirement 4 asks for a 16:9 model on desktop and square on a phone: done (`aspect-ratio`).
 - `/plans` (the back link's target) doesn't exist yet, so the link currently opens the 404 page until the plans index story lands (the story's Assumptions allow this).
 - ST-02 will reuse the description call this page already makes.

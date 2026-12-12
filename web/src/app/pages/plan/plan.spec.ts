@@ -116,7 +116,7 @@ describe('PlanPage', () => {
   });
 
   it('ST01_AC3 a made-up plan with one input and one single summary value renders the same frame', async () => {
-    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage' };
+    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage', summary: 'A shelf made up for the tests.' };
     await open('/made-up', [madeUp]);
     answer(
       'made-up',
