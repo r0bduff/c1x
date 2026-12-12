@@ -263,5 +263,16 @@
       }
     }
   ],
-  "views": []
+  "views": [
+    {
+      "id": "front",
+      "title": "Front elevation",
+      "direction": "front",
+      "showReference": true,
+      "heightMarks": {
+        "table": "railHeights",
+        "column": "Rail top"
+      }
+    }
+  ]
 }

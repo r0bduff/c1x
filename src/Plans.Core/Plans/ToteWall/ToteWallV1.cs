@@ -55,6 +55,16 @@ public sealed class ToteWallV1 : IPlanGenerator
 
     public IReadOnlyList<string> StockIds { get; } = [StudStock, TreatedStock];
 
+    /// <summary>The front drawing: totes shown, rail tops written down the side (ST-06, DR-D4).</summary>
+    public IReadOnlyList<PlanView> Views { get; } =
+    [
+        new PlanView
+        {
+            Id = "front", Title = "Front elevation", Direction = ViewDirection.Front, ShowReference = true,
+            HeightMarks = new ViewHeightMarks("railHeights", "Rail top"),
+        },
+    ];
+
     /// <summary>
     /// The four example builds (TW-D30), each the inputs of a confirmed golden case: TW-GC-01, TW-GC-03,
     /// TW-GC-17 and TW-GC-13 (EP-Tote-Wall/ST-05).
