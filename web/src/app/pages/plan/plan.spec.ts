@@ -181,4 +181,43 @@ describe('PlanPage', () => {
 
     noModel();
   });
+
+  it('ST07_AC1 the Shopping list card shows its heading, description and "Coming soon", and the page has no $', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+
+    const card = el.querySelector('section.shopping')!;
+    expect(clean(card.querySelector('h2')!)).toBe('Shopping list');
+    expect(clean(card.querySelector('p')!)).toBe('Your boards and screws, with an estimate from prices you type in');
+    expect(clean(card.querySelector('.soon')!)).toBe('Coming soon');
+    expect(el.textContent).not.toContain('$');
+  });
+
+  it('ST07_AC2 Save design shows its note, writes nothing to browser storage and asks the engine for nothing', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+    const writes = vi.spyOn(Storage.prototype, 'setItem');
+    const button = el.querySelector<HTMLButtonElement>('button.pill')!;
+    expect(clean(button)).toBe('Save design');
+    expect(el.querySelector('.save-note')).toBeNull();
+
+    button.click();
+    harness.detectChanges();
+
+    expect(clean(el.querySelector('.save-note')!)).toBe(
+      'Saving designs is coming in the next release. For now, copy the link to keep your design.',
+    );
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(writes).not.toHaveBeenCalled();
+    // http.verify() in afterEach fails on any request the press made.
+  });
+
+  it('ST07_AC3 the table outline is hidden from screen readers; the card reads heading, description, status', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+
+    const card = el.querySelector('section.shopping')!;
+    expect(card.querySelector('.outline')!.getAttribute('aria-hidden')).toBe('true');
+    expect([...card.children].filter((c) => !c.hasAttribute('aria-hidden')).map((c) => c.tagName)).toEqual(['H2', 'P', 'SPAN']);
+  });
 });

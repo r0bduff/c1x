@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -47,6 +47,8 @@ export class PlanPage {
     const page = this.page();
     return page && page !== 'missing' ? page.detail?.name : undefined;
   });
+  /** Save design is a wireframe (ST-07, PP-D6): pressing it only shows a note. */
+  protected readonly saveNote = signal(false);
   /** The API's single summary values as one line. */
   protected readonly summary = computed(() =>
     (this.result()?.summary ?? [])
