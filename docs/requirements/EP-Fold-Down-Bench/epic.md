@@ -10,14 +10,14 @@
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model `c1x-research/concept-models/src/models/fold-down-bench.js` |
 
 ## Why
-The fold-down wall workbench is a full-depth bench that folds flat against the garage wall so the car still parks. It is C1X's first wall-hung plan and its first plan that moves: a hinged top and folding legs. Every fixed-size plan on the market makes the builder adapt it; this one sizes to the builder's wall, studs and working height. It is also the first test of the 0.6 engine's moving parts, wall inputs and anchoring step: if the bench needs anything plan-specific outside its own generator, the platform is wrong.
+The fold-down wall workbench is a full-depth bench that folds flat against the garage wall so the car still parks. It is C1X's first wall-hung plan and its first plan that moves: a hinged top and folding legs. Every fixed-size plan on the market makes the builder adapt it; this one sizes to the builder's wall, studs and working height. It is also the first test of the 0.6 engine's moving parts, wall inputs, load limit and anchoring step: if the bench needs anything plan-specific outside its own generator, the platform is wrong.
 
 ## Goals
 - `fold-down-bench@1` registered in the plan catalog as a paid $10 plan, shown in UAT and hidden on the live site until 1.0.
 - Inputs: width, top depth and bench height, the shared wall inputs (stud spacing, first stud, free wall length) and an optional ceiling height, with limits that keep every board 8 ft and the top on one sheet.
 - Parts for the ledger, cleat, top frame, plywood top, legs, stretcher and latch block, with letters, stock and positions, on two pivots so the top folds up and the legs hang plumb, plus the lag heads, piano hinge and studs the model shows, and exploded offsets for every part.
 - Checks: too few studs blocks the build; a bench too wide for the free wall, or too tall folded for the ceiling, is flagged.
-- No load rating (FB-D12), and an anchoring step with the exact lag spec that the step player won't let a builder skip.
+- A load limit in the summary and an anchoring step with the exact lag spec that the step player won't let a builder skip.
 - 15 build steps in seven phases with captions, checks, cautions, fasteners and views.
 - Golden cases pass exactly.
 
@@ -34,7 +34,7 @@ The fold-down wall workbench is a full-depth bench that folds flat against the g
 
 ## What it builds on
 - **EP-Plan-Engine 0.5:** CR-21 (steps in phases with words), CR-22 (part letters), CR-23 (sheet goods: `plywood-3-4`), CR-20 (paid plans stay unreleased), CR-24 (card facts), CR-10 (showcase presets), CR-16 (size limits warn and still draw).
-- **EP-Plan-Engine 0.6:** CR-31 (pivots with a parent), CR-32 (stud spacing, first stud, free wall length, the too-few-studs error and the anchoring step), CR-30 (hardware role, cylinders, steel look), EP-Builds-and-Guide ST-06.
+- **EP-Plan-Engine 0.6:** CR-31 (pivots with a parent), CR-32 (stud spacing, first stud, free wall length, the too-few-studs error, the load limit and the anchoring step), CR-30 (hardware role, cylinders, steel look), EP-Builds-and-Guide ST-06.
 - **The tote wall** as the pattern for a plan epic (EP-Tote-Wall ST-01, ST-02, CR-09).
 
 ## Gate FB-G1 (before any story starts)
@@ -51,5 +51,5 @@ Robert reviews every Proposed and Open row in [decisions.md](decisions.md), answ
 Ships in **0.6.0** with the engine's moving parts and wall inputs and the EP-Builds-and-Guide step player. As a paid plan it stays unreleased on the live site until 1.0 (EP-Plan-Engine CR-20); UAT shows it with `Plans:ShowUnreleased`. Plans Robert hasn't built sell at half price until his own build or 5 customer builds (0.7 pricing); this plan's status starts there.
 
 ## Questions for Robert
-Settled 2026-12-15 (FB-D23): Robert asked for high-level calls only, so Claude made the rest. Two things remain before ST-01 is Ready: the safety specs (lag screws, piano hinge, leg hinges and a positive leg lock) must come from a tested build or the makers' published ratings, never a guess; and the golden cases are recomputed at 23/32.
+Settled 2026-12-15 (FB-D23): Robert asked for high-level calls only, so Claude made the rest. Two things remain before ST-01 is Ready: the safety specs (lag screws, piano hinge, leg hinges and a positive leg lock, and the rated load in pounds) must come from a tested build or the makers' published ratings, never a guess; and the golden cases are recomputed at 23/32.
 

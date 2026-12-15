@@ -13,14 +13,14 @@
 The plan id `drill-battery-wall` is the one already announced in the catalog. Robert may rename it before it is built (Question 1); every file here uses it until then.
 
 ## Why
-The power tool and battery wall is the second plan and the first paid one. Drills hang by the handle through U-slots, chargers sit on a shelf with their cords out the side, and spare packs stand on a plain shelf below. It teaches two new skills: laying out repeated slots and hanging a loaded rack on studs with a French cleat. It is also the first wall-hung plan, so it is the first to carry the blanket safety line and an anchoring step the builder can't skip.
+The power tool and battery wall is the second plan and the first paid one. Drills hang by the handle through U-slots, chargers sit on a shelf with their cords out the side, and spare packs stand on a plain shelf below. It teaches two new skills: laying out repeated slots and hanging a loaded rack on studs with a French cleat. It is also the first wall-hung plan, so it is the first to carry a load limit and an anchoring step the builder can't skip.
 
 ## Goals
 - `drill-battery-wall@1` registered as a paid plan, served by the existing endpoints, hidden live and shown in UAT.
 - Inputs: number of tools, slot spacing, depth, cubby height, charger gap, battery kit, chargers, and the shared wall inputs (stud spacing, first stud, free wall length).
 - Every part with its letter, size, position, cuts (slots, clipped corners, cord hole, 45 degree bevels) and explode offset; the gear (drills, chargers, packs, power strip, bit cases) as reference parts; screw heads as hardware parts.
 - 21 build steps in seven phases with captions, checks, cautions, exact fasteners, two anchoring steps and step views.
-- No load rating anywhere; the build guide shows the shared safety line (PW-D20).
+- A load limit in the summary and in the last step.
 - Golden cases pass exactly, from the smallest rack that lands on two studs to the widest that fits a sheet.
 
 ## Non-goals
@@ -32,12 +32,12 @@ The power tool and battery wall is the second plan and the first paid one. Drill
 
 ## Anti-goals
 - A rack that can be hung without landing on at least two studs.
-- A load rating of any kind (PRODUCT-RULES 21). A guessed screw or pack size in a released plan: each stays [TBD] until confirmed (writing guide rule 10).
+- A guessed screw, load rating or pack size in a released plan: each stays [TBD] until confirmed (writing guide rule 10).
 - Any power wall knowledge outside `Plans.Core`'s power wall folder and its tests.
 
 ## What it builds on
 - **0.5:** EP-Plan-Engine CR-21 (steps in phases with words), CR-22 (part letters), CR-23 (sheet goods: `plywood-3-4`), CR-20 and CR-24 (paid plans stay on the server, card facts).
-- **0.6:** EP-Plan-Engine CR-29 (the 45 degree bevel for the French cleat), CR-30 (cylinders, the hardware role and look), CR-32 (stud spacing, first stud, free wall length, the fewer than 2 studs check and the anchoring step rule), EP-Builds-and-Guide ST-06 (explode per part, view per step).
+- **0.6:** EP-Plan-Engine CR-29 (the 45 degree bevel for the French cleat), CR-30 (cylinders, the hardware role and look), CR-32 (stud spacing, first stud, free wall length, the fewer than 2 studs check, the load limit and the anchoring step rule), EP-Builds-and-Guide ST-06 (explode per part, view per step).
 - **Possibly new:** a battery pack reference catalog (Question 8). Today the engine's reference catalogs hold only totes.
 
 ## Gate PW-G1 (before any story starts)
@@ -51,7 +51,7 @@ Robert answers the blocking questions below (1 to 8) and reviews every decision 
 | [ST-02](ST-02_Build-steps.md) | Power tool wall build steps | Back end | M |
 
 ## Questions for Robert
-Settled 2026-12-15 (PW-D26): Robert asked for high-level calls only, so Claude made the rest. Gate PW-G1 still needs two things before ST-01 is Ready: the stud screw spec (PW Questions 4 and 6 in the history of this file) must come from a tested build or the screw maker's published rating, never a guess (the load limit is dropped, PW-D20); and the golden cases are recomputed at 23/32.
+Settled 2026-12-15 (PW-D26): Robert asked for high-level calls only, so Claude made the rest. Gate PW-G1 still needs two things before ST-01 is Ready: the load limit and the stud screw spec (PW Questions 3, 4 and 6 in the history of this file) must come from a tested build or the screw maker's published rating, never a guess; and the golden cases are recomputed at 23/32.
 
 ## Release
 Built in 0.6.0 and checked in UAT with unreleased plans shown. Goes on sale with every plan at 1.0. Robert hasn't built it, so it sells at half price ($5.00) until his own build or 5 customer builds, whichever comes first (prices with cents from 0.7).

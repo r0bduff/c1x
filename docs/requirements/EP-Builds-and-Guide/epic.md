@@ -50,7 +50,7 @@ Everything the guide shows already comes out of one call. The build page makes t
 | ST-07 | [Exploded view and step camera views](ST-07_Exploded-view-and-step-camera.md) | Front end | M | 0.6.0 | EP-Model-Viewer ST-02, CR-16; ST-02, ST-03; fills PP CR-10's exploded still | 27 |
 | ST-08 | [PDF of your size, built on the server](ST-08_PDF-of-your-size.md) | Back end | M | 0.7.0 | Configure pipeline, CR-20; the download is wired by EP-Paid-Plans ST-03 | 35 |
 | ST-09 | [Pictures in the PDF](ST-09_PDF-pictures.md) | Back end | M | 0.7.0 | ST-08, ST-06 | 35 |
-| ST-10 | [Wall-hung plans in the guide: anchoring steps and the safety line](ST-10_Wall-hung-plans-in-the-guide.md) | Front end | S | 0.6.0 | ST-02, ST-03, ST-04; EP-Plan-Engine CR-32 | 32 |
+| ST-10 | [Wall-hung plans in the guide: anchoring steps and load limits](ST-10_Wall-hung-plans-in-the-guide.md) | Front end | S | 0.6.0 | ST-02, ST-03, ST-04; EP-Plan-Engine CR-32 | 32 |
 | ST-11 | [Cutting diagram](ST-11_Cutting-diagram.md) | Front end | S | 0.6.0 | ST-01; Cut-Optimizer ST-01, ST-02; replaces Home's FIG_02 | 23, 53 |
 
 Notes:
@@ -62,9 +62,9 @@ Notes:
 - **Merged in, not separate:** the tip card, the photo email link and the print stylesheet ride in ST-02.
 
 ## 0.6.0 and 0.7.0 work in other epics (written 2026-12-15)
-- Angled cuts, hardware and round parts, moving parts, wall inputs and the anchoring step: EP-Plan-Engine CR-29 to CR-32. Prices with cents and the buy panel's facts: CR-33 (0.7.0).
+- Angled cuts, hardware and round parts, moving parts, wall inputs with the load limit and anchoring step: EP-Plan-Engine CR-29 to CR-32. Prices with cents and the buy panel's facts: CR-33 (0.7.0).
 - Moving parts, bevels, round parts, hardware and context parts in the viewer: EP-Model-Viewer CR-17 and CR-18.
-- Plans: EP-Power-Wall, EP-Fold-Down-Bench, EP-File-Cabinet-Workbench (0.6.0, hidden until 1.0). Both wall-hung plans carry anchoring steps and the blanket safety line, and no load rating (Robert, 2026-12-15; PRODUCT-RULES 21).
+- Plans: EP-Power-Wall, EP-Fold-Down-Bench, EP-File-Cabinet-Workbench (0.6.0, hidden until 1.0). Both wall-hung plans carry a load limit and anchoring steps (Robert, 2026-12-15).
 - Money: EP-Paid-Plans (0.7.0) wires the PDF download, the buy panel, resend and corrections that 0.5.0 drew.
 
 ## Withdrawn from the 2026-12-06 outline

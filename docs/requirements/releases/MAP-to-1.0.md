@@ -62,7 +62,7 @@ Only items that move, merge or close are listed; everything else stays where the
 | 59, 60, 61 Outdoor lumber, angles, panels | 0.9 | 0.9, smaller | Treated boards, clipped corners and sheet stock exist |
 | 71 Grouped by area | 0.10 | Closed | The Plans page already filters by area |
 | 72, 74, 75 Unlock button, 3D cards, badges | 0.10 | 0.7 plan-card change | One rework instead of three |
-| 73 Legal and Privacy | 0.10 | Layout 0.5 (SS CR-14); safety notes in each generator story; wall-hung plans show one blanket safety line and no load rating (PRODUCT-RULES 21); store links and Stripe wording filled as those arrive | The wireframed pages ship in 0.5; each plan's limits belong with its numbers |
+| 73 Legal and Privacy | 0.10 | Layout 0.5 (SS CR-14); safety notes in each generator story; wall-hung plans show one generic notice and no load rating (PRODUCT-RULES 21, EP-Plan-Engine CR-32); store links and Stripe wording filled as those arrive | The wireframed pages ship in 0.5; each plan's limits belong with its numbers |
 | 76, 77 Page titles, analytics events | 0.10 | End of 0.9 | Must cover all 14 plans; 1.0 is fixes only |
 | 78 Photo email link | 0.10 | 0.5 finish line (BG ST-02) | Customer build counts start from it |
 | 79 Email sign-up | 0.10 | End of 0.9, if the email sender is chosen | Waits on the sender and a postal address |
