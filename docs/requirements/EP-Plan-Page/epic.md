@@ -19,10 +19,9 @@ Today `/tote-wall` shows one fixed build with its inputs switched off. This epic
 - Every input the plan declares is a control on the page, built from the plan's own description (labels, limits, steps, defaults, help), with no tote-wall wording or numbers written in the front end.
 - Each change re-runs the engine; the model, dimension lines and summary follow within a moment and never go blank.
 - The address holds the design, so a pasted link opens the same build.
-- **Checks** shows every check the engine reports, passed or not, and puts errors and watch-outs next to the input they are about.
+- ~~**Checks**~~ dropped (Robert, 2026-12-14: "No Checks section"; card #144 closed). The engine still returns every check as data (EP-Plan-Engine/CR-16); the page shows only what the settings and the limit box need (ST-02, ST-08). Warnings in the size panel come in 0.5.
 - A **Share link** panel copies the address.
-- A Plan → Build step indicator shows where the user is in the journey.
-- Shopping list and Save design appear as wireframes, so the page shows its final shape without pretending those parts work yet.
+- ~~A Plan → Build step indicator~~ and ~~Shopping list and Save design wireframes~~: built, then taken out by CR-09 (nothing on the site says "coming soon"; build steps don't belong on the planning page). They come back as working features: Save design and the shopping list in 0.5, the build guide link in 0.6.
 - **Phone first** (README "Phones first"): every story is specified and tested at 375 × 812 with touch and at 1280 × 800.
 
 ## Non-goals
@@ -57,19 +56,19 @@ Written by the engine thread, approved by Robert. This epic builds against fixtu
 | [ST-02](ST-02_Settings-from-the-plans-inputs.md) | Settings built from the plan's inputs | Front end | 0.4.0 |
 | [ST-03](ST-03_The-model-follows-your-changes.md) | The model and sizes follow your changes | Front end | 0.4.0 |
 | [ST-04](ST-04_The-address-holds-your-design.md) | The address holds your design | Front end | 0.4.0 |
-| [ST-05](ST-05_Checks.md) | Checks | Front end | 0.4.0 |
+| ~~[ST-05](ST-05_Checks.md)~~ | ~~Checks~~ (dropped: Robert, 2026-12-14, no Checks section; card #144 closed, never built) | Front end | – |
 | [ST-06](ST-06_Share-this-design.md) | Share this design | Front end | 0.4.0 |
 | [ST-07](ST-07_Shopping-list-and-Save-design-wireframes.md) | Shopping list and Save design wireframes | Front end | 0.4.0 |
 | [ST-08](ST-08_Limit-box-in-the-model.md) | The model shows your max height and width | Front end | 0.4.0 |
 | [CR-09](CR-09_Nothing-on-the-plan-page-says-coming-soon.md) | Nothing on the plan page says "coming soon" (→ ST-01, ST-07) | Front end | 0.4.0 |
 
-[EP-Configurator ST-07](../EP-Configurator/ST-07_Fractions-on-screen.md) (fractions drawn as fractions) is already written and stays where it is; ST-03 and ST-05 use its display step.
+[EP-Configurator ST-07](../EP-Configurator/ST-07_Fractions-on-screen.md) (fractions drawn as fractions) is already written and stays where it is; ST-03 uses its display step.
 
 ## Open questions (for Robert)
 Listed in the thread; answers become decisions. Each has a proposed answer in [decisions.md](decisions.md).
 
 ## UAT notes (for the QA agent)
-Besides each story's criteria, check the plan page against the engine's answer for TW-GC-01, 03, 04 (over the max height: still builds, red check and red limit box), 07 and 13 (page summary, Checks and notices equal the API's, character for character), at phone and desktop, and that Share link's copied address opens the same design. Robert checks on his own phone before approving.
+Besides each story's criteria, check the plan page against the engine's answer for TW-GC-01, 03, 04 (over the max height: still builds, red limit box), 07 and 13 (page summary and notices equal the API's, character for character), at phone and desktop, and that Share link's copied address opens the same design. Robert checks on his own phone before approving.
 
 ## Release
 0.4.0, with the site shell, home/about and drawings epics. The page is useful alone: a person can design a tote wall and share it.

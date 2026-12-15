@@ -79,7 +79,7 @@ Gate TW-G2 (row 14) can use C3/C4 to review the model.
 
 | Order | Epic | Notes |
 |---|---|---|
-| 15 | [EP-Plan-Page](EP-Plan-Page/epic.md) (front end) | Release **0.4.0**. The plan page: settings from the plan's inputs, live model, address, Checks, share link, limit box, wireframes. Folds in EP-Configurator's outline (PP-D1); [EP-Configurator ST-07](EP-Configurator/ST-07_Fractions-on-screen.md) stays. Needs engine CR-16, CR-18, CR-19 (EP-Plan-Engine) and CR-07, CR-08 (EP-Tote-Wall). |
+| 15 | [EP-Plan-Page](EP-Plan-Page/epic.md) (front end) | Release **0.4.0**. The plan page: settings from the plan's inputs, live model, address, share link, limit box (Checks dropped 2026-12-14; wireframes taken out by CR-09). Folds in EP-Configurator's outline (PP-D1); [EP-Configurator ST-07](EP-Configurator/ST-07_Fractions-on-screen.md) stays. Needs engine CR-16, CR-18, CR-19 (EP-Plan-Engine) and CR-07, CR-08 (EP-Tote-Wall). |
 | 16 | [EP-Builds-and-Guide](EP-Builds-and-Guide/epic.md) (both) | Build records, guide endpoint, interactive guide, device progress. |
 | 17 | [EP-Cut-Optimizer](EP-Cut-Optimizer/epic.md) (back end) | Board layouts on chosen stock lengths, cached by cut-list hash. |
 | – | Later | Fit-within suggestions, print pack (PDF + 2D views), accounts and paid plans, plan #2. |
