@@ -41,6 +41,9 @@ if [ -n "${STORY_STICK_BOARD:-}" ]; then read -ra BOARD <<< "$STORY_STICK_BOARD"
 # The installer puts claude in ~/.local/bin; a shell started before that was on PATH won't see it.
 [[ -z "${STORY_STICK_CLAUDE:-}" ]] && ! command -v claude >/dev/null 2>&1 && [[ -x "$HOME/.local/bin/claude" || -x "$HOME/.local/bin/claude.exe" ]]   && PATH="$HOME/.local/bin:$PATH"
 read -ra CLAUDE <<< "${STORY_STICK_CLAUDE:-claude}"
+# Keep the folder, OS and git status out of the system prompt so sessions share one cached prefix.
+# Older CLIs don't know the flag, so it is only passed when `claude --help` lists it.
+CACHE_FLAGS=(); "${CLAUDE[@]}" --help 2>/dev/null | grep -q -- --exclude-dynamic-system-prompt-sections && CACHE_FLAGS=(--exclude-dynamic-system-prompt-sections)
 
 mkdir -p "$STATE"
 say() { echo "$(date '+%Y-%m-%d %H:%M:%S') [${WORKER:-loop}] $*"; }
@@ -390,7 +393,7 @@ run_session() {  # run_session <kind> <n> <model> <effort> <prompt> [<system pro
     # command the session runs (git, node, dotnet) and stop Git Bash converting their /c/... paths.
     ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/review-code" \
         "${CLAUDE[@]}" -p "$prompt" ${resume[@]+"${resume[@]}"} ${extra[@]+"${extra[@]}"} --model "$3" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
-        --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$1 #$2: session ended with exit $? (see its log)"
+        ${CACHE_FLAGS[@]+"${CACHE_FLAGS[@]}"} --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$1 #$2: session ended with exit $? (see its log)"
     log_usage "$log" "$1" "$2" "$3/$4"
     hit_limit "$log" || return 0
     LIMIT_LOG="$log"; tries=$((tries + 1))
@@ -431,9 +434,14 @@ run_build() {  # run_build "<cards>" <version>
   # Git 2.44+ refuses -C on a branch another worktree has checked out (a worker killed mid-step).
   git -C "$WORK" switch -q --ignore-other-worktrees -C "$branch" "$start"
   before="$(git -C "$WORK" rev-parse HEAD)"; rm -f "$WORK/.uat/pr-body.md"
+  # One context pack per card: the rules card, the story, the story a CR changes, and only the decision
+  # rows and golden cases it cites (everything else listed by ID). The session reads this instead of
+  # re-reading README, rules, epic, decisions and golden cases in full.
+  local pack=".uat/pack-$n.md"
+  ( cd "$WORK" && mkdir -p .uat && python3 .claude/scripts/build-pack.py "$spec" > "$pack" ) || rm -f "$WORK/$pack"
   run_session build "$n" "$model" "$effort" \
     "Build card(s)$specs for release $v. Branch $branch is checked out here.${pr:+ This is a sent-back card: PR #$pr is open, and its latest comment from the loop or its latest REVIEW comment is the work.}" \
-    "You are the build step of C1X's loop. Do steps 4 to 7 of .claude/skills/build/SKILL.md (read the work, implement, run-checks, implementation notes) under C1X's agent rules, then commit; every commit message ends with Card: #<n>. If the branch conflicts with origin/release/$v, merge that in and resolve it. Write the pull request body (the layout in .claude/skills/open-pr/SKILL.md step 5, without the Card and Spec lines) to .uat/pr-body.md. Do NOT claim the card, create branches, push, open or edit the PR, or move cards: the loop does each of those after you finish and checks your commits. If a choice is Robert's, use record-decision and stop without committing. Keep the shell in this folder: run commands elsewhere in a subshell, like (cd web && npx ng test)."
+    "You are the build step of C1X's loop. Read .uat/pack-$n.md first if it exists: it holds the rules and the parts of the requirements this card cites, so open other requirement files only when the pack lists something the code needs. Then do steps 4 to 7 of .claude/skills/build/SKILL.md (read the work, implement, run checks with .claude/scripts/checks.sh, implementation notes) under C1X's agent rules, then commit; every commit message ends with Card: #<n>. If the branch conflicts with origin/release/$v, merge that in and resolve it. Write the pull request body (the layout in .claude/skills/open-pr/SKILL.md step 5, without the Card and Spec lines) to .uat/pr-body.md. Do NOT claim the card, create branches, push, open or edit the PR, or move cards: the loop does each of those after you finish and checks your commits. If a choice is Robert's, use record-decision and stop without committing. Keep the shell in this folder: run commands elsewhere in a subshell, like (cd web && npx ng test)."
   if [ -n "$LIMIT_LOG" ]; then   # stopped during a limit wait: keep its commits on origin (no PR yet), so the next build carries on from them
     [ "$(git -C "$WORK" rev-parse HEAD)" != "$before" ] && { git -C "$WORK" push -q origin "HEAD:refs/heads/$branch" || true; }
     unclaim "$cards"; return
