@@ -141,7 +141,9 @@ export function createPartsScene(
     group.add(plane);
     const edge = (count: number) => {
       const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-      const line = new THREE.LineSegments(geometry, new THREE.LineDashedMaterial({ dashSize: 3, gapSize: 2 }));
+      // Drawn over the build, not hidden by it: an edge crossing the model is the point (ST-08).
+      const line = new THREE.LineSegments(geometry, new THREE.LineDashedMaterial({ dashSize: 3, gapSize: 2, depthTest: false }));
+      line.renderOrder = 1;
       line.frustumCulled = false; // its bounds are never recomputed as it moves
       group.add(line);
       return line;
