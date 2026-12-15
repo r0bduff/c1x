@@ -88,9 +88,10 @@ A bug is code or a test that doesn't do what a story, a decision, `REVIEW.md` or
 say, whether this PR added it or not. Robert's rule (2026-12-15): bugs are fixed, never parked.
 - Small (one or two files, no design choice): fix it on the PR under review and say so in the PR.
 - Too big: add `docs/requirements/defects/DF-NNN_<Name>.md` on the PR's branch (the `defect`
-  template: found in, repro, expected, actual, the golden case that should have caught it). After
-  the merge, file its card with `file-issue`: Type Defect, the open release, Status **Ready**, so the
-  loop builds it next. No question to Robert, no Backlog.
+  template: found in, repro, expected, actual, the golden case that should have caught it). File
+  its card with `file-issue`: Type Defect, the open release, Status Backlog, and put `Defects: #<n>`
+  on its own line in the REVIEW comment. The loop moves it to Ready once this PR merges, so it is
+  built next. No question to Robert.
 - If that bug keeps the PR from merging (CI red), put the defect file in its own docs-only PR into
   the release branch instead (branch `req/DF-NNN`; this rule is Robert's yes, so don't wait for one),
   merge it once CI is green, file the card Ready, and move the blocked card to In progress pointing

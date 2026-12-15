@@ -93,7 +93,7 @@ case "$prompt" in
        mkdir -p .uat; printf '## What changes\nIt works.\n' > .uat/pr-body.md
      fi ;;
 esac
-echo '{"result":"done","modelUsage":{}}'
+jq -nc --arg r "${FAKE_RESULT:-done}" '{result:$r, modelUsage:{}}'
 EOF
 chmod +x "$S/board.sh" "$S/bin/gh" "$S/claude"
 export FAKE_S="$S" FAKE_ORIGIN="$T/origin.git" PATH="$S/bin:$PATH" STORY_STICK_BOARD="bash $S/board.sh" \
@@ -163,5 +163,16 @@ STORY_STICK_MAX_STEPS=1 loop build-1
 [ "$(B get 5 Status)" = "In review" ] || fail "stranded card is '$(B get 5 Status)'"
 git --git-dir="$T/origin.git" merge-base --is-ancestor "$c" refs/heads/story/EP-Demo/ST-01 || fail "unpushed commit reset away"
 ok "a card stranded by a dead worker is rebuilt on top of its unpushed commit"
+
+# 10. A review whose answer only mentions the usage limit is not a limit stop. GitHub refuses the
+#     merge 3 times, so the card stays In review; the next pass merges without a second review.
+STORY_STICK_MAX_STEPS=1 FAKE_MERGE=no FAKE_RESULT=$'Fixed it.\nThe old code missed "usage limit reached" lines.' loop review
+[ "$(grep -c -- '--resume' "$S/claude-calls")" = 1 ] || fail "a review mentioning the usage limit was treated as a limit stop"
+pr=101; [ "$(state $pr)" = open ] && [ "$(B get 4 Status)" = "In review" ] || fail "refused merge left #4 $(B get 4 Status)"  # #4 reviews first (lowest number)
+reviews=$(grep -c '^-p /review-code' "$S/claude-calls")
+STORY_STICK_MAX_STEPS=1 loop review
+[ "$(state "$pr")" = merged ] || fail "approved PR not merged on the next pass"
+[ "$(grep -c '^-p /review-code' "$S/claude-calls")" = "$reviews" ] || fail "an approved PR was reviewed again"
+ok "an approved PR the merge refused is merged next time without a second review; limit words in an answer are not a limit"
 
 echo "all flow checks passed"

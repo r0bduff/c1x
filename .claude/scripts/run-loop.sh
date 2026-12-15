@@ -209,7 +209,8 @@ prepare_worktree() {  # a clean checkout of the release branch, apart from Rober
 }
 
 # Claude Code's usage-limit message, at the end of a session's log.
-hit_limit() { tail -n 5 "$1" 2>/dev/null | grep -qiE '(usage|session|weekly|5-hour|opus) limit|hit your limit|limit reached'; }
+# Only a line that starts with Claude's limit notice: a session's own answer can mention "usage limit".
+hit_limit() { tail -n 5 "$1" 2>/dev/null | grep -qiE "^(error: )?(claude ai usage limit reached|you.ve (hit|reached) your ([a-z0-9-]+ )*limit)"; }
 
 reset_in() {  # reset_in <log>: seconds to wait before trying again
   local text now t
@@ -466,17 +467,29 @@ run_review() {  # run_review <n> <version>
   if [ -z "$pr" ]; then send_back "$n" "" "no open PR into release/$v carries Card: #$n"; return; fi
   cards="$(pr_cards "$n" "$v")"
   catch_up "$pr" >/dev/null   # review the code as it will merge, and let CI start meanwhile
-  tier="$(review_tier "$n" "$pr")"; effort="$(review_effort "$n" "$pr")"
-  # Comment ids only grow, so "after the last one now" picks this session's verdict whatever the PC's clock says.
-  start="$(gh api "repos/$REPO/issues/$pr/comments?per_page=100" --jq 'map(.id) | max // 0')"
-  run_session review "$n" opus "$effort" "/review-code $pr $tier" \
-    "You are the review step of C1X's loop. Run review-code on PR #$pr. If it conflicts with origin/release/$v, merge that into the PR branch, resolve and push first. Post your one REVIEW comment (step 7) and stop there: do NOT wait for CI, merge, or move cards; the loop does those after reading your verdict. Bugs: fix them on the branch when small; a bigger one gets a defect file on this branch and a card filed in Backlog with Release $v, and its number goes on a line 'Defects: #<n>' in your comment (the loop makes it Ready once this merges)."
-  [ -n "$LIMIT_LOG" ] && return
-  verdict="$(gh api "repos/$REPO/issues/$pr/comments?per_page=100" --jq "[.[] | select(.id > $start) | select(.body | startswith(\"REVIEW:\"))] | last | .body // \"\"")"
+  # Approved before, and nothing since but catch-up merges from the release branch (CI timed out or the
+  # merge was refused): merge it without paying for another full review.
+  local ok="$STATE/approved-$pr" now_sha
+  now_sha="$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)"
+  if [ -f "$ok" ] && { [ "$(head -n 1 "$ok")" = "$now_sha" ] || [ "$(gh api "repos/$REPO/compare/$(head -n 1 "$ok")...$now_sha" --jq '.status != "diverged" and (.commits | all(.parents | length > 1))' 2>/dev/null)" = true ]; }; then
+    say "#$n: PR #$pr was approved at $(head -n 1 "$ok" | cut -c1-7) and only caught up since; merging without a new review"
+    verdict="$(tail -n +2 "$ok")"
+  else
+    tier="$(review_tier "$n" "$pr")"; effort="$(review_effort "$n" "$pr")"
+    # Comment ids only grow, so "after the last one now" picks this session's verdict whatever the PC's clock says.
+    start="$(gh api "repos/$REPO/issues/$pr/comments?per_page=100" --jq 'map(.id) | max // 0')"
+    run_session review "$n" opus "$effort" "/review-code $pr $tier" \
+      "You are the review step of C1X's loop. Run review-code on PR #$pr. If it conflicts with origin/release/$v, merge that into the PR branch, resolve and push first. Post your one REVIEW comment (step 7) and stop there: do NOT wait for CI, merge, or move cards; the loop does those after reading your verdict. Bugs: fix them on the branch when small; a bigger one gets a defect file on this branch and a card filed in Backlog with Release $v, and its number goes on a line 'Defects: #<n>' in your comment (the loop makes it Ready once this merges)."
+    [ -n "$LIMIT_LOG" ] && return
+    verdict="$(gh api "repos/$REPO/issues/$pr/comments?per_page=100" --jq "[.[] | select(.id > $start) | select(.body | startswith(\"REVIEW:\"))] | last | .body // \"\"")"
+    case "$verdict" in "REVIEW: PASS"*|"REVIEW: FIXED"*)
+      { gh api "repos/$REPO/pulls/$pr" --jq .head.sha; printf '%s\n' "$verdict"; } > "$ok" ;; esac
+  fi
   case "$verdict" in
     "REVIEW: PASS"*|"REVIEW: FIXED"*)
       merge_pr "$cards" "$pr"
       if [ "$("${BOARD[@]}" get "$n" Status)" = "$(cfg statuses.uat "In UAT")" ]; then
+        rm -f "$ok"
         local d; for d in $(grep -m1 '^Defects:' <<< "$verdict" | grep -oE '[0-9]+'); do
           "${BOARD[@]}" status "$d" ready >/dev/null && say "#$d: defect from review of #$n is Ready"
         done
