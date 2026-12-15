@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Release | 0.6.0 |
 | Status | Tracked on the board |
-| Depends on | ST-01; EP-Plan-Engine CR-21, CR-27 (0.5); EP-Plan-Engine CR-32 (anchoring step), EP-Builds-and-Guide ST-06 (0.6) |
+| Depends on | ST-01; EP-Plan-Engine CR-21 (0.5), CR-27 (0.6); EP-Plan-Engine CR-32 (anchoring step), EP-Builds-and-Guide ST-06 (0.6) |
 | Design refs | [decisions.md](decisions.md) FB-D11, FB-D13, FB-D16, FB-D18, FB-D19; C1X plan writing guide §1, §4 and §5; EP-Tote-Wall CR-09 (the same kind of change for the tote wall) |
 
 ## Intent

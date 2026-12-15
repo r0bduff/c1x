@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Size | M |
 | Release | 0.7.0 |
-| Depends on | EP-Plan-Engine CR-20 (released check), CR-21, CR-22, CR-25, CR-27; EP-Cut-Optimizer ST-01, ST-02; EP-Paid-Plans ST-01 (the lock, for paid plans) |
+| Depends on | EP-Plan-Engine CR-20 (released check), CR-21, CR-22, CR-25, CR-27; EP-Cut-Optimizer ST-01, ST-02. EP-Paid-Plans ST-01 (the lock) comes after this story and wraps its endpoint (Req 1), so it is not a blocker here |
 | Design refs | Release plan item 35 (the PDF ships in 1.0 as the print pack, Robert 2026-12-14); `docs/design/revised/Plan.dc.html` ("Get this sized plan as a PDF"); `Build.dc.html` (what a printed build page holds); foundational decision 10 (the PDF is its own endpoint) |
 
 ## Intent
