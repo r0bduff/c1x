@@ -9,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 const web = fileURLToPath(new URL('../', import.meta.url));
 const allowed = 'src/app/length/length.ts';
-// Ready-made fraction characters and superscript/subscript digits, or the length component's own fraction markup.
-const drawsFraction = /[½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒⁄⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]|<sup>|<sub>|class="frac"/;
+// Ready-made fraction characters, the fraction slash, or the length component's own fraction markup.
+// (Superscript digits alone are not matched: `m²` is not a fraction.)
+const drawsFraction = /[½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅐⅛⅜⅝⅞⅑⅒⁄]|<sup>|<sub>|class="frac"/;
 
 function* filesUnder(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
