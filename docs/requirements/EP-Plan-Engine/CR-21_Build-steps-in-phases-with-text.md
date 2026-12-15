@@ -14,7 +14,7 @@
 To have every plan describe its build as short, one-action steps grouped into phases, each with the words a builder reads, so the site can play the build step by step and later walk someone through it in the garage, because today a plan has only four broad steps with a title each, and the approved Home page plays the build one action at a time.
 
 ## What changes
-- **ST-03** defined a step as a number, a title and the part numbers and hardware it uses. A step now also has a **phase**, a **caption**, optional **check** and **caution** lines, a **people** count, parts it **works on** without installing them, and an optional **sample** flag.
+- **ST-03** defined a step as a number, a title and the part numbers and hardware it uses. A step now also has a **phase**, a **caption**, optional **check** and **caution** lines, a **people** count, and parts it **works on** without installing them.
 - **ST-05** let a plan return any steps. A plan's steps are now checked by shared rules (below) when the plan is registered and in its tests.
 - **ST-08**'s configure response carries the new step fields.
 
@@ -32,12 +32,11 @@ This change is complete when a plan can describe its build as steps in named pha
 3. **Check and caution.** A step may have one **check** (a quick test the builder can do now, with what passing looks like) and one **caution** (a safety line). Each is one or two sentences, at most 200 characters. No separate checks list is added; these live in the step.
 4. **People.** A step says how many people it needs, 1 or 2. Default 1.
 5. **Parts added and parts worked on.** A part's existing step number (ST-03, `Part.Step`) still says which step installs it, and the step's part numbers still list them. A step may also list part ids it **works on** without installing them (a cut, a mark, a test fit before install), so a viewer can highlight them. Every part id listed must exist in the result.
-6. **Counts.** The response gives each step's count of parts added and count of parts worked on, so a page can show "x10" without counting.
-7. **Sample.** At most one step per plan may be marked as the **sample** step: the one step a paid plan's preview may show in full (paid plan preview spec). A free plan doesn't need one.
-8. **Shared step check.** One rule set, run in each plan's tests (and at registration for the fixed parts): steps numbered 1 … n without gaps; every installed part's step exists; every step has a phase, title and caption within the limits above; phases consecutive; at most one sample; people is 1 or 2; worked-on ids exist. A plan that breaks a rule fails its tests with a message naming the step.
+6. **Counts and sample.** Not in this change: a page counts a step's parts itself, and the paid-plan sample step comes with 0.7.
+8. **Shared step check.** One rule set, run in each plan's tests (and at registration for the fixed parts): steps numbered 1 … n without gaps; every installed part's step exists; every step has a phase, title and caption within the limits above; phases consecutive; people is 1 or 2; worked-on ids exist. A plan that breaks a rule fails its tests with a message naming the step.
 9. **Total steps.** No upper limit. The writing guide's target (about 12 to 16 steps for a simple build) is guidance for authors.
-10. **API.** Steps in the configure response gain `phase`, `caption`, `check` (optional), `caution` (optional), `people`, `worksOn` (part ids), `addedCount`, `worksOnCount` and `sample`. The OpenAPI document and the generated client follow. Nothing else in the response changes.
-11. **The tote wall until its own change.** So the tote wall passes the shared check before EP-Tote-Wall CR-09 rewrites its steps, each of its four steps gets the phase "Build" and a caption that repeats its title as a sentence ("Build the back and front frames."). No other tote wall output changes.
+10. **API.** Steps in the configure response gain `phase`, `caption`, `check` (optional), `caution` (optional), `people`, and `worksOn` (part ids). The OpenAPI document and the generated client follow. Nothing else in the response changes.
+11. **Opt-in, like part letters (CR-22).** The shared step check runs for a plan once it declares phases and captions; until then its steps carry none of the new fields. The tote wall declares them in EP-Tote-Wall CR-09.
 12. Not in this story: a camera angle per step, exploded-view offsets, tools per step, dimensions drawn in a step, right/wrong panels, and step text edited outside the code (release plan item 12's camera and exploded parts come with the 0.6 exploded view and step player); withholding step text from an unpaid visitor (0.7).
 
 ## Assumptions
@@ -45,11 +44,11 @@ This change is complete when a plan can describe its build as steps in named pha
 - Part ids are stable across resizes (TW-D21 shows the pattern every plan follows).
 
 ## Acceptance criteria
-1. **CR-21.AC1** Given a test plan with steps in phases "Cut", "Frames", "Rails", when configured, then each step in the response has its phase, title, caption, people, `worksOn`, `addedCount`, `worksOnCount` and `sample`, in step order.
-2. **CR-21.AC2** Given a step that installs 10 parts and works on none, then `addedCount` is 10 and `worksOnCount` is 0; given a step that installs none and works on 10, then the reverse.
+1. **CR-21.AC1** Given a test plan with steps in phases "Cut", "Frames", "Rails", when configured, then each step in the response has its phase, title, caption, people, and `worksOn`, in step order.
+2. **CR-21.AC2** Given a step that works on 10 parts, then `worksOn` lists their 10 ids.
 3. **CR-21.AC3** Given a test plan whose phases run "Cut", "Frames", "Cut", then the shared step check fails, naming the step where "Cut" returns.
 4. **CR-21.AC4** Given a step with an empty caption, a caption over 300 characters, or a check over 200 characters, then the shared step check fails, naming the step and the field.
-5. **CR-21.AC5** Given two steps marked as the sample, then the shared step check fails.
+5. **CR-21.AC5** Given the tote wall before EP-Tote-Wall CR-09, then its steps are unchanged and the shared step check isn't run on it.
 6. **CR-21.AC6** Given a step that lists a part id that isn't in the result, then the shared step check fails, naming the id.
 7. **CR-21.AC7** Given a configure call that returns errors (PE-D14), then the response has no steps, as today.
 8. **CR-21.AC8** Given the committed OpenAPI document, then it describes the new step fields and the generated client compiles.

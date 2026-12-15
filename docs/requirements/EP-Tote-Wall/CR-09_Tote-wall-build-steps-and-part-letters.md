@@ -68,7 +68,7 @@ This change is complete when the default tote wall returns its build as 15 steps
    15. "Slide the totes in. Heavy ones go low." Caution when the top rail is above 72": "The top row is above easy reach. Keep light things up there and use a step stool."
 5. **Numbers in captions** come from the generator's own values, written in the Cut style (PE-D23) with `"` as the inch mark (PE-D5): marks are the rail tops measured from the upright's bottom end; the rim clearance is the same value the "Totes slide out" check reports. Where a build has braces of two lengths, step 13 names each with its letter.
 6. **Golden cases.** Every case that lists `steps` gets the new titles. TW-GC-01's are the 15 titles in requirement 1, in order; TW-GC-11 (no ripping) has 14; TW-GC-13 and TW-GC-14 (wall-mounted) have "Attach the rack to the wall" as step 13; TW-GC-02 (1 × 1) has 13. TW-GC-01 also gains its captions with the numbers filled in (proposed values in Questions) and the letter of each part in its cut list.
-7. **Phases and the sample step.** The tote wall is free, so it marks no sample step.
+7. **Phases.** The tote wall is free, so it has no sample step (0.7).
 8. Not in this story: camera angles, the exploded view, tools per step, step text for any other plan, and the page that shows steps (EP-Model-Viewer CR-16 plays them; the build guide is release 0.6).
 
 ## Assumptions

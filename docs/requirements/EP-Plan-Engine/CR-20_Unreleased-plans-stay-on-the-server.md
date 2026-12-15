@@ -51,8 +51,8 @@ This change is complete when the live site's plans list holds only released plan
 7. **CR-20.AC7** Given the deployment contract, then `docs/deployment.md` lists `Plans__ShowUnreleased` as a UAT-only setting.
 
 ## Questions
-- Should announced plans be dropped from the catalog altogether instead of kept unlisted? Proposed: keep them unlisted, since the plans list and Home already ignore them and they hold each future plan's position.
-- Is a UAT setting the right way for you to test paid generators before 1.0? Proposed: yes; the other choice is a separate hidden URL on the live site, which still risks leaking a plan.
+- Should announced plans be dropped from the catalog altogether instead of kept unlisted? Decided (Robert's delegation, answered by the senior dev, 2026-12-15): keep them unlisted, since the plans list and Home already ignore them and they hold each future plan's position.
+- Is a UAT setting the right way for you to test paid generators before 1.0? Decided (senior dev, 2026-12-15): yes; the other choice is a separate hidden URL on the live site, which still risks leaking a plan.
 
 ## Implementation notes
 (filled in by the build agent)
