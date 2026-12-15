@@ -4,7 +4,7 @@
   "notes": [
     "All lengths in decimal inches. Every case is proposed: computed by running the concept model (c1x-research/concept-models/src/models/file-cabinet-bench.js, generate()) with node on 2026-12-15, then renamed to this plan's letters, part numbers and stock ids (FC-D15, FC-D16, FC-D17). Nothing here is confirmed by Robert.",
     "The concept model takes 3/4 plywood as exactly 0.75 in thick. EP-Plan-Engine CR-23 proposes 23/32 (0.71875) as its real thickness. If Robert confirms 23/32, every case is recomputed before it is confirmed (FC-D4, Questions).",
-    "Not yet in any case, each waiting on Robert: validation messages (input ranges, FC-D7), hardware counts and step titles (ST-02), sheet and board counts to buy (computed by EP-Cut-Optimizer once part sizes are confirmed), and the load limit.",
+    "Not yet in any case, each waiting on Robert: validation messages (input ranges, FC-D7), hardware counts and step titles (ST-02) and sheet and board counts to buy (computed by EP-Cut-Optimizer once part sizes are confirmed). No load limit: no C1X plan states one (PRODUCT-RULES 21).",
     "Inputs not listed take their defaults (ST-01 Req 4). cutList: one entry per part number, role cut; length, width and thickness are the blank's own sizes, longest first (for a sheet part, length is the longer face side). reference: role reference parts, counted by group (one cabinet, one saw, one vac).",
     "overallDepth includes the 1x2 front band in front of the box (cabinet depth + band thickness). counterHeight is floor to the top of the hardboard. sawShelfSurface is floor to the top of the saw shelf hardboard."
   ],
