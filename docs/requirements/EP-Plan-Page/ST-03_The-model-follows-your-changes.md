@@ -60,7 +60,8 @@ This story is complete when changing any setting updates the model and summary t
 **Decisions the story left open**
 - **AC3's "Gap shows `1 1/2`".** The engine answers TW-GC-07 with `gap: "1.5"` (in `inputs` and the notice's `usedValue`); its notice reads `Gap: 1.6 was moved to the nearest 1/4" step: 1 1/2".`. Req 3 says the box shows the answer's `inputs`, and ST-02's assumption says lengths show as the API's text until a fraction display step exists (EP-Configurator ST-07, which leaves input boxes out). So the box shows `1.5` and the engine's notice beside it says `1 1/2"`. Showing `1 1/2` in the box needs either the engine to echo inputs as fractions or a front-end formatter; that is Robert's call and is raised on the PR.
 - Errors that name no input (none in the tote wall today) show under the dimmed model, since they have no box to sit under.
-- Only the model frame and the summary dim (req 5's words). The figures below keep showing the last working build undimmed.
+- The figures dim with the model and summary while the latest answer has no model, since their sizes are the old build's too. An `ok` answer with no parts counts as no model (MV-D5), like `invalid`.
+- Moving to another plan's page clears the "Updating" cue and any "Try again" message from the last plan.
 - The tote facts under the tote select follow the latest answer, so they match the tote chosen in the box.
 
 **Not done, and why**

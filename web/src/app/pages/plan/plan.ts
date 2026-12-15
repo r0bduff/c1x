@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal }
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subject, catchError, debounceTime, forkJoin, map, of, startWith, switchMap, takeUntil } from 'rxjs';
+import { Subject, catchError, debounceTime, forkJoin, map, of, startWith, switchMap, takeUntil, tap } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
@@ -63,8 +63,11 @@ export class PlanPage {
     source: this.answer,
     computation: (answer, previous) => (answer && buildable(answer) ? answer : answer ? (previous?.value ?? null) : null),
   });
-  /** The latest answer couldn't be built, so the model on screen is an older one (ST-03 req 5). */
-  protected readonly stale = computed(() => !!this.result() && this.answer()?.outcome === 'invalid');
+  /** The latest answer has no model (invalid, or no parts), so the model on screen is an older one (ST-03 req 5). */
+  protected readonly stale = computed(() => {
+    const answer = this.answer();
+    return !!this.result() && !!answer && !buildable(answer);
+  });
   /** A call is out (the "Updating" cue), or the last one failed (the "Try again" message). */
   protected readonly updating = signal(false);
   protected readonly failed = signal(false);
@@ -120,9 +123,13 @@ export class PlanPage {
 
     // ST-03 req 1: wait for the last of a burst of changes, then ask the engine. switchMap drops an older call when a
     // newer one starts, and takeUntil drops it as soon as a newer change arrives, so a late answer never wins.
-    // A new plan id starts afresh.
+    // A new plan id starts afresh, with no cue or failure carried over from the last plan.
     this.planId$
       .pipe(
+        tap(() => {
+          this.updating.set(false);
+          this.failed.set(false);
+        }),
         switchMap((id) =>
           this.changes.pipe(
             debounceTime(SETTLE_MS),

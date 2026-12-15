@@ -190,7 +190,8 @@ h1 {
 
 /* An invalid answer keeps the last working model and summary, dimmed (PP-D9). */
 .stale .frame,
-.stale .summary {
+.stale .summary,
+.figures.stale {
   opacity: 0.45;
 }
 

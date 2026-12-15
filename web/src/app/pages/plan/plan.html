@@ -62,7 +62,7 @@
           }
         </section>
         @if (result(); as r) {
-          <app-plan-figures class="figures" [views]="views()" [build]="r" />
+          <app-plan-figures class="figures" [class.stale]="stale()" [views]="views()" [build]="r" />
         }
       </div>
       <div class="column">

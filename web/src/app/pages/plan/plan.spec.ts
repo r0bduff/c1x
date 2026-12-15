@@ -356,6 +356,16 @@ describe('PlanPage', () => {
       expect(el.querySelector('.model')!.classList).toContain('stale');
       expect(clean(el.querySelector('.stale-note')!)).toBe('Showing your last working design');
       expect(clean(el.querySelector(`[data-key="${error.inputKey}"] .error`)!)).toBe(error.message);
+      expect(el.querySelector('app-plan-figures')!.classList).toContain('stale'); // its sizes are the old build's too
+    });
+
+    it('ST03_Req5 an ok answer with no parts is no model either: the last one stays, dimmed', () => {
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), { ...threeByFour, parts: [] });
+
+      expect(viewer()!.parts()).toEqual(build.parts);
+      expect(el.querySelector('.model')!.classList).toContain('stale');
     });
 
     it('ST03_AC4 a build over the max height is an ordinary answer: the new model shows, not dimmed', () => {
