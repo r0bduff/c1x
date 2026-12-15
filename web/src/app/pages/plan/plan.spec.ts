@@ -107,6 +107,15 @@ describe('PlanPage', () => {
     expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual(['Save design', '×']);
   });
 
+  it('ST07_AC2 the summary draws its sizes with the fraction step and leaves the tote count as sent', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+    const drawn = [...el.querySelectorAll('.summary app-length [role="img"]')];
+    expect(drawn.map((e) => e.getAttribute('aria-label'))).toEqual(['91 1/2"', '84 1/2"', '31 1/2"']);
+    expect(el.querySelectorAll('.summary .frac')).toHaveLength(3);
+    expect(clean(el.querySelector('.summary')!)).toContain('20 Totes');
+  });
+
   it("ST02 the settings start from the engine's default answer and write the page's one set of values", async () => {
     await open('/tote-wall');
     answer('tote-wall');
