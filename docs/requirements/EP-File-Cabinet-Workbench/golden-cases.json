@@ -1,0 +1,556 @@
+{
+  "epic": "EP-File-Cabinet-Workbench",
+  "plan": "file-cabinet-workbench@1",
+  "notes": [
+    "All lengths in decimal inches. Every case is proposed: computed by running the concept model (c1x-research/concept-models/src/models/file-cabinet-bench.js, generate()) with node on 2026-12-15, then renamed to this plan's letters, part numbers and stock ids (FC-D15, FC-D16, FC-D17). Nothing here is confirmed by Robert.",
+    "The concept model takes 3/4 plywood as exactly 0.75 in thick. EP-Plan-Engine CR-23 proposes 23/32 (0.71875) as its real thickness. If Robert confirms 23/32, every case is recomputed before it is confirmed (FC-D4, Questions).",
+    "Not yet in any case, each waiting on Robert: validation messages (input ranges, FC-D7), hardware counts and step titles (ST-02), sheet and board counts to buy (computed by EP-Cut-Optimizer once part sizes are confirmed), and the load limit.",
+    "Inputs not listed take their defaults (ST-01 Req 4). cutList: one entry per part number, role cut; length, width and thickness are the blank's own sizes, longest first (for a sheet part, length is the longer face side). reference: role reference parts, counted by group (one cabinet, one saw, one vac).",
+    "overallDepth includes the 1x2 front band in front of the box (cabinet depth + band thickness). counterHeight is floor to the top of the hardboard. sawShelfSurface is floor to the top of the saw shelf hardboard."
+  ],
+  "cases": [
+    {
+      "id": "FC-GC-01",
+      "status": "proposed",
+      "tier": "common",
+      "source": "concept model generate(), file-cabinet-bench.js, run 2026-12-15",
+      "description": "Default build: two units of three cabinets with the miter saw station between them. Sample pedestal 14 3/4 x 24 x 27 1/2 in, station 30 in wide, saw drop 3 3/4 in.",
+      "inputs": {
+        "cabinetWidth": "14.75",
+        "cabinetDepth": "24",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "3",
+        "layout": "two-units-saw",
+        "stationWidth": "30",
+        "sawDrop": "3.75"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 47.625,
+        "overallLength": 125.25,
+        "overallDepth": 24.75,
+        "counterHeight": 36.5,
+        "cabinetCount": 6,
+        "sawShelfSurface": 32.75,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "plywood-3-4",
+            "qty": 4,
+            "length": 28.5,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 46.125,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 47.625,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "D",
+            "partNumber": "P-01",
+            "name": "Strip between cabinets",
+            "stock": "plywood-3-4",
+            "qty": 4,
+            "length": 27.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "letter": "E",
+            "partNumber": "L-01",
+            "name": "Saw shelf",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 30,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "F",
+            "partNumber": "H-01",
+            "name": "Hardboard top",
+            "stock": "hardboard-1-4",
+            "qty": 2,
+            "length": 47.625,
+            "width": 24,
+            "thickness": 0.25
+          },
+          {
+            "letter": "G",
+            "partNumber": "H-02",
+            "name": "Saw shelf hardboard",
+            "stock": "hardboard-1-4",
+            "qty": 1,
+            "length": 30,
+            "width": 24,
+            "thickness": 0.25
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 47.625,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Base cross piece",
+            "stock": "2x4",
+            "qty": 8,
+            "length": 21,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "K",
+            "partNumber": "C-01",
+            "name": "Saw shelf cleat",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 24,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 12,
+            "length": 3.5,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front band",
+            "stock": "1x2",
+            "qty": 2,
+            "length": 47.625,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "N",
+            "partNumber": "N-02",
+            "name": "Saw shelf band",
+            "stock": "1x2",
+            "qty": 1,
+            "length": 30,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 6
+          },
+          {
+            "partNumber": "M-01",
+            "name": "Miter saw",
+            "stock": "miter-saw",
+            "qty": 1
+          },
+          {
+            "partNumber": "V-01",
+            "name": "Shop vac",
+            "stock": "shop-vac",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "FC-GC-02",
+      "status": "proposed",
+      "tier": "common",
+      "source": "concept model generate(), file-cabinet-bench.js, run 2026-12-15",
+      "description": "One unit of three cabinets, no saw station.",
+      "inputs": {
+        "cabinetWidth": "14.75",
+        "cabinetDepth": "24",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "3",
+        "layout": "one-unit"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 47.625,
+        "overallLength": 47.625,
+        "overallDepth": 24.75,
+        "counterHeight": 36.5,
+        "cabinetCount": 3,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 28.5,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 46.125,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 47.625,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "D",
+            "partNumber": "P-01",
+            "name": "Strip between cabinets",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 27.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "letter": "F",
+            "partNumber": "H-01",
+            "name": "Hardboard top",
+            "stock": "hardboard-1-4",
+            "qty": 1,
+            "length": 47.625,
+            "width": 24,
+            "thickness": 0.25
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 47.625,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Base cross piece",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 21,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 6,
+            "length": 3.5,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front band",
+            "stock": "1x2",
+            "qty": 1,
+            "length": 47.625,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "FC-GC-03",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "concept model generate(), file-cabinet-bench.js, run 2026-12-15",
+      "description": "Smallest build in the concept: one unit of two cabinets.",
+      "inputs": {
+        "cabinetWidth": "14.75",
+        "cabinetDepth": "24",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "2",
+        "layout": "one-unit"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 32,
+        "overallLength": 32,
+        "overallDepth": 24.75,
+        "counterHeight": 36.5,
+        "cabinetCount": 2,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 28.5,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 30.5,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 32,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "letter": "D",
+            "partNumber": "P-01",
+            "name": "Strip between cabinets",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 27.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "letter": "F",
+            "partNumber": "H-01",
+            "name": "Hardboard top",
+            "stock": "hardboard-1-4",
+            "qty": 1,
+            "length": 32,
+            "width": 24,
+            "thickness": 0.25
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 32,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Base cross piece",
+            "stock": "2x4",
+            "qty": 3,
+            "length": 21,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 4,
+            "length": 3.5,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front band",
+            "stock": "1x2",
+            "qty": 1,
+            "length": 32,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "FC-GC-04",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "concept model generate(), file-cabinet-bench.js, run 2026-12-15",
+      "description": "Two units of three larger cabinets (15 1/2 x 26 1/2 x 28 1/2 in), no saw station. Each box is 49 7/8 in wide, wider than a 4 ft sheet, so the top and hardboard are cut with their length along the sheet's 8 ft side.",
+      "inputs": {
+        "cabinetWidth": "15.5",
+        "cabinetDepth": "26.5",
+        "cabinetHeight": "28.5",
+        "cabinetsPerUnit": "3",
+        "layout": "two-units"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 49.875,
+        "overallLength": 99.75,
+        "overallDepth": 27.25,
+        "counterHeight": 37.5,
+        "cabinetCount": 6,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "plywood-3-4",
+            "qty": 4,
+            "length": 29.5,
+            "width": 26.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 48.375,
+            "width": 26.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 49.875,
+            "width": 26.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "D",
+            "partNumber": "P-01",
+            "name": "Strip between cabinets",
+            "stock": "plywood-3-4",
+            "qty": 4,
+            "length": 28.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "letter": "F",
+            "partNumber": "H-01",
+            "name": "Hardboard top",
+            "stock": "hardboard-1-4",
+            "qty": 2,
+            "length": 49.875,
+            "width": 26.5,
+            "thickness": 0.25
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 49.875,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Base cross piece",
+            "stock": "2x4",
+            "qty": 8,
+            "length": 23.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 12,
+            "length": 3.5,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front band",
+            "stock": "1x2",
+            "qty": 2,
+            "length": 49.875,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 6
+          }
+        ]
+      }
+    }
+  ]
+}
