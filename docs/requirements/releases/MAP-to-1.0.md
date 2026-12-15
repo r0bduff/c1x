@@ -14,7 +14,7 @@ Combined card review, 2026-12-15. Applied on Robert's go-ahead the same day (the
 | Server lock (CR-20, 0.5) and the paid lock (40, 0.7) | CR-20's catalog check, extended in 0.7 | One place decides what a visitor gets |
 | Sections that show lengths, steps or prices (0.5, 0.6) and the 0.7 lock | Each section draws nothing, or a locked panel, when the server leaves a field out (an AC in each 0.5 and 0.6 story) | Then 0.7 changes only the server, not every section |
 | Cut list with letters (15) on the plan page and the build page | One component on the build page, 0.5 (EP-Builds-and-Guide ST-01) | The plan page shows how it goes together, not lengths, so a paid preview never shows cut sizes |
-| Board cutting diagram (23, 0.5), plywood sheet diagram (53, 0.8) and Home's example figure | One diagram for boards and sheets on the 0.5 build page, also drawn on Home (BG ST-01) | Same drawing of rectangles; Cut-Optimizer ST-02 already gives the sheet layout |
+| Board cutting diagram (23), plywood sheet diagram (53, 0.8) and Home's example figure | One diagram for boards and sheets on the build page, also drawn on Home (BG ST-11, 0.6; Robert moved it from 0.5 on 2026-12-15) | Same drawing of rectangles; Cut-Optimizer ST-02 (0.6) gives the sheet layout |
 | Step playback: Watch it build (CR-16) and the step player (25) | Both in 0.5: CR-16 builds the playback, BG ST-03 drives it | The wireframed site ships in 0.5; the player reuses CR-16's playback, never a second one |
 | Step camera, exploded offsets (12) and the exploded view (27) | 0.6, BG ST-06 and ST-07; the plan page's exploded still is a UAT-only sample until then (PP CR-10) | Nothing else uses them (CR-21 Req 12 already says so) |
 | Bevel along a board (28, 0.6) and angles across a board (60, 0.9) | One angled-cut change in 0.6 | Same cut math; clipped corners already draw tapers |
@@ -44,25 +44,25 @@ Only items that move, merge or close are listed; everything else stays where the
 | 18 File cabinet workbench | 0.5 | 0.6 | Waits on Robert's spec; hidden until 1.0 either way |
 | 19 + 20 Warnings and common sizes | 0.5, two items | 0.5, one size-panel change | Same panel, same agent |
 | 22 Watch it build (CR-16) | 0.5 | Stays 0.5 | The step player that drives it is 0.5 too |
-| 23 Cutting diagram | 0.5 | 0.5, boards and sheets, build page and Home (BG ST-01) | Its home is the build page |
+| 23 Cutting diagram | 0.5 | 0.6, boards and sheets, build page and Home (BG ST-11); 0.5's build page shows a sample (Robert, 2026-12-15) | Its home is the build page |
 | 25, 26 Step player, build page | 0.6 | 0.5 (BG ST-01 to ST-04) | Robert: the wireframed site ships in 0.5, wired up as data lands |
 | 24 Timing test | 0.5 | AC in Cut Optimizer ST-01 | The layout is the heaviest new work in configure |
 | 28 + 60 Angled cuts | 0.6, 0.9 | 0.6, one change | Same cut math |
 | 34 Garage mode | 0.6 | 0.5, theme in SS CR-13, switch in BG ST-04 | A token swap |
 | 35 Server PDF | 0.6 | 0.7 (BG ST-08); the plan page's PDF box is a 0.5 draft | Order number and lock arrive in 0.7 |
 | 36, 37 Print styles, end-of-build tip | 0.6 | 0.5, inside BG ST-02 | A few lines each |
-| 38 Story stick | 0.6 | Sheet 0.5 (BG ST-05, sample marks); marks 0.6 (PE CR-28) | The page is wireframed; the marks need an engine change |
+| 38 Story stick | 0.6 | After 1.0 (BG ST-05, PE CR-28; Robert, 2026-12-15) | Only the tote wall uses it, and Robert doesn't think it needs one |
 | 44, 46 Paid preview, resend page | 0.7 | Front end 0.5 as UAT-only drafts (PP CR-14, SS CR-14); wired in 0.7 | Built from the boards once; 0.7 only wires the buy and the email |
 | 11, 13, 14, 17 At a glance, how it goes together, tools, finishing, questions | 0.5, 0.6 | Page sections 0.5 (PP CR-10, CR-13); content 0.6 (PE CR-27) | Sections show samples on UAT until the plan sends its words |
 | 47 Region note | 0.7 | Inside checkout | One line of copy |
 | 50, 52, 65, 67 (half laps) Recessed cuts | 0.8, 0.9 | 0.8, one change | One cut family |
-| 53 Plywood cutting diagram | 0.8 | Closed into 23 (0.5, BG ST-01) | Same diagram |
+| 53 Plywood cutting diagram | 0.8 | Closed into 23 (0.6, BG ST-11) | Same diagram |
 | 55 Round holes and ports | 0.8 | 0.8, smaller | Holes exist in the engine; only display is new |
 | 57 Face frames and doors | 0.8 | 0.8, smaller | Doors swing with 0.6 moving parts |
 | 59, 60, 61 Outdoor lumber, angles, panels | 0.9 | 0.9, smaller | Treated boards, clipped corners and sheet stock exist |
 | 71 Grouped by area | 0.10 | Closed | The Plans page already filters by area |
 | 72, 74, 75 Unlock button, 3D cards, badges | 0.10 | 0.7 plan-card change | One rework instead of three |
-| 73 Legal and Privacy | 0.10 | Layout 0.5 (SS CR-14); safety notes and load limits in each generator story; store links and Stripe wording filled as those arrive | The wireframed pages ship in 0.5; each plan's limits belong with its numbers |
+| 73 Legal and Privacy | 0.10 | Layout 0.5 (SS CR-14); safety notes in each generator story; wall-hung plans show one generic notice and no load rating (PRODUCT-RULES 21, EP-Plan-Engine CR-32); store links and Stripe wording filled as those arrive | The wireframed pages ship in 0.5; each plan's limits belong with its numbers |
 | 76, 77 Page titles, analytics events | 0.10 | End of 0.9 | Must cover all 14 plans; 1.0 is fixes only |
 | 78 Photo email link | 0.10 | 0.5 finish line (BG ST-02) | Customer build counts start from it |
 | 79 Email sign-up | 0.10 | End of 0.9, if the email sender is chosen | Waits on the sender and a postal address |
@@ -72,8 +72,8 @@ Only items that move, merge or close are listed; everything else stays where the
 ## Suggested release count
 Six more releases after 0.4: **0.5, 0.6, 0.7, 0.8, 0.9, 1.0.** 0.10 goes away: 71 closes, 72, 74 and 75 join 0.7, and the rest ends 0.9.
 
-- **0.5 The wireframed site:** every page on the revised boards built as front end (plan page in full, build page, step player, story stick sheet, Legal and Privacy, paid preview, resend and corrections as drafts, garage mode, print), plus the data that is ready: lock, steps in phases, part letters, sheet goods, board and sheet layout, catalogue facts and tote brands, common sizes and fixes, shopping list with prices. Sections still waiting on data are UAT-only samples.
-- **0.6 Fill in the guide:** plan content (glance facts, assembly notes, tools, finishing, questions), story stick marks, exploded view and step cameras, angled cuts, moving parts, hardware look, wall inputs; power tool wall, fold-down bench and workbench generators, hidden.
+- **0.5 The wireframed site:** every page on the revised boards built as front end (plan page in full, build page with a sample cutting diagram, step player, Legal and Privacy, paid preview, resend and corrections as drafts, garage mode, print), plus the data that is ready: lock, steps in phases, part letters, sheet goods, board layout, catalogue facts and tote brands, common sizes and fixes, shopping list with prices. Sections still waiting on data are UAT-only samples.
+- **0.6 Fill in the guide:** plan content (glance facts, assembly notes, tools, finishing, questions), the cutting diagram and sheet layout, exploded view and step cameras, angled cuts, moving parts, hardware look, wall inputs; power tool wall, fold-down bench and workbench generators, hidden.
 - **0.7 Money:** paid lock, checkout, purchase record, unlock link, PDF, wiring the paid preview and resend page built in 0.5, one plan-card change, test purchase.
 - **0.8 Woodshop and house:** recessed cuts, tool presets, holes, face frames; four generators, hidden.
 - **0.9 Garden, yard and launch content:** outdoor stock, rafters, curves, bird presets; six generators, hidden; then Legal, titles, analytics events and sign-up across all 14.
@@ -90,11 +90,13 @@ These merges and moves remove about 25 cards across 0.5 to 1.0 if all are taken,
 - Store links carry an affiliate tag only when one is configured, and the one disclosure line shows only then (PE CR-25, PP CR-12).
 
 ## Answered by Robert (2026-12-15)
+- `main` is protected: the Main branch ruleset (ADR 0012) requires `release-gate` and `CI passed` on a PR; admins can bypass for docs-only pushes.
+- Approved moves: the cutting diagram to 0.6 (BG ST-11, Cut-Optimizer ST-02), the server PDF to 0.7, the story stick after 1.0, the photo email into the finish line, one 0.7 plan-card change, the 1.0 test purchase as a QA run, and one 0.6 angled-cut change covering common woodworking angles, not just 45°.
 - Email sender: `donotreply@cutonce.build` (unlock links, resends, sign-up).
 - Umami is self-hosted; session recording is off, heat maps only (SS CR-12 copy updated).
 - The tip jar stays visible as built; HA CR-08 withdrawn.
 - Workbench spec: the concept model built from his bench photos (`c1x-research/concept-models/src/models/file-cabinet-bench.js`, pedestals 14¾ × 24 × 27½ in, his pick on 2026-12-14). The plan still takes the user's own pedestal measurements.
-- Tote brand presets (analyst decision, since Robert said the measurements exist and the repo holds only retailer listing sizes): HDX, Commander and Member's Mark ship as listing sizes, marked unverified, with an estimated lip height, until a measured lip replaces it (TW-D17).
+- Tote brand presets: Robert, "give it your best guess". HDX, Commander and Member's Mark ship in 0.5.0 as listing sizes, marked unverified, with an estimated lip height, until a measured row replaces each (TW-D17, EP-Tote-Wall CR-11).
 
 ## Still with Robert
-- Protecting `main` with required checks: it has no rule today (the release-branch rule requires `CI passed`).
+Nothing as of 2026-12-15.

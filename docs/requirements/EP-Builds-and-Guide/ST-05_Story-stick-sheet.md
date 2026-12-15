@@ -6,10 +6,12 @@
 | Type | Story |
 | Agent | Front end |
 | Status | Tracked on the board |
-| Release | 0.5.0 |
+| Release | After 1.0 (Robert, 2026-12-15) |
 | Size | M |
-| Depends on | ST-01; EP-Site-Shell CR-13 (drafts); EP-Plan-Engine CR-28 (0.6.0) for live marks |
+| Depends on | ST-01; EP-Site-Shell CR-13 (drafts); EP-Plan-Engine CR-28 for live marks |
 | Design refs | `docs/design/revised/StoryStick.dc.html`; release plan item 38 |
+
+> **Moved after 1.0** (Robert, 2026-12-15: "i dont really think the tote wall requires it anyway"). Written and kept for then; not built in 0.5.0.
 
 ## Intent
 To build the printable full-size story stick page at `/:planId/build/story-stick`, strips on US Letter printed at 100% with a 1 in check box, trim and tape lines and the build's marks, so a builder can tape one strip to an upright and mark every rail in one go, because it saves measuring the same heights again and again, and the page is ready for the plan's marks when the engine sends them.
