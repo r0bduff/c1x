@@ -86,16 +86,17 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
    - Must-fix you can fix confidently → fix on the branch, commit, push; CI re-runs and `review`
      waits for it (no local `run-checks`). `FIXED <k>`. If a security fix was made, run
      `security-check` again.
-   - Must-fix that needs a design choice → `record-decision`, `QUESTION`.
+   - Must-fix that needs a design choice → decide it yourself when it is a bug or a test, and write the choice in the PR. Only a choice about scope, cost, data, URLs, the look of the site or security → `record-decision`, `QUESTION` (Robert, 2026-12-15: bugs found in review are fixed in review, not parked).
    - Must-fix too big for here → `SENT BACK`, with exactly what to change.
-   - Should-fix: fix if small; otherwise a follow-up card (`rules.md`, Follow-ups).
-   - Pre-existing: a follow-up card titled `Pre-existing bug found reviewing #<n>: <outcome>`
-     (`rules.md`, Follow-ups); Robert can promote it to a defect. Don't fix it in this PR.
+   - Should-fix and pre-existing bugs: fix them on this branch when small (one or two files, no
+     design choice), and say so in the PR. A bug too big for here becomes a defect (`rules.md`,
+     Bugs found in review), never a Backlog follow-up: Robert's rule, 2026-12-15.
+   - New work the story didn't ask for (not a bug) → follow-up card (`rules.md`, Follow-ups).
    - Notes: mention only.
 
 7. **Post one PR comment** in plain language. First line the verdict (`REVIEW: …`), second line
    `Reviewed commit: <head sha, after your own fixes>` (the next re-review starts from it). Then: each criterion met / not
    met; earlier must-fixes resolved or not (re-review); a findings table sorted by severity
    (`Severity | File:Line | Issue | What happened`; "No findings" if empty); security check result (or
-   "not needed" and why); follow-ups filed (numbers); anything not checked. No findings doesn't mean
+   "not needed" and why); defects and follow-ups filed (numbers); anything not checked. No findings doesn't mean
    no bugs: say what the review didn't cover.
