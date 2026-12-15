@@ -62,6 +62,7 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-21](CR-21_Build-steps-in-phases-with-text.md) | Build steps in phases, with words (→ ST-03, ST-05, ST-08), for release 0.5.0 | Back end | Backlog |
 | [CR-22](CR-22_Part-letters.md) | Every part a builder makes has a letter (→ ST-03, ST-05), for release 0.5.0 | Back end | Backlog |
 | [CR-23](CR-23_Sheet-goods.md) | Plywood and other sheets as stock (→ ST-07), for release 0.5.0 | Back end | Backlog |
+| [CR-24](CR-24_Live-plans-only-with-card-facts.md) | The plans list holds only live plans, with the facts the cards show (→ CR-17), for release 0.4.0 | Back end | Backlog |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

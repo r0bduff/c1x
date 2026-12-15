@@ -57,6 +57,7 @@ Every page of the 0.4.0 site sits inside the same frame: a header with the Plans
 | [ST-08](ST-08_Page-not-found.md) | Page not found | Front end | S | ST-02 |
 | [ST-09](ST-09_Show-us-your-build-hidden-until-1-1.md) | "Show us your build" hidden until 1.1 | Front end | S | ST-08 |
 | [ST-10](ST-10_CI-chore-duplicate-Docker-check-and-time-limit.md) | CI chore: duplicate Docker check and browser-test time limit | Back end | XS | none |
+| [CR-11](CR-11_Plans-menu-is-a-plain-link.md) | "Plans" in the header is a plain link (→ ST-04) | Front end | S | ST-04 |
 
 No golden cases: the epic has no computed values.
 
