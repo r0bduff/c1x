@@ -19,6 +19,11 @@ const COLORS = {
 
 const AUTO_SPIN = 0.18; // radians per second
 const START_ANGLE = -0.5;
+// The hero (EP-Home-and-About/ST-04) sways around the three-quarter front view instead of spinning, and a drag or the
+// scroll can turn it only this far either way, so the front and the handle on the right edge stay in view.
+const SWAY = 0.25; // radians either side of the start angle
+const SWAY_RATE = 0.5; // radians per second of the sway's own cycle
+const TURN_LIMIT = 0.6; // radians either side, from drags and scrolling together
 const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2 };
 const DIMENSIONS: Dimension[] = ['width', 'height', 'depth'];
 // Which dimension lines each view shows (ST-09): the ones that lie across the view, not along the line of sight.
@@ -51,15 +56,25 @@ export interface PartsScene {
   setHidden(hidden: boolean): void;
   /** Slides whatever is pulled out back in (the page closing its pop-up). */
   putBack(): void;
+  /** An element kept on the build's right edge at mid-height as it turns and resizes (the home page's resize handle). */
+  setFollow(element: HTMLElement | null): void;
+  /** Holds the hero's sway still (the handle is hovered, focused or being dragged). */
+  setPaused(paused: boolean): void;
+  /** The build's right edge at mid-height and the build's width on screen, in canvas pixels; null with nothing drawn. */
+  edge(): { x: number; y: number; width: number } | null;
   /** Where the part is on screen, in canvas pixels, or null when it isn't drawn. For browser tests. */
   screenPointOf(id: string): { x: number; y: number } | null;
   dispose(): void;
 }
 
-/** What the page shows for a tapped container (ST-10): the scene moves `popup`, and `picked` says which part (null: none). */
+/**
+ * What the page shows for a tapped container (ST-10): the scene moves `popup`, and `picked` says which part (null: none).
+ * `lost` hears that the browser took the drawing surface away (the page then shows what it shows without 3D).
+ */
 export interface TapTarget {
   popup: HTMLElement;
   picked(id: string | null): void;
+  lost(): void;
 }
 
 /** A touch or click that moves less than this many px is a tap; more is a drag (ST-10). */
@@ -166,9 +181,13 @@ export function createPartsScene(
   let offsetX = 0;
   let targetScale = 1;
 
+  const turn = (by: number) => {
+    extra += by;
+    if (mode === 'hero') extra = Math.min(Math.max(extra, -TURN_LIMIT), TURN_LIMIT);
+  };
   const onScroll = () => {
     const y = window.scrollY;
-    if (lastScrollY !== null) extra += (y - lastScrollY) * 0.006;
+    if (lastScrollY !== null && !reduced) turn((y - lastScrollY) * 0.006); // reduced motion: no scroll-turning
     lastScrollY = y;
   };
   // Tapping (ST-10): a tap on a container slides it out; tapping it again, or anything else, slides it back.
@@ -242,7 +261,7 @@ export function createPartsScene(
     }
     // Once it has gone past the slop it is a drag, even if it ends back where it began.
     if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) >= TAP_SLOP) downAt = null;
-    extra += (e.clientX - dragX) * 0.01;
+    turn((e.clientX - dragX) * 0.01);
     dragX = e.clientX;
     idleUntil = performance.now() + 3000;
   };
@@ -281,8 +300,18 @@ export function createPartsScene(
   }
   if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Skip rendering while off-screen.
+  // The browser took the drawing surface away: the page shows its no-3D picture instead.
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    tap.lost();
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+
+  // Skip rendering while off-screen or in a hidden tab.
   let visible = true;
+  let paused = false;
+  let phase = 0; // the hero's sway: advances only while it is moving, so it resumes where it left off
+  let follow: HTMLElement | null = null;
   const intersectionObserver = new IntersectionObserver(
     ([entry]) => (visible = entry.isIntersecting),
   );
@@ -295,22 +324,50 @@ export function createPartsScene(
     frame = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    if (!visible) return;
+    if (!visible || document.hidden) return;
 
     stage.tick(now);
     place();
 
-    const spinning = mode === 'hero' ? !dragging && now > idleUntil : !touched;
-    if (!reduced && spinning) angle += dt * AUTO_SPIN;
+    let target = angle + extra;
+    if (mode === 'hero') {
+      if (!reduced && !paused && !dragging && now > idleUntil) phase += dt * SWAY_RATE;
+      if (!reduced) target += SWAY * Math.sin(phase);
+    } else if (!reduced && !touched) angle += dt * AUTO_SPIN;
     // Reduced motion lands every move at once, like the scale below; the easing is per frame, so on a slow
     // (software) renderer it would keep the picture changing for seconds after the model is up.
-    rig.rotation.y = reduced ? angle + extra : rig.rotation.y + (angle + extra - rig.rotation.y) * 0.08;
+    rig.rotation.y = reduced ? target : rig.rotation.y + (target - rig.rotation.y) * 0.08;
     rig.position.x = reduced ? offsetX : rig.position.x + (offsetX - rig.position.x) * 0.1;
     const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
     rig.scale.setScalar(Math.max(scale, 0.001));
     renderer.render(scene, camera);
     placeLabels();
     placePopup();
+    placeFollow();
+  }
+
+  // The build's right edge at mid-height on its front face, and its width across the front, on screen. The handle
+  // sits on the first and a drag counts steps in the second.
+  const edgeAt = new THREE.Vector3();
+  function screenOf(x: number, y: number, z: number): { x: number; y: number } {
+    model.localToWorld(edgeAt.set(x, y, z));
+    edgeAt.project(camera);
+    return { x: ((edgeAt.x + 1) / 2) * canvas.clientWidth, y: ((1 - edgeAt.y) / 2) * canvas.clientHeight };
+  }
+  function edge(): { x: number; y: number; width: number } | null {
+    const f = stage.framing;
+    if (!f) return null;
+    camera.updateMatrixWorld();
+    const y = (f.min.y + f.max.y) / 2;
+    const right = screenOf(f.max.x, y, f.max.z);
+    const left = screenOf(f.min.x, y, f.max.z);
+    return { x: right.x, y: right.y, width: Math.abs(right.x - left.x) };
+  }
+  function placeFollow(): void {
+    const at = follow && edge();
+    if (!follow || !at) return;
+    follow.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)`;
+    follow.style.opacity = String(rig.scale.x); // fades with the model, like the labels
   }
 
   // Each label is centred on its line's middle on screen, so it follows the model as it spins and always
@@ -365,6 +422,13 @@ export function createPartsScene(
     setHidden(hidden) {
       targetScale = hidden ? 0 : 1;
     },
+    setFollow(element) {
+      follow = element;
+    },
+    setPaused(value) {
+      paused = value;
+    },
+    edge,
     putBack() {
       if (pulledId) pull(null);
     },
@@ -384,6 +448,7 @@ export function createPartsScene(
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener('scroll', onScroll);
+      canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onRelease);

@@ -27,13 +27,24 @@ export class PlansService {
    * plan id (EP-Home-and-About/ST-01). A failed call is null, never an error.
    */
   defaultBuild(id: string): Observable<ConfigureResponse | null> {
-    let build = this.builds.get(id);
+    return this.buildWith(id, {});
+  }
+
+  /**
+   * A plan's build with these inputs (the rest at their defaults), asked for once per page load for each distinct
+   * set and kept (EP-Home-and-About/ST-04). A caller that stops listening doesn't cancel the call, so a value asked
+   * for twice is never asked of the engine twice. A failed call is null, never an error.
+   */
+  buildWith(id: string, inputs: Record<string, string>): Observable<ConfigureResponse | null> {
+    const some = Object.keys(inputs).length > 0;
+    const key = some ? `${id} ${JSON.stringify(inputs)}` : id;
+    let build = this.builds.get(key);
     if (!build) {
-      build = this.api.configure(id).pipe(
+      build = this.api.configure(id, some ? { inputs } : {}).pipe(
         catchError(() => of(null)),
         shareReplay(1),
       );
-      this.builds.set(id, build);
+      this.builds.set(key, build);
     }
     return build;
   }

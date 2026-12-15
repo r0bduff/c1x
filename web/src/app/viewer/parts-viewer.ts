@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  contentChild,
   ElementRef,
   afterNextRender,
   effect,
@@ -67,6 +68,8 @@ interface Popup {
       </div>
       <button type="button" class="popup-close" aria-label="Close" (click)="close()">&times;</button>
     </div>
+    <!-- Whatever the page puts inside: an element named #follow rides the build's right edge (see below). -->
+    <ng-content />
     @if (empty()) {
       <p class="empty type-body">The model is taking a break. Try again in a moment.</p>
     }
@@ -185,11 +188,22 @@ export class PartsViewer {
   readonly offsetX = input(0);
   /** Scale the model away, e.g. while the home switcher shows a plan that isn't ready. */
   readonly hidden = input(false);
+  /** Holds the hero's sway still (the page's handle is hovered, focused or being dragged). */
+  readonly paused = input(false);
+  /**
+   * Content the page puts inside the viewer and names `#follow` is kept on the build's right edge at mid-height as the
+   * model turns and resizes (EP-Home-and-About/ST-04). The page styles and runs it; the viewer only places it.
+   */
+  private readonly follow = contentChild<ElementRef<HTMLElement>>('follow');
 
   /** `still` mode: the finished drawing as an image, once it has been taken. */
   protected readonly picture = signal<string | null>(null);
-  /** The drawing couldn't start (no WebGL, or three.js didn't download): the same quiet message. */
-  private readonly cannotDraw = signal(false);
+  private readonly noDrawing = signal(false);
+  /**
+   * The drawing couldn't start (no WebGL, or three.js didn't download) or was lost: the same quiet message, and a page
+   * that has a flat drawing to fall back on shows it.
+   */
+  readonly cannotDraw = this.noDrawing.asReadonly();
   /** The extent the labels read: the input's, until a browser test hands the model another through the event below. */
   private readonly labelled = linkedSignal(() => this.extent());
   protected readonly empty = computed(
@@ -278,6 +292,8 @@ export class PartsViewer {
     });
     effect(() => this.scene?.setOffsetX(this.offsetX()));
     effect(() => this.scene?.setHidden(this.hidden()));
+    effect(() => this.scene?.setPaused(this.paused()));
+    effect(() => this.scene?.setFollow(this.follow()?.nativeElement ?? null));
 
     destroyRef.onDestroy(() => {
       this.destroyed = true;
@@ -300,11 +316,14 @@ export class PartsViewer {
           this.open.set(id ? this.describe(id) : null);
           if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
         },
+        lost: () => this.noDrawing.set(true),
       });
       // Whatever the inputs are by now, not when we started.
       scene.setParts(this.empty() ? [] : this.parts(), this.extent());
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
+      scene.setPaused(this.paused());
+      scene.setFollow(this.follow()?.nativeElement ?? null);
       if (this.preset) scene.setView(this.preset); // a button pressed while three.js was downloading
       if (this.mode() === 'still') {
         // Nothing waits between creating the scene and freeing it, so a page of stills holds one drawing surface at a time.
@@ -319,7 +338,7 @@ export class PartsViewer {
       this.canvas().nativeElement.dataset['ready'] = ''; // for browser tests: the model is up
     } catch {
       // shortcut: no retry, since a missing WebGL won't fix itself; a reload tries again.
-      this.cannotDraw.set(true);
+      this.noDrawing.set(true);
     } finally {
       this.starting = false;
     }
@@ -345,6 +364,11 @@ export class PartsViewer {
   protected close(): void {
     this.open.set(null);
     this.scene?.putBack();
+  }
+
+  /** The build's right edge at mid-height and its width, in pixels on the canvas; null until the model is drawn. */
+  edge(): { x: number; y: number; width: number } | null {
+    return this.scene?.edge() ?? null;
   }
 
   /** Turns the model to a preset view (a browser test does it through the canvas's c1x:set-view event). */
