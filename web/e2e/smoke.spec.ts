@@ -8,8 +8,8 @@ async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('app-env-banner')).toBeVisible(); // health has answered; layout is settled
-  // Home's switcher and button only exist once the plan list has answered.
-  if (path === '/') await expect(page.locator('.switcher-row')).toBeVisible();
+  // Home's handle only exists once the plan and its build have answered.
+  if (path === '/') await expect(page.getByRole('slider', { name: 'Bays' })).toBeVisible();
 }
 
 /** How far the page is wider than the screen, in px. 0 = no sideways scroll. */
@@ -76,17 +76,17 @@ test('ST05_AC2 phone menu: every button and link is at least 44 × 44', async ({
   expect(await smallTargets(menu)).toEqual([]);
 });
 
-test('ST05_AC2 home on a phone: words, model and plan switcher stack without overlapping', async ({
+test('ST05_AC2 home on a phone: words, model and caption stack without overlapping', async ({
   page,
   isMobile,
 }) => {
   test.skip(!isMobile, 'phone only');
   await open(page, '/');
-  const [words, model, switcher] = await Promise.all(
-    ['.opener-text', '.stage', '.switcher'].map(async (s) => (await page.locator(s).boundingBox())!),
+  const [words, model, under] = await Promise.all(
+    ['.opener-text', '.stage', '.under'].map(async (s) => (await page.locator(s).boundingBox())!),
   );
   expect(model.y).toBeGreaterThanOrEqual(words.y + words.height);
-  expect(switcher.y).toBeGreaterThanOrEqual(model.y + model.height);
+  expect(under.y).toBeGreaterThanOrEqual(model.y + model.height);
 });
 
 test('ST05_AC3 a 500px wide element fails the sideways-scroll check', async ({ page, isMobile }) => {

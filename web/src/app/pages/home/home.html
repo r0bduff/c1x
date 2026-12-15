@@ -1,71 +1,87 @@
-<!-- 1. Grid opener. Scrolls with the page; nothing pinned, nothing slides over it. -->
+<!-- 1. Grid opener. Scrolls with the page; nothing pinned, nothing slides over it. The header floats over it (no logo of its own). -->
 <section class="opener" aria-label="Intro">
+  <a routerLink="/" class="opener-logo"><img src="brand/cut-once-logo.svg" alt="Cut Once" width="150" height="89"></a>
+
   <div class="opener-text">
-    <span class="type-label eyebrow">Woodworking plans, sized to you</span>
-    <h1 class="title">Build it<br>to fit.</h1>
+    <span class="type-label eyebrow">Woodworking plans, drawn to your numbers</span>
+    <h1 class="title">Build it <br>to fit.</h1>
     <ol id="how" class="steps">
       <li><span class="num">01</span><span><b>Pick a plan</b> to start your build.</span></li>
       <li><span class="num">02</span><span><b>Adjust it</b> to your wall, ceiling and stock.</span></li>
       <li><span class="num">03</span><span><b>Download</b> the cut list, shopping list and steps.</span></li>
     </ol>
     <div class="cta-row">
-      @if (current(); as plan) {
-        @if (plan.id) {
-          <a [routerLink]="['/', plan.id]" class="btn btn-orange btn-big">Configure the {{ plan.name.toLowerCase() }}</a>
-        } @else {
-          <span class="soon-pill">{{ plan.name }} is in the shop.</span>
-        }
-      }
+      <a routerLink="/plans" class="btn btn-orange btn-big">Plan your build</a>
     </div>
   </div>
 
-  <div #stage class="stage" [class.failed]="failed() && !comingPicked()">
-    @if (build(); as shownBuild) {
-      <app-parts-viewer
-        [parts]="shownBuild.parts"
-        [extent]="shownBuild.extent"
-        [failed]="failed()"
-        mode="hero"
-        [offsetX]="wide() ? 48 : 0"
-        [hidden]="comingPicked()"
-        [class.away]="failed() && comingPicked()"
-        [label]="'3D model of the ' + (shown()?.name ?? 'plan').toLowerCase() + (wide() ? '. Drag to turn it.' : '')"
-      />
-    }
-    @if (comingPicked()) {
-      <div class="soon-card">
-        <span class="type-label eyebrow">In the shop</span>
-        <span class="soon-name">{{ current()!.name }}</span>
-        <span class="soon-text">Plan being drawn up now.</span>
-      </div>
-    }
-  </div>
-
-  <div class="switcher">
-    @if (current()) {
-      <div role="group" aria-label="Choose a plan" class="switcher-row">
-        <button type="button" class="arrow" aria-label="Previous plan" (click)="step(-1)">
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>
-        </button>
-        <div class="dots">
-          @for (plan of plans(); track plan.name; let i = $index) {
-            <button
-              type="button"
-              class="dot-btn"
-              [attr.aria-label]="plan.id ? plan.name : plan.name + ' (in the shop)'"
-              [attr.aria-current]="i === planIndex()"
-              (click)="pick(i)"
+  <div class="model">
+    <div #stage class="stage">
+      @if (setup() !== undefined) {
+        <!-- Loading shows nothing yet, so the quiet message doesn't flash. A failure shows the viewer's own message. -->
+        <app-parts-viewer
+          [class.gone]="drawing()"
+          [parts]="shown()?.answer?.parts ?? []"
+          [extent]="shown()?.answer?.extent ?? null"
+          [failed]="!shown()"
+          mode="hero"
+          [paused]="paused()"
+          [label]="
+            '3D model of the ' + setup()?.plan?.name + ', ' + shown()?.answer?.extent?.widthText + ' wide. Drag to turn it.'
+          "
+        >
+          @if (slider(); as s) {
+            <!-- The viewer keeps #follow on the build's right edge; the handle is a slider (HA-D14). -->
+            <div
+              #follow
+              class="handle"
+              role="slider"
+              tabindex="0"
+              [attr.aria-label]="s.input.label"
+              [attr.aria-valuemin]="s.input.min"
+              [attr.aria-valuemax]="s.input.max"
+              [attr.aria-valuenow]="s.value"
+              [attr.aria-valuetext]="s.text"
+              (keydown)="key($event, s.input)"
+              (pointerdown)="down($event)"
+              (pointermove)="move($event, s.input)"
+              (pointerup)="release()"
+              (pointercancel)="release()"
+              (pointerenter)="hovered.set(true)"
+              (pointerleave)="hovered.set(false)"
+              (focus)="focused.set(true)"
+              (blur)="focused.set(false)"
             >
-              <span class="dot" [class.on]="i === planIndex()" [class.live]="plan.id"></span>
-            </button>
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg>
+            </div>
+          }
+        </app-parts-viewer>
+      }
+      @if (drawing(); as d) {
+        <div class="flat">
+          <app-plan-drawing
+            [parts]="d.answer.parts"
+            [view]="d.view"
+            [extent]="d.answer.extent"
+            [summary]="d.answer.summary"
+            [checks]="d.answer.checks"
+            [width]="drawingWidth()"
+          />
+          <p class="type-dimension flat-note">This browser can't show the 3D model, so here is a drawing of the default size.</p>
+        </div>
+      }
+    </div>
+
+    @if (shown(); as s) {
+      @if (!noGl()) {
+        <div class="under">
+          <span class="type-dimension caption" aria-live="polite">{{ figure }}{{ setup()!.plan.name }},&ngsp;<app-length [text]="s.answer.extent!.widthText" /> wide</span>
+          @if (slider()) {
+            <span class="hint">Drag the orange handle, or use the arrow keys, to change the width.</span>
           }
         </div>
-        <button type="button" class="arrow" aria-label="Next plan" (click)="step(1)">
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg>
-        </button>
-      </div>
+      }
     }
-    <span class="type-dimension caption" aria-live="polite">{{ caption() }}</span>
   </div>
 </section>
 

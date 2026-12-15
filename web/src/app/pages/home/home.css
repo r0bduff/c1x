@@ -31,19 +31,20 @@
   background-position: -1px -1px;
 }
 
-.stage {
+/* The Cut Once logo, top left (the header floats over the opener without one). The opener already starts below the
+   UAT banner, so the logo is placed from the opener's own top. */
+.opener-logo {
   position: absolute;
-  inset: 0;
+  z-index: 2;
+  top: 12px;
+  left: max(32px, calc((100% - 1320px) / 2 + 32px));
+  display: block;
 }
 
-/* The "taking a break" message sits where the model would, clear of the words. */
-.stage.failed {
-  /* Where the words end: their left edge plus their 480px column. */
-  left: calc(max(32px, (100% - 1320px) / 2 + 32px) + 480px);
-}
-
-app-parts-viewer.away {
-  visibility: hidden;
+.opener-logo img {
+  display: block;
+  width: 150px;
+  height: auto;
 }
 
 .opener-text {
@@ -57,13 +58,6 @@ app-parts-viewer.away {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  /* Let drags pass through the empty space around the words to the model. */
-  pointer-events: none;
-}
-
-.opener-text a,
-.opener-text ol {
-  pointer-events: auto;
 }
 
 .title {
@@ -101,81 +95,50 @@ app-parts-viewer.away {
   gap: var(--space-16);
   align-items: center;
   flex-wrap: wrap;
-  /* Held open while the plan list loads, so the words don't jump. */
   min-height: 52px;
 }
 
-.soon-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 26px;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-pill);
-  color: var(--graphite);
-  font-weight: 600;
-}
-
-.soon-card {
+/* The model sits right of the words on wide screens (below 900px it follows them). Its canvas is the stage, so the
+   camera frames the build in that space and backs off as the build grows. */
+.model {
   position: absolute;
-  left: calc(50% + 120px);
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1;
+  top: 96px; /* clear of the floating header */
+  bottom: 40px;
+  right: 0;
+  /* Where the words end: their left edge plus their 480px column. */
+  left: calc(max(32px, (100% - 1320px) / 2 + 32px) + 480px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  text-align: center;
-  padding: 32px var(--space-40);
-  border: 2px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--paper);
 }
 
-.soon-name {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 44px;
-  line-height: 1;
-  text-transform: uppercase;
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
-.soon-text {
-  color: var(--graphite);
+app-parts-viewer.gone {
+  display: none;
 }
 
-.switcher {
+/* The orange handle (HA-D14): the viewer places it on the build's right edge; opacity 0 until it has. */
+.handle {
   position: absolute;
-  left: calc(50% + 120px);
-  bottom: 84px;
-  transform: translateX(-50%);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.switcher-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.arrow {
+  top: 0;
+  left: 0;
   width: 44px;
   height: 44px;
-  border: 0;
+  opacity: 0;
+  display: grid;
+  place-items: center;
   border-radius: var(--radius-pill);
-  background: var(--paper-tint);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  background: var(--orange);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 25%, transparent);
+  cursor: ew-resize;
+  touch-action: none; /* a finger on the handle resizes; it never scrolls the page */
 }
 
-.arrow path {
+.handle path {
   fill: none;
   stroke: var(--ink);
   stroke-width: 2;
@@ -183,43 +146,47 @@ app-parts-viewer.away {
   stroke-linejoin: round;
 }
 
-.dots {
-  display: flex;
-  align-items: center;
+.handle:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
-.dot-btn {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  display: inline-flex;
+.flat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  gap: var(--space-16);
+  padding: var(--space-16);
 }
 
-.dot {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: var(--border-strong);
-  transition: width 220ms, background 220ms;
+.flat-note {
+  margin: 0;
+  max-width: 420px;
+  text-align: center;
+  color: var(--graphite);
 }
 
-.dot.live {
-  background: var(--blade);
-}
-
-.dot.on {
-  width: 28px;
-  background: var(--orange);
+.under {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+  text-align: center;
 }
 
 .caption {
   color: var(--ink);
+  white-space: pre-wrap; /* the two spaces after "Fig. 1" */
+}
+
+.hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--graphite);
 }
 
 /* ---------- 2. Everything after the opener ---------- */
@@ -332,28 +299,23 @@ app-parts-viewer.away {
     font-size: 72px;
   }
 
-  /* Full width, and a finger goes straight through to the page (ST-03 requirement 7). */
-  .stage,
-  .stage.failed {
+  /* Full width below the words. The canvas lets a vertical swipe scroll the page (touch-action: pan-y), so the
+     model takes touches without trapping them. */
+  .model {
     position: relative;
     inset: auto;
-    height: 360px;
     margin-inline: calc(-1 * var(--space-24));
-    pointer-events: none;
   }
 
-  .soon-card {
-    left: 50%;
-    padding: 32px;
+  .stage {
+    flex: none;
+    height: 360px;
   }
 
-  .switcher {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    transform: none;
-    /* Held open while the plan list loads: arrows, gap and caption. */
-    min-height: 74px;
+  .under {
+    padding-inline: var(--space-24);
+    /* Held open while the plan loads: caption and hint. */
+    min-height: 68px;
   }
 
   .plans,
@@ -367,11 +329,5 @@ app-parts-viewer.away {
 
   .big-h2 {
     font-size: 44px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot {
-    transition: none;
   }
 }

@@ -5,7 +5,7 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'C1X',
+    title: 'Woodworking Plans, Drawn to Your Numbers · Cut Once',
     loadComponent: () => import('./pages/home/home').then((m) => m.Home),
   },
   {

@@ -4,7 +4,7 @@
   }
 }
 
-<app-site-header />
+<app-site-header [floating]="atHome()" />
 
 <!-- The router swaps the current page in here based on the URL (see app.routes.ts). -->
 <router-outlet />
