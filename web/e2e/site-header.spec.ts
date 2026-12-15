@@ -16,6 +16,12 @@ async function open(page: Page, path = '/'): Promise<void> {
   await expect(header(page)).toBeVisible();
 }
 
+/**
+ * Home floats its header over the opener (EP-Home-and-About/ST-04), with no logo. The measurements of the header sitting
+ * in the page are taken on Home too, so these put it back in the page first.
+ */
+const sitInPage = (page: Page) => header(page).evaluate((el) => el.classList.remove('floating'));
+
 /** One computed style of an element, e.g. style(link, 'color'). */
 const style = (el: Locator, prop: string) =>
   el.evaluate((node, p) => getComputedStyle(node).getPropertyValue(p), prop);
@@ -57,6 +63,7 @@ test('ST03_AC1 desktop: logo left; Home · Plans · About and an orange button r
 }) => {
   test.skip(isMobile, 'desktop only');
   await open(page);
+  await sitInPage(page);
   const logo = header(page).getByRole('link', { name: 'Cut Once' });
   const bar = header(page).getByRole('navigation', { name: 'Main' });
   const links = bar.locator('a.link');
@@ -134,6 +141,7 @@ test('ST03_AC2 phone: only the logo and Menu show; Menu opens the links and the 
 }) => {
   test.skip(!isMobile, 'phone only');
   await open(page);
+  await sitInPage(page);
   const menu = header(page).getByRole('button', { name: 'Menu' });
   const content = page.locator('main, app-home').first();
 
@@ -356,6 +364,7 @@ test('ST03_AC1 keyboard: Tab reaches the logo, links and button in reading order
 }) => {
   test.skip(isMobile, 'desktop only (the phone menu is tapped)');
   await open(page);
+  await sitInPage(page);
   const order: string[] = [];
   for (let i = 0; i < 6; i++) {
     await page.keyboard.press('Tab');

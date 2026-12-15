@@ -103,6 +103,24 @@ describe('App', () => {
     expect(banner(el)?.textContent?.trim()).toBe('UAT · 0.3.0-rc.2 · a1b2c3d');
   });
 
+  it('HomeST04_Req2 the header floats over the Home opener and sits in the page everywhere else', async () => {
+    const { fixture, el } = await render('/', (req) => req.flush(production));
+    const header = () => el.querySelector('app-site-header header')!;
+    await TestBed.inject(Router).navigateByUrl('/'); // a first navigation to Home ends on Home
+    fixture.detectChanges();
+    expect(header().classList).toContain('floating');
+
+    await TestBed.inject(Router).navigateByUrl('/tote-wall');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(header().classList).not.toContain('floating');
+
+    await TestBed.inject(Router).navigateByUrl('/?from=link');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(header().classList).toContain('floating');
+  });
+
   it('ST04_AC2 in production shows no banner and "v0.3.0" in the footer', async () => {
     const { el } = await render('/', (req) => req.flush(production));
 
