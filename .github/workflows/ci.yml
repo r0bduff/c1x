@@ -227,3 +227,15 @@ jobs:
         run: |
           docker compose -f docker-compose.uat.yml --env-file .env.uat logs app | tail -40 || true
           docker compose -f docker-compose.uat.yml --env-file .env.uat down -v || true
+
+  # The one check the release branch's protection requires (DF-002: a PR merged on a CI run older
+  # than its base). Matrix and skipped jobs change their check names, so they can't be required one by one.
+  ci-passed:
+    name: CI passed
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs: [changes, api, web, e2e, api-client, release-scripts, uat-stack]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped on purpose
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1

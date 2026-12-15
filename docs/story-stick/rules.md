@@ -72,8 +72,8 @@ Agents never:
 
 ## Follow-ups
 
-Work found during a build or review that the story didn't ask for, or a should-fix the review didn't
-fix, becomes a **follow-up card**, not a requirement file: no `create-story`, no PR, no epic reading.
+New work found during a build or review that the story didn't ask for (not a bug: see below)
+becomes a **follow-up card**, not a requirement file: no `create-story`, no PR, no epic reading.
 - `gh issue create --title "Follow-up from #<n>: <short outcome>" --body-file <file>`: what's wrong
   or missing, where (file and line), why it matters, the suggested fix, and "Card: #<n>".
 - `board.sh add <new>`, `board.sh set <new> "Card type" Story`, `board.sh status <new> backlog`.
@@ -81,6 +81,19 @@ fix, becomes a **follow-up card**, not a requirement file: no `create-story`, no
 - List its number in the PR comment or recap.
 Robert turns one into a real story with `create-story` when he wants it built; `claim` refuses a
 card with no spec, so a follow-up can't be built by accident.
+
+## Bugs found in review
+
+A bug is code or a test that doesn't do what a story, a decision, `REVIEW.md` or the golden cases
+say, whether this PR added it or not. Robert's rule (2026-12-15): bugs are fixed, never parked.
+- Small (one or two files, no design choice): fix it on the PR under review and say so in the PR.
+- Too big: add `docs/requirements/defects/DF-NNN_<Name>.md` on the PR's branch (the `defect`
+  template: found in, repro, expected, actual, the golden case that should have caught it). After
+  the merge, file its card with `file-issue`: Type Defect, the open release, Status **Ready**, so the
+  loop builds it next. No question to Robert, no Backlog.
+- If that bug keeps the PR from merging (CI red), put the defect file in its own docs-only PR into
+  the release branch instead, merge it once CI is green, file the card Ready, and move the blocked
+  card to In progress pointing at the defect.
 
 ## Questions
 

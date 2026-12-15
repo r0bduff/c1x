@@ -21,6 +21,12 @@
 #   run-loop.sh stop             ask every worker to stop after its current step
 #   run-loop.sh status           which workers run, on which card, and the last lines of the log
 set -euo pipefail
+# Bash reads a script while it runs, so a pull mid-run garbles a running worker ("d: command not
+# found", 2026-12-15). Every run executes a private copy instead; workers started from it inherit that.
+if [ -z "${STORY_STICK_COPY:-}" ]; then
+  copy="$(mktemp)"; cp "$0" "$copy"
+  STORY_STICK_COPY=1 exec bash "$copy" "$@"
+fi
 
 ROOT="$(git rev-parse --show-toplevel)"
 STATE="$ROOT/.uat/loop"
@@ -260,7 +266,7 @@ PY
 }
 
 run_step() {  # run_step <kind> "<n> [<n>...]" <version>: several cards only for a batch build
-  local kind="$1" cards="$2" n="${2%% *}" model prompt stamp log agent pr tier="" effort=high c
+  local kind="$1" cards="$2" n="${2%% *}" model prompt stamp log agent pr tier="" effort=high c extra=()
   if [ "$kind" = review ]; then
     pr="$(pr_for "$n" "$3")"
     if [ -n "$pr" ]; then tier="$(review_tier "$n" "$pr")"; else tier=full; fi  # no open PR: the skill finds a merged one
@@ -268,6 +274,8 @@ run_step() {  # run_step <kind> "<n> [<n>...]" <version>: several cards only for
     model=opus; effort="$(review_effort "$n" "$pr")"   # Opus at every size; the effort follows the card's size
   else
     model=sonnet; effort=medium; prompt="/build $cards"
+    # Headless builds used to stop after the claim step's report, or lose board.sh after a `cd web`.
+    extra=(--append-system-prompt "Do every step of the build skill in this one session, through the open PR and the card move to In review; a step's report is not your final answer. Keep the shell in $WORK: run commands elsewhere in a subshell, like (cd web && npx ng test), and cd back to $WORK before any board.sh call.")
     for c in $cards; do   # the batch gets the strongest model and effort any of its cards asks for
       [ "$(model_for "$c")" = opus ] && model=opus
       case "$("${BOARD[@]}" get "$c" Size | tr '[:lower:]' '[:upper:]')" in XS|S) ;; *) effort=high ;; esac
@@ -281,7 +289,7 @@ run_step() {  # run_step <kind> "<n> [<n>...]" <version>: several cards only for
   agent="loop-$stamp-$kind-$n"; LIMIT_LOG=""
   local before=""; [ "$kind" = build ] && for c in $cards; do before="$before $c=$("${BOARD[@]}" get "$c" "Claimed by")"; done
   ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/build;/review" \
-      "${CLAUDE[@]}" -p "$prompt" --model "$model" --effort "$effort" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
+      "${CLAUDE[@]}" -p "$prompt" ${extra[@]+"${extra[@]}"} --model "$model" --effort "$effort" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
       --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$kind #$n: session ended with exit $? (see its log)"
   log_usage "$log" "$kind" "$n" "$model/$effort${tier:+/$tier}"
   hit_limit "$log" && LIMIT_LOG="$log"
