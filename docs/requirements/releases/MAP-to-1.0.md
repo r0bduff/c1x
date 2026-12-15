@@ -19,7 +19,7 @@ Combined card review, 2026-12-15. Applied on Robert's go-ahead the same day (the
 | Step camera, exploded offsets (12) and the exploded view (27) | 0.6, BG ST-06 and ST-07; the plan page's exploded still is a UAT-only sample until then (PP CR-10) | Nothing else uses them (CR-21 Req 12 already says so) |
 | Bevel along a board (28, 0.6) and angles across a board (60, 0.9) | One angled-cut change in 0.6 | Same cut math; clipped corners already draw tapers |
 | Grooves, dados, stepped rabbets (50, 52, 0.8), birdsmouth notches (65, 0.9), half laps (67, 0.9) | One recessed-cut change in 0.8, reused by 0.9 | The engine has three cut kinds today (Hole, Slot, Clip); add the family once |
-| Catalogue facts (#213), tote brands (21), tool presets (49), bird presets (69) | #213 in 0.5 with the tote brand rows; later presets are data rows | One mechanism, three data sets |
+| Catalogue facts (#213), tote brands (21), tool presets (49), bird presets (69) | #213 in 0.5 (EP-Plan-Engine CR-34, shown by EP-Plan-Page CR-11) with the tote brand rows; later presets are data rows | One mechanism, three data sets |
 | Server PDF (35) and the order number on it (43, 0.7) | PDF in 0.7 (BG ST-08); the plan page's PDF box is a UAT-only draft from 0.5 (PP CR-13) | Built once with the lock and order number in place |
 | Plan cards: cents prices, first-build price and badge, test-built stamp (75), Unlock button (72), 3D on paid cards (74) | One plan-card change in 0.7, with the paid preview (44) | Cards already changed in 0.4 (CR-07); avoids two more reworks |
 | Test purchase in 0.7 (45) and again at 1.0 (81) | 45 is the card; 81 is a QA checklist run | 81 changes no code |
@@ -36,9 +36,9 @@ Only items that move, merge or close are listed; everything else stays where the
 |---|---|---|---|
 | CR-12 privacy names the traffic stats | no release | 0.4 | The Legal page says "no analytics" while Umami runs on every page |
 | DF-003, DF-004 | 0.5 / after 1.0 | 0.4 | Bugs in built stories; Robert's rule is fix, don't park |
-| Tip card "The tip jar opens soon." (HA-D8) | 0.4 | Hidden until the tip link exists (0.7) | No "coming soon" anywhere; a small change to the coffee card |
-| 9 Product rules file | no card | Docs PR before 0.5 stories | Docs only, so no UAT deploy |
-| #213 catalogue facts + 21 tote brands | no release / 0.5 | 0.5, one story | Tote brand rows wait on Robert's measurements |
+| Tip card "The tip jar opens soon." (HA-D8) | 0.4 | Stays visible as built (Robert, 2026-12-15) | CR-08 withdrawn; Robert adds the tip link when he has it |
+| 9 Product rules file | no card | Done: [PRODUCT-RULES.md](../PRODUCT-RULES.md) | Docs only, so no UAT deploy |
+| #213 catalogue facts + 21 tote brands | no release / 0.5 | 0.5, EP-Plan-Engine CR-34 and EP-Plan-Page CR-11 | Tote brand rows wait on Robert's measurements |
 | 12 Step camera, exploded offsets | 0.5 | 0.6 (BG ST-06) | Used first by the exploded view |
 | 15 Cut list with letters | 0.5 | 0.5, on the build page (BG ST-01) | The build page moved into 0.5 with the wireframed site |
 | 18 File cabinet workbench | 0.5 | 0.6 | Waits on Robert's spec; hidden until 1.0 either way |
@@ -86,12 +86,15 @@ These merges and moves remove about 25 cards across 0.5 to 1.0 if all are taken,
 ## Decided by the analysts (Robert, 2026-12-15: high-level decisions only)
 - Jump pills stay 40 px drawn with a 44 px touch area (SS-D17).
 - Plan id `drill-battery-wall` is kept.
-- The tip card hides until the tip link exists (EP-Home-and-About CR-08).
 - 0.5 pages are built from the revised boards and the design system now in `docs/design/revised/` and `docs/design/system/`; unfinished sections are UAT-only samples (SS-D18, SS-D19, PP-D15). Save and Fit to my space aren't built.
 - Store links carry an affiliate tag only when one is configured, and the one disclosure line shows only then (PE CR-25, PP CR-12).
 
+## Answered by Robert (2026-12-15)
+- Email sender: `donotreply@cutonce.build` (unlock links, resends, sign-up).
+- Umami is self-hosted; session recording is off, heat maps only (SS CR-12 copy updated).
+- The tip jar stays visible as built; HA CR-08 withdrawn.
+- Workbench spec: the concept model built from his bench photos (`c1x-research/concept-models/src/models/file-cabinet-bench.js`, pedestals 14¾ × 24 × 27½ in, his pick on 2026-12-14). The plan still takes the user's own pedestal measurements.
+- Tote brand presets (analyst decision, since Robert said the measurements exist and the repo holds only retailer listing sizes): HDX, Commander and Member's Mark ship as listing sizes, marked unverified, with an estimated lip height, until a measured lip replaces it (TW-D17).
+
 ## Still with Robert
-- The email sender (unlock links, resends, review emails, sign-up).
-- The workbench spec and the tote brand measurements.
 - Protecting `main` with required checks: it has no rule today (the release-branch rule requires `CI passed`).
-- CR-12: is Umami self-hosted, and does the session recorder mask what people type?

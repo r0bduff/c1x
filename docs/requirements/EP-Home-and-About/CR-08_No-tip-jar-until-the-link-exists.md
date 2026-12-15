@@ -6,9 +6,11 @@
 | Type | Change request → ST-02 (built), touches EP-Site-Shell/ST-05's footer button |
 | Agent | Front end |
 | Size | XS |
-| Status | Proposed (combined card review, 2026-12-15); waits on Robert's yes |
+| Status | Withdrawn (Robert, 2026-12-15: "not hidden. I'll get a link for it eventually") |
 | Release | 0.4.0 |
 | Design refs | HA-D8 (superseded by this change), PP-D14, HA-D12 |
+
+> **Withdrawn.** Robert chose to keep the tip jar visible as built (EP-Home-and-About ST-02). Kept for the record; not built.
 
 ## Intent
 To keep the site from promising anything that isn't live, every tip jar stays hidden until the tip link is set, because Robert's rule since 2026-12-14 is that nothing on the site says "coming soon".

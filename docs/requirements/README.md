@@ -3,6 +3,7 @@
 How C1X work is specified and handed to build agents. Robert owns these documents; Claude drafts them with him; back-end and front-end Claude Code agents build from them.
 
 **Start here if you are a build agent:** read [`BUILD-ORDER.md`](BUILD-ORDER.md), then the [Agent rules](#agent-rules) below.
+Product-wide rules (plans, prices, store links, paid plans) are in [`PRODUCT-RULES.md`](PRODUCT-RULES.md); a story that touches one links the rule.
 
 ## Layout
 
