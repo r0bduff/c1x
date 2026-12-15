@@ -28,7 +28,7 @@ This story is complete when the step player shows every step of the configure re
 3. **Model.** The viewer's step playback (CR-16) shows the build up to this step with this step's parts highlighted. View buttons: Front, Side, Top, Reset view, and "Show finished" (holds while pressed, or toggles on touch). Moving to a step animates its new parts in unless reduced motion is on.
 4. **Moving.** Back and Next, left and right arrow keys, and a horizontal swipe on the card (not on the model, which keeps drag-to-turn). The step number is announced to screen readers ("Step 4 of 23").
 5. **Screen awake.** While the player is open and visible, it holds a Screen Wake Lock where the browser supports it, and lets it go when hidden or closed. Without support, nothing shows.
-6. **Finished screen.** After the last step: "Finished: your {short name}" (plan name until CR-27's short name), the model finished, "Your next build" with up to two live paid plans from the plans list and "See the plan", the coffee card (hidden while the tip link isn't set), the size stamp ("Built for: …") and "Back to the build guide".
+6. **Finished screen.** After the last step: "Finished: your {short name}" (plan name until CR-27's short name), the model finished, "Your next build" with up to two live paid plans from the plans list and "See the plan", the coffee card as built (EP-Home-and-About ST-02), the size stamp ("Built for: …") and "Back to the build guide".
 7. **WebGL fails.** The card still works with the board's line that each step lists the parts it uses.
 8. **Phones first.** Checked at 375 × 812 with touch, in portrait and landscape, and 1280 × 800.
 9. Not in this change: saving progress and "Pick up at step N?" (ST-04), garage mode itself (ST-04), the exploded view (0.6.0).
