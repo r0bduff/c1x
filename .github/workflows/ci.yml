@@ -83,7 +83,7 @@ jobs:
     needs: changes
     if: ${{ always() && ((github.event_name == 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true')) || (github.event_name != 'pull_request' && inputs.browser-tests)) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25 # setup included: the browser install's apt download once took 9 min on its own
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -102,7 +102,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npx playwright test --project=${{ matrix.size }}
-        timeout-minutes: 10 # EP-Site-Shell/ST-10: a stuck browser test stops after 10 minutes
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }} # screenshots of every screen, plus traces of any failure
         with:
