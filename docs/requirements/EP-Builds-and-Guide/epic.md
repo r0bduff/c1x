@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Stories 1 to 5 written for 0.5.0 (2026-12-15, Robert's go-ahead: the wireframed site is built in 0.5.0, wired up later). Stories 6 to 8 are outlined. |
-| Release | 0.5.0 (stories 1 to 5), 0.6.0 (stories 6 and 7), 0.7.0 (story 8, the PDF) |
+| Status | Stories 1 to 5 written for 0.5.0 (2026-12-15, Robert's go-ahead: the wireframed site is built in 0.5.0, wired up later). Stories 6 to 10 written 2026-12-15 for 0.6.0 and 0.7.0. |
+| Release | 0.5.0 (stories 1 to 5), 0.6.0 (stories 6, 7 and 10), 0.7.0 (stories 8 and 9, the PDF) |
 | Branch | none: stories use their release branch (RP-D22) |
 | Agents | Front end, Back end |
 | Key | `BG` |
@@ -46,22 +46,24 @@ Everything the guide shows already comes out of one call. The build page makes t
 | ST-03 | [Step player](ST-03_Step-player.md) | Front end | M | 0.5.0 | MV CR-16 playback | 25 |
 | ST-04 | [Step progress and garage mode](ST-04_Step-progress-and-garage-mode.md) | Front end | S | 0.5.0 | ST-02, ST-03, SS CR-13 | 25, 34 |
 | ST-05 | [Story stick sheet](ST-05_Story-stick-sheet.md) | Front end | M | 0.5.0 (marks live with PE CR-28 in 0.6.0) | ST-01 | 38 |
-| ST-06 | Engine: a camera view per phase and exploded-view offsets per part (outline) | Back end | S | 0.6.0 | EP-Plan-Engine CR (→ CR-21) | 12, 27 |
-| ST-07 | Exploded view in the viewer and on the plan page (outline) | Front end | M | 0.6.0 | EP-Model-Viewer CR (→ ST-02, CR-16); fills PP CR-10's exploded still | 27 |
-| ST-08 | PDF of your size, built on the server (outline; split in two when written) | Back end | L | 0.7.0 | Configure pipeline; wires PP CR-13's PDF box | 35 |
+| ST-06 | [Step views and exploded offsets](ST-06_Step-views-and-exploded-offsets.md) | Back end | S | 0.6.0 | EP-Plan-Engine ST-03, CR-21 | 12, 27 |
+| ST-07 | [Exploded view and step camera views](ST-07_Exploded-view-and-step-camera.md) | Front end | M | 0.6.0 | EP-Model-Viewer ST-02, CR-16; ST-02, ST-03; fills PP CR-10's exploded still | 27 |
+| ST-08 | [PDF of your size, built on the server](ST-08_PDF-of-your-size.md) | Back end | M | 0.7.0 | Configure pipeline, CR-20; the download is wired by EP-Paid-Plans ST-03 | 35 |
+| ST-09 | [Pictures in the PDF](ST-09_PDF-pictures.md) | Back end | M | 0.7.0 | ST-08, ST-06 | 35 |
+| ST-10 | [Wall-hung plans in the guide: anchoring steps and load limits](ST-10_Wall-hung-plans-in-the-guide.md) | Front end | S | 0.6.0 | ST-02, ST-03, ST-04; EP-Plan-Engine CR-32 | 32 |
 
 Notes:
 - **When the guide is live.** ST-01 Req 1: the build page, its links from the plan page and the step player are live for a plan once its configure response has step captions (PE CR-21) and a board layout (Cut-Optimizer ST-01). Before then they are UAT-only drafts. This replaces PP-D14's "no Plan → Build row until the guide exists" (PP-D15).
 - **Progress key.** `c1x-steps:<plan id>@<version>?<the address query>` (ST-04). Not a build id: there are no build records in 1.0.
 - **The story stick.** ST-05 draws whatever `storyStick` the engine sends; EP-Plan-Engine CR-28 (0.6.0) adds the tote wall's marks, so no tote-wall code lives in `web/`.
-- **ST-08, the PDF.** `POST /api/v1/plans/{id}/pdf` with the same inputs as configure; QuestPDF's license gets checked before the first sale. It answers 404 for anything CR-20 doesn't release, so the 0.7 lock can sit in front of it without a rewrite. The email half waits on the email sender (open with Robert).
+- **ST-08 and ST-09, the PDF.** `POST /api/v1/plans/{id}/pdf` with the same inputs as configure; QuestPDF's license is checked before merge. It answers 404 for anything CR-20 doesn't release, and EP-Paid-Plans ST-01's lock sits in front of it. Emailing it is EP-Paid-Plans ST-04 (sender `donotreply@cutonce.build`, Robert 2026-12-15).
 - **Merged in, not separate:** the tip card, the photo email link and the print stylesheet ride in ST-02.
 
-## 0.6.0 work that belongs to other epics
-These are on the release plan for 0.6.0 but aren't build-guide work. They need homes in their own epics when Robert approves them:
-- Bevel cut along a board (item 28), wall inputs (item 32), moving parts data (item 31): EP-Plan-Engine change requests.
-- Hardware look and round shapes for reference parts (item 30), moving parts in the viewer (item 31): EP-Model-Viewer change requests.
-- Power tool and battery wall generator (item 29) and fold-down bench generator (item 33): one plan epic each, like EP-Tote-Wall. Both are wall-hung, so each needs its load limit and an anchoring step that can't be skipped (Robert, 2026-12-15).
+## 0.6.0 and 0.7.0 work in other epics (written 2026-12-15)
+- Angled cuts, hardware and round parts, moving parts, wall inputs with the load limit and anchoring step: EP-Plan-Engine CR-29 to CR-32. Prices with cents and the buy panel's facts: CR-33 (0.7.0).
+- Moving parts, bevels, round parts, hardware and context parts in the viewer: EP-Model-Viewer CR-17 and CR-18.
+- Plans: EP-Power-Wall, EP-Fold-Down-Bench, EP-File-Cabinet-Workbench (0.6.0, hidden until 1.0). Both wall-hung plans carry a load limit and anchoring steps (Robert, 2026-12-15).
+- Money: EP-Paid-Plans (0.7.0) wires the PDF download, the buy panel, resend and corrections that 0.5.0 drew.
 
 ## Withdrawn from the 2026-12-06 outline
 | Was | Now | Why |
