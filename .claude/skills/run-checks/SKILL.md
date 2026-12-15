@@ -14,6 +14,11 @@ Arguments: $ARGUMENTS — none, or `all` to run every check whatever changed.
 
 ## Steps
 
+**Run `bash .claude/scripts/checks.sh` (or `... checks.sh all`).** It does steps 3 to 7 below: it prints
+one line per check and the receipt block, writes the receipt, and on a failure names the check, its full log
+under `.uat/checks/` and the error lines. Open that log only for the lines you need. The steps below say
+what it does, and are the fallback if the script can't run.
+
 1. **Commands come from config, never memory**: `checks` in `.claude/story-stick.json`, in order.
    Empty or missing → `NOT CONFIGURED`. Say so plainly; never call that a pass.
 2. **Commit first.** Uncommitted changes mean the receipt would prove nothing. If
