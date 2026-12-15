@@ -157,6 +157,7 @@ export class PlanSettings {
   }
 }
 
-function defaultText(i: PlanInput): string | undefined {
+/** The plan's default for an input as text; none for an input with no default. */
+export function defaultText(i: PlanInput): string | undefined {
   return i.type === 'repeating-group' || i.default === null ? undefined : String(i.default);
 }
