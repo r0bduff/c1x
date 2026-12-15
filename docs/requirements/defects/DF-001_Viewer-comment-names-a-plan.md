@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | Open |
+| Status | Fixed |
 | Severity | Blocker |
 | Found in | EP-Model-Viewer/ST-09 (#55, PR #106) |
 | Found in build | `release/0.3.0` at `d77451f`, no rc: *Deploy to UAT* run 48364981540 failed, so UAT stayed on 0.3.0-rc.18 |
-| Fixed in build | – (filled when fixed) |
+| Fixed in build | `release/0.3.0` by PR #110 (`e44de12`); shipped in 0.3.0 |
 | Found by | Review agent (Story Stick loop), 2026-12-09 |
 | Card | #109 |
 | Golden case that should have caught it | none needed: the existing check ST02_AC5 (`web/scripts/viewer-generic.test.mjs`) does catch it, but it wasn't in the loop's check list, so neither the build nor the review ran it before merging |

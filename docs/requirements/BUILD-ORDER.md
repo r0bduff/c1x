@@ -80,6 +80,6 @@ Gate TW-G2 (row 14) can use C3/C4 to review the model.
 | Order | Epic | Notes |
 |---|---|---|
 | 15 | [EP-Plan-Page](EP-Plan-Page/epic.md) (front end) | Release **0.4.0**. The plan page: settings from the plan's inputs, live model, address, Checks, share link, limit box, wireframes. Folds in EP-Configurator's outline (PP-D1); [EP-Configurator ST-07](EP-Configurator/ST-07_Fractions-on-screen.md) stays. Needs engine CR-16, CR-18, CR-19 (EP-Plan-Engine) and CR-07, CR-08 (EP-Tote-Wall). |
-| 16 | [EP-Builds-and-Guide](EP-Builds-and-Guide/epic.md) (both) | Build records, guide endpoint, interactive guide, device progress. |
-| 17 | [EP-Cut-Optimizer](EP-Cut-Optimizer/epic.md) (back end) | Board layouts on chosen stock lengths, cached by cut-list hash. |
-| – | Later | Fit-within suggestions, print pack (PDF + 2D views), accounts and paid plans, plan #2. |
+| 16 | [EP-Builds-and-Guide](EP-Builds-and-Guide/epic.md) (both) | Build guide (step player, build page, exploded view, server PDF) in 0.6.0; build records with short ids after 1.0. See the epic's Release split. |
+| 17 | [EP-Cut-Optimizer](EP-Cut-Optimizer/epic.md) (back end) | Board and sheet layouts in 0.5.0 (ST-01, ST-02); sheet drawing in 0.8.0; full optimizer (chosen stock lengths, cached by cut-list hash) after 1.0. |
+| – | Later | Releases 0.5.0 to 1.0.0 follow the release plan to 1.0: payments in 0.7.0, the 13 paid plans built hidden in 0.5.0 to 0.9.0, all 14 plans on sale at 1.0.0. After 1.0: build records, bundles, the build gallery, drawings part 2, full cut optimizer, fit-within suggestions. |

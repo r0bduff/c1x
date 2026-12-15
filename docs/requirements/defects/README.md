@@ -4,4 +4,4 @@ Site-wide defect log. One file per defect: `DF-NNN_<Short-name>.md`, numbered in
 
 Every fix adds a golden case (or test) that would have caught the defect.
 
-No defects logged yet.
+Each defect's status lives only in its own file's Status row.
