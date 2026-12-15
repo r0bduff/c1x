@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 
 /**
  * "Share link" and its panel (EP-Plan-Page/ST-06): the design's address, copied in one press. The address is read from
@@ -25,6 +25,14 @@ export class ShareLink {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   private readonly addressBox = viewChild.required<ElementRef<HTMLElement>>('addressBox');
   private timer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    // Leaving the page (browser Back) while open removes the dialog without a close event: unlock scroll anyway.
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.timer);
+      this.closed();
+    });
+  }
 
   protected open(): void {
     this.address.set(this.doc.location.href);
