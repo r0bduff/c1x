@@ -216,6 +216,8 @@ reset_in() {  # reset_in <log>: seconds to wait before trying again
   if [ -z "$t" ]; then
     t="$(grep -oiE 'resets? (at )?[0-9]{1,2}(:[0-9]{2})? ?[ap]m' <<< "$text" | tail -n 1 | sed -E 's/^[Rr]esets? (at )?//' || true)"
     [ -n "$t" ] && t="$(date -d "$t" +%s 2>/dev/null || true)"
+    # "resets 3am" said at 11pm means tomorrow's 3am, not this morning's.
+    [ -n "$t" ] && [ "$t" -le "$now" ] && [ $(( now - t )) -gt 300 ] && t=$(( t + 86400 ))
   fi
   if [ -n "$t" ] && [ "$t" -gt "$now" ]; then echo $(( t - now + LIMIT_SLACK )); else echo "$LIMIT_WAIT"; fi
 }
@@ -369,18 +371,32 @@ merge_pr() {  # merge_pr "<cards>" <pr>: wait for CI, merge (squash), move the c
 }
 
 run_session() {  # run_session <kind> <n> <model> <effort> <prompt> [<system prompt>]: one headless Claude session
-  local stamp log agent
-  stamp="$(date +%Y%m%d-%H%M%S)"; log="$STATE/$stamp-$1-$2.log"; agent="loop-$stamp-$1-$2"; LIMIT_LOG=""
-  say "$1 #$2 on $3, effort $4 (log: $log)"
+  # The 5-hour limit stops a session mid-task. The loop keeps the card, the worktree and the session
+  # as they are, waits for the reset, and resumes that same session (claude --resume) so it carries
+  # on where it stopped instead of a new session starting over. LIMIT_LOG stays set only when `stop`
+  # came during the wait.
+  local stamp log agent sid="" prompt="$5" tries=0
   local extra=(); [ -n "${6:-}" ] && extra=(--append-system-prompt "$6")
-  # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
-  # reaches claude.exe; MSYS2_ARG_CONV_EXCL leaves arguments starting with / alone.
-  ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="*" \
-      "${CLAUDE[@]}" -p "$5" ${extra[@]+"${extra[@]}"} --model "$3" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
-      --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$1 #$2: session ended with exit $? (see its log)"
-  log_usage "$log" "$1" "$2" "$3/$4"
-  hit_limit "$log" && LIMIT_LOG="$log"
-  return 0
+  while :; do
+    stamp="$(date +%Y%m%d-%H%M%S)"; log="$STATE/$stamp-$1-$2.log"; agent="loop-$stamp-$1-$2"; LIMIT_LOG=""
+    say "$1 #$2 on $3, effort $4${sid:+, resuming session $sid} (log: $log)"
+    local resume=(); [ -n "$sid" ] && resume=(--resume "$sid")
+    # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
+    # reaches claude.exe; MSYS2_ARG_CONV_EXCL="*" leaves every argument alone.
+    ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="*" \
+        "${CLAUDE[@]}" -p "$prompt" ${resume[@]+"${resume[@]}"} ${extra[@]+"${extra[@]}"} --model "$3" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
+        --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$1 #$2: session ended with exit $? (see its log)"
+    log_usage "$log" "$1" "$2" "$3/$4"
+    hit_limit "$log" || return 0
+    LIMIT_LOG="$log"; tries=$((tries + 1))
+    [ "$tries" -gt 12 ] && { say "$1 #$2: hit the usage limit $tries times in a row; giving the card back"; return 0; }
+    sid="$(sed -nE 's/.*"session_id"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$log.json" | head -n 1)"
+    [ -z "$sid" ] && sid="$(grep -ohE '"session_id"[[:space:]]*:[[:space:]]*"[^"]+"' "$log.json" | head -n 1 | sed -E 's/.*"([^"]+)"$/\1/')"
+    prompt="The usage limit stopped you in the middle of this task. Carry on from exactly where you stopped and finish it; your uncommitted changes are still in this folder."
+    [ -z "$sid" ] && prompt="$5 An earlier session on this card was stopped by the usage limit; its uncommitted changes are still in this folder: check them with git status and carry on from them."
+    wait_for_reset "$(reset_in "$log")"
+    [ -f "$STATE/stop" ] && { say "$1 #$2: stop requested during the limit wait; the worktree keeps the unfinished work"; return 0; }
+  done
 }
 
 run_build() {  # run_build "<cards>" <version>
@@ -409,7 +425,7 @@ run_build() {  # run_build "<cards>" <version>
   run_session build "$n" "$model" "$effort" \
     "Build card(s)$specs for release $v. Branch $branch is checked out here.${pr:+ This is a sent-back card: PR #$pr is open, and its latest comment from the loop or its latest REVIEW comment is the work.}" \
     "You are the build step of C1X's loop. Do steps 4 to 7 of .claude/skills/build/SKILL.md (read the work, implement, run-checks, implementation notes) under C1X's agent rules, then commit; every commit message ends with Card: #<n>. If the branch conflicts with origin/release/$v, merge that in and resolve it. Write the pull request body (the layout in .claude/skills/open-pr/SKILL.md step 5, without the Card and Spec lines) to .uat/pr-body.md. Do NOT claim the card, create branches, push, open or edit the PR, or move cards: the loop does each of those after you finish and checks your commits. If a choice is Robert's, use record-decision and stop without committing. Keep the shell in this folder: run commands elsewhere in a subshell, like (cd web && npx ng test)."
-  [ -n "$LIMIT_LOG" ] && { unclaim "$cards"; return; }
+  [ -n "$LIMIT_LOG" ] && { unclaim "$cards"; return; }   # stopped during a limit wait; the next build carries on from the worktree
   if [ "$(git -C "$WORK" rev-parse HEAD)" = "$before" ]; then
     [ -n "$(git -C "$WORK" status --porcelain)" ] && git -C "$WORK" stash push -u -q -m "loop: uncommitted work from build #$n $(date +%F-%H%M)" || true
     unclaim "$cards"; say "#$n: the build made no commit; card left In progress for the next builder"; return
@@ -507,7 +523,7 @@ loop() {  # loop <worker>
     prepare_worktree "$version"
     run_step "${step%% *}" "${step#* }" "$version"
     rm -f "$STATE/$WORKER/card"
-    if [ -n "$LIMIT_LOG" ]; then wait_for_reset "$(reset_in "$LIMIT_LOG")"; continue; fi   # not a step
+    if [ -n "$LIMIT_LOG" ]; then continue; fi   # a limit wait that `stop` cut short: not a step
     last="$step"; steps=$((steps + 1))
   done
 }

@@ -79,7 +79,12 @@ esac
 EOF
 cat > "$S/claude" <<'EOF'
 #!/usr/bin/env bash
-prompt="$2"
+prompt="$2"; echo "$*" >> "$FAKE_S/claude-calls"
+if [ -n "${FAKE_LIMIT_ONCE:-}" ] && [ ! -f "$FAKE_S/limited" ]; then   # stop mid-task, work half done
+  touch "$FAKE_S/limited"; echo "half done" > half.txt
+  echo "{\"result\":\"Claude AI usage limit reached|$(( $(date +%s) + 2 ))\",\"session_id\":\"sess-42\",\"modelUsage\":{}}"; exit 1
+fi
+case "$*" in *"--resume sess-42"*) git add half.txt; git commit -qm "Finish after the limit. Card: #4"; echo '{"result":"done","modelUsage":{}}'; exit 0 ;; esac
 case "$prompt" in
   /review-code*) pr="${prompt#/review-code }"; pr="${pr%% *}"
      gh api "repos/r0bduff/c1x/issues/$pr/comments" -f body="REVIEW: ${FAKE_VERDICT:-PASS}" >/dev/null ;;
@@ -136,5 +141,15 @@ B set 3 Size S; B status 3 ready; rm -f "$S/board/2/Status"
 sed -i 's#ST-01_Demo.md#ST-09_Missing.md#' "$S/bin/gh"
 STORY_STICK_MAX_STEPS=1 loop build-1
 grep -qx 3 "$S/questions" || fail "specless card not asked about"; [ "$(B get 3 Status)" = Ready ] || fail "specless card moved"; ok "a card without a spec gets a question, not a build"
+
+# 8. The usage limit stops a build mid-task: the loop waits, resumes the same session, and the
+#    half-done work is finished and shipped, not thrown away or rebuilt from scratch.
+sed -i 's#ST-09_Missing.md#ST-01_Demo.md#' "$S/bin/gh"; rm -f "$S/board/3/Status"
+B set 4 Size S; B status 4 ready
+FAKE_LIMIT_ONCE=1 STORY_STICK_LIMIT_SLACK=0 loop build-1
+grep -q -- '--resume sess-42' "$S/claude-calls" || fail "limit didn't resume the same session"
+[ "$(B get 4 Status)" = "In review" ] || fail "card after limit is '$(B get 4 Status)'"
+git --git-dir="$T/origin.git" show "refs/heads/story/EP-Demo/ST-01:half.txt" >/dev/null 2>&1 || fail "half-done work lost"
+ok "a build stopped by the usage limit resumes its own session and ships the half-done work"
 
 echo "all flow checks passed"
