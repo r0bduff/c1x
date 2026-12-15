@@ -23,7 +23,7 @@ The tote wall is C1X's first plan and its permanent free plan: the thing that wi
 ## Non-goals
 - Anything in `web/` except the front-end fixture in ST-02 (drawing the model is EP-Model-Viewer; see BUILD-ORDER).
 - Site-specific features of Robert's basement: the corner shelf bay, posts run up to joists, duct and beam clearances, wall anchoring hardware.
-- Fit-within suggestions; cut optimization; prices; HDX/Commander/Members Mark presets until measured.
+- Fit-within suggestions; cut optimization; prices. (HDX, Commander and Member's Mark presets come in 0.5.0 as best guesses: CR-11.)
 
 ## Anti-goals
 - A rack that can't stand on its own, or totes that jam or drop off their rails.
@@ -69,6 +69,7 @@ Constraints from the dev review, for writing these up:
 | [CR-08](CR-08_Tote-wall-width-limit.md) | Tote wall can be limited to a width (→ ST-01), for release 0.4.0 | Back end | Proposed (after CR-07) |
 | [CR-09](CR-09_Tote-wall-build-steps-and-part-letters.md) | Tote wall build steps, one action each (→ ST-02), for release 0.5.0 | Back end | Backlog (needs EP-Plan-Engine/CR-21, CR-10) |
 | [CR-10](CR-10_Tote-wall-part-letters.md) | Tote wall part letters (→ ST-02), for release 0.5.0; split out of CR-09 | Back end | Backlog (needs EP-Plan-Engine/CR-22) |
+| [CR-11](CR-11_Tote-presets-for-more-brands.md) | Tote presets for HDX, Commander and Member's Mark (→ ST-01), for release 0.5.0 | Back end | Backlog |
 
 ## Release
 Not released alone: it ships in **0.3.0** with EP-Model-Viewer, which draws its default build on the home page and `/tote-wall` (see [REL-0.3.0](../releases/REL-0.3.0.md)). Adjusting it comes with EP-Configurator in 0.4.0. Gate TW-G2 reviews the model through EP-Model-Viewer, locally or in UAT.

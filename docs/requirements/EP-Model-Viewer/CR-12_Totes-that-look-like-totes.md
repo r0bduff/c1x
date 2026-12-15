@@ -37,7 +37,7 @@ This story is complete when every tote in the 3D model on the home page and `/to
 4. **One object per tote.** A tote's pieces move together: load animation (`slide-in`), smooth updates (ST-07), and tap-to-slide-out with its pop-up (ST-10, if built) treat the whole tote as one part.
 5. **Performance:** identical containers (same size and hints) share their geometry, so a 6-row, 8-bay rack draws within the existing 3-second phone budget (README "Phones first").
 6. **Still generic:** no plan names, part ids, brand names or the word "tote" in the viewer code (ST-02.AC5 keeps holding).
-7. Not in this change: other side styles (the ribbed and slotted-panel looks in the reference model) and a hint to choose between them; those come with the HDX, Commander and Member's Mark presets in a later change, once those totes are measured (EP-Tote-Wall TW-D17).
+7. Not in this change: other side styles (the ribbed and slotted-panel looks in the reference model) and a hint to choose between them; the HDX, Commander and Member's Mark presets (EP-Tote-Wall CR-11, 0.5.0) draw with this one look, and other styles may come later.
 
 ## Assumptions
 - ST-02 is built: containers are drawn from container hints in `viewer/part-shapes.ts`.

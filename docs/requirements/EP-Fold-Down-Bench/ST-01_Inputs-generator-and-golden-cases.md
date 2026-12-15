@@ -59,7 +59,7 @@ This story is complete when configuring any valid fold-down bench returns every 
    Positions are FB-D4's (working pose). The step a part is installed in is FB-D18's: ledger and lag heads 6, cleat 7, top rails and cross pieces 9, top 10, hinge leaves 11, legs and stretcher 12, latch block 14. Studs are reference parts with no step.
 8. **Pivots** per FB-D3: `top` (axis X, origin (0, `H`, `z0`), folded angle −90) and `legs` (axis X, origin (0, `Hb`, `legZ`), parent `top`, folded angle +90). The result is generated in the working pose.
 9. **Exploded offsets** per FB-D16 on every part, and the plan's default view direction (0.62, 0.34, 1).
-10. **Summary** per FB-D17. `loadLimit` carries FB-D12's value once Robert gives it; until then the story is not Ready (Assumptions).
+10. **Summary** per FB-D17. No load limit (FB-D12).
 11. **Steps.** Return the 15 steps of FB-D18 with their numbers and titles only, each listing the part numbers it installs. Phases, captions, checks, cautions, people, worked-on parts, hardware, the anchor flag and step views are ST-02.
 12. **Showcase presets** per FB-D21.
 13. **Output order:** parts grouped by step, then by id; deterministic across calls.
@@ -67,8 +67,8 @@ This story is complete when configuring any valid fold-down bench returns every 
 
 ## Assumptions
 - EP-Plan-Engine CR-21, CR-22 and CR-23 (0.5) are merged: steps in phases, part letters, sheet stock with `plywood-3-4`.
-- EP-Plan-Engine CR-31, CR-32, CR-30 and EP-Builds-and-Guide ST-06 (0.6) are merged, and their names (the wall input keys, the too-few-studs code, the load limit unit) are known.
-- Gate FB-G1 passed: Robert has confirmed or changed every Proposed row in decisions.md, answered FB-D5 (plywood thickness) and FB-D12 (load limit), and the golden cases have been recomputed where FB-D5 changed them.
+- EP-Plan-Engine CR-31, CR-32, CR-30 and EP-Builds-and-Guide ST-06 (0.6) are merged, and their names (the wall input keys, the too-few-studs code, the `wallHung` flag) are known.
+- Gate FB-G1 passed: Robert has confirmed or changed every Proposed row in decisions.md, answered FB-D5 (plywood thickness), and the golden cases have been recomputed where FB-D5 changed them.
 
 ## Acceptance criteria
 1. **ST-01.AC1** Given `Plans:ShowUnreleased` on, when the plans are listed, then `fold-down-bench` v1 appears as Paid, $10, `garage-and-home`, `intermediate`, `released: false`; given it off, then it is not listed and `GET /api/v1/plans/fold-down-bench` is a 404.
