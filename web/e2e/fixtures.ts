@@ -42,8 +42,9 @@ export const test = base.extend<{ noErrors: void }>({
       await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         // shortcut: web fonts come back empty so pages use fallback fonts (wider, so the width checks
-        // are stricter); ship the fonts with the app if a test ever needs the real ones.
-        if (/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+        // are stricter); ship the fonts with the app if a test ever needs the real ones. The Umami stats
+        // scripts (EP-Site-Shell/ST-01) come back empty too, so tests never count as visits.
+        if (/^(fonts\.(googleapis|gstatic)\.com|stats\.cutonce\.build)$/.test(url.hostname)) {
           return route.fulfill({ body: '', headers: { 'access-control-allow-origin': '*' } });
         }
         if (url.origin !== new URL(baseURL!).origin) {

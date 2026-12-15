@@ -86,13 +86,15 @@ sudo mkdir -p /etc/systemd/journald.conf.d
 printf '[Journal]\nMaxRetentionSec=60day\n' | sudo tee /etc/systemd/journald.conf.d/c1x-retention.conf
 sudo systemctl restart systemd-journald
 # make journald the default log driver for new containers
-sudo cp -n /etc/docker/daemon.json /etc/docker/daemon.json.bak 2>/dev/null
-echo '{ "log-driver": "journald" }' | sudo tee /etc/docker/daemon.json   # merge by hand if the file already has other settings
-sudo systemctl restart docker
+if [ -e /etc/docker/daemon.json ]; then
+  echo "daemon.json exists: back it up, merge \"log-driver\": \"journald\" into it by hand, then restart docker"
+else
+  echo '{ "log-driver": "journald" }' | sudo tee /etc/docker/daemon.json && sudo systemctl restart docker
+fi
 cd /opt/c1x && docker compose up -d --force-recreate app cloudflared    # the new driver applies to recreated containers; leave db alone
 ```
 
-If `daemon.json` already holds other settings, merge the `log-driver` line into it instead of overwriting (the backup is `daemon.json.bak`). The `db` container keeps its old log file; it is not an app or cloudflared log, but if you want it covered too, recreate it in a quiet moment.
+If `daemon.json` already exists, the block above leaves it alone: copy it to `daemon.json.bak`, merge the `log-driver` line into it by hand, run `sudo systemctl restart docker`, then the `docker compose` line. The `db` container keeps its old log file; it is not an app or cloudflared log, but if you want it covered too, recreate it in a quiet moment.
 
 | Check | Expected result |
 |---|---|
@@ -119,6 +121,6 @@ If anything goes wrong, nothing is lost:
 1. Cloudflare → Redirect Rules: turn off (or delete) the two rules. The old and bare addresses stop redirecting.
 2. If you already removed `c1x.duffhome.net` from the production tunnel, add it back (`c1x.duffhome.net` → `http://app:8080`). It serves the site again straight away.
 3. `www.cutonce.build` can stay on the tunnel: it is harmless. Remove it only if you want a full undo.
-4. For logs, remove `/etc/systemd/journald.conf.d/c1x-retention.conf`, restore `daemon.json.bak`, restart journald and docker, and recreate the containers.
+4. For logs, remove `/etc/systemd/journald.conf.d/c1x-retention.conf`, restore `daemon.json.bak` (or delete `daemon.json` if the block above created it), restart journald and docker, and recreate the containers.
 
 The repo's address changes (README, scripts, docs) are plain text: revert the PR if the address move itself is called off.
