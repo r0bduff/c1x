@@ -1,0 +1,57 @@
+# CR-18: Bevels, round parts, hardware and context
+
+| Field | Value |
+|---|---|
+| Epic | EP-Model-Viewer |
+| Type | Change request (→ ST-02, CR-12) |
+| Agent | Front end |
+| Size | M |
+| Release | 0.6.0 |
+| Depends on | EP-Plan-Engine/CR-29 (bevel cut), EP-Plan-Engine/CR-30 (hardware, cylinders, context parts) |
+| Design refs | Release plan items 28 and 30; concept scene and textures (`concept-models/src/lib/c1x-scene.js`, `c1x-textures.js`); `docs/design/brand/BRAND.md` "Drawings and the 3D viewer"; design system, Model viewer; PE-D8 (no per-plan colours) |
+
+## Intent
+To draw beveled boards, round things, metal hardware and the wall behind a build the way they look, so the power tool wall's cleats show their 45 degree edge, its drills read as drills and the bench's hinges read as metal, because the 0.6 plans are paid and the first look has to make people say "woah".
+
+## What changes
+- **ST-02** drew each part as a box with its slots, holes and clipped corners. It now also draws **bevels** (the wedge taken off an edge), **cylinders**, the **metal** look for hardware and the faint **wall** look for context parts.
+- **CR-12**'s tote look is unchanged; reference objects that aren't containers keep the reference body and accent looks.
+
+## Already built, kept as is
+`part-shapes.ts` (boxes, slots, holes, clips, part outlines), `container-shape.ts`, the brand colours table, framing and outlines. New shapes are added to the same functions; parts with none of the new fields draw byte for byte as today.
+
+## Definition of done
+This change is complete when any part with a bevel, a cylinder shape, the metal look or the context role draws correctly with its outline, at phone and desktop size, and every plan without them draws as before.
+
+## Verified when
+1. A recorded test plan's 45 degree cleat shows its sloped edge from the side, with the long point on the face the response says.
+2. Its drill grip and lag heads are round, its hinge is grey metal, and its studs and wall are a faint outline behind the build that never hides a part.
+3. The tote wall's screenshots match today's.
+
+## Requirements
+1. **Bevel.** The part's blank with a wedge removed through the thickness along the cut's edge at its angle, long point on the given face; outline edges follow the slope. Works with clips and slots on the same part.
+2. **Cylinder.** A round solid inside the blank along its length, diameter the smaller of width and thickness, 24 segments, with its outline at both ends and its two silhouette lines.
+3. **Metal.** A light grey with a little shine (a new colour row matched to a brand token, as the table in `part-shapes.ts` does for wood), for hardware only.
+4. **Context.** Drawn first, at 15% opacity with a thin graphite outline, never casting or catching shadows, never picked by a tap, never framed (EP-Plan-Engine CR-30 leaves context out of the overall size).
+5. **Hardware in steps.** Hardware appears with its step during Watch it build like a cut part; context parts are always shown.
+6. **Generic.** Nothing names a plan or part id.
+7. **Phone performance.** The default power tool wall (its parts as recorded) still draws within 3 s on a mid-range phone (README, Phones first); cylinders share one geometry per size.
+8. **Tests.** Unit tests measure a beveled box's vertices, a cylinder's radius and axis, and context parts' opacity and draw order. Playwright screenshots at 375 × 812 and 1280 × 800 for the recorded test plan; the tote wall's existing screenshot tests pass unchanged.
+9. Not in this change: rounded corners, textures beyond today's wood grain, labels on reference objects, curved cut parts.
+
+## Assumptions
+- EP-Plan-Engine CR-29 and CR-30 are merged and a recorded response holding every new kind is committed with this change.
+
+## Acceptance criteria
+1. **CR-18.AC1** Given a 3/4 in strip with a 45 degree bevel along `VMax`, long point on the front, then the drawn mesh's top face is 3/4 in narrower on the back than on the front, within 0.01 in.
+2. **CR-18.AC2** Given a cylinder hardware part 0.75 × 0.75 × 0.3 along z, then it draws round with radius 0.375 about a z axis through the blank's centre.
+3. **CR-18.AC3** Given a hardware part, then it draws in the metal colour; given a cut part, never.
+4. **CR-18.AC4** Given context studs, then they draw at 15% opacity before every other part, a tap on them selects nothing, and framing ignores them.
+5. **CR-18.AC5** Given the tote wall's recorded response, then its browser screenshots match the committed ones.
+6. **CR-18.AC6** Given 375 × 812 with touch and 1280 × 800, then the test plan's screenshots are committed and the draw finishes within the existing time limit.
+
+## Questions
+(none)
+
+## Implementation notes
+(filled in by the build agent)

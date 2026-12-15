@@ -57,6 +57,7 @@ Story IDs in those epics are not known yet; "Depends on" lines name the epic and
 | [ST-06](ST-06_Home-plans-and-about.md) | Home: plan cards, About teaser, and the retired strips | Front end | S | Tracked on the board |
 | [CR-07](CR-07_Plan-cards-to-the-revised-design.md) | Plan cards to the revised design (→ ST-01) | Front end | M | Tracked on the board |
 | [CR-08](CR-08_No-tip-jar-until-the-link-exists.md) | No tip jar until the link exists (→ ST-02) | Front end | XS | Withdrawn (Robert, 2026-12-15: tip jar stays visible) |
+| [CR-09](CR-09_Plan-cards-for-paid-plans.md) | Plan cards for paid plans: prices with cents and first-build badges (→ CR-07), for release 0.7.0 | Front end | S | Backlog |
 
 Build order: EP-Plan-Engine/CR-17 → ST-01 → ST-03; ST-02 and ST-04 can run alongside; ST-05 once the elevation figure exists; ST-06 last. No golden cases: this epic has no calculations (figure numbers are checked against EP-Tote-Wall TW-GC-01).
 
