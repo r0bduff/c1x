@@ -12,7 +12,9 @@
 | Builds on | Code already merged or written for 0.4.0 and 0.5.0 (next section). This epic adds pages and small engine extras on top of it; it replaces none of it. |
 
 ## Why
-The build guide is the product: a person sizes a plan, then builds it from their phone in the garage, one step per screen, with a cut list and shopping summary drawn to their numbers. Printing is a backup, not the main path.
+The build guide is the product: a person sizes a plan, then builds it from their phone in the garage, one step per screen, with a cut list and shopping summary drawn to their numbers. Printing is a backup, not the main path, though the server-built PDF still ships in 1.0 (Robert, 2026-12-14; story 8).
+
+This outline folds in the release split from the 0.8-and-later card review: the step player, build page, exploded view, PDF and print styles are 0.6.0; build records, short ids and any guide cache are after 1.0 (release plan item 85).
 
 ## What this epic builds on (don't rebuild)
 Everything the guide shows already comes out of one call. The build page makes the **same configure call the plan page makes, from the same address**, and draws what comes back.
