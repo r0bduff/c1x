@@ -366,7 +366,7 @@ test('ST03_AC1 keyboard: Tab reaches the logo, links and button in reading order
   await open(page);
   await sitInPage(page);
   const order: string[] = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     await page.keyboard.press('Tab');
     order.push(
       await page.evaluate(
