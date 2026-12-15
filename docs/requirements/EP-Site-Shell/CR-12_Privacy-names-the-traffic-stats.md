@@ -14,13 +14,13 @@
 Replaces follow-up card #234, which closes when this card is filed.
 
 ## Intent
-To make the Privacy section say what the site really does with visits, so the user can trust what C1X tells them, because ST-01 added Robert's Umami stats and session recorder to every page while ST-06's copy still says "C1X uses no analytics", which becomes false the day 0.4.0 goes live.
+To make the Privacy section say what the site really does with visits, so the user can trust what C1X tells them, because ST-01 added Robert's Umami stats and heat-map script to every page while ST-06's copy still says "C1X uses no analytics", which becomes false the day 0.4.0 goes live.
 
 ## What changes
 ST-06 requirement 2 set the analytics paragraph to "C1X uses no analytics and no advertising cookies" (SS-D13, written before Robert added the stats tags on 2026-12-12). It now reads as Requirement 1 below. SS-D13's analytics clause is replaced by this CR; the rest of SS-D13 and all of SS-D15 (hosting and 60-day logs) stand. Everything else on the Legal page stays word for word.
 
 ## Definition of done
-This change is complete when the Legal page's "Analytics and cookies" paragraph names the traffic stats and the session recorder in plain words, and no line on the page says C1X uses no analytics.
+This change is complete when the Legal page's "Analytics and cookies" paragraph names the traffic stats and the heat maps in plain words, and no line on the page says C1X uses no analytics.
 
 ## Verified when
 1. `/legal#privacy` shows the new paragraph under "Analytics and cookies" at phone and desktop size.
@@ -29,14 +29,14 @@ This change is complete when the Legal page's "Analytics and cookies" paragraph 
 
 ## Requirements
 1. **Copy.** The paragraph under "Analytics and cookies" reads, in Robert's voice like the hosting line:
-   "I count visits with Umami, which runs on my own server at stats.cutonce.build. It sets no cookies and doesn't follow you to other sites. It also records how a page is used, like clicks and scrolling, so I can find what's confusing and fix it. C1X uses no advertising cookies."
+   "I count visits with Umami, which runs on my own server at stats.cutonce.build. It sets no cookies and doesn't follow you to other sites. It also makes heat maps of where people click and scroll on a page, so I can find what's confusing and fix it. It doesn't record visits or what you type. C1X uses no advertising cookies."
 2. The "Do Not Track" paragraph stays; it is still true (nothing follows visitors across sites).
 3. The effective date stays in its one place in `legal.ts` (today "December 12, 2026", a placeholder) and is set to the day 0.4.0 goes live in the release's last PR, as ST-06 requirement 2 already says. The release record's notes carry that reminder.
 4. Not in this story: the full Legal and Privacy pass (0.10 in the release plan), a cookie banner (none is needed with no cookies).
 
 ## Assumptions
 - The two Umami tags in `web/src/index.html` (ST-01 requirement 5) stay as they are.
-- Robert confirms the two facts in Questions; if either is wrong, the copy changes before build.
+- Robert confirmed on 2026-12-15: Umami is self-hosted, session recording is not enabled, and only heat maps are on.
 
 ## Acceptance criteria
 1. **CR-12.AC1** Given `/legal`, when the Privacy section renders, then the "Analytics and cookies" paragraph is exactly Requirement 1's text, at 375 × 812 and 1280 × 800, with no sideways scroll at 360 px.
@@ -44,8 +44,7 @@ This change is complete when the Legal page's "Analytics and cookies" paragraph 
 3. **CR-12.AC3** Given the Legal page's other sections, then their text is unchanged from ST-06 (the existing ST-06 tests still pass).
 
 ## Questions
-1. Is Umami self-hosted on your server (stats.cutonce.build), as the follow-up card says? Suggested: yes; if not, the first sentence names where it runs.
-2. Does the session recorder skip what people type into boxes? The copy above says only "clicks and scrolling" and makes no promise either way. Suggested: keep it that way.
+None. Answered by Robert on 2026-12-15 (see Assumptions).
 
 ## Implementation notes
 (filled in by the build agent)

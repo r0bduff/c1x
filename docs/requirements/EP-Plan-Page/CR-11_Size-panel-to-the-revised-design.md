@@ -8,7 +8,7 @@
 | Status | Tracked on the board |
 | Release | 0.5.0 |
 | Size | M |
-| Depends on | EP-Site-Shell CR-13 (draft sections, for common sizes and fixes until EP-Plan-Engine CR-26 lands) |
+| Depends on | EP-Site-Shell CR-13 (draft sections, for common sizes and fixes until EP-Plan-Engine CR-26 lands); EP-Plan-Engine CR-34 (catalogue facts) |
 | Design refs | `docs/design/revised/Plan.dc.html` and `PlanPhone.dc.html`, section "Size your wall"; design system: Segmented, Stepper, check rows; PP-D13, PP-D14, PP-D15, SS-D18; release plan items 19 and 20 |
 
 ## Intent
@@ -32,14 +32,15 @@ This change is complete when the size panel matches the board at phone and deskt
 
 ## Requirements
 1. **Heading.** "Size your build", or "Size your {short name}" when the plan gives a short name (EP-Plan-Engine CR-27; not a draft: the generic heading is right until then).
-2. **Common sizes.** A row headed "Start from a common size" with one pill per entry in the plan detail's `commonSizes` (EP-Plan-Engine CR-26: a list of `{ name, label, inputs }`), showing the name and the label (e.g. "Closet", "3 × 4 · 12 totes"). Pressing one sets only the inputs it lists, keeps every other value, and updates the model and the address as any change does. The entry whose inputs all match the current values shows as pressed. A draft section until `commonSizes` exists, with the board's four tote wall sizes as its sample.
+2. **Common sizes.** A row headed "Start from a common size" with one pill per entry in the plan detail's `commonSizes` (EP-Plan-Engine CR-26: a list of `{ name, label, inputs }`), showing the name and the label (e.g. "Closet", "3 x 4, 12 totes"). Pressing one sets only the inputs it lists, keeps every other value, and updates the model and the address as any change does. The entry whose inputs all match the current values shows as pressed. A draft section until `commonSizes` exists, with the board's four tote wall sizes as its sample.
 3. **Warnings in the panel.** At the bottom of the panel, every check in the response's `checks` (EP-Plan-Engine CR-16) whose status is `warn` or `fail`, in the order sent, each as the board's row: the status icon with its spoken label, the title, the detail. Passed checks aren't shown (no Checks section, PP-D14). With no warnings, nothing shows and no space is left.
 4. **Fixes.** When a check carries a `fix` (CR-26: `{ text, label, inputs }`), its row adds the fix sentence and a small pill with the label; pressing it sets those inputs like a common size does. Without `fix`, the row has no sentence and no button. No fix is worked out in the front end. "Fit to my space" isn't built (SS-D19).
 5. **Errors stay where they are.** A failing input still shows its error under the input (ST-02), not in the warnings list.
 6. **Segmented choices.** A choice input with two to four options draws as Segmented (design system: track `--paper-tint`, segments 44 px tall, selected `--paper` with `--orange-ink` text, `aria-pressed`). Five or more options, or a choice with a custom value (the tote), stay as built.
-7. **Generic.** No plan's input keys, names, sizes or messages in the front end; the tote wall's sizes appear only in the sample file.
-8. **Phones first.** At 375 × 812 the common size pills wrap two to a row, each at least 44 px tall; the warnings list reads top to bottom under the controls. Checked at 1280 × 800 too.
-9. Not in this change: "Fit to my space" (after 1.0), the info popovers on the board (the built help line stays), the shopping list (CR-12).
+7. **Catalogue facts for any plan (#213).** The line under a catalogue choice comes from the response's `reference.choices` for that input (EP-Plan-Engine CR-34): its facts as "label text" pairs on one line, then its `note` as a hint line. `catalog-facts.ts`, the one settings piece that knows a tote's fields, is replaced by this and added to the plan-words scan. No entry (a custom size) shows nothing, as today. A collapsed group's "More options" button carries the group's title in its accessible name, so two collapsed groups don't read the same. Until CR-34 lands, the built tote facts stay as they are.
+8. **Generic.** No plan's input keys, names, sizes or messages in the front end; the tote wall's sizes appear only in the sample file.
+9. **Phones first.** At 375 × 812 the common size pills wrap two to a row, each at least 44 px tall; the warnings list reads top to bottom under the controls. Checked at 1280 × 800 too.
+10. Not in this change: "Fit to my space" (after 1.0), the info popovers on the board (the built help line stays), the shopping list (CR-12).
 
 ## Assumptions
 - EP-Plan-Engine CR-16 (checks list) is merged; EP-Plan-Engine CR-26 lands in 0.5.0.
@@ -53,6 +54,7 @@ This change is complete when the size panel matches the board at phone and deskt
 5. **CR-11.AC5** Given a check with a `fix`, when the visitor presses its pill, then the fix's inputs are set and the page re-configures; given a check without one, no pill shows.
 6. **CR-11.AC6** Given the Mounting input, then it draws as a Segmented control with two segments, the current one pressed, at 375 × 812 and 1280 × 800.
 7. **CR-11.AC7** Given an input that fails validation, then its error shows under the input and not in the warnings list.
+8. **CR-11.AC8** Given TW-GC-01 with CR-34's `reference.choices`, then the line under the tote choice reads the three facts and "Measured from a real tote" from the response, `catalog-facts.ts` no longer exists, and the plan-words scan covers the settings folder; given a custom tote size, no facts line shows.
 
 ## Questions
 (none)
