@@ -45,4 +45,15 @@ This change is complete when "Plans" in the header, on desktop and in the phone 
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `web/src/app/layout/site-header/`: removed the ⌄ toggle, the 340 px panel, its rows and chips, the phone menu's plan rows, and all their code (open/close signals, Escape/click/focus-out/resize handling, alignment measuring), styles and tests. "Plans" is now rendered like Home and About: one `<a class="link">` to `/plans`.
+
+**Decisions left open.** The header still injects the shared plans list: "Plan your build" points at the live plan and the button hides on a plan page, both from that list, so Requirement 4's "stop asking for it" does not apply. `pagePath` on the component was dropped (the template no longer needs it).
+
+**Not done.** Nothing. The `chip` styles in `styles.css` are shared with the Plans page and footer-side work, so they stay.
+
+**Tests.**
+- AC1: `CR11_AC1` (unit, `site-header.spec.ts`) and `CR11_AC1 desktop` (e2e, 1280×800).
+- AC2: `CR11_AC2` (unit) and `CR11_AC2 phone` (e2e, 375×812 touch, rows ≥ 44 px).
+- AC3: `CR11_AC3` ×2 (unit: `/plans` has `aria-current`, `/tote-wall` has the current style) and `CR11_AC3` (e2e).
+- AC4: the old ST-04 panel tests were deleted; the web build, lint and tests are run by `run-checks`.
+- AC5: the existing ST03 tests are unchanged and pass; the Tab-order and short-controls e2e tests drop the toggle.
