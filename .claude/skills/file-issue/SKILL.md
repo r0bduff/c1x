@@ -31,7 +31,7 @@ number, blocked-by card numbers.
    - `.claude/scripts/board.sh add <n>`
    - `board.sh set <n> "Card type" <type>`, and when given: `Release`, `Agent`, `Model`, `Size`.
    - `board.sh status <n> <status-key>`. Only `backlog` or `ready`. Ready needs a Release and
-     Robert's approval.
+     Robert's approval (a defect filed under `rules.md`, Bugs found in review, has it).
 5. **Links.** Parent: `board.sh parent <n> <parent>`. Each blocker: `board.sh blocked-by <n> <blocker>`.
 6. **Read back** `gh issue view <n> --json number,title,url` and `board.sh get <n> Status`.
    Report number, title, column, release, parent and blockers.

@@ -53,6 +53,8 @@ test('ST07_AC5 a bigger build ends centred and whole in the canvas, and so does 
 });
 
 test('ST07_AC5 a change really changes the picture (so the checks above can fail)', async ({ page }) => {
+  // Only the end picture matters here; without this the easing runs ~40 s on CI's software graphics and hung once (#247).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const canvas = await open(page);
   const before = await settled(canvas);
   await give(canvas, big);

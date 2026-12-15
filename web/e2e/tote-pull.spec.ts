@@ -58,6 +58,8 @@ test('ST10_AC1 tapping a tote slides it out and shows its name and size', async 
 });
 
 test('ST10_AC2 tapping it again, the close button, Escape or empty space puts it back and closes the pop-up', async ({ page, isMobile }) => {
+  // Six open/close rounds: ~8 s on a PC, but CI's phone runner is ~6x slower and ran out of the 60 s twice (#208).
+  test.slow();
   const { canvas, popup } = await open(page);
   // Asks again each time: a click elsewhere on the page can scroll it.
   const reopen = async () => {
