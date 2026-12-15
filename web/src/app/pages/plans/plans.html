@@ -1,0 +1,25 @@
+<main class="page-wide">
+  <header class="head">
+    <div class="intro">
+      <span class="count type-dimension">{{ count() }}</span>
+      <h1 class="display title">Plans</h1>
+      <p class="lede">Pick a plan, set your numbers, and get a build guide drawn to match.</p>
+    </div>
+    @if (filterable()) {
+      <div class="filter" role="group" aria-label="Show plans for">
+        <button type="button" class="chip-btn" [attr.aria-pressed]="area() === null" (click)="area.set(null)">
+          All plans <span class="n">{{ all()!.length }}</span>
+        </button>
+        @for (a of areas(); track a.id) {
+          <button type="button" class="chip-btn" [attr.aria-pressed]="area() === a.id" (click)="area.set(a.id)">
+            {{ a.name }} <span class="n">{{ a.count }}</span>
+          </button>
+        }
+      </div>
+    }
+  </header>
+  @if (filterable()) {
+    <p class="showing type-dimension" aria-live="polite">{{ showing() }}</p>
+  }
+  <app-plan-cards [plans]="shown()" form="plans" [level]="2" [featureFree]="true" />
+</main>
