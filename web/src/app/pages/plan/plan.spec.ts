@@ -104,8 +104,14 @@ describe('PlanPage', () => {
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    // Outside the settings (ST-02): only the pop-up's Close: no Save design (CR-09), no 3D / Front / Side (PP-D10)
-    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual(['×']);
+    // Outside the settings (ST-02): Share link (ST-06), its panel's Close and Copy link, then the tote pop-up's Close: no Save design
+    // (CR-09), no 3D / Front / Side (PP-D10)
+    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual([
+      'Share link',
+      '×',
+      'Copy link',
+      '×',
+    ]);
   });
 
   it('CR09_AC2 no Save design button and no Shopping list card or outline', async () => {

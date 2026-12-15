@@ -1,0 +1,18 @@
+<button type="button" class="btn btn-outline open" (click)="open()">Share link</button>
+<dialog #panel class="panel" aria-labelledby="share-title" (close)="closed()" (click)="backdrop($event)">
+  <div class="card">
+    <button type="button" class="close" aria-label="Close" (click)="close()">×</button>
+    <h2 id="share-title" class="display">Share this design</h2>
+    <p>Anyone with the link opens your exact design: {{ summary() }}.</p>
+    <p #addressBox class="address type-dimension">{{ address() }}</p>
+    <div class="actions">
+      <button type="button" class="btn btn-orange" (click)="copy()">
+        {{ copied() ? 'Copied' : manual() && touch ? 'Press and hold to copy' : 'Copy link' }}
+      </button>
+      @if (canShare) {
+        <button type="button" class="btn btn-outline" (click)="share()">More options…</button>
+      }
+    </div>
+    <span class="status" role="status" aria-live="polite">{{ copied() ? 'Copied' : '' }}</span>
+  </div>
+</dialog>
