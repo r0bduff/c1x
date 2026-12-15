@@ -13,6 +13,9 @@
     "tote": "greenmade-27",
     "treatedBottom": "true"
   },
+  "inputText": {
+    "gap": "1 1/2"
+  },
   "notices": [],
   "validation": [
     {

@@ -405,6 +405,7 @@
           "plan",
           "outcome",
           "inputs",
+          "inputText",
           "notices",
           "validation",
           "checks",
@@ -424,6 +425,12 @@
             "$ref": "#/components/schemas/ConfigureOutcomeDto"
           },
           "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "inputText": {
             "type": "object",
             "additionalProperties": {
               "type": "string"

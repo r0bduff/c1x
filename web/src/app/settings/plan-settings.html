@@ -41,7 +41,7 @@ More options</button>
                   autocomplete="off"
                   [id]="'value-' + i.key"
                   [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
-                  [value]="text(i)"
+                  [value]="inputText()[i.key] ?? text(i)"
                   (change)="commit(i, $any($event.target).value)"
                   (keydown.enter)="commit(i, $any($event.target).value)"
                 />
@@ -127,6 +127,9 @@ More options</button>
         }
         @for (n of noticesFor(i); track $index) {
           <p class="notice" role="status">{{ n.message }}</p>
+        }
+        @for (e of errorsFor(i); track $index) {
+          <p class="error" role="alert">{{ e.message }}</p>
         }
       </div>
     }

@@ -1,8 +1,8 @@
-import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { Subject, catchError, debounceTime, forkJoin, map, of, startWith, switchMap, takeUntil, tap } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
@@ -12,11 +12,19 @@ import { PlanSettings } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
 
+type Values = Record<string, string>;
+/** What the latest change is doing: waiting for the engine, answered, or the call failed. */
+type Update = { state: 'updating' } | { state: 'answered'; answer: ConfigureResponse } | { state: 'failed' };
+
+/** How long the page waits after a change for the next one before asking the engine (ST-03 req 1). */
+export const SETTLE_MS = 300;
+
 /**
  * The page every live plan uses (EP-Plan-Page/ST-01, PP-D2): the address's one word is the plan's id, and
- * everything on the page comes from the plan's own description and its default build. It names no plan, so a
+ * everything on the page comes from the plan's own description and the engine's answers. It names no plan, so a
  * new plan gets a working page without a front-end change. An id that isn't a live plan shows the site's 404.
  * Its drawings come from the plan's declared views (EP-Drawings/ST-03) and its settings from its inputs (ST-02).
+ * Each change to a setting asks the engine again and the model, sizes and summary follow its answer (ST-03).
  * Checks and the shopping list arrive in later stories, each in its place in the layout (plan.css).
  */
 @Component({
@@ -28,11 +36,13 @@ import { NotFound } from '../not-found/not-found';
 export class PlanPage {
   private readonly api = inject(PlansApi);
   private readonly plans = inject(PlansService);
+  private readonly planId$ = inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('planId')!));
+  /** Each change the person makes (and each "Try again"), with the values to send. */
+  private readonly changes = new Subject<Values>();
 
   /** Undefined while loading; 'missing' when the id isn't a live plan; else what loaded (null where a call failed). */
   protected readonly page = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(
-      map((params) => params.get('planId')!),
+    this.planId$.pipe(
       switchMap((id) =>
         this.plans.plans$.pipe(
           switchMap((list) => (list.some((p) => p.id === id && p.status === 'live') ? this.load(id) : of('missing' as const))),
@@ -41,11 +51,27 @@ export class PlanPage {
       ),
     ),
   );
-  /** The default build when it is one to show (MV-D5: a failed or invalid answer is no model at all). */
-  protected readonly result = computed(() => {
+  /** The engine's latest answer, an invalid one included: the controls, notices and errors follow it. */
+  protected readonly answer = linkedSignal<ConfigureResponse | null>(() => {
     const page = this.page();
     return page && page !== 'missing' ? page.result : null;
   });
+  /**
+   * The last answer with a model (MV-D5: an invalid or empty answer is no model). The model, figures and summary show
+   * it; while the latest answer is invalid they keep it, dimmed (PP-D9). A new plan starts again from its first answer.
+   */
+  protected readonly result = linkedSignal<ConfigureResponse | null, ConfigureResponse | null>({
+    source: this.answer,
+    computation: (answer, previous) => (answer && buildable(answer) ? answer : answer ? (previous?.value ?? null) : null),
+  });
+  /** The latest answer has no model (invalid, or no parts), so the model on screen is an older one (ST-03 req 5). */
+  protected readonly stale = computed(() => {
+    const answer = this.answer();
+    return !!this.result() && !!answer && !buildable(answer);
+  });
+  /** A call is out (the "Updating" cue), or the last one failed (the "Try again" message). */
+  protected readonly updating = signal(false);
+  protected readonly failed = signal(false);
   protected readonly name = computed(() => {
     const page = this.page();
     return page && page !== 'missing' ? page.detail?.name : undefined;
@@ -56,10 +82,30 @@ export class PlanPage {
     return page && page !== 'missing' ? page.detail : null;
   });
   /**
-   * The page's one set of current settings (ST-02 req 6): input key → text, as the engine answered them. The settings
-   * write it; ST-03 sends it and puts the engine's next answer back; ST-04 keeps it in the address.
+   * The page's one set of current settings (ST-02 req 6): input key → text. The settings write it, each change is sent
+   * to the engine, and each answer puts back the values the engine used (ST-03 req 3); ST-04 keeps it in the address.
    */
-  protected readonly values = linkedSignal<Record<string, string>>(() => this.result()?.inputs ?? {});
+  protected readonly values = linkedSignal<Values>(() => this.answer()?.inputs ?? {});
+  /** The engine's tape-measure text (`1 1/2`) for each inch value it used, while the box still holds that value (AC3). */
+  protected readonly inputText = computed(() => {
+    const answer = this.answer();
+    const values = this.values();
+    return Object.fromEntries(
+      Object.entries(answer?.inputText ?? {}).filter(([key]) => values[key] === answer!.inputs[key]),
+    ) as Values;
+  });
+  /**
+   * The latest answer's notices and the errors that name an input, each shown under its input until the person
+   * changes that input (ST-03 req 4).
+   */
+  protected readonly notices = linkedSignal(() => this.answer()?.notices ?? []);
+  protected readonly errors = linkedSignal(() =>
+    (this.answer()?.validation ?? []).filter((v) => v.severity === 'error' && v.inputKey),
+  );
+  /** An invalid answer's errors that name no input, so have no box to sit under: shown with the dimmed model. */
+  protected readonly planErrors = computed(() =>
+    this.stale() ? (this.answer()?.validation ?? []).filter((v) => v.severity === 'error' && !v.inputKey) : [],
+  );
   /** The views the plan declares, in its order; none when its description didn't load. */
   protected readonly views = computed(() => {
     const page = this.page();
@@ -76,15 +122,67 @@ export class PlanPage {
       if (page === 'missing') title.setTitle('Page not found · C1X');
       else title.setTitle(page && this.name() ? `${this.name()} · C1X` : 'C1X'); // plain while a new id loads
     });
+
+    // ST-03 req 1: wait for the last of a burst of changes, then ask the engine. switchMap drops an older call when a
+    // newer one starts, and takeUntil drops it as soon as a newer change arrives, so a late answer never wins.
+    // A new plan id starts afresh, with no cue or failure carried over from the last plan.
+    this.planId$
+      .pipe(
+        tap(() => {
+          this.updating.set(false);
+          this.failed.set(false);
+        }),
+        switchMap((id) =>
+          this.changes.pipe(
+            debounceTime(SETTLE_MS),
+            switchMap((values) =>
+              this.api.configure(id, { inputs: values }).pipe(
+                map((answer): Update => ({ state: 'answered', answer })),
+                catchError(() => of<Update>({ state: 'failed' })),
+                startWith<Update>({ state: 'updating' }),
+                takeUntil(this.changes),
+              ),
+            ),
+          ),
+        ),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe((update) => {
+        this.updating.set(update.state === 'updating');
+        this.failed.set(update.state === 'failed'); // the settings keep the person's values (req 6)
+        if (update.state === 'answered') this.answer.set(update.answer);
+      });
+  }
+
+  /** The person changed a setting: its notice and error go, and the engine is asked again. */
+  protected change(values: Values): void {
+    const before = this.values();
+    const changed = (key: string | null) => key !== null && before[key] !== values[key];
+    this.notices.update((all) => all.filter((n) => !changed(n.inputKey)));
+    this.errors.update((all) => all.filter((e) => !changed(e.inputKey)));
+    this.values.set(values);
+    this.failed.set(false);
+    this.changes.next(values);
+  }
+
+  /** "Try again": sends the current values once more. */
+  protected retry(): void {
+    this.failed.set(false);
+    this.changes.next(this.values());
   }
 
   private load(id: string) {
     return forkJoin({
       detail: this.api.get(id).pipe(catchError(() => of<PlanDetail | null>(null))),
       result: this.api.configure(id).pipe(
-        map((r): ConfigureResponse | null => (r.outcome === 'ok' && r.parts.length ? r : null)),
+        map((r): ConfigureResponse | null => (buildable(r) ? r : null)), // a first invalid answer is the empty state
         catchError(() => of(null)),
       ),
     });
   }
+}
+
+/** An answer with a model to show. */
+function buildable(r: ConfigureResponse): boolean {
+  return r.outcome === 'ok' && r.parts.length > 0;
 }

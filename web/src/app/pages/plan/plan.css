@@ -96,6 +96,47 @@ h1 {
   pointer-events: none;
 }
 
+/* ST-03: the cue sits in the frame's corner, so showing it moves nothing. */
+.updating {
+  position: absolute;
+  right: var(--space-24);
+  top: 20px;
+  color: var(--graphite);
+  pointer-events: none;
+}
+
+/* An invalid answer keeps the last working model and summary, dimmed (PP-D9). */
+.stale .frame,
+.stale .summary,
+.figures.stale {
+  opacity: 0.45;
+}
+
+.stale-note,
+.model .error {
+  margin: var(--space-8) 0 0;
+}
+
+.stale-note {
+  color: var(--graphite);
+}
+
+.model .error {
+  color: var(--error-ink);
+}
+
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  margin-top: var(--space-8);
+}
+
+.failed p {
+  margin: 0;
+}
+
 .summary {
   width: fit-content;
   max-width: 100%;

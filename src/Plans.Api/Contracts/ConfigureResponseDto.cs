@@ -34,6 +34,12 @@ public sealed record ConfigureResponseDto
     /// </summary>
     public required IReadOnlyDictionary<string, string> Inputs { get; init; }
 
+    /// <summary>
+    /// The inch inputs as a tape measure reads them, without the inch mark (<c>"gap": "1 1/2"</c>): what a settings
+    /// box shows. Same keys as <see cref="Inputs"/>, inch numbers only; <see cref="Inputs"/> stays what is sent back.
+    /// </summary>
+    public required IReadOnlyDictionary<string, string> InputText { get; init; }
+
     /// <summary>What was snapped, clamped, replaced or ignored on the way in.</summary>
     public required IReadOnlyList<InputNoticeDto> Notices { get; init; }
 
@@ -76,6 +82,7 @@ public sealed record ConfigureResponseDto
             Plan = new(result.Plan.Id, result.Plan.Version),
             Outcome = result.Outcome == ConfigureOutcome.Ok ? ConfigureOutcomeDto.Ok : ConfigureOutcomeDto.Invalid,
             Inputs = result.Inputs,
+            InputText = result.InputText,
             Notices = [.. result.Notices.Select(InputNoticeDto.From)],
             Validation = [.. result.Validation.Select(ValidationMessageDto.From)],
             Checks = [.. result.Checks.Select(CheckDto.From)],
