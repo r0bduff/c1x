@@ -6,3 +6,15 @@
  */
 export type ViewerMode = 'hero' | 'drag' | 'still';
 export type ViewerPreset = 'iso' | 'front' | 'side';
+
+/**
+ * A size limit the engine gave, to draw around the model (EP-Plan-Page/ST-08): the axis it limits (x width, y height; z
+ * is not drawn), its value in inches, the engine's own words for it, and whether the engine's check for it failed.
+ */
+export interface ViewerLimit {
+  axis: 'x' | 'y' | 'z';
+  value: number;
+  label: string;
+  valueText: string;
+  failed: boolean;
+}
