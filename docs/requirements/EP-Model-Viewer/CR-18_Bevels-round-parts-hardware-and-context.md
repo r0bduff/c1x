@@ -29,7 +29,7 @@ This change is complete when any part with a bevel, a cylinder shape, the metal 
 3. The tote wall's screenshots match today's.
 
 ## Requirements
-1. **Bevel.** The part's blank with a wedge removed through the thickness along the cut's edge at its angle, long point on the given face; outline edges follow the slope. Works with clips and slots on the same part.
+1. **Bevel.** The part's blank with a wedge removed through the thickness along the cut's edge at its slope (`rise` over `run`, EP-Plan-Engine CR-29), long point on the given face, so any angle from 1/2 to 45 degrees draws; outline edges follow the slope. Works with clips and slots on the same part.
 2. **Cylinder.** A round solid inside the blank along its length, diameter the smaller of width and thickness, 24 segments, with its outline at both ends and its two silhouette lines.
 3. **Metal.** A light grey with a little shine (a new colour row matched to a brand token, as the table in `part-shapes.ts` does for wood), for hardware only.
 4. **Context.** Drawn first, at 15% opacity with a thin graphite outline, never casting or catching shadows, never picked by a tap, never framed (EP-Plan-Engine CR-30 leaves context out of the overall size).

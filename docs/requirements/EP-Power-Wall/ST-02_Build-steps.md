@@ -70,7 +70,7 @@ This story is complete when every valid power tool wall returns its 21 steps in 
    18. "Glue and screw the lower shelf (K) onto the top edge of the back strip (J), flush at the back and ends."
    19. "Glue a bracket (L) under each end of the shelf, 1" in from the end, its square corner tight to the back strip."
    20. "Lift the rack and drop its cleat (G) over the wall cleat (G) so the bevels hook together." Check: "The spacer (H) sits flat on the wall and the sides read plumb." Caution: "Lift with a helper. Hang it only after every wall cleat screw is in a stud."
-   21. "Drop each drill in by its handle. Set the chargers on the charger shelf with the cords out through the side hole, and stand the spare packs on the lower shelf." Caution: "Keep the total load under {loadLimit}."
+   21. "Drop each drill in by its handle. Set the chargers on the charger shelf with the cords out through the side hole, and stand the spare packs on the lower shelf." Caution: "Heavy tools and packs go low. Check the rack sits tight on its cleat before you load it."
 3. **Fasteners.** Each step that uses a fastener lists its hardware code; the hardware lines are:
    - `wood-glue` "Wood glue": [TBD: quantity and unit] (steps 9 to 13, 18, 19).
    - `box-screw` "[TBD: type, gauge and length] screws": [TBD: count rule, e.g. a spacing along each joint] (steps 9 to 15, 18).
@@ -80,7 +80,7 @@ This story is complete when every valid power tool wall returns its 21 steps in 
 4. **Anchoring** (PW-D19, CR-32): steps 16 and 17 carry `anchor: true`. No other step does.
 5. **People:** step 20 needs 2; every other step 1.
 6. **Step views** (PW-D21, EP-Builds-and-Guide ST-06): the plan's default view is (0.55, 0.32, 1). Steps 14, 15 and 16 use (0.8, 0.45, −0.75); steps 17, 18 and 19 use (0.55, −0.12, 1). Every other step uses the default.
-7. **Load limit:** step 21's caution shows ST-01's `loadLimit` summary value in its own words.
+7. **No load rating** (Robert, 2026-12-15): no step, caution or summary states a weight. The plan is wall-hung, so the site's one wall-hung notice shows with it (EP-Plan-Engine CR-32).
 8. **Sample step (0.7, note only, not a requirement):** step 13, "Glue in the backer" (PW-D22). Its check names a 1/16" tolerance, which is not a build size; Robert decides if that counts as a measurement.
 9. **Plan content** (EP-Plan-Engine CR-27): `shortName`, glance facts, one assembly note per letter, tools (required or helpful, with a cheaper way where there is one), finishing and up to eight questions, written from this epic's decisions and the concept model's notes. No family or personal story, no invented specs (`[TBD]` until known), plain words.
 10. Not in this story: tools per step, right and wrong panels, dimension labels drawn in a step, the step player and its gate on the anchoring check (front end), and withholding step text from an unpaid visitor (0.7).
@@ -88,7 +88,7 @@ This story is complete when every valid power tool wall returns its 21 steps in 
 ## Assumptions
 - ST-01 is done: every part exists with its id, letter and step number.
 - EP-Plan-Engine CR-21's step fields and shared step check, CR-32's `anchor` flag, and EP-Builds-and-Guide ST-06's step `view` are merged.
-- Gate PW-G1 replaced every [TBD] in Req 3 and the load limit with Robert's answers.
+- Gate PW-G1 replaced every [TBD] in Req 3 with the stud screw spec from a tested build or the screw maker's published rating.
 
 ## Acceptance criteria
 1. **ST-02.AC1** Given PW-GC-01, when configured, then the steps are the 21 in Req 1, in order, with those phases, and they pass the shared step check.
@@ -99,7 +99,7 @@ This story is complete when every valid power tool wall returns its 21 steps in 
 6. **ST-02.AC6** Given PW-GC-03, then step 4 names 7 dividers, step 16 names 3 studs, and the 21 titles and phases equal PW-GC-01's.
 7. **ST-02.AC7** Given PW-GC-01, then steps 14 to 16 have view (0.8, 0.45, −0.75), steps 17 to 19 have view (0.55, −0.12, 1), every other step has the default (0.55, 0.32, 1), and step 20 needs 2 people while every other step needs 1.
 8. **ST-02.AC8** Given each `ok` golden case, then every caption is at most 300 characters, every check and caution at most 200, and no caption contains `[TBD`.
-9. **ST-02.AC9** Given PW-GC-01, then step 21's caution shows the same load limit as the `loadLimit` summary value.
+9. **ST-02.AC9** Given PW-GC-01, then no step caption, check, caution or summary value contains a weight.
 
 ## Questions
 (none yet; the epic's questions are answered at Gate PW-G1)
