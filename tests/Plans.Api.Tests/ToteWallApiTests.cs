@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Tests.ToteWall;
+using Plans.Core.Units;
 
 namespace Plans.Api.Tests;
 
@@ -133,6 +134,40 @@ public class ToteWallApiTests
         Assert.Equal(SummaryText("overallWidth"), extent.Str("widthText"));
         Assert.Equal(SummaryText("overallHeight"), extent.Str("heightText"));
         Assert.Equal(SummaryText("overallDepth"), extent.Str("depthText"));
+    }
+
+    [Fact]
+    public async Task CR13_AC5_TheDefaultToteWallsBoardsReadInFeet_EveryOtherLengthStaysInInches()
+    {
+        var (expected, response) = await ConfigureDefault();
+        JsonElement Summary(string key) => response.Items("summary").Single(v => v.Str("key") == key);
+
+        var boards = Summary("boardLength");
+        Assert.Equal("ft", boards.Str("unit"));
+        Assert.Equal("8'", boards.Str("text"));
+
+        // Overall sizes and the extent stay in inches (PE-D33): 91 1/2", 84 1/2", 31 1/2".
+        var extent = response.GetProperty("extent");
+        foreach (var (key, extentText) in new[] { ("overallWidth", "widthText"), ("overallHeight", "heightText"), ("overallDepth", "depthText") })
+        {
+            var inches = InchFormatter.Format(expected.GetProperty(key).GetDecimal());
+            Assert.Equal("in", Summary(key).Str("unit"));
+            Assert.Equal(inches, Summary(key).Str("text"));
+            Assert.Equal(inches, extent.Str(extentText));
+        }
+        Assert.Equal(["91 1/2\"", "84 1/2\"", "31 1/2\""], new[] { "widthText", "heightText", "depthText" }.Select(p => extent.Str(p)));
+
+        // Every rail height and every part length is still written in inches (Cut style).
+        var railCells = Summary("railHeights").Items("rows").SelectMany(row => row.EnumerateArray())
+            .Where(cell => cell.Str("kind") == "number" && cell.Str("unit") != "count").ToList();
+        Assert.NotEmpty(railCells);
+        Assert.All(railCells, cell =>
+        {
+            Assert.Equal("in", cell.Str("unit"));
+            Assert.Equal(InchFormatter.Format(cell.GetProperty("value").GetDecimal()), cell.Str("text"));
+        });
+        Assert.All(response.Items("parts"), part =>
+            Assert.Equal(InchFormatter.Format(part.GetProperty("length").GetDecimal()), part.Str("lengthText")));
     }
 
     [Fact]

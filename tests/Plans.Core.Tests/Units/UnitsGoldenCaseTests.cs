@@ -3,7 +3,7 @@ using Plans.Core.Units;
 
 namespace Plans.Core.Tests.Units;
 
-/// <summary>EP-Plan-Engine/ST-02: formatter and snapper against PE-GC-01…30.</summary>
+/// <summary>EP-Plan-Engine/ST-02 and CR-13: formatter, length styles and snapper against PE-GC-01…53.</summary>
 public class UnitsGoldenCaseTests
 {
     private static readonly JsonElement Cases = GoldenCases.Load("EP-Plan-Engine");
@@ -12,6 +12,39 @@ public class UnitsGoldenCaseTests
     // the test looks the case up again.
     public static TheoryData<string> FormatCaseIds() => Ids("format");
     public static TheoryData<string> SnapCaseIds() => Ids("snap");
+    public static TheoryData<string> FormatSizeCaseIds() => Ids("formatSize");
+
+    [Theory]
+    [MemberData(nameof(FormatSizeCaseIds))]
+    public void CR13_AC1_SizeStyleFormatsGoldenCase(string id)
+    {
+        var c = Find("formatSize", id);
+
+        var text = InchFormatter.Format(c.GetProperty("value").GetDecimal(), LengthStyle.Size);
+
+        Assert.Equal(c.GetProperty("expected").GetString(), text);
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatCaseIds))]
+    public void CR13_AC2_CutStyleFormatsGoldenCaseExactlyAsBefore(string id)
+    {
+        var c = Find("format", id);
+        var value = c.GetProperty("value").GetDecimal();
+
+        var text = InchFormatter.Format(value, LengthStyle.Cut);
+
+        Assert.Equal(c.GetProperty("expected").GetString(), text);
+        Assert.Equal(InchFormatter.Format(value), text);
+    }
+
+    [Fact]
+    public void CR13_AC6_SizeAndFeetGoldenCasesAreLoadedFromTheRequirementsFile()
+    {
+        // An empty theory passes, so check the new sections really came from the file.
+        Assert.Equal(14, Cases.GetProperty("formatSize").GetArrayLength());
+        Assert.Equal(4, Cases.GetProperty("feetText").GetArrayLength());
+    }
 
     [Theory]
     [MemberData(nameof(FormatCaseIds))]
