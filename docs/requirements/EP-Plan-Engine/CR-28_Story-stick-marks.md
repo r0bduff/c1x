@@ -6,11 +6,13 @@
 | Type | Change request (→ ST-05, ST-08) |
 | Agent | Back end |
 | Status | Tracked on the board |
-| Release | 0.6.0 |
+| Release | After 1.0 (Robert, 2026-12-15) |
 | Size | S |
 | Depends on | CR-22 (part letters) |
 | Design refs | `docs/design/revised/StoryStick.dc.html`; release plan item 38 |
 
+
+> **Moved after 1.0** with EP-Builds-and-Guide/ST-05 (Robert, 2026-12-15). Kept for then; not built in 0.6.0.
 ## Intent
 To have a plan list the marks for its story stick (each a distance along one board with a letter and a short label), so the printable story stick sheet built in 0.5.0 shows the build's real marks, because a story stick lets a builder mark repeated positions without measuring each time, and only the plan knows where those positions are.
 
