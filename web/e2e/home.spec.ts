@@ -57,6 +57,12 @@ test('ST04_AC1 opens with the approved words, the button and the width label and
   await expect(page.locator('.caption')).toHaveText('Fig. 1  Tote storage wall, 91 1/2" wide');
   await expect(page.locator('.opener-logo img')).toHaveAttribute('alt', 'Cut Once');
   await expect(page).toHaveTitle('Woodworking Plans, Drawn to Your Numbers · Cut Once');
+  // The logo sits top left, clear of the words (and 150 px wide, linking home).
+  const logo = await box(page, '.opener-logo');
+  const eyebrow = await box(page, '.opener-text .eyebrow');
+  expect(logo.width).toBe(150);
+  expect(logo.y + logo.height).toBeLessThanOrEqual(eyebrow.y);
+  await expect(page.locator('.opener-logo')).toHaveAttribute('href', '/');
 });
 
 test('ST04_AC3 the arrow keys, Page keys, Home and End resize the wall one request per new value', async ({ page }) => {

@@ -31,11 +31,12 @@
   background-position: -1px -1px;
 }
 
-/* The Cut Once logo, top left (the header floats over the opener without one). Below the UAT banner when there is one. */
+/* The Cut Once logo, top left (the header floats over the opener without one). The opener already starts below the
+   UAT banner, so the logo is placed from the opener's own top. */
 .opener-logo {
   position: absolute;
   z-index: 2;
-  top: calc(var(--env-banner-height, 0px) + 12px);
+  top: 12px;
   left: max(32px, calc((100% - 1320px) / 2 + 32px));
   display: block;
 }
