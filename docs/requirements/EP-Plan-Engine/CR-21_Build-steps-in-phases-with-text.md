@@ -18,6 +18,9 @@ To have every plan describe its build as short, one-action steps grouped into ph
 - **ST-05** let a plan return any steps. A plan's steps are now checked by shared rules (below) when the plan is registered and in its tests.
 - **ST-08**'s configure response carries the new step fields.
 
+## Already built, kept as is
+`AssemblyStep` (number, `TitleKey`, title, part numbers, hardware codes) and `Part.Step` stay; the new fields are added to that same record, not a new step type. The tote wall's four steps keep working untouched until EP-Tote-Wall CR-09 replaces them.
+
 ## Definition of done
 This change is complete when a plan can describe its build as steps in named phases, each with a caption and the optional check, caution, people and worked-on parts, the configure response carries them, and a plan whose steps break the shared rules fails its tests.
 
@@ -33,11 +36,11 @@ This change is complete when a plan can describe its build as steps in named pha
 4. **People.** A step says how many people it needs, 1 or 2. Default 1.
 5. **Parts added and parts worked on.** A part's existing step number (ST-03, `Part.Step`) still says which step installs it, and the step's part numbers still list them. A step may also list part ids it **works on** without installing them (a cut, a mark, a test fit before install), so a viewer can highlight them. Every part id listed must exist in the result.
 6. **Counts and sample.** Not in this change: a page counts a step's parts itself, and the paid-plan sample step comes with 0.7.
-8. **Shared step check.** One rule set, run in each plan's tests (and at registration for the fixed parts): steps numbered 1 … n without gaps; every installed part's step exists; every step has a phase, title and caption within the limits above; phases consecutive; people is 1 or 2; worked-on ids exist. A plan that breaks a rule fails its tests with a message naming the step.
-9. **Total steps.** No upper limit. The writing guide's target (about 12 to 16 steps for a simple build) is guidance for authors.
-10. **API.** Steps in the configure response gain `phase`, `caption`, `check` (optional), `caution` (optional), `people`, and `worksOn` (part ids). The OpenAPI document and the generated client follow. Nothing else in the response changes.
-11. **Opt-in, like part letters (CR-22).** The shared step check runs for a plan once it declares phases and captions; until then its steps carry none of the new fields. The tote wall declares them in EP-Tote-Wall CR-09.
-12. Not in this story: a camera angle per step, exploded-view offsets, tools per step, dimensions drawn in a step, right/wrong panels, and step text edited outside the code (release plan item 12's camera and exploded parts come with the 0.6 exploded view and step player); withholding step text from an unpaid visitor (0.7).
+7. **Shared step check.** One rule set, run in each plan's tests (and at registration for the fixed parts): steps numbered 1 … n without gaps; every installed part's step exists; every step has a phase, title and caption within the limits above; phases consecutive; people is 1 or 2; worked-on ids exist. A plan that breaks a rule fails its tests with a message naming the step.
+8. **Total steps.** No upper limit. The writing guide's target (about 12 to 16 steps for a simple build) is guidance for authors.
+9. **API.** Steps in the configure response gain `phase`, `caption`, `check` (optional), `caution` (optional), `people`, and `worksOn` (part ids). For a plan that hasn't declared phases and captions yet (requirement 10), `phase` and `caption` are absent and `people` is 1, so the generated client types them as optional. The OpenAPI document and the generated client follow. Nothing else in the response changes.
+10. **Opt-in, like part letters (CR-22).** The shared step check runs for a plan once it declares phases and captions; until then its steps carry none of the new fields. The tote wall declares them in EP-Tote-Wall CR-09.
+11. Not in this story: a camera angle per step, exploded-view offsets, tools per step, dimensions drawn in a step, right/wrong panels, and step text edited outside the code (release plan item 12's camera and exploded parts come with the 0.6 exploded view and step player); withholding step text from an unpaid visitor (0.7).
 
 ## Assumptions
 - Step text is written in each plan's generator, in code, so it regenerates identically for a given build (foundational decision 2). An agent drafts it and Robert edits it in the plan's change request.
@@ -55,6 +58,8 @@ This change is complete when a plan can describe its build as steps in named pha
 
 ## Questions
 - Limits: 300 characters for a caption and 200 for a check or caution. Proposed from the writing guide (1 to 3 sentences under 25 words each); change them if you want shorter.
+- Release plan item 12 put a camera angle per step, exploded-view offsets and the free sample step in 0.5. This change leaves them out: nothing in 0.5 uses them (Watch it build keeps the camera still), the exploded view and step player come in 0.6 and the sample step in 0.7. Proposed: they join those releases' stories. Say if you want them in 0.5 anyway.
+- Field name: a step's `check` sits beside the result's `checks` list (CR-16), which is a different thing. Proposed: keep `check`, as the writing guide calls it; the alternative is `verify`.
 
 ## Implementation notes
 (filled in by the build agent)

@@ -16,6 +16,9 @@ To let a plan cut its parts from plywood, hardboard and pegboard sheets as well 
 ## What changes
 - **ST-07** seeded lumber stock: a thickness, a width and the lengths a store sells. Stock now has a **kind**: `board` (as today) or `sheet`. A sheet is sold whole, by its width and length (4 by 8 ft), and the catalog gains the common sheets.
 
+## Already built, kept as is
+Sheets go in the existing stock catalog: `StockSpec` (Core) and the `LumberStock` / `LumberStockLength` tables (Data) gain a `Kind`, with `board` as the column default. No table or type is renamed or split, existing seed rows aren't rewritten (PE-D12), and `Appearance.Sheet` on a part already exists for the viewer.
+
 ## Definition of done
 This change is complete when the catalog holds the common sheets with their real thickness, a plan can name a sheet as a part's stock, and a part too big for its sheet is refused by the plan's tests.
 

@@ -13,6 +13,9 @@
 ## Intent
 To tell the builder how many plywood, hardboard or pegboard sheets to buy for their size, from a layout they could actually cut, so the file cabinet workbench's shopping list is right, because counting by area alone under-buys, and the full plywood cutting diagram doesn't come until the cabinet plans in 0.8.
 
+## Already built, kept as is
+Uses ST-01's layout step in `Plans.Core` and its kerf rule; it adds sheets beside the board layout rather than a second layout step.
+
 ## Definition of done
 This story is complete when every configure response that has sheet parts includes, for each sheet stock, how many sheets to buy and which parts come from each sheet, using rip-then-crosscut strips with the saw kerf allowed for.
 
@@ -26,7 +29,7 @@ This story is complete when every configure response that has sheet parts includ
 2. **Placement.** Parts sorted by width, widest first (then longest). Each part goes, long side along the strip, in the first strip with room along its length and width; else a new strip on the first sheet with room across its 48"; else a new sheet. A part longer than 96" in both directions can't happen (EP-Plan-Engine CR-23 refuses it). A part may be turned so its short side runs along the strip when that's the only way it fits (grain isn't tracked yet, CR-23 Req 6).
 3. **Kerf.** 1/8" between strips and between parts in a strip, as ST-01. No kerf at the sheet's edges.
 4. **Same every time.** No randomness: the same parts give the same layout.
-5. **Result.** The configure response gains a `sheetLayout`: for each sheet stock, the sheet size, the sheet count, and each sheet's strips with their width and parts (part number, letter when declared, width, length, turned or not). Plus buy-list lines: stock, sheet size, count. Reference parts and board parts are not in it.
+5. **Result.** The configure response gains a `sheetLayout`: for each sheet stock, the sheet size, the sheet count, and each sheet's strips with their width and parts (part number, letter when declared, width, length, turned or not). Its buy lines (stock id, kind `sheet`, sheet size, count) go in ST-01's single `buyList`. Reference parts and board parts are not in the sheet layout.
 6. **Partial sheets.** A last sheet that is mostly unused still counts as one whole sheet; no half sheets yet.
 7. **Locked plans.** As ST-01 Req 7.
 8. **Golden cases.** No released plan uses sheets yet. This story's tests use test plans only; the file cabinet workbench's own golden cases will carry its sheet count.
@@ -43,7 +46,8 @@ This story is complete when every configure response that has sheet parts includ
 4. **ST-02.AC4** Given a part of `plywood-3-4` and a part of `pegboard-1-4`, then each stock has its own sheets.
 5. **ST-02.AC5** Given TW-GC-01, then there is no `sheetLayout` and the rest of the response is unchanged.
 6. **ST-02.AC6** Given the same inputs twice, then the layout is identical.
-7. **ST-02.AC7** Given the committed OpenAPI document, then it describes `sheetLayout` and the generated client compiles.
+7. **ST-02.AC7** Given the committed OpenAPI document, then it describes `sheetLayout` and the sheet lines of `buyList`, and the generated client compiles.
+8. **ST-02.AC8** Given AC1's six parts, then `buyList` has one line `plywood-3-4`, kind `sheet`, 48 × 96, count 2.
 
 ## Questions
 - None yet. The workbench's sheet count becomes a golden case in its own story.
