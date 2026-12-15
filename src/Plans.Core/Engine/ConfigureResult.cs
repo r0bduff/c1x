@@ -58,6 +58,12 @@ public sealed record ConfigureResult
     /// <summary>The canonical inputs (ST-04 Req 6): visible inputs only, keys in ordinal order. Empty for NotFound.</summary>
     public IReadOnlyDictionary<string, string> Inputs { get; }
 
+    /// <summary>
+    /// The inch inputs as a tape measure reads them (<c>1 1/2</c>, <see cref="NormalizedInputs.ToInchText"/>), for the
+    /// settings boxes (EP-Plan-Page/ST-03.AC3). Empty for NotFound.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> InputText { get; init; } = NoInputs;
+
     /// <summary>What the normalizer changed, ignored or replaced (ST-04), in schema order.</summary>
     public IReadOnlyList<InputNotice> Notices { get; }
 

@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.coffee {
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--blade);
+  color: var(--paper);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.coffee svg path {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 1.8;
+}
+
+.coffee h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.coffee p {
+  margin: 0;
+  line-height: 24px;
+  color: var(--hairline);
+}
+
+.coffee-btn {
+  align-self: flex-start;
+}
+
+.coffee-soon {
+  font-size: 14px;
+  color: var(--hairline);
+}

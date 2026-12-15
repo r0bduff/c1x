@@ -13,6 +13,9 @@
     "tote": "greenmade-27",
     "treatedBottom": "true"
   },
+  "inputText": {
+    "gap": "1 1/2"
+  },
   "notices": [],
   "validation": [
     {
@@ -4039,7 +4042,7 @@
       "kind": "single",
       "value": 10,
       "unit": "ft",
-      "text": "10 ft",
+      "text": "10\u0027",
       "key": "boardLength",
       "label": "Boards",
       "isHeadline": false

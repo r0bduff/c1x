@@ -111,7 +111,7 @@
   },
   "production": {
     "workflow": "publish.yml",
-    "url": "https://c1x.duffhome.net",
+    "url": "https://www.cutonce.build",
     "health": "/api/v1/health"
   },
   "viewports": {

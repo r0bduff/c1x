@@ -46,6 +46,7 @@ const configured: ConfigureResponse = {
   plan: { id: 'test-shelf', version: 1 },
   outcome: 'ok',
   inputs: { width: '30' },
+  inputText: { width: '30' },
   notices: [],
   validation: [],
   checks: [],

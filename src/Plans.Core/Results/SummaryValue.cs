@@ -12,7 +12,7 @@ public enum SummaryUnit
     /// <summary><c>sqft</c></summary>
     SquareFeet,
 
-    /// <summary><c>ft</c>, e.g. the board length to buy (CR-09).</summary>
+    /// <summary><c>ft</c>, e.g. the board length to buy (CR-09); written in feet and inches (CR-13).</summary>
     Feet,
 }
 

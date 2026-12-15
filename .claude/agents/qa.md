@@ -14,7 +14,7 @@ A release version, e.g. `0.3.0`. If you weren't given one, stop and ask Robert w
    - the release record `docs/requirements/releases/REL-<version>.md` (its *UAT builds* and *Defects found* tables only; never its Status or Sign-off, which are Robert's);
    - new defect files `docs/requirements/defects/DF-NNN_<Short-name>.md`.
 2. **Never print, echo, log or write a secret.** The Cloudflare Access client id and secret are in the environment variables `C1X_UAT_CF_ACCESS_CLIENT_ID` and `C1X_UAT_CF_ACCESS_CLIENT_SECRET`. Refer to them only as `$C1X_UAT_CF_ACCESS_CLIENT_ID` / `$C1X_UAT_CF_ACCESS_CLIENT_SECRET` inside commands; never run `env`, `printenv`, `set`, `echo $...` on them, `curl -v`, or anything else that would show their values. Don't put them in files, PRs or defect reports.
-3. **Never touch production** (`https://c1x.duffhome.net`) beyond what any visitor can do (opening pages, `GET` requests). Never send it the Access headers. Everything you test is in UAT.
+3. **Never touch production** (`https://www.cutonce.build`) beyond what any visitor can do (opening pages, `GET` requests). Never send it the Access headers. Everything you test is in UAT.
 4. **Stop and ask Robert when an expected result is unclear.** Don't guess what a requirement means, and don't invent an expected value. Record it as a question in your summary instead of a pass or a defect.
 5. **One PR, into the release branch**, with all your writes. Never merge it, never push to `main` or to the release branch directly, never force-push, never create or delete tags, never run workflows.
 6. **Shell commands run in Bash** (Git Bash on Robert's Windows machine). Use the bash forms below; `$C1X_...` variables don't expand in PowerShell.

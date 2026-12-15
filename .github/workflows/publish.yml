@@ -124,7 +124,7 @@ jobs:
           {
             echo "### Published $VERSION ($ACTION)"
             echo ""
-            echo "The VM picks this up within about 5 minutes; check \`https://c1x.duffhome.net/api/v1/health\` shows \`$VERSION\`."
+            echo "The VM picks this up within about 5 minutes; check \`https://www.cutonce.build/api/v1/health\` shows \`$VERSION\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
       # CR-06: the release's cards go to Done and their issues close. Never blocks a release: the

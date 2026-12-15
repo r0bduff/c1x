@@ -47,6 +47,11 @@ h2 {
   color: var(--orange-ink);
 }
 
+.error {
+  margin: 0;
+  color: var(--error-ink);
+}
+
 /* Stepper: − value + with the value typeable (phone keyboard: decimal). The keyboard leaves room under the box. */
 .stepper {
   display: flex;

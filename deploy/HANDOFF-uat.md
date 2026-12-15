@@ -11,7 +11,7 @@ From: the build agent, EP-Release-Pipeline/ST-03. Requirements: [ST-03](../docs/
 - Never expose UAT without Cloudflare Access in front of it.
 - Never let the UAT stack join a production network or mount a production volume.
 - Never write a secret into the repo, a log or chat output. Don't `cat` the `.env`.
-- Production (`c1x.duffhome.net`, `/opt/c1x`) must keep working throughout. Don't change it, except where step B4 says so.
+- Production (`www.cutonce.build`, `/opt/c1x`) must keep working throughout. Don't change it, except where step B4 says so.
 
 All commands run on the VM. Files come from the repo's `main` branch.
 
@@ -138,7 +138,7 @@ docker stats --no-stream
 | 4 | `curl -sI https://c1x-uat.duffhome.net/api/v1/health` | Redirect to Cloudflare Access sign-in (B3). Never `200`. |
 | 5 | Robert runs, with the service token he holds (typed in, not stored): `read -rs CF_ID; read -rs CF_SECRET; curl -s -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECRET" https://c1x-uat.duffhome.net/api/v1/health` | `200` with `"status":"ok"`, `"environment":"UAT"` and a `0.3.0-rc.N` version (normally `rc.1`). |
 | 6 | Robert opens `https://c1x-uat.duffhome.net` in a browser | Email one-time-code sign-in; after it, the site with the charcoal UAT banner `UAT · 0.3.0-rc.N · <commit>`. |
-| 7 | `curl -s https://c1x.duffhome.net/api/v1/health` | Production unchanged: `200`, `"environment":"Production"`. |
+| 7 | `curl -s https://www.cutonce.build/api/v1/health` | Production unchanged: `200`, `"environment":"Production"`. |
 | 8 | `grep -c -e 'UAT_POSTGRES_PASSWORD=' -e 'UAT_TUNNEL_TOKEN=' /opt/c1x/.env` | `0`: the UAT secrets live only in `/opt/c1x-uat/.env`. |
 
 ## B8. Report to Robert

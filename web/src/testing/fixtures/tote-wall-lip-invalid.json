@@ -1,0 +1,93 @@
+{
+  "plan": {
+    "id": "tote-wall",
+    "version": 1
+  },
+  "outcome": "invalid",
+  "inputs": {
+    "bays": "2",
+    "customDepth": "30",
+    "customHeight": "14",
+    "customLipHeight": "14",
+    "customRimOverhang": "1.25",
+    "customRimWidth": "20",
+    "gap": "1.5",
+    "mounting": "freestanding",
+    "ripRails": "true",
+    "rows": "2",
+    "tote": "custom",
+    "treatedBottom": "true"
+  },
+  "inputText": {
+    "customDepth": "30",
+    "customHeight": "14",
+    "customLipHeight": "14",
+    "customRimOverhang": "1 1/4",
+    "customRimWidth": "20",
+    "gap": "1 1/2"
+  },
+  "notices": [],
+  "validation": [
+    {
+      "severity": "error",
+      "code": "TOTE_LIP_INVALID",
+      "inputKey": "customLipHeight",
+      "message": "The lip (14\u0022 up from the bottom) has to be below the tote\u0027s full height (14\u0022). Check your measurements.",
+      "values": {
+        "lipHeight": 14.0000,
+        "heightWithLid": 14.0000
+      }
+    }
+  ],
+  "checks": [
+    {
+      "code": "TOTE_LIP_INVALID",
+      "status": "fail",
+      "title": "The lip (14\u0022 up from the bottom) has to be below the tote\u0027s full height (14\u0022). Check your measurements.",
+      "detail": null,
+      "inputKey": "customLipHeight",
+      "view": null,
+      "limit": null,
+      "values": {
+        "lipHeight": 14.0000,
+        "heightWithLid": 14.0000
+      }
+    }
+  ],
+  "reference": {
+    "totes": {},
+    "stock": {
+      "2x4": {
+        "id": "2x4",
+        "displayName": "2x4 (kiln-dried stud)",
+        "actualThickness": 1.5,
+        "actualWidth": 3.5,
+        "treated": false,
+        "lengthsAvailable": [
+          96,
+          120,
+          144,
+          192
+        ]
+      },
+      "2x4-treated": {
+        "id": "2x4-treated",
+        "displayName": "2x4 pressure-treated",
+        "actualThickness": 1.5,
+        "actualWidth": 3.5,
+        "treated": true,
+        "lengthsAvailable": [
+          96,
+          120,
+          144,
+          192
+        ]
+      }
+    }
+  },
+  "parts": [],
+  "hardware": [],
+  "steps": [],
+  "summary": [],
+  "extent": null
+}

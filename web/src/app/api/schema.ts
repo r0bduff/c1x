@@ -261,6 +261,9 @@ export interface components {
             inputs: {
                 [key: string]: string;
             };
+            inputText: {
+                [key: string]: string;
+            };
             notices: components["schemas"]["InputNoticeDto"][];
             validation: components["schemas"]["ValidationMessageDto"][];
             checks: components["schemas"]["CheckDto"][];
@@ -581,6 +584,7 @@ export interface components {
             /** Format: double */
             value: number;
             unit: components["schemas"]["SummaryUnit"];
+            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
             text: string;
         };
         SummaryCellDtoTextCellDto: {
@@ -597,6 +601,7 @@ export interface components {
             /** Format: double */
             value: number;
             unit: components["schemas"]["SummaryUnit"];
+            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
             text: string;
             key: string;
             label: string;

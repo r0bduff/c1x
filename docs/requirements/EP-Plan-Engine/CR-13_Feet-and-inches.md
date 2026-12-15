@@ -61,4 +61,28 @@ This change is complete when the engine can write any length in either style, a 
 (none — build agents add questions here and set the change request to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built**
+- `Plans.Core.Units`: `LengthStyle { Cut, Size }` and one entry point `InchFormatter.Format(decimal inches, LengthStyle style)`. Cut calls ST-02's `Format(decimal)` unchanged. Size rounds the magnitude to 1/16" the same way (fraction only, so it can't overflow), stays in Cut style under 24", otherwise writes `<feet>'` plus the remainder in Cut style when there is one (Req 2.1–2.6).
+- `Plans.Api` `DisplayText.For(value, Feet)` is now `Format(value × 12, Size)`; the value stays in feet. `in`, `count`, `sqft` unchanged. Extent and part texts still go through the Cut formatter (Req 4).
+- OpenAPI: the `text` property of a single summary value and of a number cell carries a description of how each unit is written (`DisplayText.SummaryTextDescription`). The `SummaryUnit` enum is unchanged (`in`, `count`, `sqft`, `ft`).
+
+**Decisions the CR left open**
+- The OpenAPI description sits on the `text` properties (Api layer), not on the Core enum, because it describes the display text, which the Api writes.
+- `GoldenCases` in `Plans.Core.Tests` is now public so the Api tests load PE-GC-54…57 from the same file instead of copying it.
+- Re-recorded the tote wall fixtures (`web/src/testing/fixtures/`, the endpoint's own answers, per `ToteWallFixtureTests`) and regenerated the API client (`web/src/app/api/`). The 0.3.0 page test `web/e2e/plan.spec.ts` (EP-Plan-Page/ST-01.AC1) expected the summary line to end `8 ft Boards`, CR-09's feet text, so it now expects `8' Boards`. No other web code changed.
+
+**Not done**
+- The tote wall's check message for treated boards still writes a board as `16 ft` (`ToteWallV1.FormatBoard`). It's a check message, not a summary value, and changing it would change `ToteWallValidationTests` (AC7); left for follow-up card #241.
+
+**Tests per AC**
+- AC1: `UnitsGoldenCaseTests.CR13_AC1_SizeStyleFormatsGoldenCase` (PE-GC-40…53).
+- AC2: `UnitsGoldenCaseTests.CR13_AC2_CutStyleFormatsGoldenCaseExactlyAsBefore` (PE-GC-01…13 through the new entry point, equal to ST-02's formatter); `ST02_AC1_FormatsGoldenCase` unchanged.
+- AC3: `FeetSummaryUnitTests.CR13_AC3_FeetSummaryValueGetsGoldenCaseText` (PE-GC-54…57, value stays in feet).
+- AC4: `OpenApiTests.CR13_AC4_SummaryTextSaysHowInchesAndFeetAreWritten_AndThereIsNoFtinUnit`.
+- AC5: `ToteWallApiTests.CR13_AC5_TheDefaultToteWallsBoardsReadInFeet_EveryOtherLengthStaysInInches` (TW-GC-01 through the real endpoint).
+- AC6: `UnitsGoldenCaseTests.CR13_AC6_SizeAndFeetGoldenCasesAreLoadedFromTheRequirementsFile`; `ArchitectureTests.ST02_AC4_*` unchanged.
+- AC7: the full suite passes. Changed tests (old → new expected):
+  - `FeetSummaryUnitTests.CR09_AC1_…`: `8 ft` → `8'`.
+  - `FeetSummaryUnitTests.CR09_AC2_FeetTextHasAtMostOneDecimalPlace`, renamed `CR09_AC2_FeetTextIsFeetAndInches`: `10.5` `10.5 ft` → `10' 6"`; `10.25` `10.3 ft` → `10' 3"`; `12` `12 ft` → `12'`; `8.0` `8 ft` → `8'`.
+  - `FeetSummaryUnitTests.CR09_AC3_…`: `10.3 ft` → `10' 3"`.
+  - `web/e2e/plan.spec.ts` ST01_AC1: `… 8 ft Boards` → `… 8' Boards`.

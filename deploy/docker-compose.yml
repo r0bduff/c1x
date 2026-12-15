@@ -37,7 +37,7 @@ services:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
     depends_on:
       - app
-    # In the Cloudflare dashboard, route c1x.duffhome.net -> http://app:8080
+    # In the Cloudflare dashboard, route www.cutonce.build -> http://app:8080
 
 volumes:
   pgdata:

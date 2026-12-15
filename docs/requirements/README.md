@@ -106,6 +106,7 @@ A golden case is a worked example with known-correct answers: exact inputs and e
     - Keep command output short: `dotnet test --verbosity quiet`, `npm test -- --watch=false`; show failures, not full logs.
     - Don't poll CI or wait in loops; the PR checks report back.
     - If the story can't be built as written, rule 4 applies: ask, don't iterate on guesses.
+11. **Every page carries the traffic-stats tag** (Robert, 2026-12-12). The two Umami `<script>` tags for `stats.cutonce.build` (`script.js` and `recorder.js`) sit in the `<head>` of `web/src/index.html`, and a web unit test guards it. Never remove it. Any new HTML page served outside the Angular app gets the same tags.
 
 ## Phones first
 
