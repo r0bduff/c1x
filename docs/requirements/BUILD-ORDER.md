@@ -80,6 +80,17 @@ Gate TW-G2 (row 14) can use C3/C4 to review the model.
 | Order | Epic | Notes |
 |---|---|---|
 | 15 | [EP-Plan-Page](EP-Plan-Page/epic.md) (front end) | Release **0.4.0**. The plan page: settings from the plan's inputs, live model, address, share link, limit box (Checks dropped 2026-12-14; wireframes taken out by CR-09). Folds in EP-Configurator's outline (PP-D1); [EP-Configurator ST-07](EP-Configurator/ST-07_Fractions-on-screen.md) stays. Needs engine CR-16, CR-18, CR-19 (EP-Plan-Engine) and CR-07, CR-08 (EP-Tote-Wall). |
-| 16 | [EP-Builds-and-Guide](EP-Builds-and-Guide/epic.md) (both) | Build records, guide endpoint, interactive guide, device progress. |
+| 16 | [EP-Builds-and-Guide](EP-Builds-and-Guide/epic.md) (both) | Release **0.6.0**. Build page at `/:planId/build` from the same configure response and address as the plan page, step player with device progress, exploded view, garage mode, server PDF, story stick. Outline revised 2026-12-15; build records moved after 1.0. |
+| 16a | Money: no epic yet (front end and back end) | Release **0.7.0**. Server lock on paid content, Stripe checkout, unlock link, paid preview. Continuity notes for whoever writes it are below. |
 | 17 | [EP-Cut-Optimizer](EP-Cut-Optimizer/epic.md) (back end) | Board layouts on chosen stock lengths, cached by cut-list hash. |
 | – | Later | Fit-within suggestions, print pack (PDF + 2D views), accounts and paid plans, plan #2. |
+
+### Money (0.7.0): continuity notes for whoever writes its epic
+Checked 2026-12-15 against the code on `release/0.4.0` and Robert's pricing decisions. Not stories; each needs his yes before it's written.
+- **One lock, in one place.** CR-20 put the "released" check in the catalog and says 0.7 replaces its rule for paid plans. The lock that withholds cut sizes, step text past the sample, the board layout, the story stick and the PDF from an unpaid visitor belongs in that same place, as a change request to CR-20, not a check in each controller.
+- **Prices are whole dollars today.** `PlanIdentity.Price` is an `int`, and the plan cards show it that way. Robert's first-build price is half off ($7.50, $5, $2.50, 2026-12-15), so prices need cents, plus a full price, a first-build price and a "Built and tested" or "First build" status per plan. That is an engine change request and a plan card change request, written before checkout charges anything.
+- **Credit back needs promotion codes.** First builders get credit for photos and notes, sent by hand as a Stripe promotion code. Checkout has to accept promotion codes; check that Stripe Managed Payments allows them before the checkout story is written.
+- **Unlock by plan, not plan version.** Buyers keep every fixed version free, and a fix can ship as a new plan version (design doc §5.7). The unlock link must open every version of the plan it was bought for.
+- **"Built N times" has no home before 1.0.** It counts approved share-your-build entries, and "Show us your build" waits for after 1.0 (EP-Site-Shell/ST-09). At 1.0 only the two badges show.
+- **Still open with Robert:** what moves a plan to full price (his build, or five builders' confirmed builds); the email sender for unlock links and resends (release plan decision 9).
+

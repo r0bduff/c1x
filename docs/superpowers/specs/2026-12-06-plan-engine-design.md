@@ -119,6 +119,8 @@ Each input declares: key, label, group (e.g. "Size", "Spacing", "Tote"), type, u
 
 ### 5.6 API and pipeline
 
+> **Proposed change, 2026-12-15 (waits on Robert's yes):** the `/builds` endpoints, the guide endpoint and its cache move after 1.0, with accounts (release plan item 85). Until then the address holds the build and the guide draws the configure response. See [EP-Builds-and-Guide](../../requirements/EP-Builds-and-Guide/epic.md).
+
 All under `/api/v1`, documented in OpenAPI with a generated TypeScript client.
 
 | Endpoint | Does | Stores |
