@@ -31,6 +31,7 @@ public static class ToteWallInputs
         public const string TreatedBottom = "treatedBottom";
         public const string Mounting = "mounting";
         public const string CeilingHeight = "ceilingHeight";
+        public const string MaxWidth = "maxWidth";
     }
 
     /// <summary>The two <see cref="Mounting"/> option values.</summary>
@@ -142,12 +143,18 @@ public static class ToteWallInputs
 
     public static readonly NumberInput CeilingHeight = new()
     {
-        Key = Keys.CeilingHeight, Label = "Ceiling height", Group = "Room", Order = 80,
+        Key = Keys.CeilingHeight, Label = "Max height", Group = "Room", Order = 80,
         Unit = NumberUnit.Inches, Min = 48, Max = 144, Step = 0.5m, Optional = true,
+    };
+
+    public static readonly NumberInput MaxWidth = new()
+    {
+        Key = Keys.MaxWidth, Label = "Max width", Group = "Room", Order = 90,
+        Unit = NumberUnit.Inches, Min = 24, Max = 240, Step = 0.5m, Optional = true,
     };
 
     /// <summary>Every input, in form order.</summary>
     public static InputSchema Schema() =>
         new([Bays, Rows, Gap, Tote, CustomRimWidth, CustomDepth, CustomHeight, CustomLipHeight,
-            CustomRimOverhang, RipRails, TreatedBottom, Mounting, CeilingHeight]);
+            CustomRimOverhang, RipRails, TreatedBottom, Mounting, CeilingHeight, MaxWidth], collapsedGroups: ["Build"]);
 }

@@ -83,7 +83,7 @@ jobs:
     needs: changes
     if: ${{ always() && ((github.event_name == 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true')) || (github.event_name != 'pull_request' && inputs.browser-tests)) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # shortcut: desktop run is ~11-12 min since ST-07; CR-13 (#94) brings it back down, then lower this again
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -149,18 +149,6 @@ jobs:
           node-version: 26
       # The release workflows' decision logic (EP-Release-Pipeline/ST-02); needs git, no packages.
       - run: node --test .github/scripts/
-
-  docker:
-    name: Docker image builds
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: deploy/Dockerfile
-          push: false
 
   # EP-Release-Pipeline/ST-01 AC5 and ST-03 AC1-AC2: an image built with build arguments reports
   # them, and the UAT compose stack is valid, separate from production, and starts: migrations run

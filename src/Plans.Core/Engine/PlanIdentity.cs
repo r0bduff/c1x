@@ -40,6 +40,14 @@ public sealed record PlanIdentity
     /// <summary>Display grouping, e.g. "Storage".</summary>
     public required string Category { get; init; }
 
+    /// <summary>One plain-text line for the plan's card, 1 to <see cref="MaxSummaryLength"/> characters (CR-17).</summary>
+    public required string Summary { get; init; }
+
+    public const int MaxSummaryLength = 140;
+
+    /// <summary>Where the plan sits in the plans list, live and announced together; lowest first (CR-17).</summary>
+    public required int Position { get; init; }
+
     /// <summary><c>id@version</c>, e.g. <c>tote-wall@1</c>: how plans are named in messages and logs.</summary>
     public override string ToString() => $"{Id}@{Version}";
 }

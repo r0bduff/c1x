@@ -32,6 +32,12 @@ describe('App', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    // jsdom has no matchMedia; the header listens for the 900px breakpoint.
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
@@ -46,7 +52,10 @@ describe('App', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify()); // no health call left unanswered, and none we didn't expect
+  afterEach(() => {
+    http.verify(); // no health call left unanswered, and none we didn't expect
+    vi.unstubAllGlobals();
+  });
 
   /** Renders the app on `url`, answers the one health call with `respond`, and returns the root element. */
   async function render(
@@ -59,6 +68,7 @@ describe('App', () => {
     const req = http.expectOne('/api/v1/health');
     expect(req.request.method).toBe('GET');
     respond(req);
+    http.expectOne('/api/v1/plans').flush([]); // the header's plan list (ST-03)
     await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };

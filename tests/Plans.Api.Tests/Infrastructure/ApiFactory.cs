@@ -73,7 +73,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(ReferenceData);
 
             if (!KeepRegisteredPlans)
+            {
                 services.RemoveAll<IPlanGenerator>();
+                services.RemoveAll<PlanIdentity>();   // announced plans too (CR-17)
+            }
             foreach (var plan in Plans)
                 services.AddSingleton(plan);
 

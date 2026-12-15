@@ -1,7 +1,9 @@
 using System.Net;
 using System.Text.Json;
 using Plans.Api.Tests.Infrastructure;
+using Plans.Core.Engine;
 using Plans.Core.Tests.Engine;
+using Plans.Core.Tests.ToteWall;
 
 namespace Plans.Api.Tests;
 
@@ -107,6 +109,27 @@ public class DescribePlanTests
     }
 
     [Fact]
+    public async Task CR19_AC2_TheDetailListsGroupsInFormOrderAllOpenWhenNoneIsDeclared()
+    {
+        using var app = new ApiFactory { Plans = [new TestShelfPlan()] };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/test-shelf");
+
+        var groups = plan.Items("groups");
+        Assert.Equal(plan.Items("inputs").Select(i => i.Str("group")).Distinct(), groups.Select(g => g.Str("name")));
+        Assert.All(groups, g => Assert.False(g.GetProperty("collapsed").GetBoolean()));
+    }
+
+    [Fact]
+    public async Task CR19_AC4_TheToteWallDetailMarksOnlyBuildCollapsed()
+    {
+        using var app = new ApiFactory { Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData() };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/tote-wall");
+
+        Assert.Equal([("Size", false), ("Spacing", false), ("Tote", false), ("Build", true), ("Room", false)],
+            plan.Items("groups").Select(g => (g.Str("name"), g.GetProperty("collapsed").GetBoolean())));
+    }
+
+    [Fact]
     public async Task ST08_Req2_DescribesBoolAndRepeatingGroupInputs()
     {
         using var app = new ApiFactory { Plans = [new FormPlan()] };
@@ -177,6 +200,46 @@ public class DescribePlanTests
         var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
 
         Assert.Empty(plan.Items("showcase"));
+    }
+
+    [Fact]
+    public async Task CR15_AC1_ViewsListsEveryViewInDeclaredOrder()
+    {
+        using var app = new ApiFactory
+        {
+            Plans =
+            [
+                new TestShelfPlan
+                {
+                    Views =
+                    [
+                        new() { Id = "front", Title = "Front elevation", Direction = ViewDirection.Front, ShowReference = true,
+                            HeightMarks = new ViewHeightMarks("shelfTops", "Top") },
+                        new() { Id = "right-side", Title = "Right side", Direction = ViewDirection.Right, ShowReference = false },
+                    ],
+                },
+            ],
+        };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/test-shelf");
+
+        var views = plan.Items("views");
+        Assert.Equal(["front", "right-side"], views.Select(v => v.Str("id")));
+        Assert.Equal(["Front elevation", "Right side"], views.Select(v => v.Str("title")));
+        Assert.Equal(["front", "right"], views.Select(v => v.Str("direction")));
+        Assert.Equal([true, false], views.Select(v => v.GetProperty("showReference").GetBoolean()));
+        Assert.Equal("shelfTops", views[0].GetProperty("heightMarks").Str("table"));
+        Assert.Equal("Top", views[0].GetProperty("heightMarks").Str("column"));
+        Assert.Equal(JsonValueKind.Null, views[1].GetProperty("heightMarks").ValueKind);
+    }
+
+    [Fact]
+    public async Task CR15_AC2_ViewsIsAnEmptyListForAPlanWithNone()
+    {
+        // FormPlan doesn't mention Views at all, so this is the contract's default.
+        using var app = new ApiFactory { Plans = [new FormPlan()] };
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
+
+        Assert.Empty(plan.Items("views"));
     }
 
     [Fact]

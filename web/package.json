@@ -6,10 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+    "test": "node --test scripts/no-raw-colours.test.mjs && ng test",
     "e2e": "ng build && playwright test",
     "api:generate": "dotnet build ../src/Plans.Api/Plans.Api.csproj --no-incremental --nologo -v quiet && openapi-typescript src/app/api/openapi.json -o src/app/api/schema.ts",
-    "api:test": "node --test scripts/api-types.test.mjs scripts/viewer-generic.test.mjs"
+    "api:test": "node --test scripts/api-types.test.mjs scripts/viewer-generic.test.mjs scripts/no-raw-colours.test.mjs"
   },
   "private": true,
   "overrides": {

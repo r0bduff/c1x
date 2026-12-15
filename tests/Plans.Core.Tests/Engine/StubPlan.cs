@@ -11,7 +11,7 @@ internal sealed class StubPlan(string id, int version, InputSchema? schema = nul
     public PlanIdentity Identity { get; init; } = new()
     {
         Id = id, Version = version, Name = $"Stub {id}", Status = PlanStatus.Coming,
-        Access = PlanAccess.Free, Category = "Test",
+        Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
     };
 
     public InputSchema Schema { get; init; } = schema ?? new([]);
@@ -19,6 +19,8 @@ internal sealed class StubPlan(string id, int version, InputSchema? schema = nul
     public IReadOnlyList<string> StockIds { get; init; } = [];
 
     public IReadOnlyList<ShowcasePreset> Showcase { get; init; } = [];
+
+    public IReadOnlyList<PlanView> Views { get; init; } = [];
 
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference) => [];
 

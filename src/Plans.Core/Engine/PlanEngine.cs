@@ -67,18 +67,19 @@ public sealed class PlanEngine
         // 4. Look up the specs the plan will use: the snapshot (PE-D12).
         var reference = ResolveReference(plan, canonical);
 
-        // 5. Validate: any error stops here, with everything but the result (PE-D14).
-        var validation = plan.Validate(inputs, reference)
+        // 5. Validate: any error stops here, with everything but the result (PE-D14). Only Error
+        //    blocks; warnings and passes never do (CR-16 Req 4).
+        var checks = plan.Validate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Validate returned null; return an empty list instead.");
-        if (validation.Any(m => m is null))
+        if (checks.Any(m => m is null))
             throw new InvalidOperationException($"{plan.Identity}: Validate returned a null message.");
-        if (validation.Any(m => m.Severity == ValidationSeverity.Error))
-            return ConfigureResult.Invalid(plan.Identity, canonical, notices, validation, reference);
+        if (checks.Any(m => m.Severity == ValidationSeverity.Error))
+            return ConfigureResult.Invalid(plan.Identity, canonical, notices, checks, reference);
 
         // 6. Generate.
         var result = plan.Generate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
-        return ConfigureResult.Ok(plan.Identity, canonical, notices, validation, reference, result);
+        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result);
     }
 
     /// <summary>

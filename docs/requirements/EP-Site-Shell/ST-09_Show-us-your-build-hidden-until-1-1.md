@@ -44,4 +44,10 @@ This change is complete when nothing in the app links to or serves the old page 
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** Deleted `web/src/app/pages/share/` (page, template, styles; it had no unit test) and the `share` route, so `/share` now falls to the `**` route and renders ST-08's 404 page with the address kept. Removed the "Show us your build" link from the header bar and phone menu (`site-header.ts`) and from the footer (`app.html`). Browser tests: dropped `/share` from the smoke routes and the screenshot list; the smoke test that needed a page to add a 500px element to now uses `/support`. New `web/e2e/share-removed.spec.ts`.
+
+**Decision left open by the story:** ST-03 and ST-05 had not yet removed the header and footer links, so this story removed them (AC4 needs them gone).
+
+**Left for the Home epic (not edited here):** `web/src/app/pages/home/home.html` line 96 (a "Show us your build" button) and line 124 (the "Be the first" card link), both `routerLink="/share"`, and the `BuildStory` comment in `home.ts` (line 50). Until Home's story removes them they lead to the 404 page.
+
+**Tests per AC:** AC1 `ST09_AC1_share_shows_the_404_page_and_keeps_its_address`; AC4 `ST09_AC4_no_header_or_footer_link_goes_to_share`; AC3 the full unit and browser suites at both sizes; AC2 the search above (remaining matches are Home's, listed).

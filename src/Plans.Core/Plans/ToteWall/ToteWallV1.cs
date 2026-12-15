@@ -22,6 +22,12 @@ public static class ToteWallCodes
 
     /// <summary>The rack is wider than the longest board the stringers come in. An error (TW-D14 rule 2).</summary>
     public const string StringerTooLong = "STRINGER_TOO_LONG";
+
+    /// <summary>The totes slide out: the rim clears the uprights (TW-D6, TW-D29). Always a pass for a buildable rack (CR-07).</summary>
+    public const string TotesSlideOut = "TOTES_SLIDE_OUT";
+
+    /// <summary>Room to lift a lid between rows. Always a pass today: the gap can't go below ½" (CR-07).</summary>
+    public const string LidRoom = "LID_ROOM";
 }
 
 /// <summary>
@@ -48,12 +54,23 @@ public sealed class ToteWallV1 : IPlanGenerator
     public PlanIdentity Identity { get; } = new()
     {
         Id = Id, Version = 1, Name = "Tote Wall", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Storage",
+        Access = PlanAccess.Free, Category = "Storage", Position = 1,
+        Summary = "Wall shelving for 27-gallon storage totes that slide out like drawers, sized to your wall and ceiling.",
     };
 
     public InputSchema Schema { get; } = ToteWallInputs.Schema();
 
     public IReadOnlyList<string> StockIds { get; } = [StudStock, TreatedStock];
+
+    /// <summary>The front drawing: totes shown, rail tops written down the side (ST-06, DR-D4).</summary>
+    public IReadOnlyList<PlanView> Views { get; } =
+    [
+        new PlanView
+        {
+            Id = "front", Title = "Front elevation", Direction = ViewDirection.Front, ShowReference = true,
+            HeightMarks = new ViewHeightMarks("railHeights", "Rail top"),
+        },
+    ];
 
     /// <summary>
     /// The four example builds (TW-D30), each the inputs of a confirmed golden case: TW-GC-01, TW-GC-03,
@@ -101,12 +118,18 @@ public sealed class ToteWallV1 : IPlanGenerator
         if (geometry.OverallWidth > geometry.LongestStringerBoard)
             messages.Add(StringerTooLong(geometry));
 
-        AddIfAny(messages, SharedRules.CheckCeiling(
-            geometry.OverallHeight, inputs.GetNumber(Keys.CeilingHeight), Keys.CeilingHeight));
-        AddIfAny(messages, SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row rail", Keys.Rows));
-        // Screwed to the wall, the rack is anchored: the tip-over warning is for free-standing racks only.
-        AddIfAny(messages, SharedRules.CheckTipOver(
+        // The six checks, in the order of the plan page's panel (CR-07, CR-08). The height and width
+        // limits are warnings shown as fails, so they never block. Screwed to the wall the rack is anchored, so only
+        // free-standing racks can tip.
+        messages.Add(TotesSlideOut(geometry));
+        messages.Add(LidRoom(geometry));
+        messages.Add(SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row", Keys.Rows));
+        messages.Add(SharedRules.CheckTipOver(
             geometry.OverallHeight, geometry.FrameDepth, MaxTipRatio, isAnchored: !geometry.FreeStanding, Keys.Rows));
+        messages.Add(SharedRules.CheckSizeLimit(
+            geometry.OverallHeight, inputs.GetNumber(Keys.CeilingHeight), Axis.Y, "Max height", Keys.CeilingHeight));
+        messages.Add(SharedRules.CheckSizeLimit(
+            geometry.OverallWidth, inputs.GetNumber(Keys.MaxWidth), Axis.X, "Max width", Keys.MaxWidth));
 
         return messages;
     }
@@ -122,10 +145,36 @@ public sealed class ToteWallV1 : IPlanGenerator
     private static ShowcasePreset Preset(string name, params (string Key, string Value)[] inputs) =>
         new() { Name = name, Inputs = inputs.ToDictionary(i => i.Key, i => i.Value) };
 
-    private static void AddIfAny(List<ValidationMessage> messages, ValidationMessage? message)
+    /// <summary>The space left between the rim and each upright (TW-D6: at least ⅜"), so a buildable rack always passes.</summary>
+    private static ValidationMessage TotesSlideOut(ToteWallGeometry g)
     {
-        if (message is not null)
-            messages.Add(message);
+        var space = (g.BayOpening - g.Tote.RimWidth) / 2;
+        var detail = $"{InchFormatter.Format(space)} from rim to upright each side";
+        return new()
+        {
+            Severity = ValidationSeverity.Pass,
+            Code = ToteWallCodes.TotesSlideOut,
+            InputKey = Keys.Tote,
+            Title = "Totes slide out",
+            Detail = detail,
+            Message = $"The totes slide out freely: {detail}.",
+            Values = new Dictionary<string, decimal> { ["rimToUpright"] = space },
+        };
+    }
+
+    private static ValidationMessage LidRoom(ToteWallGeometry g)
+    {
+        var detail = $"{InchFormatter.Format(g.Gap)} gap between rows";
+        return new()
+        {
+            Severity = ValidationSeverity.Pass,
+            Code = ToteWallCodes.LidRoom,
+            InputKey = Keys.Gap,
+            Title = "Room to lift lids",
+            Detail = detail,
+            Message = $"There is room to lift the lids: {detail}.",
+            Values = new Dictionary<string, decimal> { ["gap"] = g.Gap },
+        };
     }
 
     private static ValidationMessage ToteLipInvalid(ToteSpec tote) => new()

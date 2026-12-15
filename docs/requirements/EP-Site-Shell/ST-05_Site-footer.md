@@ -51,4 +51,25 @@ This story is complete when every page ends in the new footer, wide as columns a
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** A new `SiteFooter` component (`web/src/app/layout/site-footer/`) replaces the footer inside `app.html`; the old footer styles are gone from `app.css`. It reads the shared plan list (`PlansService`) and the existing health result (`HealthService.build`), so no new calls are made and the "once per page load" behaviour and its tests are unchanged. Brand block, Plans / Site / Help / Legal columns and the bottom line follow Requirements 1 to 5. The old footer had no "Show us your build" button left (ST-09 removed it), so there was nothing more to delete for Req 6.
+
+**Decisions the story left open.**
+- The hairline above the footer runs the full page width; the content inside sits in the 1320 px column with 32 px side padding (24 px below 900 px).
+- Wide layout is a wrapping flex row: brand block grows twice as fast as a column (basis 352 px against 176 px). The 176 px column width is what lets `support@cutonce.build` in mono 14 px fit without breaking.
+- The stacked layout starts at the header's breakpoint, 899.98 px, not at phone width.
+- On phones (and any touch screen) every footer link is at least 44 px tall; on phones also 44 px wide, because the existing smoke test (`smoke.spec.ts`, "every button and link is at least 44 × 44") counts short words such as "Home".
+- The "Safety notes" link in the bottom line is an ordinary inline link on desktop (it is not in a column, so the 36 px rule does not apply to it).
+- `v<version>` sits in the bottom line beside the copyright, still `.site-footer .version` with `type-small`.
+
+**Changed existing tests.** The footer now repeats the `support@cutonce.build` and `/legal#safety` links that the Legal and Support pages also show, so `e2e/legal.spec.ts` (ST06_AC4) and `e2e/support.spec.ts` (ST07_AC1, AC2, AC4) now look for them inside `main`. What they check is unchanged.
+
+**Not done / out of scope.** The real tip link behind "Buy me a coffee" (Req 8); the destination pages. The Home page's own "Show us your build" buttons are the Home epic's, not the footer's.
+
+**Tests.**
+- ST05.AC1: `site-footer.spec.ts` (unit, content and order) and `e2e/site-footer.spec.ts` "ST05_AC1" (layout at both sizes).
+- ST05.AC2: unit "ST05_AC2" (one live and two coming, order kept; empty and failed list) and e2e "ST05_AC2" (recorded list).
+- ST05.AC3: unit "ST05_AC3" and e2e "ST05_AC3" (links followed).
+- ST05.AC4: unit "ST05_AC4" (Production, UAT, failed call) and the existing `app.spec.ts` ST04 tests, which still pass unchanged.
+- ST05.AC5: e2e "ST05_AC5" (link heights, no sideways scroll at 360 px, screenshots `test-results/shots/<size>-site-footer.png`) plus the existing smoke tests.
+- ST05.AC6: unit and e2e "ST05_AC6".
+- ST05.AC7: unit "ST05_AC7" (made-up plan list) and `scripts/viewer-generic.test.mjs` "ST05_AC7" (no plan name, id or plan word in the footer's source).

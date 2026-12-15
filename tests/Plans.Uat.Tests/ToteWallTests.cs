@@ -35,7 +35,7 @@ public class ToteWallTests(UatFixture uat)
     }
 
     [Fact(Timeout = Limit)]
-    public async Task ST04_AC3_ARackTallerThanTheCeilingIsRefusedInUatAsTWGC04Says() =>
+    public async Task ST04_AC3_ARackTallerThanTheCeilingBuildsInUatWithTheWarningTWGC04Says() =>
         await AssertOutcomeBracesAndHardware("TW-GC-04");
 
     [Fact(Timeout = Limit)]

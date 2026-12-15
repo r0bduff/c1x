@@ -43,6 +43,8 @@ export interface PartsScene {
    */
   setParts(parts: Part[], extent: Extent | null): void;
   setView(preset: ViewerPreset): void;
+  /** `still` mode: the finished build as a PNG data URL, drawn once at the 3D view. Call it before `dispose`. */
+  snapshot(): string;
   /** Sideways shift in inches (home desktop: 48, phones: 0). Eases into place. */
   setOffsetX(inches: number): void;
   /** Scale the model away (true) or back (false), e.g. when the home switcher shows a plan that isn't ready. */
@@ -74,7 +76,9 @@ export function createPartsScene(
   labels: Record<Dimension, HTMLElement>,
   tap: TapTarget,
 ): PartsScene {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = mode === 'still';
+  // A still lands its build in one frame, whatever the person's motion setting.
+  const reduced = still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
@@ -100,7 +104,7 @@ export function createPartsScene(
   // The orange dimension lines just outside the build, each with end ticks: three segments of two points and
   // four tick points, moved as the framing eases.
   let view: ViewerPreset = 'iso';
-  const shows = (d: Dimension) => (mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
+  const shows = (d: Dimension) => (still ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
   const lines = {} as Record<Dimension, DrawnLine>;
   for (const d of DIMENSIONS) {
     const points = new THREE.BufferAttribute(new Float32Array(18), 3);
@@ -265,13 +269,16 @@ export function createPartsScene(
   }
 
   // pan-y: on phones a vertical swipe still scrolls the page; only sideways drags turn the model.
-  canvas.style.touchAction = 'pan-y';
-  canvas.style.cursor = 'grab';
-  canvas.addEventListener('pointerdown', onDown);
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onRelease);
-  canvas.addEventListener('pointercancel', onUp); // the browser took the touch to scroll the page: not a tap
-  canvas.addEventListener('pointerleave', onLeave);
+  // A still takes no input at all, so none of this is set up for it.
+  if (!still) {
+    canvas.style.touchAction = 'pan-y';
+    canvas.style.cursor = 'grab';
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onRelease);
+    canvas.addEventListener('pointercancel', onUp); // the browser took the touch to scroll the page: not a tap
+    canvas.addEventListener('pointerleave', onLeave);
+  }
   if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
   // Skip rendering while off-screen.
@@ -341,10 +348,17 @@ export function createPartsScene(
       label.style.opacity = String(rig.scale.x); // fades with the model when it's scaled away
     }
   }
-  frame = requestAnimationFrame(tick);
+  if (!still) frame = requestAnimationFrame(tick); // a still is drawn once, by `snapshot`
 
   return {
     setParts,
+    snapshot() {
+      stage.tick(performance.now());
+      place();
+      rig.rotation.y = angle;
+      renderer.render(scene, camera);
+      return canvas.toDataURL(); // in the same task as the render, so the buffer is still there
+    },
     setOffsetX(inches) {
       offsetX = inches;
     },
@@ -380,6 +394,8 @@ export function createPartsScene(
       look.dispose();
       dimensionMaterial.dispose();
       renderer.dispose();
+      // A still's canvas stays on the page (hidden), so free its drawing surface now, not when the page goes.
+      if (still) renderer.forceContextLoss();
     },
   };
 }

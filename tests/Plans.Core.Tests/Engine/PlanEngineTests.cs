@@ -428,6 +428,7 @@ public class PlanEngineTests
     private sealed class SinglePlanCatalog(IPlanGenerator plan) : IPlanCatalog
     {
         public IReadOnlyList<IPlanGenerator> List() => [plan];
+        public IReadOnlyList<PlanIdentity> Listed() => [plan.Identity];
         public IPlanGenerator? Get(string id) => id == plan.Identity.Id ? plan : null;
         public IPlanGenerator? Get(string id, int version) => version == plan.Identity.Version ? Get(id) : null;
     }
@@ -450,7 +451,7 @@ public class PlanEngineTests
 
         public PlanIdentity Identity { get; } = new()
         {
-            Id = Id, Version = 1, Name = "Spy", Status = PlanStatus.Live, Access = PlanAccess.Free, Category = "Test",
+            Id = Id, Version = 1, Name = "Spy", Status = PlanStatus.Live, Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
         };
 
         public InputSchema Schema { get; } = new(

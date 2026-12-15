@@ -56,4 +56,25 @@ This story is complete when a plan can declare up to four named views, a bad dec
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** A plan can now declare up to four views. `GET /api/v1/plans/{id}` returns them as `views` (an empty list when none), in declared order.
+
+- `src/Plans.Core/Engine/PlanView.cs`: `PlanView` (id, title, direction, `ShowReference`, optional `HeightMarks`), `ViewDirection` (front/back/left/right) and `ViewHeightMarks(Table, Column)`.
+- `IPlanGenerator.Views`: default `[]`, the same pattern as `Showcase` (CR-10).
+- `PlanCatalog` start-up check: more than 4 views, a repeated or bad id, a blank or 41+ character title, an unknown direction, height marks missing their table or column, or a null list or view. Each message starts with `id@version`, and all problems are reported together.
+- `PlanDetailDto.Views`, `PlanViewDto`, `ViewHeightMarksDto`. Direction is sent as `front`/`back`/`left`/`right` by the existing enum naming.
+- `openapi.json`, `schema.ts` and the recorded `tote-wall-plan.json` fixture regenerated (the fixture gains `"views": []`). The other four recorded fixtures are unchanged.
+
+**Decisions the story left open.**
+- Direction values are checked at start-up with `Enum.IsDefined`, and height marks must name both a table and a column (non-blank). The story names neither; both are cheap and catch a bad declaration early.
+- A title with spaces at either end is allowed (the story only asks for 1–40 characters and not blank).
+- The registered-plans test configures each plan once with no inputs, and only for plans that have a view with height marks. If that configure doesn't succeed, the failure says so. "A number in inches" means a number cell whose unit is inches.
+
+**Not done.** No plan declares views yet (EP-Tote-Wall ST-06), so the registered-plans test has nothing to check today.
+
+**Tests proving each AC.**
+- AC1: `CR15_AC1_ViewsListsEveryViewInDeclaredOrder` (API tests).
+- AC2: `CR15_AC2_ViewsIsAnEmptyListForAPlanWithNone` (API tests); `CR15_AC2_APlanHasNoViewsUnlessItSaysSo` (core tests).
+- AC3: the `CR15_AC3_…` tests in `ViewTests`: five views, repeated id, bad ids (`Front`, `1st`, and others), blank and 41-character titles, null lists, bad marks and direction. `CR15_AC3_FourViewsWith…Register` proves the limits themselves are allowed.
+- AC4: `CR15_AC4_BadHeightMarksFailNamingThePlanAndView` (single value, missing key, missing column, text column), `CR15_AC4_ATableOfLengthsPasses`, and `CR15_AC4_EveryRegisteredPlansViewsAreUsable` over the app's real plans (`Plans.Data.Tests/PlanViewTests.cs`).
+- AC5: `openapi.json` and `schema.ts` regenerated and committed; the `api client` check (`npm run api:generate` then no diff) leaves nothing changed.
+- AC6: every existing golden-case and endpoint test passes unchanged; the only recorded-answer change is the new empty `views` on the plan fixture.

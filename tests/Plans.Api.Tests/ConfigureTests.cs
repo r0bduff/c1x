@@ -283,7 +283,7 @@ public class ConfigureTests
         public Plans.Core.Engine.PlanIdentity Identity { get; } = new()
         {
             Id = "failing-plan", Version = 1, Name = "Failing plan", Status = Plans.Core.Engine.PlanStatus.Live,
-            Access = Plans.Core.Engine.PlanAccess.Free, Category = "Test",
+            Access = Plans.Core.Engine.PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
         };
 
         public Plans.Core.Inputs.InputSchema Schema { get; } = new([]);

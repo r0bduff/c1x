@@ -21,7 +21,7 @@ public class ToteWallApiTests
         using var app = App();
         var plans = await app.CreateClient().GetJson("/api/v1/plans");
 
-        var plan = Assert.Single(plans.EnumerateArray());
+        var plan = plans.EnumerateArray().First();   // CR-17: the announced plans follow it
         Assert.Equal("tote-wall", plan.Str("id"));
         Assert.Equal(1, plan.GetProperty("version").GetInt32());
         Assert.Equal("Tote Wall", plan.Str("name"));
@@ -39,10 +39,10 @@ public class ToteWallApiTests
         var inputs = plan.Items("inputs");
         Assert.Equal(
             ["bays", "rows", "gap", "tote", "customRimWidth", "customDepth", "customHeight", "customLipHeight",
-                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
+                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight", "maxWidth"],
             inputs.Select(i => i.Str("key")));
         Assert.Equal(["number", "number", "number", "catalog-ref", "number", "number", "number", "number",
-                "number", "bool", "bool", "choice", "number"],
+                "number", "bool", "bool", "choice", "number", "number"],
             inputs.Select(i => i.Str("type")));
 
         var gap = inputs[2];
@@ -78,7 +78,7 @@ public class ToteWallApiTests
     }
 
     [Fact]
-    public async Task ST01_AC3_ConfiguringTheDefaultUnderA72InchCeilingIsInvalidWithTheCeilingError()
+    public async Task CR07_AC4_ConfiguringTheDefaultUnderA72InchCeilingBuildsWithTheCeilingWarning()
     {
         // TW-GC-04 (the default 4 x 5 under a 72" ceiling), read from golden-cases.json, never copied.
         var golden = ToteWallTestKit.Case("TW-GC-04");

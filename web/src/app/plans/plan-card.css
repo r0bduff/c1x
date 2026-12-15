@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* The drafting-grid panel: strong lines every 120px, fine lines every 24px (as on the home opener). The left
+   padding leaves room for the vertical PLAN_NN label. */
+.panel {
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  padding: 20px 20px 16px 44px;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px),
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+
+/* A plan in the shop: the whole picture panel at 85% strength. The words below it are not dimmed. */
+.panel.shop {
+  opacity: 0.85;
+}
+
+.number {
+  position: absolute;
+  left: 14px;
+  top: 20px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--orange-ink);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* The picture holds its 320:200 shape while the build loads, so nothing jumps when it arrives. */
+.picture {
+  position: relative;
+  aspect-ratio: 320 / 200;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+h2 {
+  font-size: 40px;
+  line-height: 0.95;
+}
+
+p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--graphite);
+}

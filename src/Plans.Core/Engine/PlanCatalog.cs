@@ -20,16 +20,27 @@ public sealed class PlanCatalog : IPlanCatalog
     /// <exception cref="InvalidOperationException">
     /// A plan is broken: an id that isn't kebab-case, a version below 1, an <c>id@version</c>
     /// registered twice, a schema that fails its self-check (ST-04), a catalog ref to a catalog
-    /// the engine can't serve (<see cref="ReferenceCatalogs"/>), or bad showcase presets (CR-10).
+    /// the engine can't serve (<see cref="ReferenceCatalogs"/>), bad showcase presets (CR-10) or bad views (CR-15).
     /// </exception>
-    public PlanCatalog(IEnumerable<IPlanGenerator> plans)
+    public PlanCatalog(IEnumerable<IPlanGenerator> plans, IEnumerable<PlanIdentity>? announced = null)
     {
         ArgumentNullException.ThrowIfNull(plans);
         var registered = plans.ToList();
+        var teasers = (announced ?? []).ToList();
 
         var problems = new List<string>();
         foreach (var plan in registered)
             problems.AddRange(ProblemsWith(plan).Select(problem => $"{Name(plan)}: {problem}"));
+
+        foreach (var teaser in teasers)
+        {
+            var name = teaser is null ? "(unnamed announced plan)" : $"{teaser.Id} (announced)";
+            var found = teaser is null ? ["the plan itself is null."] : AnnouncedProblems(teaser, registered);
+            problems.AddRange(found.Select(problem => $"{name}: {problem}"));
+        }
+
+        foreach (var repeated in teasers.Where(t => t is not null).GroupBy(t => t.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
+            problems.Add($"{repeated.Key} (announced): announced more than once.");
 
         foreach (var duplicate in registered
             .Where(p => p?.Identity is not null)
@@ -44,7 +55,14 @@ public sealed class PlanCatalog : IPlanCatalog
 
         foreach (var versions in registered.GroupBy(p => p.Identity.Id, StringComparer.Ordinal))
             _byId[versions.Key] = [.. versions.OrderByDescending(p => p.Identity.Version)];
+
+        _listed = [.. _byId.Values.Select(versions => versions[0].Identity).Concat(teasers)
+            .OrderBy(identity => identity.Position).ThenBy(identity => identity.Id, StringComparer.Ordinal)];
     }
+
+    private readonly IReadOnlyList<PlanIdentity> _listed;
+
+    public IReadOnlyList<PlanIdentity> Listed() => _listed;
 
     public IReadOnlyList<IPlanGenerator> List() => [.. _byId.Values.Select(versions => versions[0])];
 
@@ -75,18 +93,8 @@ public sealed class PlanCatalog : IPlanCatalog
             yield return "Identity is null.";
         else
         {
-            if (!IsKebabCase(identity.Id))
-                yield return $"Id \"{identity.Id}\" must be kebab-case: lowercase words of letters and digits joined by single hyphens, starting with a letter.";
-
-            if (identity.Version < 1)
-                yield return $"Version must be 1 or more (is {identity.Version}).";
-
-            // Shown wherever plans are listed, so a blank one is a broken plan.
-            if (string.IsNullOrWhiteSpace(identity.Name))
-                yield return "Name is empty.";
-
-            if (string.IsNullOrWhiteSpace(identity.Category))
-                yield return "Category is empty.";
+            foreach (var problem in IdentityProblems(identity))
+                yield return problem;
         }
 
         if (plan.Schema is not { } schema)
@@ -116,7 +124,89 @@ public sealed class PlanCatalog : IPlanCatalog
 
         foreach (var problem in ShowcaseProblems(plan))
             yield return problem;
+
+        foreach (var problem in ViewProblems(plan))
+            yield return problem;
     }
+
+    private static IEnumerable<string> IdentityProblems(PlanIdentity identity)
+    {
+        if (!IsKebabCase(identity.Id))
+            yield return $"Id \"{identity.Id}\" must be kebab-case: lowercase words of letters and digits joined by single hyphens, starting with a letter.";
+
+        if (identity.Version < 1)
+            yield return $"Version must be 1 or more (is {identity.Version}).";
+
+        // Shown wherever plans are listed, so a blank one is a broken plan.
+        if (string.IsNullOrWhiteSpace(identity.Name))
+            yield return "Name is empty.";
+
+        if (string.IsNullOrWhiteSpace(identity.Category))
+            yield return "Category is empty.";
+
+        if (string.IsNullOrWhiteSpace(identity.Summary) || identity.Summary.Length > PlanIdentity.MaxSummaryLength)
+            yield return $"Summary needs 1 to {PlanIdentity.MaxSummaryLength} characters (is {identity.Summary?.Length ?? 0}).";
+    }
+
+    /// <summary>CR-17 Req 2: announced plans are teasers: the same identity checks, always coming, never sharing an id.</summary>
+    private static IEnumerable<string> AnnouncedProblems(PlanIdentity teaser, List<IPlanGenerator> registered)
+    {
+        foreach (var problem in IdentityProblems(teaser))
+            yield return problem;
+
+        if (teaser.Status != PlanStatus.Coming)
+            yield return "An announced plan must have status Coming.";
+
+        if (registered.Any(p => p?.Identity?.Id == teaser.Id))
+            yield return $"Id \"{teaser.Id}\" is already used by a registered plan.";
+    }
+
+    /// <summary>
+    /// CR-15 Req 2. Whether a view's height marks point at a real table of lengths needs a
+    /// configure, so the registered-plans view test checks that, not registration.
+    /// </summary>
+    private static IEnumerable<string> ViewProblems(IPlanGenerator plan)
+    {
+        if (plan.Views is not { } views)
+        {
+            yield return "Views is null.";
+            yield break;
+        }
+
+        if (views.Count > PlanView.MaxPerPlan)
+            yield return $"Views has {views.Count} views; the most is {PlanView.MaxPerPlan}.";
+
+        for (var i = 0; i < views.Count; i++)
+        {
+            if (views[i] is not { } view)
+            {
+                yield return $"view {i + 1} is null.";
+                continue;
+            }
+
+            if (!IsViewId(view.Id))
+                yield return $"view {i + 1} needs an id of 1 to {PlanView.MaxIdLength} characters: lowercase letters, digits and hyphens, starting with a letter (is \"{view.Id}\").";
+
+            if (string.IsNullOrWhiteSpace(view.Title) || view.Title.Length > PlanView.MaxTitleLength)
+                yield return $"view \"{view.Id}\" needs a title of 1 to {PlanView.MaxTitleLength} characters (is \"{view.Title}\").";
+
+            if (!Enum.IsDefined(view.Direction))
+                yield return $"view \"{view.Id}\" has a direction that isn't front, back, left or right.";
+
+            if (view.HeightMarks is { } marks && (string.IsNullOrWhiteSpace(marks.Table) || string.IsNullOrWhiteSpace(marks.Column)))
+                yield return $"view \"{view.Id}\" has height marks without both a table key and a column.";
+        }
+
+        foreach (var repeated in views.Where(v => v?.Id is not null)
+            .GroupBy(v => v.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
+            yield return $"view id \"{repeated.Key}\" is used more than once.";
+    }
+
+    private static bool IsViewId(string? id) =>
+        !string.IsNullOrEmpty(id)
+        && id.Length <= PlanView.MaxIdLength
+        && char.IsAsciiLetterLower(id[0])
+        && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
 
     /// <summary>
     /// CR-10 Req 1–2. Whether a preset's values configure exactly needs the reference data, so

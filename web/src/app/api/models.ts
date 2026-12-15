@@ -20,3 +20,17 @@ export type AssembleStyle = Schemas['AssembleStyle'];
 export type Axis = Schemas['Axis'];
 export type Vec3 = Schemas['Vec3Dto'];
 export type Health = Schemas['HealthDto'];
+/** One flat drawing a plan can be shown as: its title, direction and what it shows (EP-Plan-Engine CR-15). */
+export type PlanView = Schemas['PlanViewDto'];
+/** One thing the engine checked, with the size limit it checked against when it has one (EP-Plan-Engine CR-16). */
+export type Check = Schemas['CheckDto'];
+/** One input a plan declares: a union, narrow on `type` (`number`, `choice`, `bool`, `catalog-ref`, `repeating-group`). */
+export type PlanInput = Schemas['InputDto'];
+/** A named group of inputs, in the plan's order; `collapsed` ones start closed (EP-Plan-Engine CR-19). */
+export type InputGroup = Schemas['InputGroupDto'];
+/** What the engine did to a value it was sent (snapped, clamped, invalid, ignored), with the value it used. */
+export type InputNotice = Schemas['InputNoticeDto'];
+/** The catalogue rows the engine used for an answer, by catalogue and id. */
+export type ReferenceSnapshot = Schemas['ReferenceSnapshotDto'];
+/** One value the engine adds up for the build: a single number or a table (the tote wall's rail heights). */
+export type SummaryValue = Schemas['SummaryValueDto'];

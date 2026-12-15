@@ -6,92 +6,179 @@ namespace Plans.Core.Rules;
 /// <summary>
 /// Fit and safety checks most plans share (design doc §5.4, ST-06), so every plan words the same
 /// problem the same way. Each rule is a pure function: the plan supplies the numbers and its own
-/// limits (PE-D13), the rule supplies the check and a ready-to-show message, or null when all is well.
+/// limits (PE-D13), the rule supplies the check, with a title, detail and ready-to-show message.
+/// Every rule answers every time, with a <see cref="ValidationSeverity.Pass"/> when all is well (CR-16 Req 3).
 /// </summary>
 /// <remarks>
-/// Rules never throw, for any decimal input (PE-D14: validation returns data). Being exactly at a
-/// limit is fine; only going over it is reported. Lengths in messages go through
-/// <see cref="InchFormatter"/>, like every length shown to a user (PE-D5).
+/// Rules never throw, for any decimal input (PE-D14: validation returns data). Lengths in messages
+/// go through <see cref="InchFormatter"/>, like every length shown to a user (PE-D5, PE-D33).
 /// </remarks>
 public static class SharedRules
 {
     /// <summary>
-    /// Error <see cref="RuleCodes.CeilingExceeded"/> when <paramref name="overallHeight"/> is above
-    /// <paramref name="ceilingHeight"/>; null when it fits or no ceiling was given (the input is optional).
+    /// The size-within-limit check, for a max height (<see cref="Axis.Y"/>) or a max width
+    /// (<see cref="Axis.X"/>). A size that reaches or passes the limit is a <see cref="ValidationSeverity.Warning"/>
+    /// shown as <see cref="CheckStatus.Fail"/>: never an error, so the build still draws (CR-16 Req 4,
+    /// Robert 2026-12-12: "warn only", "hits or exceeds", no margin). Code <see cref="RuleCodes.CeilingExceeded"/>
+    /// for height, <see cref="RuleCodes.WidthExceeded"/> for width. Below the limit, or with no limit
+    /// given (the input is optional), it passes. The check carries the limit whenever one is given.
     /// </summary>
-    /// <param name="inputKey">The input the message points at (usually the ceiling input), or null.</param>
-    public static ValidationMessage? CheckCeiling(decimal overallHeight, decimal? ceilingHeight, string? inputKey)
+    /// <param name="limitLabel">The limit input's own label, e.g. "Max height".</param>
+    /// <param name="inputKey">The input the check points at (usually the limit input), or null.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="axis"/> is Z: a limit is a height or a width.</exception>
+    public static ValidationMessage CheckSizeLimit(decimal size, decimal? limit, Axis axis, string limitLabel, string? inputKey)
     {
-        if (ceilingHeight is not { } ceiling || overallHeight <= ceiling)
-            return null;
+        var (code, sizeKey, limitKey, measure, limitName, okTitle, failTitle) = axis switch
+        {
+            Axis.Y => (RuleCodes.CeilingExceeded, RuleValueKeys.OverallHeight, RuleValueKeys.CeilingHeight,
+                "tall", "ceiling", "Fits under your ceiling", "Too tall for your ceiling"),
+            Axis.X => (RuleCodes.WidthExceeded, RuleValueKeys.OverallWidth, RuleValueKeys.MaxWidth,
+                "wide", "space", "Fits your width", "Too wide for your space"),
+            _ => throw new ArgumentOutOfRangeException(nameof(axis), axis, "A size limit is a height (Y) or a width (X)."),
+        };
 
+        if (limit is not { } max)
+        {
+            var notSet = $"No {limitLabel.ToLowerInvariant()} set";
+            return new ValidationMessage
+            {
+                Severity = ValidationSeverity.Pass,
+                Code = code,
+                InputKey = inputKey,
+                Title = okTitle,
+                Detail = notSet,
+                Message = $"{notSet}.",
+                Values = new Dictionary<string, decimal> { [sizeKey] = size },
+            };
+        }
+
+        var values = new Dictionary<string, decimal> { [sizeKey] = size, [limitKey] = max };
+        var limitCheck = new CheckLimit(axis, max, InchFormatter.Format(max), limitLabel);
+
+        if (size < max)
+        {
+            var spare = Difference(max, size);
+            return new ValidationMessage
+            {
+                Severity = ValidationSeverity.Pass,
+                Code = code,
+                InputKey = inputKey,
+                Title = okTitle,
+                Detail = $"{spare} to spare",
+                Message = $"{InchFormatter.Format(size)} {measure}, under your {limitName} of " +
+                          $"{InchFormatter.Format(max)}: {spare} to spare.",
+                Values = values,
+                Limit = limitCheck,
+            };
+        }
+
+        var over = Difference(size, max);
         return new ValidationMessage
         {
-            Severity = ValidationSeverity.Error,
-            Code = RuleCodes.CeilingExceeded,
+            Severity = ValidationSeverity.Warning,
+            Status = CheckStatus.Fail,
+            Code = code,
             InputKey = inputKey,
-            Message = $"{InchFormatter.Format(overallHeight)} tall, but your ceiling is " +
-                      $"{InchFormatter.Format(ceiling)}: {FormatExcess(overallHeight, ceiling)} too tall.",
-            Values = new Dictionary<string, decimal>
-            {
-                [RuleValueKeys.OverallHeight] = overallHeight,
-                [RuleValueKeys.CeilingHeight] = ceiling,
-            },
+            Title = failTitle,
+            Detail = $"{over} over",
+            Message = $"{InchFormatter.Format(size)} {measure}, but your {limitName} is " +
+                      $"{InchFormatter.Format(max)}: {over} too {measure}.",
+            Values = values,
+            Limit = limitCheck,
         };
     }
 
     /// <summary>
     /// Warning <see cref="RuleCodes.ReachHigh"/> when <paramref name="height"/> is above the plan's
-    /// <paramref name="threshold"/>; otherwise null.
+    /// <paramref name="threshold"/>; otherwise a pass. Being exactly at the threshold is fine.
     /// </summary>
     /// <param name="whatLabel">What is that high, as the message should start, e.g. "Top row rail".</param>
     /// <param name="inputKey">The input that drives the height (e.g. <c>rows</c>), or null.</param>
-    public static ValidationMessage? CheckReach(decimal height, decimal threshold, string whatLabel, string? inputKey)
+    public static ValidationMessage CheckReach(decimal height, decimal threshold, string whatLabel, string? inputKey)
     {
+        var values = new Dictionary<string, decimal>
+        {
+            [RuleValueKeys.Height] = height,
+            [RuleValueKeys.Threshold] = threshold,
+        };
+
         if (height <= threshold)
-            return null;
+            return new ValidationMessage
+            {
+                Severity = ValidationSeverity.Pass,
+                Code = RuleCodes.ReachHigh,
+                InputKey = inputKey,
+                Title = $"{whatLabel} in easy reach",
+                Detail = $"At {InchFormatter.Format(height)}, within {InchFormatter.Format(threshold)}",
+                Message = $"{whatLabel} is at {InchFormatter.Format(height)}, within {InchFormatter.Format(threshold)}.",
+                Values = values,
+            };
 
         return new ValidationMessage
         {
             Severity = ValidationSeverity.Warning,
             Code = RuleCodes.ReachHigh,
             InputKey = inputKey,
+            Title = $"{whatLabel} needs a step stool",
+            Detail = $"At {InchFormatter.Format(height)}, above {InchFormatter.Format(threshold)}",
             // Generic wording, not the story's "loaded tote": every plan shares this rule (ST-06 Questions #1).
             Message = $"{whatLabel} is at {InchFormatter.Format(height)}, above " +
                       $"{InchFormatter.Format(threshold)}: lifting things down from there will be awkward.",
-            Values = new Dictionary<string, decimal>
-            {
-                [RuleValueKeys.Height] = height,
-                [RuleValueKeys.Threshold] = threshold,
-            },
+            Values = values,
         };
     }
 
     /// <summary>
     /// Warning <see cref="RuleCodes.TipRisk"/> when an unanchored build is tall for its base:
     /// <c>height / baseDepth &gt; maxRatio</c>. A base of zero (or less) has no footprint at all, so it
-    /// always warns. An anchored build never warns: the anchor is the fix the message recommends.
+    /// always warns. An anchored build always passes, with a note saying so: the anchor is the fix the
+    /// warning recommends.
     /// </summary>
     /// <param name="inputKey">The input that drives the height (e.g. <c>rows</c>), or null.</param>
-    public static ValidationMessage? CheckTipOver(
+    public static ValidationMessage CheckTipOver(
         decimal height, decimal baseDepth, decimal maxRatio, bool isAnchored, string? inputKey)
     {
-        if (isAnchored || !IsTooTallForBase(height, baseDepth, maxRatio))
-            return null;
+        var values = new Dictionary<string, decimal>
+        {
+            [RuleValueKeys.Height] = height,
+            [RuleValueKeys.BaseDepth] = baseDepth,
+            [RuleValueKeys.MaxRatio] = maxRatio,
+        };
+        var sizes = $"{InchFormatter.Format(height)} tall on a {InchFormatter.Format(baseDepth)} deep base";
+
+        if (isAnchored)
+            return new ValidationMessage
+            {
+                Severity = ValidationSeverity.Pass,
+                Code = RuleCodes.TipRisk,
+                InputKey = inputKey,
+                Title = "Won't tip",
+                Detail = "Anchored to the wall",
+                Message = "Anchored to the wall, so it won't tip.",
+                Values = values,
+            };
+
+        if (!IsTooTallForBase(height, baseDepth, maxRatio))
+            return new ValidationMessage
+            {
+                Severity = ValidationSeverity.Pass,
+                Code = RuleCodes.TipRisk,
+                InputKey = inputKey,
+                Title = "Won't tip",
+                Detail = sizes,
+                Message = $"At {sizes}, it stands on its own.",
+                Values = values,
+            };
 
         return new ValidationMessage
         {
             Severity = ValidationSeverity.Warning,
             Code = RuleCodes.TipRisk,
             InputKey = inputKey,
-            Message = $"At {InchFormatter.Format(height)} tall on a {InchFormatter.Format(baseDepth)} " +
-                      "deep base, anchor it to the wall.",
-            Values = new Dictionary<string, decimal>
-            {
-                [RuleValueKeys.Height] = height,
-                [RuleValueKeys.BaseDepth] = baseDepth,
-                [RuleValueKeys.MaxRatio] = maxRatio,
-            },
+            Title = "Could tip over",
+            Detail = sizes,
+            Message = $"At {sizes}, anchor it to the wall.",
+            Values = values,
         };
     }
 
@@ -114,16 +201,19 @@ public static class SharedRules
     }
 
     /// <summary>
-    /// How far over the ceiling, for the message. Says "less than 1/16"" rather than "0"" when the
-    /// excess is too small to show, and "more than" the largest decimal instead of overflowing when a
-    /// huge height meets a hugely negative ceiling (nonsense input, but rules never throw).
+    /// <paramref name="larger"/> − <paramref name="smaller"/>, for a message. Exactly equal is <c>0"</c>
+    /// (at the limit); a difference too small to show says "less than 1/16"" rather than a misleading
+    /// <c>0"</c>; and a difference beyond the largest decimal (nonsense input, but rules never throw)
+    /// says "more than" it instead of overflowing.
     /// </summary>
-    private static string FormatExcess(decimal overallHeight, decimal ceiling)
+    private static string Difference(decimal larger, decimal smaller)
     {
-        if (ceiling < 0 && overallHeight > decimal.MaxValue + ceiling)
+        if (smaller < 0 && larger > decimal.MaxValue + smaller)
             return $"more than {InchFormatter.Format(decimal.MaxValue)}";
+        if (larger == smaller)
+            return InchFormatter.Format(0m);
 
-        var formatted = InchFormatter.Format(overallHeight - ceiling);
+        var formatted = InchFormatter.Format(larger - smaller);
         return formatted == "0\"" ? "less than 1/16\"" : formatted;
     }
 }

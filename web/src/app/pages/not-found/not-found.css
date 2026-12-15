@@ -1,0 +1,74 @@
+.not-found {
+  padding-block: 48px 96px;
+}
+
+/* The drafting grid of the home opener: strong lines every 120px, fine lines every 24px. */
+.frame {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: var(--space-40) var(--space-24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  text-align: center;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px),
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+
+.dimension {
+  width: 100%;
+  height: auto;
+}
+
+.line {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.head {
+  fill: var(--orange);
+}
+
+text {
+  fill: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 96px;
+}
+
+/* Paper behind the words keeps them readable over the grid lines. */
+h1,
+.lead {
+  margin: 0;
+  background: var(--paper);
+}
+
+h1 {
+  padding-inline: var(--space-8);
+}
+
+.lead {
+  max-width: 480px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--graphite);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-16);
+}

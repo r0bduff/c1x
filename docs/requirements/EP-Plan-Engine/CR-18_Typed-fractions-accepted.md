@@ -44,4 +44,15 @@ This story is complete when typing a fraction in any number input gives the same
 - (none) The hyphen form (`1-1/2`) is refused for now (decided 2026-12-12, Claude per Robert's delegation).
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `InputValues.TryParseNumber` (the one number reader) now falls back to a fraction reader when the decimal read fails: optional `-`, optional whole number and exactly one space, then `N/D` with plain digits and `D` not zero. The normalizer is unchanged, so stepping, clamping, notices and the echoed decimal behave as before.
+
+**Decisions left open by the story.** `TryParseNumber` now trims its own input (the normalizer already did), so ` 1 1/2 ` reads the same called directly. `- 1/2` and `1-1/2` are refused (the story refuses the hyphen form).
+
+**Not done.** Nothing outstanding.
+
+**Tests** (`tests/Plans.Core.Tests/Inputs/TypedFractionTests.cs`):
+- AC1: `CR18_AC1_FractionsReadAsTheirDecimal`
+- AC2: `CR18_AC2_NotAClearNumberIsRefusedAsBefore`, `CR18_AC2_EmptyStringIsStillMissing`
+- AC3: `CR18_AC3_ToteWallWithTypedGapMatchesTW_GC_01` (TW-GC-01 loaded from `golden-cases.json`)
+- AC4: `CR18_AC4_FractionOffTheStepGridSnapsWithANoticeLikeItsDecimal`
+- AC5: existing input tests pass unchanged (full run under `run-checks`).

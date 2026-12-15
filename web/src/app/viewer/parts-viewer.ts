@@ -36,11 +36,15 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
 @Component({
   selector: 'app-parts-viewer',
   template: `
-    <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty()"></canvas>
+    <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty() || !!picture()"></canvas>
+    <!-- A still (card pictures) is kept as this image once drawn, and its canvas is hidden with the drawing surface freed. -->
+    @if (picture(); as src) {
+      <img class="still" [src]="src" [alt]="label()" />
+    }
     <!-- The scene moves each onto its dimension line (width, height, depth, in that order) and hides the ones
          that aren't showing. Hidden from screen readers: the page's summary says the same. -->
     @for (d of dimensions; track d) {
-      <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty()">{{ text(d) }}</span>
+      <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty() || mode() === 'still'">{{ text(d) }}</span>
     }
     <!-- ST-10: what a tapped container is. The scene places it beside the part (a bottom sheet on phones, by CSS). -->
     <div #popup class="popup" role="dialog" [attr.aria-label]="open()?.name" [hidden]="!open()">
@@ -68,6 +72,12 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
     }
     canvas[hidden] {
       display: none;
+    }
+    .still {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
     .dimension {
       position: absolute;
@@ -100,7 +110,7 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
       background: var(--surface-raised);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-md);
-      box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 12%, transparent);
     }
     .popup[hidden] {
       display: none;
@@ -163,6 +173,8 @@ export class PartsViewer {
   /** Scale the model away, e.g. while the home switcher shows a plan that isn't ready. */
   readonly hidden = input(false);
 
+  /** `still` mode: the finished drawing as an image, once it has been taken. */
+  protected readonly picture = signal<string | null>(null);
   /** The drawing couldn't start (no WebGL, or three.js didn't download): the same quiet message. */
   private readonly cannotDraw = signal(false);
   /** The extent the labels read: the input's, until a browser test hands the model another through the event below. */
@@ -210,6 +222,12 @@ export class PartsViewer {
         this.close();
         this.scene?.setParts(detail.parts, detail.extent);
       });
+      // For browser tests only: the 3D / Front / Side buttons are gone from the page (EP-Plan-Page/ST-01), so a
+      // test turns the model to a preset with this event ('iso', 'front' or 'side').
+      this.canvas().nativeElement.addEventListener('c1x:set-view', (e) => {
+        const preset = (e as CustomEvent<ViewerPreset>).detail;
+        if (['iso', 'front', 'side'].includes(preset)) this.setView(preset);
+      });
       // For browser tests only: says where a part is on screen, so a test can tap it (ST-10).
       this.canvas().nativeElement.addEventListener('c1x:locate', (e) => {
         const at = this.scene?.screenPointOf((e as CustomEvent<string>).detail);
@@ -235,6 +253,7 @@ export class PartsViewer {
       const parts = this.empty() ? [] : this.parts();
       const extent = this.extent(); // read before the guard so an extent change always re-runs this
       if (!this.near()) return;
+      if (this.picture()) return; // shortcut: a still isn't redrawn; no card changes its build, so give it a new viewer if one ever does
       if (this.scene) this.scene.setParts(parts, extent);
       else if (parts.length > 0) void this.start();
     });
@@ -274,7 +293,16 @@ export class PartsViewer {
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
       if (this.preset) scene.setView(this.preset); // a button pressed while three.js was downloading
-      this.scene = scene;
+      if (this.mode() === 'still') {
+        // Nothing waits between creating the scene and freeing it, so a page of stills holds one drawing surface at a time.
+        try {
+          this.picture.set(scene.snapshot());
+        } finally {
+          scene.dispose();
+        }
+      } else {
+        this.scene = scene;
+      }
       this.canvas().nativeElement.dataset['ready'] = ''; // for browser tests: the model is up
     } catch {
       // shortcut: no retry, since a missing WebGL won't fix itself; a reload tries again.
@@ -306,7 +334,7 @@ export class PartsViewer {
     this.scene?.putBack();
   }
 
-  /** For the configurator's 3D / Front / Side buttons. */
+  /** Turns the model to a preset view (a browser test does it through the canvas's c1x:set-view event). */
   setView(preset: ViewerPreset): void {
     this.preset = preset;
     this.close();

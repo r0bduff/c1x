@@ -4,38 +4,3 @@
   flex-direction: column;
   min-height: 100vh;
 }
-
-/* Footer (SPEC.md, Home): C1X banner left, outlined pill right. position + z-index keep it above the home grid. */
-.site-footer {
-  position: relative;
-  z-index: 1;
-  margin-top: auto;
-  width: 100%;
-  max-width: 1320px;
-  box-sizing: border-box;
-  margin-inline: auto;
-  padding: 48px 32px var(--space-64);
-  border-top: 1px solid var(--hairline);
-  background: var(--paper);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 32px;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.site-footer img {
-  display: block;
-  height: 44px;
-  width: auto;
-}
-
-.version {
-  color: var(--graphite);
-}
-
-@media (max-width: 899.98px) {
-  .site-footer {
-    padding-inline: var(--space-24);
-  }
-}

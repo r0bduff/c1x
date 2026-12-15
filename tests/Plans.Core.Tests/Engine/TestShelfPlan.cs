@@ -65,7 +65,7 @@ public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
     public PlanIdentity Identity { get; } = new()
     {
         Id = Id, Version = version, Name = "Test shelf", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Test",
+        Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
     };
 
     public InputSchema Schema { get; } = new([Width, Shelves, Finish, Tote, CustomToteHeight, CeilingHeight]);
@@ -74,6 +74,9 @@ public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
 
     /// <summary>None unless a showcase test (CR-10) supplies some.</summary>
     public IReadOnlyList<ShowcasePreset> Showcase { get; init; } = [];
+
+    /// <summary>None unless a view test (CR-15) supplies some.</summary>
+    public IReadOnlyList<PlanView> Views { get; init; } = [];
 
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {

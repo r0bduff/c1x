@@ -9,14 +9,34 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home').then((m) => m.Home),
   },
   {
-    path: 'tote-wall',
-    title: 'Tote storage wall · C1X',
-    loadComponent: () => import('./pages/tote-wall/tote-wall').then((m) => m.ToteWall),
+    path: 'legal',
+    title: 'Legal · C1X',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
   },
   {
-    path: 'share',
-    title: 'Show us your build · C1X',
-    loadComponent: () => import('./pages/share/share').then((m) => m.Share),
+    path: 'drawing-test', // only for browser tests (EP-Drawings/ST-01); nothing links to it
+    title: 'Drawing test · C1X',
+    loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: 'plan-cards-test', // only for browser tests (EP-Home-and-About/ST-01); nothing links to it
+    title: 'Plan cards test · C1X',
+    loadComponent: () => import('./pages/plan-cards-test/plan-cards-test').then((m) => m.PlanCardsTest),
+  },
+  {
+    path: 'support',
+    title: 'Support · C1X',
+    loadComponent: () => import('./pages/support/support').then((m) => m.Support),
+  },
+  {
+    // Any one-word address: a live plan's page, or the 404 when it isn't one (EP-Plan-Page/ST-01). Pages with
+    // their own word go above this. No `title`: the page sets its own from the plan's name.
+    path: ':planId',
+    loadComponent: () => import('./pages/plan/plan').then((m) => m.PlanPage),
+  },
+  {
+    path: '**',
+    title: 'Page not found · C1X',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
 ];

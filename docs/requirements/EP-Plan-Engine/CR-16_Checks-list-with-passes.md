@@ -53,4 +53,32 @@ This story is complete when a configure call returns a `checks` list that a plan
 - (none) Detail wording is fixed in the tests; the tote wall's titles are the design's panel text (EP-Tote-Wall/CR-07).
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built**
+- `ValidationMessage` (Plans.Core/Results) gains the `Pass` severity, `Status` (`CheckStatus` ok/warn/fail; when the rule doesn't set it, it follows severity: Pass → ok, Warning → warn, Error → fail), `Title`, `Detail`, `View` and `Limit` (`CheckLimit { Axis, Value, ValueText, Label }`). One `Validate()`, no second method (Req 2).
+- `SharedRules.CheckCeiling` is replaced by `CheckSizeLimit(size, limit, axis, limitLabel, inputKey)`: `Y` → `CEILING_EXCEEDED`, `X` → `WIDTH_EXCEEDED` (new code, value keys `overallWidth` / `maxWidth`). At or over the limit it is a `Warning` with status `fail`; below it, or with no limit, a `Pass`. The check carries `limit` whenever a limit is given. Height messages keep today's text ("… tall, but your ceiling is …: … too tall."); width uses CR-08's pattern. `CheckReach` and `CheckTipOver` return a `Pass` instead of null; failing cases keep their text and codes.
+- `ConfigureResult` gains `Checks` (everything `Validate()` returned, in order, also when blocked); `Validation` is now `Checks` without the passes. `PlanEngine` still blocks on `Error` only.
+- The configure response gains `checks` (`CheckDto`, `CheckLimitDto`); `validation` is unchanged. OpenAPI document, generated client (`web/src/app/api/`) and the recorded tote wall fixtures (`web/src/testing/fixtures/`, re-recorded with `C1X_RECORD_FIXTURES=1`; the only change is the new `checks` field) are updated. `plans-api.spec.ts` (generated-client folder) gains `checks: []` on its hand-built response so the web tests compile.
+
+**Decisions the story left open**
+- **The tote wall keeps today's results until EP-Tote-Wall/CR-07.** CR-07.AC7 keeps TW-GC-04 (`invalid` with a `CEILING_EXCEEDED` error) until CR-07 ships, and AC8 here keeps every tote wall test unchanged, so `ToteWallV1` raises the ceiling as before (an error, only when over) by taking the shared size-limit check and setting `Severity = Error`, and leaves the passes out. Marked `shortcut:` in the code; CR-07 removes it. Its `checks` therefore equal its `validation` for now.
+- **Title and detail are optional** on `ValidationMessage`, so the tote wall's own messages and every existing test plan keep compiling unchanged. In the API, a check with no title shows its message as the title; `detail` is null when none was given.
+- **Shared rule wording** (CR-07 may override it per plan): size limit "Fits under your ceiling" / "Too tall for your ceiling" and "Fits your width" / "Too wide for your space" (the design's panel text); detail `3" to spare`, `0" over`, "No max height set" (from the limit's label). Reach "<what> in easy reach" / "<what> needs a step stool", detail "At 79 7/8", above 72"". Tip-over "Won't tip" / "Could tip over", detail "<h> tall on a <d> deep base", anchored "Anchored to the wall".
+- Differences too small to show read "less than 1/16"" (over or to spare); exactly at the limit reads `0"`. A `Z` axis on the size-limit rule throws `ArgumentOutOfRangeException` (a programming error, not user input).
+- `axis` serializes as `"y"` / `"x"`, like every enum in the API (lowercase).
+- **`validation` keeps its two severities on the wire.** The API has its own `ValidationSeverity` (error, warning) for validation messages, so the OpenAPI document and generated client still read `"error" | "warning"` (Req 6, "exactly as today"); mapping a pass into it throws, because passes only go in `checks`.
+- With no limit set, the size-limit check's title is still the passing one ("Fits under your ceiling") with the detail "No max height set", as CR-07 Req 5 and CR-08.AC1 describe it.
+
+**Not done:** which checks the tote wall reports (CR-07), the width input (CR-08), view ids (CR-15), any page change.
+
+**Tests that prove each AC**
+- AC1: `ChecksTests.CR16_AC1_ChecksAreReturnedInThePlansOrderWithTheirStatusTitleAndDetail`, `CR16_AC1_AFailFromAWarningSeverityRuleDoesNotBlock`; `ChecksApiTests.CR16_AC1_ChecksComeBackInOrderWithCodeStatusTitleAndDetail`. Test plan: `ChecksPlan` (Plans.Core.Tests/Engine).
+- AC2: `ChecksTests.CR16_AC2_ValidationIsTheChecksWithoutThePasses`; `ChecksApiTests.CR16_AC2_ValidationHoldsTheWarnAndFailButNotTheOk`.
+- AC3: `ChecksTests.CR16_AC3_APlanThatReportsNoChecksHasAnEmptyList`, `CR16_AC3_APlanWithOnlyMessagesListsThemAsChecksToo`; `ChecksApiTests.CR16_AC3_APlanWithNoChecksReturnsAnEmptyList`.
+- AC4: `SharedRulesTests.CR16_AC4_SizeLimitIsOkBelowTheLimitAndFailsAtOrOverItAsAWarning`, `CR16_AC4_WidthUsesItsOwnCodeAndWords`.
+- AC5a: `SharedRulesTests.CR16_AC5a_TheLimitIsCarriedWhetherTheCheckPassesOrFails`; `ChecksApiTests.CR16_AC5a_ASizeLimitCheckCarriesItsLimitAndDoesNotBlock`.
+- AC5: `SharedRulesTests.CR16_AC5_ReachWarnsOnlyJustOver72AndPassesAtIt`, `CR16_AC5_AnchoredUnitPassesWithANoteThatItIsAnchored`, `CR16_AC5_FreeStandingWarnsOnlyWhereItDidBefore`.
+- AC6: `OpenApiTests.CR16_AC6_ChecksAreDescribedWithTheThreeStatuses`; the generated client builds (web build and web tests pass).
+- AC7: `ChecksTests.CR16_AC7_PlanEngineDoesNotTreatAPassAsAnError`, `CR16_AC7_ShowcaseCheckDoesNotTreatAPassAsAnError`; `ChecksApiTests.CR16_AC7_ConfigureResponseDtoMapsAPassOnlyToTheChecks`, `CR16_AC7_ValidationMessageDtoRefusesAPass`.
+- AC2 on the wire: `OpenApiTests.CR16_AC6_ChecksAreDescribedWithTheThreeStatuses` also asserts `ValidationSeverity` is still `error`, `warning`.
+- AC8: every other engine, API and data test passes unchanged. Changed tests: `SharedRulesTests` (calls `CheckSizeLimit`; null-for-pass assertions now assert a `Pass`; `ST06_AC1_NoCeilingGivesNoMessage` → `ST06_AC1_NoCeilingPasses`; `ST06_AC1_TallerThanCeilingIsAnErrorNamingBothHeights` → `…IsAWarningNamingBothHeights`; `ST06_AC1_ExactlyAtCeilingIsNotAViolation` removed, replaced by AC4's at-limit `fail`; `ST06_AC2_ExactlyAtReachIsNotAViolation` replaced by `CR16_AC5_ReachWarnsOnlyJustOver72AndPassesAtIt`; `ST06_AC3_AnchoredUnitIsNeverATipRisk` replaced by `CR16_AC5_AnchoredUnitPassesWithANoteThatItIsAnchored`; `ST06_AC2_AboveReachIsAWarningShowingTheHeight` drops its `Contains("74 3/8\"")` line (the exact-message assertion below it covers it) and gains status, title and detail; `ST06_AC3_RatioExactlyAtMaxIsNotAViolation` → `…Passes`; `ST06_Negative_HugeOppositeSignsDoNotOverflowTheCeilingMessage` → `…TheMessages`), `OpenApiTests.ST08_AC8_HasTheThreePathsAndTheConfigureResponseSchema` (its full field list gains `checks`), and the `ToteWallFixtureTests` fixtures (re-recorded, not edited). `PlanEngineTests` needed no change.

@@ -1,18 +1,41 @@
 namespace Plans.Core.Results;
 
-/// <summary>Errors block generation; warnings don't (PE-D14).</summary>
+/// <summary>Errors block generation; warnings and passes don't (PE-D14, CR-16 Req 4).</summary>
 public enum ValidationSeverity
 {
     Error,
     Warning,
+
+    /// <summary>The check was made and is fine (CR-16 Req 2). Listed in the checks, never in validation.</summary>
+    Pass,
+}
+
+/// <summary>How a check shows on the plan page (CR-16 Req 4): chosen by the rule, separate from severity.</summary>
+public enum CheckStatus
+{
+    Ok,
+    Warn,
+    Fail,
 }
 
 /// <summary>
-/// A validation result returned as data, never thrown (PE-D14, ST-03 Req 1).
+/// The limit a size check was measured against (CR-16 Req 1, PE-D29), so the page and drawings can
+/// draw the limit box or line from the checks alone.
+/// </summary>
+/// <param name="Axis"><see cref="Axis.Y"/> for a height limit, <see cref="Axis.X"/> for a width limit.</param>
+/// <param name="Value">The limit, in inches.</param>
+/// <param name="ValueText">The limit as the engine's inch formatter writes it, e.g. <c>100"</c> (PE-D33).</param>
+/// <param name="Label">The limit input's own label, e.g. "Max height".</param>
+public sealed record CheckLimit(Axis Axis, decimal Value, string ValueText, string Label);
+
+/// <summary>
+/// One check a plan made, returned as data and never thrown (PE-D14, ST-03 Req 1). Since CR-16 a plan
+/// returns every check, passes included: the passes make the checks list, the rest are also validation.
 /// </summary>
 public sealed record ValidationMessage
 {
     private readonly IReadOnlyDictionary<string, decimal> _values = new Dictionary<string, decimal>().AsReadOnly();
+    private readonly CheckStatus? _status;
 
     public required ValidationSeverity Severity { get; init; }
 
@@ -30,4 +53,33 @@ public sealed record ValidationMessage
         get => _values;
         init => _values = Immutable.Copy(value);
     }
+
+    /// <summary>
+    /// How the check shows. Unless the rule sets it: <see cref="ValidationSeverity.Pass"/> → ok,
+    /// <see cref="ValidationSeverity.Warning"/> → warn, <see cref="ValidationSeverity.Error"/> → fail.
+    /// A status the rule set is kept by <c>with { Severity = … }</c>, and record equality compares the
+    /// set value, so a set <c>Fail</c> doesn't equal a <c>Fail</c> that came from an error's severity.
+    /// </summary>
+    public CheckStatus Status
+    {
+        get => _status ?? Severity switch
+        {
+            ValidationSeverity.Pass => CheckStatus.Ok,
+            ValidationSeverity.Warning => CheckStatus.Warn,
+            _ => CheckStatus.Fail,
+        };
+        init => _status = value;
+    }
+
+    /// <summary>A short plain statement, e.g. "Fits under your ceiling"; null when the plan gave none.</summary>
+    public string? Title { get; init; }
+
+    /// <summary>The numbers in words, e.g. <c>3" to spare</c>; null when the plan gave none.</summary>
+    public string? Detail { get; init; }
+
+    /// <summary>A declared drawing view id the check is drawn in (CR-15), or null.</summary>
+    public string? View { get; init; }
+
+    /// <summary>The limit a size check measured against; null for every other check.</summary>
+    public CheckLimit? Limit { get; init; }
 }

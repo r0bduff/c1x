@@ -1,8 +1,6 @@
 /* Home page. Sizes and spacing come from docs/design/mockups/home.mockup.html. */
 :host {
   display: block;
-  /* SPEC: fine grid lines every 24px in #eceae4. Not a brand token, so it's named here, once. */
-  --grid-fine: #eceae4; /* SPEC.md fine grid line. Not in c1x-tokens.css yet: ask the designer to add it. */
 }
 
 .eyebrow {

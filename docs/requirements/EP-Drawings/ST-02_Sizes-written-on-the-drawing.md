@@ -54,4 +54,19 @@ This story is complete when the tote wall's front drawing shows its overall size
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (all in `web/src/app/drawing/`, no back-end change):
+- `layoutDrawing` takes the answer's `summary` and `checks` (new optional 5th argument) and returns `dimensions`: the overall width (under) and height (right side), one tick per row of the view's `heightMarks` table (left), and one dashed line per check that carries an x or y limit. Each has the label text, pixel position and, where wanted, the paper gap behind it. `PlanDrawing` draws them and gains optional `summary` and `checks` inputs; the `/drawing-test` page passes them.
+- Labels are the API's own texts. Overall sizes get ` in` only when the text ends in a digit (as ST-09). A missing text leaves that label out and keeps its line or tick; a mark with no number is skipped.
+- The accessible name adds `, rail tops at 15 7/8", 31 7/8", …`. The words come from the view's `heightMarks.column` (lower-cased plus "s"), so no plan word is in the code.
+- Limit line: `graphite` and dashed while its check is `ok`; `cut-red`, dashed, with " over" added to its label otherwise. The drawing grows (taller or wider) so a limit beyond the build is fully visible. A limit on z is not drawn.
+
+**Decisions the story left open:**
+- Left margin widened 56 → 72 px so a `79 7/8"` label (7 letters × 7.2 px) plus its tick fits at 343 px wide. Right 56, top 16, bottom 40 unchanged.
+- The limit label sits on a paper gap at the right end of a height line (top end of a width line, turned), so it covers a few inches of the build there. It is the one label that can overlap parts; the requirement puts limit lines across the drawing and leaves no margin room for its longer words.
+- An x limit is placed at that world x (the same frame the height limit uses), not at an offset from the build's left edge. They differ only by the extent's min x, which is 0.005 in below 0 for the default build because of the turned brace.
+- Text width for the paper gaps and for the unit tests is 7.2 px a letter (IBM Plex Mono at 12 px).
+- Existing ST-01 browser tests changed: AC1 now allows the dimension elements (`g`, `rect`, `text`); AC9's name check is a prefix match since rail heights follow.
+
+**Not done:** nothing. The checked fixtures carry no limit check, so limit lines are proved with a check built in the test (shaped like CR-16's) and, in the browser, a re-routed answer.
+
+**Tests:** `src/app/drawing/drawing-dimensions.spec.ts` (ST02_AC1 to AC11, loading `golden-cases.json` DR-GC-01, -02, -04) and `e2e/drawing.spec.ts` (ST02_AC1, AC6, AC12 at phone and desktop, with screenshots `test-results/shots/<size>-drawing-sizes.png` and `-drawing-limit.png`). AC8 is the component test that swaps TW-GC-01 for TW-GC-03.

@@ -23,7 +23,7 @@ public enum ConfigureOutcome
 
 /// <summary>
 /// Everything one configure call produced (ST-05 Req 5): who answered, the clean inputs, what
-/// was changed on the way in, the validation messages, the reference snapshot and, only when
+/// was changed on the way in, the checks and validation messages, the reference snapshot and, only when
 /// <see cref="Outcome"/> is <see cref="ConfigureOutcome.Ok"/>, the result. Built only through
 /// the three factory methods, so those combinations always hold.
 /// </summary>
@@ -36,7 +36,7 @@ public sealed record ConfigureResult
         PlanIdentity? plan,
         IReadOnlyDictionary<string, string> inputs,
         IReadOnlyList<InputNotice> notices,
-        IReadOnlyList<ValidationMessage> validation,
+        IReadOnlyList<ValidationMessage> checks,
         ReferenceValues? reference,
         PlanResult? result)
     {
@@ -44,7 +44,8 @@ public sealed record ConfigureResult
         Plan = plan;
         Inputs = inputs;
         Notices = notices;
-        Validation = validation;
+        Checks = checks;
+        Validation = Immutable.Copy(checks.Where(check => check.Severity != ValidationSeverity.Pass));
         Reference = reference;
         Result = result;
     }
@@ -60,7 +61,10 @@ public sealed record ConfigureResult
     /// <summary>What the normalizer changed, ignored or replaced (ST-04), in schema order.</summary>
     public IReadOnlyList<InputNotice> Notices { get; }
 
-    /// <summary>The plan's errors and warnings, as it returned them.</summary>
+    /// <summary>Every check the plan made, passes included, in the plan's order (CR-16 Req 2).</summary>
+    public IReadOnlyList<ValidationMessage> Checks { get; }
+
+    /// <summary>The plan's errors and warnings: <see cref="Checks"/> without the passes, in the same order.</summary>
     public IReadOnlyList<ValidationMessage> Validation { get; }
 
     /// <summary>The reference snapshot (PE-D12): the specs the plan was given. Null for NotFound.</summary>
@@ -73,18 +77,18 @@ public sealed record ConfigureResult
     public static ConfigureResult NotFound() =>
         new(ConfigureOutcome.NotFound, null, NoInputs, [], [], null, null);
 
-    /// <summary>Validation found at least one error: no result.</summary>
+    /// <summary>A check found at least one error: no result. The checks that could be made are still listed (CR-16 Req 5).</summary>
     public static ConfigureResult Invalid(PlanIdentity plan, IReadOnlyDictionary<string, string> inputs,
-        IEnumerable<InputNotice> notices, IEnumerable<ValidationMessage> validation, ReferenceValues reference) =>
+        IEnumerable<InputNotice> notices, IEnumerable<ValidationMessage> checks, ReferenceValues reference) =>
         new(ConfigureOutcome.Invalid, Required(plan), Required(inputs), Immutable.Copy(notices),
-            Immutable.Copy(validation), Required(reference), null);
+            Immutable.Copy(checks), Required(reference), null);
 
-    /// <summary>No errors: the generated result, with any warnings.</summary>
+    /// <summary>No errors: the generated result, with every check.</summary>
     public static ConfigureResult Ok(PlanIdentity plan, IReadOnlyDictionary<string, string> inputs,
-        IEnumerable<InputNotice> notices, IEnumerable<ValidationMessage> validation, ReferenceValues reference,
+        IEnumerable<InputNotice> notices, IEnumerable<ValidationMessage> checks, ReferenceValues reference,
         PlanResult result) =>
         new(ConfigureOutcome.Ok, Required(plan), Required(inputs), Immutable.Copy(notices),
-            Immutable.Copy(validation), Required(reference), Required(result));
+            Immutable.Copy(checks), Required(reference), Required(result));
 
     private static T Required<T>(T value, [CallerArgumentExpression(nameof(value))] string? name = null) where T : class =>
         value ?? throw new ArgumentNullException(name);
