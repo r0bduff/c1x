@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan Corrections · Cut Once</title>
+<script src="./support.js"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<dc-import name="Header" current="none" hint-size="100%,80px"></dc-import>
+<main id="main" tabindex="-1" style="max-width:960px;margin:0 auto;padding:64px clamp(16px,4vw,32px) 120px;outline:none;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Plan corrections</p>
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(44px,7vw,72px);line-height:.95">Corrections</h1>
+<p style="margin:0;font-size:20px;line-height:30px;color:#55575b;max-width:640px">When a plan has a mistake, it gets fixed in the plan and written down here with the date, so you can tell whether a build you started is affected. Your saved build links always open the plan as it is now.</p>
+</div>
+<section aria-labelledby="c-how" style="background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:24px clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0">
+<h2 id="c-how" style="margin:0;font-size:18px;line-height:24px;font-weight:600">How to read this page</h2>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:24px">
+<li>Newest first under each plan.</li>
+<li>Each entry says what changed, the sizes it affects, and what to do if you already cut parts.</li>
+<li>Bought the plan? The receipt email's unlock link always opens the corrected version.</li>
+</ul>
+</section>
+<section aria-labelledby="c-list" style="display:flex;flex-direction:column">
+<h2 id="c-list" style="margin:0 0 4px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:32px;text-transform:uppercase">By plan</h2>
+<ul style="list-style:none;margin:0;padding:0">
+<li style="display:flex;flex-direction:column;gap:8px;padding:20px 0;border-top:1px solid #d9d7d0"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px"><h3 style="margin:0;font-size:18px;line-height:24px;font-weight:600"><a href="Plan.dc.html" style="color:#000">Tote storage wall</a></h3></div><p style="margin:0;font-size:16px;line-height:24px;color:#55575b">No corrections yet.</p></li>
+<li style="display:flex;flex-direction:column;gap:8px;padding:20px 0;border-top:1px solid #d9d7d0"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px"><h3 style="margin:0;font-size:18px;line-height:24px;font-weight:600"><a href="PowerToolWall.dc.html" style="color:#000">Power tool and battery wall</a></h3></div><p style="margin:0;font-size:16px;line-height:24px;color:#55575b">No corrections yet.</p></li>
+<li style="display:flex;flex-direction:column;gap:8px;padding:20px 0;border-top:1px solid #d9d7d0"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px"><h3 style="margin:0;font-size:18px;line-height:24px;font-weight:600"><a href="Workbench.dc.html" style="color:#000">File cabinet workbench</a></h3></div><p style="margin:0;font-size:16px;line-height:24px;color:#55575b">No corrections yet.</p></li>
+</ul>
+</section>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Found something that doesn't add up? Email <a href="mailto:support@cutonce.build" style="color:#a84a1a;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:15px">support@cutonce.build</a> with the plan and your build link.</p>
+</main>
+<dc-import name="Footer" hint-size="100%,580px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2160}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

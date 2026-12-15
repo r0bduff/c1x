@@ -1,0 +1,61 @@
+# CR-11: Size panel to the revised design
+
+| Field | Value |
+|---|---|
+| Epic | EP-Plan-Page |
+| Type | Change request (→ ST-02, ST-08) |
+| Agent | Front end |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
+| Size | M |
+| Depends on | EP-Site-Shell CR-13 (draft sections, for common sizes and fixes until EP-Plan-Engine CR-26 lands) |
+| Design refs | `docs/design/revised/Plan.dc.html` and `PlanPhone.dc.html`, section "Size your wall"; design system: Segmented, Stepper, check rows; PP-D13, PP-D14, PP-D15, SS-D18; release plan items 19 and 20 |
+
+## Intent
+To turn the settings card into the revised design's size panel, with common sizes to start from and the plan's warnings shown where the user is choosing, so the user can pick a sensible size in one tap and fix a problem the moment it appears, because Robert dropped the separate Checks section and wants warnings in the size panel instead.
+
+## What changes
+- **ST-02** built the settings from the plan's inputs, with errors under their input. It becomes the board's "Size your …" panel: the same controls, plus a common sizes row at the top and the plan's warnings at the bottom. Choice inputs with two to four options draw as the design system's Segmented control (Mounting: "Free-standing, braced" / "Screwed to the wall"); longer lists stay a select.
+- **ST-08** draws the limit box in the model for max height and width. Unchanged; the matching warnings now also show in the panel.
+- One merged item: release plan items 19 (warnings in the size panel) and 20 (common sizes) are one panel and one card.
+
+## Already built, kept as is
+Every control, its limits, steps, notices and errors (ST-02); typed fractions (EP-Plan-Engine CR-18); "More options" groups (CR-19); "+ Set a max" for optional limits (ST-08); the address update on every change (ST-04).
+
+## Definition of done
+This change is complete when the size panel matches the board at phone and desktop size, a common size sets only the inputs it names, and every warning or failure the server reports shows in the panel with its fix when the server gives one.
+
+## Verified when
+1. On UAT, the tote wall's size panel matches the board; pressing "Closet" sets 3 bays and 4 rows and leaves the gap, tote and mounting as they were.
+2. Setting a max height below the build shows the max-height warning in the panel and the red limit box in the model, and the build still shows (warning only).
+3. On production, the panel shows the plan's warnings as soon as this card ships; the common sizes row and fix buttons show once the server sends them.
+
+## Requirements
+1. **Heading.** "Size your build", or "Size your {short name}" when the plan gives a short name (EP-Plan-Engine CR-27; not a draft: the generic heading is right until then).
+2. **Common sizes.** A row headed "Start from a common size" with one pill per entry in the plan detail's `commonSizes` (EP-Plan-Engine CR-26: a list of `{ name, label, inputs }`), showing the name and the label (e.g. "Closet", "3 × 4 · 12 totes"). Pressing one sets only the inputs it lists, keeps every other value, and updates the model and the address as any change does. The entry whose inputs all match the current values shows as pressed. A draft section until `commonSizes` exists, with the board's four tote wall sizes as its sample.
+3. **Warnings in the panel.** At the bottom of the panel, every check in the response's `checks` (EP-Plan-Engine CR-16) whose status is `warn` or `fail`, in the order sent, each as the board's row: the status icon with its spoken label, the title, the detail. Passed checks aren't shown (no Checks section, PP-D14). With no warnings, nothing shows and no space is left.
+4. **Fixes.** When a check carries a `fix` (CR-26: `{ text, label, inputs }`), its row adds the fix sentence and a small pill with the label; pressing it sets those inputs like a common size does. Without `fix`, the row has no sentence and no button. No fix is worked out in the front end. "Fit to my space" isn't built (SS-D19).
+5. **Errors stay where they are.** A failing input still shows its error under the input (ST-02), not in the warnings list.
+6. **Segmented choices.** A choice input with two to four options draws as Segmented (design system: track `--paper-tint`, segments 44 px tall, selected `--paper` with `--orange-ink` text, `aria-pressed`). Five or more options, or a choice with a custom value (the tote), stay as built.
+7. **Generic.** No plan's input keys, names, sizes or messages in the front end; the tote wall's sizes appear only in the sample file.
+8. **Phones first.** At 375 × 812 the common size pills wrap two to a row, each at least 44 px tall; the warnings list reads top to bottom under the controls. Checked at 1280 × 800 too.
+9. Not in this change: "Fit to my space" (after 1.0), the info popovers on the board (the built help line stays), the shopping list (CR-12).
+
+## Assumptions
+- EP-Plan-Engine CR-16 (checks list) is merged; EP-Plan-Engine CR-26 lands in 0.5.0.
+- Golden cases TW-GC-01, 03 and 04 still describe the default, over-the-max-height and over-the-max-width builds.
+
+## Acceptance criteria
+1. **CR-11.AC1** Given UAT and no `commonSizes` in the plan detail, when the plan page opens, then the sample common sizes show with a "Sample" tag; given production, no common sizes row shows.
+2. **CR-11.AC2** Given a plan detail with `commonSizes`, when the visitor presses one, then exactly its inputs change, every other input keeps its value, and the address holds the new values.
+3. **CR-11.AC3** Given TW-GC-03 (over the max height), then the panel shows the response's failing check with its title and detail, and the model still shows the build with its limit box.
+4. **CR-11.AC4** Given TW-GC-01 (no warnings), then the panel shows no warnings list and no empty space for one.
+5. **CR-11.AC5** Given a check with a `fix`, when the visitor presses its pill, then the fix's inputs are set and the page re-configures; given a check without one, no pill shows.
+6. **CR-11.AC6** Given the Mounting input, then it draws as a Segmented control with two segments, the current one pressed, at 375 × 812 and 1280 × 800.
+7. **CR-11.AC7** Given an input that fails validation, then its error shows under the input and not in the warnings list.
+
+## Questions
+(none)
+
+## Implementation notes
+(filled in by the build agent)

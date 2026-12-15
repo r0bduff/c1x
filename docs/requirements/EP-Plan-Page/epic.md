@@ -21,11 +21,11 @@ Today `/tote-wall` shows one fixed build with its inputs switched off. This epic
 - The address holds the design, so a pasted link opens the same build.
 - ~~**Checks**~~ dropped (Robert, 2026-12-14: "No Checks section"; card #144 closed). The engine still returns every check as data (EP-Plan-Engine/CR-16); the page shows only what the settings and the limit box need (ST-02, ST-08). Warnings in the size panel come in 0.5.
 - A **Share link** panel copies the address.
-- ~~A Plan → Build step indicator~~ and ~~Shopping list and Save design wireframes~~: built, then taken out by CR-09 (nothing on the site says "coming soon"; build steps don't belong on the planning page). They come back as working features: the shopping list in 0.5, the build guide link in 0.6, Save design after 1.0 with build records.
+- ~~A Plan → Build step indicator~~ and ~~Shopping list and Save design wireframes~~: built, then taken out by CR-09 (nothing on the site says "coming soon"; build steps don't belong on the planning page). They come back as working features in 0.5 (CR-12 the shopping list; the build guide link by EP-Builds-and-Guide ST-01's rule, PP-D15); Save design after 1.0 with build records.
 - **Phone first** (README "Phones first"): every story is specified and tested at 375 × 812 with touch and at 1280 × 800.
 
 ## Non-goals
-- Shopping list with prices (0.5); the Build page (0.6); Save design and build records (after 1.0, release plan item 85).
+- The Build page itself (EP-Builds-and-Guide, 0.5); Save design and build records (after 1.0, release plan item 85); Fit to my space (fit-within suggestions, after 1.0).
 - The detail figures and the elevation drawing (EP-Drawings: elevation in 0.4, detail figures after 1.0): this page leaves a place for them (ST-01).
 - Social-network share buttons and link previews (0.11).
 - The plans index, home page and site header/footer (sibling epics).
@@ -61,6 +61,11 @@ Written by the engine thread, approved by Robert. This epic builds against fixtu
 | [ST-07](ST-07_Shopping-list-and-Save-design-wireframes.md) | Shopping list and Save design wireframes | Front end | 0.4.0 |
 | [ST-08](ST-08_Limit-box-in-the-model.md) | The model shows your max height and width | Front end | 0.4.0 |
 | [CR-09](CR-09_Nothing-on-the-plan-page-says-coming-soon.md) | Nothing on the plan page says "coming soon" (→ ST-01, ST-07) | Front end | 0.4.0 |
+| [CR-10](CR-10_Plan-page-top-at-a-glance-and-how-it-goes-together.md) | Plan page top, At a glance, dimensions and How it goes together, to the revised design (→ ST-01, CR-09) | Front end | 0.5.0 |
+| [CR-11](CR-11_Size-panel-to-the-revised-design.md) | Size panel to the revised design: common sizes, checks with one-tap fixes (→ ST-02, ST-08) | Front end | 0.5.0 |
+| [CR-12](CR-12_Shopping-list-and-estimate.md) | Shopping list and estimate, with a store switch and editable prices (→ ST-07, CR-09) | Front end | 0.5.0 |
+| [CR-13](CR-13_Plan-page-tools-finishing-questions-and-share.md) | Plan page: PDF box (draft), tools, ready to build, finishing, questions, more plans, share (→ ST-01, CR-09) | Front end | 0.5.0 |
+| [CR-14](CR-14_Paid-plan-preview-and-buy-panel.md) | Paid plan preview and buy panel, UAT-only until 0.7.0 wires the buy (→ ST-01, CR-10, CR-11) | Front end | 0.5.0 |
 
 [EP-Configurator ST-07](../EP-Configurator/ST-07_Fractions-on-screen.md) (fractions drawn as fractions) is already written and stays where it is; ST-03 uses its display step.
 
