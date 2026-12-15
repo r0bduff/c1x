@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Story Stick: Tote Storage Wall · Cut Once</title>
+<script src="./support.js"></script>
+<script src="/_blob/6f67be4aaefb480de9814e5c40d38670"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+@media print{
+  @page{size:letter portrait;margin:0.4in}
+  body{background:#fff}
+  .c1x-noprint{display:none !important}
+  .c1x-page{padding:0 !important;max-width:none !important}
+  .c1x-fit{height:auto !important;overflow:visible !important;border:0 !important;padding:0 !important;background:none !important}
+  .c1x-scale{transform:none !important;width:auto !important;flex-wrap:wrap !important}
+  .c1x-strip{break-inside:avoid;page-break-inside:avoid}
+  .c1x-intro{break-after:page;page-break-after:always}
+}
+</style>
+</helmet>
+<div ref="{{setRoot}}" class="c1x-page" style="min-height:100%;box-sizing:border-box;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif;padding:24px 32px 40px">
+<sc-if value="{{notReady}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:17px">Loading the story stick…</p></sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{true}}">
+<div class="c1x-noprint" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:20px">
+<a href="{{guideHref}}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #000;border-radius:999px;color:#000;font-weight:600;font-size:15px;text-decoration:none">← Build guide</a>
+<button type="button" onClick="{{doPrint}}" style="min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:15px;cursor:pointer">Print at 100%</button>
+</div>
+<main id="main">
+<div class="c1x-intro" style="display:flex;flex-direction:column;gap:14px">
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;line-height:.95;text-transform:uppercase">Story stick: Tote storage wall</h1>
+<p style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:20px;color:#a84a1a">{{stamp}}</p>
+<p style="margin:0;font-size:17px;line-height:26px">{{lead}}</p>
+<ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:24px">
+<li>Print at 100% (Actual size), not Fit to page. US Letter, portrait.</li>
+<li>Check the 1 in box on each strip with a tape measure. If it is off, fix the print scale and print again.</li>
+<li>Cut each strip on its outer line, then trim its top on the TRIM line.</li>
+<li>Lay each trimmed top over the TAPE zone at the bottom of the next strip, lines matched, and tape it.</li>
+<li>Butt BOTTOM END against the bottom end of one upright, square each mark across, then gang the uprights and carry the marks over.</li>
+</ol>
+<div style="border:1px solid #d9d7d0;border-radius:24px;background:#ffffff;padding:16px 20px;display:flex;flex-direction:column;gap:6px">
+<h2 style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Marks on the upright, from its bottom end</h2>
+<p style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:16px;line-height:24px;font-variant-numeric:tabular-nums">{{marksText}}</p>
+<p style="margin:0;font-size:14px;line-height:20px;color:#55575b">{{marksNote}}</p>
+</div>
+</div>
+<h2 class="c1x-noprint" style="margin:24px 0 10px;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">{{previewLabel}}</h2>
+<div class="c1x-fit" style="{{fitStyle}}">
+<div class="c1x-scale" style="{{scaleStyle}}"><sc-for list="{{strips}}" as="s" hint-placeholder-count="10"><svg class="c1x-strip" viewBox="{{s.vb}}" style="{{s.style}}" role="img" aria-label="{{s.aria}}">
+<rect x="0.5" y="0.5" width="{{s.w1}}" height="{{s.h1}}" fill="#ffffff" stroke="#8a8c90" stroke-width="1"></rect>
+<rect x="1" y="{{s.tapeY}}" width="{{s.w2}}" height="{{s.tapeH}}" fill="#ece8df"></rect>
+<text x="108" y="{{s.tape1Y}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">{{s.tape1}}</text>
+<text x="108" y="{{s.tape2Y}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">{{s.tape2}}</text>
+<rect x="58" y="{{s.f0y}}" width="110" height="{{s.f0h}}" fill="#c9a46a" fill-opacity="0.45"></rect>
+<rect x="58" y="{{s.f1y}}" width="110" height="{{s.f1h}}" fill="#c9a46a" fill-opacity="0.45"></rect>
+<text x="64" y="{{s.f0ty}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">{{s.f0t}}</text>
+<text x="64" y="{{s.f1ty}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">{{s.f1t}}</text>
+<path d="{{s.ticks}}" fill="none" stroke="#000" stroke-width="0.6"></path>
+<path d="{{s.inchTicks}}" fill="none" stroke="#000" stroke-width="1.2"></path>
+<text x="36" y="{{s.n0y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n0}}</text>
+<text x="36" y="{{s.n1y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n1}}</text>
+<text x="36" y="{{s.n2y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n2}}</text>
+<text x="36" y="{{s.n3y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n3}}</text>
+<text x="36" y="{{s.n4y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n4}}</text>
+<text x="36" y="{{s.n5y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n5}}</text>
+<text x="36" y="{{s.n6y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n6}}</text>
+<text x="36" y="{{s.n7y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n7}}</text>
+<text x="36" y="{{s.n8y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n8}}</text>
+<text x="36" y="{{s.n9y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n9}}</text>
+<text x="36" y="{{s.n10y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#55575b">{{s.n10}}</text>
+<path d="{{s.markLines}}" fill="none" stroke="#000" stroke-width="2"></path>
+<text x="64" y="{{s.m0ay}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">{{s.m0a}}</text>
+<text x="64" y="{{s.m0by}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="15" fill="#000">{{s.m0b}}</text>
+<text x="64" y="{{s.m1ay}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">{{s.m1a}}</text>
+<text x="64" y="{{s.m1by}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="15" fill="#000">{{s.m1b}}</text>
+<rect x="64" y="{{s.boxY}}" width="96" height="96" fill="#ffffff" stroke="#000" stroke-width="1.5"></rect>
+<text x="112" y="{{s.box0}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="16" fill="#000">1 in</text>
+<text x="112" y="{{s.box1}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">This box should</text>
+<text x="112" y="{{s.box2}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">measure exactly</text>
+<text x="112" y="{{s.box3}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">1 in. If not,</text>
+<text x="112" y="{{s.box4}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">print at 100%.</text>
+<path d="{{s.endLines}}" fill="none" stroke="#000" stroke-width="1.5"></path>
+<path d="{{s.trimLine}}" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="6 3"></path>
+<text x="4" y="12" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="10" fill="#000">{{s.num}}</text>
+<text x="164" y="{{s.topLabelY}}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">{{s.topLabel}}</text>
+<text x="164" y="{{s.botLabelY}}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#000">{{s.botLabel}}</text>
+<text x="4" y="{{s.stamp1Y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#55575b">{{s.stamp1}}</text>
+<text x="4" y="{{s.stamp2Y}}" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="9" fill="#55575b">{{s.stamp2}}</text>
+</svg></sc-for></div>
+</div>
+</main>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"bays":{"editor":"enum","options":["1","2","3","4","5","6","7","8"],"default":"4"},"rows":{"editor":"enum","options":["1","2","3","4","5","6"],"default":"5"},"tote":{"editor":"enum","options":["greenmade-27","hdx-27","commander-27","members-mark-27"],"default":"greenmade-27"},"mounting":{"editor":"enum","options":["freestanding","wall"],"default":"freestanding"},"ripRails":{"editor":"boolean","default":true},"treatedBottom":{"editor":"boolean","default":true},"$preview":{"width":816,"height":1056}}'>
+// Part letters for people (Robert, Dec 14): A upright, B top stringer, C bottom stringer, D rail, E and F braces. Internal ids stay as the engine's.
+const PL = (no) => ({ 'U-01': 'A', 'S-01': 'B', 'S-02': 'C', 'R-01': 'D', 'R-02': 'D', 'X-01': 'E', 'X-02': 'F', 'X-03': 'G', 'B-01': 'Tote' })[no] || no;
+// ---- Shared with StepPlayer and StoryStick (same block in each file). Everything is computed from window.C1X v2. ----
+const FR = (x) => window.C1X.frac(x);
+const TOTE_KEY = { greenmade: 'greenmade-27', hdx: 'hdx-27', commander: 'commander-27', members: 'members-mark-27' };
+// The build's inputs: page URL first, then props, then the engine defaults (TW-GC-01).
+function readSize(props) {
+  let q = null; try { q = new URLSearchParams(window.location.search); } catch (e) { q = null; }
+  const get = (k) => (q && q.get(k) != null ? q.get(k) : (props && props[k] != null ? String(props[k]) : null));
+  const num = (k, d, lo, hi, step) => { const v = parseFloat(get(k)); return isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v / step) * step)) : d; };
+  const bool = (k, d) => { const v = get(k); return v == null ? d : !/^(0|false|off|no)$/i.test(v); };
+  const key = String(get('tote') || 'greenmade-27').toLowerCase();
+  let tote = window.C1X.PRESETS.find((t) => TOTE_KEY[t.id] === key) || window.C1X.PRESETS[0];
+  if (key === 'custom') { const w = parseFloat(get('customRimWidth')), d = parseFloat(get('customDepth')), h = parseFloat(get('customHeight')), lip = parseFloat(get('customLipHeight')), ov = parseFloat(get('customRimOverhang')); if (w > 0 && d > 0 && h > 0) tote = window.C1X.custom(w, d, h, lip > 0 ? lip : null, ov > 0 ? ov : null); }
+  return { bays: num('bays', 4, 1, 8, 1), rows: num('rows', 5, 1, 6, 1), gap: num('gap', 1.5, 0.5, 4, 0.25), tote, mounting: get('mounting') === 'wall' ? 'wall' : 'freestanding', ripRails: bool('ripRails', true), treatedBottom: bool('treatedBottom', true) };
+}
+function sizeQuery(s) {
+  const t = s.tote, q = ['bays=' + s.bays, 'rows=' + s.rows, 'gap=' + s.gap, 'tote=' + (TOTE_KEY[t.id] || 'custom')];
+  if (t.id === 'custom') q.push('customRimWidth=' + t.w, 'customDepth=' + t.d, 'customHeight=' + t.h, 'customLipHeight=' + t.lip, 'customRimOverhang=' + t.ov);
+  q.push('mounting=' + s.mounting, 'ripRails=' + s.ripRails, 'treatedBottom=' + s.treatedBottom);
+  return '?' + q.join('&');
+}
+const stampOf = (m) => 'Tote storage wall · ' + FR(m.W) + ' × ' + FR(m.H) + ' in · ' + m.bays + ' × ' + m.rows;
+// Wall screws per TW-D4 / TW-GC-13: floor(W/16)+1, one per stud (6 at 91 1/2 in); the library's m.studs uses the same rule.
+const studsOf = (m) => m.studs;
+const railHOf = (m) => { const r = m.parts.find((p) => p.step === 2); return r ? r.size[1] : 3.5; };
+const PHASE_LABEL = { Cut: 'Cut', Frames: 'Frames', Rails: 'Rails', Brace: 'Brace', Anchor: 'Anchor', Totes: 'Totes' };
+
+// The library's steps, with fixes where its text assumes the default options (listed in changes/build.md).
+function guideSteps(m) {
+  const t = m.tote, out = window.C1X.steps(m).filter((s) => m.rip || s.title !== 'Rip the rail stock').filter((s) => s.add.length || s.title !== 'Fit the rest of the rails').map((s) => Object.assign({}, s));
+  out.forEach((s) => {
+    if (s.title === 'Rip the rail stock') {
+      s.text = 'Rip each rail board down the middle. Both halves are rails, ' + FR(railHOf(m)) + ' in wide. Keep the factory edge on top of each rail.';
+      s.caution = 'Rip on a table saw against the fence, or with a circular saw on a rip guide. Use a push stick. Never rip freehand.';
+    } else if (s.title === 'Cut stringers and rails') {
+      s.text = 'Cut 4 stringers at ' + FR(m.W) + ' in' + (m.treated ? ', the 2 treated ones for the bottom,' : ',') + ' then ' + 2 * m.bays * m.rows + ' rails at ' + FR(t.d) + ' in on a stop block.';
+    } else if (s.title === 'Lay out the back frame') {
+      s.text = 'Lay both back stringers flat on the floor' + (m.treated ? ', the treated one at the bottom, ' : ', ') + FR(m.U) + ' in apart.';
+    } else if (s.title === 'Stand the frames') {
+      s.caution = 'Lift each frame with two people. An unbraced frame twists and tips easily.';
+    } else if (s.title === 'Test-fit one tote') {
+      s.check = 'It should slide with about ' + FR((m.bay - t.w) / 2) + ' in of play each side. Tight? Check the rail height.';
+    } else if (s.title === 'Brace the back') {
+      const byNo = []; m.braces.forEach((b) => { if (!byNo.find((x) => x.no === b.no)) byNo.push(b); });
+      s.text = byNo.length === 1
+        ? 'Cut each brace at ' + FR(byNo[0].length) + ' in, both ends plumb (end cut ' + FR(byNo[0].endCut) + ' in), then screw it to every upright it crosses.'
+        : 'Cut ' + byNo.map((b) => PL(b.no) + ' at ' + FR(b.length) + ' in').join(' and ') + ', both ends plumb, then screw each to every upright it crosses.';
+    } else if (s.title === 'Load the totes') {
+      if (!s.caution) s.caution = 'Load heavy totes on the lower rows, and never climb the rack.';
+      else s.caution += ' Never climb the rack.';
+    } else if (s.title === 'Attach the rack to the wall') {
+      s.text = 'Screw the top back stringer into each wall stud with 1/4 x 3 1/2 in structural screws, ' + studsOf(m) + ' in all.';
+    }
+  });
+  out.forEach((s, i) => { s.n = i + 1; s.of = out.length; s.title = s.title.replace(/\(([A-Z]-0\d)\)/g, (x, no) => '(' + PL(no) + ')'); });
+  return out;
+}
+
+// The cut list in build order, each row with the boards it comes from (each part on its own boards; ripped rails give
+// 2 strips per board). Same rule as the brief's buy count; the engine's cut optimizer replaces it later.
+const BOARD_LENS = [96, 120, 144, 192], CUT_ORDER = ['U-01', 'S-01', 'S-02', 'R-01', 'R-02'];
+function cutPlan(m) {
+  const kerf = 0.125, ord = (no) => (CUT_ORDER.indexOf(no) + 1) || 9;
+  return window.C1X.cutList(m).sort((a, b) => ord(a.no) - ord(b.no) || (a.no < b.no ? -1 : 1)).map((r) => {
+    const L = BOARD_LENS.find((x) => x >= r.len) || 192, strips = r.no === 'R-01' ? 2 : 1;
+    const per = Math.max(1, Math.floor((L + kerf) / (r.len + kerf))) * strips;
+    // shortcut: the library names the merged S-01 row "Bottom stringer" when treatedBottom is off; it holds all 4 stringers.
+    const name = r.no === 'S-01' && !m.treated ? 'Stringer' : r.name.replace(', treated', '');
+    return Object.assign({}, r, { name, board: L, per, strips, boards: Math.ceil(r.qty / per) });
+  });
+}
+function buyList(m) {
+  const groups = [], plural = { 'U-01': 'uprights', 'S-01': m.treated ? 'top stringers' : 'stringers', 'S-02': 'bottom stringers', 'R-01': 'rails', 'R-02': 'rails' };
+  cutPlan(m).forEach((r) => {
+    let g = groups.find((x) => x.stock === r.stock && x.L === r.board);
+    if (!g) { g = { stock: r.stock, L: r.board, n: 0, bits: [] }; groups.push(g); }
+    g.n += r.boards;
+    const name = plural[r.no] || (r.qty === 1 ? 'brace' : 'braces');
+    g.bits.push(r.per > 1 ? r.boards + (r.strips > 1 ? ' ripped into ' : ' cut into ') + r.boards * r.per + ' ' + name : r.qty + ' ' + name);
+  });
+  return groups.sort((a, b) => (a.stock === b.stock ? a.L - b.L : a.stock < b.stock ? -1 : 1));
+}
+
+// Chips for the USES line: parts this step adds (by part number), the stock or parts a cut step works on, and fasteners.
+function stepUses(s, m) {
+  const out = [], byId = {}, groups = [], cut = cutPlan(m), row = (no) => cut.find((r) => r.no === no);
+  m.parts.forEach((p) => { byId[p.id] = p; });
+  s.add.forEach((id) => { const p = byId[id]; if (!p) return; let g = groups.find((x) => x.no === p.no); if (!g) { g = { no: p.no, name: p.kind === 'brace' ? 'Back brace' : p.no === 'S-01' && !m.treated ? 'Stringer' : p.name.replace(', treated', ''), n: 0 }; groups.push(g); } g.n += 1; });
+  groups.forEach((g) => out.push((PL(g.no) === g.name ? '' : PL(g.no) + ' · ') + g.name + ' ×' + g.n));
+  const count = (re) => s.add.filter((id) => re.test(id)).length;
+  const rails = cut.find((r) => /^R-0/.test(r.no));
+  if (s.title === 'Check your tote') out.push('Tote ×1');
+  if (s.title === 'Rip the rail stock' && rails) out.push('2x4 × ' + rails.board / 12 + ' ft ×' + rails.boards);
+  if (/^Cut the uprights/.test(s.title)) out.push('A · Upright ×' + row('U-01').qty);
+  if (s.title === 'Cut stringers and rails') { cut.filter((r) => /^S-0/.test(r.no)).forEach((r) => out.push(PL(r.no) + ' · ' + r.name + ' ×' + r.qty)); if (rails) out.push(PL(rails.no) + ' · Rail ×' + rails.qty); }
+  if (s.title === 'Mark the story stick') out.push('A · Upright ×' + row('U-01').qty);
+  if (count(/^upright-/)) out.push('3 in screw ×' + 4 * count(/^upright-/));
+  if (count(/^rail-/)) out.push('2 1/2 in screw ×' + 4 * count(/^rail-/));
+  if (count(/^brace-/)) out.push('3 in screw ×' + m.braces.reduce((a, b) => a + 2 * (b.bays + 1), 0));
+  if (s.title === 'Attach the rack to the wall') out.push('1/4 × 3 1/2 in structural screw ×' + studsOf(m));
+  return out;
+}
+
+// What a 3D view shows at step i: assembly steps show the rack built so far (new parts flagged _fresh, later ones _ghost
+// when the finished rack is wanted); Cut steps show the loose pieces for that step.
+function sceneParts(m, steps, i, future) {
+  const s = steps[i];
+  if (!s) return { loose: false, parts: m.parts.map((p) => Object.assign({}, p, { _fresh: false, _ghost: false })) };
+  if (s.phase === 'Cut') return { loose: true, parts: looseParts(m, s) };
+  const built = new Set(), fresh = new Set(s.add);
+  for (let j = 0; j < i; j++) steps[j].add.forEach((id) => built.add(id));
+  m.parts.forEach((p) => {
+    if (s.title === 'Stand the frames' && p.step === 1) fresh.add(p.id);
+    if (s.title === 'Square and level' && /^stringer-bottom-/.test(p.id)) fresh.add(p.id);
+    if (s.title === 'Attach the rack to the wall' && p.id === 'stringer-top-back') fresh.add(p.id);
+  });
+  return { loose: false, parts: m.parts.filter((p) => future || built.has(p.id) || fresh.has(p.id)).map((p) => Object.assign({}, p, { _fresh: fresh.has(p.id), _ghost: !built.has(p.id) && !fresh.has(p.id) })) };
+}
+function looseParts(m, s) {
+  const T = 1.5, W = 3.5, rh = railHOf(m), out = [], L = (id, no, min, size, x) => out.push(Object.assign({ id, no, name: id, kind: 'lumber', min, size, _fresh: true, _ghost: false }, x || {}));
+  const nU = 2 * (m.bays + 1), nR = 2 * m.bays * m.rows;
+  if (s.show === 'tote') { const t = m.parts.find((p) => p.kind === 'tote'); out.push(Object.assign({}, t, { min: [0, 0, 0], _fresh: false, _ghost: false })); }
+  else if (s.show === 'stock') { L('rip-a', 'R-01', [0, 0, 0], [T, rh, m.tote.d]); L('rip-b', 'R-01', [0, rh + 0.5, 0], [T, rh, m.tote.d]); }
+  else if (s.show === 'stick') {
+    L('stick', 'U-01', [0, 0, 0], [m.U, T, W], { _fresh: false });
+    m.rails.forEach((top, r) => L('mark-' + r, '', [top - T - 0.25, T, -0.5], [0.5, 0.06, W + 1]));
+  } else if (/^Cut the uprights/.test(s.title)) { for (let i = 0; i < nU; i++) L('u-' + i, 'U-01', [0, 0, i * (W + 1)], [m.U, T, W]); }
+  else {
+    for (let i = 0; i < 4; i++) L('s-' + i, 'S-01', [0, 0, i * (W + 1)], [m.W, T, W]);
+    for (let k = 0; k < nR; k++) L('r-' + k, 'R-01', [0, Math.floor(k / 10) * (rh + 0.25), 4 * (W + 1) + 4 + (k % 10) * (T + 0.5)], [m.tote.d, rh, T]);
+  }
+  return out;
+}
+// Camera presets per phase and the Front / Side / Top buttons: [azimuth from +z toward +x, polar angle from straight up].
+const VIEWS = { Cut: [0.55, 0.85], Frames: [0.55, 1.2], Rails: [0.6, 1.2], Brace: [Math.PI - 0.6, 1.2], Anchor: [Math.PI - 0.6, 1.15], Totes: [0.35, 1.28], front: [0, 1.5], side: [Math.PI / 2, 1.5], top: [0, 0.06], finish: [0.45, 1.25] };
+function aim(T, cam, box, az, pol, aspect, zoom) {
+  const c = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2;
+  const vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * aspect), d = (r / Math.sin(Math.min(vf, hf) / 2)) * 0.92 * (zoom || 1);
+  cam.aspect = aspect; cam.near = Math.max(0.5, d / 40); cam.far = d * 6;
+  cam.position.set(c.x + d * Math.sin(pol) * Math.sin(az), c.y + d * Math.cos(pol), c.z + d * Math.sin(pol) * Math.cos(az));
+  cam.lookAt(c); cam.updateProjectionMatrix();
+}
+function wallBox(T, m) { return new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(m.W, m.H, m.D)); }
+function lights(T, scene) { scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95)); const sun = new T.DirectionalLight(0xffffff, 0.6); sun.position.set(120, 220, 160); scene.add(sun); }
+function disposeTree(o) { o.traverse((q) => { if (q.geometry) q.geometry.dispose(); const ms = Array.isArray(q.material) ? q.material : q.material ? [q.material] : []; ms.forEach((mt) => mt.dispose()); }); }
+const P = 96, SW = 168, CAP_TOP = 0.3, CAP_BOT = 0.35, GAP_IN = 0.1, PER_PAGE = 4;
+
+// The story stick as printable strips. Each strip holds about 9 in of the upright (evenly split, rounded to 1/4 in) plus,
+// from strip 2 on, a 1/2 in tape zone below its start that the previous strip's trimmed top lies over.
+function stickStrips(m) {
+  const U = m.U, n = Math.ceil(U / 9), seg = Math.ceil((U / n) * 4) / 4, rh = railHOf(m);
+  const T = m.parts.find((p) => p.id === 'stringer-bottom-back').size[1], railNo = m.rip ? 'R-01' : 'R-02';
+  const marks = m.rails.map((top, r) => ({ r, at: top - T }));
+  const strips = [];
+  for (let k = 0; k < n; k++) {
+    const a = k * seg, b = k === n - 1 ? U : (k + 1) * seg, lo = k ? a - 0.5 : a, H = (CAP_TOP + (b - lo) + CAP_BOT) * P;
+    const y = (t) => +((CAP_TOP + (b - t)) * P).toFixed(2);
+    let ticks = '', inch = '';
+    for (let u = Math.ceil(lo * 16 - 1e-9); u <= Math.floor(b * 16 + 1e-9); u++) {
+      const len = u % 16 === 0 ? 30 : u % 8 === 0 ? 22 : u % 4 === 0 ? 15 : u % 2 === 0 ? 10 : 6, seg2 = 'M0 ' + y(u / 16) + 'H' + len;
+      if (len === 30) inch += seg2; else ticks += seg2;
+    }
+    const s = { vb: '0 0 ' + SW + ' ' + H.toFixed(2), style: 'display:block;flex:0 0 auto;width:' + SW / P + 'in;height:' + (H / P).toFixed(4) + 'in;background:#ffffff', w1: SW - 1, h1: (H - 1).toFixed(2), w2: SW - 2, ticks, inchTicks: inch, num: 'STRIP ' + (k + 1) + ' OF ' + n };
+    const ints = []; for (let t = Math.ceil(lo - 1e-9); t <= Math.floor(b + 1e-9); t++) ints.push(t);
+    for (let j = 0; j <= 10; j++) { s['n' + j] = j < ints.length ? String(ints[j]) : ''; s['n' + j + 'y'] = j < ints.length ? (y(ints[j]) + 3.5).toFixed(2) : '-20'; }
+    // Tape zone, alignment lines and the strip's two ends.
+    s.tapeY = k ? y(a) : 0; s.tapeH = k ? (0.5 * P).toFixed(2) : 0;
+    // shortcut: when a rail mark sits in or just above the tape zone, the zone keeps its fill but drops its words (the how-to covers it).
+    const tapeText = k && !marks.some((mk) => mk.at > a - 0.6 && mk.at < a + 0.4);
+    s.tape1 = tapeText ? 'TAPE ZONE' : ''; s.tape2 = tapeText ? 'lay strip ' + k + ' here' : '';
+    s.tape1Y = tapeText ? (y(a) + 20).toFixed(2) : '-20'; s.tape2Y = tapeText ? (y(a) + 33).toFixed(2) : '-20';
+    s.endLines = (k === n - 1 ? 'M0 ' + y(b) + 'H' + SW : '') + (k ? 'M0 ' + y(a) + 'H' + SW : 'M0 ' + y(0) + 'H' + SW);
+    s.trimLine = k === n - 1 ? '' : 'M0 ' + y(b) + 'H' + SW;
+    s.topLabel = k === n - 1 ? 'TOP END · ' + FR(U) : 'TRIM ON THIS LINE'; s.topLabelY = (y(b) - 5).toFixed(2);
+    s.botLabel = k ? '' : 'BOTTOM END · 0'; s.botLabelY = k ? '-20' : (y(0) - 5).toFixed(2);
+    s.stamp1 = 'Tote storage wall · ' + m.bays + ' × ' + m.rows; s.stamp2 = FR(m.W) + ' × ' + FR(m.H) + ' in';
+    s.stamp1Y = (y(lo) + 14).toFixed(2); s.stamp2Y = (y(lo) + 26).toFixed(2);
+    // Rail marks (up to 2 per strip) and the rail's footprint below each mark.
+    const inMarks = marks.filter((mk) => mk.at >= lo - 1e-9 && mk.at <= b + 1e-9), feet = marks.filter((mk) => mk.at - rh < b && mk.at > lo);
+    s.markLines = inMarks.map((mk) => 'M0 ' + y(mk.at) + 'H' + SW).join('');
+    for (let j = 0; j < 2; j++) {
+      const mk = inMarks[j], below = mk && b - mk.at < 0.3;
+      s['m' + j + 'a'] = mk ? 'ROW ' + (mk.r + 1) + ' RAIL TOP' : ''; s['m' + j + 'b'] = mk ? FR(mk.at) : '';
+      s['m' + j + 'ay'] = mk ? (y(mk.at) + (below ? 30 : -22)).toFixed(2) : '-20'; s['m' + j + 'by'] = mk ? (y(mk.at) + (below ? 48 : -6)).toFixed(2) : '-20';
+      const f = feet[j], fTop = f ? Math.min(f.at, b) : 0, fBot = f ? Math.max(f.at - rh, lo) : 0, fh = f ? (fTop - fBot) * P : 0;
+      s['f' + j + 'y'] = f ? y(fTop) : 0; s['f' + j + 'h'] = fh.toFixed(2);
+      s['f' + j + 't'] = f && fh >= 20 ? PL(railNo) + ' rail' : ''; s['f' + j + 'ty'] = f ? (y(fBot) - 6).toFixed(2) : '-20';
+    }
+    // Scale box at whichever end is clear of marks and rails (and above the tape zone).
+    const busy = marks.map((mk) => [mk.at - rh - 0.05, mk.at + 0.45]), clear = (lo2, hi2) => busy.every(([p, q]) => q < lo2 || p > hi2);
+    const top = [b - 0.15 - 1, b - 0.15], bot = [a + 0.2, a + 1.2], at = clear(top[0], top[1]) || !clear(bot[0], bot[1]) ? top : bot;
+    s.boxY = y(at[1]); [24, 46, 58, 70, 82].forEach((dy, j) => { s['box' + j] = (s.boxY + dy).toFixed(2); });
+    s.aria = 'Strip ' + (k + 1) + ' of ' + n + ': ' + FR(lo) + ' to ' + FR(b) + ' in from the bottom end of the upright' + (inMarks.length ? ', rail mark at ' + inMarks.map((mk) => FR(mk.at) + ' in').join(' and ') : '') + '.';
+    s.H = H;
+    strips.push(s);
+  }
+  return strips;
+}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ready: !!window.C1X, avail: 720 }; }
+  renderVals() {
+    const st = this.state;
+    const base = {
+      setRoot: (el) => { if (el && el !== this.rootEl) { this.rootEl = el; if (this.ro) this.ro.disconnect(); this.ro = new ResizeObserver(() => { const w = Math.max(200, el.clientWidth - 64 - 34); if (Math.abs(w - this.state.avail) > 1) this.setState({ avail: w }); }); this.ro.observe(el); } },
+      ready: st.ready, notReady: !st.ready
+    };
+    if (!st.ready) return base;
+    const size = readSize(this.props), q = sizeQuery(size);
+    if (!this.vm || this.vm.q !== q) { const m = window.C1X.wall(size); this.vm = { q, m, strips: stickStrips(m) }; }
+    const { m, strips } = this.vm, n = strips.length, T = m.parts.find((p) => p.id === 'stringer-bottom-back').size[1];
+    const natural = n * SW + (n - 1) * GAP_IN * P, hMax = Math.max.apply(null, strips.map((s) => s.H)), sc = Math.min(1, st.avail / natural);
+    return Object.assign(base, {
+      guideHref: 'Build.dc.html' + q, doPrint: () => window.print(), stamp: stampOf(m),
+      lead: 'A full-size marking guide for the ' + 2 * (m.bays + 1) + ' uprights (A, ' + FR(m.U) + ' in long). It prints as ' + n + ' strips; tape them end to end, lay the stick on an upright and transfer the marks.',
+      marksText: m.rails.map((top) => FR(top - T)).join(' · ') + ' in',
+      marksNote: 'Rail tops are measured from the floor: ' + FR(m.rails[0]) + ' in for the first. The upright sits on the bottom stringer, ' + FR(T) + ' in up, so each mark on the upright is ' + FR(T) + ' in less. The rail hangs below its mark, factory edge on the line.',
+      previewLabel: 'Preview, scaled to fit · prints on ' + (Math.ceil(n / PER_PAGE) + 1) + ' pages of US Letter',
+      fitStyle: 'height:' + Math.ceil(hMax * sc) + 'px;overflow:hidden;border:1px solid #d9d7d0;border-radius:24px;background:#ece8df;padding:16px',
+      scaleStyle: 'display:flex;flex-wrap:nowrap;gap:' + GAP_IN + 'in;align-items:flex-start;transform-origin:0 0;transform:scale(' + sc.toFixed(4) + ');width:' + Math.ceil(natural) + 'px',
+      strips
+    });
+  }
+  componentDidMount() {
+    this.alive = true;
+    const boot = () => { if (!this.alive) return; if (!window.C1X) { this.bt = setTimeout(boot, 50); return; } if (!this.state.ready) this.setState({ ready: true }); };
+    boot();
+  }
+  componentWillUnmount() { this.alive = false; clearTimeout(this.bt); if (this.ro) this.ro.disconnect(); }
+}
+</script>
+</body>
+</html>

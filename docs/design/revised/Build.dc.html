@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build Guide: Tote Storage Wall · Cut Once</title>
+<script src="./support.js"></script>
+<script src="/_blob/975db133b4bf15e69789196a3c86f8b3"></script>
+<script src="/_blob/6f67be4aaefb480de9814e5c40d38670"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.c1x-dark :focus-visible{outline-color:#f47a3c}
+.c1x-out a:hover{background:#ece8df;color:#000}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto !important}}
+@media print{
+  @page{margin:0.5in}
+  body{background:#fff}
+  .c1x-noprint{display:none !important}
+  .c1x-keep{break-inside:avoid;page-break-inside:avoid}
+  .c1x-main{display:block !important;padding:0 !important;max-width:none !important}
+  .c1x-article{max-width:none !important;gap:20px !important}
+  .c1x-article a{color:#000;text-decoration:none}
+  canvas{max-height:3.2in;width:auto !important;max-width:100% !important}
+  h1{font-size:40px !important}
+}
+</style>
+</helmet>
+<div ref="{{setRoot}}" class="{{rootClass}}" style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<div class="c1x-noprint"><dc-import name="Header" current="build" hint-size="100%,80px"></dc-import></div>
+<sc-if value="{{notReady}}" hint-placeholder-val="{{false}}"><p style="max-width:760px;margin:40px auto;padding:0 32px;font-size:17px">Loading the build guide…</p></sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{true}}">
+<div class="c1x-noprint" style="{{subStyle}}">
+<a href="{{planHref}}" style="{{planChip}}"><span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Plans /</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;text-transform:uppercase;color:#000">Tote storage wall</span></a>
+<div style="{{stepStyle}}"><nav aria-label="Project stage" style="display:flex;align-items:center;gap:8px">
+<a href="{{planHref}}" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 10px;border-radius:999px;background:#ece8df;color:#000;font-weight:600;font-size:15px;text-decoration:none"><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#fbfbf8;color:#000;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px">✓</span><span>Plan</span></a>
+<span aria-hidden="true" style="width:28px;height:2px;background:#8a8c90"></span>
+<span aria-current="step" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 10px;border-radius:999px;background:#232325;color:#fbfbf8;font-weight:600;font-size:15px"><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#f47a3c;color:#000;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px">2</span><span>Build</span></span>
+</nav></div>
+<div style="{{actStyle}}">
+<a href="{{planHref}}" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #000;border-radius:999px;color:#000;font-weight:600;font-size:15px;text-decoration:none">← Edit plan</a>
+<button type="button" onClick="{{doPrint}}" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #000;border-radius:999px;background:transparent;color:#000;font-weight:600;font-size:15px;cursor:pointer">{{printLabel}}</button>
+</div>
+</div>
+<main id="main" class="c1x-main" style="{{bodyStyle}}">
+<nav aria-label="On this page" class="c1x-noprint c1x-out" style="{{outlineStyle}}">
+<span style="{{outlineLabel}}">Build guide</span>
+<ol style="{{outlineList}}"><sc-for list="{{outline}}" as="o" hint-placeholder-count="10"><li><a href="{{o.href}}" style="{{o.style}}">{{o.label}}</a></li></sc-for></ol>
+</nav>
+<article class="c1x-article" style="{{articleStyle}}">
+<header id="overview" style="display:flex;flex-direction:column;gap:14px">
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#55575b">{{kicker}}</span>
+<h1 style="{{h1Style}}">Build guide: Tote storage wall</h1>
+<p style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:20px;color:#a84a1a">{{stamp}}</p>
+<p style="margin:0;font-size:20px;line-height:30px;max-width:620px">{{lead}}</p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{chips}}" as="c" hint-placeholder-count="5"><li style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:20px;padding:6px 12px;border-radius:999px;background:#ece8df">{{c.t}}</li></sc-for></ul>
+</header>
+
+<figure class="c1x-noprint" style="margin:0;position:relative;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;background-color:#ffffff;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px">
+<canvas ref="{{setLive}}" tabindex="0" role="img" aria-label="{{liveAria}}" style="display:block;width:100%;aspect-ratio:16/10;cursor:grab;touch-action:pan-y"></canvas>
+<sc-if value="{{noGL}}" hint-placeholder-val="{{false}}"><p style="position:absolute;left:24px;right:24px;top:24px;margin:0;padding:12px 16px;border-radius:24px;background:#ffffff;border:1px solid #d9d7d0;font-size:15px;line-height:22px">{{glWhy}} Every number on this page is still right; the steps below carry the same parts in text.</p></sc-if>
+<figcaption style="padding:0 24px 16px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#55575b">{{liveCap}}</figcaption>
+</figure>
+
+<section aria-labelledby="facts-h" class="c1x-keep" style="border:1px solid #d9d7d0;border-radius:24px;background:#ffffff;padding:24px;display:flex;flex-direction:column;gap:16px">
+<h2 id="facts-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;line-height:1;text-transform:uppercase">Before you start</h2>
+<dl style="{{factsGrid}}"><sc-for list="{{facts}}" as="f" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #d9d7d0"><dt style="font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">{{f.k}}</dt><dd style="margin:0;font-size:17px;line-height:24px;font-weight:600">{{f.v}}</dd><dd style="margin:0;font-size:14px;line-height:20px;color:#55575b">{{f.note}}</dd></div></sc-for></dl>
+<div id="shop" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px"><h3 style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Do you have everything?</h3><span aria-live="polite" style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#55575b">{{haveCount}}</span></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><sc-for list="{{buy}}" as="b" hint-placeholder-count="5"><li style="border-bottom:1px solid #d9d7d0"><label for="{{b.id}}" style="display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;cursor:pointer"><input id="{{b.id}}" type="checkbox" checked="{{b.checked}}" onChange="{{b.toggle}}" style="width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:#f47a3c"><span style="flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="{{b.itemStyle}}">{{b.item}}</span><span style="font-size:14px;line-height:20px;color:#55575b">{{b.detail}}</span></span><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums">{{b.qty}}</span></label></li></sc-for></ul>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">Screw counts are exact, so buy boxes that hold about 10% more. <a href="{{shopHref}}" class="c1x-noprint" style="font-weight:600;color:#a84a1a">Prices and store links are on the plan page →</a></p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">Tools</h3>
+<ul style="{{toolsList}}"><sc-for list="{{tools}}" as="t" hint-placeholder-count="10"><li style="font-size:16px;line-height:24px">{{t.t}}</li></sc-for></ul>
+</div>
+<div style="{{checksBox}}"><sc-for list="{{checks}}" as="k" hint-placeholder-count="1"><p style="{{k.style}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto;margin-top:1px"><path d="M12 3L2 21h20L12 3z" fill="{{k.fill}}" stroke="#000" stroke-width="1.5" stroke-linejoin="round"></path><path d="M12 10v5M12 17.5v.5" stroke="#000" stroke-width="2" stroke-linecap="round"></path></svg><span><strong>{{k.title}}</strong> <span>{{k.text}}</span></span></p></sc-for></div>
+</section>
+
+<section id="cut" aria-labelledby="cut-h" style="display:flex;flex-direction:column;gap:16px;padding-top:40px;border-top:1px dotted #8a8c90">
+<h2 id="cut-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;line-height:1;text-transform:uppercase">Cut list</h2>
+<p style="margin:0;font-size:16px;line-height:24px;max-width:620px">Write the part letter on each piece as you cut it.</p>
+<div tabindex="0" role="region" aria-label="Cut list table" class="c1x-keep" style="overflow-x:auto;border:1px solid #d9d7d0;border-radius:24px;background:#ffffff;padding:8px 12px">
+<table style="width:100%;min-width:560px;border-collapse:collapse"><thead><tr><th scope="col" style="text-align:left;padding:10px 12px;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;border-bottom:1px solid #000">Part</th><th scope="col" style="text-align:left;padding:10px 12px;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;border-bottom:1px solid #000">Name</th><th scope="col" style="text-align:right;padding:10px 12px;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;border-bottom:1px solid #000">Qty</th><th scope="col" style="text-align:right;padding:10px 12px;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;border-bottom:1px solid #000">Length</th><th scope="col" style="text-align:left;padding:10px 12px;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;border-bottom:1px solid #000">Section</th><th scope="col" style="text-align:left;padding:10px 12px;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;border-bottom:1px solid #000">From</th></tr></thead>
+<tbody><sc-for list="{{cutRows}}" as="r" hint-placeholder-count="5"><tr><th scope="row" style="text-align:left;padding:12px;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a;white-space:nowrap">{{r.no}}</th><td style="padding:12px;border-top:1px solid #d9d7d0;font-size:16px;line-height:22px">{{r.name}}<span style="display:block;font-size:13px;line-height:18px;color:#55575b">{{r.note}}</span></td><td style="padding:12px;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;text-align:right;font-variant-numeric:tabular-nums">{{r.qty}}</td><td style="padding:12px;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">{{r.len}}</td><td style="padding:12px;border-top:1px solid #d9d7d0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;white-space:nowrap">{{r.sec}}</td><td style="padding:12px;border-top:1px solid #d9d7d0;font-size:15px;line-height:22px">{{r.from}}</td></tr></sc-for></tbody></table>
+</div>
+<figure id="diagram" class="c1x-keep" style="margin:0;border:1px solid #d9d7d0;border-radius:24px;background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:8px">
+<div tabindex="0" role="region" aria-label="Cutting diagram" style="{{diagramWrap}}"><sc-for list="{{boards}}" as="b" hint-placeholder-count="5"><svg viewBox="0 0 640 96" role="img" aria-label="{{b.aria}}" style="{{b.svgStyle}}"><text x="20" y="16" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#55575b">{{b.head}}</text><path d="{{b.pieces}}" fill="{{b.fill}}" stroke="#232325" stroke-width="1.25"></path><path d="M20 30H620V66H20Z" fill="none" stroke="#232325" stroke-width="1.25"></path><path d="{{b.cuts}}" fill="none" stroke="#e8192c" stroke-width="1.5" stroke-dasharray="6 4"></path><text x="{{b.labelX}}" y="{{b.labelY}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="{{b.labelSize}}" fill="#000">{{b.label}}</text><text x="{{b.offX}}" y="52" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="11" fill="#55575b">{{b.off}}</text><g stroke="#f47a3c" stroke-width="1.5"><path d="M20 84H620M16 88L24 80M616 88L624 80" fill="none"></path></g><rect x="280" y="76" width="80" height="16" fill="#fbfbf8"></rect><text x="320" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#a84a1a">{{b.dim}}</text></svg></sc-for></div>
+<figcaption style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#55575b">{{diagramCap}}</figcaption>
+</figure>
+<p class="c1x-noprint" style="margin:0;font-size:16px;line-height:24px"><a href="{{stickHref}}" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">Print the full-size story stick</a><span style="color:#55575b"> · tape it to one upright and mark every rail in one go</span></p>
+</section>
+
+<section id="steps" aria-labelledby="steps-h" style="display:flex;flex-direction:column;gap:32px;padding-top:40px;border-top:1px dotted #8a8c90">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 id="steps-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;line-height:1;text-transform:uppercase">Build steps</h2>
+<p style="margin:0;font-size:16px;line-height:24px;max-width:620px">{{stepsLead}}</p>
+<div class="c1x-noprint" style="display:flex;flex-direction:column;gap:16px">
+<ol aria-label="Build phases" style="list-style:none;margin:0;padding:0;display:flex;gap:4px"><sc-for list="{{phases}}" as="p" hint-placeholder-count="5"><li style="{{p.li}}"><a href="{{p.href}}" style="display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:56px;{{p.pad}};border-radius:999px;background:#ece8df;color:#000;text-decoration:none"><span style="font-weight:600;font-size:15px;line-height:18px">{{p.label}}</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;line-height:16px;color:#55575b">{{p.count}}</span></a></li></sc-for></ol>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px">
+<a href="{{playerHref}}" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:18px;text-decoration:none">Walk through it in 3D<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+<span style="font-size:15px;line-height:22px;color:#55575b;max-width:360px">Or follow the written steps below. The step player shows one step per screen, for a phone on a stand, and keeps your place.</span>
+</div>
+</div>
+<p class="c1x-noprint" style="margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b"><span><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#f47a3c;margin-right:6px;vertical-align:-1px"></span>new this step</span><span><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#c9a46a;margin-right:6px;vertical-align:-1px"></span>built so far</span></p>
+</div>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="15">
+<div id="{{s.phaseId}}" style="{{s.phaseStyle}}"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1;text-transform:uppercase">{{s.phaseLabel}}</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b">{{s.phaseCount}}</span></div>
+<section id="{{s.id}}" aria-labelledby="{{s.hid}}" class="c1x-keep" style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px">
+<h3 id="{{s.hid}}" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;line-height:1.05">{{s.h}}</h3>
+<span style="{{s.badgeStyle}}">{{s.badge}}</span>
+<span style="{{s.peopleStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3" fill="none" stroke="#000" stroke-width="1.8"></circle><circle cx="17" cy="8" r="2.5" fill="none" stroke="#000" stroke-width="1.8"></circle><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 1.5 4 5" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"></path></svg>2 people</span>
+</div>
+<div style="{{s.bodyStyle}}">
+<figure style="margin:0;border:1px solid #d9d7d0;border-radius:24px;overflow:hidden;background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px">
+<canvas ref="{{s.setCv}}" role="img" aria-label="{{s.aria}}" style="{{s.cvStyle}}"></canvas>
+<figcaption style="padding:0 20px 14px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#55575b">{{s.fig}}</figcaption>
+</figure>
+<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<p style="margin:0;font-size:17px;line-height:28px;max-width:620px">{{s.text}}</p>
+<p style="{{s.usesStyle}}">{{s.uses}}</p>
+<p style="{{s.checkStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><circle cx="12" cy="12" r="10" fill="none" stroke="#000" stroke-width="1.6"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Check:</strong> <span>{{s.check}}</span></span></p>
+<p style="{{s.cautionStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><path d="M12 3L2 21h20L12 3z" fill="#f47a3c" stroke="#000" stroke-width="1.5" stroke-linejoin="round"></path><path d="M12 10v5M12 17.5v.5" stroke="#000" stroke-width="2" stroke-linecap="round"></path></svg><span><strong>Caution:</strong> <span>{{s.caution}}</span></span></p>
+<p class="c1x-noprint" style="{{s.stickStyle}}"><a href="{{s.stickHref}}" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">Print the full-size story stick</a></p>
+<p class="c1x-noprint" style="margin:0"><a href="{{s.report}}" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px">Report a problem with this step</a></p>
+
+</div>
+</div>
+</section>
+</sc-for>
+</section>
+
+<section id="finish" aria-labelledby="finish-h" class="c1x-noprint" style="display:flex;flex-direction:column;gap:20px;padding-top:40px;border-top:1px dotted #8a8c90">
+<h2 id="finish-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;line-height:1;text-transform:uppercase">Finish line</h2>
+<figure style="margin:0;border:1px solid #d9d7d0;border-radius:32px;overflow:hidden;background:#ffffff">
+<canvas ref="{{setFinishCv}}" role="img" aria-label="{{finishAria}}" style="{{stillCanvas}}"></canvas>
+<figcaption style="padding:0 24px 16px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#55575b">{{finishCap}}</figcaption>
+</figure>
+<p style="margin:0;font-size:20px;line-height:30px;max-width:620px">{{finishLead}}</p>
+<div style="{{finishGrid}}">
+<div style="border:1px solid #d9d7d0;border-radius:24px;background:#ffffff;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:26px;line-height:1.05">Your next build</h3>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Power tool and battery wall, $10. File cabinet workbench, $15. Each is paid once and drawn to your numbers.</p>
+<a href="Plans.dc.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:16px;text-decoration:none">See the plans</a>
+</div>
+</div>
+<p style="margin:0;padding:20px 24px;border-radius:24px;background:#ece8df;font-size:17px;line-height:26px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px">If the tote wall worked out, a tip helps me draw the next plan. <a href="About.dc.html#coffee" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">Buy me a coffee</a></p>
+</section>
+</article>
+</main>
+</sc-if>
+<div class="c1x-noprint"><dc-import name="Footer" hint-size="100%,580px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"bays":{"editor":"enum","options":["1","2","3","4","5","6","7","8"],"default":"4"},"rows":{"editor":"enum","options":["1","2","3","4","5","6"],"default":"5"},"tote":{"editor":"enum","options":["greenmade-27","hdx-27","commander-27","members-mark-27"],"default":"greenmade-27"},"mounting":{"editor":"enum","options":["freestanding","wall"],"default":"freestanding"},"ripRails":{"editor":"boolean","default":true},"treatedBottom":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":12770}}'>
+// Part letters for people (Robert, Dec 14): A upright, B top stringer, C bottom stringer, D rail, E and F braces. Internal ids stay as the engine's.
+const PL = (no) => ({ 'U-01': 'A', 'S-01': 'B', 'S-02': 'C', 'R-01': 'D', 'R-02': 'D', 'X-01': 'E', 'X-02': 'F', 'X-03': 'G', 'B-01': 'Tote' })[no] || no;
+// ---- Shared with StepPlayer and StoryStick (same block in each file). Everything is computed from window.C1X v2. ----
+const FR = (x) => window.C1X.frac(x);
+const TOTE_KEY = { greenmade: 'greenmade-27', hdx: 'hdx-27', commander: 'commander-27', members: 'members-mark-27' };
+// The build's inputs: page URL first, then props, then the engine defaults (TW-GC-01).
+function readSize(props) {
+  let q = null; try { q = new URLSearchParams(window.location.search); } catch (e) { q = null; }
+  const get = (k) => (q && q.get(k) != null ? q.get(k) : (props && props[k] != null ? String(props[k]) : null));
+  const num = (k, d, lo, hi, step) => { const v = parseFloat(get(k)); return isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v / step) * step)) : d; };
+  const bool = (k, d) => { const v = get(k); return v == null ? d : !/^(0|false|off|no)$/i.test(v); };
+  const key = String(get('tote') || 'greenmade-27').toLowerCase();
+  let tote = window.C1X.PRESETS.find((t) => TOTE_KEY[t.id] === key) || window.C1X.PRESETS[0];
+  if (key === 'custom') { const w = parseFloat(get('customRimWidth')), d = parseFloat(get('customDepth')), h = parseFloat(get('customHeight')), lip = parseFloat(get('customLipHeight')), ov = parseFloat(get('customRimOverhang')); if (w > 0 && d > 0 && h > 0) tote = window.C1X.custom(w, d, h, lip > 0 ? lip : null, ov > 0 ? ov : null); }
+  return { bays: num('bays', 4, 1, 8, 1), rows: num('rows', 5, 1, 6, 1), gap: num('gap', 1.5, 0.5, 4, 0.25), tote, mounting: get('mounting') === 'wall' ? 'wall' : 'freestanding', ripRails: bool('ripRails', true), treatedBottom: bool('treatedBottom', true) };
+}
+function sizeQuery(s) {
+  const t = s.tote, q = ['bays=' + s.bays, 'rows=' + s.rows, 'gap=' + s.gap, 'tote=' + (TOTE_KEY[t.id] || 'custom')];
+  if (t.id === 'custom') q.push('customRimWidth=' + t.w, 'customDepth=' + t.d, 'customHeight=' + t.h, 'customLipHeight=' + t.lip, 'customRimOverhang=' + t.ov);
+  q.push('mounting=' + s.mounting, 'ripRails=' + s.ripRails, 'treatedBottom=' + s.treatedBottom);
+  return '?' + q.join('&');
+}
+const stampOf = (m) => 'Tote storage wall · ' + FR(m.W) + ' × ' + FR(m.H) + ' in · ' + m.bays + ' × ' + m.rows;
+// Wall screws per TW-D4 / TW-GC-13: floor(W/16)+1, one per stud (6 at 91 1/2 in); the library's m.studs uses the same rule.
+const studsOf = (m) => m.studs;
+const railHOf = (m) => { const r = m.parts.find((p) => p.step === 2); return r ? r.size[1] : 3.5; };
+const PHASE_LABEL = { Cut: 'Cut', Frames: 'Frames', Rails: 'Rails', Brace: 'Brace', Anchor: 'Anchor', Totes: 'Totes' };
+
+// The library's steps, with fixes where its text assumes the default options (listed in changes/build.md).
+function guideSteps(m) {
+  const t = m.tote, out = window.C1X.steps(m).filter((s) => m.rip || s.title !== 'Rip the rail stock').filter((s) => s.add.length || s.title !== 'Fit the rest of the rails').map((s) => Object.assign({}, s));
+  out.forEach((s) => {
+    if (s.title === 'Rip the rail stock') {
+      s.text = 'Rip each rail board down the middle. Both halves are rails, ' + FR(railHOf(m)) + ' in wide. Keep the factory edge on top of each rail.';
+      s.caution = 'Rip on a table saw against the fence, or with a circular saw on a rip guide. Use a push stick. Never rip freehand.';
+    } else if (s.title === 'Cut stringers and rails') {
+      s.text = 'Cut 4 stringers at ' + FR(m.W) + ' in' + (m.treated ? ', the 2 treated ones for the bottom,' : ',') + ' then ' + 2 * m.bays * m.rows + ' rails at ' + FR(t.d) + ' in on a stop block.';
+    } else if (s.title === 'Lay out the back frame') {
+      s.text = 'Lay both back stringers flat on the floor' + (m.treated ? ', the treated one at the bottom, ' : ', ') + FR(m.U) + ' in apart.';
+    } else if (s.title === 'Stand the frames') {
+      s.caution = 'Lift each frame with two people. An unbraced frame twists and tips easily.';
+    } else if (s.title === 'Test-fit one tote') {
+      s.check = 'It should slide with about ' + FR((m.bay - t.w) / 2) + ' in of play each side. Tight? Check the rail height.';
+    } else if (s.title === 'Brace the back') {
+      const byNo = []; m.braces.forEach((b) => { if (!byNo.find((x) => x.no === b.no)) byNo.push(b); });
+      s.text = byNo.length === 1
+        ? 'Cut each brace at ' + FR(byNo[0].length) + ' in, both ends plumb (end cut ' + FR(byNo[0].endCut) + ' in), then screw it to every upright it crosses.'
+        : 'Cut ' + byNo.map((b) => PL(b.no) + ' at ' + FR(b.length) + ' in').join(' and ') + ', both ends plumb, then screw each to every upright it crosses.';
+    } else if (s.title === 'Load the totes') {
+      if (!s.caution) s.caution = 'Load heavy totes on the lower rows, and never climb the rack.';
+      else s.caution += ' Never climb the rack.';
+    } else if (s.title === 'Attach the rack to the wall') {
+      s.text = 'Screw the top back stringer into each wall stud with 1/4 x 3 1/2 in structural screws, ' + studsOf(m) + ' in all.';
+    }
+  });
+  out.forEach((s, i) => { s.n = i + 1; s.of = out.length; s.title = s.title.replace(/\(([A-Z]-0\d)\)/g, (x, no) => '(' + PL(no) + ')'); });
+  return out;
+}
+
+// The cut list in build order, each row with the boards it comes from (each part on its own boards; ripped rails give
+// 2 strips per board). Same rule as the brief's buy count; the engine's cut optimizer replaces it later.
+const BOARD_LENS = [96, 120, 144, 192], CUT_ORDER = ['U-01', 'S-01', 'S-02', 'R-01', 'R-02'];
+function cutPlan(m) {
+  const kerf = 0.125, ord = (no) => (CUT_ORDER.indexOf(no) + 1) || 9;
+  return window.C1X.cutList(m).sort((a, b) => ord(a.no) - ord(b.no) || (a.no < b.no ? -1 : 1)).map((r) => {
+    const L = BOARD_LENS.find((x) => x >= r.len) || 192, strips = r.no === 'R-01' ? 2 : 1;
+    const per = Math.max(1, Math.floor((L + kerf) / (r.len + kerf))) * strips;
+    // shortcut: the library names the merged S-01 row "Bottom stringer" when treatedBottom is off; it holds all 4 stringers.
+    const name = r.no === 'S-01' && !m.treated ? 'Stringer' : r.name.replace(', treated', '');
+    return Object.assign({}, r, { name, board: L, per, strips, boards: Math.ceil(r.qty / per) });
+  });
+}
+function buyList(m) {
+  const groups = [], plural = { 'U-01': 'uprights', 'S-01': m.treated ? 'top stringers' : 'stringers', 'S-02': 'bottom stringers', 'R-01': 'rails', 'R-02': 'rails' };
+  cutPlan(m).forEach((r) => {
+    let g = groups.find((x) => x.stock === r.stock && x.L === r.board);
+    if (!g) { g = { stock: r.stock, L: r.board, n: 0, bits: [] }; groups.push(g); }
+    g.n += r.boards;
+    const name = plural[r.no] || (r.qty === 1 ? 'brace' : 'braces');
+    g.bits.push(r.per > 1 ? r.boards + (r.strips > 1 ? ' ripped into ' : ' cut into ') + r.boards * r.per + ' ' + name : r.qty + ' ' + name);
+  });
+  return groups.sort((a, b) => (a.stock === b.stock ? a.L - b.L : a.stock < b.stock ? -1 : 1));
+}
+
+// Chips for the USES line: parts this step adds (by part number), the stock or parts a cut step works on, and fasteners.
+function stepUses(s, m) {
+  const out = [], byId = {}, groups = [], cut = cutPlan(m), row = (no) => cut.find((r) => r.no === no);
+  m.parts.forEach((p) => { byId[p.id] = p; });
+  s.add.forEach((id) => { const p = byId[id]; if (!p) return; let g = groups.find((x) => x.no === p.no); if (!g) { g = { no: p.no, name: p.kind === 'brace' ? 'Back brace' : p.no === 'S-01' && !m.treated ? 'Stringer' : p.name.replace(', treated', ''), n: 0 }; groups.push(g); } g.n += 1; });
+  groups.forEach((g) => out.push((PL(g.no) === g.name ? '' : PL(g.no) + ' · ') + g.name + ' ×' + g.n));
+  const count = (re) => s.add.filter((id) => re.test(id)).length;
+  const rails = cut.find((r) => /^R-0/.test(r.no));
+  if (s.title === 'Check your tote') out.push('Tote ×1');
+  if (s.title === 'Rip the rail stock' && rails) out.push('2x4 × ' + rails.board / 12 + ' ft ×' + rails.boards);
+  if (/^Cut the uprights/.test(s.title)) out.push('A · Upright ×' + row('U-01').qty);
+  if (s.title === 'Cut stringers and rails') { cut.filter((r) => /^S-0/.test(r.no)).forEach((r) => out.push(PL(r.no) + ' · ' + r.name + ' ×' + r.qty)); if (rails) out.push(PL(rails.no) + ' · Rail ×' + rails.qty); }
+  if (s.title === 'Mark the story stick') out.push('A · Upright ×' + row('U-01').qty);
+  if (count(/^upright-/)) out.push('3 in screw ×' + 4 * count(/^upright-/));
+  if (count(/^rail-/)) out.push('2 1/2 in screw ×' + 4 * count(/^rail-/));
+  if (count(/^brace-/)) out.push('3 in screw ×' + m.braces.reduce((a, b) => a + 2 * (b.bays + 1), 0));
+  if (s.title === 'Attach the rack to the wall') out.push('1/4 × 3 1/2 in structural screw ×' + studsOf(m));
+  return out;
+}
+
+// What a 3D view shows at step i: assembly steps show the rack built so far (new parts flagged _fresh, later ones _ghost
+// when the finished rack is wanted); Cut steps show the loose pieces for that step.
+function sceneParts(m, steps, i, future) {
+  const s = steps[i];
+  if (!s) return { loose: false, parts: m.parts.map((p) => Object.assign({}, p, { _fresh: false, _ghost: false })) };
+  if (s.phase === 'Cut') return { loose: true, parts: looseParts(m, s) };
+  const built = new Set(), fresh = new Set(s.add);
+  for (let j = 0; j < i; j++) steps[j].add.forEach((id) => built.add(id));
+  m.parts.forEach((p) => {
+    if (s.title === 'Stand the frames' && p.step === 1) fresh.add(p.id);
+    if (s.title === 'Square and level' && /^stringer-bottom-/.test(p.id)) fresh.add(p.id);
+    if (s.title === 'Attach the rack to the wall' && p.id === 'stringer-top-back') fresh.add(p.id);
+  });
+  return { loose: false, parts: m.parts.filter((p) => future || built.has(p.id) || fresh.has(p.id)).map((p) => Object.assign({}, p, { _fresh: fresh.has(p.id), _ghost: !built.has(p.id) && !fresh.has(p.id) })) };
+}
+function looseParts(m, s) {
+  const T = 1.5, W = 3.5, rh = railHOf(m), out = [], L = (id, no, min, size, x) => out.push(Object.assign({ id, no, name: id, kind: 'lumber', min, size, _fresh: true, _ghost: false }, x || {}));
+  const nU = 2 * (m.bays + 1), nR = 2 * m.bays * m.rows;
+  if (s.show === 'tote') { const t = m.parts.find((p) => p.kind === 'tote'); out.push(Object.assign({}, t, { min: [0, 0, 0], _fresh: false, _ghost: false })); }
+  else if (s.show === 'stock') { L('rip-a', 'R-01', [0, 0, 0], [T, rh, m.tote.d]); L('rip-b', 'R-01', [0, rh + 0.5, 0], [T, rh, m.tote.d]); }
+  else if (s.show === 'stick') {
+    L('stick', 'U-01', [0, 0, 0], [m.U, T, W], { _fresh: false });
+    m.rails.forEach((top, r) => L('mark-' + r, '', [top - T - 0.25, T, -0.5], [0.5, 0.06, W + 1]));
+  } else if (/^Cut the uprights/.test(s.title)) { for (let i = 0; i < nU; i++) L('u-' + i, 'U-01', [0, 0, i * (W + 1)], [m.U, T, W]); }
+  else {
+    for (let i = 0; i < 4; i++) L('s-' + i, 'S-01', [0, 0, i * (W + 1)], [m.W, T, W]);
+    for (let k = 0; k < nR; k++) L('r-' + k, 'R-01', [0, Math.floor(k / 10) * (rh + 0.25), 4 * (W + 1) + 4 + (k % 10) * (T + 0.5)], [m.tote.d, rh, T]);
+  }
+  return out;
+}
+// Camera presets per phase and the Front / Side / Top buttons: [azimuth from +z toward +x, polar angle from straight up].
+const VIEWS = { Cut: [0.55, 0.85], Frames: [0.55, 1.2], Rails: [0.6, 1.2], Brace: [Math.PI - 0.6, 1.2], Anchor: [Math.PI - 0.6, 1.15], Totes: [0.35, 1.28], front: [0, 1.5], side: [Math.PI / 2, 1.5], top: [0, 0.06], finish: [0.45, 1.25] };
+function aim(T, cam, box, az, pol, aspect, zoom) {
+  const c = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2;
+  const vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * aspect), d = (r / Math.sin(Math.min(vf, hf) / 2)) * 0.92 * (zoom || 1);
+  cam.aspect = aspect; cam.near = Math.max(0.5, d / 40); cam.far = d * 6;
+  cam.position.set(c.x + d * Math.sin(pol) * Math.sin(az), c.y + d * Math.cos(pol), c.z + d * Math.sin(pol) * Math.cos(az));
+  cam.lookAt(c); cam.updateProjectionMatrix();
+}
+function wallBox(T, m) { return new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(m.W, m.H, m.D)); }
+function lights(T, scene) { scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95)); const sun = new T.DirectionalLight(0xffffff, 0.6); sun.position.set(120, 220, 160); scene.add(sun); }
+function disposeTree(o) { o.traverse((q) => { if (q.geometry) q.geometry.dispose(); const ms = Array.isArray(q.material) ? q.material : q.material ? [q.material] : []; ms.forEach((mt) => mt.dispose()); }); }
+const MONO = "font-family:'IBM Plex Mono',monospace;font-weight:500;";
+const PILL = "display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border-radius:999px;background:#ece8df;" + MONO + "font-size:14px;color:#000";
+const HIDE = 'display:none';
+// shortcut: cost ballpark from fixed unit prices (2x4 8 ft $4.25, treated $6.75, screws 12 cents, structural screws 75 cents), Dec 2026. to be confirmed or replaced with the engine's estimate.
+function ballpark(m, buy) {
+  let c = 0; buy.forEach((g) => { c += g.n * (g.stock === '2x4 treated' ? 6.75 : 4.25) * g.L / 96; });
+  c += (m.screws3 + m.screws25) * 0.12 + (m.free ? 0 : studsOf(m) * 0.75);
+  return Math.round(c / 10) * 10;
+}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { wide: true, ready: !!window.C1X, email: '', news: false, sent: false, emailErr: '', noGL: false, have: {} }; this.cvs = {}; this.drawn = {}; }
+
+  // Everything that depends only on the size and the layout, built once per size and breakpoint.
+  data() {
+    const size = readSize(this.props), q = sizeQuery(size), wide = this.state.wide, key = q + '|' + wide;
+    if (this.vm && this.vm.key === key) return this.vm;
+    const C = window.C1X, m = C.wall(size), steps = guideSteps(m), cut = cutPlan(m), buy = buyList(m), stamp = stampOf(m);
+    const B = m.bays, R = m.rows, nTotes = B * R, topRail = m.rails[m.rails.length - 1];
+    const phases = [];
+    steps.forEach((s, i) => { let p = phases.find((x) => x.phase === s.phase); if (!p) { p = { phase: s.phase, first: i, n: 0 }; phases.push(p); } p.n += 1; });
+    const phaseOf = (s) => phases.find((x) => x.phase === s.phase);
+    const boardsTxt = buy.map((g) => g.n + ' × ' + g.L / 12 + ' ft' + (g.stock === '2x4 treated' ? ' treated' : '')).join(', ');
+    const standStep = steps.find((s) => s.people);
+    const checks = [];
+    if (m.W > 192) checks.push({ title: 'Too wide for one stringer.', text: 'Stringers over 16 ft are not sold. Build two racks side by side.', err: true });
+    if (topRail > 72) checks.push({ title: 'Top row is above easy reach.', text: 'The top rail sits ' + FR(topRail) + ' in up. Keep light things up there and use a step stool.' });
+    if (m.free && m.H > 3 * m.tote.d) checks.push({ title: 'Tall for its depth.', text: 'Choose Screwed to the wall on the plan: the top back stringer goes into the wall studs.' });
+    const vm = { key, size, q, m, steps, stamp };
+    vm.v = {
+      kicker: steps.length + ' STEPS · ' + phases.length + ' PHASES · BUILT FROM YOUR PLAN',
+      stamp,
+      lead: B + (B === 1 ? ' bay' : ' bays') + ' by ' + R + (R === 1 ? ' row' : ' rows') + ': ' + nTotes + (nTotes === 1 ? ' tote that slides' : ' totes that slide') + ' out on rails. Every number on this page comes from the size in your plan.',
+      chips: [FR(m.W) + ' in wide', FR(m.H) + ' in tall', m.free ? FR(m.D) + ' in deep (' + FR(m.tote.d) + ' in frames + ' + FR(m.D - m.tote.d) + ' in braces)' : FR(m.D) + ' in deep', B + ' × ' + R + ' · ' + nTotes + ' totes', m.free ? 'Free-standing, braced' : 'Screwed to the wall'].map((t) => ({ t })),
+      liveAria: '3D model of your tote wall: ' + B + ' bays by ' + R + ' rows, ' + FR(m.W) + ' in wide and ' + FR(m.H) + ' in tall, with ' + nTotes + ' totes. Drag or use the arrow keys to turn it.',
+      liveCap: 'Fig. 1  Tote wall, ' + B + ' × ' + R + ', ' + FR(m.W) + ' in · drag or use the arrow keys to turn',
+      facts: [
+        { k: 'Skill', v: 'Beginner+', note: 'Square cuts, one rip, screws. No joinery.' },
+        { k: 'Time', v: 'One weekend', note: 'Cut on day one, build on day two.' },
+        { k: 'People', v: '1, 2 to stand it', note: standStep ? 'A second pair of hands for step ' + standStep.n + '.' : '' },
+        { k: 'Cost', v: 'About $' + ballpark(m, buy), note: 'Our ballpark, Dec 2026: lumber and screws, totes not included.' },
+        { k: 'Size you built', v: FR(m.W) + ' × ' + FR(m.H) + ' × ' + FR(m.D) + ' in', note: nTotes + ' totes · ' + m.tote.name },
+        { k: 'Lumber', v: buy.reduce((a, g) => a + g.n, 0) + ' 2x4s', note: boardsTxt }
+      ],
+      tools: ['Tape measure, pencil and speed square', 'Miter saw or circular saw', m.rip ? 'Table saw, or a circular saw with a rip guide' : '', m.rip ? 'Push stick' : '', 'Drill and impact driver', 'Two clamps', '4 ft level and a few shims', m.free ? '' : 'Stud finder', topRail > 72 ? 'Step stool' : '', 'Safety glasses and hearing protection'].filter(Boolean).map((t) => ({ t })),
+      checks: checks.map((k) => ({ title: k.title, text: k.text, fill: k.err ? '#e8192c' : '#f47a3c', style: 'margin:0;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:22px;color:' + (k.err ? '#b3121f' : '#000') })),
+      checksBox: checks.length ? 'display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid #d9d7d0' : HIDE,
+      goTitle: 'Build it in ' + phases.length + ' phases',
+      phases: phases.map((p) => ({ label: PHASE_LABEL[p.phase] || p.phase, count: p.n + (p.n === 1 ? ' step' : ' steps'), href: '#phase-' + p.phase.toLowerCase(), li: wide ? 'flex:' + p.n + ' 1 96px;min-width:0' : 'flex:1 1 0;min-width:0', pad: wide ? 'padding:6px 12px' : 'padding:6px 4px;align-items:center;text-align:center' })),
+      outline: [{ label: 'Overview', href: '#overview' }, { label: 'Shopping list', href: '#shop' }, { label: 'Cut list', href: '#cut' }]
+        .concat(phases.map((p) => ({ label: (wide ? 'Steps · ' : '') + (PHASE_LABEL[p.phase] || p.phase), href: '#phase-' + p.phase.toLowerCase() })), [{ label: 'Finish line', href: '#finish' }])
+        .map((o) => Object.assign(o, { style: (wide ? 'display:flex;align-items:center;min-height:44px;padding:0 12px;' : 'display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:#ece8df;') + 'border-radius:999px;text-decoration:none;color:#000;font-size:15px' })),
+      cutRows: cut.map((r) => ({ no: PL(r.no), name: r.name, qty: r.qty, len: FR(r.len) + ' in', sec: FR(r.w) + ' × ' + FR(r.t), note: r.note || (r.no === 'R-01' ? 'Ripped from a 2x4. Factory edge up.' : r.no === 'S-02' ? 'Pressure-treated: it sits on the floor.' : ''),
+        from: '2x4 × ' + r.board / 12 + ' ft' + (r.stock === '2x4 treated' ? ', treated' : '') + ' · ' + (r.per > 1 ? r.per + ' per board' + (r.strips > 1 ? ', ripped' : '') : '1 per board') })),
+      boards: cut.map((r) => this.boardRow(r, wide, m)),
+      diagramWrap: 'display:flex;flex-direction:column;gap:12px' + (wide ? '' : ';overflow-x:auto;padding-bottom:4px'),
+      diagramCap: 'Fig. 2  One board of each kind. Red dashes are cuts' + (m.rip ? '; the rip runs down the middle.' : '.'),
+      buyRaw: buy.map((g) => ({ item: '2x4 × ' + g.L / 12 + ' ft' + (g.stock === '2x4 treated' ? ', pressure-treated' : ''), detail: g.bits.join(', '), qty: '× ' + g.n }))
+        .concat([{ item: '3 in construction screws', detail: m.free ? 'Frames and braces' : 'Frames', qty: '× ' + m.screws3 }, { item: '2 1/2 in construction screws', detail: 'Rails, 4 each', qty: '× ' + m.screws25 }])
+        .concat(m.free ? [] : [{ item: '1/4 × 3 1/2 in structural screws', detail: 'Top back stringer into each stud', qty: '× ' + studsOf(m) }])
+        .concat([{ item: m.tote.id === 'custom' ? 'Totes, your custom size' : '27 gal totes', detail: (m.tote.id === 'custom' ? '' : m.tote.name + '. ') + 'Skip if you have them.', qty: '× ' + nTotes }]),
+      stepsLead: steps.length + ' steps in ' + phases.length + ' phases. Each one shows what to add, what it uses and what to check before you move on.',
+      steps: steps.map((s, i) => {
+        const ph = phaseOf(s), head = ph.first === i, k = phases.indexOf(ph) + 1, loose = s.phase === 'Cut', uses = stepUses(s, m), last = ph.first + ph.n;
+        const subject = 'Problem with step ' + s.n + ' of ' + s.of + ': ' + stamp;
+        const body = 'Plan: tote-wall@1\nSize: ' + q + '\nStep ' + s.n + ': ' + s.title + '\n\nWhat went wrong:\n';
+        return {
+          id: 'step-' + s.n, hid: 'step-' + s.n + '-h', h: 'Step ' + s.n + ': ' + s.title, text: s.text,
+          phaseId: head ? 'phase-' + s.phase.toLowerCase() : 'phase-at-' + s.n, phaseStyle: head ? 'display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:12px;border-top:2px solid #000' : HIDE,
+          phaseLabel: 'Phase ' + k + ': ' + (PHASE_LABEL[s.phase] || s.phase), phaseCount: ph.n === 1 ? 'Step ' + s.n : 'Steps ' + (ph.first + 1) + ' to ' + last,
+          badge: s.badge ? '×' + s.badge : '', badgeStyle: s.badge ? PILL : HIDE, peopleStyle: s.people ? PILL.replace(MONO, '') + ";font-family:'Barlow',sans-serif;font-weight:600" : HIDE,
+          aria: 'Step ' + s.n + ' in 3D: ' + s.title + '. ' + (loose ? 'The pieces for this step.' : 'Built so far in wood, new parts in orange.'),
+          fig: 'Fig. ' + (s.n + 2) + '  Step ' + s.n + ', ' + (loose ? 'the pieces for this step' : 'new parts in orange'),
+          uses: uses.length ? 'USES · ' + uses.join(' · ') : '', usesStyle: uses.length ? 'margin:0;' + MONO + 'font-size:14px;line-height:20px;color:#55575b' : HIDE,
+          check: s.check || '', checkStyle: s.check ? 'margin:0;display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:24px;max-width:620px' : HIDE,
+          caution: s.caution || '', cautionStyle: s.caution ? 'margin:0;display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:24px;max-width:620px;padding:12px 16px;border-radius:24px;background:#ece8df' : HIDE,
+          stickHref: 'StoryStick.dc.html' + q, stickStyle: s.title === 'Mark the story stick' ? 'margin:0' : HIDE,
+          report: 'mailto:support@cutonce.build?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body),
+          cvStyle: 'display:block;width:100%;aspect-ratio:' + (wide ? '4/3' : '16/10'),
+          bodyStyle: wide ? 'display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start' : 'display:flex;flex-direction:column;gap:14px',
+          setCv: (el) => this.setCanvas(i, el)
+        };
+      }),
+      finishAria: 'Your finished tote wall in 3D: ' + B + ' bays by ' + R + ' rows, ' + nTotes + ' totes loaded.',
+      finishCap: 'Fig. ' + (steps.length + 3) + '  Your tote wall, ' + B + ' × ' + R + ', ' + FR(m.W) + ' in wide, ' + nTotes + ' totes',
+      finishLead: 'That is your wall: ' + FR(m.W) + ' × ' + FR(m.H) + ' in, ' + nTotes + ' totes off the floor.',
+      planHref: 'Plan.dc.html' + q, shopHref: 'Plan.dc.html' + q + '#shop', playerHref: 'StepPlayer.dc.html' + q, stickHref: 'StoryStick.dc.html' + q
+    };
+    this.vm = vm;
+    return vm;
+  }
+
+  // One cutting-diagram row: a board of its stock length with this part's pieces, cuts and offcut (x 20..620 = the board).
+  boardRow(r, wide, m) {
+    const L = r.board, s = 600 / L, kerf = 0.125, x0 = 20, rip = r.strips > 1, perStrip = r.per / r.strips, w = r.len * s;
+    let pieces = '', cuts = '', used, labelX, labelY = rip ? 44 : 52;
+    if (r.no.indexOf('X-') === 0) {
+      const brace = m.braces.find((b) => b.no === r.no), e = brace.endCut * s;
+      pieces = 'M' + x0 + ' 66L' + (x0 + e).toFixed(1) + ' 30L' + (x0 + w).toFixed(1) + ' 30L' + (x0 + w - e).toFixed(1) + ' 66Z';
+      cuts = 'M' + (x0 - e * 0.12).toFixed(1) + ' 70.3L' + (x0 + e * 1.12).toFixed(1) + ' 25.7M' + (x0 + w - e * 1.12).toFixed(1) + ' 70.3L' + (x0 + w + e * 0.12).toFixed(1) + ' 25.7';
+      used = r.len; labelX = x0 + w / 2;
+    } else {
+      const bands = rip ? [[30, 47.6], [48.4, 66]] : [[30, 66]];
+      bands.forEach((b) => { for (let j = 0; j < perStrip; j++) { const x = x0 + j * (r.len + kerf) * s; pieces += 'M' + x.toFixed(1) + ' ' + b[0] + 'H' + (x + w).toFixed(1) + 'V' + b[1] + 'H' + x.toFixed(1) + 'Z'; } });
+      for (let j = 1; j <= perStrip; j++) { const x = x0 + (j * r.len + (j - 1) * kerf) * s; if (x < 619) cuts += 'M' + x.toFixed(1) + ' 24V72'; }
+      if (rip) cuts += 'M12 48H628';
+      used = perStrip * r.len + (perStrip - 1) * kerf; labelX = x0 + w / 2;
+    }
+    const off = L - used - kerf, offW = (L - used) * s;
+    const stock = '2x4 × ' + L / 12 + ' ft' + (r.stock === '2x4 treated' ? ' treated' : '');
+    return {
+      head: PL(r.no) + ' ' + r.name + ' · ' + stock + ' · buy ' + r.boards + (r.per > 1 ? ' · ' + r.per + ' per board' : ''),
+      pieces, cuts, fill: r.stock === '2x4 treated' ? '#9a9a6a' : '#c9a46a',
+      label: PL(r.no) + ' · ' + FR(r.len), labelX: labelX.toFixed(1), labelY, labelSize: w < 120 ? 10 : rip ? 11 : 12,
+      off: off >= 0.5 && offW >= 70 ? 'offcut ' + FR(off) : '', offX: (620 - offW / 2).toFixed(1),
+      dim: L / 12 + ' ft · ' + L + ' in',
+      aria: r.name + ': ' + (rip ? 'rip a ' : 'cut a ') + stock + (rip ? ' down the middle, then cut ' + r.per + ' pieces at ' : ' into ' + perStrip + (perStrip === 1 ? ' piece at ' : ' pieces at ') ) + FR(r.len) + ' in. Buy ' + r.boards + '.',
+      svgStyle: wide ? 'display:block;width:100%;height:auto' : 'display:block;width:600px;max-width:none;height:auto;flex:0 0 auto'
+    };
+  }
+
+  renderVals() {
+    const st = this.state;
+    const base = {
+      setRoot: (el) => { if (el && el !== this.rootEl) { this.rootEl = el; if (this.mro) this.mro.disconnect(); this.mro = new ResizeObserver(() => { const wide = el.clientWidth >= 900; if (wide !== this.state.wide) this.setState({ wide }); }); this.mro.observe(el); } },
+      rootClass: st.wide ? 'c1x-wide' : 'c1x-phone', ready: st.ready, notReady: !st.ready
+    };
+    if (!st.ready) return base;
+    const d = this.data(), wide = st.wide;
+    return Object.assign(base, d.v, {
+      wide, narrow: !wide, noGL: st.noGL, glWhy: st.glLost ? 'The 3D view stopped working in this browser. Reload the page to bring it back.' : "3D needs WebGL, which this browser has turned off.",
+      subStyle: wide ? 'max-width:1320px;margin:0 auto;padding:8px 32px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap' : 'padding:16px 16px 12px;display:flex;flex-direction:column;align-items:stretch;gap:12px',
+      planChip: (wide ? 'min-height:52px;padding:0 20px;' : 'align-self:flex-start;min-height:44px;padding:0 16px;') + 'display:inline-flex;align-items:center;gap:10px;border:1px solid #d9d7d0;border-radius:999px;background:#ffffff;text-decoration:none',
+      stepStyle: wide ? 'flex:1;display:flex;justify-content:center;min-width:240px' : 'display:flex;justify-content:center',
+      actStyle: wide ? 'display:flex;gap:8px;flex-wrap:wrap' : 'display:grid;grid-template-columns:1fr 1fr;gap:8px',
+      bodyStyle: wide ? 'max-width:1320px;margin:0 auto;padding:0 32px 120px;display:flex;gap:40px;align-items:flex-start' : 'padding:0 16px 96px;display:flex;flex-direction:column;gap:20px',
+      outlineStyle: wide ? 'flex:0 0 220px;position:sticky;top:24px;display:flex;flex-direction:column;gap:12px' : 'position:sticky;top:0;z-index:15;background:#fbfbf8;margin:0 -16px;padding:8px 16px;border-bottom:1px solid #d9d7d0;overflow-x:auto;scrollbar-width:none',
+      outlineLabel: wide ? "font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;padding-left:12px" : HIDE,
+      outlineList: wide ? 'list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px' : 'list-style:none;margin:0;padding:0;display:flex;flex-direction:row;gap:6px;white-space:nowrap',
+      articleStyle: wide ? 'flex:1 1 640px;min-width:0;max-width:960px;display:flex;flex-direction:column;gap:32px' : 'min-width:0;display:flex;flex-direction:column;gap:28px',
+      h1Style: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;line-height:.95;text-transform:uppercase;font-size:" + (wide ? '72px' : '48px'),
+      factsGrid: 'margin:0;display:grid;column-gap:24px;grid-template-columns:repeat(' + (wide ? 3 : 2) + ',minmax(0,1fr))',
+      toolsList: 'margin:0;padding-left:20px;' + (wide ? 'columns:2;column-gap:32px' : ''),
+      finishGrid: wide ? 'display:grid;grid-template-columns:minmax(0,620px);gap:16px' : 'display:flex;flex-direction:column;gap:16px',
+      stillCanvas: 'display:block;width:100%;aspect-ratio:' + (wide ? '16/9' : '4/3'),
+      setLive: (el) => { if (el && el !== this.liveCv) { this.liveCv = el; if (this.booted) this.startLive(); } },
+      setFinishCv: (el) => this.setCanvas('finish', el),
+      doPrint: () => { if (this.onBP) this.onBP(); window.print(); }, printLabel: wide ? 'Print cut list and steps' : 'Print',
+      buy: (d.v.buyRaw || []).map((b, i) => { const on = !!this.haveOf(d.q)[i]; return Object.assign({}, b, { id: 'have-' + i, checked: on, itemStyle: 'font-size:17px;line-height:24px;' + (on ? 'color:#55575b;text-decoration:line-through' : ''), toggle: (e) => this.setHave(d.q, i, e.target.checked) }); }),
+      haveCount: (() => { const n = (d.v.buyRaw || []).length, got = Object.values(this.haveOf(d.q)).filter(Boolean).length; return got >= n ? 'All ' + n + ' ready' : got + ' of ' + n + ' ready'; })()
+    });
+  }
+
+  haveOf(key) {
+    if (this.state.have[key]) return this.state.have[key];
+    this.haveSaved = this.haveSaved || {};
+    if (!(key in this.haveSaved)) { let v = {}; try { v = JSON.parse(localStorage.getItem('c1x-have-' + key) || '{}') || {}; } catch (e) { } this.haveSaved[key] = v; }
+    return this.haveSaved[key];
+  }
+
+  setHave(key, i, on) {
+    const all = Object.assign({}, this.state.have), cur = Object.assign({}, this.haveOf(key));
+    cur[i] = on; all[key] = cur; this.setState({ have: all });
+    try { localStorage.setItem('c1x-have-' + key, JSON.stringify(cur)); } catch (e) { }
+  }
+
+  setCanvas(k, el) {
+    if (!el || this.cvs[k] === el) return;
+    if (this.cvs[k] && this.io) { this.io.unobserve(this.cvs[k]); this.ro.unobserve(this.cvs[k]); }
+    this.cvs[k] = el; this.drawn[k] = 0;
+    if (this.io) { this.io.observe(el); this.ro.observe(el); }
+  }
+
+  componentDidMount() {
+    this.alive = true;
+    const boot = () => {
+      if (!this.alive) return;
+      if (!window.THREE || !window.C1X) { this.bt = setTimeout(boot, 50); return; }
+      if (!this.state.ready) { this.setState({ ready: true }); this.bt = setTimeout(boot, 50); return; }
+      this.booted = true;
+      const keyOf = (el) => Object.keys(this.cvs).find((k) => this.cvs[k] === el);
+      // Stills draw when they come near the screen and redraw when their width changes; nothing animates.
+      this.io = new IntersectionObserver((ens) => ens.forEach((e) => { const k = keyOf(e.target); if (k != null) { this.near = this.near || {}; this.near[k] = e.isIntersecting; if (e.isIntersecting && !this.drawn[k]) this.drawStill(k); } }), { rootMargin: '800px 0px' });
+      this.ro = new ResizeObserver((ens) => ens.forEach((e) => { const k = keyOf(e.target); if (k != null && this.drawn[k] && Math.abs(this.drawn[k] - e.target.clientWidth) > 2) { this.drawn[k] = 0; if (this.near && this.near[k]) this.drawStill(k); } }));
+      Object.keys(this.cvs).forEach((k) => { this.io.observe(this.cvs[k]); this.ro.observe(this.cvs[k]); });
+      // Printing needs every still, not only the ones near the screen.
+      this.onBP = () => Object.keys(this.cvs).forEach((k) => { if (!this.drawn[k]) this.drawStill(k); });
+      window.addEventListener('beforeprint', this.onBP);
+      this.startLive();
+    };
+    boot();
+  }
+
+  componentWillUnmount() {
+    this.alive = false; clearTimeout(this.bt);
+    if (this.mro) this.mro.disconnect(); if (this.io) this.io.disconnect(); if (this.ro) this.ro.disconnect();
+    if (this.stopLive) this.stopLive();
+    if (this.onBP) window.removeEventListener('beforeprint', this.onBP);
+  }
+
+  drawStill(k) {
+    const cv = this.cvs[k]; if (!cv || !cv.clientWidth || this.state.noGL) return;
+    const T = window.THREE, C = window.C1X, d = this.data(), m = d.m, steps = d.steps, i = k === 'finish' ? -1 : Number(k);
+    const sc = sceneParts(m, steps, i, false), scene = new T.Scene(); lights(T, scene);
+    const g = C.build(T, sc.parts, { fresh: (p) => p._fresh, opacity: (p) => (p._ghost ? 0.12 : 1) }); scene.add(g);
+    const box = sc.loose ? new T.Box3().setFromObject(g) : wallBox(T, m), v = i < 0 ? VIEWS.finish : VIEWS[steps[i].phase] || VIEWS.Frames;
+    const cam = new T.PerspectiveCamera(30, 1, 1, 5000);
+    aim(T, cam, box, v[0], v[1], cv.clientWidth / Math.max(1, cv.clientHeight));
+    try { C.stillRenderer(T, cv).render(scene, cam); this.drawn[k] = cv.clientWidth; } catch (e) { this.setState({ noGL: true }); }
+    disposeTree(scene);
+  }
+
+  // The page's one live view: the finished wall at this size. Renders only while on screen, the tab is visible and it is moving.
+  startLive() {
+    if (this.stopLive) this.stopLive();
+    const cv = this.liveCv, T = window.THREE, C = window.C1X; if (!cv || !T || !C) return;
+    let R; try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { this.setState({ noGL: true }); return; }
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.setState({ noGL: true, glLost: true }); }); // the browser dropped the 3D: say so instead of a blank box
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.setClearColor(0x000000, 0);
+    const m = this.data().m, scene = new T.Scene(), rig = new T.Group(), cam = new T.PerspectiveCamera(30, 1, 1, 5000); lights(T, scene);
+    const g = C.build(T, m.parts); g.position.set(-m.W / 2, 0, -m.D / 2); rig.add(g); scene.add(rig);
+    const box = new T.Box3(new T.Vector3(-m.W / 2, 0, -m.D / 2), new T.Vector3(m.W / 2, m.H, m.D / 2));
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let az = -0.5, target = -0.5, drag = false, px = 0, touched = calm, seen = false, raf = 0, last = 0;
+    const fit = () => { const w = cv.clientWidth || 1, h = cv.clientHeight || 1; R.setSize(w, h, false); aim(T, cam, box, 0, 1.3, w / h, 0.95); run(); };
+    const tick = (now) => {
+      raf = 0; const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      if (!touched) target += dt * 0.15;
+      az = calm ? target : az + (target - az) * 0.12; rig.rotation.y = az; R.render(scene, cam);
+      if (seen && !document.hidden && (!touched || drag || Math.abs(target - az) > 0.001)) raf = requestAnimationFrame(tick);
+    };
+    const run = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const down = (e) => { drag = true; touched = true; px = e.clientX; cv.style.cursor = 'grabbing'; cv.setPointerCapture(e.pointerId); run(); };
+    const move = (e) => { if (drag) { target += (e.clientX - px) * 0.01; px = e.clientX; run(); } };
+    const up = () => { drag = false; cv.style.cursor = 'grab'; };
+    const key = (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); touched = true; target += e.key === 'ArrowLeft' ? -0.3 : 0.3; run(); } };
+    const vis = () => run();
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('keydown', key);
+    document.addEventListener('visibilitychange', vis);
+    const io = new IntersectionObserver(([en]) => { seen = en.isIntersecting; run(); }); io.observe(cv);
+    const ro = new ResizeObserver(fit); ro.observe(cv); fit();
+    this.stopLive = () => {
+      cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis);
+      cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); cv.removeEventListener('keydown', key);
+      disposeTree(scene); R.dispose(); this.stopLive = null;
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -17,6 +17,9 @@ To give every kind of part a builder cuts a single letter (A, B, C) and a plain 
 - **PE-D7** gave each distinct part a part number (`U-01`, `R-01`) and showed it to the builder. Part numbers stay, but only inside the engine, tests and golden cases. Each cut part also gets a **letter**, which is what every page shows.
 - **ST-03**: a part gains a letter. **ST-05**: a plan declares its letters, and shared rules check them.
 
+## Already built, kept as is
+`Part.PartNumber` and the rules that number identical parts (PE-D7), and every golden case that uses part numbers, stay. A letter is a new property on the same `Part` record and a new declaration on the plan; nothing that reads part numbers changes.
+
 ## Definition of done
 This change is complete when every cut part in a configure response carries a letter its plan assigned, identical parts share one letter, a part keeps its letter at every size, and a plan whose letters break the rules fails its tests.
 
@@ -32,9 +35,9 @@ This change is complete when every cut part in a configure response carries a le
 4. **One letter per part number.** Identical parts (one part number, PE-D7) share one letter. Two part numbers that never appear in the same build (for example a ripped rail and a whole-board rail, chosen by an option) may share a letter; the plan says so and the shared rule allows it only when the two can't both appear.
 5. **A name with each letter.** The letter goes with the part's plain name as the plan gives it ("A Upright", "B Rail"); the name rules are the existing ones.
 6. **Gaps are fine.** When an option leaves a part out of a build, its letter is simply missing from that build; other parts keep theirs.
-7. **Shared letter check.** Run in each plan's tests: every cut part has a letter; no I or O; no letter on a reference part; one part number never has two letters; two part numbers share a letter only when declared exclusive (requirement 4), and a test build where both appear fails. The check runs for a plan once it declares letters; until then the plan's parts carry no letter. The tote wall declares its letters in EP-Tote-Wall CR-09, and every later plan declares them from its first story.
+7. **Shared letter check.** Run in each plan's tests: every cut part has a letter; no I or O; no letter on a reference part; one part number never has two letters; two part numbers share a letter only when declared exclusive (requirement 4), and a test build where both appear fails. The check runs for a plan once it declares letters; until then the plan's parts carry no letter. The tote wall declares its letters in EP-Tote-Wall CR-10, and every later plan declares them from its first story.
 8. **API.** Parts in the configure response gain `letter` (string, absent for reference parts). The OpenAPI document and the generated client follow. Part numbers stay in the response for tests and support.
-9. Not in this story: the tote wall's letters (EP-Tote-Wall CR-09), and where the front end shows letters (cut list, steps, 3D labels).
+9. Not in this story: the tote wall's letters (EP-Tote-Wall CR-10), and where the front end shows letters (cut list, steps, 3D labels).
 
 ## Assumptions
 - Part numbers keep their current rules (PE-D7); golden cases keep using them.
@@ -50,7 +53,7 @@ This change is complete when every cut part in a configure response carries a le
 7. **CR-22.AC7** Given the committed OpenAPI document, then parts describe an optional `letter` and the generated client compiles.
 
 ## Questions
-- None for the engine. The tote wall's letters are a question in EP-Tote-Wall CR-09.
+- None for the engine. The tote wall's letters are a question in EP-Tote-Wall CR-10.
 
 ## Implementation notes
 (filled in by the build agent)

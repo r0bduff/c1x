@@ -63,6 +63,10 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-22](CR-22_Part-letters.md) | Every part a builder makes has a letter (→ ST-03, ST-05), for release 0.5.0 | Back end | Backlog |
 | [CR-23](CR-23_Sheet-goods.md) | Plywood and other sheets as stock (→ ST-07), for release 0.5.0 | Back end | Backlog |
 | [CR-24](CR-24_Live-plans-only-with-card-facts.md) | The plans list holds only live plans, with the facts the cards show (→ CR-17), for release 0.4.0 | Back end | Backlog |
+| [CR-25](CR-25_Shopping-list-prices-and-store-links.md) | Shopping list with prices in cents and Home Depot / Lowe's links (→ ST-07, ST-08), for release 0.5.0 | Back end | Backlog |
+| [CR-26](CR-26_Size-panel-data-common-sizes-and-one-tap-fixes.md) | Common sizes and one-tap fixes on checks (→ CR-10, CR-16, ST-05, ST-08), for release 0.5.0 | Back end | Backlog |
+| [CR-27](CR-27_Plan-content-for-the-plan-and-build-pages.md) | Plan content: glance facts, short name, assembly notes, tools, finishing, questions (→ ST-05, ST-08, CR-21), for release 0.6.0 | Back end | Backlog |
+| [CR-28](CR-28_Story-stick-marks.md) | Story stick marks (→ ST-05, ST-08), for release 0.6.0 | Back end | Backlog |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

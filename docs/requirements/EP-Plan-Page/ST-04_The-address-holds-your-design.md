@@ -28,7 +28,7 @@ This story is complete when the address always describes the settings on screen,
 5. **Reload and copy:** reloading shows the same design; the address in the bar is what ST-06 copies.
 6. **Collapsed groups** open on load when the address changes anything in them (ST-02 Req 4).
 7. **Phones:** nothing different; addresses stay short enough to share by text.
-8. Not in this story: saved designs with short ids (0.5).
+8. Not in this story: saved designs with short ids (after 1.0, with build records).
 
 ## Assumptions
 - ST-02's shared values and ST-03's answers exist.

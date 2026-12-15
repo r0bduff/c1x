@@ -61,7 +61,8 @@
         "lumberShapes": 11,
         "referenceOutlines": 1,
         "lumberSpan": {
-          "width": 24,
+          "note": "Width is 24.0245, not 24: the turned back brace pokes 0.0245 in past the left upright; the engine's extent agrees (follow-up #192, DF-004). The label still rounds to 24\".",
+          "width": 24.0245,
           "height": 20.5,
           "tolerance": 0.01
         },

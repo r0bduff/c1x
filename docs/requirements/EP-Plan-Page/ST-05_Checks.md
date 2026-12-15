@@ -5,7 +5,7 @@
 | Epic | EP-Plan-Page |
 | Type | Story |
 | Agent | Front end |
-| Status | Tracked on the board |
+| Status | Dropped (Robert, 2026-12-14: "No Checks section"). Card #144 closed as not planned; never built. Kept as a record. |
 | Depends on | ST-03 (the answer it reads); EP-Plan-Engine/CR-16 (the `checks` list) and EP-Tote-Wall/CR-07 (the tote wall's checks) |
 | Design refs | Design canvas Plan board (Checks rows ✓ ! ×); EP-Plan-Engine/CR-16, EP-Tote-Wall/CR-07, CR-08; decisions PP-D5 |
 

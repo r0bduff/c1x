@@ -1,6 +1,6 @@
 # C1X (Cut Once) — Parametric Woodworking Plan Configurator
 
-**Brand:** Cut Once, short form **C1X**. Named after the tender that ferries out to Robert's dad's boat, *Measure Twice* (M2X). Design system: see `docs/design/` (start with `README.md`, then `SPEC.md`). Saw-blade "Cut Once" logo top-left in the site header, C1X banner in the footer and as the favicon. Orange #F47A3C on off-white #FBFBF8, charcoal plan folders, pill-rounded controls, a drafting-grid home opener. Always use the tokens in `docs/design/brand/c1x-tokens.css` (copied to `web/src/styles/`).
+**Brand:** Cut Once, short form **C1X**. Named after the tender that ferries out to Robert's dad's boat, *Measure Twice* (M2X). Design system: see `docs/design/` (start with `README.md`, then `SPEC.md`); from 0.5.0, pages are built from the revised boards in `docs/design/revised/` and the design system in `docs/design/system/` (SS-D19). Saw-blade "Cut Once" logo top-left in the site header, C1X banner in the footer and as the favicon. Orange #F47A3C on off-white #FBFBF8, charcoal plan folders, pill-rounded controls, a drafting-grid home opener. Always use the tokens in `docs/design/brand/c1x-tokens.css` (copied to `web/src/styles/`).
 
 Live at **www.cutonce.build** (UAT: `c1x-uat.duffhome.net`). Every page carries the Umami stats tag (agent rule 11). A user picks a plan (v1: a 27-gallon tote storage wall), adjusts parameters within limits, sees a live 3D model, and downloads a cut list / shopping list / instructions. Goals: simple, straightforward adjustment and design. Later: more plans, PDF export, possible monetization.
 
@@ -112,9 +112,9 @@ c1x/                     # repo name
 10. **PDF export is its own endpoint** — the natural future paywall seam.
 11. **Hosting:** containerized, stateless app, config via environment variables; dedicated VM, its own Cloudflare Tunnel (cloudflared in the compose stack), Proxmox firewall blocks the VM from the LAN; deploy by pull. Hosting is swappable (cloud later) without code changes.
 
-**Amended by the plan engine design** (`docs/superpowers/specs/2026-12-06-plan-engine-design.md` §7, which wins where they differ): #1 parts gain part numbers, role, axis-aligned orientation (no free rotation), cuts, display hints and step links; #6 generated plans are also saved as build records with short ids; #10 the interactive guide is the product and the PDF becomes a stretch print pack.
+**Amended by the plan engine design** (`docs/superpowers/specs/2026-12-06-plan-engine-design.md` §7, which wins where they differ): #1 parts gain part numbers, role, axis-aligned orientation (no free rotation), cuts, display hints and step links; #6 generated plans are also saved as build records with short ids; #10 the interactive guide is the product; the PDF is built on the server and ships in 1.0 as the print pack (Robert, 2026-12-14).
 
-**Deferred on purpose:** accounts/auth, payments, cut optimizer (bin packing), obstacles (ducts/posts), metric display, additional plans.
+**Deferred on purpose:** accounts/auth and saved build records (after 1.0), the full cut optimizer (after 1.0; simple board and sheet layouts come in 0.5.0), obstacles (ducts/posts), metric display. Payments (Stripe, 0.7.0) and the 13 paid plans are planned for 1.0.
 
 ---
 
@@ -141,7 +141,7 @@ One app image on GHCR, port 8080, health `GET /api/v1/health`, Postgres never pu
 ## 8. Milestones
 
 - **M0 — Walking skeleton:** done (solution, health endpoint, Angular placeholder, Docker, CI/publish, live site).
-- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine and EP-Release-Pipeline → EP-Tote-Wall + EP-Model-Viewer (0.3.0) → EP-Configurator (0.4.0) → EP-Builds-and-Guide → EP-Cut-Optimizer → later (fit-within, print pack/PDF, accounts and paid plans, plan #2).
+- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine and EP-Release-Pipeline → EP-Tote-Wall + EP-Model-Viewer (0.3.0) → plan page, site frame and new Home (0.4.0) → cut lists, build steps and the server lock (0.5.0) → build guide (0.6.0) → payments (0.7.0) → paid plans (0.5.0–0.9.0, hidden until launch) → launch content and 1.0.0 with all 14 plans → after 1.0 (build records, bundles, full cut optimizer).
 
 ---
 

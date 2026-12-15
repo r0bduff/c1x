@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Woodworking Plans, Drawn to Your Numbers · Cut Once</title>
+<script src="./support.js"></script>
+<script src="/_blob/975db133b4bf15e69789196a3c86f8b3"></script>
+<script src="/_blob/6f67be4aaefb480de9814e5c40d38670"></script>
+<script src="/_blob/7ca03ec88492efa1aaa5b6be757a7946"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+[data-band="dark"] :focus-visible{outline-color:#f47a3c}
+main:focus{outline:none}
+</style>
+</helmet>
+<div ref="{{setRoot}}" style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<div style="position:sticky;top:0;z-index:20;height:0"><dc-import name="Header" current="home" overlay="{{true}}" hint-size="100%,80px"></dc-import></div>
+<main id="main" tabindex="-1" style="display:block">
+<section aria-labelledby="hero-h" style="{{heroStyle}}">
+<a href="Home.dc.html" style="position:absolute;top:18px;left:clamp(16px,2.5vw,32px);z-index:3"><img src="/_blob/d811b91f1db3a2d4a4346d904a95d118" alt="Cut Once" style="width:clamp(112px,10.5vw,150px);height:auto;display:block"></a>
+<div style="{{heroTextStyle}}">
+<p style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Woodworking plans, drawn to your numbers</p>
+<h1 id="hero-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:{{h1Size}}px;line-height:.9;text-transform:uppercase;letter-spacing:.5px">Build it<br>to fit.</h1>
+<ol id="how" style="margin:0;padding:20px 0 0;list-style:none;display:flex;flex-direction:column;gap:12px;border-top:1px solid #d9d7d0;max-width:440px">
+<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">01</span><span style="font-size:17px;line-height:26px"><b>Pick a plan</b> to start your build.</span></li>
+<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">02</span><span style="font-size:17px;line-height:26px"><b>Adjust it</b> to your wall, ceiling and stock.</span></li>
+<li style="display:flex;gap:16px;align-items:baseline"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">03</span><span style="font-size:17px;line-height:26px"><b>Download</b> the cut list, shopping list and steps.</span></li>
+</ol>
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+<a href="Plans.dc.html" style="display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none">Plan your build</a>
+</div>
+</div>
+<figure style="{{stageStyle}}">
+<sc-if value="{{gl}}" hint-placeholder-val="{{true}}">
+<canvas ref="{{setCanvas}}" role="img" aria-label="{{canvasLabel}}" style="{{canvasStyle}}"></canvas>
+<div ref="{{setHandle}}" role="slider" tabindex="0" aria-label="Bays" aria-valuemin="1" aria-valuemax="8" aria-valuenow="{{bays}}" aria-valuetext="{{baysText}}" aria-orientation="horizontal" style="position:absolute;left:0;top:0;z-index:2;visibility:hidden;width:44px;height:44px;border-radius:999px;background:#f47a3c;border:2px solid #000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:ew-resize;touch-action:none"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5M4 12h16" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<span ref="{{setDimLabel}}" aria-hidden="true" style="position:absolute;left:0;top:0;z-index:1;visibility:hidden;padding:2px 8px;border-radius:999px;background:#fbfbf8;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;color:#a84a1a;white-space:nowrap;pointer-events:none">{{widthText}}</span>
+</sc-if>
+<sc-if value="{{noGL}}" hint-placeholder-val="{{false}}"><div style="{{fallbackStyle}}">
+<svg viewBox="0 0 239.6 222.8" style="width:100%;height:auto;display:block" role="img" aria-label="Drawing of the default tote wall, 4 bays by 5 rows, 91 1/2 in wide"><line x1="2" y1="212.8" x2="237.6" y2="212.8" stroke="#55575b"></line><rect x="18.7" y="174.7" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="170.8" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="18.7" y="136.3" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="132.4" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="18.7" y="97.9" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="94" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="18.7" y="59.5" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="55.6" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="18.7" y="21.1" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="17.2" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="174.7" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="170.8" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="136.3" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="132.4" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="97.9" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="94" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="59.5" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="55.6" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="21.1" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="17.2" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="174.7" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="170.8" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="136.3" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="132.4" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="97.9" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="94" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="59.5" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="55.6" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="21.1" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="17.2" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="174.7" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="170.8" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="136.3" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="132.4" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="97.9" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="94" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="59.5" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="55.6" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="21.1" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="17.2" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="10" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="64" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="118" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="172" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="226" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="10" y="10" width="219.6" height="3.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="10" y="209.2" width="219.6" height="3.6" fill="#9a9a6a" stroke="#232325" stroke-width=".75"></rect></svg>
+<p style="margin:0;font-size:14px;line-height:20px;color:#55575b">This browser can't show the 3D model, so here is a drawing of the default size.</p>
+</div></sc-if>
+<figcaption style="{{barStyle}}">
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;color:#000;white-space:nowrap">{{figCaption}}</span>
+<sc-if value="{{gl}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{toggleWatch}}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid #000;border-radius:999px;background:#fbfbf8;color:#000;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap"><sc-if value="{{notPlaying}}" hint-placeholder-val="{{true}}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="#000"></path></svg></sc-if>{{watchLabel}}</button></sc-if>
+<span aria-live="polite" style="font-size:14px;line-height:20px;color:#000;flex-basis:100%;min-height:20px">{{stepText}}</span>
+</figcaption>
+</figure>
+</section>
+<div style="position:relative;z-index:1;background:#fbfbf8">
+
+<section id="how-it-works" aria-labelledby="pb-h" style="max-width:1320px;margin:0 auto;padding:56px 32px 96px;display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center">
+<div style="flex:1.3 1 420px;display:flex;flex-direction:column;gap:16px"><span style="font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">How it works</span>
+<p style="margin:0;font-size:24px;line-height:34px">C1X gives you woodworking plans for <b>your</b> space. Enter your wall, your ceiling height and the stock you have, and the build resizes to match.</p>
+<p style="margin:0;font-size:18px;line-height:28px;color:#55575b">See it in 3D before you buy a board, then build it from a guide drawn to your exact numbers. No guessing, no extra trips to the store.</p>
+</div>
+<h2 id="pb-h" style="flex:1 1 300px;white-space:nowrap;margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(40px,6.2vw,88px);line-height:.9;text-transform:uppercase;text-align:right;letter-spacing:.5px">Plan it.<br><span style="color:#f47a3c">Then build it.</span></h2>
+</section>
+<div style="background:#ece8df;color:#000"><section id="plan-build" aria-label="Plan and build" style="max-width:1320px;margin:0 auto;padding:64px 32px 80px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 360px;min-width:0;max-width:460px;display:flex;flex-direction:column;gap:20px">
+<span aria-hidden="true" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:120px;line-height:.8;color:#f47a3c">01</span>
+<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:56px;line-height:.92;text-transform:uppercase">Plan</h3>
+<p style="margin:0;font-size:18px;line-height:28px;color:#55575b">Size the build to your wall. Change the bays, rows, gaps and ceiling height, and the 3D model and drawings redraw as you go.</p>
+<dl style="margin:0;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Size it</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">bays, rows, gaps</dd></div><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">3D model and drawings</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">update live</dd></div><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Problems caught early</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">before you buy</dd></div><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Shopping list and estimate</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">your prices</dd></div><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Save or share</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">one link</dd></div></dl>
+<a href="Plan.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#f47a3c;border:0;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Plan your build →</a>
+</div>
+<div style="flex:1.4 1 480px;min-width:0">
+<figure style="margin:0;position:relative;border:1px solid #d9d7d0;border-radius:24px;overflow:hidden;background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;padding:20px 20px 14px 44px">
+<span aria-hidden="true" style="position:absolute;left:14px;top:20px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:11px;color:#a84a1a;writing-mode:vertical-rl;transform:rotate(180deg)">FIG_01</span>
+<svg viewBox="0 0 446.8 328.4" style="width:100%;max-width:560px;height:auto;display:block;margin:0 auto" role="img" aria-label="Front view of the default tote wall, 4 bays by 5 rows, 91 1/2 in wide and 84 1/2 in tall. Rail tops at 15 7/8, 31 7/8, 47 7/8, 63 7/8 and 79 7/8 in from the floor."><line x1="50" y1="284.4" x2="358.8" y2="284.4" stroke="#55575b"></line><rect x="69.6" y="233.6" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="64" y="228.4" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="62.8" y="233.6" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="125.2" y="233.6" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="69.6" y="182.4" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="64" y="177.2" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="62.8" y="182.4" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="125.2" y="182.4" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="69.6" y="131.2" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="64" y="126" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="62.8" y="131.2" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="125.2" y="131.2" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="69.6" y="80" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="64" y="74.8" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="62.8" y="80" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="125.2" y="80" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="69.6" y="28.8" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="64" y="23.6" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="62.8" y="28.8" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="125.2" y="28.8" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="141.6" y="233.6" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="136" y="228.4" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="134.8" y="233.6" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="197.2" y="233.6" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="141.6" y="182.4" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="136" y="177.2" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="134.8" y="182.4" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="197.2" y="182.4" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="141.6" y="131.2" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="136" y="126" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="134.8" y="131.2" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="197.2" y="131.2" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="141.6" y="80" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="136" y="74.8" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="134.8" y="80" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="197.2" y="80" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="141.6" y="28.8" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="136" y="23.6" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="134.8" y="28.8" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="197.2" y="28.8" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="213.6" y="233.6" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="208" y="228.4" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="206.8" y="233.6" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="269.2" y="233.6" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="213.6" y="182.4" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="208" y="177.2" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="206.8" y="182.4" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="269.2" y="182.4" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="213.6" y="131.2" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="208" y="126" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="206.8" y="131.2" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="269.2" y="131.2" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="213.6" y="80" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="208" y="74.8" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="206.8" y="80" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="269.2" y="80" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="213.6" y="28.8" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="208" y="23.6" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="206.8" y="28.8" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="269.2" y="28.8" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="285.6" y="233.6" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="280" y="228.4" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="278.8" y="233.6" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="341.2" y="233.6" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="285.6" y="182.4" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="280" y="177.2" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="278.8" y="182.4" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="341.2" y="182.4" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="285.6" y="131.2" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="280" y="126" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="278.8" y="131.2" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="341.2" y="131.2" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="285.6" y="80" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="280" y="74.8" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="278.8" y="80" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="341.2" y="80" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="285.6" y="28.8" width="53.6" height="41.2" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="280" y="23.6" width="64.8" height="5.2" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="278.8" y="28.8" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="341.2" y="28.8" width="4.8" height="5.4" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="58" y="18.8" width="4.8" height="260.8" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="130" y="18.8" width="4.8" height="260.8" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="202" y="18.8" width="4.8" height="260.8" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="274" y="18.8" width="4.8" height="260.8" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="346" y="18.8" width="4.8" height="260.8" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="58" y="14" width="292.8" height="4.8" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="58" y="279.6" width="292.8" height="4.8" fill="#9a9a6a" stroke="#232325" stroke-width=".75"></rect><line x1="48" y1="233.6" x2="55" y2="233.6" stroke="#f47a3c" stroke-width="1.5"></line><text x="45" y="237.6" text-anchor="end" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="11" fill="#a84a1a">15 7/8</text><line x1="48" y1="182.4" x2="55" y2="182.4" stroke="#f47a3c" stroke-width="1.5"></line><text x="45" y="186.4" text-anchor="end" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="11" fill="#a84a1a">31 7/8</text><line x1="48" y1="131.2" x2="55" y2="131.2" stroke="#f47a3c" stroke-width="1.5"></line><text x="45" y="135.2" text-anchor="end" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="11" fill="#a84a1a">47 7/8</text><line x1="48" y1="80" x2="55" y2="80" stroke="#f47a3c" stroke-width="1.5"></line><text x="45" y="84" text-anchor="end" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="11" fill="#a84a1a">63 7/8</text><line x1="48" y1="28.8" x2="55" y2="28.8" stroke="#f47a3c" stroke-width="1.5"></line><text x="45" y="32.8" text-anchor="end" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="11" fill="#a84a1a">79 7/8</text><g stroke="#f47a3c" stroke-width="1.5"><line x1="58" y1="308.4" x2="350.8" y2="308.4"></line><line x1="54" y1="312.4" x2="62" y2="304.4"></line><line x1="346.8" y1="312.4" x2="354.8" y2="304.4"></line></g><rect x="166.1" y="299.4" width="76.6" height="18" fill="#fbfbf8"></rect><text x="204.4" y="312.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#a84a1a">91 1/2 in</text><g stroke="#f47a3c" stroke-width="1.5"><line x1="370.8" y1="284.4" x2="370.8" y2="14"></line><line x1="366.8" y1="288.4" x2="374.8" y2="280.4"></line><line x1="366.8" y1="18" x2="374.8" y2="10"></line></g><text x="378.8" y="153.2" text-anchor="start" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#a84a1a">84 1/2 in</text></svg><figcaption style="margin-top:8px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;color:#55575b">FIG_01 · overall elevation · redraws as you adjust</figcaption></figure>
+</div>
+</div>
+<div role="presentation" style="display:flex;align-items:center;gap:16px">
+<span style="flex:1;border-top:2px dashed #f47a3c"></span>
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;padding:8px 16px;border-radius:999px;background:#232325;color:#fbfbf8;text-align:center">Your custom plan becomes your build guide</span>
+<span style="flex:1;border-top:2px dashed #f47a3c"></span>
+</div>
+<div style="display:flex;flex-wrap:wrap-reverse;gap:48px;align-items:center">
+<div style="flex:1.4 1 480px;min-width:0"><figure style="margin:0;position:relative;border:1px solid #d9d7d0;border-radius:24px;overflow:hidden;background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;padding:20px 20px 14px 44px">
+<span aria-hidden="true" style="position:absolute;left:14px;top:20px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:11px;color:#a84a1a;writing-mode:vertical-rl;transform:rotate(180deg)">FIG_02</span>
+<svg viewBox="0 0 640 240" style="width:100%;height:auto;display:block" role="img" aria-label="Cutting diagram: one 8 foot 2x4 per upright at 81 1/2 inches, and 8 foot 2x4s ripped in half then cut into 30 inch rails, six per board"><rect x="20" y="40" width="595.2" height="47.74" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect><line x1="525.3" y1="34" x2="525.3" y2="93.74000000000001" stroke="#e8192c" stroke-width="1.5" stroke-dasharray="6 4"></line><text x="272.6" y="67.87" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#232325">A · 81 1/2 in</text><text x="20" y="30" text-anchor="start" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="11" fill="#55575b">UPRIGHT · 2x4 × 8 ft · make 10</text><text x="570.2" y="67.87" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#55575b">offcut</text><rect x="20" y="130" width="595.2" height="47.74" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect><line x1="206.0" y1="124" x2="206.0" y2="183.74" stroke="#e8192c" stroke-width="1.5" stroke-dasharray="6 4"></line><text x="113.0" y="157.87" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#232325">D · 30 in</text><line x1="392.0" y1="124" x2="392.0" y2="183.74" stroke="#e8192c" stroke-width="1.5" stroke-dasharray="6 4"></line><text x="299.0" y="157.87" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#232325">D · 30 in</text><line x1="578.0" y1="124" x2="578.0" y2="183.74" stroke="#e8192c" stroke-width="1.5" stroke-dasharray="6 4"></line><text x="485.0" y="157.87" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#232325">D · 30 in</text><line x1="14" y1="153.87" x2="621.2" y2="153.87" stroke="#e8192c" stroke-width="1.5" stroke-dasharray="6 4"></line><text x="20" y="120" text-anchor="start" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="11" fill="#55575b">RAILS · 2x4 × 8 ft · rip, then cut · make 7</text><g stroke="#f47a3c" stroke-width="1.5"><line x1="20" y1="215" x2="615.2" y2="215"></line><line x1="16" y1="219" x2="24" y2="211"></line><line x1="611.2" y1="219" x2="619.2" y2="211"></line></g><rect x="294.6" y="198" width="46.0" height="14" fill="#fbfbf8"></rect><text x="317.6" y="209" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="500" font-size="12" fill="#f47a3c">96 in</text></svg><figcaption style="margin-top:8px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;color:#55575b">FIG_02 · cutting diagram · red dashes are your cuts</figcaption></figure></div>
+<div style="flex:1 1 360px;min-width:0;max-width:460px;display:flex;flex-direction:column;gap:20px">
+<span aria-hidden="true" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:120px;line-height:.8;color:#f47a3c">02</span>
+<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:56px;line-height:.92;text-transform:uppercase">Build</h3>
+<p style="margin:0;font-size:18px;line-height:28px;color:#55575b">Every cut, board and step, drawn to your numbers and ready for the shop.</p>
+<dl style="margin:0;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Cut list</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">to 1/16 in</dd></div><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Cutting diagram</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">every board</dd></div><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Numbered steps</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">with drawings and 3D</dd></div><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Track your progress</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">check off as you go</dd></div><div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d0cbc0"><dt style="font-size:16px">Phone or print</dt><dd style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#55575b;text-align:right">PDF</dd></div></dl>
+<a href="Build.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:1px solid #000;color:#000;border-radius:999px;font-weight:600;text-decoration:none">See a build guide →</a>
+</div>
+</div>
+</section></div>
+
+<section id="plans" aria-labelledby="plans-h" style="max-width:1320px;margin:0 auto;padding:80px {{side}}px;box-sizing:border-box;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between">
+<div style="max-width:640px;display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Plans</p>
+<h2 id="plans-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:{{h2Size}}px;line-height:.95;text-transform:uppercase">Projects to build with C1X</h2>
+</div>
+<a href="Plans.dc.html" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:16px;text-decoration:none">All plans →</a>
+</div>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px">
+<li style="display:flex;flex-direction:column;min-width:0;border:1px solid #d9d7d0;border-radius:24px;overflow:hidden;background:#ffffff">
+<div style="position:relative;background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;border-bottom:1px solid #d9d7d0;padding:16px">
+<sc-if value="{{gl}}" hint-placeholder-val="{{true}}"><canvas ref="{{setTile}}" role="img" aria-label="3D model of the tote storage wall, 4 bays by 5 rows" style="width:100%;aspect-ratio:4/3;height:auto;display:block"></canvas></sc-if>
+<sc-if value="{{noGL}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 239.6 222.8" style="width:100%;aspect-ratio:4/3;height:auto;display:block" role="img" aria-label="Drawing of the default tote wall, 4 bays by 5 rows"><line x1="2" y1="212.8" x2="237.6" y2="212.8" stroke="#55575b"></line><rect x="18.7" y="174.7" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="170.8" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="18.7" y="136.3" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="132.4" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="18.7" y="97.9" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="94" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="18.7" y="59.5" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="55.6" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="18.7" y="21.1" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="14.5" y="17.2" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="174.7" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="170.8" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="136.3" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="132.4" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="97.9" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="94" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="59.5" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="55.6" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="72.7" y="21.1" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="68.5" y="17.2" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="174.7" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="170.8" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="136.3" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="132.4" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="97.9" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="94" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="59.5" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="55.6" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="126.7" y="21.1" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="122.5" y="17.2" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="174.7" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="170.8" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="136.3" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="132.4" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="97.9" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="94" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="59.5" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="55.6" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="180.7" y="21.1" width="40.2" height="30.9" fill="#ece8df" stroke="#8a8c90" stroke-width=".75"></rect><rect x="176.5" y="17.2" width="48.6" height="3.9" fill="#f47a3c" stroke="#232325" stroke-width=".75"></rect><rect x="10" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="64" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="118" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="172" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="226" y="13.6" width="3.6" height="195.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="10" y="10" width="219.6" height="3.6" fill="#c9a46a" stroke="#232325" stroke-width=".75"></rect><rect x="10" y="209.2" width="219.6" height="3.6" fill="#9a9a6a" stroke="#232325" stroke-width=".75"></rect></svg></sc-if>
+<span style="position:absolute;top:16px;left:16px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:16px;padding:8px 14px;border-radius:999px;background:#f47a3c;color:#000">Free</span>
+</div>
+<div style="flex:1;padding:24px;display:flex;flex-direction:column;gap:12px">
+<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;line-height:1;text-transform:uppercase">Tote storage wall</h3>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.</p>
+<a href="Plan.dc.html" style="margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Plan your build →</a>
+</div>
+</li>
+<li style="display:flex;flex-direction:column;min-width:0;border:1px solid #d9d7d0;border-radius:24px;overflow:hidden;background:#ffffff">
+<div style="position:relative;background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;border-bottom:1px solid #d9d7d0;padding:16px">
+<sc-if value="{{gl}}" hint-placeholder-val="{{true}}"><canvas ref="{{setTile2}}" role="img" aria-label="3D model of the power tool and battery wall, six tools with chargers and spare packs" style="width:100%;aspect-ratio:4/3;height:auto;display:block"></canvas></sc-if>
+<sc-if value="{{noGL}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 320 200" style="width:100%;aspect-ratio:4/3;height:auto;display:block" role="img" aria-label="Line drawing of a wall rack with a battery shelf on top and drills hanging in slots below"><rect x="40" y="20" width="240" height="8" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect><rect x="40" y="60" width="240" height="10" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect><rect x="52" y="44" width="22" height="16" rx="2" fill="#3a3b3f"></rect><rect x="52" y="44" width="22" height="4" fill="#f47a3c"></rect><rect x="90" y="44" width="22" height="16" rx="2" fill="#3a3b3f"></rect><rect x="90" y="44" width="22" height="4" fill="#f47a3c"></rect><rect x="128" y="44" width="22" height="16" rx="2" fill="#3a3b3f"></rect><rect x="128" y="44" width="22" height="4" fill="#f47a3c"></rect><rect x="166" y="44" width="22" height="16" rx="2" fill="#3a3b3f"></rect><rect x="166" y="44" width="22" height="4" fill="#f47a3c"></rect><rect x="204" y="44" width="22" height="16" rx="2" fill="#3a3b3f"></rect><rect x="204" y="44" width="22" height="4" fill="#f47a3c"></rect><rect x="242" y="44" width="22" height="16" rx="2" fill="#3a3b3f"></rect><rect x="242" y="44" width="22" height="4" fill="#f47a3c"></rect><rect x="40" y="110" width="240" height="10" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect><rect x="60" y="96" width="40" height="14" rx="3" fill="#3a3b3f"></rect><rect x="74" y="120" width="12" height="34" rx="2" fill="#3a3b3f"></rect><rect x="71" y="152" width="18" height="10" rx="2" fill="#f47a3c"></rect><rect x="118" y="96" width="40" height="14" rx="3" fill="#3a3b3f"></rect><rect x="132" y="120" width="12" height="34" rx="2" fill="#3a3b3f"></rect><rect x="129" y="152" width="18" height="10" rx="2" fill="#f47a3c"></rect><rect x="176" y="96" width="40" height="14" rx="3" fill="#3a3b3f"></rect><rect x="190" y="120" width="12" height="34" rx="2" fill="#3a3b3f"></rect><rect x="187" y="152" width="18" height="10" rx="2" fill="#f47a3c"></rect><rect x="234" y="96" width="40" height="14" rx="3" fill="#3a3b3f"></rect><rect x="248" y="120" width="12" height="34" rx="2" fill="#3a3b3f"></rect><rect x="245" y="152" width="18" height="10" rx="2" fill="#f47a3c"></rect><rect x="40" y="20" width="6" height="100" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect><rect x="274" y="20" width="6" height="100" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect></svg></sc-if>
+<span style="position:absolute;top:16px;left:16px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:16px;padding:8px 14px;border-radius:999px;background:#232325;color:#fbfbf8">$10</span>
+</div>
+<div style="flex:1;padding:24px;display:flex;flex-direction:column;gap:12px">
+<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;line-height:1;text-transform:uppercase">Power tool and battery wall</h3>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Drills hang by the handle, with chargers and spare batteries on a shelf above.</p>
+<a href="PowerToolWall.dc.html" style="margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Plan your build →</a>
+</div>
+</li>
+<li style="display:flex;flex-direction:column;min-width:0;border:1px solid #d9d7d0;border-radius:24px;overflow:hidden;background:#ffffff">
+<div style="position:relative;background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;border-bottom:1px solid #d9d7d0;padding:16px">
+<sc-if value="{{gl}}" hint-placeholder-val="{{true}}"><canvas ref="{{setTile3}}" role="img" aria-label="3D model of the file cabinet workbench, two plywood boxes around steel cabinets with a miter saw station between them" style="width:100%;aspect-ratio:4/3;height:auto;display:block"></canvas></sc-if>
+<sc-if value="{{noGL}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 320 200" style="width:100%;aspect-ratio:4/3;height:auto;display:block" role="img" aria-label="Line drawing of a workbench top resting on two file cabinets"><rect x="30" y="60" width="260" height="14" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect><rect x="40" y="74" width="74" height="106" fill="#fbfbf8" stroke="#232325" stroke-width="1.25"></rect><rect x="44" y="78" width="66" height="30" fill="none" stroke="#55575b" stroke-width="1"></rect><rect x="67" y="90" width="20" height="4" rx="2" fill="#f47a3c"></rect><rect x="44" y="112" width="66" height="30" fill="none" stroke="#55575b" stroke-width="1"></rect><rect x="67" y="124" width="20" height="4" rx="2" fill="#f47a3c"></rect><rect x="44" y="146" width="66" height="30" fill="none" stroke="#55575b" stroke-width="1"></rect><rect x="67" y="158" width="20" height="4" rx="2" fill="#f47a3c"></rect><rect x="206" y="74" width="74" height="106" fill="#fbfbf8" stroke="#232325" stroke-width="1.25"></rect><rect x="210" y="78" width="66" height="30" fill="none" stroke="#55575b" stroke-width="1"></rect><rect x="233" y="90" width="20" height="4" rx="2" fill="#f47a3c"></rect><rect x="210" y="112" width="66" height="30" fill="none" stroke="#55575b" stroke-width="1"></rect><rect x="233" y="124" width="20" height="4" rx="2" fill="#f47a3c"></rect><rect x="210" y="146" width="66" height="30" fill="none" stroke="#55575b" stroke-width="1"></rect><rect x="233" y="158" width="20" height="4" rx="2" fill="#f47a3c"></rect><rect x="114" y="150" width="92" height="8" fill="#e4cfa6" stroke="#232325" stroke-width="1.25"></rect><line x1="20" y1="180" x2="300" y2="180" stroke="#55575b"></line></svg></sc-if>
+<span style="position:absolute;top:16px;left:16px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:16px;padding:8px 14px;border-radius:999px;background:#232325;color:#fbfbf8">$15</span>
+</div>
+<div style="flex:1;padding:24px;display:flex;flex-direction:column;gap:12px">
+<h3 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:32px;line-height:1;text-transform:uppercase">File cabinet workbench</h3>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Old desk cabinets become a shop counter, with a miter saw station if you want one.</p>
+<a href="Workbench.dc.html" style="margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Plan your build →</a>
+</div>
+</li>
+</ul>
+</section>
+<section id="about-c1x" aria-labelledby="about-h" style="max-width:1320px;margin:0 auto;padding:40px 32px 96px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+<div style="flex:1.2 1 420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<h2 id="about-h" style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">About</h2>
+<p style="margin:0;font-size:18px;line-height:28px;max-width:560px">C1X started with one wall of tote shelving in my own basement. I wanted plans I could size to my space instead of redrawing someone else's, so I built the tool to do it.</p>
+
+<p style="margin:0;font-size:16px;color:#55575b">— Robert</p>
+<a href="About.dc.html" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:16px;text-decoration:none">More about C1X →</a>
+</div>
+<aside aria-labelledby="coffee-h" style="flex:1 1 320px;min-width:0;background:#232325;color:#fbfbf8;border-radius:32px;padding:32px;display:flex;flex-direction:column;gap:16px">
+<svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="#f47a3c" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3" fill="none" stroke="#f47a3c" stroke-width="1.8" stroke-linecap="round"></path></svg>
+<h3 id="coffee-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:32px;line-height:1">Fueled by coffee.</h3>
+<p style="margin:0;font-size:16px;line-height:24px;color:#d9d7d0">If one saved you a sheet of plywood, you can buy me a coffee.</p>
+<a href="About.dc.html#coffee" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:#f47a3c;color:#000;border-radius:999px;font-weight:600;text-decoration:none">Buy me a coffee</a>
+</aside>
+</section>
+<dc-import name="Footer" hint-size="100%,580px"></dc-import>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { wide: true, bays: 4, gl: true, playing: false, stepText: '', email: '', emailState: 'idle' };
+  }
+  renderVals() {
+    const w = this.state.wide, b = this.state.bays, C = window.C1X;
+    const m = C ? C.wall({ bays: b }) : null;
+    const f = (x) => (C ? C.frac(x) : String(x));
+    const width = m ? f(m.W) + ' in' : '';
+    const textLeft = 'max(32px,calc((100% - 1320px) / 2 + 32px))';
+    const grid = 'background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px';
+    const es = this.state.emailState;
+    return {
+      setRoot: (el) => { if (el && el !== this.rootEl) { this.rootEl = el; if (this.mro) this.mro.disconnect(); this.mro = new ResizeObserver(() => { const wide = el.clientWidth >= 900; if (wide !== this.state.wide) this.setState({ wide }); }); this.mro.observe(el); } },
+      setCanvas: (el) => { if (el) this.canvasEl = el; },
+      setHandle: (el) => { if (el && el !== this.handleEl) { if (this.handleOff) this.handleOff(); this.handleEl = el; this.attachHandle(el); } },
+      setDimLabel: (el) => { if (el) this.dimLabelEl = el; },
+      setTile: (el) => { if (el) this.tileEl = el; },
+      setTile2: (el) => { if (el) this.tile2El = el; },
+      setTile3: (el) => { if (el) this.tile3El = el; },
+      heroStyle: grid + ';position:relative;z-index:0;overflow:hidden;' + (w ? 'height:840px' : 'padding:112px 24px 40px;display:flex;flex-direction:column;gap:24px'),
+      stageStyle: w ? 'position:absolute;inset:0;margin:0' : 'position:relative;margin:0 -24px;order:2',
+      canvasStyle: (w ? 'position:absolute;inset:0;width:100%;height:100%' : 'position:relative;width:100%;height:380px') + ';display:block;cursor:grab;touch-action:pan-y',
+      barStyle: w ? 'position:absolute;z-index:2;right:' + textLeft + ';bottom:32px;width:min(560px,calc(100% - 640px));display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 16px;text-align:right' : 'position:relative;padding:8px 24px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px',
+      fallbackStyle: w ? 'position:absolute;right:' + textLeft + ';top:50%;transform:translateY(-50%);width:min(520px,calc(100% - 680px));display:flex;flex-direction:column;gap:8px' : 'padding:0 24px;display:flex;flex-direction:column;gap:8px',
+      heroTextStyle: w ? 'position:absolute;left:' + textLeft + ';top:calc(50% + 24px);transform:translateY(-50%);z-index:1;width:480px;display:flex;flex-direction:column;gap:20px' : 'position:relative;z-index:1;display:flex;flex-direction:column;gap:20px;order:1',
+      h1Size: w ? 120 : 72,
+      h2Size: w ? 56 : 40,
+      side: w ? 32 : 24,
+      bandPad: w ? '48px' : '32px 24px',
+      gl: this.state.gl,
+      noGL: !this.state.gl,
+      bays: b,
+      widthText: width,
+      baysText: m ? b + (b === 1 ? ' bay, ' : ' bays, ') + width + ' wide' : String(b),
+      figCaption: m ? 'Fig. 1 Tote wall, ' + m.bays + ' × ' + m.rows + ', ' + width : '',
+      canvasLabel: m ? '3D model of a tote storage wall, ' + m.bays + ' bays by ' + m.rows + ' rows, ' + width + ' wide. Drag to turn it.' : '3D model of a tote storage wall. Drag to turn it.',
+      stepText: this.state.stepText,
+      notPlaying: !this.state.playing,
+      watchLabel: this.state.playing ? 'Skip to the end' : 'Watch it build',
+      toggleWatch: () => (this.state.playing ? this.endWatch('') : this.watch()),
+      email: this.state.email,
+      setEmail: (e) => this.setState({ email: e.target.value, emailState: es === 'error' ? 'idle' : es }),
+      joinList: () => this.setState({ emailState: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.state.email.trim()) ? 'sent' : 'error' }),
+      emailInvalid: es === 'error' ? 'true' : 'false',
+      hasError: es === 'error',
+      sent: es === 'sent',
+      notSent: es !== 'sent'
+    };
+  }
+  componentDidMount() {
+    this.alive = true;
+    this.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const boot = () => {
+      if (!this.alive) return;
+      if (!window.THREE || !window.C1X || !this.canvasEl) { this.bootTries = (this.bootTries || 0) + 1; if (this.bootTries > 200) { this.setState({ gl: false }); return; } this.bootTimer = setTimeout(boot, 50); return; } // after 10 s without the 3D files, show the drawing
+      this.setState({ bays: this.state.bays });
+      this.startHero();
+      if (this.renderer) { this.stills = []; this.still(this.tileEl, 'tile'); this.conceptStill(this.tile2El, 'power-wall'); this.conceptStill(this.tile3El, 'file-cabinet-bench'); }
+    };
+    boot();
+  }
+  componentWillUnmount() {
+    this.alive = false;
+    clearTimeout(this.bootTimer);
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    window.removeEventListener('scroll', this.onScroll, true);
+    document.removeEventListener('visibilitychange', this.onVis);
+    if (this.io) this.io.disconnect();
+    if (this.mro) this.mro.disconnect();
+    if (this.handleOff) this.handleOff();
+    if (this.canvasOff) this.canvasOff();
+    if (this.model3d) this.disposeTree(this.model3d);
+    if (this.dims) this.dims.geometry.dispose();
+    if (this.dimMat) this.dimMat.dispose();
+    if (this.freshMat) this.freshMat.dispose();
+    if (this.renderer) this.renderer.dispose();
+    if (this.conceptR) this.conceptR.dispose();
+    (this.stills || []).forEach((s) => { s.ro.disconnect(); this.disposeTree(s.g); });
+  }
+  disposeTree(g) {
+    const geos = new Set(), mats = new Set();
+    g.traverse((o) => { if (o.geometry) geos.add(o.geometry); if (o.material) [].concat(o.material).forEach((x) => mats.add(x)); });
+    geos.forEach((x) => x.dispose());
+    mats.forEach((x) => { if (x !== this.freshMat) x.dispose(); });
+  }
+  startHero() {
+    const T = window.THREE, cv = this.canvasEl;
+    let renderer;
+    try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); }
+    catch (e) { this.setState({ gl: false }); return; }
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (this.alive) this.setState({ gl: false }); }); // the browser dropped the 3D: show the drawing instead of a blank box
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer = renderer;
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 3000);
+    scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95));
+    const sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(120, 200, 160); scene.add(sun);
+    const rig = new T.Group(), wall = new T.Group(); rig.add(wall); scene.add(rig);
+    this.wall = wall;
+    this.freshMat = new T.MeshStandardMaterial({ color: window.C1X.COLOR.fresh, roughness: 0.6, metalness: 0 });
+    this.dimMat = new T.LineBasicMaterial({ color: 0xf47a3c });
+    this.clock = 0; this.swayT = 0; this.user = 0; this.idleUntil = 0; this.hold = false;
+    this.loadWall(this.state.bays, true);
+    // drag on the canvas turns the wall (within a range that keeps its front in view)
+    let turning = false, lastX = 0, lastY = null;
+    const down = (e) => { turning = true; lastX = e.clientX; cv.style.cursor = 'grabbing'; cv.setPointerCapture(e.pointerId); };
+    const move = (e) => { if (!turning) return; this.user = Math.max(-0.9, Math.min(0.9, this.user + (e.clientX - lastX) * 0.008)); lastX = e.clientX; this.idleUntil = performance.now() + 3000; };
+    const up = () => { turning = false; cv.style.cursor = 'grab'; this.idleUntil = performance.now() + 3000; };
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    this.canvasOff = () => { cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); };
+    this.onScroll = (e) => {
+      const t = e.target && e.target !== document && e.target.scrollTop !== undefined ? e.target.scrollTop : (window.scrollY || 0);
+      if (lastY !== null && !this.calm) this.user = Math.max(-0.9, Math.min(0.9, this.user + (t - lastY) * 0.0015));
+      lastY = t;
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true, capture: true });
+    // pause the render loop when the hero is off screen or the tab is hidden
+    this.onScreen = true;
+    this.io = new IntersectionObserver((es) => { this.onScreen = es[es.length - 1].isIntersecting; this.wake(); });
+    this.io.observe(cv);
+    this.onVis = () => this.wake();
+    document.addEventListener('visibilitychange', this.onVis);
+    const tanHalf = Math.tan((30 * Math.PI / 180) / 2), ease = (k) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
+    const v = new T.Vector3();
+    this.toScreen = (x, y, z) => { v.set(x, y, z); wall.localToWorld(v); v.project(cam); return [(v.x + 1) / 2 * this.cw, (1 - v.y) / 2 * this.ch]; };
+    this.tick = (now) => {
+      this.raf = 0;
+      if (!this.running()) return;
+      const dt = Math.min((now - this.last) / 1000, 0.05); this.last = now; this.clock += dt;
+      const m = this.m, clock = this.clock, wide = this.state.wide;
+      const w = cv.clientWidth || 1, h = cv.clientHeight || 1;
+      if (w !== this.cw || h !== this.ch) { renderer.setSize(w, h, false); this.cw = w; this.ch = h; }
+      // frame the wall: beside the text on wide screens, centered on phones; the camera backs off past about 5 bays
+      let cx = w / 2, availX = w / 2 - 40;
+      if (wide) { const textRight = Math.max(32, (w - 1320) / 2 + 32) + 480 + 32; cx = (textRight + w - 48) / 2; availX = (w - 48 - textRight) / 2 - 24; }
+      const ppu = Math.min(Math.max(availX, 80) / (Math.max(m.W, 100) / 2 + 10), (wide ? 0.34 : 0.38) * h / (m.H / 2 + 10));
+      const dist = (h / 2) / (ppu * tanHalf);
+      this.dist = this.dist && !this.calm ? this.dist + (dist - this.dist) * 0.12 : dist;
+      const lookY = m.H * 0.46;
+      cam.aspect = w / h;
+      cam.position.set(0, lookY + this.dist * 0.2, this.dist); cam.lookAt(0, lookY, 0); cam.updateMatrixWorld();
+      if (wide) cam.setViewOffset(w, h, w / 2 - cx, 0, w, h); else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+      // parts: grow, drop or slide into place from their scheduled time
+      this.items.forEach((it) => {
+        const p = it.p;
+        if (it.st) {
+          it.wasStaged = true;
+          // watch it build: the part was cut and lies on the floor (or the tote waits in front) until its step
+          if (clock < it.t0) {
+            const k2 = ease((clock - it.st.t) / 0.45);
+            it.h.visible = k2 > 0; it.h.scale.y = 1;
+            it.h.quaternion.copy(it.st.q);
+            it.h.position.copy(it.st.pos); it.h.position.y += (1 - k2) * 10;
+          } else {
+            const k = ease((clock - it.t0) / 0.6);
+            it.h.visible = true; it.h.scale.y = 1;
+            it.h.quaternion.slerpQuaternions(it.st.q, it.hq, k);
+            it.h.position.lerpVectors(it.st.pos, it.home, k); it.h.position.y += Math.sin(Math.PI * k) * (p.kind === 'tote' ? 3 : 14);
+          }
+        } else {
+        if (!it.h.quaternion.equals(it.hq)) it.h.quaternion.copy(it.hq);
+        if (it.wasStaged) { it.h.position.copy(it.home); it.h.scale.y = 1; it.wasStaged = false; }
+        const k = ease((clock - it.t0) / 0.45);
+        it.h.visible = k > 0;
+        if (p.kind === 'tote') it.h.position.z = it.home.z + (1 - k) * 40;
+        else if (p.kind === 'brace') it.h.position.z = it.home.z - (1 - k) * 20;
+        else if (p.no === 'U-01') { it.h.scale.y = Math.max(k, 0.001); it.h.position.y = p.min[1] + p.size[1] / 2 * k; }
+        else it.h.position.y = it.home.y + (1 - k) * 30;
+        }
+        if (it.mesh) { const hot = !!it.fresh && it.fresh.some((f) => clock >= f[0] && clock < f[1]), want = hot ? this.freshMat : it.mat; if (it.mesh.material !== want) it.mesh.material = want; }
+      });
+      // watch-it-build captions
+      if (this.plan) {
+        let idx = -1; this.plan.forEach((s, i) => { if (clock >= s.t0) idx = i; });
+        if (clock >= this.planEnd + 0.6) this.endWatch('Done: all ' + this.plan.length + ' steps.');
+        else if (idx !== this.planIdx && idx >= 0) { this.planIdx = idx; this.setState({ stepText: this.plan[idx].text }); }
+      }
+      // gentle sway that keeps the front in view, paused while someone is using the wall
+      if (!this.calm && !this.hold && !turning && now > this.idleUntil && !this.plan) this.swayT += dt;
+      const target = Math.max(-1.2, Math.min(1.2, -0.35 + (this.calm ? 0 : Math.sin(this.swayT * 0.3) * 0.22) + this.user));
+      rig.rotation.y = this.calm ? target : rig.rotation.y + (target - rig.rotation.y) * 0.08;
+      scene.updateMatrixWorld();
+      const hp = this.toScreen(m.W + 3, m.H * 0.5, m.D), lp = this.toScreen(m.W / 2, 0.3, m.D + 10);
+      if (this.handleEl) { this.handleEl.style.transform = 'translate(' + Math.round(hp[0] - 22) + 'px,' + Math.round(hp[1] - 22) + 'px)'; this.handleEl.style.visibility = 'visible'; }
+      if (this.dimLabelEl) { this.dimLabelEl.style.transform = 'translate(' + Math.round(lp[0]) + 'px,' + Math.round(lp[1]) + 'px) translate(-50%,-50%)'; this.dimLabelEl.style.visibility = 'visible'; }
+      renderer.render(scene, cam);
+      this.raf = requestAnimationFrame(this.tick);
+    };
+    this.wake();
+  }
+  running() { return this.alive && this.onScreen && !document.hidden; }
+  wake() { if (!this.raf && this.tick && this.running()) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick); } }
+  loadWall(n, intro) {
+    const T = window.THREE, C = window.C1X;
+    if (this.model3d) { this.wall.remove(this.model3d); this.disposeTree(this.model3d); }
+    const m = C.wall({ bays: n }), g = C.build(T, m.parts);
+    this.m = m; this.model3d = g; this.wall.add(g);
+    this.wall.position.set(-m.W / 2, 0, -m.D / 2);
+    this.items = g.children.map((h) => { const p = h.userData.part, mesh = p.kind === 'tote' ? null : h.children[0]; return { h, p, mesh, mat: mesh ? mesh.material : null, home: h.position.clone(), hq: h.quaternion.clone(), t0: -1e9, fresh: null, st: null }; });
+    this.byId = {}; this.items.forEach((it) => { this.byId[it.p.id] = it; });
+    if (intro && !this.calm) {
+      const at = (p) => p.step === 1 ? (p.no === 'U-01' ? 0.15 + p.bay * 0.06 : 0) + (p.side === 'front' ? 0.35 : 0)
+        : p.step === 2 ? 0.9 + p.row * 0.08 + p.bay * 0.03
+        : p.step === 3 ? 1.4 + Number(p.id.split('-')[1]) * 0.1
+        : 1.8 + (p.bay * m.rows + p.row) * 0.03;
+      this.items.forEach((it) => { it.t0 = this.clock + 0.2 + at(it.p); });
+    }
+    // dimension line along the floor in front of the wall, with 45-degree ticks
+    const y = 0.3, zD = m.D + 10, pts = [];
+    const seg = (a, b) => { pts.push(new T.Vector3(a[0], a[1], a[2]), new T.Vector3(b[0], b[1], b[2])); };
+    seg([0, y, zD], [m.W, y, zD]);
+    [0, m.W].forEach((x) => { seg([x, y, m.D + 2], [x, y, zD + 3]); seg([x - 2.5, y, zD + 2.5], [x + 2.5, y, zD - 2.5]); });
+    if (this.dims) { this.wall.remove(this.dims); this.dims.geometry.dispose(); }
+    this.dims = new T.LineSegments(new T.BufferGeometry().setFromPoints(pts), this.dimMat);
+    this.wall.add(this.dims);
+  }
+  setBays(n) {
+    n = Math.max(1, Math.min(8, Math.round(n)));
+    if (n === this.state.bays) return;
+    if (this.plan) this.endWatch('');
+    this.setState({ bays: n, stepText: '' });
+    if (this.renderer) this.loadWall(n, false);
+  }
+  watch() {
+    if (!this.m) return;
+    if (this.calm) { this.items.forEach((it) => { it.t0 = -1e9; it.fresh = null; }); this.setState({ stepText: 'Reduced motion is on, so this shows the finished wall. The build guide has every step.' }); return; }
+    const steps = window.C1X.steps(this.m), seen = {}, pile = this.pile();
+    let t = this.clock + 0.4;
+    this.items.forEach((it) => { it.t0 = 1e9; it.fresh = null; it.st = null; });
+    const glowAt = (it, a, b) => { it.fresh = (it.fresh || []).concat([[a, b]]); };
+    this.plan = steps.map((s) => {
+      const add = s.add.filter((id) => this.byId[id] && !seen[id]);
+      add.forEach((id) => { seen[id] = true; });
+      // the cut steps add nothing to the frame, so show the parts being cut: stacked on the floor, then lifted into place later
+      const cut = add.length ? { stage: [], glow: [] } : this.cutStep(s, pile), stage = cut.stage.filter((id) => !this.byId[id].st);
+      const n = add.length || stage.length, spread = Math.min(1.2, n * 0.04), dur = n ? 0.9 + spread : cut.glow.length ? 1.1 : 0.7;
+      stage.forEach((id, k) => { const it = this.byId[id]; it.st = { t: t + (stage.length > 1 ? spread * k / (stage.length - 1) : 0), pos: pile[id].pos, q: pile[id].q }; glowAt(it, t, t + dur); });
+      cut.glow.forEach((id) => { if (this.byId[id].st) glowAt(this.byId[id], t, t + dur); });
+      add.forEach((id, k) => { const it = this.byId[id]; it.t0 = t + (add.length > 1 ? spread * k / (add.length - 1) : 0); glowAt(it, t, t + dur); });
+      const step = { t0: t, text: 'Step ' + s.n + ' of ' + s.of + ': ' + s.title };
+      t += dur;
+      return step;
+    });
+    this.planEnd = t; this.planIdx = -1;
+    this.setState({ playing: true, stepText: '' });
+    this.wake();
+  }
+  endWatch(text) {
+    this.plan = null;
+    (this.items || []).forEach((it) => { if (it.t0 > this.clock) it.t0 = -1e9; it.fresh = null; it.st = null; });
+    this.setState({ playing: false, stepText: text });
+  }
+  // which parts a cut step shows: the tote to check, the ripped rail strips, the cut uprights and stringers, the story stick
+  cutStep(s, pile) {
+    const ids = (f) => this.items.filter((it) => pile[it.p.id] && f(it.p)).map((it) => it.p.id);
+    const tote = ids((p) => p.kind === 'tote').slice(0, 1), rails = ids((p) => p.no === 'R-01'), ups = ids((p) => p.no === 'U-01');
+    if (s.show === 'tote') return { stage: tote, glow: [] };
+    if (s.show === 'stock') return { stage: rails, glow: [] };
+    if (s.show === 'cut' && /upright/i.test(s.title)) return { stage: ups, glow: [] };
+    if (s.show === 'cut') return { stage: ids((p) => p.no === 'S-01' || p.no === 'S-02'), glow: rails };
+    if (s.show === 'stick') return { stage: [], glow: ups.slice(0, 1) };
+    return { stage: [], glow: [] };
+  }
+  // where each cut part waits: boards stacked flat on the floor in front of the rack, clear of the frame as it goes up, the tote beside the rails
+  pile() {
+    const T = window.THREE, m = this.m, out = {}, cx = m.W / 2;
+    const flatZ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2);
+    const flatY = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2);
+    // stacks one kind of board in rows from z0 toward the room; returns how deep and how wide the stack is
+    const stack = (list, hy, wz, cols, z0, q) => {
+      const len = list.length ? Math.max.apply(null, list[0].p.size) : 0;
+      const bundles = Math.max(1, Math.ceil(list.length / (cols * 8)));
+      list.forEach((it, i) => {
+        const b = i % bundles, j = Math.floor(i / bundles);
+        const x = cx + (b - (bundles - 1) / 2) * (len + 2);
+        out[it.p.id] = { pos: new T.Vector3(x, hy / 2 + Math.floor(j / cols) * (hy + 0.05), z0 + wz / 2 + (j % cols) * (wz + 0.15)), q: q ? q.clone().multiply(it.hq) : it.hq.clone() };
+      });
+      return { deep: list.length ? cols * (wz + 0.15) : 0, wide: list.length ? bundles * (len + 2) - 2 : 0 };
+    };
+    const of = (f) => this.items.filter((it) => f(it.p));
+    let z = m.D + 3;
+    z += stack(of((p) => p.no === 'S-01' || p.no === 'S-02'), 1.5, 3.5, 2, z, null).deep + 1.5;
+    z += stack(of((p) => p.no === 'U-01'), 1.5, 3.5, 3, z, flatZ).deep + 1.5;
+    const rails = stack(of((p) => p.no === 'R-01'), 1.6875, 1.5, 6, z, flatY);
+    const tote = of((p) => p.kind === 'tote')[0];
+    if (tote) {
+      const tp = tote.p, tx = cx + rails.wide / 2 + 4 + tp.size[0] / 2, tz = z + tp.size[2] / 2;
+      out[tp.id] = { pos: tote.home.clone().add(new T.Vector3(tx - (tp.min[0] + tp.size[0] / 2), -tp.min[1], tz - (tp.min[2] + tp.size[2] / 2))), q: tote.hq.clone() };
+    }
+    return out;
+  }
+  pitchPx() {
+    if (!this.toScreen || !this.m) return 40;
+    const a = this.toScreen(0, this.m.H / 2, this.m.D), b = this.toScreen(this.m.pitch, this.m.H / 2, this.m.D);
+    return Math.max(12, Math.abs(b[0] - a[0]));
+  }
+  attachHandle(el) {
+    let drag = null;
+    const down = (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); drag = { x: e.clientX, b: this.state.bays, px: this.pitchPx() }; this.hold = true; };
+    const move = (e) => { if (drag) this.setBays(drag.b + (e.clientX - drag.x) / drag.px); };
+    const up = () => { drag = null; this.hold = false; this.idleUntil = performance.now() + 2500; };
+    const keys = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 2, PageDown: -2 };
+    const key = (e) => {
+      let n = null;
+      if (keys[e.key]) n = this.state.bays + keys[e.key]; else if (e.key === 'Home') n = 1; else if (e.key === 'End') n = 8;
+      if (n === null) return;
+      e.preventDefault(); this.setBays(n);
+    };
+    const on = () => { this.hold = true; }, off = () => { if (!drag) this.hold = false; };
+    const ev = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['keydown', key], ['focus', on], ['blur', off], ['pointerenter', on], ['pointerleave', off]];
+    ev.forEach((x) => el.addEventListener(x[0], x[1]));
+    this.handleOff = () => ev.forEach((x) => el.removeEventListener(x[0], x[1]));
+  }
+  // small views are stills from one shared WebGL context
+  // a still of a concept plan's model at its default size, lit and colored the way its own plan page shows it
+  conceptStill(cv, id) {
+    const T = window.THREE, A = window.C1XConcept ? window.C1XConcept(T) : null;
+    if (!cv) return;
+    if (!A || !A.MODELS[id]) { this.cTries = (this.cTries || 0) + 1; if (this.cTries < 60) { setTimeout(() => { if (this.alive !== false) this.conceptStill(cv, id); }, 100); return; } const g = cv.getContext && cv.getContext('2d'); if (g) { const w = cv.width = cv.clientWidth || 300, h = cv.height = cv.clientHeight || 225; g.fillStyle = '#55575b'; g.font = '600 15px Barlow, sans-serif'; g.textAlign = 'center'; g.fillText('The 3D model could not load here.', w / 2, h / 2); } return; } // the model file loads late or not at all: retry for a few seconds, then say so instead of an empty box
+    const model = A.MODELS[id], s = model.sizes.find((x) => x.default) || model.sizes[0];
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 5000);
+    const built = A.buildModelScene(model, s.params, A.createMaterials()); scene.add(built.root);
+    const lights = A.addLights(scene, built.bounds, { shadowSize: 512, keyDir: built.gen.keyDir }); lights.key.castShadow = false;
+    built.setPose({ explode: 0, step: null, stepK: 1, motion: 0, gear: true });
+    built.root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    const draw = () => {
+      const w = cv.clientWidth || 1, h = cv.clientHeight || 1, dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+      if (!this.conceptR) {
+        const R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setClearColor(0xffffff, 0);
+        if ('physicallyCorrectLights' in R) R.physicallyCorrectLights = true;
+        if (T.SRGBColorSpace !== undefined) R.outputColorSpace = T.SRGBColorSpace; else R.outputEncoding = T.sRGBEncoding;
+        this.conceptR = R;
+      }
+      cam.aspect = w / h; A.frameCamera(cam, built.bounds, built.gen.view || [0.6, 0.4, 1], 1.08);
+      this.conceptR.setPixelRatio(1); this.conceptR.setSize(W, H, false); this.conceptR.render(scene, cam);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const c = cv.getContext('2d'); c.clearRect(0, 0, W, H); c.drawImage(this.conceptR.domElement, 0, 0);
+    };
+    try { draw(); } catch (e) { if (this.alive) this.setState({ gl: false }); return; }
+    const ro = new ResizeObserver(() => { try { draw(); } catch (e) { /* keep the last frame */ } }); ro.observe(cv);
+    this.stills.push({ ro, g: built.root });
+  }
+  still(cv, kind) {
+    if (!cv) return;
+    const T = window.THREE, C = window.C1X, m = C.wall({});
+    const parts = kind === 'step' ? m.parts.filter((p) => p.step === 1 && p.side === 'back') : m.parts;
+    const r = C.stillRenderer(T, cv), scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 1, 3000);
+    scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95));
+    const sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(120, 200, 160); scene.add(sun);
+    const rig = new T.Group(), g = C.build(T, parts, { fresh: kind === 'step' ? (p) => p.no === 'U-01' : null });
+    rig.add(g); scene.add(rig);
+    const box = new T.Box3().setFromObject(g), size = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
+    g.position.set(-c.x, -c.y, -c.z);
+    rig.rotation.y = kind === 'step' ? -0.3 : -0.45;
+    const half = Math.tan((28 * Math.PI / 180) / 2);
+    const draw = () => {
+      const w = cv.clientWidth || 1, h = cv.clientHeight || 1;
+      cam.aspect = w / h;
+      const dist = Math.max(size.y / 2 / half, size.x / 2 / (half * cam.aspect)) * 1.15 + size.z / 2;
+      cam.position.set(0, dist * 0.22, dist); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+      try { r.render(scene, cam); } catch (e) { if (this.alive) this.setState({ gl: false }); }
+    };
+    draw();
+    const ro = new ResizeObserver(draw); ro.observe(cv);
+    this.stills.push({ ro, g });
+  }
+}
+</script>
+</body>
+</html>
