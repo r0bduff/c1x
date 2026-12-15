@@ -51,7 +51,11 @@ const answers = readdirSync(recorded)
 function configureFile(body: { inputs?: Values } | null): string | undefined {
   if (!body || !body.inputs || Object.keys(body.inputs).length === 0) return showcaseFiles['Default'];
   const preset = showcase.find((p) => JSON.stringify(p.inputs) === JSON.stringify(body.inputs));
-  return preset ? showcaseFiles[preset.name] : answers.find((a) => same(a.sent, body.inputs!))?.file;
+  if (preset) return showcaseFiles[preset.name];
+  const exact = answers.find((a) => same(a.sent, body.inputs!))?.file;
+  // An address with only some values (EP-Plan-Page/ST-04) gets the recorded answer that has all of them.
+  const sent = Object.entries(body.inputs);
+  return exact ?? answers.find((a) => sent.every(([k, v]) => a.sent[k] === v))?.file;
 }
 
 export const test = base.extend<{ noErrors: void }>({
