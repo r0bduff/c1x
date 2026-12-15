@@ -9,6 +9,7 @@ import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
+import { ShareLink } from '../../share/share-link';
 import { PlanSettings, defaultText } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
@@ -30,7 +31,7 @@ export const SETTLE_MS = 300;
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, Length, PartsViewer, PlanFigures, PlanSettings, NotFound],
+  imports: [RouterLink, Length, ShareLink, PartsViewer, PlanFigures, PlanSettings, NotFound],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })
@@ -123,6 +124,8 @@ export class PlanPage {
   );
   /** The API's single summary values, shown as one line. */
   protected readonly summary = computed(() => (this.result()?.summary ?? []).filter((v) => v.kind === 'single'));
+  /** The summary line as plain text, for the share panel. */
+  protected readonly summaryText = computed(() => this.summary().map((v) => `${v.text} ${v.label}`).join(' · '));
 
   constructor() {
     const title = inject(Title);

@@ -44,4 +44,19 @@ This story is complete when "Share link" opens a panel with the design's full ad
 (none — build agents add questions here and stop)
 
 ## Implementation notes
-(filled in by the build agent)
+Built `web/src/app/share/share-link.*` (the "Share link" button and a native `<dialog>` opened with `showModal()`), placed in the plan page's action row (`plan.html`). The address is read from the browser when the panel opens (ST-04 keeps it current). The sentence uses the same text as the summary pill (`summaryText` in `plan.ts`).
+
+Choices the story left open:
+- Backdrop tap: a click whose target is the dialog element itself closes it (the card fills the rest of the dialog).
+- Page scroll lock: `overflow: hidden` on the document element while open, cleared on the dialog's `close` event.
+- Copy refused: the address is selected; on a coarse-pointer device the button says "Press and hold to copy".
+- Share-sheet title: "My Cut Once design".
+- Phone sheet below 900 px (the page's one breakpoint, PP-D12); desktop card 480 px.
+
+Not done: nothing. AC7 is Robert's manual check in UAT.
+
+Proof:
+- ST-06.AC1, AC2, AC4, AC6: `e2e/share.spec.ts` `ST06_AC1_AC2_AC4_AC6…` (phone and desktop: open, address ends with the query, copy then "Copied" then reverts, clipboard holds the address, Escape / close button / outside tap close and focus returns; tab trapping is the native modal's).
+- ST-06.AC3: `ST06_AC3 refused clipboard access…`.
+- ST-06.AC5: the two `ST06_AC5…` tests.
+- `plan.spec.ts` ST01_AC1 now lists the new buttons.
