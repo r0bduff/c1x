@@ -62,6 +62,8 @@ an open nor a merged PR has the card's line, report "nothing to review" and stop
 commit is the receipt (quote the check names). Failed → if your own fix in step 2 broke it, fix and
 push once more; otherwise `move-card <n> inProgress` with the failing check and its error lines, stop.
 
+**A red check is a bug, never a question for Robert (his rule, 2026-12-15).** If the failing check also fails on the release branch tip (not this PR's doing) and the fix is small, fix it on this PR's branch in the same review (a test that assumes one of something, a selector, a fixture) and say so in the PR. If it is big, file a defect card (`defect`, Ready, in the open release) and move this card to In progress with a pointer to it; do not add the `question` label. The `question` label is only for a scope or product choice (see `rules.md`, Questions).
+
 ### 5. Merge into the release branch
 
 The review agent merges story and fix PRs into the release branch (Robert's decision, 2026-12-07);

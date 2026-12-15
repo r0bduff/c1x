@@ -86,10 +86,10 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
    - Must-fix you can fix confidently → fix on the branch, commit, push; CI re-runs and `review`
      waits for it (no local `run-checks`). `FIXED <k>`. If a security fix was made, run
      `security-check` again.
-   - Must-fix that needs a design choice → `record-decision`, `QUESTION`.
+   - Must-fix that needs a design choice → decide it yourself when it is a bug or a test, and write the choice in the PR. Only a choice about scope, cost, data, URLs, the look of the site or security → `record-decision`, `QUESTION` (Robert, 2026-12-15: bugs found in review are fixed in review, not parked).
    - Must-fix too big for here → `SENT BACK`, with exactly what to change.
    - Should-fix: fix if small; otherwise a follow-up card (`rules.md`, Follow-ups).
-   - Pre-existing: a follow-up card titled `Pre-existing bug found reviewing #<n>: <outcome>`
+   - Pre-existing: if it makes CI fail on this PR, fix it here when small (see `review` step 3); otherwise a follow-up card titled `Pre-existing bug found reviewing #<n>: <outcome>`
      (`rules.md`, Follow-ups); Robert can promote it to a defect. Don't fix it in this PR.
    - Notes: mention only.
 
