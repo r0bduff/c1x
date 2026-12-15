@@ -35,7 +35,7 @@ This change is complete when the default tote wall returns its build as 15 steps
    | 2 | Cut | Rip the rail stock | | every rail | caution; only when `ripRails` is on |
    | 3 | Cut | Cut the uprights | | every upright | |
    | 4 | Cut | Cut stringers and rails | | every stringer and rail | |
-   | 5 | Cut | Mark the story stick | | every upright | check |
+   | 5 | Cut | Mark the rail heights | | every upright | check |
    | 6 | Frames | Lay out the back frame | both back stringers | | |
    | 7 | Frames | Screw in the uprights | every back upright | | check; 3" screws |
    | 8 | Frames | Build the front frame | both front stringers and every front upright | | 3" screws |

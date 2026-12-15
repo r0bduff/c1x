@@ -20,7 +20,7 @@ The power tool and battery wall is the second plan and the first paid one. Drill
 - Inputs: number of tools, slot spacing, depth, cubby height, charger gap, battery kit, chargers, and the shared wall inputs (stud spacing, first stud, free wall length).
 - Every part with its letter, size, position, cuts (slots, clipped corners, cord hole, 45 degree bevels) and explode offset; the gear (drills, chargers, packs, power strip, bit cases) as reference parts; screw heads as hardware parts.
 - 21 build steps in seven phases with captions, checks, cautions, exact fasteners, two anchoring steps and step views.
-- A load limit in the summary and in the last step.
+- No load rating anywhere; the site's one wall-hung notice shows instead (Robert, 2026-12-15).
 - Golden cases pass exactly, from the smallest rack that lands on two studs to the widest that fits a sheet.
 
 ## Non-goals
@@ -32,12 +32,13 @@ The power tool and battery wall is the second plan and the first paid one. Drill
 
 ## Anti-goals
 - A rack that can be hung without landing on at least two studs.
-- A guessed screw, load rating or pack size in a released plan: each stays [TBD] until confirmed (writing guide rule 10).
+- Any load rating (Robert, 2026-12-15).
+- A guessed screw or pack size in a released plan: each stays [TBD] until confirmed (writing guide rule 10).
 - Any power wall knowledge outside `Plans.Core`'s power wall folder and its tests.
 
 ## What it builds on
 - **0.5:** EP-Plan-Engine CR-21 (steps in phases with words), CR-22 (part letters), CR-23 (sheet goods: `plywood-3-4`), CR-20 and CR-24 (paid plans stay on the server, card facts).
-- **0.6:** EP-Plan-Engine CR-29 (the 45 degree bevel for the French cleat), CR-30 (cylinders, the hardware role and look), CR-32 (stud spacing, first stud, free wall length, the fewer than 2 studs check, the load limit and the anchoring step rule), EP-Builds-and-Guide ST-06 (explode per part, view per step).
+- **0.6:** EP-Plan-Engine CR-29 (the 45 degree bevel for the French cleat), CR-30 (cylinders, the hardware role and look), CR-32 (stud spacing, first stud, free wall length, the fewer than 2 studs check, the anchoring step rule and the wall-hung notice), EP-Builds-and-Guide ST-06 (explode per part, view per step).
 - **Possibly new:** a battery pack reference catalog (Question 8). Today the engine's reference catalogs hold only totes.
 
 ## Gate PW-G1 (before any story starts)
@@ -51,7 +52,7 @@ Robert answers the blocking questions below (1 to 8) and reviews every decision 
 | [ST-02](ST-02_Build-steps.md) | Power tool wall build steps | Back end | M |
 
 ## Questions for Robert
-Settled 2026-12-15 (PW-D26): Robert asked for high-level calls only, so Claude made the rest. Gate PW-G1 still needs two things before ST-01 is Ready: the load limit and the stud screw spec (PW Questions 3, 4 and 6 in the history of this file) must come from a tested build or the screw maker's published rating, never a guess; and the golden cases are recomputed at 23/32.
+Settled 2026-12-15 (PW-D26): Robert asked for high-level calls only, so Claude made the rest. Gate PW-G1 still needs two things before ST-01 is Ready: the stud screw spec (PW Questions 4 and 6 in the history of this file) must come from a tested build or the screw maker's published rating, never a guess (no load limit is needed: Robert, 2026-12-15, no load rating, one generic notice); and the golden cases are recomputed at 23/32.
 
 ## Release
 Built in 0.6.0 and checked in UAT with unreleased plans shown. Goes on sale with every plan at 1.0. Robert hasn't built it, so it sells at half price ($5.00) until his own build or 5 customer builds, whichever comes first (prices with cents from 0.7).

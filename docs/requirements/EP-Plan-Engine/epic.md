@@ -70,7 +70,7 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-29](CR-29_Angled-cuts.md) | Angled cuts: bevels along and across a board (→ ST-03, CR-A), for release 0.6.0 | Back end | Backlog |
 | [CR-30](CR-30_Hardware-round-parts-and-context.md) | Hardware, round reference parts and context parts (→ ST-03, CR-11), for release 0.6.0 | Back end | Backlog |
 | [CR-31](CR-31_Moving-parts.md) | Moving parts: pivots and slides (→ ST-03), for release 0.6.0 | Back end | Backlog |
-| [CR-32](CR-32_Wall-inputs-load-limit-and-anchoring.md) | Wall inputs, load limit and the anchoring step (→ ST-06, CR-21), for release 0.6.0 | Back end | Backlog |
+| [CR-32](CR-32_Wall-inputs-load-limit-and-anchoring.md) | Wall inputs, the anchoring step and the wall-hung notice (→ ST-06, CR-21), for release 0.6.0 | Back end | Backlog |
 | [CR-33](CR-33_Prices-with-cents-and-first-build-pricing.md) | Prices with cents, first-build pricing and the buy panel's facts (→ CR-24), for release 0.7.0 | Back end | Backlog |
 | [CR-34](CR-34_Catalogue-facts-for-any-plan.md) | Catalogue facts written out for any plan's choices (→ ST-07, ST-08; #213), for release 0.5.0 | Back end | Backlog |
 

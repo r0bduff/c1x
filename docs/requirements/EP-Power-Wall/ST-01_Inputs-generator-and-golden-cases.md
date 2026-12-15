@@ -65,7 +65,7 @@ This story is complete when configuring any valid power tool wall returns every 
    - **Power strip** `power-strip`, PS-01, box `min(innerW − 1, 16)` × 1.5 × 2.25 at `(t + 0.5, y0 + 2t + C, 2t + 0.25)`, explode (0, 3, 18).
    - **Bit case** `case-0`, `case-1`, BC-01, box `w` × 2.25 × 6.5, `w = min(9, (innerW − 1.5)/2)`, at `(t + 0.5 + i(w + 0.5), y0 + 3t + C + G, 2t + 1)`, explode (0, 6, 18).
 9. **Steps.** Each part's step is the step that adds it in ST-02 Req 1's table (step numbers and titles only). Phases, captions, checks, cautions, fasteners, the anchoring flag and views are ST-02's.
-10. **Summary:** `overallWidth` "Wide" (in, headline) `W`; `toolCount` "Tools" (count, headline) `S`; `overallHeight` "Tall" (in) `H`; `overallDepth` "Deep" (in) `D + t`; `chargerCount` "Chargers" (count); `sparePackCount` "Spare packs" (count); `studCount` "Studs" (count); `plywoodArea` "Plywood" (sq ft): the sum of every cut part's length × width, divided by 144, rounded up; `loadLimit` "Load limit" [TBD: unit and value, PW-D20, Question 3].
+10. **Summary:** `overallWidth` "Wide" (in, headline) `W`; `toolCount` "Tools" (count, headline) `S`; `overallHeight` "Tall" (in) `H`; `overallDepth` "Deep" (in) `D + t`; `chargerCount` "Chargers" (count); `sparePackCount` "Spare packs" (count); `studCount` "Studs" (count); `plywoodArea` "Plywood" (sq ft): the sum of every cut part's length × width, divided by 144, rounded up. No load limit (PW-D20).
 11. **Showcase builds** (EP-Plan-Engine CR-10): "4 tools" (PW-GC-02's inputs), "6 tools" (PW-GC-01, default), "8 tools" (PW-GC-03).
 12. **Letters** declared once for every part number (PW-D16); the shared letter check (CR-22) runs in the tests.
 13. Not in this story: step words, hardware lines and quantities, the anchoring flag and step views (ST-02); cutting diagrams and sheet counts (EP-Cut-Optimizer); any `web/` change; the wall and studs as parts (PW-D24).
@@ -73,7 +73,7 @@ This story is complete when configuring any valid power tool wall returns every 
 ## Assumptions
 - EP-Plan-Engine CR-21, CR-22 and CR-23 (0.5) are merged, with `plywood-3-4` seeded.
 - EP-Plan-Engine CR-29 gives a `Bevel` cut that can say which face keeps the long point, so both cleats are one part number. If it can't, stop and ask.
-- EP-Plan-Engine CR-30 gives `Cylinder` and the `Hardware` role and look; CR-32 gives the shared stud inputs, the fewer than 2 studs check and a unit for the load limit; EP-Builds-and-Guide ST-06 gives each part an explode offset.
+- EP-Plan-Engine CR-30 gives `Cylinder` and the `Hardware` role and look; CR-32 gives the shared stud inputs, the fewer than 2 studs check and the wall-hung notice; EP-Builds-and-Guide ST-06 gives each part an explode offset.
 - The checker accepts a clip across a whole face (the brackets). If it doesn't, stop and ask.
 - Gate PW-G1 passed: Robert answered the epic's blocking questions and confirmed the golden cases, recomputed if the panel thickness changed.
 
