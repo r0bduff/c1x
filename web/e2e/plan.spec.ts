@@ -19,14 +19,12 @@ async function open(page: Page) {
 
 const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
 
-test('ST01_AC1 the page shows the back link, the steps, the model, its hint and the summary', async ({ page }) => {
+test('ST01_AC1 the page shows the back link, the model, its hint and the summary', async ({ page }) => {
   await open(page);
 
   await expect(page.getByRole('link', { name: '← See all plans' })).toHaveAttribute('href', '/plans');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tote Wall');
-  await expect(page.locator('ol li')).toHaveText(['1 Plan', '2 Build Coming soon']);
-  await expect(page.locator('ol li[aria-current="step"]')).toHaveText('1 Plan');
-  await expect(page.locator('ol a')).toHaveCount(0); // Build is not a link yet
+  await expect(page.locator('ol')).toHaveCount(0); // no step list (CR-09)
   await expect(page.locator('.frame-hint')).toHaveText('Drag to turn');
   await expect(page.locator('.summary')).toHaveText('91 1/2" Wide · 20 Totes · 84 1/2" Tall · 31 1/2" Deep · 8 ft Boards');
   await expect(page.getByRole('button', { name: /^(3D|Front|Side)$/ })).toHaveCount(0);
@@ -61,7 +59,7 @@ test('ST01_AC5 phone: one column, model first, square, no sideways scroll, 44 px
     expect(frame.width / frame.height).toBeCloseTo(1, 1);
     expect(frame.width).toBeGreaterThan(width - 40); // as wide as the column
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    for (const target of ['a.back', 'ol li']) {
+    for (const target of ['a.back']) {
       for (const b of await page.locator(target).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
         expect(b, target).toBeGreaterThanOrEqual(44);
       }
@@ -83,28 +81,14 @@ test('ST01_AC5 desktop: the model on the left, a column for the settings on the 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
-test('ST07_AC4 Shopping list card and Save design note are in place and readable, no sideways scroll', async ({
+test('CR09_AC2_AC3 no Save design, no Shopping list card, no "coming soon" text, no sideways scroll', async ({
   page,
   isMobile,
 }, info) => {
   await open(page);
-  const card = page.locator('section.shopping');
-  await expect(card.getByRole('heading', { name: 'Shopping list' })).toBeVisible();
-  await expect(card.getByText('Coming soon')).toBeVisible();
-  await expect(card.locator('.outline')).toBeVisible();
-
-  expect((await box(page, 'button.pill')).height).toBeGreaterThanOrEqual(44);
-  await expect(page.locator('.save-note')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Save design' }).click();
-  await expect(page.locator('.save-note')).toHaveText(/^\s*Saving designs is coming in the next release\./);
-  const pill = await box(page, 'button.pill');
-  expect((await box(page, '.save-note')).y).toBeGreaterThanOrEqual(pill.y + pill.height); // under the button
-  expect(await page.locator('body').innerText()).not.toContain('$');
-
+  await expect(page.getByRole('button', { name: 'Save design' })).toHaveCount(0);
+  await expect(page.locator('section.shopping, .outline')).toHaveCount(0);
+  expect(await page.locator('body').innerText()).not.toMatch(/coming soon|coming in the next release/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
-  const model = await box(page, '.model');
-  const shopping = await box(page, '.shopping');
-  if (isMobile) expect(shopping.y).toBeGreaterThanOrEqual(model.y + model.height); // below the model
-  else expect(shopping.x).toBeGreaterThanOrEqual(model.x + model.width); // right column
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-plan-save-note.png`, fullPage: true }); // for the PR
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-plan.png`, fullPage: true }); // for the PR
 });

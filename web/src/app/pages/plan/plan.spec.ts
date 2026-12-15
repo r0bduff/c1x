@@ -84,11 +84,7 @@ describe('PlanPage', () => {
     expect(clean(back)).toBe('← See all plans');
     expect(back.getAttribute('href')).toBe('/plans');
 
-    const steps = [...el.querySelectorAll('ol li')];
-    expect(steps.map(clean)).toEqual(['1 Plan', '2 Build Coming soon']);
-    expect(steps[0].getAttribute('aria-current')).toBe('step');
-    expect(steps[1].getAttribute('aria-current')).toBeNull();
-    expect(steps[1].querySelector('a, button')).toBeNull(); // Build is plain text in 0.4.0 (PP-D8)
+    expect(el.querySelector('ol, ul')).toBeNull(); // no step list (CR-09)
 
     expect(clean(el.querySelector('h1')!)).toBe(detail.name);
     expect(viewer()!.parts()).toEqual(build.parts);
@@ -98,13 +94,29 @@ describe('PlanPage', () => {
     const singles = build.summary.filter((v) => v.kind === 'single');
     expect(clean(el.querySelector('.summary')!)).toBe(singles.map((v) => `${v.text} ${v.label}`).join(' · '));
 
-    // In order: back link, steps, model, hint, summary.
-    const order = ['a.back', 'ol', 'app-parts-viewer', '.frame-hint', '.summary'].map((s) => el.querySelector(s)!);
+    // In order: back link, model, hint, summary.
+    const order = ['a.back', 'app-parts-viewer', '.frame-hint', '.summary'].map((s) => el.querySelector(s)!);
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    // Outside the settings (ST-02): Save design (ST-07) and the pop-up's Close: no 3D / Front / Side (PP-D10)
-    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual(['Save design', '×']);
+    // Outside the settings (ST-02): only the pop-up's Close: no Save design (CR-09), no 3D / Front / Side (PP-D10)
+    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual(['×']);
+  });
+
+  it('CR09_AC2 no Save design button and no Shopping list card or outline', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+
+    expect([...el.querySelectorAll('button')].map(clean)).not.toContain('Save design');
+    expect(el.querySelector('section.shopping, .outline')).toBeNull();
+    expect([...el.querySelectorAll('h2')].map(clean)).not.toContain('Shopping list');
+  });
+
+  it('CR09_AC3 no text on the page says "coming soon" or "coming in the next release"', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+
+    expect(el.textContent).not.toMatch(/coming soon|coming in the next release/i);
   });
 
   it('ST07_AC2 the summary draws its sizes with the fraction step and leaves the tote count as sent', async () => {
@@ -140,7 +152,7 @@ describe('PlanPage', () => {
       harness.detectChanges();
 
       expect(clean(el.querySelector('h1')!)).toBe('Measured twice. Still not here.');
-      expect(el.querySelector('app-parts-viewer, .steps, a.back')).toBeNull();
+      expect(el.querySelector('app-parts-viewer, a.back')).toBeNull();
       http.expectNone('/api/v1/plans/' + url.slice(1));
       http.expectNone('/api/v1/plans/' + url.slice(1) + '/configure');
     }
@@ -168,7 +180,6 @@ describe('PlanPage', () => {
     );
 
     expect(clean(el.querySelector('h1')!)).toBe('Made-up Shelf');
-    expect([...el.querySelectorAll('ol li')].map(clean)).toEqual(['1 Plan', '2 Build Coming soon']);
     expect(clean(el.querySelector('a.back')!)).toBe('← See all plans');
     expect(viewer()!.parts()).toEqual(build.parts);
     expect(clean(el.querySelector('.summary')!)).toBe('7 sq ft Shelf');
@@ -245,42 +256,4 @@ describe('PlanPage', () => {
     expect(figures.querySelectorAll('app-figure-frame')).toHaveLength(1);
   });
 
-  it('ST07_AC1 the Shopping list card shows its heading, description and "Coming soon", and the page has no $', async () => {
-    await open('/tote-wall');
-    answer('tote-wall');
-
-    const card = el.querySelector('section.shopping')!;
-    expect(clean(card.querySelector('h2')!)).toBe('Shopping list');
-    expect(clean(card.querySelector('p')!)).toBe('Your boards and screws, with an estimate from prices you type in');
-    expect(clean(card.querySelector('.soon')!)).toBe('Coming soon');
-    expect(el.textContent).not.toContain('$');
-  });
-
-  it('ST07_AC2 Save design shows its note, writes nothing to browser storage and asks the engine for nothing', async () => {
-    await open('/tote-wall');
-    answer('tote-wall');
-    const writes = vi.spyOn(Storage.prototype, 'setItem');
-    const button = el.querySelector<HTMLButtonElement>('button.pill')!;
-    expect(clean(button)).toBe('Save design');
-    expect(el.querySelector('.save-note')).toBeNull();
-
-    button.click();
-    harness.detectChanges();
-
-    expect(clean(el.querySelector('.save-note')!)).toBe(
-      'Saving designs is coming in the next release. For now, copy the link to keep your design.',
-    );
-    expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(writes).not.toHaveBeenCalled();
-    // http.verify() in afterEach fails on any request the press made.
-  });
-
-  it('ST07_AC3 the table outline is hidden from screen readers; the card reads heading, description, status', async () => {
-    await open('/tote-wall');
-    answer('tote-wall');
-
-    const card = el.querySelector('section.shopping')!;
-    expect(card.querySelector('.outline')!.getAttribute('aria-hidden')).toBe('true');
-    expect([...card.children].filter((c) => !c.hasAttribute('aria-hidden')).map((c) => c.tagName)).toEqual(['H2', 'P', 'SPAN']);
-  });
 });
