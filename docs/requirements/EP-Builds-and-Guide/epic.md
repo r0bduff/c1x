@@ -27,7 +27,7 @@ Everything the guide shows already comes out of one call. The build page makes t
 | Share link panel | EP-Plan-Page/ST-06 | Share from the build page |
 | Steps in phases with captions, checks, cautions, people, worked-on parts | EP-Plan-Engine/CR-21 (0.5) | Step text in the build page and the player |
 | Part letters | EP-Plan-Engine/CR-22 (0.5) | Cut list and USES lines |
-| Board layout and buy list in the configure response; sheets | EP-Cut-Optimizer/ST-01, ST-02 (0.5) | Cut list, cutting diagram, shopping summary |
+| Board layout and buy list in the configure response; sheets | EP-Cut-Optimizer/ST-01 (0.5), ST-02 (0.6) | Cut list, cutting diagram, shopping summary |
 | Step playback in the viewer ("Watch it build") | EP-Model-Viewer/CR-16 (0.5) | The step player's animation and highlighting |
 | Generic parts viewer | EP-Model-Viewer/ST-02, ST-06, ST-07 | Every 3D view on the build page and in the player |
 | Tip coffee card | EP-Home-and-About/ST-02 | The finish line's tip |
@@ -41,21 +41,23 @@ Everything the guide shows already comes out of one call. The build page makes t
 ## Stories
 | # | Story | Agent | Size | Release | Extends | Release plan item |
 |---|---|---|---|---|---|---|
-| ST-01 | [Build page: overview, cut list and cutting diagram](ST-01_Build-page-overview-cut-list-and-cutting-diagram.md) | Front end | M | 0.5.0 | PP ST-01, ST-04; Cut-Optimizer ST-01, ST-02; replaces Home's FIG_02 | 15, 23, 26 |
+| ST-01 | [Build page: overview, cut list and cutting diagram](ST-01_Build-page-overview-cut-list-and-cutting-diagram.md) | Front end | M | 0.5.0 (the diagram is a sample until ST-11) | PP ST-01, ST-04; Cut-Optimizer ST-01 | 15, 26 |
 | ST-02 | [Build page: steps, finish line and printing](ST-02_Build-page-steps-and-finish-line.md) | Front end | M | 0.5.0 | ST-01, PE CR-21, CR-22, MV CR-16, coffee card | 26, 36, 37, 78 |
 | ST-03 | [Step player](ST-03_Step-player.md) | Front end | M | 0.5.0 | MV CR-16 playback | 25 |
 | ST-04 | [Step progress and garage mode](ST-04_Step-progress-and-garage-mode.md) | Front end | S | 0.5.0 | ST-02, ST-03, SS CR-13 | 25, 34 |
-| ST-05 | [Story stick sheet](ST-05_Story-stick-sheet.md) | Front end | M | 0.5.0 (marks live with PE CR-28 in 0.6.0) | ST-01 | 38 |
+| ST-05 | [Story stick sheet](ST-05_Story-stick-sheet.md) | Front end | M | After 1.0 (Robert, 2026-12-15) | ST-01 | 38 |
 | ST-06 | [Step views and exploded offsets](ST-06_Step-views-and-exploded-offsets.md) | Back end | S | 0.6.0 | EP-Plan-Engine ST-03, CR-21 | 12, 27 |
 | ST-07 | [Exploded view and step camera views](ST-07_Exploded-view-and-step-camera.md) | Front end | M | 0.6.0 | EP-Model-Viewer ST-02, CR-16; ST-02, ST-03; fills PP CR-10's exploded still | 27 |
 | ST-08 | [PDF of your size, built on the server](ST-08_PDF-of-your-size.md) | Back end | M | 0.7.0 | Configure pipeline, CR-20; the download is wired by EP-Paid-Plans ST-03 | 35 |
 | ST-09 | [Pictures in the PDF](ST-09_PDF-pictures.md) | Back end | M | 0.7.0 | ST-08, ST-06 | 35 |
 | ST-10 | [Wall-hung plans in the guide: anchoring steps and load limits](ST-10_Wall-hung-plans-in-the-guide.md) | Front end | S | 0.6.0 | ST-02, ST-03, ST-04; EP-Plan-Engine CR-32 | 32 |
+| ST-11 | [Cutting diagram](ST-11_Cutting-diagram.md) | Front end | S | 0.6.0 | ST-01; Cut-Optimizer ST-01, ST-02; replaces Home's FIG_02 | 23, 53 |
 
 Notes:
 - **When the guide is live.** ST-01 Req 1: the build page, its links from the plan page and the step player are live for a plan once its configure response has step captions (PE CR-21) and a board layout (Cut-Optimizer ST-01). Before then they are UAT-only drafts. This replaces PP-D14's "no Plan → Build row until the guide exists" (PP-D15).
 - **Progress key.** `c1x-steps:<plan id>@<version>?<the address query>` (ST-04). Not a build id: there are no build records in 1.0.
-- **The story stick.** ST-05 draws whatever `storyStick` the engine sends; EP-Plan-Engine CR-28 (0.6.0) adds the tote wall's marks, so no tote-wall code lives in `web/`.
+- **The story stick** (ST-05 and EP-Plan-Engine CR-28) moved after 1.0 (Robert, 2026-12-15: "i dont really think the tote wall requires it anyway"). ST-01's link to it stays undrawn until then.
+- **The cutting diagram** moved to 0.6.0 (Robert, 2026-12-15): ST-01 draws a UAT-only sample in its place in 0.5.0 and ST-11 draws the real one, on the build page and Home.
 - **ST-08 and ST-09, the PDF.** `POST /api/v1/plans/{id}/pdf` with the same inputs as configure; QuestPDF's license is checked before merge. It answers 404 for anything CR-20 doesn't release, and EP-Paid-Plans ST-01's lock sits in front of it. Emailing it is EP-Paid-Plans ST-04 (sender `donotreply@cutonce.build`, Robert 2026-12-15).
 - **Merged in, not separate:** the tip card, the photo email link and the print stylesheet ride in ST-02.
 
@@ -70,7 +72,7 @@ Notes:
 |---|---|---|
 | `POST /api/v1/builds` with short ids, `GET /builds/{id}` | Not in 1.0 | Release plan item 85 moves build records after 1.0, with accounts. The address already holds the design (PP ST-04), so a link is the saved build. |
 | `GET /builds/{id}/guide` and a guide cache | Dropped | It would rebuild what the configure response already holds once 0.5 lands (steps, letters, board layout). Two sources of the same numbers is what decision 1 rules out. |
-| Plain v1 cut list and simple stock count in this epic | Done in 0.5 | EP-Cut-Optimizer/ST-01 and ST-02 put the layout and buy list in the configure response. |
+| Plain v1 cut list and simple stock count in this epic | Done in 0.5 and 0.6 | EP-Cut-Optimizer/ST-01 (0.5) and ST-02 (0.6) put the layout and buy list in the configure response. |
 | "Generate plans for my model" button | "Start building" link | No record to generate; the link carries the address. |
 | Progress keyed by build id | Keyed by plan, version and address | Same reason; matches the revised design. |
 | Step text: agent drafts, Robert edits (workflow to design) | Settled | CR-21: step text lives in each plan's generator; Robert edits it in the plan's change request. |

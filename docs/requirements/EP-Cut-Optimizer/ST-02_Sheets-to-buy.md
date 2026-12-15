@@ -6,7 +6,7 @@
 | Type | Story |
 | Agent | Back end |
 | Status | Tracked on the board |
-| Release | 0.5.0 |
+| Release | 0.6.0 (Robert, 2026-12-15: the cutting diagram moves to 0.6; the workbench, the first sheet plan, is 0.6) |
 | Depends on | EP-Plan-Engine/CR-23 (sheets as stock); ST-01 (the layout shape and kerf rules) |
 | Design refs | Release plan, Risks 4 (plywood diagram waits for 0.8); C1X plan writing guide §3 |
 

@@ -87,7 +87,7 @@ This story is complete when the default build returns its 25 steps in eight phas
 8. **Golden cases.** Every case gains its step titles in order. FC-GC-01 also gains its captions with numbers, once Robert confirms the wording and the case's sizes.
 9. **Version.** The plan stays `file-cabinet-workbench@1`: it has never been released, and no build of it is saved anywhere.
 10. **Plan content** (EP-Plan-Engine CR-27): `shortName`, glance facts, one assembly note per letter, tools (required or helpful, with a cheaper way where there is one), finishing and up to eight questions, written from this epic's decisions and the concept model's notes. No family or personal story, no invented specs (`[TBD]` until known), plain words.
-11. Not in this story: tools per step, right and wrong panels, dimension labels drawn in a step, finishing (waxing and sealing stay on the plan page's finishing list), and a load limit (FC-D25: free-standing, none in v1).
+11. Not in this story: tools per step, right and wrong panels, dimension labels drawn in a step, finishing (waxing and sealing stay on the plan page's finishing list), and a load limit (none on any plan, PRODUCT-RULES 21).
 
 ## Assumptions
 - ST-01 is merged: every part, letter and id exists.

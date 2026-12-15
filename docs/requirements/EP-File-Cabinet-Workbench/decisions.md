@@ -58,7 +58,7 @@ Symbols. Stock: `P` = 3/4 plywood real thickness (stock `plywood-3-4`), `Hb` = h
 | FC-D24 | **Camera view:** every step uses the plan's default view `(0.7, 0.45, 1)` until Robert sets others. | The concept has one view for the whole build. | From concept (epic Question 13) |
 
 ## Still open, not in any story yet
-- **Load limit:** none in v1 (FC-D25).
+- **Load limit:** none (FC-D25; no C1X plan states one, PRODUCT-RULES 21).
 - **Counter height warning:** none in v1 (FC-D25).
 
 | FC-D25 | **Robert's open questions settled (2026-12-15).** Robert: the workbench spec "exists" (his Dec 14 pick of 14 3/4 × 24 × 27 1/2 in pedestals is the default) and "you decide" for the rest. Calls: one cabinet size per unit, no catalog; ranges width 12 to 18, depth 18 to 30, height 24 to 30, cabinets per unit 1 to 4, station width 24 to 36, saw drop 2 to 6; top size and counter height derived only; plywood thickness 23/32 read from the stock (golden cases recomputed before Ready); the concept's build-up stands (FC-D6, FC-D8); `4x4` and `1x2` pine in 8 ft lengths; screws #8 wood screws, uncoated; hardboard screwed from the edges (FC-D23); saw bolted through the shelf at its base holes; two people for sliding in cabinets, the second unit and setting the units apart; no load limit and no counter height warning in v1 (it stands on the floor); step wording drafts stand; keep the drawer motion. | Robert is CTO for high-level calls only (2026-12-15). | Claude's call, delegated |
