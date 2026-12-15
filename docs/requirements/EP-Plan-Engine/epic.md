@@ -58,6 +58,10 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-17](CR-17_Plan-cards-and-coming-plans.md) | The plans list has what the cards need (→ ST-05, ST-08), for release 0.4.0 | Back end | Proposed |
 | [CR-18](CR-18_Typed-fractions-accepted.md) | Typed fractions are accepted (→ ST-04), for release 0.4.0 | Back end | Proposed |
 | [CR-19](CR-19_Collapsed-input-groups.md) | A plan can mark an input group as "More options" (→ ST-04, ST-08), for release 0.4.0 | Back end | Proposed |
+| [CR-20](CR-20_Unreleased-plans-stay-on-the-server.md) | Unreleased plans stay on the server (→ ST-05, ST-08, CR-17, CR-24), for release 0.5.0 | Back end | Backlog |
+| [CR-21](CR-21_Build-steps-in-phases-with-text.md) | Build steps in phases, with words (→ ST-03, ST-05, ST-08), for release 0.5.0 | Back end | Backlog |
+| [CR-22](CR-22_Part-letters.md) | Every part a builder makes has a letter (→ ST-03, ST-05), for release 0.5.0 | Back end | Backlog |
+| [CR-23](CR-23_Sheet-goods.md) | Plywood and other sheets as stock (→ ST-07), for release 0.5.0 | Back end | Backlog |
 | [CR-24](CR-24_Live-plans-only-with-card-facts.md) | The plans list holds only live plans, with the facts the cards show (→ CR-17), for release 0.4.0 | Back end | Backlog |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
