@@ -10,7 +10,7 @@
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model `c1x-research/concept-models/src/models/fold-down-bench.js` |
 
 ## Why
-The fold-down wall workbench is a full-depth bench that folds flat against the garage wall so the car still parks. It is C1X's first wall-hung plan and its first plan that moves: a hinged top and folding legs. Every fixed-size plan on the market makes the builder adapt it; this one sizes to the builder's wall, studs and working height. It is also the first test of the 0.6 engine's moving parts, wall inputs, load limit and anchoring step: if the bench needs anything plan-specific outside its own generator, the platform is wrong.
+The fold-down wall workbench is a full-depth bench that folds flat against the garage wall so the car still parks. It is C1X's first wall-hung plan and its first plan that moves: a hinged top and folding legs. Every fixed-size plan on the market makes the builder adapt it; this one sizes to the builder's wall, studs and working height. It is also the first test of the 0.6 engine's moving parts, wall inputs, wall-hung notice and anchoring step: if the bench needs anything plan-specific outside its own generator, the platform is wrong.
 
 ## Goals
 - `fold-down-bench@1` registered in the plan catalog as a paid $10 plan, shown in UAT and hidden on the live site until 1.0.

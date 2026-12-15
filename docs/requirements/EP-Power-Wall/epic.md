@@ -13,7 +13,7 @@
 The plan id `drill-battery-wall` is the one already announced in the catalog. Robert may rename it before it is built (Question 1); every file here uses it until then.
 
 ## Why
-The power tool and battery wall is the second plan and the first paid one. Drills hang by the handle through U-slots, chargers sit on a shelf with their cords out the side, and spare packs stand on a plain shelf below. It teaches two new skills: laying out repeated slots and hanging a loaded rack on studs with a French cleat. It is also the first wall-hung plan, so it is the first to carry a load limit and an anchoring step the builder can't skip.
+The power tool and battery wall is the second plan and the first paid one. Drills hang by the handle through U-slots, chargers sit on a shelf with their cords out the side, and spare packs stand on a plain shelf below. It teaches two new skills: laying out repeated slots and hanging a loaded rack on studs with a French cleat. It is also the first wall-hung plan, so it is the first to carry the wall-hung notice and an anchoring step the builder can't skip.
 
 ## Goals
 - `drill-battery-wall@1` registered as a paid plan, served by the existing endpoints, hidden live and shown in UAT.
