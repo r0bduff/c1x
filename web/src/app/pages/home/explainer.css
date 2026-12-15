@@ -1,0 +1,252 @@
+/* "How it works" and the Plan / Build band (EP-Home-and-About/ST-05). One breakpoint at 900 px. */
+:host {
+  display: block;
+}
+
+.eyebrow {
+  color: var(--orange-ink);
+}
+
+/* ---------- Intro ---------- */
+.intro {
+  max-width: 1320px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 80px 32px var(--space-64);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-40);
+}
+
+.intro-text {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.lead,
+.sub {
+  margin: 0;
+}
+
+.lead {
+  font-size: 24px;
+  line-height: 34px;
+}
+
+.sub {
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--graphite);
+}
+
+.big-h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.then {
+  color: var(--orange-ink);
+}
+
+/* ---------- The band ---------- */
+.band {
+  background: var(--paper-tint);
+}
+
+.band-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: var(--space-64) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+}
+
+.half {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-64);
+  align-items: center;
+}
+
+/* Build puts its figure on the left. */
+.build .half-fig {
+  order: -1;
+}
+
+.half-text,
+.half-fig {
+  min-width: 0;
+}
+
+.half-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+
+.big-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 96px;
+  line-height: 0.85;
+  color: var(--orange);
+}
+
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 44px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.half-text > p {
+  margin: 0;
+  max-width: 520px;
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.rows {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: var(--space-16);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+  font: 14px/20px var(--font-mono);
+  color: var(--graphite);
+}
+
+/* The dashed orange line with the charcoal pill on it. */
+.join {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  border-top: 2px dashed var(--orange);
+  margin-block: var(--space-8);
+}
+
+.pill {
+  position: relative;
+  top: -18px;
+  padding: 8px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--blade);
+  color: var(--paper);
+  font: 500 14px/20px var(--font-mono);
+  text-align: center;
+}
+
+/* ---------- Figures ---------- */
+.break {
+  margin: 0;
+  padding: var(--space-24) 0;
+  font: 14px/20px var(--font-mono);
+  color: var(--graphite);
+}
+
+.cuts {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.board rect {
+  fill: var(--pine);
+  stroke: var(--graphite);
+  stroke-width: 1px;
+}
+
+.rip {
+  stroke: var(--graphite);
+  stroke-width: 1px;
+}
+
+.cut line {
+  stroke: var(--cut-red);
+  stroke-width: 2px;
+  stroke-dasharray: 5 4;
+}
+
+.name text {
+  font: 500 12px/1 var(--font-mono);
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.name .off {
+  fill: var(--graphite);
+}
+
+/* ---------- Phones: text then figure, one column ---------- */
+@media (max-width: 899.98px) {
+  .intro {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-64) var(--space-24) var(--space-40);
+    gap: var(--space-24);
+  }
+
+  .lead {
+    font-size: 20px;
+    line-height: 30px;
+  }
+
+  .big-h2 {
+    font-size: 44px;
+    text-align: left;
+  }
+
+  .band-inner {
+    padding-inline: var(--space-24);
+  }
+
+  .half {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+
+  .build .half-fig {
+    order: 0;
+  }
+
+  .half-text .btn {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  /* FIG_02 shrinks to ~58% on a phone; bigger units keep its labels readable (rail rows are 20 units apart). */
+  .name text {
+    font-size: 16px;
+  }
+}

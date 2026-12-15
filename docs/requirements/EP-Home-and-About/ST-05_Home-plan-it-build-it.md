@@ -51,4 +51,14 @@ This story is complete when the home page, below the opener, shows the approved 
 2. The Build rows (cut list, cutting diagram, steps, progress, PDF) describe features that arrive in 0.5 to 0.7, so the live site will list them before they work. This story shows them as designed (HA-D13). Keep that, or hold the Build half back until the build guide ships?
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** A new `HomeExplainer` component (`web/src/app/pages/home/explainer.*`) placed first in Home's sheet, below the opener: the "How it works" intro and `h2`, the sand band (`--paper-tint`) with the Plan and Build halves, the dashed line and charcoal pill, and the two figures. Both rows lists are constants in the component (HA-D13), shown as a description list.
+
+- **FIG_01** reuses `FigureFrame` and `PlanDrawing` (EP-Drawings). Home hands it the opener's `shown()` build and the plan's front view (first view if none is `front`), so it redraws when the handle's answer lands and makes no request of its own. Its plain-words label is built from the engine's width and height text and the plan's name from the list (`Front elevation of the tote storage wall, 91 1/2 by 84 1/2 inches`), on a `role="group"` wrapper. A build that can't be drawn (or no list or plan) shows "The drawing is taking a break."; while loading the frame is left out so the message doesn't flash.
+- **FIG_02** is an inline SVG example (two boards: one cut into uprights, one ripped and cut into rails, red dashed cuts), in the same frame, captioned as specified. It carries only generic labels (Upright, Rail, Offcut), no sizes, since it is an example until EP-Cut-Optimizer replaces it.
+- The Build half has no button (HA-D13); the Plan button goes to `/plans`.
+
+**Left open by the story, decided here.** FIG_01's accessible name sits on a wrapper `div` (the frame has no label input); the drawing's own `svg` label still reads the view title and extent. The design's FIG_02 artwork wasn't available to read, so its drawing is my own simple version of the described layout. Both story Questions were taken as the story assumes (yes; keep the Build rows as designed).
+
+**Not done.** Nothing from the story. HA-D13 is still marked Proposed in `decisions.md`; I did not edit it.
+
+**Tests.** Unit (`pages/home/home.spec.ts`, describe "ST-05"): AC1 text and order, AC2 labels from the recorded TW-GC-01 build, AC3 a new answer redraws with no extra request (`http.verify`), AC4 failed build, AC5 ten rows and no "soon", AC6 no Build link and exact caption. Browser (`e2e/home-explainer.spec.ts`, phone and desktop): AC7 layout order per size, no sideways scroll at 360 and 375, 44 px button, clean console (the fixtures fail any console error); AC2, AC4, AC5, AC6 again in a real browser. Screenshots: `test-results/shots/{phone,desktop}-home-plan-build.png`.
