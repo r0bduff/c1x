@@ -83,6 +83,9 @@ jobs:
     needs: changes
     if: ${{ always() && ((github.event_name == 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true')) || (github.event_name != 'pull_request' && inputs.browser-tests)) }}
     runs-on: ubuntu-latest
+    # Playwright's own image has the browser and its system packages built in: no per-run apt download
+    # (it once took 9 of the job's 10 minutes). Keep the tag equal to @playwright/test in web/package-lock.json.
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -99,7 +102,6 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npx playwright test --project=${{ matrix.size }}
       - uses: actions/upload-artifact@v7
