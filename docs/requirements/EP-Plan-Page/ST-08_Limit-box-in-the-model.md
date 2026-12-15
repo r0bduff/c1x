@@ -47,4 +47,15 @@ This story is complete when setting a max height or max width draws a dashed lim
 (none — build agents add questions here and stop)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** The plan page turns each check that carries a `limit` into a viewer limit (`limits` in `plan.ts`: the engine's axis, value, label and valueText, plus `failed` when that check's status is `fail`) and hands it to the viewer's new `limits` input. The viewer's scene (`parts-scene.ts`) draws a faint plane (7%, orange, or red when any limit failed) at the back of the build and dashed edges (grey, or red when that limit's check failed): the height limit as the top edge, the width limit as the two side edges. Labels are HTML (`.limit` spans in `parts-viewer.ts`) showing the engine's `label` and `valueText` through `app-length`, moved onto their edges by the scene and kept inside the canvas. No limit means no box is built and no label shows.
+
+**Decisions the story left open.**
+- Box size: a limit sets its own axis; the other axis uses the build's extent, centred on the extent (width centred on the build, height from the floor).
+- The edges draw over the model (no depth test), so a red edge crosses the rack; the faint plane stays behind it. Labels sit on their edges (height: top edge middle; width: right edge middle) and are not hidden when the rack is in front, since they have their own backing.
+- Easing: a changed limit eases at the model's rate; a new limit appears at once; reduced motion jumps.
+- Depth limits (`axis` z) are ignored (story non-goal).
+- The 5th argument to `createPartsScene` holds the two limit label elements.
+
+**Not done / not checked.** AC7 is Robert's check in UAT. The box's colours are proved in unit tests (what the viewer is given) and screenshots; the browser tests read the labels (WebGL pixels aren't asserted). No recorded answer has a width limit, so AC3 is proved with a made-up answer in `plan.spec.ts`.
+
+**Tests.** ST08_AC1–AC5 in `web/src/app/pages/plan/plan.spec.ts` ("limit box"); ST08_AC6 (phone and desktop, red and grey, inside the frame, clear of the summary, no console errors) and AC4/AC5 (no label without a limit) in `web/e2e/limit-box.spec.ts`. "No tote-wall words in the page code" is the existing ST01_AC3 check in `scripts/viewer-generic.test.mjs`.

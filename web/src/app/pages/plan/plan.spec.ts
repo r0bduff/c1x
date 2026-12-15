@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { By, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
+import type { Axis, Check, ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
 import defaultJson from '../../../testing/fixtures/tote-wall-default.json';
 import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
@@ -405,6 +405,73 @@ describe('PlanPage', () => {
       expect(viewer()).toBe(before);
       expect(viewer()!.parts()).toEqual(threeByFour.parts);
       expect(viewer()!.extent()).toEqual(threeByFour.extent);
+    });
+
+    // EP-Plan-Page/ST-08: the limit box. The page hands the viewer each check's limit and whether that check failed.
+    describe('limit box', () => {
+      const limit = (axis: Axis, value: number, label: string) => ({
+        axis,
+        value,
+        valueText: `${value}"`,
+        label,
+      });
+      const check = (limitOf: Check['limit'], status: Check['status']): Check => ({
+        code: 'MADE_UP',
+        status,
+        title: 'Made up',
+        detail: null,
+        inputKey: null,
+        view: null,
+        limit: limitOf,
+        values: {},
+      });
+      /** The default build with these made-up checks. */
+      const withChecks = (...checks: Check[]): ConfigureResponse => ({ ...build, checks });
+      function change(answer: ConfigureResponse, text = '1') {
+        type(gap, text);
+        wait(SETTLE_MS);
+        reply(http.expectOne(configure), answer);
+      }
+
+      it('ST08_AC1 a check with a height limit gives the viewer a grey "Max height" limit', () => {
+        const height = limit('y', 70, 'Max height');
+        change(withChecks(check(height, 'ok')));
+
+        expect(viewer()!.limits()).toEqual([{ ...height, failed: false }]);
+      });
+
+      it('ST08_AC2 the recorded over-height build gives a failed limit, and the model is not dimmed', () => {
+        const failed = overHeight.checks.find((c) => c.status === 'fail' && c.limit)!;
+        change(overHeight);
+
+        expect(viewer()!.limits()).toEqual([{ ...failed.limit, failed: true }]);
+        expect(el.querySelector('.model')!.classList).not.toContain('stale');
+      });
+
+      it('ST08_AC3 with both limits and only the width check failed, only the width limit is failed', () => {
+        const height = limit('y', 90, 'Max height');
+        const width = limit('x', 60, 'Max width');
+        change(withChecks(check(height, 'ok'), check(width, 'fail')));
+
+        expect(viewer()!.limits()).toEqual([
+          { ...height, failed: false },
+          { ...width, failed: true },
+        ]);
+      });
+
+      it('ST08_AC4 a limit cleared by the next answer leaves no limits for the viewer', () => {
+        change(overHeight);
+        expect(viewer()!.limits()).toHaveLength(1);
+
+        change(build, '2');
+        expect(viewer()!.limits()).toEqual([]);
+      });
+
+      it('ST08_AC5 an answer whose checks carry no limit gives the viewer none', () => {
+        expect(build.checks.every((c) => !c.limit)).toBe(true);
+        expect(viewer()!.limits()).toEqual([]);
+        expect(el.querySelectorAll('app-parts-viewer .limit:not([hidden])')).toHaveLength(0);
+      });
     });
   });
 

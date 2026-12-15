@@ -114,6 +114,13 @@ export class PlanPage {
     const page = this.page();
     return page && page !== 'missing' ? (page.detail?.views ?? []) : [];
   });
+  /**
+   * Each size limit the engine's checks carry, for the model to draw as a box (ST-08). It is red when that check failed:
+   * the page compares nothing itself (PP-D13). A check with no limit adds none.
+   */
+  protected readonly limits = computed(() =>
+    (this.result()?.checks ?? []).flatMap((c) => (c.limit ? [{ ...c.limit, failed: c.status === 'fail' }] : [])),
+  );
   /** The API's single summary values, shown as one line. */
   protected readonly summary = computed(() => (this.result()?.summary ?? []).filter((v) => v.kind === 'single'));
 
