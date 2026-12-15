@@ -57,4 +57,8 @@ This change is complete when every card on `/plans` and Home is a single link sh
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `PlanCard` is one `a` (labelled by its name heading with `aria-labelledby`) holding the 3D still on the drafting grid (240 px, 280 px from 900 px wide), a price pill (orange "Free plan" / "Free", or an outline "$<price>"), the area and skill-and-time lines (Plans form only), the name heading (`h2` or `h3` by `level`; larger when `featured`), the blurb and a button look ("Plan your build" or "See the plan"). `PlanCards` now takes the plan list as an input (undefined = loading, empty = the quiet message) plus `form`, `level` and `featureFree`; its grid is one column, three from 900 px, and a featured item spans two. `plans/areas.ts` holds the area names and order (shared with ST-03). Removed: the `coming` state, `shop-drawing.ts`, the `PLAN_0n` label, the 85% panel, `/plan-cards-test` and the old card e2e file.
+
+**Decisions left open by the story.** The viewer's own hidden popup close button is still in the DOM inside the link; it is `hidden` in a still, so it is not reachable (the unit test excludes it). The site header's own "In the shop" rows and the shared `.chip-shop` style belong to the header and were left alone; the card's code, styles and tests have none.
+
+**Tests.** `plan-cards.spec.ts`: CR07_AC1 to AC4, and AC6 (the ST-01 AC3 to AC5 cases). AC5 by search of the repository. AC7 in `e2e/plans.spec.ts` (layout, 240/280 px picture, whole-card link by clicking the picture, no sideways scroll at 375 and 360).

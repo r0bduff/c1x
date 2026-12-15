@@ -1,22 +1,33 @@
 :host {
   display: block;
+  height: 100%;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  text-decoration: none;
 }
 
-/* The drafting-grid panel: strong lines every 120px, fine lines every 24px (as on the home opener). The left
-   padding leaves room for the vertical PLAN_NN label. */
-.panel {
+.card.free {
+  border-color: var(--blade);
+}
+
+/* The drafting-grid panel: strong lines every 120px, fine lines every 24px (as on the home opener). */
+.picture {
   position: relative;
+  flex: none;
+  height: 240px;
   box-sizing: border-box;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  padding: 20px 20px 16px 44px;
+  padding: 16px;
+  border-bottom: 1px solid var(--hairline);
   background-color: var(--paper);
   background-image:
     linear-gradient(var(--hairline) 1px, transparent 1px),
@@ -27,44 +38,87 @@
   background-position: -1px -1px;
 }
 
-/* A plan in the shop: the whole picture panel at 85% strength. The words below it are not dimmed. */
-.panel.shop {
-  opacity: 0.85;
+@media (min-width: 900px) {
+  .picture {
+    height: 280px;
+  }
 }
 
-.number {
+.pill {
   position: absolute;
-  left: 14px;
-  top: 20px;
+  z-index: 1;
+  left: 16px;
+  top: 16px;
+  padding: 4px 12px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
   font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 11px;
-  color: var(--orange-ink);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink);
 }
 
-/* The picture holds its 320:200 shape while the build loads, so nothing jumps when it arrives. */
-.picture {
-  position: relative;
-  aspect-ratio: 320 / 200;
+.pill-free {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--on-orange);
 }
 
 .text {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 12px;
   align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
 }
 
-h2 {
-  font-size: 40px;
+.area {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--graphite);
+}
+
+.name {
+  font-size: 32px;
   line-height: 0.95;
 }
 
-p {
+.featured .name {
+  font-size: 44px;
+}
+
+.blurb {
   margin: 0;
-  font-size: 17px;
-  line-height: 26px;
+  font-size: 16px;
+  line-height: 24px;
   color: var(--graphite);
+}
+
+.facts {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--graphite);
+}
+
+/* The button look sits at the bottom; hovering or focusing the whole link darkens it. */
+.look {
+  margin-top: auto;
+}
+
+.card:is(:hover, :focus-visible) .btn-orange {
+  background: var(--orange-ink);
+  color: var(--surface-raised);
+}
+
+.card:is(:hover, :focus-visible) .btn-outline {
+  background: var(--ink);
+  color: var(--surface-raised);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }

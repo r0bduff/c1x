@@ -1,6 +1,5 @@
-// EP-Home-and-About/ST-01: what the plan cards show for each kind of plan, and how they ask for it. Layout, the
-// still picture itself and the drawing surfaces are measured in the browser (e2e/plan-cards.spec.ts); jsdom has
-// neither layout nor WebGL, and here the viewer never counts as on screen, so nothing is drawn.
+// EP-Home-and-About/CR-07: what the plan cards show and how they ask for it. Layout, the still picture itself and the
+// drawing surfaces are measured in the browser (e2e/plan-cards.spec.ts); jsdom has neither layout nor WebGL.
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -15,20 +14,7 @@ import { PlanCards } from './plan-cards';
 
 const build = defaultJson as unknown as ConfigureResponse; // TW-GC-01, the default build
 const live = (plansJson as unknown as PlanSummary[])[0];
-const coming = (id: string, name: string): PlanSummary => ({
-  id,
-  version: 1,
-  name,
-  status: 'coming',
-  access: 'free',
-  category: 'Storage',
-  summary: 'Plan being drawn up now.',
-  area: 'workshop',
-  price: null,
-  skill: 'beginner',
-  skillText: 'Beginner',
-  time: 'One day',
-});
+const paid: PlanSummary = { ...live, id: 'paid-plan', name: 'Paid plan', access: 'paid', price: 10 };
 const down = { status: 502, statusText: 'Bad Gateway' };
 const configureUrl = `/api/v1/plans/${live.id}/configure`;
 
@@ -54,7 +40,6 @@ describe('Plan cards', () => {
     vi.unstubAllGlobals();
   });
 
-  /** Lets the cards' own effects and requests run until nothing is left waiting. */
   async function settle(fixture: ReturnType<typeof TestBed.createComponent<PlanCards>>) {
     for (let i = 0; i < 3; i++) {
       fixture.detectChanges();
@@ -62,13 +47,14 @@ describe('Plan cards', () => {
     }
   }
 
-  /** The cards, with the list answered by `list` (or a failure) and the tote wall's build by `configure`. */
-  async function render(list: PlanSummary[] | 'fail', configure?: ConfigureResponse | 'fail') {
+  /** The cards for `list` in `form`, with the tote wall's default build answered by `configure`. */
+  async function render(
+    list: PlanSummary[] | undefined,
+    { form = 'plans', configure }: { form?: 'plans' | 'home'; configure?: ConfigureResponse | 'fail' } = {},
+  ) {
     const fixture = TestBed.createComponent(PlanCards);
-    fixture.detectChanges();
-    const call = http.expectOne('/api/v1/plans');
-    if (list === 'fail') call.flush('down', down);
-    else call.flush(list);
+    fixture.componentRef.setInput('plans', list);
+    fixture.componentRef.setInput('form', form);
     await settle(fixture);
     if (configure) {
       const request = http.expectOne(configureUrl);
@@ -79,57 +65,57 @@ describe('Plan cards', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('ST01_AC1 a live plan shows its tag, name, summary, a button to its page and a picture of the default build', async () => {
-    const { fixture, el } = await render([live], build);
+  it('CR07_AC1 the Plans form shows the pill, area, name, summary, skill and time, button, and one link to the plan', async () => {
+    const { fixture, el } = await render([live], { configure: build });
     const card = el.querySelector('li')!;
 
-    expect(card.querySelector('.chip')!.textContent).toBe('Ready to plan');
+    expect(card.querySelector('.pill')!.textContent).toBe('Free plan');
+    expect(card.querySelector('.area')!.textContent).toBe('Garage and home');
     expect(card.querySelector('h2')!.textContent).toBe(live.name);
-    expect(card.querySelector('.text p')!.textContent).toBe(live.summary);
-    const button = card.querySelector('a')!;
-    expect(button.textContent).toContain('Plan your build');
-    expect(button.getAttribute('href')).toBe(`/${live.id}`);
-    expect(card.textContent).toContain('PLAN_01');
+    expect(card.querySelector('.blurb')!.textContent).toBe(live.summary);
+    expect(card.querySelector('.facts')!.textContent).toBe('Beginner · One weekend');
+    expect(card.querySelector('.look')!.textContent).toContain('Plan your build');
+    expect(card.querySelector('a')!.getAttribute('href')).toBe(`/${live.id}`);
     const viewer = fixture.debugElement.query(By.directive(PartsViewer));
     expect(viewer.componentInstance.parts()).toEqual(build.parts);
-    expect(viewer.componentInstance.extent()).toEqual(build.extent);
     expect(viewer.componentInstance.mode()).toBe('still');
-    expect(viewer.nativeElement.querySelector('canvas').getAttribute('aria-label')).toBe(`Model of the ${live.name}`);
+    expect(viewer.nativeElement.querySelector('canvas').getAttribute('aria-label')).toBe(
+      '3D model of the tote storage wall at its default size',
+    );
   });
 
-  it('ST01_AC2 a plan in the shop shows its tag, name, summary and a drawing, with no button or link', async () => {
-    const { el } = await render([
-      coming('drill-battery-wall', 'Power tool & battery rack'),
-      coming('file-cabinet-workbench', 'File cabinet workbench'),
-    ]);
-    const cards = [...el.querySelectorAll('li')];
-
-    expect(cards.map((c) => c.querySelector('.chip')!.textContent)).toEqual(['In the shop', 'In the shop']);
-    expect(cards.map((c) => c.querySelector('h2')!.textContent)).toEqual(['Power tool & battery rack', 'File cabinet workbench']);
-    expect(cards.map((c) => c.querySelector('.text p')!.textContent)).toEqual(['Plan being drawn up now.', 'Plan being drawn up now.']);
-    expect(cards.map((c) => c.textContent)).toEqual([expect.stringContaining('PLAN_01'), expect.stringContaining('PLAN_02')]);
-    expect(el.querySelectorAll('a, button')).toHaveLength(0);
-    expect(cards.map((c) => c.querySelector('svg')?.getAttribute('aria-label'))).toEqual([
-      expect.stringContaining('wall rack'),
-      expect.stringContaining('file cabinets'),
-    ]);
-    http.expectNone(configureUrl); // nothing to draw, so nothing is asked for
-  });
-
-  it('ST01_AC2 a plan in the shop with an id that has no drawing shows the grid panel with its name', async () => {
-    const { el } = await render([coming('something-new', 'Something new')]);
+  it('CR07_AC2 the Home form shows "Free" and the button, and no area or skill line', async () => {
+    const { el } = await render([live], { form: 'home', configure: build });
     const card = el.querySelector('li')!;
 
-    expect(card.querySelector('svg')).toBeNull();
-    expect(card.querySelector('.generic')!.textContent).toBe('Something new');
-    expect(card.querySelector('.chip')!.textContent).toBe('In the shop');
-    expect(card.querySelector('a')).toBeNull();
+    expect(card.querySelector('.pill')!.textContent).toBe('Free');
+    expect(card.querySelector('.name')!.textContent).toBe(live.name);
+    expect(card.querySelector('.look')!.textContent).toContain('Plan your build');
+    expect(card.querySelector('.area')).toBeNull();
+    expect(card.querySelector('.facts')).toBeNull();
   });
 
-  it('ST01_AC3 a default build the page already holds is not asked for again', async () => {
-    const service = TestBed.inject(PlansService);
-    service.defaultBuild(live.id).subscribe();
-    http.expectOne(configureUrl).flush(build); // the page's first reader (the Home opener, say)
+  it('CR07_AC3 a paid plan shows its price in the outline pill and "See the plan"', async () => {
+    const { el } = await render([paid]);
+    http.expectOne('/api/v1/plans/paid-plan/configure').flush(build);
+    const card = el.querySelector('li')!;
+
+    expect(card.querySelector('.pill')!.textContent).toBe('$10');
+    expect(card.querySelector('.pill')!.classList).not.toContain('pill-free');
+    expect(card.querySelector('.look')!.textContent).toContain('See the plan');
+  });
+
+  it('CR07_AC4 each card is exactly one link and has no button', async () => {
+    const { el } = await render([live], { configure: build });
+
+    expect(el.querySelectorAll('li a')).toHaveLength(1);
+    expect(el.querySelectorAll('button:not(.popup button)')).toHaveLength(0); // the viewer's popup is hidden in a still
+    expect(el.querySelector('a')!.getAttribute('aria-labelledby')).toBe(el.querySelector('h2')!.id);
+  });
+
+  it('CR07_AC6 (ST01_AC3) a default build the page already holds is not asked for again', async () => {
+    TestBed.inject(PlansService).defaultBuild(live.id).subscribe();
+    http.expectOne(configureUrl).flush(build);
 
     const { fixture } = await render([live]);
 
@@ -137,50 +123,44 @@ describe('Plan cards', () => {
     expect(fixture.debugElement.query(By.directive(PartsViewer)).componentInstance.parts()).toEqual(build.parts);
   });
 
-  it('ST01_AC4 when the plans list fails the area says so and nothing reaches the console', async () => {
+  it('CR07_AC6 (ST01_AC4) an empty list says the plans are taking a break; a list still loading holds its place', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { el } = await render('fail');
+    const empty = await render([]);
+    expect(empty.el.querySelector('li')).toBeNull();
+    expect(empty.el.textContent).toContain('The plans are taking a break. Try again in a moment.');
 
-    expect(el.querySelector('li')).toBeNull();
-    expect(el.textContent).toContain('The plans are taking a break. Try again in a moment.');
+    const loading = await render(undefined);
+    expect(loading.el.querySelector('.holding')!.getAttribute('aria-busy')).toBe('true');
     expect(log).not.toHaveBeenCalled();
     log.mockRestore();
   });
 
-  it('ST01_AC5 a live plan whose default build fails keeps its words and its button, and says the model is taking a break', async () => {
+  it('CR07_AC6 (ST01_AC5) a default build that fails keeps the words and the link, and the picture says so', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { el } = await render([live], 'fail');
+    const { el } = await render([live], { configure: 'fail' });
     const card = el.querySelector('li')!;
 
     expect(card.querySelector('h2')!.textContent).toBe(live.name);
-    expect(card.querySelector('.text p')!.textContent).toBe(live.summary);
     expect(card.querySelector('a')!.getAttribute('href')).toBe(`/${live.id}`);
     expect(card.textContent).toContain('The model is taking a break.');
     expect(log).not.toHaveBeenCalled();
     log.mockRestore();
   });
 
-  it('ST01_AC5 a default build the engine calls invalid is the same: the card stays, the picture says so', async () => {
-    const { el } = await render([live], { ...build, outcome: 'invalid', parts: [], extent: null });
-    const card = el.querySelector('li')!;
-
-    expect(card.querySelector('a')).not.toBeNull();
-    expect(card.textContent).toContain('The model is taking a break.');
+  it('CR07_AC6 (ST01_AC5) a build the engine calls invalid is the same', async () => {
+    const { el } = await render([live], { configure: { ...build, outcome: 'invalid', parts: [], extent: null } });
+    expect(el.textContent).toContain('The model is taking a break.');
+    expect(el.querySelector('a')).not.toBeNull();
   });
 
-  it('ST01 while the plans list loads the area holds its place, and the cards come in the list order', async () => {
+  it('CR07 featureFree spans only free plans', async () => {
     const fixture = TestBed.createComponent(PlanCards);
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.holding')!.getAttribute('aria-busy')).toBe('true');
-
-    http.expectOne('/api/v1/plans').flush([live, coming('a', 'A'), coming('b', 'B')]);
+    fixture.componentRef.setInput('plans', [live, paid]);
+    fixture.componentRef.setInput('featureFree', true);
     await settle(fixture);
-    http.expectOne(configureUrl).flush(build);
-    await settle(fixture);
+    http.match(() => true).forEach((r) => r.flush(build));
 
-    expect(el.querySelector('.holding')).toBeNull();
-    expect([...el.querySelectorAll('li h2')].map((h) => h.textContent)).toEqual([live.name, 'A', 'B']);
-    expect([...el.querySelectorAll('.number')].map((n) => n.textContent)).toEqual(['PLAN_01', 'PLAN_02', 'PLAN_03']);
+    const items = [...(fixture.nativeElement as HTMLElement).querySelectorAll('li')];
+    expect(items.map((li) => li.classList.contains('featured'))).toEqual([true, false]);
   });
 });
