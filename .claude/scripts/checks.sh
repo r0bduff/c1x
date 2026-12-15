@@ -52,6 +52,6 @@ if failed:
     print("\n".join(l[:220] for l in hits))
     sys.exit(1)
 head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-json.dump({"head": head, "tree": os.path.basename(logs), "createdAt": datetime.datetime.utcnow().isoformat() + "Z", "results": results}, open(receipt, "w"))
+json.dump({"head": head, "tree": os.path.basename(logs), "createdAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "results": results}, open(receipt, "w"))
 print(f"CHECKS: PASS {sum(r['status']=='pass' for r in results)}")
 PY
