@@ -128,6 +128,9 @@ More options</button>
         @for (n of noticesFor(i); track $index) {
           <p class="notice" role="status">{{ n.message }}</p>
         }
+        @for (e of errorsFor(i); track $index) {
+          <p class="error" role="alert">{{ e.message }}</p>
+        }
       </div>
     }
   </fieldset>

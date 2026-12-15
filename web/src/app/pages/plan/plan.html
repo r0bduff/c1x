@@ -28,7 +28,7 @@
 
     <div class="layout">
       <div class="column">
-        <section class="model" aria-label="Model">
+        <section class="model" aria-label="Model" [class.stale]="stale()">
           <div class="frame">
             @if (page()) {
               <app-parts-viewer
@@ -42,9 +42,23 @@
             @if (result()) {
               <span class="type-label frame-hint">Drag to turn</span>
             }
+            <!-- Always in the page, so the cue appearing moves nothing (ST-03 req 8). -->
+            <span class="type-label updating" role="status">{{ updating() ? 'Updating' : '' }}</span>
           </div>
           @if (summary()) {
             <p class="summary type-dimension">{{ summary() }}</p>
+          }
+          @if (stale()) {
+            <p class="stale-note">Showing your last working design</p>
+            @for (e of planErrors(); track $index) {
+              <p class="error" role="alert">{{ e.message }}</p>
+            }
+          }
+          @if (failed()) {
+            <div class="failed" role="alert">
+              <p>That update didn't go through.</p>
+              <button type="button" class="pill" (click)="retry()">Try again</button>
+            </div>
           }
         </section>
         @if (result(); as r) {
@@ -56,9 +70,11 @@
           <app-plan-settings
             class="settings card"
             [plan]="plan"
-            [(values)]="values"
-            [notices]="result()?.notices ?? []"
-            [reference]="result()?.reference ?? null"
+            [values]="values()"
+            (valuesChange)="change($event)"
+            [notices]="notices()"
+            [errors]="errors()"
+            [reference]="answer()?.reference ?? null"
           />
         }
         <!-- Checks (.checks, ST-05) go between the settings and the shopping list. -->

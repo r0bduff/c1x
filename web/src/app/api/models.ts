@@ -30,6 +30,8 @@ export type PlanInput = Schemas['InputDto'];
 export type InputGroup = Schemas['InputGroupDto'];
 /** What the engine did to a value it was sent (snapped, clamped, invalid, ignored), with the value it used. */
 export type InputNotice = Schemas['InputNoticeDto'];
+/** An error (the engine can't build it) or a warning, naming the input it is about when it is about one. */
+export type ValidationMessage = Schemas['ValidationMessageDto'];
 /** The catalogue rows the engine used for an answer, by catalogue and id. */
 export type ReferenceSnapshot = Schemas['ReferenceSnapshotDto'];
 /** One value the engine adds up for the build: a single number or a table (the tote wall's rail heights). */

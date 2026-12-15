@@ -1,5 +1,5 @@
 import { Component, Injector, afterNextRender, computed, inject, input, model, signal } from '@angular/core';
-import type { InputGroup, InputNotice, PlanDetail, PlanInput, ReferenceSnapshot } from '../api/models';
+import type { InputGroup, InputNotice, PlanDetail, PlanInput, ReferenceSnapshot, ValidationMessage } from '../api/models';
 import { CatalogFacts } from './catalog-facts';
 
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
@@ -27,6 +27,8 @@ export class PlanSettings {
   readonly values = model<Values>({});
   /** The engine's notices from its latest answer, each shown under the input it names. */
   readonly notices = input<InputNotice[]>([]);
+  /** The engine's errors from its latest answer, each shown under the input it names (ST-03 req 5). */
+  readonly errors = input<ValidationMessage[]>([]);
   /** The catalogue rows the latest answer used, shown under a catalogue select. */
   readonly reference = input<ReferenceSnapshot | null>(null);
 
@@ -63,6 +65,10 @@ export class PlanSettings {
 
   protected noticesFor(i: PlanInput): InputNotice[] {
     return this.notices().filter((n) => n.inputKey === i.key);
+  }
+
+  protected errorsFor(i: PlanInput): ValidationMessage[] {
+    return this.errors().filter((e) => e.inputKey === i.key);
   }
 
   protected options(i: Extract<PlanInput, { type: 'catalog-ref' }>) {
@@ -130,7 +136,7 @@ export class PlanSettings {
   /** An input not at its default, or with a notice, which keeps its collapsed group open so nothing is hidden. */
   private changed(group: InputGroup): boolean {
     const values = this.values();
-    const noticed = new Set(this.notices().map((n) => n.inputKey));
+    const noticed = new Set([...this.notices(), ...this.errors()].map((n) => n.inputKey));
     return this.plan().inputs.some(
       (i) => i.group === group.name && ((i.key in values && values[i.key] !== defaultText(i)) || noticed.has(i.key)),
     );
