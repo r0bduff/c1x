@@ -83,11 +83,16 @@ jobs:
     needs: changes
     if: ${{ always() && ((github.event_name == 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true')) || (github.event_name != 'pull_request' && inputs.browser-tests)) }}
     runs-on: ubuntu-latest
+    # Playwright's own image has the browser and its system packages built in: no per-run apt download
+    # (it once took 9 of the job's 10 minutes). Keep the tag equal to @playwright/test in web/package-lock.json.
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
     timeout-minutes: 10
     strategy:
       fail-fast: false
+      # Two shards per size: the 0.4 tests ran the phone job to 9.5 of its 10 minutes on one worker.
       matrix:
         size: [phone, desktop]
+        shard: [1, 2]
     defaults:
       run:
         working-directory: web
@@ -99,13 +104,12 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npx playwright test --project=${{ matrix.size }}
+      - run: npx playwright test --project=${{ matrix.size }} --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }} # screenshots of every screen, plus traces of any failure
         with:
-          name: browser-tests-${{ matrix.size }}
+          name: browser-tests-${{ matrix.size }}-${{ matrix.shard }}
           path: |
             web/test-results
             web/playwright-report
@@ -227,3 +231,15 @@ jobs:
         run: |
           docker compose -f docker-compose.uat.yml --env-file .env.uat logs app | tail -40 || true
           docker compose -f docker-compose.uat.yml --env-file .env.uat down -v || true
+
+  # The one check the release branch's protection requires (DF-002: a PR merged on a CI run older
+  # than its base). Matrix and skipped jobs change their check names, so they can't be required one by one.
+  ci-passed:
+    name: CI passed
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs: [changes, api, web, e2e, api-client, release-scripts, uat-stack]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped on purpose
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1

@@ -1,6 +1,7 @@
-import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
+import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subject, catchError, debounceTime, forkJoin, map, of, startWith, switchMap, takeUntil, tap } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
@@ -8,7 +9,7 @@ import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
-import { PlanSettings } from '../../settings/plan-settings';
+import { PlanSettings, defaultText } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
 
@@ -36,7 +37,9 @@ export const SETTLE_MS = 300;
 export class PlanPage {
   private readonly api = inject(PlansApi);
   private readonly plans = inject(PlansService);
-  private readonly planId$ = inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('planId')!));
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly planId$ = this.route.paramMap.pipe(map((params) => params.get('planId')!));
   /** Each change the person makes (and each "Try again"), with the values to send. */
   private readonly changes = new Subject<Values>();
 
@@ -130,6 +133,24 @@ export class PlanPage {
       else title.setTitle(page && this.name() ? `${this.name()} · C1X` : 'C1X'); // plain while a new id loads
     });
 
+    // ST-04 req 1-4: the address always holds the design on screen, defaults left out and unknown keys dropped. It
+    // replaces the current history entry, so Back leaves the page rather than stepping through each change.
+    effect(() => {
+      const answer = this.answer();
+      const detail = this.detail();
+      if (!answer || !detail) return;
+      const queryParams = Object.fromEntries(
+        Object.entries(answer.inputs).filter(([key, value]) => {
+          const input = detail.inputs.find((i) => i.key === key);
+          return input && value !== defaultText(input);
+        }),
+      );
+      // Not the router: its scroll restoration would send the page to the top after every change.
+      untracked(() =>
+        this.location.replaceState(this.location.path().split('?')[0], new URLSearchParams(queryParams).toString()),
+      );
+    });
+
     // ST-03 req 1: wait for the last of a burst of changes, then ask the engine. switchMap drops an older call when a
     // newer one starts, and takeUntil drops it as soon as a newer change arrives, so a late answer never wins.
     // A new plan id starts afresh, with no cue or failure carried over from the last plan.
@@ -179,9 +200,12 @@ export class PlanPage {
   }
 
   private load(id: string) {
+    // ST-04 req 3: the address's query is the starting values, sent as is; the engine's notices explain any change.
+    const query = this.route.snapshot.queryParamMap;
+    const inputs = Object.fromEntries(query.keys.map((key) => [key, query.get(key)!]));
     return forkJoin({
       detail: this.api.get(id).pipe(catchError(() => of<PlanDetail | null>(null))),
-      result: this.api.configure(id).pipe(
+      result: this.api.configure(id, query.keys.length ? { inputs } : {}).pipe(
         map((r): ConfigureResponse | null => (buildable(r) ? r : null)), // a first invalid answer is the empty state
         catchError(() => of(null)),
       ),

@@ -211,6 +211,9 @@ test('ST03_AC3 phone: Escape, a link tap and widening past 900 px each close the
   await opened();
   await page.setViewportSize({ width: 1000, height: 800 });
   await expect(header(page).getByRole('navigation', { name: 'Main' })).toBeVisible();
+  // The menu closes on the width change event, a frame later: wait for it before narrowing (#208, #247).
+  // By CSS, not role: at this width the Menu button is hidden, and getByRole skips hidden elements.
+  await expect(header(page).locator('button.menu-pill')).toHaveAttribute('aria-expanded', 'false');
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(menu()).toHaveAttribute('aria-expanded', 'false');
   await expect(planButton(page)).toBeHidden();

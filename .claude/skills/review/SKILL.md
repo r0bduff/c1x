@@ -39,7 +39,7 @@ deploys UAT on its own, and `ship-release` runs the whole-release review and smo
 | 1 | Pick the PR | none in In review → report and stop |
 | 2 | `review-code <pr> <tier>` | SENT BACK → `move-card <n> inProgress "<fix list>"`, stop. QUESTION → stop |
 | 3 | CI on the head commit | FAIL → see below |
-| 4 | Follow-ups | a follow-up card (`rules.md`, Follow-ups) for each should-fix not fixed |
+| 4 | Defects | for each bug too big to fix here, a defect file on this branch; its Ready card after step 5 (`rules.md`, Bugs found in review) |
 | 5 | Merge into the release branch | conflict or base moved → see below |
 | 6 | `move-card <n> uat` | LEFT TO CR-06 is fine: the deploy moves it |
 | 7 | Recap | — |
@@ -62,6 +62,8 @@ an open nor a merged PR has the card's line, report "nothing to review" and stop
 commit is the receipt (quote the check names). Failed → if your own fix in step 2 broke it, fix and
 push once more; otherwise `move-card <n> inProgress` with the failing check and its error lines, stop.
 
+**A red check is a bug, never a question for Robert (his rule, 2026-12-15).** If the failing check also fails on the release branch tip (not this PR's doing) and the fix is small, fix it on this PR's branch in the same review (a test that assumes one of something, a selector, a fixture) and say so in the PR. If it is big, write it up as a defect (`rules.md`, Bugs found in review) and move this card to In progress with a pointer to it; do not add the `question` label. The `question` label is only for a scope or product choice (see `rules.md`, Questions).
+
 ### 5. Merge into the release branch
 
 The review agent merges story and fix PRs into the release branch (Robert's decision, 2026-12-07);
@@ -70,7 +72,8 @@ final commit.
 - `gh pr merge <pr> --squash --delete-branch`. Keep the `Card: #<n>` line in the squash body
   (CR-06 reads merged PR bodies).
 - Conflict, or the release branch moved: update the branch from the release branch, push, wait for
-  CI again (step 3), then merge. Still conflicting → `move-card <n> inProgress` with what conflicts.
+  CI again (step 3), then merge. GitHub enforces this: `release/*` requires the branch to be up to date and
+  `CI passed` green, so a merge on a CI run older than the release tip is refused (DF-002). Still conflicting → `move-card <n> inProgress` with what conflicts.
 - Never merge into `main`.
 
 ### 7. Recap
@@ -79,7 +82,7 @@ final commit.
 MERGED into release/<version>: UAT deploys it as the next rc on its own
 - **<Outcome headline> (<EP>/<ST-NN>, #<n>).** <now / before>
 Review (<tier>)
-- <first review or re-review; ACs met k of k; code review findings and what happened to each; security check: passed / findings / not needed; follow-ups filed (pre-existing bugs marked): #...>
+- <first review or re-review; ACs met k of k; code review findings and what happened to each; security check: passed / findings / not needed; bugs fixed here; defects and follow-ups filed (pre-existing bugs marked): #...>
 CI
 - <each check: passed / failed>
 Steps the agent does
