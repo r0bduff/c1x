@@ -187,6 +187,17 @@ public class ConfigureTests
     }
 
     [Fact]
+    public async Task PlanPageST03_AC3_InchInputsComeBackAsATapeMeasureReadsThemToo()
+    {
+        var result = await Configure("""{ "inputs": { "width": "30.3", "shelves": "2" } }""");
+
+        Assert.Equal("30.5", result.GetProperty("inputs").Str("width"));   // still the value that is sent back
+        var text = result.GetProperty("inputText");
+        Assert.Equal("30 1/2", text.Str("width"));
+        Assert.False(text.TryGetProperty("shelves", out _));   // a count has no inch text
+    }
+
+    [Fact]
     public async Task ST08_Req3_JsonNumbersAreAcceptedLikeStrings()
     {
         var result = await Configure("""{ "inputs": { "width": 30.3, "shelves": 2 } }""");

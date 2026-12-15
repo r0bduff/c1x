@@ -261,6 +261,9 @@ export interface components {
             inputs: {
                 [key: string]: string;
             };
+            inputText: {
+                [key: string]: string;
+            };
             notices: components["schemas"]["InputNoticeDto"][];
             validation: components["schemas"]["ValidationMessageDto"][];
             checks: components["schemas"]["CheckDto"][];

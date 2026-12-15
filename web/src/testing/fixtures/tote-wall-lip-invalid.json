@@ -18,6 +18,14 @@
     "tote": "custom",
     "treatedBottom": "true"
   },
+  "inputText": {
+    "customDepth": "30",
+    "customHeight": "14",
+    "customLipHeight": "14",
+    "customRimOverhang": "1 1/4",
+    "customRimWidth": "20",
+    "gap": "1 1/2"
+  },
   "notices": [],
   "validation": [
     {

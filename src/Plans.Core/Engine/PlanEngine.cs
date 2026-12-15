@@ -63,6 +63,7 @@ public sealed class PlanEngine
         // 3. Clean the inputs (ST-04).
         var (inputs, notices) = InputNormalizer.Normalize(plan.Schema, raw, options);
         var canonical = inputs.ToCanonical();
+        var inputText = inputs.ToInchText();
 
         // 4. Look up the specs the plan will use: the snapshot (PE-D12).
         var reference = ResolveReference(plan, canonical);
@@ -74,12 +75,12 @@ public sealed class PlanEngine
         if (checks.Any(m => m is null))
             throw new InvalidOperationException($"{plan.Identity}: Validate returned a null message.");
         if (checks.Any(m => m.Severity == ValidationSeverity.Error))
-            return ConfigureResult.Invalid(plan.Identity, canonical, notices, checks, reference);
+            return ConfigureResult.Invalid(plan.Identity, canonical, notices, checks, reference) with { InputText = inputText };
 
         // 6. Generate.
         var result = plan.Generate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
-        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result);
+        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with { InputText = inputText };
     }
 
     /// <summary>

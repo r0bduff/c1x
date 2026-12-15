@@ -81,7 +81,7 @@ export const test = base.extend<{ noErrors: void }>({
             if (file) return route.fulfill({ path: join(recorded, file) });
             // shortcut: values with no recorded answer (a settings test stepping or typing) get the default build with
             // the sent values as the ones used, so the boxes keep them; record an answer when a test checks the model.
-            return route.fulfill({ json: { ...read(showcaseFiles['Default']), inputs: body.inputs } });
+            return route.fulfill({ json: { ...read(showcaseFiles['Default']), inputs: body.inputs, inputText: {} } });
           }
           errors.push(`No recorded response for ${call} (add it in e2e/fixtures.ts)`);
           return route.abort();

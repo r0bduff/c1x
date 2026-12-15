@@ -85,6 +85,14 @@ export class PlanPage {
    * to the engine, and each answer puts back the values the engine used (ST-03 req 3); ST-04 keeps it in the address.
    */
   protected readonly values = linkedSignal<Values>(() => this.answer()?.inputs ?? {});
+  /** The engine's tape-measure text (`1 1/2`) for each inch value it used, while the box still holds that value (AC3). */
+  protected readonly inputText = computed(() => {
+    const answer = this.answer();
+    const values = this.values();
+    return Object.fromEntries(
+      Object.entries(answer?.inputText ?? {}).filter(([key]) => values[key] === answer!.inputs[key]),
+    ) as Values;
+  });
   /**
    * The latest answer's notices and the errors that name an input, each shown under its input until the person
    * changes that input (ST-03 req 4).

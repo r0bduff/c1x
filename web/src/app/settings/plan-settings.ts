@@ -25,6 +25,8 @@ const DRAWN = new Set<PlanInput['type']>(['number', 'choice', 'bool', 'catalog-r
 export class PlanSettings {
   readonly plan = input.required<PlanDetail>();
   readonly values = model<Values>({});
+  /** The engine's text for a value, shown in its box in place of the value (`1 1/2` for `1.5`); + and − use the value. */
+  readonly inputText = input<Values>({});
   /** The engine's notices from its latest answer, each shown under the input it names. */
   readonly notices = input<InputNotice[]>([]);
   /** The engine's errors from its latest answer, each shown under the input it names (ST-03 req 5). */

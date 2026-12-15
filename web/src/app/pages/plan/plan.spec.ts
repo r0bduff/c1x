@@ -118,7 +118,9 @@ describe('PlanPage', () => {
     const boxes = [...el.querySelectorAll<HTMLInputElement>('app-plan-settings input[inputmode]')];
 
     expect(settings.values()).toEqual(build.inputs);
-    expect(boxes.map((b) => b.value)).toEqual(boxes.map((b) => build.inputs[b.id.replace('value-', '')]));
+    // Each box shows the engine's text for an inch value (`1 1/2`), else the value itself (ST-03.AC3).
+    const key = (b: HTMLInputElement) => b.id.replace('value-', '');
+    expect(boxes.map((b) => b.value)).toEqual(boxes.map((b) => build.inputText[key(b)] ?? build.inputs[key(b)]));
     el.querySelector<HTMLButtonElement>('app-plan-settings button.step[aria-label^="Increase"]')!.click();
     harness.detectChanges();
     expect(settings.values()).not.toEqual(build.inputs); // the page's values: ST-03 sends them, ST-04 keeps them
@@ -332,16 +334,20 @@ describe('PlanPage', () => {
       expect(clean(el.querySelector('.summary')!)).toBe(summaryOf(threeByFour));
     });
 
-    it("ST03_AC3 the engine's notice shows beside Gap, Gap shows the value it used, and the notice goes when Gap changes", () => {
+    it("ST03_AC3 the engine's notice shows beside Gap, Gap shows the value it used as 1 1/2, and the notice goes when Gap changes", () => {
       type(gap, snapped.notices[0].rawValue!);
       wait(SETTLE_MS);
       reply(http.expectOne(configure), snapped);
 
       const control = el.querySelector(`[data-key="${gap}"]`)!;
+      const box = () => el.querySelector<HTMLInputElement>(`#value-${gap}`)!;
       expect(clean(control.querySelector('.notice')!)).toBe(snapped.notices[0].message);
-      expect(el.querySelector<HTMLInputElement>(`#value-${gap}`)!.value).toBe(snapped.inputs[gap]);
+      expect(box().value).toBe('1 1/2'); // the engine's text for the 1.5 it used (TW-GC-07)
 
-      type(gap, '2');
+      // + steps from the value the engine used, not from the text: 1.5 → 1.75, shown as sent until the answer.
+      control.querySelector<HTMLButtonElement>('button.step[aria-label^="Increase"]')!.click();
+      harness.detectChanges();
+      expect(box().value).toBe('1.75');
       expect(el.querySelector(`[data-key="${gap}"] .notice`)).toBeNull();
     });
 

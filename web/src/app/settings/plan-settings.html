@@ -41,7 +41,7 @@ More options</button>
                   autocomplete="off"
                   [id]="'value-' + i.key"
                   [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
-                  [value]="text(i)"
+                  [value]="inputText()[i.key] ?? text(i)"
                   (change)="commit(i, $any($event.target).value)"
                   (keydown.enter)="commit(i, $any($event.target).value)"
                 />
