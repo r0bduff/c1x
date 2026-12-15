@@ -6,7 +6,7 @@ public interface IPlanCatalog
     /// <summary>The latest version of each plan, ordered by id. New builds always use the latest (design doc §5.7).</summary>
     IReadOnlyList<IPlanGenerator> List();
 
-    /// <summary>Every plan to list: live plans (latest version) and announced ones, by position then id (CR-17).</summary>
+    /// <summary>Every live plan (latest version), by position then id; announced plans are not listed (CR-17, CR-24).</summary>
     IReadOnlyList<PlanIdentity> Listed();
 
     /// <summary>The latest version of plan <paramref name="id"/>; null when there is no such plan.</summary>

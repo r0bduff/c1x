@@ -66,6 +66,7 @@ public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
     {
         Id = Id, Version = version, Name = "Test shelf", Status = PlanStatus.Live,
         Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+        Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };
 
     public InputSchema Schema { get; } = new([Width, Shelves, Finish, Tote, CustomToteHeight, CeilingHeight]);

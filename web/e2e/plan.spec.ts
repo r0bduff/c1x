@@ -23,14 +23,14 @@ test('ST01_AC1 the page shows the back link, the steps, the model, its hint and 
   await open(page);
 
   await expect(page.getByRole('link', { name: '← See all plans' })).toHaveAttribute('href', '/plans');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tote Wall');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tote storage wall');
   await expect(page.locator('ol li')).toHaveText(['1 Plan', '2 Build Coming soon']);
   await expect(page.locator('ol li[aria-current="step"]')).toHaveText('1 Plan');
   await expect(page.locator('ol a')).toHaveCount(0); // Build is not a link yet
   await expect(page.locator('.frame-hint')).toHaveText('Drag to turn');
   await expect(page.locator('.summary')).toHaveText('91 1/2" Wide · 20 Totes · 84 1/2" Tall · 31 1/2" Deep · 8 ft Boards');
   await expect(page.getByRole('button', { name: /^(3D|Front|Side)$/ })).toHaveCount(0);
-  await expect(page).toHaveTitle('Tote Wall · C1X');
+  await expect(page).toHaveTitle('Tote storage wall · C1X');
 });
 
 test('ST01_AC2 an address that is not a plan shows the 404 and asks for no plan', async ({ page }) => {

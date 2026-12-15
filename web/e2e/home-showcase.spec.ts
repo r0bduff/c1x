@@ -44,7 +44,7 @@ test('CR15_AC2 the model changes with each build, no caption names it, and the p
     await expect(page.locator('.opener')).not.toContainText(build.name);
   }
   // CR15_AC3 in the browser: the plan switcher's own caption is still there.
-  await expect(page.locator('.switcher .caption')).toHaveText('01 / 03 · Tote Wall');
+  await expect(page.locator('.switcher .caption')).toHaveText('01 / 03 · Tote storage wall');
 });
 
 // Not a check: two builds' pictures for the PR (e2e/README.md). Its own test, so a slow screenshot under load

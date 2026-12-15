@@ -17,6 +17,11 @@ const plan = (id: string, status: PlanSummary['status']): PlanSummary => ({
   access: 'free',
   category: 'Storage',
   summary: 'A plan made up for the tests.',
+  area: 'workshop',
+  price: null,
+  skill: 'beginner',
+  skillText: 'Beginner',
+  time: 'One day',
 });
 
 describe('SiteFooter', () => {

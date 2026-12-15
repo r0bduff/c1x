@@ -52,4 +52,12 @@ This change is complete when the list returns only the tote wall today, with its
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** The plans list now returns only plans whose status is live, by position. Announced plans stay registered (so the catalog still checks them), but they are left off the list, and their detail and configure still answer 404 like any unknown id. A plan's identity gains `Area` and `Skill` (enums in Core, sent as `garage-and-home`… and `beginner`, `beginner-plus`, `intermediate`), `Price` (whole dollars, null for free) and `Time` (1 to 40 characters). The list and detail send `area`, `price`, `skill`, `skillText` and `time`. The catalog refuses at startup a free plan with a price, a paid plan with no price or a price outside 1 to 999, a blank or over-long time, and an area or skill outside the lists, each message starting with the plan's id. The tote wall is "Tote storage wall" with the new blurb, beginner, "One weekend". The two announced plans take the design's names, blurbs, areas, prices ($10, $15), skills and times, and are paid.
+
+**Decisions left open by the story.**
+- Announced plans keep category "Storage" (the story didn't change it).
+- The skill display text ("Beginner", "Beginner+", "Intermediate") lives in the API's `DisplayText`, next to the other display text, not in Core.
+
+**Outside the back end (needed to keep the web checks green).** Regenerated `web/src/app/api/` (`openapi.json`, `schema.ts`). Added the five new fields to the typed samples in five web spec files and to `web/src/testing/fixtures/plans.json`; updated `tote-wall-plan.json` by hand to what the endpoint now returns (the fixture test confirms it matches). Web and browser tests that asserted the old name "Tote Wall" (and the home button text built from it) now say "Tote storage wall". No web code changed.
+
+**Tests.** `AnnouncedPlanTests` (core): AC1 (live only; a registered plan still "coming" is also left off), AC3 (paid priced 10 and free with none, by position), AC4 (paid with no price, free with a price, 0 and 1000 fail, 1 and 999 pass, blank time, 40 ok and 41 fails, area/skill outside the lists). `AnnouncedPlansApiTests` (real registrations): AC1 (one item with every fact), AC2 (not in the list; detail and configure 404 like an unknown id), AC5 (detail carries the same facts). AC5's OpenAPI and client part: the regenerated client compiles in the web build. AC6: all 830 core, 107 API tests pass; only name and summary assertions changed.

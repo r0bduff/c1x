@@ -543,7 +543,7 @@ test('ST04_AC3 keyboard: Enter on the toggle opens; Tab goes through the rows th
   await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
 
   await page.keyboard.press('Tab');
-  expect(await focused()).toBe('Tote WallReady'); // the plan's row (name and chip)
+  expect(await focused()).toBe('Tote storage wallReady'); // the plan's row (name and chip)
   await page.keyboard.press('Tab');
   expect(await focused()).toBe('All plans →');
   await page.keyboard.press('Tab');
@@ -635,7 +635,7 @@ test('ST04_AC6 phone: Menu lists Home, Plans, the plans with their chips, then A
             : el.textContent?.trim(),
         ),
     );
-  expect(order).toEqual(['Home', 'Plans', 'Tote Wall|Ready', 'About']);
+  expect(order).toEqual(['Home', 'Plans', 'Tote storage wall|Ready', 'About']);
   await expect(toggle(page)).toBeHidden();
   await expect(panel(page).locator('.all-plans')).toBeHidden();
 
@@ -671,7 +671,7 @@ test('ST04 at 360 px wide the open Menu with plans has no sideways scroll and no
   isMobile,
 }) => {
   test.skip(!isMobile, 'phone only');
-  await answerPlansWith(page, [plan('a', 'Power tool & battery rack', 'coming'), plan('b', 'Tote Wall')]);
+  await answerPlansWith(page, [plan('a', 'Power tool & battery rack', 'coming'), plan('b', 'Tote storage wall')]);
   await page.setViewportSize({ width: 360, height: 812 });
   await open(page, '/share');
   await showPlans(page, true);

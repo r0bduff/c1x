@@ -16,6 +16,11 @@ public sealed record PlanDetailDto(
     PlanAccess Access,
     string Category,
     string Summary,
+    PlanArea Area,
+    int? Price,
+    PlanSkill Skill,
+    string SkillText,
+    string Time,
     IReadOnlyList<InputDto> Inputs,
     IReadOnlyList<InputGroupDto> Groups,
     CatalogsDto Catalogs,
@@ -26,6 +31,7 @@ public sealed record PlanDetailDto(
     {
         var identity = plan.Identity;
         return new(identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary,
+            identity.Area, identity.Price, identity.Skill, DisplayText.For(identity.Skill), identity.Time,
             [.. plan.Schema.Inputs.Select(InputDto.From)],
             [.. plan.Schema.Groups.Select(g => new InputGroupDto(g.Name, g.Collapsed))],
             CatalogsDto.For(plan.Schema, referenceData),

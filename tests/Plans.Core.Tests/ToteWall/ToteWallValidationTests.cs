@@ -149,7 +149,7 @@ public class ToteWallValidationTests
         var identity = new ToteWallV1().Identity;
 
         Assert.Equal("tote-wall@1", identity.ToString());
-        Assert.Equal("Tote Wall", identity.Name);
+        Assert.Equal("Tote storage wall", identity.Name);
         Assert.Equal(PlanStatus.Live, identity.Status);
         Assert.Equal(PlanAccess.Free, identity.Access);
         Assert.Equal("Storage", identity.Category);

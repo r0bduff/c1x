@@ -1315,6 +1315,14 @@
         ],
         "type": "string"
       },
+      "PlanArea": {
+        "enum": [
+          "garage-and-home",
+          "workshop",
+          "garden-and-yard"
+        ],
+        "type": "string"
+      },
       "PlanDetailDto": {
         "required": [
           "id",
@@ -1324,6 +1332,11 @@
           "access",
           "category",
           "summary",
+          "area",
+          "price",
+          "skill",
+          "skillText",
+          "time",
           "inputs",
           "groups",
           "catalogs",
@@ -1352,6 +1365,25 @@
             "type": "string"
           },
           "summary": {
+            "type": "string"
+          },
+          "area": {
+            "$ref": "#/components/schemas/PlanArea"
+          },
+          "price": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/PlanSkill"
+          },
+          "skillText": {
+            "type": "string"
+          },
+          "time": {
             "type": "string"
           },
           "inputs": {
@@ -1399,6 +1431,14 @@
           }
         }
       },
+      "PlanSkill": {
+        "enum": [
+          "beginner",
+          "beginner-plus",
+          "intermediate"
+        ],
+        "type": "string"
+      },
       "PlanStatus": {
         "enum": [
           "live",
@@ -1414,7 +1454,12 @@
           "status",
           "access",
           "category",
-          "summary"
+          "summary",
+          "area",
+          "price",
+          "skill",
+          "skillText",
+          "time"
         ],
         "type": "object",
         "properties": {
@@ -1438,6 +1483,25 @@
             "type": "string"
           },
           "summary": {
+            "type": "string"
+          },
+          "area": {
+            "$ref": "#/components/schemas/PlanArea"
+          },
+          "price": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/PlanSkill"
+          },
+          "skillText": {
+            "type": "string"
+          },
+          "time": {
             "type": "string"
           }
         }

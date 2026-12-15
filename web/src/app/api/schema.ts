@@ -479,6 +479,8 @@ export interface components {
         PartRole: "cut" | "reference";
         /** @enum {string} */
         PlanAccess: "free" | "paid";
+        /** @enum {string} */
+        PlanArea: "garage-and-home" | "workshop" | "garden-and-yard";
         PlanDetailDto: {
             id: string;
             /** Format: int32 */
@@ -488,6 +490,12 @@ export interface components {
             access: components["schemas"]["PlanAccess"];
             category: string;
             summary: string;
+            area: components["schemas"]["PlanArea"];
+            /** Format: int32 */
+            price: null | number;
+            skill: components["schemas"]["PlanSkill"];
+            skillText: string;
+            time: string;
             inputs: components["schemas"]["InputDto"][];
             groups: components["schemas"]["InputGroupDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
@@ -500,6 +508,8 @@ export interface components {
             version: number;
         };
         /** @enum {string} */
+        PlanSkill: "beginner" | "beginner-plus" | "intermediate";
+        /** @enum {string} */
         PlanStatus: "live" | "coming";
         PlanSummaryDto: {
             id: string;
@@ -510,6 +520,12 @@ export interface components {
             access: components["schemas"]["PlanAccess"];
             category: string;
             summary: string;
+            area: components["schemas"]["PlanArea"];
+            /** Format: int32 */
+            price: null | number;
+            skill: components["schemas"]["PlanSkill"];
+            skillText: string;
+            time: string;
         };
         PlanViewDto: {
             id: string;

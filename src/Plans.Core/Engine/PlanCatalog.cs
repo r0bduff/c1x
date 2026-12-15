@@ -56,7 +56,9 @@ public sealed class PlanCatalog : IPlanCatalog
         foreach (var versions in registered.GroupBy(p => p.Identity.Id, StringComparer.Ordinal))
             _byId[versions.Key] = [.. versions.OrderByDescending(p => p.Identity.Version)];
 
+        // CR-24: announced plans stay registered but only live ones are listed.
         _listed = [.. _byId.Values.Select(versions => versions[0].Identity).Concat(teasers)
+            .Where(identity => identity.Status == PlanStatus.Live)
             .OrderBy(identity => identity.Position).ThenBy(identity => identity.Id, StringComparer.Ordinal)];
     }
 
@@ -146,6 +148,21 @@ public sealed class PlanCatalog : IPlanCatalog
 
         if (string.IsNullOrWhiteSpace(identity.Summary) || identity.Summary.Length > PlanIdentity.MaxSummaryLength)
             yield return $"Summary needs 1 to {PlanIdentity.MaxSummaryLength} characters (is {identity.Summary?.Length ?? 0}).";
+
+        if (!Enum.IsDefined(identity.Area))
+            yield return "Area isn't garage-and-home, workshop or garden-and-yard.";
+
+        if (!Enum.IsDefined(identity.Skill))
+            yield return "Skill isn't beginner, beginner-plus or intermediate.";
+
+        if (string.IsNullOrWhiteSpace(identity.Time) || identity.Time.Length > PlanIdentity.MaxTimeLength)
+            yield return $"Time needs 1 to {PlanIdentity.MaxTimeLength} characters (is {identity.Time?.Length ?? 0}).";
+
+        if (identity.Access == PlanAccess.Free && identity.Price is not null)
+            yield return $"A free plan has no price (is {identity.Price}).";
+
+        if (identity.Access == PlanAccess.Paid && identity.Price is not (>= 1 and <= PlanIdentity.MaxPrice))
+            yield return $"A paid plan needs a price of 1 to {PlanIdentity.MaxPrice} dollars (is {identity.Price?.ToString() ?? "missing"}).";
     }
 
     /// <summary>CR-17 Req 2: announced plans are teasers: the same identity checks, always coming, never sharing an id.</summary>

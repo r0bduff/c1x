@@ -17,6 +17,22 @@ public enum PlanAccess
     Paid,
 }
 
+/// <summary>Where a plan's project lives; the front end shows the display name (CR-24).</summary>
+public enum PlanArea
+{
+    GarageAndHome,
+    Workshop,
+    GardenAndYard,
+}
+
+/// <summary>How much woodworking a plan asks of the builder (CR-24).</summary>
+public enum PlanSkill
+{
+    Beginner,
+    BeginnerPlus,
+    Intermediate,
+}
+
 /// <summary>
 /// Who a plan is (ST-05 Req 1). <see cref="Id"/> and <see cref="Version"/> together name one
 /// immutable plan version (design doc §5.7): a change that alters outputs is a new version, and
@@ -44,6 +60,20 @@ public sealed record PlanIdentity
     public required string Summary { get; init; }
 
     public const int MaxSummaryLength = 140;
+
+    public required PlanArea Area { get; init; }
+
+    /// <summary>Whole US dollars, 1 to <see cref="MaxPrice"/>; null for a free plan, required for a paid one (CR-24).</summary>
+    public int? Price { get; init; }
+
+    public const int MaxPrice = 999;
+
+    public required PlanSkill Skill { get; init; }
+
+    /// <summary>How long the build takes, as one plain phrase of 1 to <see cref="MaxTimeLength"/> characters, e.g. "One weekend" (CR-24).</summary>
+    public required string Time { get; init; }
+
+    public const int MaxTimeLength = 40;
 
     /// <summary>Where the plan sits in the plans list, live and announced together; lowest first (CR-17).</summary>
     public required int Position { get; init; }

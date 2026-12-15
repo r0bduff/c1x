@@ -1,4 +1,5 @@
 using System.Globalization;
+using Plans.Core.Engine;
 using Plans.Core.Results;
 using Plans.Core.Units;
 
@@ -13,6 +14,14 @@ namespace Plans.Api.Contracts;
 public static class DisplayText
 {
     public static string Inches(decimal inches) => InchFormatter.Format(inches);
+
+    public static string For(PlanSkill skill) => skill switch
+    {
+        PlanSkill.Beginner => "Beginner",
+        PlanSkill.BeginnerPlus => "Beginner+",
+        PlanSkill.Intermediate => "Intermediate",
+        _ => throw new ArgumentOutOfRangeException(nameof(skill), skill, "Not a skill."),
+    };
 
     public static string For(decimal value, SummaryUnit unit) => unit switch
     {
