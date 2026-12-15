@@ -67,6 +67,7 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-26](CR-26_Size-panel-data-common-sizes-and-one-tap-fixes.md) | Common sizes and one-tap fixes on checks (→ CR-10, CR-16, ST-05, ST-08), for release 0.5.0 | Back end | Backlog |
 | [CR-27](CR-27_Plan-content-for-the-plan-and-build-pages.md) | Plan content: glance facts, short name, assembly notes, tools, finishing, questions (→ ST-05, ST-08, CR-21), for release 0.6.0 | Back end | Backlog |
 | [CR-28](CR-28_Story-stick-marks.md) | Story stick marks (→ ST-05, ST-08), for release 0.6.0 | Back end | Backlog |
+| [CR-29](CR-29_Catalogue-facts-for-any-plan.md) | Catalogue facts written out for any plan's choices (→ ST-07, ST-08; #213), for release 0.5.0 | Back end | Backlog |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

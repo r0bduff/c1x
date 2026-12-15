@@ -29,11 +29,11 @@ This change is complete when the tote wall's plan detail lists its four common s
 ## Requirements
 1. **Common sizes.** A plan may declare `CommonSizes`: a list of `{ Name, Label, Inputs }`. `Inputs` names only the inputs that make the size (for the tote wall, bays and rows); the page keeps every other value. `Label` is the plan's short text for the pill, written by the plan. Each entry must normalize without errors against the plan's schema (the plan's tests check this). A plan with none sends an empty list.
 2. **Tote wall sizes**, in this order (the design's four):
-   - Closet: bays 3, rows 4, label "3 × 4 · 12 totes"
-   - Default: bays 4, rows 5, label "4 × 5 · 20 totes"
-   - Garage: bays 5, rows 4, label "5 × 4 · 20 totes"
-   - Basement: bays 5, rows 5, label "5 × 5 · 25 totes"
-   The labels are the plan's text, but their tote counts must equal bays × rows; a test checks it.
+   - Closet: bays 3, rows 4, label "3 x 4, 12 totes"
+   - Default: bays 4, rows 5, label "4 x 5, 20 totes"
+   - Garage: bays 5, rows 4, label "5 x 4, 20 totes"
+   - Basement: bays 5, rows 5, label "5 x 5, 25 totes"
+   The labels are the plan's text, in plain ASCII like all API text (PE-D26), and their tote counts must equal bays × rows; a test checks it.
 3. **Fixes.** A check may carry `fix: { text, label, inputs }`: `text` one sentence saying what changes ("Drop to 4 rows to clear your 84" ceiling."), `label` the pill's words, two or three ("Drop a row"), `inputs` the values to set. Only a plan's own rule knows a fix, so a fix is set by the rule that raised the check, and only when configuring with `inputs` would clear that check without making the build fail. No fix on a pass, and none when no input change would clear it.
 4. **Tote wall fixes.**
    - `CEILING_EXCEEDED` (warn): drop rows one at a time from the current value until the height clears, down to the schema's minimum; `inputs` sets `rows`. If even the minimum doesn't clear, no fix.
