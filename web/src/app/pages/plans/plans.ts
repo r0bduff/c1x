@@ -1,0 +1,40 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { PlansService } from '../../core/plans.service';
+import { AREAS } from '../../plans/areas';
+import { PlanCards } from '../../plans/plan-cards';
+import type { PlanSummary } from '../../api/models';
+
+/** EP-Home-and-About/ST-03: every plan as a card, with an area filter. The list comes from the shared service. */
+@Component({
+  selector: 'app-plans-page',
+  imports: [PlanCards],
+  templateUrl: './plans.html',
+  styleUrl: './plans.css',
+})
+export class PlansPage {
+  /** Undefined while the list loads; empty when it failed. */
+  protected readonly all = toSignal(inject(PlansService).plans$);
+  protected readonly area = signal<PlanSummary['area'] | null>(null);
+
+  /** One button per area that holds a plan, in the design's order, with its count. */
+  protected readonly areas = computed(() =>
+    AREAS.map((a) => ({ ...a, count: (this.all() ?? []).filter((p) => p.area === a.id).length })).filter((a) => a.count),
+  );
+  protected readonly shown = computed(() => {
+    const area = this.area();
+    return area ? this.all()?.filter((p) => p.area === area) : this.all();
+  });
+  /** Nothing to filter when every plan is in one area (HA-D16). */
+  protected readonly filterable = computed(() => this.areas().length > 1);
+  protected readonly showing = computed(() => {
+    const n = this.shown()?.length ?? 0;
+    const chosen = this.areas().find((a) => a.id === this.area());
+    const what = chosen ? `${chosen.name.toLowerCase()} ` : '';
+    return `Showing ${chosen ? n : `all ${n}`} ${what}${n === 1 ? 'plan' : 'plans'}`;
+  });
+  protected readonly count = computed(() => {
+    const n = this.all()?.length;
+    return n ? `${n} ${n === 1 ? 'plan' : 'plans'}` : '';
+  });
+}

@@ -45,4 +45,8 @@ This story is complete when `/plans` lists every plan from the catalog as a card
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `/plans` (`PlansPage`, lazy route above `:planId`, title "Woodworking Plans · Cut Once"): the mono count, the only `h1`, the introduction, the "Show plans for" pill filter with counts and `aria-pressed`, the polite "Showing …" line, and `app-plan-cards` in the Plans form with free plans featured. The list is the shared `PlansService.plans$`; the page makes no request of its own. The count is empty while loading or failed. The filter and "Showing" line appear only when two or more areas hold a plan (so AC1's one plan shows neither).
+
+**Decisions left open.** Area names and order live in `plans/areas.ts`. "Showing" reads "Showing all N plans" for All and "Showing n <area in lower case> plan(s)" for an area. The filter row scrolls inside itself with `overflow-x: auto`.
+
+**Tests.** `pages/plans/plans.spec.ts` ST03_AC1 to AC5. `e2e/plans.spec.ts`: AC1/AC2 (card content, title, header link, click on the picture opens the plan), AC3 (filter), AC6 (three across with the free card two wide; one column and the scrolling filter row on a phone; 44 px targets; no sideways scroll at 375 and 360), plus the ST-01 one-request and at-most-one-drawing-surface checks on this page. Screenshots: `test-results/shots/{phone,desktop}-plans.png`.
