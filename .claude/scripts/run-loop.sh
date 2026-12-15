@@ -2,7 +2,7 @@
 # run-loop.sh - Story Stick build/review loop. Runs on Robert's PC (Git Bash on Windows).
 # Workers, each in its own worktree. The loop itself does every fixed step (claim, branch, push, PR,
 # card moves, CI wait, merge) and checks its result; each Claude session only builds or reviews:
-#   build-<i>  sent-back card (In progress, unclaimed), then the next Ready card no other worker holds:
+#   build-<i>  sent-back or stranded card (In progress, unclaimed or loop-claimed), then the next Ready card no other worker holds:
 #              claim, branch, headless session builds and commits (no board or PR work), the loop
 #              pushes, opens or updates the PR and moves the card to In review. No new commit = no
 #              progress: the claim is released and the card waits for the next builder.
@@ -138,12 +138,14 @@ review_effort() {  # review_effort <card> <pr>
   echo "$e"
 }
 
-sent_back() {  # sent_back <version> <questions> <held>: In progress, no "Claimed by"
+sent_back() {  # sent_back <version> <questions> <held>: In progress, unclaimed or claimed by the loop
   local n
   for n in $("${BOARD[@]}" list inProgress "$1"); do
     in_list "$n" "$2" && continue
     in_list "$n" "$3" && continue
-    [ -z "$("${BOARD[@]}" get "$n" "Claimed by")" ] && { echo "$n"; return; }
+    # A loop-* claim on a card no running worker holds is stranded (a worker that died or was killed
+    # mid-build, or a question Robert has since answered): pick it up rather than leave it forever.
+    case "$("${BOARD[@]}" get "$n" "Claimed by")" in ""|loop-*) echo "$n"; return ;; esac
   done
   return 0
 }
@@ -199,6 +201,7 @@ prepare_worktree() {  # a clean checkout of the release branch, apart from Rober
   if [ ! -e "$WORK/.git" ]; then
     git -C "$ROOT" worktree add -q --detach "$WORK" "origin/release/$version"
   fi
+  git -C "$WORK" merge --abort 2>/dev/null || true   # a session stopped mid-merge: stash and switch can't run over it
   if [ -n "$(git -C "$WORK" status --porcelain)" ]; then   # an earlier step's leftovers: keep them in a stash, don't stop
     git -C "$WORK" stash push -u -q -m "loop: leftovers $(date +%F-%H%M)" && say "stashed leftover changes in $WORK (git stash list)"
   fi
@@ -382,8 +385,9 @@ run_session() {  # run_session <kind> <n> <model> <effort> <prompt> [<system pro
     say "$1 #$2 on $3, effort $4${sid:+, resuming session $sid} (log: $log)"
     local resume=(); [ -n "$sid" ] && resume=(--resume "$sid")
     # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
-    # reaches claude.exe; MSYS2_ARG_CONV_EXCL="*" leaves every argument alone.
-    ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="*" \
+    # reaches claude.exe. Only the /review-code prompt starts with a slash; "*" would also reach every
+    # command the session runs (git, node, dotnet) and stop Git Bash converting their /c/... paths.
+    ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/review-code" \
         "${CLAUDE[@]}" -p "$prompt" ${resume[@]+"${resume[@]}"} ${extra[@]+"${extra[@]}"} --model "$3" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
         --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$1 #$2: session ended with exit $? (see its log)"
     log_usage "$log" "$1" "$2" "$3/$4"
@@ -416,16 +420,23 @@ run_build() {  # run_build "<cards>" <version>
   done
   pr="$(pr_for "$n" "$v")"
   # The branch: the PR's (a sent-back card), an earlier attempt's, or a new one off the release.
+  local start="origin/release/$v"
   if git -C "$WORK" ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-    git -C "$WORK" fetch -q origin "$branch" && git -C "$WORK" switch -q -C "$branch" FETCH_HEAD
-  else
-    git -C "$WORK" switch -q -C "$branch" "origin/release/$v"
+    git -C "$WORK" fetch -q origin "$branch"; start="$(git -C "$WORK" rev-parse FETCH_HEAD)"
   fi
+  # Local commits origin never got (a stop during a limit wait, a failed push, a killed worker) are
+  # carried on from, not reset away, when the local branch is ahead of the start point.
+  git -C "$WORK" merge-base --is-ancestor "$start" "refs/heads/$branch" 2>/dev/null && start="refs/heads/$branch"
+  # Git 2.44+ refuses -C on a branch another worktree has checked out (a worker killed mid-step).
+  git -C "$WORK" switch -q --ignore-other-worktrees -C "$branch" "$start"
   before="$(git -C "$WORK" rev-parse HEAD)"; rm -f "$WORK/.uat/pr-body.md"
   run_session build "$n" "$model" "$effort" \
     "Build card(s)$specs for release $v. Branch $branch is checked out here.${pr:+ This is a sent-back card: PR #$pr is open, and its latest comment from the loop or its latest REVIEW comment is the work.}" \
     "You are the build step of C1X's loop. Do steps 4 to 7 of .claude/skills/build/SKILL.md (read the work, implement, run-checks, implementation notes) under C1X's agent rules, then commit; every commit message ends with Card: #<n>. If the branch conflicts with origin/release/$v, merge that in and resolve it. Write the pull request body (the layout in .claude/skills/open-pr/SKILL.md step 5, without the Card and Spec lines) to .uat/pr-body.md. Do NOT claim the card, create branches, push, open or edit the PR, or move cards: the loop does each of those after you finish and checks your commits. If a choice is Robert's, use record-decision and stop without committing. Keep the shell in this folder: run commands elsewhere in a subshell, like (cd web && npx ng test)."
-  [ -n "$LIMIT_LOG" ] && { unclaim "$cards"; return; }   # stopped during a limit wait; the next build carries on from the worktree
+  if [ -n "$LIMIT_LOG" ]; then   # stopped during a limit wait: keep its commits on origin (no PR yet), so the next build carries on from them
+    [ "$(git -C "$WORK" rev-parse HEAD)" != "$before" ] && { git -C "$WORK" push -q origin "HEAD:refs/heads/$branch" || true; }
+    unclaim "$cards"; return
+  fi
   if [ "$(git -C "$WORK" rev-parse HEAD)" = "$before" ]; then
     [ -n "$(git -C "$WORK" status --porcelain)" ] && git -C "$WORK" stash push -u -q -m "loop: uncommitted work from build #$n $(date +%F-%H%M)" || true
     unclaim "$cards"; say "#$n: the build made no commit; card left In progress for the next builder"; return
@@ -477,6 +488,7 @@ run_review() {  # run_review <n> <version>
 }
 
 run_step() {  # run_step <kind> "<n> [<n>...]" <version>
+  LIMIT_LOG=""   # a step that ends before its session must not look like a limit stop
   if [ "$1" = review ]; then run_review "${2%% *}" "$3"; else run_build "$2" "$3"; fi
 }
 
@@ -522,6 +534,8 @@ loop() {  # loop <worker>
     rmdir "$STATE/pick.lock"
     prepare_worktree "$version"
     run_step "${step%% *}" "${step#* }" "$version"
+    # Let go of the branch (uncommitted changes stay), so another worker's switch or gh pr checkout can take it.
+    git -C "$WORK" switch -q --detach 2>/dev/null || true
     rm -f "$STATE/$WORKER/card"
     if [ -n "$LIMIT_LOG" ]; then continue; fi   # a limit wait that `stop` cut short: not a step
     last="$step"; steps=$((steps + 1))

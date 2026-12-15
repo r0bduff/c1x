@@ -152,4 +152,16 @@ grep -q -- '--resume sess-42' "$S/claude-calls" || fail "limit didn't resume the
 git --git-dir="$T/origin.git" show "refs/heads/story/EP-Demo/ST-01:half.txt" >/dev/null 2>&1 || fail "half-done work lost"
 ok "a build stopped by the usage limit resumes its own session and ships the half-done work"
 
+# 9. A worker killed mid-build leaves its card In progress, claimed by the loop, with a commit it never
+#    pushed. Another worker picks the card up and carries on from that commit instead of resetting it.
+#    (git branch -f also fails if a finished step left the branch checked out in its worktree.)
+git --git-dir="$T/origin.git" update-ref -d refs/heads/story/EP-Demo/ST-01; git fetch -q origin
+c=$(git commit-tree -p origin/release/0.4.0 -m "Unpushed. Card: #5" "origin/release/0.4.0^{tree}")
+git branch -f story/EP-Demo/ST-01 "$c" || fail "a finished step left the branch checked out"
+B set 5 Size S; B status 5 inProgress; B set 5 "Claimed by" loop-build-2
+STORY_STICK_MAX_STEPS=1 loop build-1
+[ "$(B get 5 Status)" = "In review" ] || fail "stranded card is '$(B get 5 Status)'"
+git --git-dir="$T/origin.git" merge-base --is-ancestor "$c" refs/heads/story/EP-Demo/ST-01 || fail "unpushed commit reset away"
+ok "a card stranded by a dead worker is rebuilt on top of its unpushed commit"
+
 echo "all flow checks passed"
