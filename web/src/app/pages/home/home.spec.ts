@@ -343,8 +343,9 @@ describe('Home opener', () => {
     expect(handle()!.getAttribute('aria-valuenow')).toBe('4');
     expect(viewer()!.extent()).toEqual(build.extent);
     expect(el.textContent).not.toContain(message);
-    press('ArrowRight'); // the failure was kept, so it is not asked again
-    expect(configures()).toHaveLength(0);
+    press('ArrowRight'); // a failure isn't kept: asking for 5 again tries again
+    answerBays(5);
+    expect(handle()!.getAttribute('aria-valuenow')).toBe('5');
   });
 
   it('ST04_AC6 a plan whose description did not load still shows its model, without a handle', () => {

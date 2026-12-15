@@ -33,7 +33,8 @@ export class PlansService {
   /**
    * A plan's build with these inputs (the rest at their defaults), asked for once per page load for each distinct
    * set and kept (EP-Home-and-About/ST-04). A caller that stops listening doesn't cancel the call, so a value asked
-   * for twice is never asked of the engine twice. A failed call is null, never an error.
+   * for twice is never asked of the engine twice. A failed call is null, never an error; a failed build with inputs
+   * is forgotten, so asking for that value again tries again (the default build keeps its one ask, ST-06.AC5).
    */
   buildWith(id: string, inputs: Record<string, string>): Observable<ConfigureResponse | null> {
     const some = Object.keys(inputs).length > 0;
@@ -41,7 +42,10 @@ export class PlansService {
     let build = this.builds.get(key);
     if (!build) {
       build = this.api.configure(id, some ? { inputs } : {}).pipe(
-        catchError(() => of(null)),
+        catchError(() => {
+          if (some) this.builds.delete(key);
+          return of(null);
+        }),
         shareReplay(1),
       );
       this.builds.set(key, build);
