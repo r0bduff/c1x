@@ -58,6 +58,7 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-17](CR-17_Plan-cards-and-coming-plans.md) | The plans list has what the cards need (→ ST-05, ST-08), for release 0.4.0 | Back end | Proposed |
 | [CR-18](CR-18_Typed-fractions-accepted.md) | Typed fractions are accepted (→ ST-04), for release 0.4.0 | Back end | Proposed |
 | [CR-19](CR-19_Collapsed-input-groups.md) | A plan can mark an input group as "More options" (→ ST-04, ST-08), for release 0.4.0 | Back end | Proposed |
+| [CR-24](CR-24_Live-plans-only-with-card-facts.md) | The plans list holds only live plans, with the facts the cards show (→ CR-17), for release 0.4.0 | Back end | Backlog |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

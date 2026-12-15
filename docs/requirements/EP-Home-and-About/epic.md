@@ -52,9 +52,10 @@ Story IDs in those epics are not known yet; "Depends on" lines name the epic and
 | [ST-01](ST-01_Plan-cards.md) | Plan cards | Front end | M | Draft (needs EP-Plan-Engine/CR-17, EP-Site-Shell ST-03 and tokens) |
 | [ST-02](ST-02_About-page.md) | About page and coffee card | Front end | S | Draft (needs EP-Site-Shell header and footer) |
 | [ST-03](ST-03_Plans-page.md) | Plans page | Front end | S | Draft (needs ST-01) |
-| [ST-04](ST-04_Home-opener.md) | Home opener: "Build it to fit." | Front end | M | Draft (needs EP-Site-Shell header) |
+| [ST-04](ST-04_Home-opener.md) | Home opener: "Build it to fit." with a wall you can resize | Front end | M | Draft (needs EP-Site-Shell header) |
 | [ST-05](ST-05_Home-plan-it-build-it.md) | Home: "Plan it. Then build it." | Front end | M | Draft (needs Drawings part 1 elevation figure) |
 | [ST-06](ST-06_Home-plans-and-about.md) | Home: plan cards, About teaser, and the retired strips | Front end | S | Draft (needs ST-01, ST-02) |
+| [CR-07](CR-07_Plan-cards-to-the-revised-design.md) | Plan cards to the revised design (→ ST-01) | Front end | M | Backlog (needs EP-Plan-Engine/CR-24) |
 
 Build order: EP-Plan-Engine/CR-17 → ST-01 → ST-03; ST-02 and ST-04 can run alongside; ST-05 once the elevation figure exists; ST-06 last. No golden cases: this epic has no calculations (figure numbers are checked against EP-Tote-Wall TW-GC-01).
 
