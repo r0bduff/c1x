@@ -8,14 +8,20 @@ import type { Extent, Part } from '../api/models';
 import { Dimension, FOV, cameraDistance, dimensionLines } from './framing';
 import { ModelStage } from './model-stage';
 import { Look, createLook } from './part-shapes';
-import { ViewerMode, ViewerPreset } from './viewer-types';
+import { ViewerLimit, ViewerMode, ViewerPreset } from './viewer-types';
 
 // three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
 const COLORS = {
   dimension: 0xf47a3c, // --orange
   gridMajor: 0xd9d7d0, // --hairline
   gridMinor: 0xe8e6e0,
+  limit: 0x55575b, // --graphite: a limit edge that fits
+  failed: 0xe8192c, // --cut-red: a limit edge (and the plane) that doesn't
 };
+const LIMIT_PLANE_OPACITY = 0.07; // a faint tint (ST-08)
+const LIMIT_EASE = 0.15; // per frame, like the model's own easing
+type LimitAxis = 'x' | 'y';
+const LIMIT_AXES: LimitAxis[] = ['x', 'y'];
 
 const AUTO_SPIN = 0.18; // radians per second
 const START_ANGLE = -0.5;
@@ -48,6 +54,8 @@ export interface PartsScene {
    */
   setParts(parts: Part[], extent: Extent | null): void;
   setView(preset: ViewerPreset): void;
+  /** The size limits to draw as a box behind the model (ST-08); none (or only depth) clears it. */
+  setLimits(limits: ViewerLimit[]): void;
   /** `still` mode: the finished build as a PNG data URL, drawn once at the 3D view. Call it before `dispose`. */
   snapshot(): string;
   /** Sideways shift in inches (home desktop: 48, phones: 0). Eases into place. */
@@ -84,12 +92,14 @@ const TAP_SLOP = 10;
  * `labels` are the page elements holding each dimension's text; the scene only moves them onto their lines.
  * The home hero draws just the width line; the configurator draws all three, by view (ST-09, MV-D14).
  * In `drag` mode a tap on a container slides it out and `tap.picked` hears about it (ST-10); the hero has no taps.
+ * `limitLabels` hold the text of the width (x) and height (y) limits, moved onto their edges (ST-08).
  */
 export function createPartsScene(
   canvas: HTMLCanvasElement,
   mode: ViewerMode,
   labels: Record<Dimension, HTMLElement>,
   tap: TapTarget,
+  limitLabels: Record<LimitAxis, HTMLElement>,
 ): PartsScene {
   const still = mode === 'still';
   // A still lands its build in one frame, whatever the person's motion setting.
@@ -130,6 +140,88 @@ export function createPartsScene(
     lines[d] = { points, geometry, object, middle: new THREE.Vector3() };
   }
 
+  // The limit box (ST-08): a faint plane at the back of the build with dashed edges at the width and height limits,
+  // built the first time a limit arrives so a plan with none runs none of this. `shown` is each limit's value as drawn:
+  // it eases to the engine's value (a new one appears at once).
+  let limits: (ViewerLimit & { axis: LimitAxis })[] = [];
+  const shown: Partial<Record<LimitAxis, number>> = {};
+  let box: { group: THREE.Group; plane: THREE.Mesh; edges: Record<LimitAxis, THREE.LineSegments> } | undefined;
+
+  function buildBox() {
+    const group = new THREE.Group();
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: LIMIT_PLANE_OPACITY, depthWrite: false, side: THREE.DoubleSide }),
+    );
+    group.add(plane);
+    const edge = (count: number) => {
+      const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+      // Drawn over the build, not hidden by it: an edge crossing the model is the point (ST-08).
+      const line = new THREE.LineSegments(geometry, new THREE.LineDashedMaterial({ dashSize: 3, gapSize: 2, depthTest: false }));
+      line.renderOrder = 1;
+      line.frustumCulled = false; // its bounds are never recomputed as it moves
+      group.add(line);
+      return line;
+    };
+    model.add(group);
+    return { group, plane, edges: { x: edge(4), y: edge(2) } };
+  }
+
+  function setLimits(next: ViewerLimit[]): void {
+    limits = next.filter((l): l is ViewerLimit & { axis: LimitAxis } => l.axis !== 'z');
+    for (const a of LIMIT_AXES) {
+      const value = limits.find((l) => l.axis === a)?.value;
+      if (value === undefined) delete shown[a];
+      else if (reduced || shown[a] === undefined) shown[a] = value;
+    }
+    place();
+  }
+
+  function easeLimits(): void {
+    for (const l of limits) {
+      const now = shown[l.axis] ?? l.value;
+      shown[l.axis] = Math.abs(l.value - now) < 0.01 ? l.value : now + (l.value - now) * LIMIT_EASE;
+    }
+  }
+
+  function placeLimits(): void {
+    const f = stage.framing;
+    for (const a of LIMIT_AXES) limitLabels[a].style.visibility = 'hidden'; // placeLimitLabels shows the ones in view
+    if (!f || limits.length === 0) {
+      if (box) box.group.visible = false; // no box is built for a plan with no limits
+      return;
+    }
+    box ??= buildBox();
+    const left = f.centre.x - (shown.x ?? f.max.x - f.min.x) / 2;
+    const right = f.centre.x + (shown.x ?? f.max.x - f.min.x) / 2;
+    const bottom = f.min.y;
+    const top = shown.y ?? f.max.y;
+    const z = f.min.z;
+    const failed = (a: LimitAxis) => limits.some((l) => l.axis === a && l.failed);
+    const edgeColour = (a: LimitAxis) => (failed(a) ? COLORS.failed : COLORS.limit);
+
+    box.group.visible = true;
+    box.plane.position.set((left + right) / 2, (bottom + top) / 2, z);
+    box.plane.scale.set(right - left, top - bottom, 1);
+    (box.plane.material as THREE.MeshBasicMaterial).color.set(failed('x') || failed('y') ? COLORS.failed : COLORS.dimension);
+    const set = (line: THREE.LineSegments, points: number[][]) => {
+      const position = line.geometry.getAttribute('position') as THREE.BufferAttribute;
+      points.forEach((p, i) => position.setXYZ(i, p[0], p[1], z));
+      position.needsUpdate = true;
+      line.computeLineDistances(); // a dashed line needs its lengths to know where the gaps go
+    };
+    set(box.edges.x, [[left, bottom], [left, top], [right, bottom], [right, top]]);
+    set(box.edges.y, [[left, top], [right, top]]);
+    for (const a of LIMIT_AXES) {
+      box.edges[a].visible = shown[a] !== undefined;
+      (box.edges[a].material as THREE.LineDashedMaterial).color.set(edgeColour(a));
+    }
+    // Where each label sits: the height's at the middle of its top edge, the width's halfway up its right edge.
+    limitAt.x.set(right, (bottom + top) / 2, z);
+    limitAt.y.set((left + right) / 2, top, z);
+  }
+  const limitAt: Record<LimitAxis, THREE.Vector3> = { x: new THREE.Vector3(), y: new THREE.Vector3() };
+
   function setParts(list: Part[], extent: Extent | null): void {
     pulledId = null; // the stage's new parts start in place; the page closes its pop-up itself
     stage.setParts(list, extent, performance.now());
@@ -150,6 +242,7 @@ export function createPartsScene(
       lines[d].points.needsUpdate = true;
       lines[d].middle.set((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
     }
+    placeLimits();
     if (!f) return;
     model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
     // Pull back far enough to keep the whole build in frame at any aspect ratio (narrow screens pull back).
@@ -327,6 +420,7 @@ export function createPartsScene(
     if (!visible || document.hidden) return;
 
     stage.tick(now);
+    easeLimits();
     place();
 
     let target = angle + extra;
@@ -396,13 +490,30 @@ export function createPartsScene(
       const behind = mode === 'drag' && raycaster.intersectObjects(blockers, false).length > 0;
       label.style.visibility = behind ? 'hidden' : 'visible';
       if (behind) continue;
-      onScreen.copy(world).project(camera);
-      const halfW = label.offsetWidth / 2;
-      const halfH = label.offsetHeight / 2;
-      const x = Math.min(Math.max(((onScreen.x + 1) / 2) * canvas.clientWidth, halfW), canvas.clientWidth - halfW);
-      const y = Math.min(Math.max(((1 - onScreen.y) / 2) * canvas.clientHeight, halfH), canvas.clientHeight - halfH);
-      label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-      label.style.opacity = String(rig.scale.x); // fades with the model when it's scaled away
+      putLabel(label, world);
+    }
+    placeLimitLabels();
+  }
+
+  // The label centred on a point in the world, kept inside the canvas, and faded with the model.
+  function putLabel(label: HTMLElement, at: THREE.Vector3): void {
+    onScreen.copy(at).project(camera);
+    const halfW = label.offsetWidth / 2;
+    const halfH = label.offsetHeight / 2;
+    const x = Math.min(Math.max(((onScreen.x + 1) / 2) * canvas.clientWidth, halfW), canvas.clientWidth - halfW);
+    const y = Math.min(Math.max(((1 - onScreen.y) / 2) * canvas.clientHeight, halfH), canvas.clientHeight - halfH);
+    label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    label.style.opacity = String(rig.scale.x); // fades with the model when it's scaled away
+  }
+
+  // The limit labels (ST-08) sit on their edges and show whenever their limit is drawn. The edges are behind the build,
+  // so unlike the dimension labels they aren't hidden when the model is in front (they carry their own backing).
+  function placeLimitLabels(): void {
+    if (!box?.group.visible) return;
+    for (const a of LIMIT_AXES) {
+      if (shown[a] === undefined) continue;
+      limitLabels[a].style.visibility = 'visible';
+      putLabel(limitLabels[a], model.localToWorld(world.copy(limitAt[a])));
     }
   }
   if (!still) frame = requestAnimationFrame(tick); // a still is drawn once, by `snapshot`
@@ -436,6 +547,7 @@ export function createPartsScene(
       const b = screenBox(id);
       return b && { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
     },
+    setLimits,
     setView(preset) {
       touched = true;
       extra = 0;
@@ -456,6 +568,12 @@ export function createPartsScene(
       canvas.removeEventListener('pointerleave', onLeave);
       stage.dispose();
       DIMENSIONS.forEach((d) => lines[d].geometry.dispose());
+      box?.group.traverse((o) => {
+        if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
+          o.geometry.dispose();
+          (o.material as THREE.Material).dispose();
+        }
+      });
       look.dispose();
       dimensionMaterial.dispose();
       renderer.dispose();

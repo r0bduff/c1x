@@ -18,7 +18,7 @@ import type { Axis, Extent, Part } from '../api/models';
 import { Length } from '../length/length';
 import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
-import { ViewerMode, ViewerPreset } from './viewer-types';
+import { ViewerLimit, ViewerMode, ViewerPreset } from './viewer-types';
 
 /** What the pop-up says about a pulled-out container: its name and its three sizes, as the API's texts. */
 interface Popup {
@@ -56,6 +56,12 @@ interface Popup {
          that aren't showing. Hidden from screen readers: the page's summary says the same. -->
     @for (d of dimensions; track d) {
       <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty() || mode() === 'still'"><app-length [text]="text(d)" /></span>
+    }
+    <!-- ST-08: the width (x) then height (y) limit labels, in the engine's words; the scene puts each on its edge. -->
+    @for (a of limitAxes; track a) {
+      <span #limitLabel class="limit type-dimension" aria-hidden="true" [class.failed]="limit(a)?.failed" [hidden]="empty() || !limit(a)"
+        >{{ limit(a)?.label }} <app-length [text]="limit(a)?.valueText ?? ''"
+      /></span>
     }
     <!-- ST-10: what a tapped container is. The scene places it beside the part (a bottom sheet on phones, by CSS). -->
     <div #popup class="popup" role="dialog" [attr.aria-label]="open()?.name" [hidden]="!open()">
@@ -95,7 +101,8 @@ interface Popup {
       height: 100%;
       object-fit: contain;
     }
-    .dimension {
+    .dimension,
+    .limit {
       position: absolute;
       top: 0;
       left: 0;
@@ -109,8 +116,16 @@ interface Popup {
       border-radius: var(--radius-pill);
       padding: 0 var(--space-8);
     }
-    .dimension[hidden] {
+    .dimension[hidden],
+    .limit[hidden] {
       display: none;
+    }
+    .limit {
+      color: var(--graphite);
+    }
+    .limit.failed {
+      color: var(--error-ink);
+      border-color: var(--cut-red);
     }
     .popup {
       position: absolute;
@@ -195,6 +210,8 @@ export class PartsViewer {
    * model turns and resizes (EP-Home-and-About/ST-04). The page styles and runs it; the viewer only places it.
    */
   private readonly follow = contentChild<ElementRef<HTMLElement>>('follow');
+  /** Size limits to draw as a box around the model, with the engine's words (ST-08). None draws no box. */
+  readonly limits = input<ViewerLimit[]>([]);
 
   /** `still` mode: the finished drawing as an image, once it has been taken. */
   protected readonly picture = signal<string | null>(null);
@@ -217,6 +234,8 @@ export class PartsViewer {
   private readonly popup = viewChild.required<ElementRef<HTMLElement>>('popup');
   protected readonly dimensions: Dimension[] = ['width', 'height', 'depth'];
   private readonly dimension = viewChildren<ElementRef<HTMLElement>>('dimension');
+  protected readonly limitAxes = ['x', 'y'] as const;
+  private readonly limitLabel = viewChildren<ElementRef<HTMLElement>>('limitLabel');
   private scene?: PartsScene;
   private preset?: ViewerPreset;
   private starting = false;
@@ -294,6 +313,7 @@ export class PartsViewer {
     effect(() => this.scene?.setHidden(this.hidden()));
     effect(() => this.scene?.setPaused(this.paused()));
     effect(() => this.scene?.setFollow(this.follow()?.nativeElement ?? null));
+    effect(() => this.scene?.setLimits(this.limits()));
 
     destroyRef.onDestroy(() => {
       this.destroyed = true;
@@ -310,20 +330,28 @@ export class PartsViewer {
       const labels = Object.fromEntries(
         this.dimensions.map((d, i) => [d, this.dimension()[i].nativeElement]),
       ) as Record<Dimension, HTMLElement>;
-      const scene = createPartsScene(this.canvas().nativeElement, this.mode(), labels, {
-        popup: this.popup().nativeElement,
-        picked: (id) => {
-          this.open.set(id ? this.describe(id) : null);
-          if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
+      const [x, y] = this.limitLabel().map((l) => l.nativeElement);
+      const scene = createPartsScene(
+        this.canvas().nativeElement,
+        this.mode(),
+        labels,
+        {
+          popup: this.popup().nativeElement,
+          picked: (id) => {
+            this.open.set(id ? this.describe(id) : null);
+            if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
+          },
+          lost: () => this.noDrawing.set(true),
         },
-        lost: () => this.noDrawing.set(true),
-      });
+        { x, y },
+      );
       // Whatever the inputs are by now, not when we started.
       scene.setParts(this.empty() ? [] : this.parts(), this.extent());
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
       scene.setPaused(this.paused());
       scene.setFollow(this.follow()?.nativeElement ?? null);
+      scene.setLimits(this.limits());
       if (this.preset) scene.setView(this.preset); // a button pressed while three.js was downloading
       if (this.mode() === 'still') {
         // Nothing waits between creating the scene and freeing it, so a page of stills holds one drawing surface at a time.
@@ -349,6 +377,10 @@ export class PartsViewer {
     const e = this.labelled();
     const t = e ? { width: e.widthText, height: e.heightText, depth: e.depthText }[d] : '';
     return /\d$/.test(t) ? `${t} in` : t;
+  }
+
+  protected limit(axis: 'x' | 'y'): ViewerLimit | undefined {
+    return this.limits().find((l) => l.axis === axis);
   }
 
   /** The part's name, and its size across the world's X (wide), Z (deep) and Y (tall) from the API's own texts. */

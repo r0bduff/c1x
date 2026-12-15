@@ -3,9 +3,15 @@
     <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16" stroke-linejoin="round" />
     <path d="M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3" stroke-linecap="round" />
   </svg>
-  <h2 id="coffee-title">Fueled by coffee.</h2>
+  @if (form() === 'home') {
+    <h3 id="coffee-title">Fueled by coffee.</h3>
+  } @else {
+    <h2 id="coffee-title">Fueled by coffee.</h2>
+  }
   <p>If one saved you a sheet of plywood, you can buy me a coffee.</p>
-  @if (tipUrl) {
+  @if (form() === 'home') {
+    <a routerLink="/about" fragment="coffee" class="btn btn-orange coffee-btn">Buy me a coffee</a>
+  } @else if (tipUrl) {
     <a [href]="tipUrl" class="btn btn-orange coffee-btn" rel="noopener" target="_blank">Buy me a coffee</a>
   } @else {
     <span class="coffee-soon">The tip jar opens soon.</span>

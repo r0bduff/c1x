@@ -106,6 +106,62 @@ describe('Home opener', () => {
     expect(text('.hint')).toBe('Drag the orange handle, or use the arrow keys, to change the width.');
   });
 
+  // ---- EP-Home-and-About/ST-06: plans, About teaser, retired strips ----
+
+  const anchors = () => [...el.querySelectorAll('a')];
+
+  it('ST06_AC1 one live plan: heading, "All plans →" and one card with its pill and button', () => {
+    load(); // the card and the opener share one default-build call (http.verify)
+
+    expect(text('#projects h2')).toBe('Projects to build with C1X');
+    const all = anchors().find((a) => a.textContent?.trim() === 'All plans →')!;
+    expect(all.getAttribute('href')).toBe('/plans');
+    const cards = el.querySelectorAll('#projects app-plan-card');
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('Free');
+    expect(cards[0].textContent).toContain(plans[0].name);
+    expect(cards[0].textContent).toContain(plans[0].summary);
+    expect(cards[0].textContent).toContain('Plan your build');
+  });
+
+  it('ST06_AC1 a list of four shows exactly the first three, in list order', () => {
+    const four = ['a', 'b', 'c', 'd'].map((id) => ({ ...plans[0], id, name: `Plan ${id}` }));
+    fixture = TestBed.createComponent(Home);
+    el = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    http.expectOne('/api/v1/plans').flush(four);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/plans/a').flush(plan); // the opener's plan: the first live one
+    for (const id of ['a', 'b', 'c']) http.expectOne(`/api/v1/plans/${id}/configure`).flush(build);
+    fixture.detectChanges();
+
+    const names = [...el.querySelectorAll('#projects .name')].map((n) => n.textContent?.trim());
+    expect(names).toEqual(['Plan a', 'Plan b', 'Plan c']);
+    expect(el.querySelectorAll('#projects h3').length).toBe(3);
+  });
+
+  it('ST06_AC2 the About teaser reads as designed and links to /about and /about#coffee', () => {
+    load();
+
+    expect(text('#about-c1x h2')).toBe('About');
+    expect(text('#about-c1x .story')).toContain('C1X started with one wall of tote shelving in my own basement.');
+    expect(text('#about-c1x .sign-off')).toBe('— Robert');
+    const more = anchors().find((a) => a.textContent?.trim() === 'More about C1X →')!;
+    expect(more.getAttribute('href')).toBe('/about');
+    expect(text('#about-c1x h3')).toBe('Fueled by coffee.');
+    const coffee = anchors().find((a) => a.textContent?.trim() === 'Buy me a coffee')!;
+    expect(coffee.getAttribute('href')).toBe('/about#coffee');
+  });
+
+  it('ST06_AC3 no /share link and none of the retired words', () => {
+    load();
+
+    expect(anchors().filter((a) => a.getAttribute('href')?.startsWith('/share'))).toEqual([]);
+    for (const gone of ['Built with C1X', 'Be the first', 'What you take to the shop', 'Measure twice', 'Show us your build']) {
+      expect(el.textContent).not.toContain(gone);
+    }
+  });
+
   it('ST04_AC1 loading shows no model and no apology yet', () => {
     fixture = TestBed.createComponent(Home);
     el = fixture.nativeElement as HTMLElement;

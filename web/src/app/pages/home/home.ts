@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { Subject, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import type { ConfigureResponse, PlanInput } from '../../api/models';
+import { CoffeeCard } from '../../about/coffee-card';
 import { PlansService } from '../../core/plans.service';
 import { PlanDrawing } from '../../drawing/plan-drawing';
 import { Length } from '../../length/length';
+import { PlanCards } from '../../plans/plan-cards';
 import { PartsViewer } from '../../viewer/parts-viewer';
-import { TIP_URL } from '../../about/tip-url';
 
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
 
@@ -28,22 +29,6 @@ function buildOf(answer: ConfigureResponse | null): ConfigureResponse | null {
   return answer && answer.outcome === 'ok' && answer.parts.length > 0 && answer.extent ? answer : null;
 }
 
-interface ShopItem {
-  letter: string;
-  title: string;
-  text: string;
-}
-
-/** An approved "Show us your build" submission. None exist yet, so the strip shows a "Be the first" card. */
-export interface BuildStory {
-  name: string; // "First name L."
-  plan: string;
-  size: string; // "5 × 5"
-  quote: string;
-  rating: number;
-  photoUrl: string;
-}
-
 /**
  * Home page. The opener (EP-Home-and-About/ST-04) shows the first live plan's default build, drawn by the generic
  * viewer, with an orange handle on its right edge that resizes it: the plan's first number input in schema order
@@ -52,13 +37,16 @@ export interface BuildStory {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PartsViewer, PlanDrawing, Length],
+  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   private readonly api = inject(PlansApi);
   private readonly plans = inject(PlansService);
+
+  /** The first three plans as cards (ST-06), from the shared list so the page asks for it once. */
+  protected readonly cards = toSignal(this.plans.plans$.pipe(map((all) => all.slice(0, 3))));
 
   /**
    * The first live plan, its description and its default build. Undefined while loading; null when the list is
@@ -122,36 +110,6 @@ export class Home {
   private drag: { x: number; from: number; perStep: number } | null = null;
   /** The caption's lead: two spaces after the number, which a template would collapse to one. */
   protected readonly figure = 'Fig. 1  ';
-
-  protected readonly shopItems: ShopItem[] = [
-    {
-      letter: 'A',
-      title: 'Cut list',
-      text: 'Every board, every length, to the nearest 1/16 in. Grouped so you make each saw setting once.',
-    },
-    {
-      letter: 'B',
-      title: 'Shopping list',
-      text: 'How many 2x4s to buy at the lengths your store stocks.',
-    },
-    {
-      letter: 'C',
-      title: 'Build steps',
-      text: 'Numbered assembly steps that match the model, part for part.',
-    },
-    {
-      letter: 'D',
-      title: 'Share link',
-      text: 'Your settings live in the URL. Send it and they get your exact build.',
-    },
-  ];
-
-  /** Approved builds only, from moderation (not built yet). Never seed fake reviews. */
-  protected readonly builds: BuildStory[] = [];
-  /** The strip scrolls once there are enough cards to fill a row; below that it shows "Be the first". */
-  protected readonly rolling = this.builds.length >= 3;
-
-  protected readonly tipUrl = TIP_URL;
 
   constructor() {
     // Each new value asks the shared data service for that build. switchMap keeps only the latest, so an older answer
@@ -228,9 +186,5 @@ export class Home {
   /** The width the no-3D drawing may use: the model area, up to a sensible size. */
   protected drawingWidth(): number {
     return Math.min(this.stage().nativeElement.clientWidth || 340, 560);
-  }
-
-  protected stars(rating: number): string {
-    return '★'.repeat(rating);
   }
 }

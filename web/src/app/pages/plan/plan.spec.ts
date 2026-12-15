@@ -1,11 +1,12 @@
 // EP-Plan-Page/ST-01: the plan page frame. Which plan it shows comes from the address; every word comes from the API.
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { By, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
+import type { Axis, Check, ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
 import defaultJson from '../../../testing/fixtures/tote-wall-default.json';
 import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
@@ -103,8 +104,14 @@ describe('PlanPage', () => {
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    // Outside the settings (ST-02): only the pop-up's Close: no Save design (CR-09), no 3D / Front / Side (PP-D10)
-    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual(['×']);
+    // Outside the settings (ST-02): Share link (ST-06), its panel's Close and Copy link, then the tote pop-up's Close: no Save design
+    // (CR-09), no 3D / Front / Side (PP-D10)
+    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual([
+      'Share link',
+      '×',
+      'Copy link',
+      '×',
+    ]);
   });
 
   it('CR09_AC2 no Save design button and no Shopping list card or outline', async () => {
@@ -404,6 +411,180 @@ describe('PlanPage', () => {
       expect(viewer()).toBe(before);
       expect(viewer()!.parts()).toEqual(threeByFour.parts);
       expect(viewer()!.extent()).toEqual(threeByFour.extent);
+    });
+
+    // EP-Plan-Page/ST-08: the limit box. The page hands the viewer each check's limit and whether that check failed.
+    describe('limit box', () => {
+      const limit = (axis: Axis, value: number, label: string) => ({
+        axis,
+        value,
+        valueText: `${value}"`,
+        label,
+      });
+      const check = (limitOf: Check['limit'], status: Check['status']): Check => ({
+        code: 'MADE_UP',
+        status,
+        title: 'Made up',
+        detail: null,
+        inputKey: null,
+        view: null,
+        limit: limitOf,
+        values: {},
+      });
+      /** The default build with these made-up checks. */
+      const withChecks = (...checks: Check[]): ConfigureResponse => ({ ...build, checks });
+      function change(answer: ConfigureResponse, text = '1') {
+        type(gap, text);
+        wait(SETTLE_MS);
+        reply(http.expectOne(configure), answer);
+      }
+
+      it('ST08_AC1 a check with a height limit gives the viewer a grey "Max height" limit', () => {
+        const height = limit('y', 70, 'Max height');
+        change(withChecks(check(height, 'ok')));
+
+        expect(viewer()!.limits()).toEqual([{ ...height, failed: false }]);
+      });
+
+      it('ST08_AC2 the recorded over-height build gives a failed limit, and the model is not dimmed', () => {
+        const failed = overHeight.checks.find((c) => c.status === 'fail' && c.limit)!;
+        change(overHeight);
+
+        expect(viewer()!.limits()).toEqual([{ ...failed.limit, failed: true }]);
+        expect(el.querySelector('.model')!.classList).not.toContain('stale');
+      });
+
+      it('ST08_AC3 with both limits and only the width check failed, only the width limit is failed', () => {
+        const height = limit('y', 90, 'Max height');
+        const width = limit('x', 60, 'Max width');
+        change(withChecks(check(height, 'ok'), check(width, 'fail')));
+
+        expect(viewer()!.limits()).toEqual([
+          { ...height, failed: false },
+          { ...width, failed: true },
+        ]);
+      });
+
+      it('ST08_AC4 a limit cleared by the next answer leaves no limits for the viewer', () => {
+        change(overHeight);
+        expect(viewer()!.limits()).toHaveLength(1);
+
+        change(build, '2');
+        expect(viewer()!.limits()).toEqual([]);
+      });
+
+      it('ST08_AC5 an answer whose checks carry no limit gives the viewer none', () => {
+        expect(build.checks.every((c) => !c.limit)).toBe(true);
+        expect(viewer()!.limits()).toEqual([]);
+        expect(el.querySelectorAll('app-parts-viewer .limit:not([hidden])')).toHaveLength(0);
+      });
+    });
+  });
+
+  describe('ST-04 the address holds your design', () => {
+    const threeByFour = threeByFourJson as unknown as ConfigureResponse;
+    const snapped = snappedJson as unknown as ConfigureResponse;
+    const configure = '/api/v1/plans/tote-wall/configure';
+    // TW-GC-03's non-default values, read from the endpoint's own recording, in the engine's key order.
+    const query = Object.entries(threeByFour.inputs)
+      .filter(([k, v]) => v !== (build.inputs as Record<string, string>)[k])
+      .map(([k, v]) => `${k}=${v}`)
+      .join('&');
+    const url = () => TestBed.inject(Location).path();
+
+    /** Opens an address, answers the plan's two calls with `result`, and returns the body the configure call carried. */
+    async function openWith(address: string, result: ConfigureResponse) {
+      await open(address);
+      http.expectOne('/api/v1/plans/tote-wall').flush(detail);
+      const call = http.expectOne(configure);
+      const body = call.request.body;
+      call.flush(result);
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      return body;
+    }
+
+    it('ST04_AC1 only default values leave the address with no query; a changed value adds its key', async () => {
+      await openWith('/tote-wall', build);
+      expect(url()).toBe('/tote-wall');
+
+      vi.useFakeTimers();
+      const box = el.querySelector<HTMLInputElement>('#value-bays')!;
+      box.value = '3';
+      box.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+      vi.advanceTimersByTime(SETTLE_MS);
+      vi.useRealTimers();
+      http.expectOne(configure).flush({ ...build, inputs: { ...build.inputs, bays: '3' } });
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      expect(url()).toBe('/tote-wall?bays=3');
+    });
+
+    it('ST04_AC2 an address with TW-GC-03 sends exactly those values first, and the settings show them', async () => {
+      const body = await openWith(`/tote-wall?${query}`, threeByFour);
+      expect(body).toEqual({ inputs: Object.fromEntries(query.split('&').map((p) => p.split('='))) });
+      expect(el.querySelector<HTMLInputElement>('#value-bays')!.value).toBe('3');
+      expect(el.querySelector<HTMLInputElement>('#value-rows')!.value).toBe('4');
+      expect(url()).toBe(`/tote-wall?${query}`);
+    });
+
+    it("ST04_AC3 an address the engine changes shows the engine's value and notice, and no error", async () => {
+      const clamped: ConfigureResponse = {
+        ...build,
+        inputs: { ...build.inputs, bays: '8' },
+        notices: [{ ...snapped.notices[0], inputKey: 'bays', kind: 'clamped', rawValue: '99', usedValue: '8' }],
+      };
+      await openWith('/tote-wall?bays=99', clamped);
+      expect(el.querySelector<HTMLInputElement>('#value-bays')!.value).toBe('8');
+      expect(clean(el.querySelector('[data-key="bays"] .notice')!)).toBe(clamped.notices[0].message);
+      expect(el.querySelector('app-not-found')).toBeNull();
+      expect(url()).toBe('/tote-wall?bays=8');
+    });
+
+    it('ST04_AC4 changing the tote from Custom to a named one takes the custom sizes out of the address', async () => {
+      const custom: ConfigureResponse = {
+        ...build,
+        inputs: { ...build.inputs, tote: 'custom', customDepth: '28' },
+      };
+      await openWith('/tote-wall?tote=custom&customDepth=28', custom);
+      expect(url()).toBe('/tote-wall?tote=custom&customDepth=28');
+
+      vi.useFakeTimers();
+      const select = el.querySelector<HTMLSelectElement>('#value-tote')!;
+      select.value = build.inputs['tote' as keyof typeof build.inputs] as string;
+      select.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+      vi.advanceTimersByTime(SETTLE_MS);
+      vi.useRealTimers();
+      http.expectOne(configure).flush(build); // the engine's answer for a named tote has no custom sizes
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      expect(url()).toBe('/tote-wall');
+    });
+
+    it('ST04_AC5 an unknown key is dropped from the address after load', async () => {
+      await openWith('/tote-wall?foo=1&bays=3', { ...build, inputs: { ...build.inputs, bays: '3' } });
+      expect(url()).toBe('/tote-wall?bays=3');
+    });
+
+    it('ST04_AC6 several changes add no history entries, so Back leaves the page', async () => {
+      await openWith('/tote-wall', build);
+      const entries = history.length;
+      for (const bays of ['3', '2']) {
+        vi.useFakeTimers();
+        const box = el.querySelector<HTMLInputElement>('#value-bays')!;
+        box.value = bays;
+        box.dispatchEvent(new Event('change'));
+        harness.detectChanges();
+        vi.advanceTimersByTime(SETTLE_MS);
+        vi.useRealTimers();
+        http.expectOne(configure).flush({ ...build, inputs: { ...build.inputs, bays } });
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+      }
+      expect(url()).toBe('/tote-wall?bays=2');
+      expect(history.length).toBe(entries);
     });
   });
 });
