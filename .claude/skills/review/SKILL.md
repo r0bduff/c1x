@@ -39,7 +39,7 @@ deploys UAT on its own, and `ship-release` runs the whole-release review and smo
 | 1 | Pick the PR | none in In review → report and stop |
 | 2 | `review-code <pr> <tier>` | SENT BACK → `move-card <n> inProgress "<fix list>"`, stop. QUESTION → stop |
 | 3 | CI on the head commit | FAIL → see below |
-| 4 | Defects | for each bug too big to fix here, a defect (`rules.md`, Bugs found in review) |
+| 4 | Defects | for each bug too big to fix here, a defect file on this branch; its Ready card after step 5 (`rules.md`, Bugs found in review) |
 | 5 | Merge into the release branch | conflict or base moved → see below |
 | 6 | `move-card <n> uat` | LEFT TO CR-06 is fine: the deploy moves it |
 | 7 | Recap | — |

@@ -92,8 +92,17 @@ say, whether this PR added it or not. Robert's rule (2026-12-15): bugs are fixed
   the merge, file its card with `file-issue`: Type Defect, the open release, Status **Ready**, so the
   loop builds it next. No question to Robert, no Backlog.
 - If that bug keeps the PR from merging (CI red), put the defect file in its own docs-only PR into
-  the release branch instead, merge it once CI is green, file the card Ready, and move the blocked
-  card to In progress pointing at the defect.
+  the release branch instead (branch `req/DF-NNN`; this rule is Robert's yes, so don't wait for one),
+  merge it once CI is green, file the card Ready, and move the blocked card to In progress pointing
+  at the defect. If that PR's CI is red too, the release branch itself is broken: stop and say so in
+  the recap.
+
+## Merging into a release branch
+
+`release/*` requires the `CI passed` check, green on a branch that is up to date with the release
+branch (DF-002), for every PR: story, fix, `req/` and `chore/` alike, and admins too. Before any
+`gh pr merge` into it, `gh pr checks <pr> --watch`. Branch behind →
+`gh api -X PUT repos/<repo>/pulls/<pr>/update-branch`, then watch the checks again. Never `--admin`.
 
 ## Questions
 

@@ -22,11 +22,12 @@
 #   run-loop.sh status           which workers run, on which card, and the last lines of the log
 set -euo pipefail
 # Bash reads a script while it runs, so a pull mid-run garbles a running worker ("d: command not
-# found", 2026-12-15). Every run executes a private copy instead; workers started from it inherit that.
+# found", 2026-12-15). Every run executes a private copy instead (workers copy the copy).
 if [ -z "${STORY_STICK_COPY:-}" ]; then
   copy="$(mktemp)"; cp "$0" "$copy"
   STORY_STICK_COPY=1 exec bash "$copy" "$@"
 fi
+unset STORY_STICK_COPY   # so a run-loop.sh started inside a step's session copies itself too
 
 ROOT="$(git rev-parse --show-toplevel)"
 STATE="$ROOT/.uat/loop"
