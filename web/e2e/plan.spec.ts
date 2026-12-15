@@ -28,7 +28,7 @@ test('ST01_AC1 the page shows the back link, the steps, the model, its hint and 
   await expect(page.locator('ol li[aria-current="step"]')).toHaveText('1 Plan');
   await expect(page.locator('ol a')).toHaveCount(0); // Build is not a link yet
   await expect(page.locator('.frame-hint')).toHaveText('Drag to turn');
-  await expect(page.locator('.summary')).toHaveText('91 1/2" Wide · 20 Totes · 84 1/2" Tall · 31 1/2" Deep · 8 ft Boards');
+  await expect(page.locator('.summary')).toHaveText('91 1/2" Wide · 20 Totes · 84 1/2" Tall · 31 1/2" Deep · 8\' Boards'); // feet and inches since EP-Plan-Engine/CR-13
   await expect(page.getByRole('button', { name: /^(3D|Front|Side)$/ })).toHaveCount(0);
   await expect(page).toHaveTitle('Tote Wall · C1X');
 });

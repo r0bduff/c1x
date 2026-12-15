@@ -48,4 +48,47 @@ public static class InchFormatter
             ? $"{sign}{numerator}/{denominator}\""
             : $"{sign}{whole} {numerator}/{denominator}\"";
     }
+
+    /// <summary>
+    /// Writes a length in the given style (PE-D23): <see cref="LengthStyle.Cut"/> is exactly
+    /// <see cref="Format(decimal)"/>; <see cref="LengthStyle.Size"/> is feet and inches.
+    /// </summary>
+    public static string Format(decimal inches, LengthStyle style) => style switch
+    {
+        LengthStyle.Cut => Format(inches),
+        LengthStyle.Size => FormatSize(inches),
+        _ => throw new ArgumentOutOfRangeException(nameof(style), style, "Not a length style."),
+    };
+
+    /// <summary>
+    /// Feet and inches (PE-D24, CR-13 Req 2): <c>7' 7 1/2"</c>, <c>8'</c>, <c>7' 1/2"</c>; under
+    /// 24" (after rounding to 1/16") it stays in inches, <c>23 1/2"</c>. Rounds before splitting,
+    /// so the inches part is never <c>12"</c>.
+    /// </summary>
+    private static string FormatSize(decimal inches)
+    {
+        // Round the magnitude the same way Format does (fraction only, so nothing overflows).
+        var magnitude = Math.Abs(inches);
+        var whole = Math.Truncate(magnitude);
+        var rounded = whole + Math.Round((magnitude - whole) * Sixteenths, MidpointRounding.AwayFromZero) / Sixteenths;
+
+        if (rounded < 24)
+            return Format(inches);
+
+        var feet = Math.Truncate(rounded / 12);
+        var rest = rounded - feet * 12;   // a whole number of sixteenths, under 12"
+        var sign = inches < 0 ? "-" : "";
+
+        return rest == 0 ? $"{sign}{feet}'" : $"{sign}{feet}' {Format(rest)}";
+    }
+}
+
+/// <summary>How a length is written (PE-D23), picked by what the number is for.</summary>
+public enum LengthStyle
+{
+    /// <summary>Inches, for anything you measure to cut: <c>81 1/2"</c> (ST-02).</summary>
+    Cut,
+
+    /// <summary>Feet and inches, for lengths you buy: <c>8'</c>, <c>10' 6"</c> (PE-D24).</summary>
+    Size,
 }

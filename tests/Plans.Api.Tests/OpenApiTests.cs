@@ -126,6 +126,20 @@ public class OpenApiTests
     }
 
     [Fact]
+    public async Task CR13_AC4_SummaryTextSaysHowInchesAndFeetAreWritten_AndThereIsNoFtinUnit()
+    {
+        var document = await Document();
+
+        Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
+        foreach (var name in new[] { "SummaryValueDtoSingleSummaryValueDto", "SummaryCellDtoNumberCellDto" })
+        {
+            var text = Schema(document, name).GetProperty("properties").GetProperty("text").Str("description");
+            Assert.Contains("in = inches", text);
+            Assert.Contains("ft = feet and inches", text);
+        }
+    }
+
+    [Fact]
     public async Task CR16_AC6_ChecksAreDescribedWithTheThreeStatuses()
     {
         var document = await Document();
