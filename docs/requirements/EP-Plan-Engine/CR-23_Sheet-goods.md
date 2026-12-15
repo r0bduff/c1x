@@ -5,7 +5,8 @@
 | Epic | EP-Plan-Engine |
 | Type | Change request (→ ST-07) |
 | Agent | Back end |
-| Status | Draft, not filed. Proposed release 0.5.0 (release plan item 17). |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
 | Depends on | none |
 | Design refs | PE-D17, PE-D27; release plan "What it needs first" for the file cabinet workbench (sheet goods); C1X plan writing guide §3 (shopping list groups sheet goods separately) |
 

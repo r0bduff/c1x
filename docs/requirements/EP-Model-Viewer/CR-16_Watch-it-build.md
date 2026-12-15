@@ -5,7 +5,8 @@
 | Epic | EP-Model-Viewer |
 | Type | Change request (→ ST-02) |
 | Agent | Front end |
-| Status | Draft, not filed. Proposed release 0.5.0 (release plan item 22). |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
 | Depends on | EP-Plan-Engine/CR-21 (steps in phases with words); EP-Tote-Wall/CR-09 (the tote wall's 15 steps), for its recorded response |
 | Design refs | Revised design, Home and Plan pages, "Watch it build" (`revised-site/project/Home.dc.html` and `Plan.dc.html`, `watch()` and `stepWatch()`; behaviour pinned by `revised-site/planwatch.js`); MV-D9, MV-D10, MV-D13; design system, Model viewer |
 

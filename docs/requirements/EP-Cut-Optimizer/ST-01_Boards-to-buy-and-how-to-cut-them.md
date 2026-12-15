@@ -5,7 +5,8 @@
 | Epic | EP-Cut-Optimizer |
 | Type | Story |
 | Agent | Back end |
-| Status | Draft, not filed. Proposed release 0.5.0 (release plan item 14). |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
 | Depends on | none (uses part letters from EP-Plan-Engine/CR-22 when present) |
 | Design refs | Epic "Already decided"; EP-Builds-and-Guide notes ("Ripped parts in the v1 stock count"); C1X plan writing guide §3 (shopping list and cutting diagrams); TW-D19, TW-D24, PE-D17 |
 

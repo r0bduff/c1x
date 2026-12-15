@@ -5,7 +5,8 @@
 | Epic | EP-Plan-Engine |
 | Type | Change request (→ ST-03, ST-05) |
 | Agent | Back end |
-| Status | Draft, not filed. Proposed release 0.5.0 (release plan item 13). |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
 | Depends on | none |
 | Design refs | PE-D7; C1X plan writing guide §3 "Part letters" (Robert's rule, 2026-12-14); design system, part letter pill and part letter text |
 

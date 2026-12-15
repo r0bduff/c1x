@@ -5,7 +5,8 @@
 | Epic | EP-Plan-Engine |
 | Type | Change request (→ ST-03, ST-05, ST-08) |
 | Agent | Back end |
-| Status | Draft, not filed. Proposed release 0.5.0 (release plan items 11 and 12). |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
 | Depends on | none |
 | Design refs | C1X plan writing guide §4 (phases, step size, step record); revised design, Watch it build and the step player; concept tote wall steps (`review/lib/c1x-wall-v2.js`) |
 

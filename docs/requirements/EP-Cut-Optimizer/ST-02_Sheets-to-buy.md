@@ -5,7 +5,8 @@
 | Epic | EP-Cut-Optimizer |
 | Type | Story |
 | Agent | Back end |
-| Status | Draft, not filed. Proposed release 0.5.0 (release plan item 17; the risk note "the workbench's plywood gets a list and a sheet count"). |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
 | Depends on | EP-Plan-Engine/CR-23 (sheets as stock); ST-01 (the layout shape and kerf rules) |
 | Design refs | Release plan, Risks 4 (plywood diagram waits for 0.8); C1X plan writing guide §3 |
 

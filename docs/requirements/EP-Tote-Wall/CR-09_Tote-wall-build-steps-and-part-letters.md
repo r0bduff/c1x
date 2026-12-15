@@ -5,7 +5,8 @@
 | Epic | EP-Tote-Wall |
 | Type | Change request (→ ST-02) |
 | Agent | Back end |
-| Status | Draft, not filed. Proposed release 0.5.0 (release plan item 11). |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
 | Depends on | EP-Plan-Engine/CR-21 (steps in phases with words); EP-Plan-Engine/CR-22 (part letters) |
 | Design refs | TW-D15, TW-D16, TW-D18, TW-D21; C1X plan writing guide §3 and §4; revised design, Watch it build; concept tote wall steps (`review/lib/c1x-wall-v2.js`, 15 steps in 5 phases) |
 

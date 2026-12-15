@@ -3,17 +3,18 @@
 | Field | Value |
 |---|---|
 | Epic | EP-Plan-Engine |
-| Type | Change request (→ ST-05, ST-08, CR-17) |
+| Type | Change request (→ ST-05, ST-08, CR-17, CR-24) |
 | Agent | Back end |
-| Status | Draft, not filed. Proposed release 0.5.0 (release plan item 10). |
-| Depends on | none |
+| Status | Tracked on the board |
+| Release | 0.5.0 |
+| Depends on | CR-24 (the list holds only live plans) |
 | Design refs | Release plan to 1.0, item 10; architecture review (server lock); paid plan preview spec ("Lock on the server, not in the page") |
 
 ## Intent
 To keep every plan that isn't released off the live site entirely, so a visitor only ever sees plans they can use, because Robert's rule is that every plan shown is live (no "coming soon"), and the paid plans built from 0.5 on must not be readable from the live site before they go on sale at 1.0.
 
 ## What changes
-- **CR-17** listed announced plans as `coming` teasers. The live site now lists **only released plans**; announced plans are no longer listed anywhere on the live site.
+- **CR-17** listed announced plans as `coming` teasers, and **CR-24** (0.4.0) lists only live plans. The live site now lists **only released plans** (live and free, rule 1), so a paid plan marked live stays off it too.
 - **ST-05 / ST-08** served every registered plan. The plans list, plan detail and configure now answer only for released plans; anything else answers exactly like an unknown plan.
 - **New:** UAT can be set to show unreleased plans, so Robert can test a paid plan's generator there while the live site never serves it.
 
@@ -36,7 +37,7 @@ This change is complete when the live site's plans list holds only released plan
 8. Not in this story: what a paid plan's preview shows before purchase, the purchase check, and withholding cut sizes and step text from an unpaid visitor (all 0.7, release plan items 40 to 43); the Plans page and Home cards (front end).
 
 ## Assumptions
-- CR-17 is merged: the catalog has announced identities and positions.
+- CR-17 and CR-24 are merged: the catalog has announced identities and positions, and the list already holds only live plans.
 - The rate limit on configure (ST-08) is unchanged and applies the same way to an unreleased plan's 404.
 - A plan's status and access are set in code with its generator, so changing either is a reviewed code change.
 
