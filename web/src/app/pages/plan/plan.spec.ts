@@ -1,4 +1,5 @@
 // EP-Plan-Page/ST-01: the plan page frame. Which plan it shows comes from the address; every word comes from the API.
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -404,6 +405,113 @@ describe('PlanPage', () => {
       expect(viewer()).toBe(before);
       expect(viewer()!.parts()).toEqual(threeByFour.parts);
       expect(viewer()!.extent()).toEqual(threeByFour.extent);
+    });
+  });
+
+  describe('ST-04 the address holds your design', () => {
+    const threeByFour = threeByFourJson as unknown as ConfigureResponse;
+    const snapped = snappedJson as unknown as ConfigureResponse;
+    const configure = '/api/v1/plans/tote-wall/configure';
+    // TW-GC-03's non-default values, read from the endpoint's own recording, in the engine's key order.
+    const query = Object.entries(threeByFour.inputs)
+      .filter(([k, v]) => v !== (build.inputs as Record<string, string>)[k])
+      .map(([k, v]) => `${k}=${v}`)
+      .join('&');
+    const url = () => TestBed.inject(Location).path();
+
+    /** Opens an address, answers the plan's two calls with `result`, and returns the body the configure call carried. */
+    async function openWith(address: string, result: ConfigureResponse) {
+      await open(address);
+      http.expectOne('/api/v1/plans/tote-wall').flush(detail);
+      const call = http.expectOne(configure);
+      const body = call.request.body;
+      call.flush(result);
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      return body;
+    }
+
+    it('ST04_AC1 only default values leave the address with no query; a changed value adds its key', async () => {
+      await openWith('/tote-wall', build);
+      expect(url()).toBe('/tote-wall');
+
+      vi.useFakeTimers();
+      const box = el.querySelector<HTMLInputElement>('#value-bays')!;
+      box.value = '3';
+      box.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+      vi.advanceTimersByTime(SETTLE_MS);
+      vi.useRealTimers();
+      http.expectOne(configure).flush({ ...build, inputs: { ...build.inputs, bays: '3' } });
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      expect(url()).toBe('/tote-wall?bays=3');
+    });
+
+    it('ST04_AC2 an address with TW-GC-03 sends exactly those values first, and the settings show them', async () => {
+      const body = await openWith(`/tote-wall?${query}`, threeByFour);
+      expect(body).toEqual({ inputs: Object.fromEntries(query.split('&').map((p) => p.split('='))) });
+      expect(el.querySelector<HTMLInputElement>('#value-bays')!.value).toBe('3');
+      expect(el.querySelector<HTMLInputElement>('#value-rows')!.value).toBe('4');
+      expect(url()).toBe(`/tote-wall?${query}`);
+    });
+
+    it("ST04_AC3 an address the engine changes shows the engine's value and notice, and no error", async () => {
+      const clamped: ConfigureResponse = {
+        ...build,
+        inputs: { ...build.inputs, bays: '8' },
+        notices: [{ ...snapped.notices[0], inputKey: 'bays', kind: 'clamped', rawValue: '99', usedValue: '8' }],
+      };
+      await openWith('/tote-wall?bays=99', clamped);
+      expect(el.querySelector<HTMLInputElement>('#value-bays')!.value).toBe('8');
+      expect(clean(el.querySelector('[data-key="bays"] .notice')!)).toBe(clamped.notices[0].message);
+      expect(el.querySelector('app-not-found')).toBeNull();
+      expect(url()).toBe('/tote-wall?bays=8');
+    });
+
+    it('ST04_AC4 changing the tote from Custom to a named one takes the custom sizes out of the address', async () => {
+      const custom: ConfigureResponse = {
+        ...build,
+        inputs: { ...build.inputs, tote: 'custom', customDepth: '28' },
+      };
+      await openWith('/tote-wall?tote=custom&customDepth=28', custom);
+      expect(url()).toBe('/tote-wall?tote=custom&customDepth=28');
+
+      vi.useFakeTimers();
+      const select = el.querySelector<HTMLSelectElement>('#value-tote')!;
+      select.value = build.inputs['tote' as keyof typeof build.inputs] as string;
+      select.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+      vi.advanceTimersByTime(SETTLE_MS);
+      vi.useRealTimers();
+      http.expectOne(configure).flush(build); // the engine's answer for a named tote has no custom sizes
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      expect(url()).toBe('/tote-wall');
+    });
+
+    it('ST04_AC5 an unknown key is dropped from the address after load', async () => {
+      await openWith('/tote-wall?foo=1&bays=3', { ...build, inputs: { ...build.inputs, bays: '3' } });
+      expect(url()).toBe('/tote-wall?bays=3');
+    });
+
+    it('ST04_AC6 several changes add no history entries, so Back leaves the page', async () => {
+      await openWith('/tote-wall', build);
+      const entries = history.length;
+      for (const bays of ['3', '2']) {
+        vi.useFakeTimers();
+        const box = el.querySelector<HTMLInputElement>('#value-bays')!;
+        box.value = bays;
+        box.dispatchEvent(new Event('change'));
+        harness.detectChanges();
+        vi.advanceTimersByTime(SETTLE_MS);
+        vi.useRealTimers();
+        http.expectOne(configure).flush({ ...build, inputs: { ...build.inputs, bays } });
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+      }
+      expect(url()).toBe('/tote-wall?bays=2');
+      expect(history.length).toBe(entries);
     });
   });
 });
