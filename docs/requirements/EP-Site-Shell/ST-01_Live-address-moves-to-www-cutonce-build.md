@@ -51,4 +51,15 @@ This story is complete when the site loads at `https://www.cutonce.build`, `cuto
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** The repo now names `www.cutonce.build` as the live address (story-stick config, ship-release and QA skills, publish workflow, README, compose comment, UAT handoff, QA README, BRAND.md, two mockups). `deploy/HANDOFF-domain.md` holds the cut-over steps, redirects, 60-day log retention and rollback. Both Umami tags are in the `<head>` of `web/src/index.html`, exactly as requirement 5 gives them.
+
+**Decisions left open by the story.**
+- The guard test is a Node test (`web/scripts/umami-tags.test.mjs`), next to the existing `no-raw-colours` check, rather than an Angular spec: it reads `index.html` as plain text and needs no browser. It is wired into `npm test` and `npm run api:test` (the one CI runs).
+- No Subresource Integrity attribute on the tags: requirement 5 says "exactly", and Umami's script is not a fixed file.
+- No code in `src/` or `web/` named the live address, so requirement 4 needed no change.
+
+**Not done, by design.** The Cloudflare, DNS and log-rotation steps are Robert's and the homelab agent's (AC3, AC4, AC7, AC5 are manual checks). Robert's earlier edits to `CLAUDE.md` and the requirement files on this branch were left as they are.
+
+**Tests.** AC8: `ST01_AC8_index_html_head_has_umami_script.js` and `…_recorder.js` (each checks the `src`, `data-website-id` and `data-domains`). AC1: search below. AC2, AC3, AC4, AC5, AC7: manual. AC6: no workflow or UAT file changed, so CI's *UAT stack starts* job is unaffected.
+
+**AC1 search** (`c1x.duffhome.net` outside `docs/requirements/`, `docs/adr/`, `CLAUDE.md`, `web/`; `c1x-uat.duffhome.net` ignored): only `deploy/HANDOFF-domain.md`, which names it to describe the redirect.
