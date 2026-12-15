@@ -244,4 +244,9 @@ dd {
     align-self: stretch;
     justify-content: center;
   }
+
+  /* FIG_02 shrinks to ~58% on a phone; bigger units keep its labels readable (rail rows are 20 units apart). */
+  .name text {
+    font-size: 16px;
+  }
 }
