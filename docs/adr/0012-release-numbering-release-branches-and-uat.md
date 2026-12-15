@@ -79,8 +79,11 @@ would forbid).
 **1. Rule for `main`** (Settings → Rules → Rulesets → New branch ruleset; target: default branch):
 - [ ] Enforcement: Active.
 - [ ] Require a pull request before merging.
-- [ ] Require status checks to pass, with these checks: `release-gate`, `.NET build + test`,
-      `Angular build + test`, `Release scripts test`, `Docker image builds`.
+- [ ] Require status checks to pass, with these checks: `release-gate` and `CI passed`. `CI passed`
+      fails if any CI job fails, the app image build in `UAT stack starts` included. (Amended
+      2026-12-15: the list used to name `Docker image builds`, which EP-Site-Shell/ST-10 removed as a
+      duplicate, and jobs one by one, which can't be required because matrix and skipped jobs change
+      their check names; see the note in `.github/workflows/ci.yml`.)
 - [ ] Require branches to be up to date before merging.
 - [ ] Block force pushes; restrict deletions.
 - [ ] Bypass list: Repository admin, mode **Always**, so Robert (and the requirements agent working

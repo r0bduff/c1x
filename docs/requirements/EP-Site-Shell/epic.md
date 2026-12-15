@@ -58,6 +58,9 @@ Every page of the 0.4.0 site sits inside the same frame: a header with the Plans
 | [ST-09](ST-09_Show-us-your-build-hidden-until-1-1.md) | "Show us your build" hidden until 1.1 | Front end | S | ST-08 |
 | [ST-10](ST-10_CI-chore-duplicate-Docker-check-and-time-limit.md) | CI chore: duplicate Docker check and browser-test time limit | Back end | XS | none |
 | [CR-11](CR-11_Plans-menu-is-a-plain-link.md) | "Plans" in the header is a plain link (→ ST-04) | Front end | S | ST-04 |
+| [CR-12](CR-12_Privacy-names-the-traffic-stats.md) | The Privacy section names the traffic stats (→ ST-06). Draft, filed on Robert's yes; blocks shipping 0.4.0 | Front end | XS | none |
+| [CR-13](CR-13_Groundwork-for-the-new-pages.md) | Groundwork for the new pages: design system tokens, garage mode theme, UAT-only drafts (→ ST-02) | Front end | S | ST-02 |
+| [CR-14](CR-14_Legal-Privacy-Resend-and-Corrections-pages.md) | Legal and Privacy pages to the revised design; Resend and Corrections pages as drafts (→ ST-05, ST-06, CR-12) | Front end | M | CR-12, CR-13 |
 
 No golden cases: the epic has no computed values.
 

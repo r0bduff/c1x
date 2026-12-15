@@ -4,7 +4,7 @@ How C1X versions, tests and ships releases. Decisions behind it: [EP-Release-Pip
 
 ## Version numbers
 
-`MAJOR.MINOR.PATCH`, in the 0.x range until **1.0.0**: the first release where the public can configure the tote wall, see it in 3D and follow its build guide.
+`MAJOR.MINOR.PATCH`, in the 0.x range until **1.0.0**: the launch release, where every launch plan is live and the paid ones are on sale (Robert, 2026-12-14: all 14 plans in 1.0; the tote wall stays free). Work planned after 1.0 is listed in the epics that hold it ([EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md) build records, [EP-Cut-Optimizer](../EP-Cut-Optimizer/epic.md) full optimizer).
 
 | Change | Bump | Example |
 |---|---|---|

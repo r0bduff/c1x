@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resend My Unlock Link · Cut Once</title>
+<script src="./support.js"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<dc-import name="Header" current="none" hint-size="100%,80px"></dc-import>
+<main id="main" tabindex="-1" style="max-width:760px;margin:0 auto;padding:64px clamp(16px,4vw,32px) 120px;outline:none;display:flex;flex-direction:column;gap:24px">
+<p style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Bought a plan?</p>
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(44px,7vw,72px);line-height:.95">Resend my unlock link</h1>
+<p style="margin:0;font-size:20px;line-height:30px;color:#55575b;max-width:640px">No account needed: the link in your receipt email opens your plan. Lost it? Enter the email you used at checkout and we'll send it again.</p>
+<section aria-labelledby="rs-h" style="background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:24px clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0">
+<h2 id="rs-h" style="margin:0;font-size:18px;line-height:24px;font-weight:600">Send it again</h2>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<form onSubmit="{{send}}" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="rs-email" style="font-size:15px;line-height:22px;font-weight:600">Email you used at checkout</label>
+<input id="rs-email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="rs-help" style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;color:#000;width:100%">
+<p id="rs-help" style="margin:0;font-size:14px;line-height:20px;color:#55575b">It only goes to the address that bought the plan.</p>
+</div>
+<div><button type="submit" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;background:#f47a3c;color:#000;cursor:pointer">Resend my unlock link</button></div>
+</form>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;padding:12px 16px;border-radius:12px;background:#ece8df;color:#000;font-size:15px;line-height:22px">If that address bought a plan here, its unlock link is on the way. It can take a few minutes, and it sometimes lands in spam or promotions.</p></sc-if>
+</section>
+<section aria-labelledby="rs-more" style="display:flex;flex-direction:column;gap:8px">
+<h2 id="rs-more" style="margin:0;font-size:18px;line-height:24px;font-weight:600">Still nothing?</h2>
+<p style="margin:0;font-size:17px;line-height:26px;color:#55575b">Email <a href="mailto:support@cutonce.build" style="color:#a84a1a;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:15px">support@cutonce.build</a> with the plan's name and roughly when you bought it. Not sure which email you used? Try each one here. Only the right one gets a link.</p>
+<p style="margin:0;font-size:17px;line-height:26px;color:#55575b">Want a refund instead? Within 30 days of buying, email that same address for a full refund.</p>
+</section>
+<p style="margin:0;font-size:15px;line-height:22px"><a href="Plans.dc.html" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:#a84a1a">Back to all plans</a></p>
+</main>
+<dc-import name="Footer" hint-size="100%,580px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sent: false }; }
+  renderVals() {
+    return {
+      open: !this.state.sent, done: this.state.sent,
+      // Design stand-in. The real form posts the address; the server answers the same way whether or not it bought anything,
+      // so the page never tells anyone which addresses are customers, and it sends only to the address that made the purchase.
+      send: (e) => { e.preventDefault(); this.setState({ sent: true }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

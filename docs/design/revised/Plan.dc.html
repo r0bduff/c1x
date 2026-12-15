@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tote Storage Wall Plans · Cut Once</title>
+<script src="./support.js"></script>
+<script src="/_blob/975db133b4bf15e69789196a3c86f8b3"></script>
+<script src="/_blob/6f67be4aaefb480de9814e5c40d38670"></script>
+<script src="/_blob/7ca03ec88492efa1aaa5b6be757a7946"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.c1x-dark :focus-visible{outline-color:#f47a3c}
+.c1x-faq>summary{list-style:none}.c1x-faq>summary::-webkit-details-marker{display:none}
+.c1x-faq[open] .c1x-plus{transform:rotate(45deg)}
+.c1x-print-only{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+.c1x-noprint,button{display:none!important}
+.c1x-page{background:#fff!important}
+.c1x-print-only{display:block!important}
+.c1x-sec{break-inside:avoid;border:0!important;padding:0!important;margin:0 0 24px!important}
+input{border:0!important;background:transparent!important}
+a{color:#000!important;text-decoration:none!important}
+}
+</style>
+</helmet>
+<div ref="{{setRoot}}" class="c1x-page" style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<div class="c1x-noprint"><dc-import name="Header" current="plan" hint-size="100%,80px"></dc-import></div>
+<div class="c1x-noprint" style="{{L.sub}}">
+<a href="Plans.dc.html" style="{{st.btn}}"><span aria-hidden="true">←</span>See all plans</a>
+<div style="{{L.phase}}"><nav aria-label="Project phase" style="display:flex;align-items:center;gap:8px">
+<span aria-current="step" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 10px;border-radius:999px;background:#232325;color:#fbfbf8;font-weight:600;font-size:15px"><span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#f47a3c;color:#000;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px">1</span><span>Plan</span></span>
+<span aria-hidden="true" style="width:28px;height:2px;background:#8a8c90"></span>
+<a href="{{buildHref}}" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 10px;border-radius:999px;background:#ece8df;color:#000;font-weight:600;font-size:15px;text-decoration:none"><span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#fbfbf8;color:#000;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px">2</span><span>Build</span></a>
+</nav></div>
+<div style="{{L.acts}}">
+<button onClick="{{saveDesign}}" style="{{st.btn}}">Save</button>
+<button ref="{{setShareBtn}}" onClick="{{openShare}}" aria-haspopup="dialog" style="{{st.btn}}">Share link</button>
+<sc-if value="{{wide}}" hint-placeholder-val="{{true}}"><a href="{{buildHref}}" style="{{st.btnO}}">Start building →</a></sc-if>
+</div>
+</div>
+<main id="main" tabindex="-1" style="{{L.main}}">
+<section aria-labelledby="plan-h1" style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="{{st.label}}">Free plan · Storage</span>
+<h1 id="plan-h1" style="{{L.h1}}">Tote Storage Wall Plans</h1>
+<p style="{{L.lead}}">Resize it to your totes. Build it step by step in 3D.</p>
+<p class="c1x-print-only" style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px">{{url}}</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;{{st.label}}">At a glance</h2>
+<dl style="{{L.glance}}">
+<sc-for list="{{glance}}" as="g" hint-placeholder-count="6"><div style="{{g.cell}}"><dt style="font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">{{g.k}}</dt><dd style="{{g.vs}}">{{g.v}}</dd><dd style="{{g.noteS}}">{{g.note}}</dd></div></sc-for>
+</dl>
+</div>
+</section>
+<div id="model" style="{{L.cfg}}">
+<div class="c1x-noprint" style="{{L.modelWrap}}">
+<div style="{{L.modelBox}}">
+<canvas ref="{{setCanvas}}" role="img" aria-label="{{modelAlt}}" style="width:100%;height:100%;display:block"></canvas>
+<span aria-hidden="true" style="{{L.drag}}">Drag to turn</span>
+<span aria-live="polite" style="{{L.sum}}">{{summary}}</span>
+<sc-if value="{{noGL}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#fbfbf8"><p style="margin:0;max-width:360px;font-size:16px;line-height:24px;color:#55575b">{{glWhy}} The front view under Dimensions is drawn from the same numbers.</p></div></sc-if>
+</div>
+<sc-if value="{{canWatch}}" hint-placeholder-val="{{true}}"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><button type="button" onClick="{{toggleWatch}}" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid #000;border-radius:999px;background:#fbfbf8;color:#000;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap"><sc-if value="{{notPlaying}}" hint-placeholder-val="{{true}}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="#000"></path></svg></sc-if>{{watchLabel}}</button><span aria-live="polite" style="font-size:15px;line-height:22px;color:#000;flex:1 1 220px;min-height:22px">{{watchText}}</span></div></sc-if>
+</div>
+<section class="c1x-noprint" aria-labelledby="size-h" style="{{L.setCard}}">
+<h2 id="size-h" style="{{st.h2}};margin-bottom:8px">Size your wall</h2>
+<div style="display:flex;flex-direction:column;gap:8px;padding-bottom:12px"><span id="cs-l" style="{{st.label}}">Start from a common size</span><div role="group" aria-labelledby="cs-l" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><sc-for list="{{sizes}}" as="z" hint-placeholder-count="4"><button aria-pressed="{{z.pressed}}" aria-label="{{z.aria}}" onClick="{{z.pick}}" style="{{z.style}}"><span style="font-weight:600">{{z.name}}</span><span style="{{z.st.mono}};font-size:12px">{{z.dims}}</span></button></sc-for></div></div>
+<div style="{{st.row}}"><div style="{{st.lab}}"><span id="bays-l" style="{{st.label}}">Bays</span><span style="{{st.help}}">Columns of totes</span></div>
+<div role="group" aria-labelledby="bays-l" style="{{st.stepper}}"><button aria-label="Fewer bays" onClick="{{dec_bays}}" style="{{st.step}}">−</button><output aria-live="polite" style="{{st.out}}">{{show_bays}}</output><button aria-label="More bays" onClick="{{inc_bays}}" style="{{st.step}}">+</button></div></div>
+<div style="{{st.row}}"><div style="{{st.lab}}"><span id="rows-l" style="{{st.label}}">Rows</span><span style="{{st.help}}">Totes per bay</span></div>
+<div role="group" aria-labelledby="rows-l" style="{{st.stepper}}"><button aria-label="Fewer rows" onClick="{{dec_rows}}" style="{{st.step}}">−</button><output aria-live="polite" style="{{st.out}}">{{show_rows}}</output><button aria-label="More rows" onClick="{{inc_rows}}" style="{{st.step}}">+</button></div></div>
+<div style="{{st.row}}"><div style="{{st.lab}}"><span id="gap-l" style="{{st.label}}">Gap</span><span style="{{st.help}}">Above, between and below totes</span></div>
+<div role="group" aria-labelledby="gap-l" style="{{st.stepper}}"><button aria-label="Less gap" onClick="{{dec_gap}}" style="{{st.step}}">−</button><output aria-live="polite" style="{{st.out}}">{{show_gap}}</output><button aria-label="More gap" onClick="{{inc_gap}}" style="{{st.step}}">+</button></div></div>
+<div style="{{st.row}}"><label for="tote" style="{{st.label}}">Tote</label>
+<select id="tote" value="{{toteId}}" onChange="{{pickTote}}" style="font:inherit;font-size:15px;height:44px;max-width:230px;padding:0 12px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000"><sc-for list="{{toteOptions}}" as="o" hint-placeholder-count="5"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></div>
+<sc-if value="{{notCustom}}" hint-placeholder-val="{{true}}"><div style="position:relative;display:flex;flex-direction:column;gap:6px;padding-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="display:flex;flex-direction:column;gap:2px"><span style="display:inline-flex;align-items:center;gap:6px"><label for="lip" style="{{st.label}}">Lip height</label><button type="button" aria-label="About lip height" aria-expanded="{{lipInfoOpen}}" aria-controls="lip-help" onClick="{{toggleLipInfo}}" onMouseEnter="{{showLipInfo}}" onMouseLeave="{{hideLipInfo}}" onBlur="{{hideLipInfo}}" style="{{st.info}}">i</button></span><span style="{{st.help}}">Floor to the underside of the lip</span></span><input id="lip" type="text" inputmode="decimal" value="{{lipF.val}}" onChange="{{lipF.set}}" onBlur="{{lipF.commit}}" onKeyDown="{{lipF.key}}" aria-describedby="lip-help" style="{{lipF.inp}}"></div><p id="lip-help" role="note" style="{{lipInfoS}}">{{lipHelp}} Stand an empty tote on the floor and measure straight up to the underside of the lip, to the nearest 1/16 in. This one number sets where every rail goes.</p></div></sc-if>
+<sc-if value="{{isCustom}}" hint-placeholder-val="{{false}}"><div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:8px"><sc-for list="{{customFields}}" as="f" hint-placeholder-count="5"><label style="display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:16px;color:#55575b">{{f.label}}<input type="text" inputmode="decimal" value="{{f.val}}" onChange="{{f.set}}" onBlur="{{f.commit}}" onKeyDown="{{f.key}}" aria-describedby="custom-help" style="{{f.st.inp}}"></label></sc-for></div><p id="custom-help" style="margin:0 0 8px;{{st.help}}">Measure your own tote, to the nearest 1/16 in. Type 20 1/4 or 20.25, then Enter. Rim overhang: how far the lip sticks out past the side, just below the lip.</p></div></sc-if>
+<div style="display:flex;gap:12px;align-items:center;padding:8px 12px 8px 8px;border:1px solid #d9d7d0;border-radius:16px;background:#fbfbf8">
+<sc-if value="{{hasGL}}" hint-placeholder-val="{{true}}"><div style="flex:0 0 auto;border:1px solid #d9d7d0;border-radius:12px;overflow:hidden;{{st.grid}}"><canvas ref="{{setTote}}" role="img" aria-label="{{toteAlt}}" style="width:96px;height:96px;display:block"></canvas></div></sc-if>
+<dl style="margin:0;flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{toteDims}}" as="d" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><dt style="font-size:13px;color:#55575b">{{d.k}}</dt><dd style="margin:0;{{d.st.mono}};font-size:13px;white-space:nowrap">{{d.v}}</dd></div></sc-for>
+<span style="font-size:13px;line-height:18px;color:#55575b">{{toteNote}}</span>
+</dl>
+</div>
+<div style="{{st.rowCol}}"><span id="mount-l" style="{{st.label}}">Mounting</span>
+<div role="group" aria-labelledby="mount-l" style="display:flex;gap:4px;padding:4px;background:#ece8df;border-radius:999px"><button aria-pressed="{{mFreeP}}" onClick="{{setFree}}" style="{{mFreeS}}">Free-standing, braced</button><button aria-pressed="{{mWallP}}" onClick="{{setWall}}" style="{{mWallS}}">Screwed to the wall</button></div>
+<span style="{{st.help}}">{{mountHelp}}</span></div>
+<div style="{{st.row}}"><div style="{{st.lab}}"><span id="rip-l" style="{{st.label}}">Rip rails</span><span style="{{st.help}}">{{ripHelp}}</span></div>
+<button role="switch" aria-checked="{{ripP}}" aria-labelledby="rip-l" onClick="{{toggleRip}}" style="{{st.sw}}"><span aria-hidden="true" style="{{ripTrack}}"><span style="{{ripKnob}}"></span></span></button></div>
+<div style="{{st.row}}"><div style="{{st.lab}}"><span id="trt-l" style="{{st.label}}">Treated bottom stringers</span><span style="{{st.help}}">For garage and basement floors, where concrete holds moisture.</span></div>
+<button role="switch" aria-checked="{{trtP}}" aria-labelledby="trt-l" onClick="{{toggleTrt}}" style="{{st.sw}}"><span aria-hidden="true" style="{{trtTrack}}"><span style="{{trtKnob}}"></span></span></button></div>
+<div style="{{st.row}}"><div style="{{st.lab}}"><span id="maxh-l" style="{{st.label}}">Max height</span><span style="{{st.help}}">Optional. Ceiling, beam or shelf</span></div>
+<sc-if value="{{hasMax}}" hint-placeholder-val="{{false}}"><div role="group" aria-labelledby="maxh-l" style="{{st.stepper}}"><button aria-label="Lower max height" onClick="{{dec_ceiling}}" style="{{st.step}}">−</button><input type="text" inputmode="decimal" aria-label="Max height, inches" value="{{show_ceiling}}" onChange="{{set_ceiling}}" onBlur="{{commit_ceiling}}" onKeyDown="{{key_ceiling}}" style="{{st.inpS}}"><button aria-label="Raise max height" onClick="{{inc_ceiling}}" style="{{st.step}}">+</button><button aria-label="Clear max height" onClick="{{clearMax}}" style="{{st.clr}}">×</button></div></sc-if><sc-if value="{{noMax}}" hint-placeholder-val="{{true}}"><button onClick="{{addMax}}" style="{{st.add}}">+ Set a max</button></sc-if></div>
+<div style="{{st.row}}"><div style="{{st.lab}}"><span id="maxw-l" style="{{st.label}}">Max width</span><span style="{{st.help}}">Optional. Wall or alcove</span></div>
+<sc-if value="{{hasMaxW}}" hint-placeholder-val="{{false}}"><div role="group" aria-labelledby="maxw-l" style="{{st.stepper}}"><button aria-label="Narrower max width" onClick="{{dec_maxW}}" style="{{st.step}}">−</button><input type="text" inputmode="decimal" aria-label="Max width, inches" value="{{show_maxW}}" onChange="{{set_maxW}}" onBlur="{{commit_maxW}}" onKeyDown="{{key_maxW}}" style="{{st.inpS}}"><button aria-label="Wider max width" onClick="{{inc_maxW}}" style="{{st.step}}">+</button><button aria-label="Clear max width" onClick="{{clearMaxW}}" style="{{st.clr}}">×</button></div></sc-if><sc-if value="{{noMaxW}}" hint-placeholder-val="{{true}}"><button onClick="{{addMaxW}}" style="{{st.add}}">+ Set a max</button></sc-if></div>
+<sc-if value="{{overMax}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:12px;border-top:1px solid #d9d7d0"><button onClick="{{fitSpace}}" style="{{st.btnO}}">Fit to my space</button><span style="{{st.help}}">Largest bays and rows that fit, 1 in clear</span></div></sc-if>
+<p aria-live="polite" style="margin:0;font-size:14px;line-height:20px;color:#000">{{fitMsg}}</p>
+<sc-if value="{{hasIssues}}" hint-placeholder-val="{{false}}"><ul aria-live="polite" style="list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px"><sc-for list="{{issues}}" as="c" hint-placeholder-count="1"><li style="display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:#fbfbf8;border:1px solid #d9d7d0"><span aria-hidden="true" style="{{c.badge}}">{{c.icon}}</span><div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><span style="{{c.ts}}"><span style="{{c.st.sr}}">{{c.sr}}</span>{{c.title}}</span><span style="{{c.st.help}}">{{c.detail}}</span><span style="{{c.fixS}}">{{c.fix}}</span><span style="{{c.actS}}"><button onClick="{{c.act}}" style="{{c.st.btnSm}}">{{c.actLabel}}</button></span></div></li></sc-for></ul></sc-if>
+</section>
+<section class="c1x-noprint" aria-labelledby="dim-h" style="{{L.dimCard}}">
+<h2 id="dim-h" style="{{st.h2}}">Dimensions</h2>
+<div style="border:1px solid #d9d7d0;border-radius:16px;overflow:hidden;{{st.grid}}"><canvas ref="{{setDim}}" role="img" aria-label="{{dimAlt}}" style="display:block;width:100%;aspect-ratio:5/4"></canvas></div>
+<dl style="margin:0;display:flex;flex-direction:column">
+<sc-for list="{{dims}}" as="d" hint-placeholder-count="8"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-top:1px solid #d9d7d0"><dt style="font-size:14px;line-height:20px;color:#55575b">{{d.k}}</dt><dd style="margin:0;{{d.st.mono}};font-size:14px;line-height:20px;text-align:right">{{d.v}}</dd></div></sc-for>
+</dl>
+</section>
+<section class="c1x-noprint" aria-labelledby="asm-h" style="{{L.chkCard}}">
+<h2 id="asm-h" style="{{st.h2}}">How it goes together</h2>
+<div style="border:1px solid #d9d7d0;border-radius:16px;overflow:hidden;{{st.grid}}"><canvas ref="{{setAsm}}" role="img" aria-label="{{asmAlt}}" style="display:block;width:100%;aspect-ratio:5/4"></canvas></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><sc-for list="{{asm}}" as="a" hint-placeholder-count="4"><li style="display:flex;gap:12px;align-items:baseline;padding:6px 0;border-top:1px solid #d9d7d0;font-size:14px;line-height:20px"><span style="{{a.st.mono}};color:#a84a1a;min-width:20px">{{a.l}}</span><span>{{a.t}}</span></li></sc-for></ul>
+</section>
+</div>
+<section id="shop" class="c1x-sec" aria-labelledby="shop-h" style="{{st.card}}">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+<h2 id="shop-h" style="{{st.h2}}">Shopping list</h2>
+<div role="group" aria-label="Store for the links" class="c1x-noprint" style="display:flex;gap:4px;padding:4px;background:#ece8df;border-radius:999px"><sc-for list="{{stores}}" as="s" hint-placeholder-count="3"><button aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.name}}</button></sc-for></div>
+</div>
+<sc-if value="{{blocked}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:16px;line-height:24px;color:#b3121f"><span aria-hidden="true">× </span>Fix the problem under Size your wall to see this list.</p></sc-if>
+<sc-if value="{{notBlocked}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-direction:column;gap:12px">
+<h3 style="{{st.h3}}">Lumber and hardware</h3>
+<p class="c1x-noprint" style="margin:0;{{st.help}}">C1X earns a small commission from these store links.</p>
+<div aria-hidden="true" style="{{L.shopHead}}"><span>Qty</span><span>Item</span><span>Price each</span><span style="text-align:right">Line total</span><span>Store link</span></div>
+<ul style="list-style:none;margin:0;padding:0">
+<sc-for list="{{shop}}" as="s" hint-placeholder-count="5"><li style="{{s.rowS}}">
+<span style="grid-area:qty;{{s.st.mono}};font-size:16px">{{s.qty}}</span>
+<span style="grid-area:item;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:16px;line-height:22px">{{s.item}}</span><span style="{{s.st.help}}">{{s.use}}</span></span>
+<span style="grid-area:price;display:flex;align-items:center;gap:6px"><input type="text" inputmode="decimal" placeholder="$ each" aria-label="{{s.priceLabel}}" value="{{s.price}}" onChange="{{s.setPrice}}" style="{{s.st.price}}"></span>
+<span style="grid-area:total;{{s.st.mono}};font-size:14px;text-align:right;white-space:nowrap">{{s.total}}</span>
+<span style="grid-area:store;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="{{s.linkS}}"><a href="{{s.href}}" target="_blank" rel="sponsored noopener" style="color:#a84a1a;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center">{{s.store}} <span aria-hidden="true">&nbsp;↗</span><span style="{{s.st.sr}}"> (opens in a new tab)</span></a></span><span style="{{s.noteS}}">{{s.storeNote}}</span></span>
+</li></sc-for>
+</ul>
+<h3 style="{{st.h3}};padding-top:12px">Totes <span style="font-weight:400;color:#55575b">· Skip if you have totes</span></h3>
+<ul style="list-style:none;margin:0;padding:0">
+<sc-for list="{{shopTotes}}" as="s" hint-placeholder-count="1"><li style="{{s.rowS}}">
+<span style="grid-area:qty;{{s.st.mono}};font-size:16px">{{s.qty}}</span>
+<span style="grid-area:item;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:16px;line-height:22px">{{s.item}}</span><span style="{{s.st.help}}">{{s.use}}</span></span>
+<span style="grid-area:price;display:flex;align-items:center;gap:6px"><input type="text" inputmode="decimal" placeholder="$ each" aria-label="{{s.priceLabel}}" value="{{s.price}}" onChange="{{s.setPrice}}" style="{{s.st.price}}"></span>
+<span style="grid-area:total;{{s.st.mono}};font-size:14px;text-align:right;white-space:nowrap">{{s.total}}</span>
+<span style="grid-area:store;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="{{s.linkS}}"><a href="{{s.href}}" target="_blank" rel="sponsored noopener" style="color:#a84a1a;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center">{{s.store}} <span aria-hidden="true">&nbsp;↗</span><span style="{{s.st.sr}}"> (opens in a new tab)</span></a></span><span style="{{s.noteS}}">{{s.storeNote}}</span></span>
+</li></sc-for>
+</ul>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px;border-top:1px solid #000"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:16px">Estimate</span><span style="font-size:13px;line-height:18px;color:#55575b">Prices vary by store</span></span><span style="{{estStyle}}">{{estimate}}</span></div>
+<p style="margin:0;{{st.help}}">Prices are our guesses. Change any to match your store, or set it to 0 if you already have the materials on hand.</p>
+</div></sc-if>
+</section>
+<section id="email" class="c1x-noprint" aria-labelledby="email-h" style="{{L.band}}">
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 360px;min-width:0">
+<h2 id="email-h" style="{{st.h2}}">Get this sized plan as a PDF</h2>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Your size, the shopping list, the cut list and the build steps in one PDF, plus a link that reopens this exact build.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 420px;min-width:0">
+<button onClick="{{downloadPdf}}" style="{{st.btnO}};align-self:flex-start">Download the PDF</button>
+<label for="plan-email" style="{{st.label}}">Or email it to me</label>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><input id="plan-email" ref="{{setEmailEl}}" type="email" autocomplete="email" value="{{email}}" onChange="{{setEmail}}" onKeyDown="{{emailKey}}" aria-invalid="{{emailBad}}" aria-describedby="email-msg" style="flex:1 1 220px;min-width:0;height:48px;box-sizing:border-box;padding:0 16px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;font:inherit;font-size:16px"><button onClick="{{sendEmail}}" style="{{st.btn}}">Email it</button></div>
+<p id="email-msg" role="status" style="{{emailMsgStyle}}">{{emailMsg}}</p>
+</div>
+</section>
+<section class="c1x-noprint" aria-labelledby="tools-h" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="tools-h" style="{{st.h2}}">Tools</h2>
+<p style="margin:0;max-width:720px;font-size:16px;line-height:24px;color:#55575b">What the build calls for, and the cheaper way to do each job if you don't own the bigger tool.</p>
+<ul style="{{L.toolGrid}}"><sc-for list="{{tools}}" as="t" hint-placeholder-count="8"><li style="display:flex;flex-direction:column;gap:6px;padding:16px 20px;border:1px solid #d9d7d0;border-radius:24px;background:#fff"><h3 style="{{t.st.h3}}">{{t.name}}</h3><p style="margin:0;font-size:15px;line-height:22px">{{t.use}}</p><p style="{{t.altS}}"><span style="font-weight:600;color:#000">Cheaper: </span>{{t.alt}}</p></li></sc-for></ul>
+</section>
+<section class="c1x-noprint" aria-labelledby="go-h" style="{{st.card}}">
+<h2 id="go-h" style="{{st.h2}}">Ready to build</h2>
+<p style="margin:0;max-width:720px;font-size:16px;line-height:24px;color:#55575b">The build guide has every step, with the model building as you go and a check-off for each part.</p>
+<a href="{{buildHref}}" style="{{st.btnO}};align-self:flex-start">Start building →</a>
+</section>
+<div class="c1x-noprint">
+<section aria-labelledby="fin-h" style="{{st.card}}">
+<h2 id="fin-h" style="{{st.h2}}">Finishing</h2>
+<ul style="margin:0;padding-left:20px;font-size:16px;line-height:24px;display:flex;flex-direction:column;gap:6px">
+<li>Leave it bare. It's a storage rack, and the totes do the work.</li>
+<li>Knock off sharp edges and splinters on the front uprights with sandpaper, where hands and totes rub.</li>
+<li>Painting or sealing? Let pressure-treated lumber dry out first, and do it before the totes go in.</li>
+</ul>
+</section>
+</div>
+<section class="c1x-noprint" aria-labelledby="faq-h" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="faq-h" style="{{st.h2}}">Questions</h2>
+<div style="{{L.faq}}"><sc-for list="{{faqs}}" as="f" hint-placeholder-count="6"><details class="c1x-faq" style="border-top:1px solid #d9d7d0"><summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:8px 0;cursor:pointer;font-weight:600;font-size:17px;line-height:24px">{{f.q}}<span class="c1x-plus" aria-hidden="true" style="flex:0 0 auto;width:32px;height:32px;border-radius:999px;background:#ece8df;display:inline-flex;align-items:center;justify-content:center;font-size:20px;transition:transform 200ms">+</span></summary><p style="margin:0 0 16px;max-width:720px;font-size:16px;line-height:24px;color:#000">{{f.a}}</p></details></sc-for></div>
+</section>
+<section class="c1x-noprint" aria-labelledby="rel-h" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="rel-h" style="{{st.h2}}">More plans</h2>
+<ul style="{{L.relGrid}}"><sc-for list="{{related}}" as="r" hint-placeholder-count="2"><li style="display:flex;flex-direction:column;border:1px solid #d9d7d0;border-radius:24px;background:#fff;overflow:hidden">
+<div style="border-bottom:1px solid #d9d7d0;padding:16px;{{r.st.grid}}"><canvas ref="{{r.setRef}}" role="img" aria-label="{{r.alt}}" style="display:block;width:100%;aspect-ratio:16/9"></canvas></div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:16px 20px 20px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:#ece8df;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase">Paid plan</span><span style="{{r.st.mono}};font-size:14px">{{r.price}}</span></div>
+<h3 style="{{r.st.h3}}">{{r.name}}</h3>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">{{r.blurb}}</p>
+<a href="{{r.href}}" aria-label="{{r.aria}}" style="{{r.st.btnO}};margin-top:auto;align-self:flex-start">See the plan →</a>
+</div></li></sc-for></ul>
+</section>
+</main>
+<div class="c1x-noprint"><dc-import name="Footer" hint-size="100%,580px"></dc-import></div>
+<sc-if value="{{narrow}}" hint-placeholder-val="{{false}}"><div class="c1x-dark c1x-noprint" style="position:sticky;bottom:0;z-index:20;background:#232325;color:#fbfbf8;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:24px 24px 0 0">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#d9d7d0">Your estimate</span><span style="{{barEstStyle}}">{{barEstimate}}</span></div>
+<a href="{{buildHref}}" style="display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap">Start building →</a>
+</div></sc-if>
+<sc-if value="{{shareOpen}}" hint-placeholder-val="{{false}}"><div class="c1x-noprint" onKeyDown="{{shareKey}}" style="{{shareWrap}}">
+<div aria-hidden="true" onClick="{{closeShare}}" style="position:absolute;inset:0;background:rgba(35,35,37,.55)"></div>
+<div ref="{{setDialog}}" role="dialog" aria-modal="true" aria-labelledby="share-h" style="{{sharePanel}}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="share-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:32px;line-height:1;text-transform:uppercase">Share this build</h2><button aria-label="Close" onClick="{{closeShare}}" style="flex:0 0 auto;width:44px;height:44px;border:0;border-radius:999px;background:#ece8df;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="#000" stroke-width="2" stroke-linecap="round"></path></svg></button></div>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Anyone with the link opens your exact wall: {{summary}}. Every setting is in it.</p>
+<label for="share-url" style="{{st.label}}">Link</label>
+<div style="display:flex;gap:8px;align-items:center"><input id="share-url" type="text" readonly value="{{url}}" onClick="{{selectAll}}" style="flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 12px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px"><button onClick="{{copyLink}}" style="{{st.btnO}}">{{copyLabel}}</button></div>
+<p role="status" style="{{copyMsgStyle}}">{{copyMsg}}</p>
+<sc-if value="{{canNative}}" hint-placeholder-val="{{false}}"><button onClick="{{nativeShare}}" style="{{st.btn}}">Share to an app…</button></sc-if>
+</div>
+</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6000}}'>
+const SITE = 'https://cutonce.build/plans/tote-storage-wall';
+const STOCK = [96, 120, 144, 192];
+// shortcut: placeholder ballpark rates (not store prices) so the glance strip scales with size; Robert sets the real ones.
+const BALLPARK = { per8ftBoard: 4.8, perScrewBox: 10, label: 'our estimate, Dec 2026' };
+// shortcut: C1X's own price estimates (not scraped store prices), editable on the page; Robert sets the real ones.
+const GUESS = { perFt: 0.6, perFtTreated: 0.75, screwBox: 10, structural: 1.25 };
+const guessOf = (key) => { const ft = parseInt(key.slice(1), 10); return key[0] === 'b' ? GUESS.perFt * ft : key[0] === 't' ? GUESS.perFtTreated * ft : key === 's3' || key === 's25' ? GUESS.screwBox : key === 'ws' ? GUESS.structural : 0; }; // totes: left blank, since many builders already own them
+const TOTE_KEY = { greenmade: 'greenmade-27', hdx: 'hdx-27', commander: 'commander-27', members: 'members-mark-27' };
+const STEP = { bays: [1, 8, 1], rows: [1, 6, 1], gap: [0.5, 4, 0.25], ceiling: [48, 144, 1], maxW: [24, 240, 1] };
+const TYPED = { ceiling: [48, 144, 0.5], maxW: [24, 240, 0.5], cw: [14, 28, 0.0625], cd: [18, 36, 0.0625], ch: [8, 24, 0.0625], cl: [6, 22, 0.0625], co: [0.5, 2, 0.0625] };
+const CUSTOM = [['cw', 'Rim width', 'customRimWidth'], ['cd', 'Depth', 'customDepth'], ['ch', 'Height with lid', 'customHeight'], ['cl', 'Floor to underside of lip', 'customLipHeight'], ['co', 'Rim overhang', 'customRimOverhang']];
+const STORES = [
+  { id: 'homedepot', name: 'Home Depot', url: (q) => 'https://www.homedepot.com/s/' + encodeURIComponent(q) },
+  { id: 'lowes', name: "Lowe's", url: (q) => 'https://www.lowes.com/search?searchTerm=' + encodeURIComponent(q) }
+];
+const TOOLS = [
+  { name: 'Saw for crosscuts', use: 'Miter saw for the uprights, stringers, rails and braces.', alt: 'circular saw and a speed square. Clamp a stop block for repeat cuts.' },
+  { name: 'Saw for ripping', use: 'Table saw with a fence and a push stick to rip the rails.', alt: 'circular saw with a rip guide, or turn off Rip rails and use whole 2x4s.' },
+  { name: 'Drill and driver', use: 'Impact driver for the construction screws, drill for any pilot holes.', alt: 'one drill/driver does both, just slower.' },
+  { name: 'Measure and mark', use: 'Tape measure, speed square and a pencil. One upright becomes your story stick.', alt: '' },
+  { name: 'Clamps', use: 'Two clamps to gang the uprights together while you transfer marks.', alt: 'tape the uprights edge to edge.' },
+  { name: 'Level', use: 'A 4 ft level to set the rack level side to side and front to back.', alt: 'a 2 ft level checked in two spots.' },
+  { name: 'Stud finder', use: 'Only for Screwed to the wall: find every stud along the top stringer.', alt: 'probe with a thin finish nail behind where the rack will hide it.' },
+  { name: 'Safety', use: 'Safety glasses and hearing protection for every cut. Two people to stand the frames.', alt: '' }
+];
+const RELATED = [
+  { id: 'power', model: 'power-wall', href: 'PowerToolWall.dc.html', name: 'Power tool and battery wall', price: '$10, paid once', blurb: 'A wall rack for drills, drivers and their batteries, built for the tools you own.',
+    alt: 'Drawing of a wall-hung rack with shelves holding drills and batteries',
+    pine: 'M40 30h240v10H40zM40 140h240v10H40zM40 85h240v10H40z', ink: 'M40 30v120M280 30v120M70 40v20h24v-20M110 40v26h28v-26M160 40v18h20v-18M200 40v24h26v-24M70 95v22h18v-22M100 95v16h18v-16M130 95v22h18v-22M175 95v30h40v-30M230 95v20h24v-20',
+    dim: 'M40 166h240M36 170l8-8M276 170l8-8M296 30v120M292 34l8-8M292 154l8-8' },
+  { id: 'bench', model: 'file-cabinet-bench', href: 'Workbench.dc.html', name: 'File cabinet workbench', price: '$15, paid once', blurb: 'A shop counter built around old desk cabinets, built for your cabinets and your wall.',
+    alt: 'Drawing of a workbench top resting on two file cabinets',
+    pine: 'M30 40h260v14H30zM30 54h10v96H30zM280 54h10v96h-10z', ink: 'M48 60h80v90H48zM192 60h80v90h-80zM48 90h80M48 120h80M192 90h80M192 120h80M80 74h16M80 104h16M80 134h16M224 74h16M224 104h16M224 134h16',
+    dim: 'M30 166h260M26 170l8-8M286 170l8-8M14 40v110M10 44l8-8M10 154l8-8' }
+];
+const parseIn = (s) => { const m = String(s).replace(/inches|in|"/gi, '').trim().match(/^(\d+(?:\.\d+)?)?(?:\s*(\d+)\/(\d+))?$/); if (!m || (!m[1] && !m[2])) return NaN; return (m[1] ? parseFloat(m[1]) : 0) + (m[2] ? m[2] / m[3] : 0); };
+const F = (v) => window.C1X.frac(v);
+const X = (v) => window.C1X.frac(v) + ' in';
+const and = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const toteOf = (p) => p.tote === 'custom' ? window.C1X.custom(p.cw, p.cd, p.ch, p.cl, p.co) : (window.C1X.PRESETS.find((t) => t.id === p.tote) || window.C1X.PRESETS[0]);
+const modelOf = (p) => window.C1X.wall({ bays: p.bays, rows: p.rows, gap: p.gap, tote: toteOf(p), mounting: p.mounting, ripRails: p.rip, treatedBottom: p.treated });
+const ftOf = (len) => { const s = STOCK.find((x) => x >= len - 1e-9); return s ? s / 12 : null; };
+const cfgKey = (p) => [p.bays, p.rows, p.gap, p.tote, p.cw, p.cd, p.ch, p.cl, p.co, p.mounting, p.rip, p.treated, p.ceiling, p.maxW].join('|');
+// Whole boards for the cuts: uprights, stringers and braces one per board; rails packed end to end on 8 ft boards (two strips per board when ripped).
+const buyOf = (m) => {
+  const perStrip = Math.floor(96 / (m.tote.d + 0.125)), nRails = 2 * m.bays * m.rows, railBoards = Math.ceil(nRails / ((m.rip ? 2 : 1) * perStrip)), map = {};
+  const add = (ft, treated, n, use) => { const k = (treated ? 't' : 'b') + ft, b = map[k] || (map[k] = { key: k, ft, treated, n: 0, uses: [], rip: 0 }); b.n += n; if (b.uses.indexOf(use) < 0) b.uses.push(use); return b; };
+  add(ftOf(m.U), false, 2 * (m.bays + 1), 'uprights');
+  add(ftOf(m.W), false, 2, 'top stringers');
+  add(ftOf(m.W), m.treated, 2, 'bottom stringers');
+  m.braces.forEach((b) => add(ftOf(b.length), false, 1, 'braces'));
+  if (m.rip) add(8, false, railBoards, 'rails').rip = railBoards; else add(8, false, railBoards, 'rails');
+  return { boards: Object.values(map), railBoards, nRails };
+};
+// Engine checks (TW-D14, CR-07, CR-08), in the engine's order. Severity: ok | warn | fail (warning shown red, never blocks) | error (blocks).
+const checksOf = (p, m) => {
+  const t = m.tote, out = [];
+  if (p.tote === 'custom') {
+    if (t.lip >= t.h) return { blocked: true, list: [{ s: 'error', title: "Lip can't be above the top", detail: 'Floor to underside of lip (' + X(t.lip) + ') must be less than the height with lid (' + X(t.h) + ').', fix: 'Measure both again from the floor, lid on.' }] };
+    const overlap = (t.w - (m.bay - 3)) / 2;
+    if (overlap < 0.75) return { blocked: true, list: [{ s: 'error', title: "This tote's rim is too narrow to hang safely on the rails.", detail: 'Its lip would rest ' + X(Math.max(0, overlap)) + ' on each rail. The plan needs at least 3/4 in.', fix: 'Check the rim overhang, or pick a tote with a wider lip.' }] };
+  }
+  let blocked = false;
+  if (m.W > 192) { let b = m.bays; while (b > 1 && modelOf({ ...p, bays: b }).W > 192) b--; blocked = true; out.push({ s: 'error', title: 'Wider than a 16 ft board', detail: 'The stringers would be ' + X(m.W) + ' long. The longest board is 16 ft (192 in).', fix: 'Build two racks side by side.', act: { bays: b }, actLabel: 'Use ' + b + ' bays' }); }
+  out.push({ s: 'ok', title: 'Totes slide out', detail: X((m.bay - t.w) / 2) + ' between rim and upright, each side' });
+  out.push({ s: 'ok', title: 'Room to lift lids', detail: 'Gap ' + X(m.gap) + ' above each lid' });
+  const top = m.rails[m.rails.length - 1];
+  if (top > 72) { let r = m.rows; while (r > 1 && modelOf({ ...p, rows: r }).rails[r - 1] > 72) r--; out.push({ s: 'info', title: 'Top row needs a step stool', detail: 'Top rail at ' + X(top) + ', above easy reach (72 in).', fix: 'Keep light things up top, or drop to ' + r + (r === 1 ? ' row.' : ' rows.'), act: { rows: r }, actLabel: 'Use ' + r + (r === 1 ? ' row' : ' rows') }); }
+  else out.push({ s: 'ok', title: 'Top row in easy reach', detail: 'Top rail at ' + X(top) });
+  if (!m.free) out.push({ s: 'ok', title: "Won't tip", detail: "Screwed to the wall, so it can't tip." });
+  else if (m.H > 3 * t.d) out.push({ s: 'warn', title: 'Could tip over', detail: X(m.H) + ' tall on a ' + X(t.d) + ' base, more than 3 to 1. The brace stops racking, not tipping.', fix: 'Screw it to the wall, or drop a row.', act: { mounting: 'wall' }, actLabel: 'Screw it to the wall' });
+  else out.push({ s: 'ok', title: "Won't tip", detail: X(m.H) + ' tall on a ' + X(t.d) + ' base, under 3 to 1' });
+  if (p.ceiling == null) out.push({ s: 'ok', title: 'Fits under your ceiling', detail: 'No max height set' });
+  else if (m.H >= p.ceiling) out.push({ s: 'fail', title: 'Too tall for your ceiling', detail: X(m.H) + ' tall, your max height is ' + X(p.ceiling) + '. Warning only: the plan still builds.', fix: 'Fit to my space drops rows until it clears by 1 in.', act: 'fit', actLabel: 'Fit to my space' });
+  else out.push({ s: 'ok', title: 'Fits under your ceiling', detail: X(p.ceiling - m.H) + ' to spare' });
+  if (p.maxW == null) out.push({ s: 'ok', title: 'Fits your max width', detail: 'No max width set' });
+  else if (m.W >= p.maxW) out.push({ s: 'fail', title: 'Too wide for your space', detail: X(m.W) + ' wide, your max width is ' + X(p.maxW) + '. Warning only: the plan still builds.', fix: 'Fit to my space drops bays until it clears by 1 in.', act: 'fit', actLabel: 'Fit to my space' });
+  else out.push({ s: 'ok', title: 'Fits your max width', detail: X(p.maxW - m.W) + ' to spare' });
+  return { blocked, list: out };
+};
+// Design stand-in only: a small text PDF made in the browser so the button works here. In 1.0 the server builds the PDF for this exact build and the page just downloads it.
+function makePdf(lines) {
+  const asc = (t) => String(t).replace(/[×]/g, 'x').replace(/[·•]/g, '-').replace(/[—–]/g, '-').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\x7e]/g, '').replace(/[\\()]/g, (c) => '\\' + c);
+  const wrap = [];
+  lines.forEach((l) => { const bold = l.b, words = asc(l.t || '').split(' '), max = bold ? 70 : 92; let cur = '';
+    if (!l.t) { wrap.push({ t: '', b: false }); return; }
+    words.forEach((w) => { if ((cur + ' ' + w).trim().length > max) { wrap.push({ t: cur, b: bold, s: l.s }); cur = w; } else cur = (cur + ' ' + w).trim(); });
+    if (cur) wrap.push({ t: cur, b: bold, s: l.s }); });
+  const pages = []; for (let i = 0; i < wrap.length; i += 48) pages.push(wrap.slice(i, i + 48));
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  const kids = [];
+  pages.forEach((pg, n) => {
+    let y = 738, body = '';
+    pg.forEach((l) => { const size = l.s || (l.b ? 12 : 10); body += 'BT /' + (l.b ? 'F2' : 'F1') + ' ' + size + ' Tf 54 ' + y + ' Td (' + l.t + ') Tj ET\n'; y -= l.b ? 16 : 14; });
+    body += 'BT /F1 8 Tf 54 40 Td (Cut Once - page ' + (n + 1) + ' of ' + pages.length + ') Tj ET\n';
+    objs.push('<< /Length ' + body.length + ' >>\nstream\n' + body + 'endstream');
+    objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + objs.length + ' 0 R >>');
+    kids.push(objs.length + ' 0 R');
+  });
+  objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+  let out = '%PDF-1.4\n', offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+  const xref = out.length;
+  out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + offs.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+  return out;
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const G = window.C1X.PRESETS[0];
+    this.state = { wide: true, bays: 4, rows: 5, gap: 1.5, tote: 'greenmade', cw: G.w, cd: G.d, ch: G.h, cl: G.lip, co: G.ov, mounting: 'freestanding', rip: true, treated: true, ceiling: null, maxW: null,
+      store: 'homedepot', prices: {}, shareOpen: false, copy: '', fitMsg: '', fitKey: '', email: '', emailMsg: '', emailOk: false, notify: {}, noGL: false, ...this.readUrl() };
+    this.stepCv = []; this.relCv = [];
+  }
+  readUrl() {
+    let q; try { q = new URLSearchParams(window.location.search); } catch (e) { return {}; }
+    const s = {}, num = (k, lo, hi, step) => { if (!q.has(k)) return; const v = parseFloat(q.get(k)); if (isFinite(v)) return Math.min(hi, Math.max(lo, Math.round(v / step) * step)); };
+    const put = (key, v) => { if (v !== undefined) s[key] = v; };
+    put('bays', num('bays', 1, 8, 1)); put('rows', num('rows', 1, 6, 1)); put('gap', num('gap', 0.5, 4, 0.25));
+    const tote = q.get('tote'), id = Object.keys(TOTE_KEY).find((k) => TOTE_KEY[k] === tote);
+    if (id) s.tote = id; else if (tote === 'custom') { s.tote = 'custom'; CUSTOM.forEach(([k, , url]) => put(k, num(url, TYPED[k][0], TYPED[k][1], TYPED[k][2]))); }
+    if (q.get('mounting') === 'wall' || q.get('mounting') === 'freestanding') s.mounting = q.get('mounting');
+    if (q.has('ripRails')) s.rip = q.get('ripRails') !== 'false';
+    if (q.has('treatedBottom')) s.treated = q.get('treatedBottom') !== 'false';
+    put('ceiling', num('ceilingHeight', 48, 144, 0.5)); put('maxW', num('maxWidth', 24, 240, 0.5));
+    return s;
+  }
+  urlOf(p) {
+    const q = new URLSearchParams({ bays: p.bays, rows: p.rows, gap: p.gap, tote: p.tote === 'custom' ? 'custom' : TOTE_KEY[p.tote] });
+    if (p.tote === 'custom') CUSTOM.forEach(([k, , url]) => q.set(url, p[k]));
+    q.set('mounting', p.mounting); q.set('ripRails', String(p.rip)); q.set('treatedBottom', String(p.treated));
+    if (p.ceiling != null) q.set('ceilingHeight', p.ceiling);
+    if (p.maxW != null) q.set('maxWidth', p.maxW);
+    return SITE + '?' + q.toString();
+  }
+  calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  showModel() { const el = this.canvasEl; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: this.calm() ? 'auto' : 'smooth', block: 'center' }); }
+  fitToSpace() {
+    const p = this.state; let b = p.bays, r = p.rows;
+    if (p.maxW != null) while (b > 1 && modelOf({ ...p, bays: b }).W > p.maxW - 1) b--;
+    if (p.ceiling != null) while (r > 1 && modelOf({ ...p, rows: r }).H > p.ceiling - 1) r--;
+    const m = modelOf({ ...p, bays: b, rows: r }), ok = (p.maxW == null || m.W <= p.maxW - 1) && (p.ceiling == null || m.H <= p.ceiling - 1);
+    const n = { ...p, bays: b, rows: r };
+    const msg = ok ? 'Set to ' + b + (b === 1 ? ' bay' : ' bays') + ' × ' + r + (r === 1 ? ' row' : ' rows') + ': ' + X(m.W) + ' wide, ' + X(m.H) + ' tall, at least 1 in clear of your max ' + (p.ceiling != null && p.maxW != null ? 'height and width.' : p.ceiling != null ? 'height.' : 'width.')
+      : "Even 1 bay by 1 row doesn't fit with 1 in to spare. Check your max height and width.";
+    this.setState(ok ? { bays: b, rows: r, fitMsg: msg, fitKey: cfgKey(n) } : { fitMsg: msg, fitKey: cfgKey(p) });
+  }
+  renderVals() {
+    const p = this.state, wide = p.wide, m = modelOf(p), t = m.tote, C = window.C1X, chk = checksOf(p, m), buy = buyOf(m), nTotes = m.bays * m.rows;
+    const mono = "font-family:'IBM Plex Mono',monospace;font-weight:500;font-variant-numeric:tabular-nums";
+    const pill = 'display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;line-height:20px;text-decoration:none;white-space:nowrap;cursor:pointer;box-sizing:border-box;';
+    const grid = 'background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px';
+    const st = {
+      mono, grid,
+      label: 'font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b',
+      help: 'font-size:14px;line-height:20px;color:#55575b',
+      h2: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:32px;text-transform:uppercase",
+      h3: 'margin:0;font-size:18px;line-height:24px;font-weight:600',
+      card: 'background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:' + (wide ? '24px' : '20px 16px') + ';display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0',
+      row: 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #d9d7d0',
+      rowCol: 'display:flex;flex-direction:column;gap:8px;padding:12px 0 10px;border-top:1px solid #d9d7d0;margin-top:10px',
+      lab: 'display:flex;flex-direction:column;gap:2px;min-width:0',
+      stepper: 'flex:0 0 auto;display:flex;align-items:center;gap:6px',
+      step: 'flex:0 0 auto;width:44px;height:44px;border:0;border-radius:999px;background:#ece8df;color:#000;font-size:20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center',
+      out: mono + ';font-size:15px;min-width:64px;text-align:center',
+      inp: mono + ';font-size:14px;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;width:100%',
+      inpS: mono + ';font-size:14px;width:84px;height:44px;box-sizing:border-box;padding:0 6px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;text-align:center',
+      price: mono + ';font-size:14px;width:96px;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;text-align:right',
+      clr: 'flex:0 0 auto;width:32px;height:44px;border:0;background:transparent;color:#55575b;font-size:18px;cursor:pointer',
+      add: pill + 'border:1px dashed #8a8c90;background:transparent;color:#000',
+      btn: pill + 'border:1px solid #000;background:transparent;color:#000',
+      btnO: pill + 'border:0;background:#f47a3c;color:#000',
+      info: "flex:0 0 auto;width:44px;height:44px;margin:-10px;padding:0;border:none;border-radius:999px;background:radial-gradient(circle,#fff 0 11px,#8a8c90 11px 12px,transparent 12.5px);color:#55575b;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center",
+      btnSm: pill + 'border:1px solid #000;background:transparent;color:#000;font-size:14px;padding:0 14px',
+      sw: 'flex:0 0 auto;width:60px;height:44px;border:0;padding:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center',
+      paid: mono + ';font-size:11px;line-height:16px;letter-spacing:.6px;color:#55575b;border:1px solid #d9d7d0;border-radius:999px;padding:2px 8px;white-space:nowrap',
+      th: 'text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid #000;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;white-space:nowrap',
+      thR: 'text-align:right;padding:8px 12px 8px 0;border-bottom:1px solid #000;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;white-space:nowrap',
+      td: 'padding:10px 12px 10px 0;border-bottom:1px solid #d9d7d0;vertical-align:top',
+      sr: 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0'
+    };
+    const box = wide ? 'max-width:1320px;margin:0 auto;padding:0 32px' : 'padding:0 16px';
+    const L = {
+      sub: wide ? 'max-width:1320px;margin:0 auto;padding:8px 32px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap' : 'padding:16px 16px 12px;display:flex;flex-direction:column;align-items:stretch;gap:12px',
+      phase: wide ? 'flex:1;display:flex;justify-content:center;min-width:240px' : 'display:flex;justify-content:center',
+      acts: wide ? 'display:flex;gap:8px;flex-wrap:wrap' : 'display:grid;grid-template-columns:1fr 1fr;gap:8px',
+      main: box + ';display:flex;flex-direction:column;gap:' + (wide ? '64px' : '40px') + ';padding-bottom:' + (wide ? '80px' : '40px') + ';outline:none',
+      h1: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;" + (wide ? 'font-size:72px;line-height:.95' : 'font-size:44px;line-height:1'),
+      lead: 'margin:0;font-size:20px;line-height:30px;color:#55575b;max-width:640px',
+      glance: 'margin:0;display:grid;border:1px solid #d9d7d0;border-radius:24px;background:#fff;overflow:hidden;' + (wide ? 'grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr))' : 'grid-template-columns:repeat(2,minmax(0,1fr))'),
+      cfg: wide ? "display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 380px;grid-template-areas:'model model set' 'dims asm set';gap:24px;align-items:start" : 'display:flex;flex-direction:column;gap:16px',
+      modelWrap: 'display:flex;flex-direction:column;gap:12px;min-width:0' + (wide ? ';grid-area:model' : ''),
+      modelBox: 'position:relative;width:100%;overflow:hidden;border:1px solid #d9d7d0;cursor:grab;touch-action:pan-y;' + grid + ';' + (wide ? 'aspect-ratio:16/10;border-radius:32px' : 'aspect-ratio:1/1;border-radius:24px'),
+      sum: "position:absolute;font-family:'IBM Plex Mono',monospace;font-weight:500;background:#fbfbf8;border:1px solid #d9d7d0;border-radius:999px;padding:6px 14px;" + (wide ? 'right:24px;top:18px;font-size:14px' : 'left:16px;bottom:16px;font-size:13px'),
+      drag: 'position:absolute;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;' + (wide ? 'left:24px;top:20px' : 'left:16px;top:16px'),
+      setCard: st.card + ';gap:0' + (wide ? ';grid-area:set' : ''),
+      dimCard: st.card + (wide ? ';grid-area:dims' : ''),
+      chkCard: st.card + (wide ? ';grid-area:asm' : ''),
+      promise: 'margin:0 0 ' + (wide ? '-40px' : '-24px') + ';padding-left:16px;border-left:4px solid #f47a3c;font-size:18px;line-height:28px;font-weight:600;max-width:760px',
+      shopHead: "display:grid;grid-template-columns:56px minmax(0,1fr) 124px 100px 220px;gap:16px;padding:0 0 8px;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b" + (wide ? '' : ';display:none'),
+      shopRow: 'display:grid;gap:' + (wide ? '16px' : '8px 12px') + ';align-items:center;padding:12px 0;border-top:1px solid #d9d7d0;' + (wide ? "grid-template-columns:56px minmax(0,1fr) 124px 100px 220px;grid-template-areas:'qty item price total store'" : "grid-template-columns:auto 1fr auto;grid-template-areas:'item item item' 'qty price total' 'store store store'"),
+      band: 'display:flex;flex-wrap:wrap;gap:24px 40px;padding:' + (wide ? '40px' : '24px 16px') + ';border-radius:32px;background:#ece8df',
+      toolGrid: 'list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:' + (wide ? 'repeat(4,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      stepGrid: 'list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:' + (wide ? 'repeat(4,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      pair: 'display:grid;gap:' + (wide ? '24px' : '40px') + ';grid-template-columns:' + (wide ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      faq: 'display:grid;gap:0 40px;border-bottom:1px solid #d9d7d0;grid-template-columns:' + (wide ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      relGrid: 'list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:' + (wide ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)')
+    };
+    const out = { st, L, wide, narrow: !wide, noGL: p.noGL, glWhy: p.glLost ? 'The 3D view stopped working in this browser. Reload the page to bring it back.' : "This browser can't show the 3D model.", hasGL: !p.noGL };
+    out.setRoot = (el) => { if (el && el !== this.rootEl) { this.rootEl = el; if (this.mro) this.mro.disconnect(); this.mro = new ResizeObserver(() => { const w = el.clientWidth >= 900; if (w !== this.state.wide) this.setState({ wide: w }); }); this.mro.observe(el); } };
+    out.setCanvas = (el) => { if (el) this.canvasEl = el; };
+    out.canWatch = !p.noGL;
+    out.notPlaying = !p.playing;
+    out.watchLabel = p.playing ? 'Skip to the end' : 'Watch it build';
+    out.watchText = p.watchText || '';
+    out.toggleWatch = () => (this.state.playing ? this.endWatch('') : this.watch());
+    out.setDim = (el) => { if (el && el !== this.dimEl) { this.dimEl = el; if (this.cvRo) this.cvRo.observe(el); } };
+    out.setTote = (el) => { if (el && el !== this.toteEl) { this.toteEl = el; if (this.cvRo) this.cvRo.observe(el); this.queueStills(); } };
+    out.setShareBtn = (el) => { if (el) this.shareBtn = el; };
+    out.setDialog = (el) => { this.dialogEl = el || null; };
+    out.setEmailEl = (el) => { if (el) this.emailEl = el; };
+    out.url = this.urlOf(p);
+    const sizeQ = out.url.slice(out.url.indexOf('?')); // the build guide and step player read the size from the same query
+    out.buildHref = 'Build.dc.html' + sizeQ;
+    out.summary = F(m.W) + ' × ' + F(m.H) + ' in · ' + nTotes + ' totes';
+    out.modelAlt = '3D model of the tote wall: ' + m.bays + ' bays by ' + m.rows + ' rows, ' + X(m.W) + ' wide, ' + X(m.H) + ' tall, ' + X(m.D) + ' deep, ' + nTotes + ' totes. Drag to turn.';
+    // At a glance
+    const boardFt = buy.boards.reduce((a, b) => a + b.n * b.ft / 8, 0), ballpark = Math.round((boardFt * BALLPARK.per8ftBoard + 2 * BALLPARK.perScrewBox) / 10) * 10;
+    const gv = (k, v, isMono, note, span) => ({ k, v, note: note || '', noteS: note ? 'margin:0;font-size:13px;line-height:18px;color:#55575b' : 'display:none', vs: 'margin:0;font-size:' + (isMono ? '16px;' + mono : '17px;font-weight:600') + ';line-height:24px', cell: 'display:flex;flex-direction:column;gap:4px;padding:16px 20px;min-width:0;border-right:1px solid #d9d7d0;border-bottom:1px solid #d9d7d0;margin:0 -1px -1px 0' + (span && !wide ? ';grid-column:1 / -1' : '') });
+    out.glance = [
+      gv('Size', F(m.W) + ' × ' + F(m.H) + ' × ' + F(m.D) + ' in', true, 'Wide × tall × deep', true),
+      gv('Holds', nTotes + ' totes', true, m.tote.id === 'custom' ? 'Your custom tote' : t.name),
+      gv('Time', 'One weekend', false),
+      gv('Skill', 'Beginner+', false, p.rip ? 'New skill: ripping rails to width' : 'Straight cuts and screws'),
+      gv('People', '2 to stand it up', false),
+      gv('Cost', 'About $' + ballpark, true, 'Lumber and screws, ' + BALLPARK.label)
+    ];
+    // Steppers and typed inputs
+    for (const k of Object.keys(STEP)) {
+      const [lo, hi, s] = STEP[k];
+      out['show_' + k] = p['draft_' + k] != null ? p['draft_' + k] : p[k] == null ? '' : (k === 'bays' || k === 'rows') ? String(p[k]) : X(p[k]);
+      out['dec_' + k] = () => this.setState({ ['draft_' + k]: null, [k]: Math.max(lo, Math.round((p[k] - s) * 1000) / 1000) });
+      out['inc_' + k] = () => this.setState({ ['draft_' + k]: null, [k]: Math.min(hi, Math.round((p[k] + s) * 1000) / 1000) });
+    }
+    const typed = (k) => {
+      const [lo, hi, s] = TYPED[k];
+      return {
+        val: p['draft_' + k] != null ? p['draft_' + k] : p[k] == null ? '' : F(p[k]),
+        set: (e) => this.setState({ ['draft_' + k]: e.target.value }),
+        commit: (e) => { const v = parseIn(e.target.value), ok = isFinite(v) && v > 0, ns = { ['draft_' + k]: null }; if (ok) ns[k] = Math.min(hi, Math.max(lo, Math.round(v / s) * s)); this.setState(ns); },
+        key: (e) => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { this.setState({ ['draft_' + k]: null }); e.target.value = p[k] == null ? '' : F(p[k]); } }
+      };
+    };
+    for (const k of ['ceiling', 'maxW']) { const f = typed(k); out['show_' + k] = f.val; out['set_' + k] = f.set; out['commit_' + k] = f.commit; out['key_' + k] = f.key; }
+    out.customFields = CUSTOM.map(([k, label]) => ({ label: label + ', in', ...typed(k) }));
+    out.hasMax = p.ceiling != null; out.noMax = p.ceiling == null; out.hasMaxW = p.maxW != null; out.noMaxW = p.maxW == null;
+    out.addMax = () => this.setState({ ceiling: Math.min(144, Math.max(48, Math.floor(m.H) + 1)) });
+    out.clearMax = () => this.setState({ ceiling: null, draft_ceiling: null });
+    out.addMaxW = () => this.setState({ maxW: Math.min(240, Math.max(24, Math.floor(m.W) + 1)) });
+    out.clearMaxW = () => this.setState({ maxW: null, draft_maxW: null });
+    // Tote
+    out.toteId = p.tote; out.isCustom = p.tote === 'custom';
+    out.toteOptions = [...C.PRESETS.map((x) => ({ id: x.id, name: x.name })), { id: 'custom', name: 'Custom: measure your own' }];
+    out.pickTote = (e) => this.setState({ tote: e.target.value });
+    out.toteDims = [{ k: 'Rim width', v: X(t.w) }, { k: 'Depth', v: X(t.d) }, { k: 'Height with lid', v: X(t.h) }];
+    out.notCustom = p.tote !== 'custom';
+    { const draft = p.draft_lip, lo = TYPED.cl[0], hi = TYPED.cl[1];
+      out.lipF = { val: draft != null ? draft : F(t.lip), set: (e) => this.setState({ draft_lip: e.target.value }),
+        commit: (e) => { const v = parseIn(e.target.value); const ns = { draft_lip: null }; if (isFinite(v) && v > 0) { const lip = Math.min(hi, Math.max(lo, Math.round(v * 16) / 16)); if (Math.abs(lip - t.lip) > 1e-6) Object.assign(ns, { tote: 'custom', cw: t.w, cd: t.d, ch: t.h, cl: lip, co: t.ov }); } this.setState(ns); },
+        key: (e) => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { this.setState({ draft_lip: null }); e.target.value = F(t.lip); } },
+        inp: 'font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:15px;width:120px;height:44px;padding:0 12px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;text-align:right' };
+      out.lipInfoOpen = String(!!p.lipInfo); out.toggleLipInfo = () => this.setState({ lipInfo: !this.state.lipInfo }); out.showLipInfo = () => this.setState({ lipInfo: true }); out.hideLipInfo = () => this.setState({ lipInfo: false });
+    out.lipInfoS = p.lipInfo ? 'position:absolute;left:0;right:0;top:100%;z-index:5;margin:4px 0 0;padding:12px 14px;background:#fff;border:1px solid #d9d7d0;border-radius:12px;box-shadow:0 8px 24px rgba(35,35,37,.12);font-size:14px;line-height:20px;color:#000' : 'display:none';
+    out.lipHelp = t.measured ? 'Set from a real ' + t.name + '. Yours may differ: tote makers don\'t publish this, and two totes sold as the same size can differ by 2 in.' : 'Tote makers don\'t publish this, so the number shown is a guess. Two totes sold as the same size can differ by 2 in.'; }
+    out.toteNote = t.measured ? 'Measured from a real tote.' : t.id === 'custom' ? 'Your measurements.' : 'Store-listing size. Measure yours to check.';
+    out.toteAlt = '3D model of the tote: ' + X(t.w) + ' wide at the rim, ' + X(t.d) + ' deep, ' + X(t.h) + ' tall with the lid';
+    // Mounting and build switches
+    const seg = (on) => 'flex:1 1 0;min-width:0;min-height:44px;padding:4px 12px;border:0;border-radius:999px;font-weight:600;font-size:14px;line-height:18px;cursor:pointer;white-space:normal;' + (on ? 'background:#fbfbf8;color:#a84a1a' : 'background:transparent;color:#000');
+    out.mFreeP = String(m.free); out.mWallP = String(!m.free); out.mFreeS = seg(m.free); out.mWallS = seg(!m.free);
+    out.setFree = () => this.setState({ mounting: 'freestanding' }); out.setWall = () => this.setState({ mounting: 'wall' });
+    out.mountHelp = m.free ? 'A diagonal 2x4 brace across the back. The rack stands ' + X(m.D - t.d) + ' off the wall.' : 'The top back stringer is screwed into each wall stud. No brace.';
+    const track = (on) => 'position:relative;display:block;width:52px;height:30px;box-sizing:border-box;border-radius:999px;border:1px solid ' + (on ? '#f47a3c;background:#f47a3c' : '#8a8c90;background:#ece8df');
+    const knob = (on) => 'position:absolute;top:2px;left:' + (on ? '24px' : '2px') + ';width:24px;height:24px;box-sizing:border-box;border-radius:999px;' + (on ? 'background:#000' : 'background:#fff;border:1px solid #8a8c90') + ';transition:left 150ms';
+    out.ripP = String(p.rip); out.ripTrack = track(p.rip); out.ripKnob = knob(p.rip); out.toggleRip = () => this.setState({ rip: !p.rip });
+    out.trtP = String(p.treated); out.trtTrack = track(p.treated); out.trtKnob = knob(p.treated); out.toggleTrt = () => this.setState({ treated: !p.treated });
+    out.ripHelp = p.rip ? 'Each rail is half a 2x4. Needs a table saw or a circular saw with a rip guide.' : 'Each rail is a whole 2x4 on edge. Uses twice the rail lumber.';
+    // Checks and fit to space
+    const tone = { ok: ['✓', 'background:#ece8df;color:#000', 'Passed: '], info: ['i', 'background:#ece8df;color:#000', 'Note: '], warn: ['!', 'background:#f47a3c;color:#000', 'Warning: '], fail: ['×', 'background:#e8192c;color:#fff', 'Warning: '], error: ['×', 'background:#e8192c;color:#fff', 'Problem, blocks the plan: '] };
+    out.checks = chk.list.map((c) => ({ title: c.title, detail: c.detail, fix: c.fix || '', fixS: c.fix ? 'font-size:14px;line-height:20px;color:#a84a1a' : 'display:none', actS: c.act ? 'display:block;padding-top:4px' : 'display:none', icon: tone[c.s][0], sr: tone[c.s][2],
+      badge: 'flex:0 0 auto;width:26px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;' + tone[c.s][1],
+      ts: 'font-weight:600;font-size:16px;line-height:22px;color:' + (c.s === 'error' ? '#b3121f' : '#000'),
+      actLabel: c.actLabel || '', act: () => { if (c.act === 'fit') this.fitToSpace(); else this.setState(c.act); } }));
+    out.blocked = chk.blocked; out.notBlocked = !chk.blocked;
+    out.overMax = (p.ceiling != null && m.H >= p.ceiling) || (p.maxW != null && m.W >= p.maxW);
+    out.fitSpace = () => this.fitToSpace();
+    out.fitMsg = p.fitKey === cfgKey(p) ? p.fitMsg : '';
+    out.issues = out.checks.filter((c, i) => chk.list[i].s !== 'ok'); out.hasIssues = out.issues.length > 0;
+    // Dimensions
+    out.dims = [
+      { k: 'Overall width', v: X(m.W) }, { k: 'Overall height', v: X(m.H) },
+      { k: 'Overall depth', v: m.free ? X(m.D) + ' (' + F(t.d) + ' frames + ' + F(m.D - t.d) + ' brace)' : X(m.D) },
+      { k: 'Bay opening', v: X(m.bay) }, { k: 'Gap', v: X(m.gap) },
+      { k: 'Rail tops, from the floor', v: m.rails.map(F).join(', ') },
+      { k: 'Uprights', v: X(m.U) }, { k: 'Stringers', v: X(m.W) }
+    ];
+    out.setAsm = (el) => { if (el && el !== this.asmEl) { this.asmEl = el; if (this.cvRo) this.cvRo.observe(el); this.queueStills(); } };
+    { const nU = 2 * (m.bays + 1), lets = [{ l: 'A', t: nU + ' uprights stand between B and C, ' + X(m.bay) + ' apart' }, { l: 'B C', t: 'Top and bottom stringers make two matching frames, back and front' }, { l: 'D', t: (2 * m.bays * m.rows) + ' rails join the frames, ' + X(t.d) + ' apart. The totes ride on them' }];
+      if (m.free) lets.push({ l: 'E', t: m.braces.length + (m.braces.length === 1 ? ' brace crosses' : ' braces cross') + ' the back frame to stop it racking' }); else lets.push({ l: '', t: 'The back frame screws to the wall studs' });
+      out.asm = lets;
+      out.asmAlt = '3D exploded view: the back frame, the rails and the front frame pulled apart' + (m.free ? ', with the back braces behind' : '') + ', to show how the rack goes together.'; }
+    out.dimAlt = 'Front view drawing: ' + X(m.W) + ' wide, ' + X(m.H) + ' tall, ' + m.bays + ' bays, rail tops at ' + m.rails.map(F).join(', ') + ' in from the floor.';
+    // Shopping list
+    const store = STORES.find((s) => s.id === p.store) || STORES[0];
+    out.stores = STORES.map((s) => ({ name: s.name, pressed: String(s.id === store.id), pick: () => this.setState({ store: s.id }), style: 'min-height:44px;padding:0 14px;border:0;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;' + (s.id === store.id ? 'background:#fbfbf8;color:#a84a1a' : 'background:transparent;color:#000') }));
+    const prices = p.prices || {};
+    let sum = 0;
+    const line = (key, qty, qtyText, item, use, query, noLinkNote) => {
+      const raw = prices[key] != null ? prices[key] : guessOf(key) > 0 ? guessOf(key).toFixed(2) : '', v = parseFloat(String(raw).replace(/[$,\s]/g, '')), ok = raw !== '' && isFinite(v) && v >= 0;
+      if (ok) sum += v * qty;
+      return { qty: qtyText, item, use, price: raw, priceLabel: 'Price each for ' + item + ', estimated, edit to your store price', total: ok ? '$' + (v * qty).toFixed(2) : '—',
+        setPrice: (e) => this.setState({ prices: { ...(this.state.prices || {}), [key]: e.target.value } }),
+        rowS: L.shopRow, linkS: noLinkNote && noLinkNote !== 'COSTCO' ? 'display:none' : 'display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap', noteS: noLinkNote && noLinkNote !== 'COSTCO' ? 'font-size:14px;line-height:20px;color:#55575b' : 'display:none', storeNote: noLinkNote === 'COSTCO' ? '' : noLinkNote || '', store: key === 'tote' && noLinkNote === 'COSTCO' ? 'Costco' : store.name, href: key === 'tote' && noLinkNote === 'COSTCO' ? 'https://www.costco.com/s?keyword=' + encodeURIComponent(query) : query ? store.url(query) : '' };
+    };
+    out.shop = buy.boards.map((b) => line(b.key, b.n, String(b.n), '2x4 × ' + b.ft + ' ft' + (b.treated ? ', pressure-treated' : ''), 'For ' + and(b.uses) + (b.rip ? '. Rip ' + b.rip + ' of them in half for the rails.' : '.'), (b.treated ? 'pressure treated 2x4 ' : '2x4 stud ') + b.ft + ' ft'));
+    const boxOf = (n) => Math.ceil(n * 1.1);
+    out.shop.push(line('s3', 1, '1 box', '3 in construction screws', m.screws3 + ' needed. Get a box of ' + boxOf(m.screws3) + ' or more.', '3 in construction screws'));
+    out.shop.push(line('s25', 1, '1 box', '2 1/2 in construction screws', m.screws25 + ' needed. Get a box of ' + boxOf(m.screws25) + ' or more.', '2-1/2 in construction screws'));
+    if (!m.free) out.shop.push(line('ws', m.studs, String(m.studs), '1/4 × 3 1/2 in structural screws', 'One into each wall stud', '1/4 x 3-1/2 in structural wood screws'));
+    out.shopTotes = [line('tote', nTotes, String(nTotes), t.id === 'custom' ? 'Your custom tote' : t.name, 'One per bay per row', t.id === 'custom' ? '' : t.name.replace(/\s*\(.*\)/, '') + ' tote', t.id === 'greenmade' ? 'COSTCO' : t.id === 'custom' ? 'Use the totes you measured.' : '')];
+    out.estimate = sum > 0 ? 'About $' + Math.round(sum) : 'Add prices to see it';
+    if (sum > 0) out.glance = out.glance.map((g) => g.k === 'Cost' ? { ...g, v: 'About $' + Math.round(sum), note: 'Lumber and screws, from the prices below' } : g);
+    out.estStyle = sum > 0 ? mono + ';font-size:22px' : 'font-size:15px;color:#55575b';
+    out.barEstimate = sum > 0 ? '$' + Math.round(sum) : 'Add prices to see your estimate';
+    out.barEstStyle = sum > 0 ? mono + ';font-size:20px' : 'font-size:14px;line-height:20px';
+    // Cut list
+    const stockName = (r) => r.no === 'R-01' ? '2x4, ripped' : r.stock === '2x4 treated' ? '2x4, pressure-treated' : '2x4';
+    out.cuts = chk.blocked ? [] : C.cutList(m).map((r) => ({ no: r.no, name: r.no === 'S-01' && !m.treated ? 'Stringer, top and bottom' : r.name, qty: String(r.qty), len: X(r.len), size: F(r.w) + ' × ' + F(r.t), stock: stockName(r),
+      note: r.no === 'R-01' ? 'Factory edge up: the tote lip rides on it' : r.no === 'R-02' ? 'Whole 2x4 on edge' : r.note.replace(' deg', '°') }));
+    out.cuts.push({ no: 'B-01', name: 'Tote', qty: String(nTotes), len: '—', size: '—', stock: 'Bought, not cut', note: (t.id === 'custom' ? 'Your tote' : t.name) + ', ' + F(t.w) + ' × ' + F(t.d) + ' × ' + F(t.h) + ' in' });
+    out.cuts.forEach((c) => { c.noteSep = c.note ? ' · ' : ''; });
+    out.cutWide = wide && !chk.blocked; out.cutNarrow = !wide && !chk.blocked;
+    out.hardware = [{ n: String(m.screws3), item: '× 3 in construction screws, frames' + (m.free ? ' and braces' : '') }, { n: String(m.screws25), item: '× 2 1/2 in construction screws, 4 per rail' }];
+    if (!m.free) out.hardware.push({ n: String(m.studs), item: '× 1/4 × 3 1/2 in structural screws, one per wall stud' });
+    // Email capture (save = email the link)
+    const emailOk = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
+    const sendEmail = () => { if (!emailOk(p.email)) { this.setState({ emailMsg: 'Enter an email address like name@example.com.', emailOk: false }); return; } this.setState({ emailMsg: 'On its way to ' + p.email.trim() + ': the PDF and the link to this build.', emailOk: true }); };
+    out.email = p.email; out.setEmail = (e) => this.setState({ email: e.target.value, emailMsg: '' });
+    out.emailKey = (e) => { if (e.key === 'Enter') sendEmail(); };
+    out.sendEmail = sendEmail;
+    // Design stand-in: in 1.0 the server builds the PDF for this exact build and this button downloads it.
+    out.downloadPdf = () => {
+      try {
+        const L2 = [{ t: 'Cut Once - Tote wall plan', b: true, s: 18 }, { t: out.summary }, { t: 'Reopen this build: ' + out.url }, { t: '' }, { t: 'Shopping list', b: true }];
+        out.shop.forEach((r) => L2.push({ t: r.qty + '  ' + r.item + '. ' + r.use + (r.total !== '—' ? ' About ' + r.total + '.' : '') }));
+        L2.push({ t: '' }, { t: 'Cut list', b: true });
+        out.cuts.forEach((c) => L2.push({ t: c.qty + ' x ' + c.name + (c.len !== '—' ? ', ' + c.len + ' long, ' + c.size + ' in' : '') + '. ' + c.stock + (c.note ? '. ' + c.note : '') }));
+        L2.push({ t: '' }, { t: 'Build steps', b: true });
+        steps.forEach((s, i) => { L2.push({ t: 'Step ' + (i + 1) + ': ' + s.title, b: true }, { t: s.text }); });
+        const blob = new Blob([makePdf(L2)], { type: 'application/pdf' }), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'cut-once-tote-wall-' + p.bays + 'x' + p.rows + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        this.setState({ emailMsg: 'Your PDF is downloading: this size, the shopping list, the cut list and the build steps.', emailOk: true });
+      } catch (e) { this.setState({ emailMsg: 'The PDF couldn\'t be made just now. Try Email it to me instead.', emailOk: false }); }
+    };
+    out.emailBad = String(!!p.emailMsg && !p.emailOk);
+    out.emailMsg = p.emailMsg ? (p.emailOk ? '✓ ' : '× ') + p.emailMsg : '';
+    out.emailMsgStyle = 'margin:0;font-size:14px;line-height:20px;min-height:20px;color:' + (p.emailOk ? '#000' : '#b3121f');
+    out.saveDesign = () => { const el = this.emailEl; if (!el) return; if (el.scrollIntoView) el.scrollIntoView({ behavior: this.calm() ? 'auto' : 'smooth', block: 'center' }); el.focus({ preventScroll: true }); };
+    // Tools, steps, sizes, FAQ, related
+    out.tools = TOOLS.map((x) => ({ ...x, altS: x.alt ? 'margin:0;font-size:14px;line-height:20px;color:#55575b' : 'display:none' }));
+    const nU = 2 * (m.bays + 1), railTops = and(m.rails.map(F)) + ' in';
+    const s1 = 'Cut ' + nU + ' uprights at ' + X(m.U) + ' and 4 stringers at ' + X(m.W) + (m.treated ? ', two of them treated' : '') + '. Screw ' + (m.bays + 1) + ' uprights between each pair of stringers, ' + X(m.bay) + ' apart, two 3 in screws at every joint.';
+    const s2 = (m.rip ? 'Rip ' + buy.railBoards + ' boards in half and cut ' : 'Cut ') + buy.nRails + ' rails at ' + X(t.d) + '. Stand the frames ' + X(t.d) + ' apart and screw a rail to the inside face of each upright, tops at ' + railTops + '. Four 2 1/2 in screws per rail.';
+    const braceLens = and(m.braces.map((b) => X(b.length)).filter((v, i, a) => a.indexOf(v) === i));
+    const s3 = m.free ? 'Cut ' + m.braces.length + (m.braces.length === 1 ? ' brace' : ' braces') + ' at ' + braceLens + ', both ends plumb. Lay each flat across the back frame and screw it to every upright it crosses.' : 'Screw the top back stringer into each wall stud with 1/4 × 3 1/2 in structural screws, ' + m.studs + ' in all.';
+    const steps = [
+      { title: 'Build the back and front frames', text: s1 },
+      { title: m.rip ? 'Rip and install the rails' : 'Install the rails', text: s2 },
+      { title: m.free ? 'Brace the back' : 'Attach the rack to the wall', text: s3 },
+      { title: 'Slide in the totes', text: 'Check the rack sits level and doesn\'t rock, then load ' + nTotes + ' totes. Heavy ones go low.' }
+    ];
+    const gSteps = C.steps(m).filter((s) => m.rip || s.title !== 'Rip the rail stock').filter((s) => s.add.length || s.title !== 'Fit the rest of the rails');
+    const firstOf = (ph) => { const k = gSteps.findIndex((s) => s.phase === ph); return k < 0 ? 1 : k + 1; };
+    const stepAt = [firstOf('Frames'), firstOf('Rails'), firstOf(m.free ? 'Brace' : 'Anchor'), firstOf('Totes')];
+    out.eSteps = steps.map((s, i) => ({ playerHref: 'StepPlayer.dc.html' + out.url.slice(out.url.indexOf('?')) + (stepAt[i] > 1 ? '&step=' + stepAt[i] : ''), stillS: p.noGL ? 'display:none' : 'border-bottom:1px solid #d9d7d0;' + grid, title: s.title, text: s.text, aria: 'Open the step player for step ' + (i + 1) + ', ' + s.title, alt: '3D still, step ' + (i + 1) + ': ' + s.title + (i ? '. New parts in orange.' : '.'), setRef: (el) => { if (el && el !== this.stepCv[i]) { this.stepCv[i] = el; if (this.cvRo) this.cvRo.observe(el); this.queueStills(); } } }));
+    out.stepsIntro = 'The step player walks you through these in ' + C.steps(m).filter((s) => m.rip || s.title !== 'Rip the rail stock').filter((s) => s.add.length || s.title !== 'Fit the rest of the rails').length + ' short steps, with the model building as you go and the new parts in orange.';
+    out.sizes = [['Closet', 3, 4], ['Default', 4, 5], ['Garage', 5, 4], ['Basement', 5, 5]].map(([name, b, r]) => { const z = modelOf({ ...p, bays: b, rows: r }), on = p.bays === b && p.rows === r; return { name, dims: b + ' × ' + r + ' · ' + b * r + ' totes', aria: name + ': ' + b + ' bays by ' + r + ' rows, ' + F(z.W) + ' in wide, ' + b * r + ' totes', pressed: String(on), pick: () => { this.setState({ bays: b, rows: r }); this.showModel(); }, style: 'display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;width:100%;box-sizing:border-box;padding:8px 12px;border-radius:16px;cursor:pointer;color:#000;font-size:15px;line-height:20px;text-align:left;' + (on ? 'border:2px solid #f47a3c;background:#fbfbf8' : 'border:1px solid #8a8c90;background:#fff') }; });
+    const g = C.PRESETS[0];
+    out.faqs = [
+      { q: 'Which totes fit?', a: 'The plan is drawn around the ' + g.name + ', measured from a real one: ' + X(g.w) + ' across the rim, ' + X(g.d) + ' deep, ' + X(g.h) + ' tall with the lid. The other totes in the list use store-listing sizes, so measure yours before you cut. Any tote with a lip that sticks out past its sides works: pick Custom and type its sizes, and the rails move to suit it.' },
+      { q: 'Where should heavy totes go?', a: 'Each tote hangs by its lip on two rails, and each rail is held by four 2 1/2 in construction screws into an upright. Keep the heavy totes on the bottom rows and light ones up top.' },
+      { q: 'Do I need to anchor it to the wall?', a: 'Not for most sizes. Free-standing is the default: a diagonal brace across the back stops it racking side to side. If it gets taller than 3 times its depth, a warning under the size controls says it could tip, and you should screw it to the wall. Where kids climb on things, screw it to the wall at any size.' },
+      { q: 'What wood should I use?', a: 'Standard 2x4s, which measure 1 1/2 × 3 1/2 in. Pick the straightest boards in the stack, and boards with few knots for the rails. Use pressure-treated boards for the two bottom stringers if the rack stands on concrete.' },
+      { q: 'Can I make it roll?', a: 'Not with this plan. Casters raise a tall, loaded rack and let it shift, and the plan\'s tip check doesn\'t cover that. If it has to move, unload it and walk it with a helper.' },
+      { q: 'How do I change the size later?', a: 'Open your saved link: every setting is in it. Change bays or rows and every list updates. Adding bays later means new, longer stringers. Adding rows means new, taller uprights. The rails and totes you have carry over.' }
+    ];
+    const nt = p.notify || {};
+    out.related = RELATED.map((r, i) => ({ ...r, aria: 'See the ' + r.name + ' plan', alt: '3D model of the ' + r.name.toLowerCase() + ' at its default size', setRef: (el) => { if (el && el !== this.relCv[i]) { this.relCv[i] = el; this.queueRel(); } } }));
+    // Share sheet
+    out.shareOpen = p.shareOpen;
+    out.openShare = () => { this.opener = this.shareBtn || document.activeElement; this.setState({ shareOpen: true, copy: '' }); };
+    out.closeShare = () => this.closeShare();
+    out.shareKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); this.closeShare(); return; }
+      if (e.key !== 'Tab' || !this.dialogEl) return;
+      const f = Array.from(this.dialogEl.querySelectorAll('button, input, a[href]')); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!this.dialogEl.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    };
+    out.shareWrap = 'position:fixed;inset:0;z-index:40;display:flex;justify-content:center;' + (wide ? 'align-items:center;padding:24px' : 'align-items:flex-end');
+    out.sharePanel = 'position:relative;width:100%;max-width:480px;box-sizing:border-box;background:#fbfbf8;color:#000;font-family:Barlow,system-ui,sans-serif;display:flex;flex-direction:column;gap:16px;' + (wide ? 'border-radius:32px;padding:28px' : 'border-radius:32px 32px 0 0;padding:24px 20px 32px');
+    out.selectAll = (e) => { try { e.target.select(); } catch (x) {} };
+    out.copyLabel = p.copy === 'ok' ? 'Copied' : 'Copy link';
+    out.copyMsg = p.copy === 'fail' ? "Couldn't copy. Select the link above." : '';
+    out.copyMsgStyle = 'margin:0;font-size:14px;line-height:20px;color:#b3121f;' + (p.copy === 'fail' ? '' : 'display:none');
+    out.copyLink = () => {
+      const done = (r) => { clearTimeout(this.ct); this.setState({ copy: r }); if (r === 'ok') this.ct = setTimeout(() => this.setState({ copy: '' }), 2000); };
+      try { navigator.clipboard.writeText(out.url).then(() => done('ok'), () => done('fail')); } catch (e) { done('fail'); }
+    };
+    out.canNative = typeof navigator !== 'undefined' && !!navigator.share;
+    out.nativeShare = () => { try { navigator.share({ title: 'My tote wall plan on Cut Once', url: out.url }).catch(() => {}); } catch (e) {} };
+    // loop bodies only see their own item, so each item carries the shared styles
+    Object.keys(out).forEach((k) => { if (Array.isArray(out[k])) out[k].forEach((it) => { if (it && typeof it === 'object') it.st = st; }); });
+    return out;
+  }
+  closeShare() { this.setState({ shareOpen: false }); const o = this.opener; this.opener = null; if (o && o.focus) setTimeout(() => o.focus(), 0); }
+  componentDidMount() {
+    this.alive = true;
+    this.cvRo = new ResizeObserver(() => this.queueStills());
+    [this.dimEl, this.toteEl, ...this.stepCv].forEach((el) => el && this.cvRo.observe(el));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.queueStills());
+    this.lastKey = cfgKey(this.state) + '|' + this.state.wide;
+    const boot = () => { if (!this.alive) return; if (!window.THREE || !window.C1X || !this.canvasEl) { this.bootTimer = setTimeout(boot, 50); return; } this.build3d(); this.queueStills(); this.queueRel(); };
+    boot();
+  }
+  componentDidUpdate() {
+    const p = this.state, key = cfgKey(p) + '|' + p.wide;
+    // the runtime doesn't pass prevState, so compare against the last drawn key
+    if (key !== this.lastKey) { this.lastKey = key; if (this.rebuild) this.rebuild(); this.queueStills(); }
+    if (p.shareOpen && this.dialogEl && !this.dialogFocused) { this.dialogFocused = true; const b = this.dialogEl.querySelector('button'); if (b) b.focus(); }
+    if (!p.shareOpen) this.dialogFocused = false;
+  }
+  componentWillUnmount() {
+    this.alive = false; clearTimeout(this.bootTimer); clearTimeout(this.ct); clearTimeout(this.stillTimer);
+    if (this.mro) this.mro.disconnect(); if (this.cvRo) this.cvRo.disconnect();
+    if (this.teardown3d) this.teardown3d();
+    clearTimeout(this.relTimer); (this.relShots || []).forEach((x) => { x.ro.disconnect(); Component.dispose(x.g); }); if (this.conceptR) this.conceptR.dispose();
+  }
+  queueRel() { clearTimeout(this.relTimer); this.relTimer = setTimeout(() => { if (!this.alive || this.state.noGL || !window.THREE || !window.C1XConcept) return; (this.relShots || []).forEach((x) => x.ro.disconnect()); this.relShots = []; RELATED.forEach((r, i) => this.conceptStill(this.relCv[i], r.model)); }, 80); }
+  // a still of a paid plan's model at its default size, lit the way its own plan page shows it
+  conceptStill(cv, id) {
+    const T = window.THREE, A = window.C1XConcept ? window.C1XConcept(T) : null;
+    if (!cv) return;
+    if (!A || !A.MODELS[id]) { this.cTries = (this.cTries || 0) + 1; if (this.cTries < 60) { setTimeout(() => { if (this.alive !== false) this.conceptStill(cv, id); }, 100); return; } const g = cv.getContext && cv.getContext('2d'); if (g) { const w = cv.width = cv.clientWidth || 300, h = cv.height = cv.clientHeight || 225; g.fillStyle = '#55575b'; g.font = '600 15px Barlow, sans-serif'; g.textAlign = 'center'; g.fillText('The 3D model could not load here.', w / 2, h / 2); } return; } // the model file loads late or not at all: retry for a few seconds, then say so instead of an empty box
+    const model = A.MODELS[id], s = model.sizes.find((x) => x.default) || model.sizes[0];
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 5000);
+    const built = A.buildModelScene(model, s.params, A.createMaterials()); scene.add(built.root);
+    const lights = A.addLights(scene, built.bounds, { shadowSize: 512, keyDir: built.gen.keyDir }); lights.key.castShadow = false;
+    built.setPose({ explode: 0, step: null, stepK: 1, motion: 0, gear: true });
+    built.root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    const draw = () => {
+      const w = cv.clientWidth || 1, h = cv.clientHeight || 1, dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+      if (!this.conceptR) {
+        const R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setClearColor(0xffffff, 0);
+        if ('physicallyCorrectLights' in R) R.physicallyCorrectLights = true;
+        if (T.SRGBColorSpace !== undefined) R.outputColorSpace = T.SRGBColorSpace; else R.outputEncoding = T.sRGBEncoding;
+        this.conceptR = R;
+      }
+      cam.aspect = w / h; A.frameCamera(cam, built.bounds, built.gen.view || [0.6, 0.4, 1], 1.08);
+      this.conceptR.setPixelRatio(1); this.conceptR.setSize(W, H, false); this.conceptR.render(scene, cam);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const c = cv.getContext('2d'); c.clearRect(0, 0, W, H); c.drawImage(this.conceptR.domElement, 0, 0);
+    };
+    try { draw(); } catch (e) { return; }
+    const ro = new ResizeObserver(() => { try { draw(); } catch (e) { /* keep the last frame */ } }); ro.observe(cv);
+    this.relShots.push({ ro, g: built.root });
+  }
+  queueStills() { clearTimeout(this.stillTimer); this.stillTimer = setTimeout(() => { if (this.alive) { this.drawDims(); this.drawStills(); } }, 60); }
+  static dispose(o) { o.traverse((q) => { if (q.geometry) q.geometry.dispose(); [].concat(q.material || []).forEach((mt) => { if (mt.userData && mt.userData.keep) return; if (mt.map) mt.map.dispose(); mt.dispose(); }); }); }
+  // Front elevation, drawn in 2D from the same model parts.
+  drawDims() {
+    const cv = this.dimEl; if (!cv || !window.C1X) return;
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const r = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+    const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h); c.lineJoin = 'round';
+    const p = this.state, m = modelOf(p), F2 = window.C1X.frac;
+    const INK = '#232325', LINE = '#f47a3c', TXT = '#a84a1a', GRAY = '#55575b', RED = '#e8192c', RTXT = '#b3121f', PINE = '#c9a46a';
+    const top = Math.max(m.H, p.ceiling || 0) + 4, wid = Math.max(m.W, p.maxW || 0), padL = 62, padR = 58, padT = 22, padB = 40;
+    const s = Math.min((w - padL - padR) / wid, (h - padT - padB) / top), oy = h - padB, ox = padL + ((w - padL - padR) - wid * s) / 2 + (wid - m.W) / 2 * s;
+    const Xp = (v) => ox + v * s, Yp = (v) => oy - v * s;
+    const label = (t, x, y, col, align) => { c.font = '500 11px "IBM Plex Mono", monospace'; const mw = c.measureText(t).width, ax = align === 'left' ? x : align === 'right' ? x - mw : x - mw / 2; c.fillStyle = '#fbfbf8'; c.fillRect(ax - 3, y - 10, mw + 6, 14); c.fillStyle = col; c.fillText(t, ax, y); };
+    const tick = (x, y) => { c.beginPath(); c.moveTo(x - 4, y + 4); c.lineTo(x + 4, y - 4); c.stroke(); };
+    const rect = (x, y, rw, rh, fill, stroke, lw) => { if (fill) { c.fillStyle = fill; c.fillRect(Xp(x), Yp(y + rh), rw * s, rh * s); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 1; c.strokeRect(Xp(x), Yp(y + rh), rw * s, rh * s); } };
+    c.strokeStyle = GRAY; c.lineWidth = 1; c.beginPath(); c.moveTo(8, oy); c.lineTo(w - 8, oy); c.stroke();
+    m.braces.forEach((b) => { c.setLineDash([5, 4]); c.strokeStyle = GRAY; c.lineWidth = 1; c.beginPath(); b.poly.forEach((q, i) => (i ? c.lineTo(Xp(q[0]), Yp(q[1])) : c.moveTo(Xp(q[0]), Yp(q[1])))); c.closePath(); c.stroke(); c.setLineDash([]); });
+    m.parts.forEach((q) => { if (q.kind === 'tote') rect(q.min[0], q.min[1], q.size[0], q.size[1], 'rgba(35,35,37,.08)', '#8a8c90', 0.75); });
+    m.parts.forEach((q) => { if (q.kind === 'lumber' && (q.side === 'front' || q.step === 2)) rect(q.min[0], q.min[1], q.size[0], q.size[1], PINE, INK, 0.75); });
+    c.strokeStyle = LINE; c.lineWidth = 1.5;
+    const yb = oy + 22; c.beginPath(); c.moveTo(Xp(0), yb); c.lineTo(Xp(m.W), yb); c.stroke(); tick(Xp(0), yb); tick(Xp(m.W), yb); label(F2(m.W), (Xp(0) + Xp(m.W)) / 2, yb + 4, TXT);
+    const xr = Xp(m.W) + 14; c.beginPath(); c.moveTo(xr, Yp(0)); c.lineTo(xr, Yp(m.H)); c.stroke(); tick(xr, Yp(0)); tick(xr, Yp(m.H)); label(F2(m.H), xr + 6, (Yp(0) + Yp(m.H)) / 2 + 4, TXT, 'left');
+    const xl = Xp(0) - 10; c.beginPath(); c.moveTo(xl, Yp(0)); c.lineTo(xl, Yp(m.rails[m.rails.length - 1])); c.stroke(); tick(xl, Yp(0));
+    m.rails.forEach((rt) => { tick(xl, Yp(rt)); label(F2(rt), xl - 6, Yp(rt) + 4, TXT, 'right'); });
+    if (p.ceiling != null) { const bad = m.H >= p.ceiling; c.setLineDash([6, 4]); c.strokeStyle = bad ? RED : GRAY; c.lineWidth = 1.25; c.beginPath(); c.moveTo(8, Yp(p.ceiling)); c.lineTo(w - 8, Yp(p.ceiling)); c.stroke(); c.setLineDash([]); label((bad ? '× ' : '') + 'max height ' + F2(p.ceiling), 12, Yp(p.ceiling) - 5, bad ? RTXT : GRAY, 'left'); }
+    if (p.maxW != null) { const bad = m.W >= p.maxW, x0 = Xp((m.W - p.maxW) / 2), x1 = Xp((m.W + p.maxW) / 2); c.setLineDash([6, 4]); c.strokeStyle = bad ? RED : GRAY; c.lineWidth = 1.25; [x0, x1].forEach((x) => { c.beginPath(); c.moveTo(x, oy); c.lineTo(x, 8); c.stroke(); }); c.setLineDash([]); label((bad ? '× ' : '') + 'max width ' + F2(p.maxW), (x0 + x1) / 2, 18, bad ? RTXT : GRAY); }
+  }
+  // Stills (tote preview and the four step views) share one WebGL context via C1X.stillRenderer.
+  drawStills() {
+    const T = window.THREE, C = window.C1X; if (!T || !C || this.state.noGL) return;
+    const shot = (cv, obj, w, h, d, rotY, elev) => {
+      if (!cv || !cv.clientWidth) { Component.dispose(obj); return; }
+      const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95)); const sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(120, 200, 160); sc.add(sun);
+      const rig = new T.Group(); obj.position.set(-w / 2, 0, -d / 2); rig.add(obj); rig.rotation.y = rotY; sc.add(rig);
+      const asp = cv.clientWidth / cv.clientHeight, cam = new T.PerspectiveCamera(30, asp, 1, 4000), half = Math.tan(Math.PI / 12), dist = Math.max(Math.hypot(w, d) * 0.56 / (half * asp), h * 0.62 / half) + 20;
+      cam.position.set(0, h / 2 + dist * elev, dist); cam.lookAt(0, h * 0.46, 0); cam.updateProjectionMatrix();
+      C.stillRenderer(T, cv).render(sc, cam); Component.dispose(sc);
+    };
+    try {
+      const m = modelOf(this.state);
+      if (this.toteEl) { const t = m.tote, g = new T.Group(), k = C.tote(T, t); k.position.set(t.w / 2, 0, t.d / 2); g.add(k); shot(this.toteEl, g, t.w, t.h, t.d, -0.6, 0.35); }
+      if (this.asmEl) { const E = 16, g = new T.Group(), part = (f, dz) => { const ps = m.parts.filter(f); if (!ps.length) return; const o = C.build(T, ps); o.position.z = dz; g.add(o); };
+        part((q) => q.kind === 'lumber' && q.side === 'back', E); part((q) => q.kind === 'brace', 0); part((q) => q.kind === 'lumber' && !q.side, 2 * E); part((q) => q.kind === 'lumber' && q.side === 'front', 3 * E);
+        shot(this.asmEl, g, m.W, m.H, m.D + 3 * E, -0.75, 0.3); }
+      this.stepCv.forEach((cv, i) => { const n = i + 1; shot(cv, C.build(T, m.parts.filter((q) => q.step <= n), { fresh: n === 1 ? null : (q) => q.step === n }), m.W, m.H, m.D, -0.55, 0.2); });
+    } catch (e) { this.setState({ noGL: true }); }
+  }
+  // Watch it build: the same playback as Home, on this build. Cut parts wait on the floor, then each step lifts its parts into place.
+  watch() {
+    if (!this.m3) return;
+    if (this.calm()) { this.setState({ watchText: 'Reduced motion is on, so this shows the finished wall. Every step is in the build guide.' }); return; }
+    const steps = window.C1X.steps(this.m3), seen = {}, pile = this.pile();
+    let t = this.clock + 0.4;
+    this.items.forEach((it) => { it.t0 = 1e9; it.fresh = null; it.st = null; });
+    const glowAt = (it, a, b) => { it.fresh = (it.fresh || []).concat([[a, b]]); };
+    (this.extras || []).forEach((o) => { o.visible = false; });
+    this.wplan = steps.map((s) => {
+      const add = s.add.filter((id) => this.byId[id] && !seen[id]);
+      add.forEach((id) => { seen[id] = true; });
+      // the cut steps add nothing to the frame, so show the parts being cut: stacked on the floor, then lifted into place later
+      const cut = add.length ? { stage: [], glow: [] } : this.cutStep(s, pile), stage = cut.stage.filter((id) => !this.byId[id].st);
+      const n = add.length || stage.length, spread = Math.min(1.2, n * 0.04), dur = n ? 0.9 + spread : cut.glow.length ? 1.1 : 0.7;
+      stage.forEach((id, k) => { const it = this.byId[id]; it.st = { t: t + (stage.length > 1 ? spread * k / (stage.length - 1) : 0), pos: pile[id].pos, q: pile[id].q }; glowAt(it, t, t + dur); });
+      cut.glow.forEach((id) => { if (this.byId[id].st) glowAt(this.byId[id], t, t + dur); });
+      add.forEach((id, k) => { const it = this.byId[id]; it.t0 = t + (add.length > 1 ? spread * k / (add.length - 1) : 0); glowAt(it, t, t + dur); });
+      const step = { t0: t, text: 'Step ' + s.n + ' of ' + s.of + ': ' + s.title };
+      t += dur;
+      return step;
+    });
+    this.wEnd = t; this.wIdx = -1;
+    this.setState({ playing: true, watchText: '' });
+  }
+  endWatch(text) {
+    this.wplan = null;
+    (this.items || []).forEach((it) => { it.t0 = -1e9; it.fresh = null; it.st = null; it.h.visible = true; it.h.position.copy(it.home); it.h.quaternion.copy(it.hq); it.h.scale.y = 1; if (it.mesh && it.mesh.material !== it.mat) it.mesh.material = it.mat; });
+    (this.extras || []).forEach((o) => { o.visible = true; });
+    this.setState({ playing: false, watchText: text });
+  }
+  cutStep(s, pile) {
+    const ids = (f) => this.items.filter((it) => pile[it.p.id] && f(it.p)).map((it) => it.p.id);
+    const tote = ids((p) => p.kind === 'tote').slice(0, 1), rails = ids((p) => p.no === 'R-01'), ups = ids((p) => p.no === 'U-01');
+    if (s.show === 'tote') return { stage: tote, glow: [] };
+    if (s.show === 'stock') return { stage: rails, glow: [] };
+    if (s.show === 'cut' && /upright/i.test(s.title)) return { stage: ups, glow: [] };
+    if (s.show === 'cut') return { stage: ids((p) => p.no === 'S-01' || p.no === 'S-02'), glow: rails };
+    if (s.show === 'stick') return { stage: [], glow: ups.slice(0, 1) };
+    return { stage: [], glow: [] };
+  }
+  // where each cut part waits: boards stacked flat on the floor in front of the rack, clear of the frame as it goes up, the tote beside the rails
+  pile() {
+    const T = window.THREE, m = this.m3, out = {}, cx = m.W / 2;
+    const flatZ = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2);
+    const flatY = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2);
+    // stacks one kind of board in rows from z0 toward the room; returns how deep and how wide the stack is
+    const stack = (list, hy, wz, cols, z0, q) => {
+      const len = list.length ? Math.max.apply(null, list[0].p.size) : 0;
+      const bundles = Math.max(1, Math.ceil(list.length / (cols * 8)));
+      list.forEach((it, i) => {
+        const b = i % bundles, j = Math.floor(i / bundles);
+        const x = cx + (b - (bundles - 1) / 2) * (len + 2);
+        out[it.p.id] = { pos: new T.Vector3(x, hy / 2 + Math.floor(j / cols) * (hy + 0.05), z0 + wz / 2 + (j % cols) * (wz + 0.15)), q: q ? q.clone().multiply(it.hq) : it.hq.clone() };
+      });
+      return { deep: list.length ? cols * (wz + 0.15) : 0, wide: list.length ? bundles * (len + 2) - 2 : 0 };
+    };
+    const of = (f) => this.items.filter((it) => f(it.p));
+    let z = m.D + 3;
+    z += stack(of((p) => p.no === 'S-01' || p.no === 'S-02'), 1.5, 3.5, 2, z, null).deep + 1.5;
+    z += stack(of((p) => p.no === 'U-01'), 1.5, 3.5, 3, z, flatZ).deep + 1.5;
+    const rails = stack(of((p) => p.no === 'R-01'), 1.6875, 1.5, 6, z, flatY);
+    const tote = of((p) => p.kind === 'tote')[0];
+    if (tote) {
+      const tp = tote.p, tx = cx + rails.wide / 2 + 4 + tp.size[0] / 2, tz = z + tp.size[2] / 2;
+      out[tp.id] = { pos: tote.home.clone().add(new T.Vector3(tx - (tp.min[0] + tp.size[0] / 2), -tp.min[1], tz - (tp.min[2] + tp.size[2] / 2))), q: tote.hq.clone() };
+    }
+    return out;
+  }
+  // one frame of Watch it build: parts wait on the floor, then drop, slide or lift into place at their step; captions follow
+  stepWatch(ease) {
+    const clock = this.clock;
+    this.items.forEach((it) => {
+      const p = it.p;
+      if (it.st) {
+        if (clock < it.t0) {
+          const k2 = ease((clock - it.st.t) / 0.45);
+          it.h.visible = k2 > 0; it.h.scale.y = 1;
+          it.h.quaternion.copy(it.st.q);
+          it.h.position.copy(it.st.pos); it.h.position.y += (1 - k2) * 10;
+        } else {
+          const k = ease((clock - it.t0) / 0.6);
+          it.h.visible = true; it.h.scale.y = 1;
+          it.h.quaternion.slerpQuaternions(it.st.q, it.hq, k);
+          it.h.position.lerpVectors(it.st.pos, it.home, k); it.h.position.y += Math.sin(Math.PI * k) * (p.kind === 'tote' ? 3 : 14);
+        }
+      } else {
+        const k = ease((clock - it.t0) / 0.45);
+        it.h.visible = k > 0; it.h.quaternion.copy(it.hq); it.h.position.copy(it.home); it.h.scale.y = 1;
+        if (p.kind === 'tote') it.h.position.z = it.home.z + (1 - k) * 40;
+        else if (p.kind === 'brace') it.h.position.z = it.home.z - (1 - k) * 20;
+        else if (p.no === 'U-01') { it.h.scale.y = Math.max(k, 0.001); it.h.position.y = p.min[1] + p.size[1] / 2 * k; }
+        else it.h.position.y = it.home.y + (1 - k) * 30;
+      }
+      if (it.mesh) { const hot = !!it.fresh && it.fresh.some((f) => clock >= f[0] && clock < f[1]), want = hot ? this.freshMat : it.mat; if (it.mesh.material !== want) it.mesh.material = want; }
+    });
+    let idx = -1; this.wplan.forEach((s, i) => { if (clock >= s.t0) idx = i; });
+    if (clock >= this.wEnd + 0.6) this.endWatch('Done: all ' + this.wplan.length + ' steps.');
+    else if (idx !== this.wIdx && idx >= 0) { this.wIdx = idx; this.setState({ watchText: this.wplan[idx].text }); }
+  }
+  build3d() {
+    const T = window.THREE, C = window.C1X, cv = this.canvasEl;
+    let renderer;
+    try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { this.setState({ noGL: true }); return; }
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.setState({ noGL: true, glLost: true }); }); // the browser dropped the 3D: say so instead of a blank box
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 4000);
+    scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95)); const sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(120, 200, 160); scene.add(sun);
+    const rig = new T.Group(), wall = new T.Group(); rig.add(wall); scene.add(rig);
+    const dimM = new T.LineBasicMaterial({ color: 0xf47a3c, depthTest: false, transparent: true }); dimM.userData.keep = true;
+    this.freshMat = new T.MeshStandardMaterial({ color: C.COLOR.fresh, roughness: 0.6, metalness: 0 }); this.freshMat.userData.keep = true; this.clock = 0;
+    const tag = (text, h) => { const c = document.createElement('canvas'), x = c.getContext('2d'), f = '500 40px "IBM Plex Mono", monospace'; x.font = f; const w = Math.ceil(x.measureText(text).width) + 28; c.width = w; c.height = 60; x.font = f; x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, w, 60); x.strokeStyle = '#f47a3c'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, 57); x.fillStyle = '#a84a1a'; x.textBaseline = 'middle'; x.fillText(text, 14, 32); const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(h * w / 60, h, 1); s.renderOrder = 11; return s; };
+    const dim3 = (a, b, off, text, h) => { const V = (q) => new T.Vector3(q[0], q[1], q[2]), A0 = V(a), B0 = V(b), o = V(off), A = A0.clone().add(o), B = B0.clone().add(o), n = o.clone().normalize().multiplyScalar(h * 0.45); const g = new T.Group(), ls = new T.LineSegments(new T.BufferGeometry().setFromPoints([A0, A.clone().add(n), B0, B.clone().add(n), A, B, A.clone().sub(n), A.clone().add(n), B.clone().sub(n), B.clone().add(n)]), dimM); ls.renderOrder = 10; g.add(ls); const s = tag(text, h); s.position.copy(A).add(B).multiplyScalar(0.5).add(o.clone().normalize().multiplyScalar(h * 0.9)); g.add(s); return g; };
+    let size = 120, cy = 40;
+    const fit = () => { const w = cv.clientWidth || 1, h = cv.clientHeight || 1; renderer.setSize(w, h, false); cam.aspect = w / h; const half = Math.tan(Math.PI / 12), dist = Math.max(size * 0.62 / (half * cam.aspect), cy * 1.25 / half) + 40; cam.position.set(0, cy + dist * 0.18, dist); cam.lookAt(0, cy * 0.9, 0); cam.updateProjectionMatrix(); renderer.render(scene, cam); };
+    this.rebuild = () => {
+      wall.children.slice().forEach((o) => { wall.remove(o); Component.dispose(o); });
+      const p = this.state, m = modelOf(p), fr = (v) => C.frac(v) + ' in';
+      if (this.wplan) { this.wplan = null; this.setState({ playing: false, watchText: '' }); }
+      const g3 = C.build(T, m.parts); wall.add(g3); this.m3 = m;
+      this.items = g3.children.map((h) => { const q = h.userData.part, mesh = q.kind === 'tote' ? null : h.children[0]; return { h, p: q, mesh, mat: mesh ? mesh.material : null, home: h.position.clone(), hq: h.quaternion.clone(), t0: -1e9, fresh: null, st: null }; });
+      this.byId = {}; this.items.forEach((it) => { this.byId[it.p.id] = it; });
+      if (p.ceiling != null || p.maxW != null) {
+        const V = (a, b, c) => new T.Vector3(a, b, c), bad = (p.maxW != null && m.W >= p.maxW) || (p.ceiling != null && m.H >= p.ceiling);
+        const EW = p.maxW != null ? p.maxW : m.W + 24, EH = p.ceiling != null ? p.ceiling : m.H + 12, x0 = (m.W - EW) / 2, x1 = x0 + EW, zb = -2, zf = m.D + 6, g = new T.Group();
+        const back = new T.Mesh(new T.PlaneGeometry(EW, EH), new T.MeshBasicMaterial({ color: bad ? 0xe8192c : 0xf47a3c, transparent: true, opacity: 0.07, side: T.DoubleSide, depthWrite: false })); back.position.set(m.W / 2, EH / 2, zb); g.add(back);
+        const segs = [];
+        if (p.ceiling != null) segs.push(V(x0, EH, zb), V(x1, EH, zb), V(x0, EH, zb), V(x0, EH, zf), V(x1, EH, zb), V(x1, EH, zf), V(x0, EH, zf), V(x1, EH, zf));
+        if (p.maxW != null) segs.push(V(x0, 0, zb), V(x0, EH, zb), V(x1, 0, zb), V(x1, EH, zb), V(x0, 0.2, zb), V(x0, 0.2, zf), V(x1, 0.2, zb), V(x1, 0.2, zf));
+        const ls = new T.LineSegments(new T.BufferGeometry().setFromPoints(segs), new T.LineDashedMaterial({ color: bad ? 0xe8192c : 0x55575b, dashSize: 3, gapSize: 2 })); ls.computeLineDistances(); g.add(ls); wall.add(g);
+        const h1 = Math.max(m.W, m.H) * 0.04;
+        if (p.ceiling != null) wall.add(dim3([x0, 0, m.D], [x0, p.ceiling, m.D], [-10, 0, 0], 'max height ' + fr(p.ceiling), h1));
+        if (p.maxW != null) wall.add(dim3([x0, 0, m.D], [x1, 0, m.D], [0, 0, 26], 'max width ' + fr(p.maxW), h1));
+      }
+      const h1 = Math.max(m.W, m.H) * 0.04;
+      wall.add(dim3([0, 0, m.D], [m.W, 0, m.D], [0, 0, 10], fr(m.W), h1)); wall.add(dim3([m.W, 0, m.D], [m.W, m.H, m.D], [10, 0, 0], fr(m.H), h1)); wall.add(dim3([m.W, 0, 0], [m.W, 0, m.D - 4], [10, 0, 0], fr(m.D), h1));
+      this.extras = wall.children.filter((o) => o !== g3);
+      const hh = Math.max(m.H, p.ceiling || 0); wall.position.set(-m.W / 2, 0, -m.D / 2); size = Math.max(m.W + 40, (p.maxW || 0) + 60, hh * 1.6); cy = hh / 2; fit();
+    };
+    const ro = new ResizeObserver(fit); ro.observe(cv);
+    let angle = -0.5, extra = 0, dragging = false, dx = 0, touched = false, last = 0, raf = 0, onScreen = true;
+    const down = (e) => { dragging = true; touched = true; dx = e.clientX; cv.setPointerCapture(e.pointerId); }, move = (e) => { if (dragging) { extra += (e.clientX - dx) * 0.01; dx = e.clientX; } }, up = () => { dragging = false; };
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const calm = this.calm();
+    const ease = (k) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
+    const tick = (now) => { const dt = Math.min((now - last) / 1000, 0.05); last = now; this.clock += dt; if (this.wplan) this.stepWatch(ease); if (!calm && !touched && !this.wplan) angle += dt * 0.15; rig.rotation.y += (angle + extra - rig.rotation.y) * 0.08; renderer.render(scene, cam); raf = requestAnimationFrame(tick); };
+    const play = () => { if (raf || !this.alive) return; last = performance.now(); raf = requestAnimationFrame(tick); };
+    const pause = () => { cancelAnimationFrame(raf); raf = 0; };
+    const sync = () => (onScreen && !document.hidden ? play() : pause());
+    const io = new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; sync(); }); io.observe(cv);
+    document.addEventListener('visibilitychange', sync);
+    this.teardown3d = () => { pause(); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', sync); cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); dimM.userData.keep = false; this.wplan = null; if (this.freshMat) { this.freshMat.dispose(); this.freshMat = null; } Component.dispose(scene); renderer.dispose(); this.rebuild = null; };
+    this.rebuild(); sync();
+  }
+}
+</script>
+</body>
+</html>

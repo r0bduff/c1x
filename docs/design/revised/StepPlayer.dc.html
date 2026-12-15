@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step Player: Tote Storage Wall · Cut Once</title>
+<script src="./support.js"></script>
+<script src="/_blob/975db133b4bf15e69789196a3c86f8b3"></script>
+<script src="/_blob/6f67be4aaefb480de9814e5c40d38670"></script>
+<script src="/_blob/7ca03ec88492efa1aaa5b6be757a7946"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+.c1x-dark a{color:#f47a3c}.c1x-dark a:hover{color:#fbfbf8}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.c1x-dark :focus-visible{outline-color:#f47a3c}
+.c1x-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
+</helmet>
+<div ref="{{setRoot}}" class="{{rootClass}}" style="{{rootStyle}}">
+<sc-if value="{{notReady}}" hint-placeholder-val="{{false}}"><p style="margin:40px 24px;font-size:17px">Loading the step player…</p></sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{true}}">
+<header style="{{topStyle}}">
+<a href="{{guideHref}}" style="{{closeStyle}}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><span>Build guide</span></a>
+<p style="{{nameStyle}}">Tote storage wall</p>
+<button type="button" aria-pressed="{{garageOn}}" onClick="{{toggleGarage}}" style="{{garageBtn}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg><span>Garage mode</span></button>
+</header>
+<nav aria-label="Build phases" style="{{phaseNav}}"><ol style="list-style:none;margin:0;padding:0;display:flex;gap:4px"><sc-for list="{{phases}}" as="p" hint-placeholder-count="5"><li style="flex:1 1 0;min-width:0"><button type="button" onClick="{{p.go}}" aria-current="{{p.current}}" aria-label="{{p.aria}}" style="{{p.style}}"><span style="font-weight:600">{{p.label}}</span><span style="{{p.subStyle}}">{{p.sub}}</span></button></li></sc-for></ol></nav>
+<div style="{{progRow}}">
+<p style="{{stepLabelStyle}}">{{stepLabel}}</p>
+<div role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="{{total}}" aria-valuenow="{{pos}}" aria-valuetext="{{posText}}" style="{{barTrack}}"><div style="{{barFill}}"></div></div>
+</div>
+<span class="c1x-sr" aria-live="polite">{{announce}}</span>
+<div style="{{mainStyle}}">
+<div style="{{viewStyle}}">
+<canvas ref="{{setCv}}" role="img" aria-label="{{viewAria}}" style="display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab"></canvas>
+<sc-if value="{{noGL}}" hint-placeholder-val="{{false}}"><p style="{{noGLStyle}}">{{glWhy}} The steps still work: each one lists the parts it uses.</p></sc-if>
+<button type="button" aria-pressed="{{finishedOn}}" onClick="{{toggleFinished}}" style="{{finishedBtn}}"><span aria-hidden="true" style="{{finishedDot}}"></span>Show finished</button>
+<div role="group" aria-label="Camera" style="{{viewBtns}}">
+<button type="button" onClick="{{viewReset}}" style="{{vbReset}}">Reset view</button>
+<button type="button" aria-pressed="{{frontOn}}" onClick="{{viewFront}}" style="{{vbFront}}">Front</button>
+<button type="button" aria-pressed="{{sideOn}}" onClick="{{viewSide}}" style="{{vbSide}}">Side</button>
+<button type="button" aria-pressed="{{topOn}}" onClick="{{viewTop}}" style="{{vbTop}}">Top</button>
+</div>
+<sc-if value="{{resumeOn}}" hint-placeholder-val="{{false}}"><div role="group" aria-labelledby="resume-q" style="{{resumeStyle}}">
+<p id="resume-q" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;line-height:1;text-transform:uppercase">{{resumeQ}}</p>
+<p style="margin:0;font-size:15px;line-height:22px">{{resumeNote}}</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" ref="{{setResumeBtn}}" onClick="{{resumeYes}}" style="min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:16px;cursor:pointer">{{resumeYesLabel}}</button><button type="button" onClick="{{resumeNo}}" style="{{resumeNoStyle}}">Start over</button></div>
+</div></sc-if>
+</div>
+<section ref="{{setPanel}}" aria-labelledby="step-h" style="{{panelStyle}}">
+<sc-if value="{{isStep}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px">
+<h1 id="step-h" style="{{titleStyle}}">{{title}}</h1>
+<span style="{{badgeStyle}}">{{badge}}</span>
+<span style="{{peopleStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle><circle cx="17" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 1.5 4 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>2 people</span>
+</div>
+<p style="{{captionStyle}}">{{text}}</p>
+<ul aria-label="Uses" style="{{usesWrap}}"><sc-for list="{{uses}}" as="u" hint-placeholder-count="3"><li style="{{u.style}}">{{u.t}}</li></sc-for></ul>
+<p style="{{checkStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Check:</strong> <span>{{check}}</span></span></p>
+<p style="{{cautionStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><path d="M12 3L2 21h20L12 3z" fill="#f47a3c" stroke="#000" stroke-width="1.5" stroke-linejoin="round"></path><path d="M12 10v5M12 17.5v.5" stroke="#000" stroke-width="2" stroke-linecap="round"></path></svg><span><strong>Caution:</strong> <span>{{caution}}</span></span></p>
+<button type="button" aria-pressed="{{doneOn}}" onClick="{{toggleDone}}" style="{{doneStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>{{doneLabel}}</span></button>
+</div>
+</sc-if>
+<sc-if value="{{isFinish}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<h1 id="step-h" style="{{titleStyle}}">Finished: your tote wall</h1>
+<section aria-labelledby="more-h" style="{{moreBox}}">
+<h2 id="more-h" style="{{moreTitle}}">Your next build</h2>
+<ul style="{{moreGrid}}"><sc-for list="{{nextPlans}}" as="n" hint-placeholder-count="2"><li style="{{n.card}}">
+<canvas ref="{{n.setCv}}" role="img" aria-label="{{n.alt}}" style="{{n.cvStyle}}"></canvas>
+<div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="{{n.nameStyle}}">{{n.name}}</h3><span style="{{n.priceStyle}}">{{n.price}}</span></div>
+<p style="{{n.hookStyle}}">{{n.hook}}</p>
+<a href="{{n.href}}" style="{{n.btn}}">See the plan</a>
+</div>
+</li></sc-for></ul>
+</section>
+<p style="{{tipStyle}}">If the tote wall worked out, a tip helps me draw the next plan. <a href="About.dc.html#coffee" style="font-weight:600">Buy me a coffee</a></p>
+</div>
+</sc-if>
+<p style="{{noteStyle}}"><span>Built for:</span><br><span>{{stamp}}</span></p>
+</section>
+</div>
+<nav ref="{{setNav}}" aria-label="Step" style="{{navStyle}}">
+<button type="button" onClick="{{goBack}}" aria-disabled="{{atStart}}" style="{{backStyle}}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Back</span></button>
+<button type="button" onClick="{{goNext}}" style="{{nextStyle}}"><span>{{nextLabel}}</span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<a href="{{guideHref}}" style="{{guideBtn}}">Back to the build guide</a>
+</nav>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"bays":{"editor":"enum","options":["1","2","3","4","5","6","7","8"],"default":"4"},"rows":{"editor":"enum","options":["1","2","3","4","5","6"],"default":"5"},"tote":{"editor":"enum","options":["greenmade-27","hdx-27","commander-27","members-mark-27"],"default":"greenmade-27"},"mounting":{"editor":"enum","options":["freestanding","wall"],"default":"freestanding"},"ripRails":{"editor":"boolean","default":true},"treatedBottom":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+// Part letters for people (Robert, Dec 14): A upright, B top stringer, C bottom stringer, D rail, E and F braces. Internal ids stay as the engine's.
+const PL = (no) => ({ 'U-01': 'A', 'S-01': 'B', 'S-02': 'C', 'R-01': 'D', 'R-02': 'D', 'X-01': 'E', 'X-02': 'F', 'X-03': 'G', 'B-01': 'Tote' })[no] || no;
+// ---- Shared with StepPlayer and StoryStick (same block in each file). Everything is computed from window.C1X v2. ----
+const FR = (x) => window.C1X.frac(x);
+const TOTE_KEY = { greenmade: 'greenmade-27', hdx: 'hdx-27', commander: 'commander-27', members: 'members-mark-27' };
+// The build's inputs: page URL first, then props, then the engine defaults (TW-GC-01).
+function readSize(props) {
+  let q = null; try { q = new URLSearchParams(window.location.search); } catch (e) { q = null; }
+  const get = (k) => (q && q.get(k) != null ? q.get(k) : (props && props[k] != null ? String(props[k]) : null));
+  const num = (k, d, lo, hi, step) => { const v = parseFloat(get(k)); return isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v / step) * step)) : d; };
+  const bool = (k, d) => { const v = get(k); return v == null ? d : !/^(0|false|off|no)$/i.test(v); };
+  const key = String(get('tote') || 'greenmade-27').toLowerCase();
+  let tote = window.C1X.PRESETS.find((t) => TOTE_KEY[t.id] === key) || window.C1X.PRESETS[0];
+  if (key === 'custom') { const w = parseFloat(get('customRimWidth')), d = parseFloat(get('customDepth')), h = parseFloat(get('customHeight')), lip = parseFloat(get('customLipHeight')), ov = parseFloat(get('customRimOverhang')); if (w > 0 && d > 0 && h > 0) tote = window.C1X.custom(w, d, h, lip > 0 ? lip : null, ov > 0 ? ov : null); }
+  return { bays: num('bays', 4, 1, 8, 1), rows: num('rows', 5, 1, 6, 1), gap: num('gap', 1.5, 0.5, 4, 0.25), tote, mounting: get('mounting') === 'wall' ? 'wall' : 'freestanding', ripRails: bool('ripRails', true), treatedBottom: bool('treatedBottom', true) };
+}
+function sizeQuery(s) {
+  const t = s.tote, q = ['bays=' + s.bays, 'rows=' + s.rows, 'gap=' + s.gap, 'tote=' + (TOTE_KEY[t.id] || 'custom')];
+  if (t.id === 'custom') q.push('customRimWidth=' + t.w, 'customDepth=' + t.d, 'customHeight=' + t.h, 'customLipHeight=' + t.lip, 'customRimOverhang=' + t.ov);
+  q.push('mounting=' + s.mounting, 'ripRails=' + s.ripRails, 'treatedBottom=' + s.treatedBottom);
+  return '?' + q.join('&');
+}
+const stampOf = (m) => 'Tote storage wall · ' + FR(m.W) + ' × ' + FR(m.H) + ' in · ' + m.bays + ' × ' + m.rows;
+// Wall screws per TW-D4 / TW-GC-13: floor(W/16)+1, one per stud (6 at 91 1/2 in); the library's m.studs uses the same rule.
+const studsOf = (m) => m.studs;
+const railHOf = (m) => { const r = m.parts.find((p) => p.step === 2); return r ? r.size[1] : 3.5; };
+const PHASE_LABEL = { Cut: 'Cut', Frames: 'Frames', Rails: 'Rails', Brace: 'Brace', Anchor: 'Anchor', Totes: 'Totes' };
+
+// The library's steps, with fixes where its text assumes the default options (listed in changes/build.md).
+function guideSteps(m) {
+  const t = m.tote, out = window.C1X.steps(m).filter((s) => m.rip || s.title !== 'Rip the rail stock').filter((s) => s.add.length || s.title !== 'Fit the rest of the rails').map((s) => Object.assign({}, s));
+  out.forEach((s) => {
+    if (s.title === 'Rip the rail stock') {
+      s.text = 'Rip each rail board down the middle. Both halves are rails, ' + FR(railHOf(m)) + ' in wide. Keep the factory edge on top of each rail.';
+      s.caution = 'Rip on a table saw against the fence, or with a circular saw on a rip guide. Use a push stick. Never rip freehand.';
+    } else if (s.title === 'Cut stringers and rails') {
+      s.text = 'Cut 4 stringers at ' + FR(m.W) + ' in' + (m.treated ? ', the 2 treated ones for the bottom,' : ',') + ' then ' + 2 * m.bays * m.rows + ' rails at ' + FR(t.d) + ' in on a stop block.';
+    } else if (s.title === 'Lay out the back frame') {
+      s.text = 'Lay both back stringers flat on the floor' + (m.treated ? ', the treated one at the bottom, ' : ', ') + FR(m.U) + ' in apart.';
+    } else if (s.title === 'Stand the frames') {
+      s.caution = 'Lift each frame with two people. An unbraced frame twists and tips easily.';
+    } else if (s.title === 'Test-fit one tote') {
+      s.check = 'It should slide with about ' + FR((m.bay - t.w) / 2) + ' in of play each side. Tight? Check the rail height.';
+    } else if (s.title === 'Brace the back') {
+      const byNo = []; m.braces.forEach((b) => { if (!byNo.find((x) => x.no === b.no)) byNo.push(b); });
+      s.text = byNo.length === 1
+        ? 'Cut each brace at ' + FR(byNo[0].length) + ' in, both ends plumb (end cut ' + FR(byNo[0].endCut) + ' in), then screw it to every upright it crosses.'
+        : 'Cut ' + byNo.map((b) => PL(b.no) + ' at ' + FR(b.length) + ' in').join(' and ') + ', both ends plumb, then screw each to every upright it crosses.';
+    } else if (s.title === 'Load the totes') {
+      if (!s.caution) s.caution = 'Load heavy totes on the lower rows, and never climb the rack.';
+      else s.caution += ' Never climb the rack.';
+    } else if (s.title === 'Attach the rack to the wall') {
+      s.text = 'Screw the top back stringer into each wall stud with 1/4 x 3 1/2 in structural screws, ' + studsOf(m) + ' in all.';
+    }
+  });
+  out.forEach((s, i) => { s.n = i + 1; s.of = out.length; s.title = s.title.replace(/\(([A-Z]-0\d)\)/g, (x, no) => '(' + PL(no) + ')'); });
+  return out;
+}
+
+// The cut list in build order, each row with the boards it comes from (each part on its own boards; ripped rails give
+// 2 strips per board). Same rule as the brief's buy count; the engine's cut optimizer replaces it later.
+const BOARD_LENS = [96, 120, 144, 192], CUT_ORDER = ['U-01', 'S-01', 'S-02', 'R-01', 'R-02'];
+function cutPlan(m) {
+  const kerf = 0.125, ord = (no) => (CUT_ORDER.indexOf(no) + 1) || 9;
+  return window.C1X.cutList(m).sort((a, b) => ord(a.no) - ord(b.no) || (a.no < b.no ? -1 : 1)).map((r) => {
+    const L = BOARD_LENS.find((x) => x >= r.len) || 192, strips = r.no === 'R-01' ? 2 : 1;
+    const per = Math.max(1, Math.floor((L + kerf) / (r.len + kerf))) * strips;
+    // shortcut: the library names the merged S-01 row "Bottom stringer" when treatedBottom is off; it holds all 4 stringers.
+    const name = r.no === 'S-01' && !m.treated ? 'Stringer' : r.name.replace(', treated', '');
+    return Object.assign({}, r, { name, board: L, per, strips, boards: Math.ceil(r.qty / per) });
+  });
+}
+function buyList(m) {
+  const groups = [], plural = { 'U-01': 'uprights', 'S-01': m.treated ? 'top stringers' : 'stringers', 'S-02': 'bottom stringers', 'R-01': 'rails', 'R-02': 'rails' };
+  cutPlan(m).forEach((r) => {
+    let g = groups.find((x) => x.stock === r.stock && x.L === r.board);
+    if (!g) { g = { stock: r.stock, L: r.board, n: 0, bits: [] }; groups.push(g); }
+    g.n += r.boards;
+    const name = plural[r.no] || (r.qty === 1 ? 'brace' : 'braces');
+    g.bits.push(r.per > 1 ? r.boards + (r.strips > 1 ? ' ripped into ' : ' cut into ') + r.boards * r.per + ' ' + name : r.qty + ' ' + name);
+  });
+  return groups.sort((a, b) => (a.stock === b.stock ? a.L - b.L : a.stock < b.stock ? -1 : 1));
+}
+
+// Chips for the USES line: parts this step adds (by part number), the stock or parts a cut step works on, and fasteners.
+function stepUses(s, m) {
+  const out = [], byId = {}, groups = [], cut = cutPlan(m), row = (no) => cut.find((r) => r.no === no);
+  m.parts.forEach((p) => { byId[p.id] = p; });
+  s.add.forEach((id) => { const p = byId[id]; if (!p) return; let g = groups.find((x) => x.no === p.no); if (!g) { g = { no: p.no, name: p.kind === 'brace' ? 'Back brace' : p.no === 'S-01' && !m.treated ? 'Stringer' : p.name.replace(', treated', ''), n: 0 }; groups.push(g); } g.n += 1; });
+  groups.forEach((g) => out.push((PL(g.no) === g.name ? '' : PL(g.no) + ' · ') + g.name + ' ×' + g.n));
+  const count = (re) => s.add.filter((id) => re.test(id)).length;
+  const rails = cut.find((r) => /^R-0/.test(r.no));
+  if (s.title === 'Check your tote') out.push('Tote ×1');
+  if (s.title === 'Rip the rail stock' && rails) out.push('2x4 × ' + rails.board / 12 + ' ft ×' + rails.boards);
+  if (/^Cut the uprights/.test(s.title)) out.push('A · Upright ×' + row('U-01').qty);
+  if (s.title === 'Cut stringers and rails') { cut.filter((r) => /^S-0/.test(r.no)).forEach((r) => out.push(PL(r.no) + ' · ' + r.name + ' ×' + r.qty)); if (rails) out.push(PL(rails.no) + ' · Rail ×' + rails.qty); }
+  if (s.title === 'Mark the story stick') out.push('A · Upright ×' + row('U-01').qty);
+  if (count(/^upright-/)) out.push('3 in screw ×' + 4 * count(/^upright-/));
+  if (count(/^rail-/)) out.push('2 1/2 in screw ×' + 4 * count(/^rail-/));
+  if (count(/^brace-/)) out.push('3 in screw ×' + m.braces.reduce((a, b) => a + 2 * (b.bays + 1), 0));
+  if (s.title === 'Attach the rack to the wall') out.push('1/4 × 3 1/2 in structural screw ×' + studsOf(m));
+  return out;
+}
+
+// What a 3D view shows at step i: assembly steps show the rack built so far (new parts flagged _fresh, later ones _ghost
+// when the finished rack is wanted); Cut steps show the loose pieces for that step.
+function sceneParts(m, steps, i, future) {
+  const s = steps[i];
+  if (!s) return { loose: false, parts: m.parts.map((p) => Object.assign({}, p, { _fresh: false, _ghost: false })) };
+  if (s.phase === 'Cut') return { loose: true, parts: looseParts(m, s) };
+  const built = new Set(), fresh = new Set(s.add);
+  for (let j = 0; j < i; j++) steps[j].add.forEach((id) => built.add(id));
+  m.parts.forEach((p) => {
+    if (s.title === 'Stand the frames' && p.step === 1) fresh.add(p.id);
+    if (s.title === 'Square and level' && /^stringer-bottom-/.test(p.id)) fresh.add(p.id);
+    if (s.title === 'Attach the rack to the wall' && p.id === 'stringer-top-back') fresh.add(p.id);
+  });
+  return { loose: false, parts: m.parts.filter((p) => future || built.has(p.id) || fresh.has(p.id)).map((p) => Object.assign({}, p, { _fresh: fresh.has(p.id), _ghost: !built.has(p.id) && !fresh.has(p.id) })) };
+}
+function looseParts(m, s) {
+  const T = 1.5, W = 3.5, rh = railHOf(m), out = [], L = (id, no, min, size, x) => out.push(Object.assign({ id, no, name: id, kind: 'lumber', min, size, _fresh: true, _ghost: false }, x || {}));
+  const nU = 2 * (m.bays + 1), nR = 2 * m.bays * m.rows;
+  if (s.show === 'tote') { const t = m.parts.find((p) => p.kind === 'tote'); out.push(Object.assign({}, t, { min: [0, 0, 0], _fresh: false, _ghost: false })); }
+  else if (s.show === 'stock') { L('rip-a', 'R-01', [0, 0, 0], [T, rh, m.tote.d]); L('rip-b', 'R-01', [0, rh + 0.5, 0], [T, rh, m.tote.d]); }
+  else if (s.show === 'stick') {
+    L('stick', 'U-01', [0, 0, 0], [m.U, T, W], { _fresh: false });
+    m.rails.forEach((top, r) => L('mark-' + r, '', [top - T - 0.25, T, -0.5], [0.5, 0.06, W + 1]));
+  } else if (/^Cut the uprights/.test(s.title)) { for (let i = 0; i < nU; i++) L('u-' + i, 'U-01', [0, 0, i * (W + 1)], [m.U, T, W]); }
+  else {
+    for (let i = 0; i < 4; i++) L('s-' + i, 'S-01', [0, 0, i * (W + 1)], [m.W, T, W]);
+    for (let k = 0; k < nR; k++) L('r-' + k, 'R-01', [0, Math.floor(k / 10) * (rh + 0.25), 4 * (W + 1) + 4 + (k % 10) * (T + 0.5)], [m.tote.d, rh, T]);
+  }
+  return out;
+}
+// The paid plans offered on the finish screen. Hooks say what each one does for the builder, not that it costs money.
+const NEXT_PLANS = [
+  { model: 'power-wall', name: 'Power tool and battery wall', price: '$10', href: 'PowerToolWall.dc.html', hook: 'Drills hang by the handle, with chargers and spare batteries on a shelf above.' },
+  { model: 'file-cabinet-bench', name: 'File cabinet workbench', price: '$15', href: 'Workbench.dc.html', hook: 'Old desk cabinets become a shop counter, with a miter saw station if you want one.' }
+];
+
+// Camera presets per phase and the Front / Side / Top buttons: [azimuth from +z toward +x, polar angle from straight up].
+const VIEWS = { Cut: [0.55, 0.85], Frames: [0.55, 1.2], Rails: [0.6, 1.2], Brace: [Math.PI - 0.6, 1.2], Anchor: [Math.PI - 0.6, 1.15], Totes: [0.35, 1.28], front: [0, 1.5], side: [Math.PI / 2, 1.5], top: [0, 0.06], finish: [0.45, 1.25] };
+function aim(T, cam, box, az, pol, aspect, zoom) {
+  const c = box.getCenter(new T.Vector3()), r = box.getSize(new T.Vector3()).length() / 2;
+  const vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * aspect), d = (r / Math.sin(Math.min(vf, hf) / 2)) * 0.92 * (zoom || 1);
+  cam.aspect = aspect; cam.near = Math.max(0.5, d / 40); cam.far = d * 6;
+  cam.position.set(c.x + d * Math.sin(pol) * Math.sin(az), c.y + d * Math.cos(pol), c.z + d * Math.sin(pol) * Math.cos(az));
+  cam.lookAt(c); cam.updateProjectionMatrix();
+}
+function wallBox(T, m) { return new T.Box3(new T.Vector3(0, 0, 0), new T.Vector3(m.W, m.H, m.D)); }
+function lights(T, scene) { scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95)); const sun = new T.DirectionalLight(0xffffff, 0.6); sun.position.set(120, 220, 160); scene.add(sun); }
+function disposeTree(o) { o.traverse((q) => { if (q.geometry) q.geometry.dispose(); const ms = Array.isArray(q.material) ? q.material : q.material ? [q.material] : []; ms.forEach((mt) => mt.dispose()); }); }
+const MONO = "font-family:'IBM Plex Mono',monospace;font-weight:500;";
+const HIDE = 'display:none';
+const STORE = 'c1x-steps:tote-wall@1';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let garage = false; try { garage = window.localStorage.getItem('c1x-garage') === '1'; } catch (e) { garage = false; }
+    this.state = { wide: true, ready: !!window.C1X, i: 0, done: {}, finished: false, garage, view: 'preset', resume: null, saved: null, noGL: false };
+    this.calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.swipeEls = [];
+  }
+
+  data() {
+    const size = readSize(this.props), q = sizeQuery(size);
+    if (this.vm && this.vm.q === q) return this.vm;
+    const m = window.C1X.wall(size), steps = guideSteps(m), phases = [];
+    steps.forEach((s, i) => { let p = phases.find((x) => x.phase === s.phase); if (!p) { p = { phase: s.phase, first: i, n: 0 }; phases.push(p); } p.n += 1; });
+    this.vm = { q, m, steps, phases, stamp: stampOf(m), key: STORE + q };
+    return this.vm;
+  }
+
+  renderVals() {
+    const st = this.state, wide = st.wide, g = st.garage;
+    const base = {
+      setRoot: (el) => { if (el && el !== this.rootEl) { this.rootEl = el; if (this.mro) this.mro.disconnect(); this.mro = new ResizeObserver(() => { const w = el.clientWidth >= 900; if (w !== this.state.wide) this.setState({ wide: w }); }); this.mro.observe(el); } },
+      rootClass: g ? 'c1x-dark' : '', ready: st.ready, notReady: !st.ready,
+      rootStyle: "height:100vh;height:100dvh;min-height:560px;display:flex;flex-direction:column;overflow:hidden;font-family:'Barlow',system-ui,sans-serif;background:" + (g ? '#232325;color:#fbfbf8' : '#fbfbf8;color:#000')
+    };
+    if (!st.ready) return base;
+    const d = this.data(), m = d.m, N = d.steps.length, i = Math.min(st.i, N), s = d.steps[i], fin = i >= N;
+    const fg = g ? '#fbfbf8' : '#000', sub = g ? '#d9d7d0' : '#55575b', line = g ? '#55575b' : '#d9d7d0', edge = g ? '#8a8c90' : '#000';
+    const cur = fin ? null : d.phases.find((p) => p.phase === s.phase), loose = !fin && s.phase === 'Cut';
+    const doneCount = Object.keys(st.done).length, isDone = !fin && !!st.done[i];
+    const uses = fin ? [] : stepUses(s, m);
+    const pill = 'display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;' + (g ? 'background:transparent;border:1px solid #8a8c90;' : 'background:#ece8df;border:1px solid #ece8df;') + 'color:' + fg + ';';
+    const vb = (on) => 'min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;' + (on ? (g ? 'background:#fbfbf8;color:#000;border:1px solid #fbfbf8' : 'background:#232325;color:#fbfbf8;border:1px solid #232325') : (g ? 'background:#232325;color:#fbfbf8;border:1px solid #8a8c90' : 'background:#ffffff;color:#000;border:1px solid #d9d7d0'));
+    const navBtn = 'min-height:' + (wide ? 64 : 68) + 'px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;font-weight:600;font-size:' + (g ? 20 : 18) + 'px;cursor:pointer;text-decoration:none;';
+    const label = fin ? 'Finish line' : 'Step ' + s.n + ' of ' + N + ' · ' + (PHASE_LABEL[s.phase] || s.phase);
+    const r = st.resume;
+    return Object.assign(base, {
+      wide, guideHref: 'Build.dc.html' + d.q, stamp: d.stamp,
+      topStyle: 'flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:' + (wide ? '8px 24px' : '4px 12px') + ';border-bottom:1px solid ' + line,
+      closeStyle: 'display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid ' + edge + ';border-radius:999px;color:' + fg + ';text-decoration:none;font-weight:600;font-size:15px',
+      nameStyle: wide ? "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1;text-transform:uppercase" : HIDE,
+      garageOn: g ? 'true' : 'false', toggleGarage: () => { const v = !this.state.garage; try { window.localStorage.setItem('c1x-garage', v ? '1' : '0'); } catch (e) { /* private mode: setting lasts this visit */ } this.setState({ garage: v }); },
+      garageBtn: 'display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;' + (g ? 'background:#f47a3c;color:#000;border:1px solid #f47a3c' : 'background:transparent;color:#000;border:1px solid #000'),
+      phaseNav: 'flex:0 0 auto;padding:' + (wide ? '10px 24px 0' : '8px 12px 0'),
+      phases: d.phases.map((p) => {
+        const on = cur === p, k = d.steps.slice(p.first, p.first + p.n).filter((x, j) => st.done[p.first + j]).length, lab = PHASE_LABEL[p.phase] || p.phase;
+        return { label: lab, sub: k === p.n ? '✓ done' : k + '/' + p.n, current: on ? 'step' : 'false', aria: lab + ', ' + k + ' of ' + p.n + ' steps done. Jump to step ' + (this.phaseStep(p) + 1) + '.', go: () => this.go(this.phaseStep(p)),
+          style: 'width:100%;min-height:' + (wide ? 52 : 48) + 'px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 6px;border-radius:999px;cursor:pointer;font-size:' + (wide ? 16 : 14) + 'px;line-height:18px;' + (on ? 'background:#f47a3c;color:#000;border:1px solid #f47a3c' : g ? 'background:transparent;color:#fbfbf8;border:1px solid #8a8c90' : 'background:#ece8df;color:#000;border:1px solid #ece8df'),
+          subStyle: MONO + 'font-size:' + (wide ? 12 : 11) + 'px;line-height:14px;color:' + (on ? '#000' : sub) };
+      }),
+      progRow: 'flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:' + (wide ? '10px 24px' : '8px 12px'),
+      stepLabel: label, stepLabelStyle: 'margin:0;white-space:nowrap;' + MONO + 'font-size:' + (g ? 16 : 14) + 'px;line-height:20px;color:' + fg,
+      total: N, pos: fin ? N : i + 1, posText: fin ? 'All ' + N + ' steps' : 'Step ' + (i + 1) + ' of ' + N,
+      barTrack: 'flex:1;height:4px;border-radius:999px;overflow:hidden;background:' + (g ? '#55575b' : '#d9d7d0'),
+      barFill: 'height:100%;border-radius:999px;background:#f47a3c;width:' + ((fin ? N : i + 1) / N * 100).toFixed(1) + '%',
+      announce: fin ? 'Finish line. Your tote wall is done.' : label + ': ' + s.title,
+      mainStyle: 'flex:1 1 auto;min-height:0;display:flex;border-top:1px solid ' + line + (wide ? '' : ';flex-direction:column'),
+      viewStyle: 'position:relative;flex:1 1 auto;min-height:' + (wide ? 0 : 200) + 'px;overflow:hidden;background-color:' + (g ? '#232325' : '#ffffff') + ';background-image:linear-gradient(' + (g ? 'rgba(251,251,248,.12)' : '#d9d7d0') + ' 1px,transparent 1px),linear-gradient(90deg,' + (g ? 'rgba(251,251,248,.12)' : '#d9d7d0') + ' 1px,transparent 1px),linear-gradient(' + (g ? 'rgba(251,251,248,.05)' : '#eceae4') + ' 1px,transparent 1px),linear-gradient(90deg,' + (g ? 'rgba(251,251,248,.05)' : '#eceae4') + ' 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px',
+      setCv: (el) => { if (el && el !== this.cv) { this.cv = el; if (this.booted) this.start3D(); } },
+      viewAria: fin ? 'Your finished tote wall in 3D, ' + d.stamp + '. Drag to turn.' : '3D view, step ' + s.n + ': ' + s.title + '. ' + (loose ? 'The pieces for this step.' : 'Built so far in wood, this step in orange.') + ' Drag to turn.',
+      noGL: st.noGL, glWhy: st.glLost ? 'The 3D view stopped working in this browser. Reload the page to bring it back.' : "3D needs WebGL, which this browser has turned off.", noGLStyle: 'position:absolute;left:16px;right:16px;top:16px;margin:0;padding:12px 16px;border-radius:24px;font-size:15px;line-height:22px;background:' + (g ? '#232325;border:1px solid #8a8c90' : '#ffffff;border:1px solid #d9d7d0'),
+      finishedOn: st.finished ? 'true' : 'false', toggleFinished: () => { const f = !this.state.finished; this.setState({ finished: f }); this.updateScene(this.state.i, f, false, true); },
+      finishedBtn: fin || loose || st.noGL ? HIDE : 'position:absolute;right:12px;top:12px;z-index:1;display:inline-flex;align-items:center;gap:8px;' + vb(st.finished),
+      finishedDot: 'display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor;' + (st.finished ? 'background:currentColor' : 'background:transparent'),
+      viewBtns: st.noGL ? HIDE : 'position:absolute;left:12px;bottom:12px;z-index:1;display:flex;flex-wrap:wrap;gap:6px',
+      vbReset: vb(false), vbFront: vb(st.view === 'front'), vbSide: vb(st.view === 'side'), vbTop: vb(st.view === 'top'),
+      frontOn: String(st.view === 'front'), sideOn: String(st.view === 'side'), topOn: String(st.view === 'top'),
+      viewReset: () => this.setView('preset'), viewFront: () => this.setView('front'), viewSide: () => this.setView('side'), viewTop: () => this.setView('top'),
+      resumeOn: r != null, resumeQ: r != null ? 'Pick up at step ' + (r + 1) + '?' : '', resumeYesLabel: r != null ? 'Pick up at step ' + (r + 1) : '',
+      resumeNote: r != null ? Object.keys(st.saved || {}).length + ' of ' + N + ' steps marked done on this device for this size. Next picks up there; Back starts over.' : '',
+      resumeStyle: 'position:absolute;left:12px;right:12px;top:12px;z-index:2;margin:0 auto;max-width:420px;padding:18px;border-radius:24px;display:flex;flex-direction:column;gap:10px;color:' + fg + ';background:' + (g ? '#232325;border:1px solid #8a8c90' : '#ffffff;border:1px solid #d9d7d0'),
+      resumeNoStyle: 'min-height:48px;padding:0 22px;border-radius:999px;background:transparent;color:' + fg + ';border:1px solid ' + edge + ';font-weight:600;font-size:16px;cursor:pointer',
+      setResumeBtn: (el) => { if (el && el !== this.resumeBtn) { this.resumeBtn = el; try { el.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } } },
+      resumeYes: () => this.resume(true), resumeNo: () => this.resume(false),
+      setPanel: (el) => this.swipe(el), setNav: (el) => this.swipe(el),
+      panelStyle: (wide ? 'flex:0 0 440px;padding:24px;border-left:1px solid ' + line : 'flex:0 1 auto;max-height:' + (fin ? '78%' : '52%') + ';padding:14px 16px;border-top:1px solid ' + line) + ';display:flex;flex-direction:column;gap:14px;overflow-y:auto;touch-action:pan-y;box-sizing:border-box',
+      isStep: !fin, isFinish: fin,
+      titleStyle: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;line-height:1;font-size:" + (g ? (wide ? 44 : 32) : (wide ? 36 : 26)) + 'px',
+      title: fin ? '' : s.title, text: fin ? '' : s.text,
+      captionStyle: 'margin:0;font-size:' + (g ? 20 : 17) + 'px;line-height:' + (g ? 28 : 26) + 'px',
+      badge: !fin && s.badge ? '×' + s.badge : '', badgeStyle: !fin && s.badge ? pill + MONO + 'font-size:' + (g ? 16 : 14) + 'px' : HIDE,
+      peopleStyle: !fin && s.people ? pill + 'font-weight:600;font-size:' + (g ? 17 : 15) + 'px' : HIDE,
+      uses: uses.map((t) => ({ t, style: pill + MONO + 'font-size:' + (g ? 15 : 14) + 'px' })),
+      usesWrap: uses.length ? 'list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px' : HIDE,
+      check: !fin && s.check ? s.check : '', checkStyle: !fin && s.check ? 'margin:0;display:flex;gap:10px;align-items:flex-start;font-size:' + (g ? 18 : 16) + 'px;line-height:' + (g ? 26 : 24) + 'px' : HIDE,
+      caution: !fin && s.caution ? s.caution : '', cautionStyle: !fin && s.caution ? 'margin:0;display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:24px;font-size:' + (g ? 18 : 16) + 'px;line-height:' + (g ? 26 : 24) + 'px;' + (g ? 'border:1px solid #f47a3c' : 'background:#ece8df') : HIDE,
+      doneOn: String(isDone), doneLabel: isDone ? 'Done · tap to undo' : 'Done with this step', toggleDone: () => this.toggleDone(),
+      doneStyle: 'display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:999px;font-weight:600;cursor:pointer;font-size:' + (g ? 18 : 16) + 'px;' + (wide ? 'align-self:flex-start;' : 'align-self:stretch;') + (isDone ? (g ? 'background:#fbfbf8;color:#000;border:1px solid #fbfbf8' : 'background:#232325;color:#fbfbf8;border:1px solid #232325') : 'background:transparent;color:' + fg + ';border:1px solid ' + (g ? '#fbfbf8' : '#000')),
+      finishSize: 'margin:0;' + MONO + 'font-size:' + (g ? 16 : 15) + 'px;line-height:22px',
+      shareBtn: 'align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid ' + (g ? '#fbfbf8' : '#000') + ';color:' + fg + ';font-weight:600;font-size:16px;text-decoration:none',
+      labelStyle: 'font-size:15px;line-height:20px;font-weight:600',
+      inputStyle: 'flex:1 1 auto;min-width:0;font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;color:#000',
+      tipStyle: 'margin:0;font-size:15px;line-height:22px;padding:14px 16px;border-radius:24px;' + (g ? 'border:1px solid #8a8c90' : 'background:#ece8df'),
+      moreBox: 'display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid ' + (g ? '#55575b' : '#d9d7d0'),
+      moreTitle: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;line-height:1;font-size:" + (g ? 30 : 24) + 'px',
+      moreLead: 'margin:0;font-size:15px;line-height:22px;color:' + (g ? '#d9d7d0' : '#55575b'),
+      moreGrid: 'list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:1fr', // one plan per row, so the names don't wrap to three lines
+      nextPlans: NEXT_PLANS.map((n) => ({ name: n.name, hook: n.hook, price: n.price, href: n.href, alt: n.name + ', a 3D model at its default size',
+        card: 'display:flex;flex-direction:row;align-items:stretch;border-radius:20px;overflow:hidden;' + (g ? 'border:1px solid #55575b;background:#2b2c2f' : 'border:1px solid #d9d7d0;background:#ffffff'),
+        cvStyle: 'display:block;flex:0 0 38%;width:38%;min-height:120px;align-self:stretch;background-color:#fbfbf8;background-image:linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:24px 24px,24px 24px',
+        nameStyle: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:20px;line-height:1",
+        priceStyle: MONO + 'font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap',
+        hookStyle: 'margin:0;font-size:14px;line-height:20px;color:' + (g ? '#d9d7d0' : '#55575b'),
+        btn: 'align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:4px;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:15px;text-decoration:none',
+        setCv: (el) => this.conceptStill(el, n.model) })),
+      noteStyle: (fin ? 'display:none;' : '') + 'margin:auto 0 0;padding-top:8px;' + MONO + 'font-size:12px;line-height:18px;color:' + sub,
+      navStyle: 'flex:0 0 auto;display:flex;gap:8px;padding:' + (wide ? '10px 24px 14px' : '8px 12px 10px') + ';border-top:1px solid ' + line,
+      atStart: String(i === 0 && r == null), goBack: () => this.back(), goNext: () => this.next(),
+      backStyle: navBtn + 'flex:1 1 0;background:transparent;color:' + fg + ';border:1px solid ' + (g ? '#8a8c90' : '#000') + (i === 0 && r == null ? ';opacity:.45;cursor:default' : ''),
+      nextStyle: fin ? HIDE : navBtn + 'flex:2 1 0;background:#f47a3c;color:#000;border:1px solid #f47a3c',
+      nextLabel: r != null ? 'Pick up' : i === N - 1 ? 'Finish' : 'Next',
+      guideBtn: fin ? navBtn + 'flex:2 1 0;background:#f47a3c;color:#000;border:1px solid #f47a3c' : HIDE
+    });
+  }
+
+  // ---- navigation ----
+  go(i, done) {
+    const d = this.data(), N = d.steps.length; i = Math.max(0, Math.min(N, i));
+    const prev = this.state.i, ph = (k) => (k >= N ? 'finish' : d.steps[k].phase), newPhase = ph(i) !== ph(prev);
+    const dn = done || (this.state.resume != null ? Object.assign({}, this.state.saved || {}) : this.state.done); // a jump during the resume prompt keeps the saved ticks
+    if (i < N) { this.lastIn = this.lastIn || {}; this.lastIn[d.steps[i].phase] = i; }
+    this.setState({ i, done: dn, resume: null, view: newPhase ? 'preset' : this.state.view });
+    this.updateScene(i, this.state.finished, newPhase || this.state.resume != null);
+    this.persist(i, dn);
+  }
+  next() { if (this.state.resume != null) return this.resume(true); if (this.state.i < this.data().steps.length) this.go(this.state.i + 1); }
+  back() { if (this.state.resume != null) return this.resume(false); if (this.state.i > 0) this.go(this.state.i - 1); }
+  toggleDone() {
+    const i = this.state.i, dn = Object.assign({}, this.state.done);
+    if (dn[i]) { delete dn[i]; this.setState({ done: dn }); this.persist(i, dn); } else { dn[i] = true; this.go(i + 1, dn); }
+  }
+  resume(yes) {
+    if (yes) this.go(this.state.resume, Object.assign({}, this.state.saved || {}));
+    else { this.setState({ resume: null, saved: null }); this.go(0, {}); }
+  }
+  // A phase tab returns to the step you were last on in that phase, or its first step.
+  phaseStep(p) { const k = (this.lastIn || {})[p.phase]; return k != null && k >= p.first && k < p.first + p.n ? k : p.first; }
+  persist(i, done) { try { window.localStorage.setItem(this.data().key, JSON.stringify({ i, done: Object.keys(done).map(Number) })); } catch (e) { /* storage blocked: progress lasts this visit */ } }
+  setView(v) { this.setState({ view: v }); const t = this.three; if (!t) return; const d = this.data(), i = this.state.i, N = d.steps.length; this.aimAt(v === 'preset' ? VIEWS[i >= N ? 'finish' : d.steps[i].phase] : VIEWS[v]); }
+
+  swipe(el) {
+    if (!el || this.swipeEls.indexOf(el) >= 0) return;
+    const down = (e) => { this.sw = { x: e.clientX, y: e.clientY, t: Date.now() }; };
+    const up = (e) => { const s = this.sw; this.sw = null; if (!s) return; const dx = e.clientX - s.x, dy = e.clientY - s.y; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && Date.now() - s.t < 800) { if (dx < 0) this.next(); else this.back(); } };
+    el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up);
+    this.swipeEls.push(el); this.unswipe = (this.unswipe || []).concat(() => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointerup', up); });
+  }
+
+  componentDidMount() {
+    this.alive = true;
+    this.onKey = (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); this.next(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); this.back(); }
+    };
+    window.addEventListener('keydown', this.onKey);
+    // Keep the screen awake while the player is open (where supported); ask again when the tab comes back.
+    const wake = () => { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then((l) => { if (this.alive) this.lock = l; else l.release().catch(() => {}); }).catch(() => {}); };
+    this.onVis = () => { if (!document.hidden) { wake(); if (this.run) this.run(); } };
+    document.addEventListener('visibilitychange', this.onVis); wake();
+    const boot = () => {
+      if (!this.alive) return;
+      if (!window.THREE || !window.C1X) { this.bt = setTimeout(boot, 50); return; }
+      if (!this.state.ready) { this.setState({ ready: true }); this.bt = setTimeout(boot, 50); return; }
+      this.booted = true;
+      const N = this.data().steps.length;
+      try { const saved = JSON.parse(window.localStorage.getItem(this.data().key) || 'null'); if (saved && saved.i > 0 && saved.i < N) { const dn = {}; (saved.done || []).forEach((k) => { if (k >= 0 && k < N) dn[k] = true; }); this.setState({ resume: saved.i, saved: dn }); } } catch (e) { /* no saved progress */ }
+      this.start3D();
+      // A link can name a step (&step=N, counted from 1): open there, keeping any saved ticks.
+      let ask = NaN; try { ask = parseInt(new URLSearchParams(window.location.search).get('step'), 10); } catch (e) { ask = NaN; }
+      if (ask > 1 && ask <= N) { const keep = Object.assign({}, this.state.saved || {}); this.setState({ resume: null, saved: null }); this.go(ask - 1, keep); }
+    };
+    boot();
+  }
+
+  componentWillUnmount() {
+    this.alive = false; clearTimeout(this.bt);
+    window.removeEventListener('keydown', this.onKey); document.removeEventListener('visibilitychange', this.onVis);
+    if (this.lock) this.lock.release().catch(() => {});
+    if (this.mro) this.mro.disconnect(); (this.unswipe || []).forEach((f) => f());
+    if (this.stop3D) this.stop3D();
+    (this.stills || []).forEach((x) => { x.ro.disconnect(); x.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); });
+    if (this.conceptR) { this.conceptR.dispose(); this.conceptR = null; }
+  }
+
+  // A still picture of a concept plan's model on a 2D canvas, drawn by one shared hidden renderer.
+  conceptStill(cv, id) {
+    this.stillEls = this.stillEls || {};
+    if (!cv || this.stillEls[id] === cv) return;
+    const T = window.THREE, A = T && window.C1XConcept ? window.C1XConcept(T) : null;
+    if (!A || !A.MODELS[id]) { this.cTries = (this.cTries || 0) + 1; if (this.cTries < 60) { setTimeout(() => { if (this.alive !== false) this.conceptStill(cv, id); }, 100); return; } const g = cv.getContext && cv.getContext('2d'); if (g) { const w = cv.width = cv.clientWidth || 300, h = cv.height = cv.clientHeight || 225; g.fillStyle = '#55575b'; g.font = '600 15px Barlow, sans-serif'; g.textAlign = 'center'; g.fillText('The 3D model could not load here.', w / 2, h / 2); } return; } // the model file loads late or not at all: retry for a few seconds, then say so instead of an empty box
+    this.stillEls[id] = cv;
+    this.stills = this.stills || [];
+    try {
+      const model = A.MODELS[id], sz = model.sizes.find((x) => x.default) || model.sizes[0];
+      const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 5000);
+      const built = A.buildModelScene(model, sz.params, A.createMaterials()); scene.add(built.root);
+      const lights = A.addLights(scene, built.bounds, { shadowSize: 512, keyDir: built.gen.keyDir }); lights.key.castShadow = false;
+      built.setPose({ explode: 0, step: null, stepK: 1, motion: 0, gear: true });
+      built.root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+      const draw = () => {
+        const w = cv.clientWidth || 1, h = cv.clientHeight || 1, dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+        if (!this.conceptR) {
+          const R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setClearColor(0xffffff, 0);
+          if ('physicallyCorrectLights' in R) R.physicallyCorrectLights = true;
+          if (T.SRGBColorSpace !== undefined) R.outputColorSpace = T.SRGBColorSpace; else R.outputEncoding = T.sRGBEncoding;
+          this.conceptR = R;
+        }
+        cam.aspect = w / h; A.frameCamera(cam, built.bounds, built.gen.view || [0.6, 0.4, 1], 1.08);
+        this.conceptR.setPixelRatio(1); this.conceptR.setSize(W, H, false); this.conceptR.render(scene, cam);
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+        const c = cv.getContext('2d'); c.clearRect(0, 0, W, H); c.drawImage(this.conceptR.domElement, 0, 0);
+      };
+      draw();
+      const ro = new ResizeObserver(() => { try { draw(); } catch (e) { /* keep the last frame */ } }); ro.observe(cv);
+      this.stills.push({ ro, g: built.root });
+    } catch (e) { /* no WebGL: the card keeps its grid background */ }
+  }
+
+  // ---- the one live 3D view ----
+  start3D() {
+    if (this.stop3D) this.stop3D();
+    const cv = this.cv, T = window.THREE; if (!cv || !T) return;
+    let R; try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { this.setState({ noGL: true }); return; }
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.setState({ noGL: true, glLost: true }); }); // the browser dropped the 3D: say so instead of a blank box
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.setClearColor(0x000000, 0);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 5000); lights(T, scene);
+    const t = this.three = { T, R, scene, cam, group: null, box: null, cur: null, tgt: null, drops: [], dropT: 1, raf: 0, seen: true, drag: null, last: 0 };
+    const tick = (now) => {
+      t.raf = 0; const dt = Math.min((now - t.last) / 1000, 0.05); t.last = now; let moving = !!t.drag;
+      ['az', 'pol', 'zoom'].forEach((k) => { const dv = t.tgt[k] - t.cur[k]; if (Math.abs(dv) > 1e-4) { t.cur[k] += this.calm ? dv : dv * 0.18; moving = true; } });
+      if (t.dropT < 1) { t.dropT = Math.min(1, t.dropT + dt / 0.35); const k = 1 - Math.pow(1 - t.dropT, 3); t.drops.forEach((p) => { p.o.position.y = p.y + 8 * (1 - k); }); moving = moving || t.dropT < 1; }
+      const w = cv.clientWidth || 1, h = cv.clientHeight || 1;
+      aim(T, cam, t.box, t.cur.az, t.cur.pol, w / h, t.cur.zoom); R.render(scene, cam);
+      if (moving) this.run();
+    };
+    this.run = () => { if (!t.raf && t.seen && !document.hidden && t.box) { t.last = performance.now(); t.raf = requestAnimationFrame(tick); } };
+    const fit = () => { R.setSize(cv.clientWidth || 1, cv.clientHeight || 1, false); this.run(); };
+    const down = (e) => { t.drag = { x: e.clientX, y: e.clientY, az: t.tgt.az, pol: t.tgt.pol }; cv.style.cursor = 'grabbing'; cv.setPointerCapture(e.pointerId); if (this.state.view !== 'free') this.setState({ view: 'free' }); this.run(); };
+    const move = (e) => { if (!t.drag) return; t.tgt.az = t.drag.az - (e.clientX - t.drag.x) * 0.008; t.tgt.pol = Math.max(0.06, Math.min(1.55, t.drag.pol - (e.clientY - t.drag.y) * 0.006)); this.run(); };
+    const up = () => { t.drag = null; cv.style.cursor = 'grab'; };
+    const wheel = (e) => { e.preventDefault(); t.tgt.zoom = Math.max(0.45, Math.min(1.8, t.tgt.zoom * Math.exp(e.deltaY * 0.001))); this.run(); };
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', wheel, { passive: false });
+    const ro = new ResizeObserver(fit); ro.observe(cv);
+    const io = new IntersectionObserver(([en]) => { t.seen = en.isIntersecting; this.run(); }); io.observe(cv);
+    this.stop3D = () => {
+      cancelAnimationFrame(t.raf); ro.disconnect(); io.disconnect();
+      cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); cv.removeEventListener('wheel', wheel);
+      disposeTree(scene); R.dispose(); this.three = null; this.run = null; this.stop3D = null;
+    };
+    this.updateScene(this.state.i, this.state.finished, true); fit();
+  }
+
+  aimAt(v, zoom) { const t = this.three; if (!t) return; t.tgt = { az: v[0], pol: v[1], zoom: zoom || 1 }; if (!t.cur || this.calm) t.cur = Object.assign({}, t.tgt); if (this.run) this.run(); }
+
+  // Built parts in wood, this step's parts in orange, later parts hidden (or faint with Show finished).
+  updateScene(i, finished, resetCam, still) {
+    const t = this.three; if (!t) return;
+    const T = t.T, d = this.data(), N = d.steps.length, s = d.steps[i], fin = i >= N;
+    if (t.group) { t.scene.remove(t.group); disposeTree(t.group); }
+    const sc = sceneParts(d.m, d.steps, fin ? -1 : i, finished && !(s && s.phase === 'Cut'));
+    const g = window.C1X.build(T, sc.parts, { fresh: (p) => p._fresh, opacity: (p) => (p._ghost ? 0.14 : 1) });
+    t.scene.add(g); t.group = g; t.box = sc.loose ? new T.Box3().setFromObject(g) : wallBox(T, d.m);
+    t.drops = [];
+    if (!this.calm && !still && !sc.loose && t.cur) g.children.forEach((c) => { const p = c.userData.part; if (p && p._fresh) { t.drops.push({ o: c, y: c.position.y }); c.position.y += 8; } });
+    t.dropT = t.drops.length ? 0 : 1;
+    if (resetCam || sc.loose || !t.cur) this.aimAt(VIEWS[fin ? 'finish' : s.phase] || VIEWS.Frames);
+    if (this.run) this.run();
+  }
+}
+</script>
+</body>
+</html>

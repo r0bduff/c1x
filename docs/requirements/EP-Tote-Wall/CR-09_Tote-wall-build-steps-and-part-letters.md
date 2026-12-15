@@ -1,4 +1,4 @@
-# CR-09: Tote wall build steps, one action each, with part letters
+# CR-09: Tote wall build steps, one action each
 
 | Field | Value |
 |---|---|
@@ -7,24 +7,24 @@
 | Agent | Back end |
 | Status | Tracked on the board |
 | Release | 0.5.0 |
-| Depends on | EP-Plan-Engine/CR-21 (steps in phases with words); EP-Plan-Engine/CR-22 (part letters) |
+| Depends on | EP-Plan-Engine/CR-21 (steps in phases with words); EP-Tote-Wall/CR-10 (the letters the captions name) |
 | Design refs | TW-D15, TW-D16, TW-D18, TW-D21; C1X plan writing guide §3 and §4; revised design, Watch it build; concept tote wall steps (`review/lib/c1x-wall-v2.js`, 15 steps in 5 phases) |
 
 ## Intent
-To describe the tote wall's build as about fifteen short steps, one action each, grouped into phases, with the words a builder reads and a letter on every part they cut, so the approved Home page can play the build step by step and the build guide can walk someone through it, because today the tote wall has four broad steps with a title each and shows parts by codes like U-01.
+To describe the tote wall's build as about fifteen short steps, one action each, grouped into phases, with the words a builder reads, so the approved Home page can play the build step by step and the build guide can walk someone through it, because today the tote wall has four broad steps with a title each.
 
 ## What changes
 - **TW-D16** gave four steps. The tote wall now has up to **15 steps in 5 phases** (below), and each part's step number moves to the finer step that installs it. Hardware totals (TW-D18) don't change; each step names the screws it uses.
-- **TW-D15** part numbers stay for the engine and golden cases. Each cut part also gets a **letter** (requirement 3).
 - Every golden case that lists steps gets the new step titles (requirement 6).
+- Split out in the 0.5.0 card review: the part letters are now [CR-10](CR-10_Tote-wall-part-letters.md), so the cut list and board layout can use them without waiting for the step wording. Captions name parts by those letters.
 
 ## Definition of done
-This change is complete when the default tote wall returns its build as 15 steps in five phases, each with its caption and the parts it adds or works on, every cut part carries its letter, the step list adapts to the mounting and rail options, and every golden case passes with the new steps.
+This change is complete when the default tote wall returns its build as 15 steps in five phases, each with its caption and the parts it adds or works on, the step list adapts to the mounting and rail options, and every golden case passes with the new steps.
 
 ## Verified when
 1. The default build (TW-GC-01) returns the 15 step titles in requirement 1, in order, and its captions carry the build's own numbers (requirement 5).
 2. A wall-mounted build has "Attach the rack to the wall" in place of "Brace the back", and a build with ripping turned off has no "Rip the rail stock" step.
-3. Every cut part has its letter, totes have none, and every golden case passes.
+3. Every golden case passes, with unchanged parts, sizes and hardware totals.
 
 ## Requirements
 1. **The steps** (draft wording for Robert to edit; see Questions). Phase, title, then what the step adds (installs) or works on, and its extras:
@@ -49,7 +49,7 @@ This change is complete when the default tote wall returns its build as 15 steps
    | 15 | Totes | Load the totes | every other tote | | caution only when the top rail is above 72" (the `REACH_HIGH` warning) |
 
 2. **Steps that drop out.** A step with nothing to add, where it exists to add parts, is left out: "Fit the rest of the rails" and "Load the totes" on a 1 × 1 rack (TW-GC-02). "Rip the rail stock" is left out when `ripRails` is off. Steps are renumbered 1 … n with no gaps after any step drops out.
-3. **Letters** (proposed; see Questions), in the order the builder first cuts the parts: **A** Upright (`U-01`) · **B** Rail (`R-01` ripped, or `R-02` whole board; never both in one build, so they share B) · **C** Stringer (`S-01`) · **D** Treated stringer (`S-02`) · **E**, **F**, … Brace (`X-01`, `X-02`, …, one letter per brace length, in part-number order). Totes have no letter. When treated bottoms are off, D is simply missing.
+3. **Letters** are CR-10's. The captions below use them in parentheses, as the writing guide says.
 4. **Captions** (draft wording, numbers from the build in the Cut style; letters in parentheses as the writing guide says):
    1. "Measure one tote: {rim width} across the lip, lip {lip height} up from the floor. Same numbers? Carry on." Check: "Different numbers: switch to Custom tote on the plan before you cut."
    2. "Rip each rail board in half lengthwise, to two strips {rail width} wide." Caution: "Table saw rip: use the fence and a push stick, and keep hands clear of the blade line."
@@ -67,12 +67,13 @@ This change is complete when the default tote wall returns its build as 15 steps
    14. "Check the rack is level side to side and front to back. Shim under the bottom stringers if it rocks."
    15. "Slide the totes in. Heavy ones go low." Caution when the top rail is above 72": "The top row is above easy reach. Keep light things up there and use a step stool."
 5. **Numbers in captions** come from the generator's own values, written in the Cut style (PE-D23) with `"` as the inch mark (PE-D5): marks are the rail tops measured from the upright's bottom end; the rim clearance is the same value the "Totes slide out" check reports. Where a build has braces of two lengths, step 13 names each with its letter.
-6. **Golden cases.** Every case that lists `steps` gets the new titles. TW-GC-01's are the 15 titles in requirement 1, in order; TW-GC-11 (no ripping) has 14; TW-GC-13 and TW-GC-14 (wall-mounted) have "Attach the rack to the wall" as step 13; TW-GC-02 (1 × 1) has 13. TW-GC-01 also gains its captions with the numbers filled in (proposed values in Questions) and the letter of each part in its cut list.
+6. **Golden cases.** Every case that lists `steps` gets the new titles. TW-GC-01's are the 15 titles in requirement 1, in order; TW-GC-11 (no ripping) has 14; TW-GC-13 and TW-GC-14 (wall-mounted) have "Attach the rack to the wall" as step 13; TW-GC-02 (1 × 1) has 13. TW-GC-01 also gains its captions with the numbers filled in (proposed values in Questions).
 7. **Phases.** The tote wall is free, so it has no sample step (0.7).
-8. Not in this story: camera angles, the exploded view, tools per step, step text for any other plan, and the page that shows steps (EP-Model-Viewer CR-16 plays them; the build guide is release 0.6).
+8. **Version.** The plan stays `tote-wall@1`, as TW-D35 decided for CR-07 and CR-08: parts keep their ids, sizes and positions and only their step numbers change, no build is saved anywhere yet (build records come after 1.0) and a shared link carries only the inputs. Record it as TW-D39.
+9. Not in this story: camera angles, the exploded view, tools per step, step text for any other plan, and the page that shows steps (EP-Model-Viewer CR-16 plays them; the build guide is release 0.6).
 
 ## Assumptions
-- EP-Plan-Engine CR-21 and CR-22 are merged.
+- EP-Plan-Engine CR-21 and EP-Tote-Wall CR-10 are merged.
 - Part ids (TW-D21) don't change, so the viewer can stage and install parts by id.
 - Hardware totals per build (TW-D18) don't change; only their split across steps does.
 
@@ -80,16 +81,15 @@ This change is complete when the default tote wall returns its build as 15 steps
 1. **CR-09.AC1** Given TW-GC-01, when configured, then the steps are the 15 in requirement 1, in that order, with those phases, and every step passes the shared step check.
 2. **CR-09.AC2** Given TW-GC-01, then step 10 adds exactly `rail-b1-r1-L` and `rail-b1-r1-R`, step 11 adds exactly `tote-b1-r1`, step 12 adds the other 38 rails, and step 15 adds the other 19 totes.
 3. **CR-09.AC3** Given TW-GC-01, then step 3's caption reads "Set a stop block at 81 1/2" and cut all 10 uprights (A) to match." and step 5's lists the marks 14 3/8", 30 3/8", 46 3/8", 62 3/8" and 78 3/8".
-4. **CR-09.AC4** Given TW-GC-11 (ripping off), then there is no "Rip the rail stock" step, the steps run 1 … 14 with no gap, and rails are part `R-02` with letter B.
+4. **CR-09.AC4** Given TW-GC-11 (ripping off), then there is no "Rip the rail stock" step, the steps run 1 … 14 with no gap, and step 10's caption is the whole-board wording.
 5. **CR-09.AC5** Given TW-GC-13 (wall-mounted), then step 13 is "Attach the rack to the wall" in phase "Anchor", adds no parts, and its caption names the wall screw count.
 6. **CR-09.AC6** Given TW-GC-02 (1 × 1), then there is no "Fit the rest of the rails" or "Load the totes" step and the steps run 1 … 13.
-7. **CR-09.AC7** Given TW-GC-12 (treated bottoms off), then no part has letter D and every other letter is as in requirement 3.
+7. **CR-09.AC7** Given TW-GC-12 (treated bottoms off), then step 4's caption names only stringers (C), with no treated stringers.
 8. **CR-09.AC8** Given every golden case, then the hardware totals are unchanged and every case passes with its updated step titles.
 9. **CR-09.AC9** Given TW-GC-03 (top rail below 72"), then "Load the totes" has no caution; given TW-GC-01 (top rail at 79 7/8"), it has the caution.
 
 ## Questions
 - **Step wording.** The titles and captions above are drafted from the approved concept. Edit any line you want worded differently; your wording wins.
-- **Letters.** A Upright, B Rail, C Stringer, D Treated stringer, E and on for braces, as the writing guide's example. Do you want the treated stringer to share C with the plain stringer instead (they're the same length; the shopping list already separates the lumber)?
 - **TW-GC-01's captions** with numbers, proposed from the confirmed golden values: rim width 20 1/4", lip 12 7/8", rail width 1 11/16", 10 uprights at 81 1/2", 2 stringers and 2 treated stringers at 91 1/2", 40 rails at 30", marks 14 3/8" to 78 3/8", bay opening 21", frames 30" apart, rim clearance 3/8", braces at 93 3/4". Confirm and they go into the golden case.
 
 ## Implementation notes

@@ -67,7 +67,8 @@ Constraints from the dev review, for writing these up:
 | [ST-06](ST-06_Tote-wall-declares-its-elevations.md) | The tote wall declares its front elevation, for release 0.4.0 | Back end | Proposed (after EP-Plan-Engine CR-15) |
 | [CR-07](CR-07_Tote-wall-reports-its-checks.md) | The tote wall reports its checks (→ ST-01), for release 0.4.0 | Back end | Proposed (after EP-Plan-Engine CR-16) |
 | [CR-08](CR-08_Tote-wall-width-limit.md) | Tote wall can be limited to a width (→ ST-01), for release 0.4.0 | Back end | Proposed (after CR-07) |
-| [CR-09](CR-09_Tote-wall-build-steps-and-part-letters.md) | Tote wall build steps, one action each, with part letters (→ ST-02), for release 0.5.0 | Back end | Backlog (needs EP-Plan-Engine/CR-21, CR-22) |
+| [CR-09](CR-09_Tote-wall-build-steps-and-part-letters.md) | Tote wall build steps, one action each (→ ST-02), for release 0.5.0 | Back end | Backlog (needs EP-Plan-Engine/CR-21, CR-10) |
+| [CR-10](CR-10_Tote-wall-part-letters.md) | Tote wall part letters (→ ST-02), for release 0.5.0; split out of CR-09 | Back end | Backlog (needs EP-Plan-Engine/CR-22) |
 
 ## Release
 Not released alone: it ships in **0.3.0** with EP-Model-Viewer, which draws its default build on the home page and `/tote-wall` (see [REL-0.3.0](../releases/REL-0.3.0.md)). Adjusting it comes with EP-Configurator in 0.4.0. Gate TW-G2 reviews the model through EP-Model-Viewer, locally or in UAT.

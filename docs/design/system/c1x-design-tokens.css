@@ -1,0 +1,117 @@
+/* C1X design tokens (C1X standard, approved by Robert 2026-12-14).
+   Same values as docs/design/brand/c1x-tokens.css, plus additions approved on Dec 14.
+   Rules for using them: DESIGN-SYSTEM.md beside this file.
+   Light is the default. Garage mode sets data-theme="dark" on the root
+   (the revised step player's .c1x-dark class is accepted too until one is chosen). */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root {
+  /* Colour */
+  --paper: #fbfbf8;           /* Page background; text on blade */
+  --surface-raised: #ffffff;  /* Cards, inputs, tables, model frames */
+  --paper-tint: #ece8df;      /* Quiet fills: nav track, steppers, chips, tip boxes, bands */
+  --blade: #232325;           /* Dark slabs: Unlock card, estimate bar, lock tags, pressed view buttons; garage background */
+  --ink: #000000;             /* Text, outline borders, table header rule */
+  --graphite: #55575b;        /* Secondary text, help lines, captions (7.0:1 on paper) */
+  --orange: #f47a3c;          /* Action colour: primary buttons, current phase, progress, new-this-step parts. Never text on light */
+  --orange-ink: #a84a1a;      /* Orange as text: links, eyebrows, part letters (5.5:1 on paper) */
+  --on-orange: #000000;       /* Text and icons on orange (7.7:1) */
+  --cut-red: #e8192c;         /* ONLY cut lines, kerf lines, over-limit lines (with the word "over") and error icons/borders */
+  --error-ink: #b3121f;       /* Error sentences (6.7:1 on paper) */
+  --pine: #c9a46a;            /* Wood in drawings and 3D */
+  --hairline: #d9d7d0;        /* Card borders, dividers, progress track */
+  --border-strong: #8a8c90;   /* Input and control borders (3.3:1), dashed locked cards */
+
+  /* Added colour tokens (values already used raw in the designs) */
+  --grid-major: #d9d7d0;            /* Drafting grid, 120px lines */
+  --grid-minor: #eceae4;            /* Drafting grid, 24px lines */
+  --treated: #9a9a6a;               /* Pressure-treated lumber in 3D and cutting diagrams */
+  --scrim: rgba(35, 35, 37, 0.55);  /* Dialog overlay */
+
+  /* Spacing */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;  /* row padding, small gaps */
+  --space-16: 16px;
+  --space-20: 20px;  /* phone card padding, card padding in lists */
+  --space-24: 24px;
+  --space-32: 32px;  /* section gaps, page side padding */
+  --space-40: 40px;
+  --space-64: 64px;
+
+  /* Radius */
+  --radius-sm: 12px;    /* Inputs, popovers, issue rows */
+  --radius-item: 16px;  /* (EP-Site-Shell ST-02): rows inside a card, size buttons, dropdown rows */
+  --radius-md: 24px;    /* Cards, panels, tables */
+  --radius-lg: 32px;    /* Frames: model frame, bands, featured cards */
+  --radius-tab: 22px;   /* Folder tabs, top corners only */
+  --radius-pill: 999px; /* Buttons, nav, toggles, chips */
+
+  /* Layout */
+  --page-max: 1320px;
+  --text-max: 760px;
+  --page-pad: clamp(16px, 4vw, 32px);
+  --target-min: 44px;   /* Smallest touch target */
+  --breakpoint: 900px;  /* Reference only: CSS can't read this in media queries; use max-width: 899.98px */
+
+  /* Buttons (size ladder) */
+  --btn-h-compact: 44px;  --btn-pad-compact: 18px;  --btn-text-compact: 15px;
+  --btn-h-standard: 48px; --btn-pad-standard: 22px; --btn-text-standard: 16px;
+  --btn-h-large: 52px;    --btn-pad-large: 26px;    --btn-text-large: 17px;
+  --btn-h-extra: 56px;    --btn-pad-extra: 32px;    --btn-text-extra: 18px;
+
+  /* Type */
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --garage-type-step: 0px;  /* Becomes 2px in garage mode; add it to step-player text sizes */
+}
+
+/* Garage mode (dark). Values are Robert's dark block; additions approved on Dec 14. */
+[data-theme="dark"],
+.c1x-dark {
+  --paper: #232325;
+  --surface-raised: #2e2f32;
+  --paper-tint: #2e2f32;
+  --ink: #fbfbf8;
+  --graphite: #a3a5aa;
+  --orange-ink: #f47a3c;
+  --error-ink: #ff7a7a;
+  --hairline: #3a3b3f;
+  --border-strong: #7a7c81;
+  --grid-major: rgba(251, 251, 248, 0.12);
+  --grid-minor: rgba(251, 251, 248, 0.05);
+  --garage-type-step: 2px;
+}
+
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-sans); }
+
+/* Type styles */
+.type-hero { font-family: var(--font-display); font-size: 72px; line-height: 0.95; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+.type-h1 { font-family: var(--font-display); font-size: 44px; line-height: 1.0; font-weight: 700; }
+.type-h2 { font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-weight: 700; }
+.type-lead { font-family: var(--font-sans); font-size: 20px; line-height: 30px; font-weight: 400; }
+.type-body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.type-small { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.type-label { font-family: var(--font-sans); font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+.type-dimension { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Shared behaviour */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+[data-theme="dark"] :focus-visible, .c1x-dark :focus-visible, [data-band="dark"] :focus-visible { outline-color: var(--orange); }
+
+/* Drafting grid */
+.c1x-grid {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

@@ -8,7 +8,7 @@
 | Branch | none: stories branch from and PR into `release/0.4.0` (RP-D22) |
 | Agents | Front end |
 | Key | `HA` |
-| Design | The finished design canvas "C1X site" (artifact `X4R6zGv2VLnn5R5VvpAGrG`, finalized 2026-12-11): boards `Home`, `HomePhone`, `Plans`, `PlansPhone`, `About`, `AboutPhone`. It is newer than `docs/design/` and wins where they differ (see HA-D7). [decisions.md](decisions.md); EP-Model-Viewer [MV-D10, MV-D12](../EP-Model-Viewer/decisions.md) |
+| Design | **From 2026-12-14 the revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`) wins (HA-D15).** Before that: the finished design canvas "C1X site" (artifact `X4R6zGv2VLnn5R5VvpAGrG`, finalized 2026-12-11): boards `Home`, `HomePhone`, `Plans`, `PlansPhone`, `About`, `AboutPhone`. It is newer than `docs/design/` and wins where they differ (see HA-D7). [decisions.md](decisions.md); EP-Model-Viewer [MV-D10, MV-D12](../EP-Model-Viewer/decisions.md) |
 | Builds on | EP-Model-Viewer (0.3.0): generated client, generic viewer, showcase cycling. The site shell and Drawings epics below. |
 
 ## Why
@@ -16,11 +16,11 @@ The first things a visitor sees are the home page, the list of plans and the Abo
 
 ## Goals
 - **Home (`/`)**: the drafting-grid opener ("Build it to fit.", three steps, one button, the spinning model), the "Plan it. Then build it." explainer with two figures, the plan cards, and a short About teaser with the coffee card.
-- **Plans (`/plans`)**: every plan the API lists as a card, with a count line ("3 plans · 1 ready").
-- **Plan cards**, one shared card, driven by each plan's status: a live plan shows its real model and a button to plan it; a plan in the shop shows a drawing and no button.
+- **Plans (`/plans`)**: every plan the API lists as a card, filtered by area (HA-D16).
+- **Plan cards**, one shared card: a 3D still, price pill, name, blurb and one link to the plan (CR-07). Every plan shown is live (HA-D12); there is no "in the shop" state.
 - **About (`/about`)**: Robert's story, the coffee card and the support address.
 - Everything works on a phone first (MV-D10): 375 × 812 with touch, then 1280 × 800.
-- A new plan appearing in the catalog gets its card on Home and Plans with no front-end change (the two teaser drawings below are the one exception, and they go away when those plans are built).
+- A new plan appearing in the catalog gets its card on Home and Plans with no front-end change.
 
 ## Non-goals
 - Header, footer, the Plans menu, brand tokens, the www.cutonce.build switch, Legal, support and 404 pages: **EP-Site-Shell** (sibling epic).
@@ -49,18 +49,19 @@ Story IDs in those epics are not known yet; "Depends on" lines name the epic and
 
 | ID | Title | Agent | Size | Status |
 |---|---|---|---|---|
-| [ST-01](ST-01_Plan-cards.md) | Plan cards | Front end | M | Draft (needs EP-Plan-Engine/CR-17, EP-Site-Shell ST-03 and tokens) |
-| [ST-02](ST-02_About-page.md) | About page and coffee card | Front end | S | Draft (needs EP-Site-Shell header and footer) |
-| [ST-03](ST-03_Plans-page.md) | Plans page | Front end | S | Draft (needs ST-01) |
-| [ST-04](ST-04_Home-opener.md) | Home opener: "Build it to fit." with a wall you can resize | Front end | M | Draft (needs EP-Site-Shell header) |
-| [ST-05](ST-05_Home-plan-it-build-it.md) | Home: "Plan it. Then build it." | Front end | M | Draft (needs Drawings part 1 elevation figure) |
-| [ST-06](ST-06_Home-plans-and-about.md) | Home: plan cards, About teaser, and the retired strips | Front end | S | Draft (needs ST-01, ST-02) |
-| [CR-07](CR-07_Plan-cards-to-the-revised-design.md) | Plan cards to the revised design (→ ST-01) | Front end | M | Backlog (needs EP-Plan-Engine/CR-24) |
+| [ST-01](ST-01_Plan-cards.md) | Plan cards | Front end | M | Tracked on the board |
+| [ST-02](ST-02_About-page.md) | About page and coffee card | Front end | S | Tracked on the board |
+| [ST-03](ST-03_Plans-page.md) | Plans page | Front end | S | Tracked on the board |
+| [ST-04](ST-04_Home-opener.md) | Home opener: "Build it to fit." with a wall you can resize | Front end | M | Tracked on the board |
+| [ST-05](ST-05_Home-plan-it-build-it.md) | Home: "Plan it. Then build it." | Front end | M | Tracked on the board |
+| [ST-06](ST-06_Home-plans-and-about.md) | Home: plan cards, About teaser, and the retired strips | Front end | S | Tracked on the board |
+| [CR-07](CR-07_Plan-cards-to-the-revised-design.md) | Plan cards to the revised design (→ ST-01) | Front end | M | Tracked on the board |
+| [CR-08](CR-08_No-tip-jar-until-the-link-exists.md) | No tip jar until the link exists (→ ST-02) | Front end | XS | Withdrawn (Robert, 2026-12-15: tip jar stays visible) |
 
 Build order: EP-Plan-Engine/CR-17 → ST-01 → ST-03; ST-02 and ST-04 can run alongside; ST-05 once the elevation figure exists; ST-06 last. No golden cases: this epic has no calculations (figure numbers are checked against EP-Tote-Wall TW-GC-01).
 
 ## Open questions for Robert
-Questions 1 to 3 were answered on Robert's behalf (his delegation, 2026-12-12) and recorded in decisions.md: plans in the shop come from the API (EP-Plan-Engine/CR-17), the 6 s cycling stays, and Home shows FIG_01 from the engine, FIG_02 as a captioned example, "Soon" tags on unbuilt rows and no build-guide link. The card picture is decided: a 3D still (HA-D10).
+Questions 1 to 3 were answered on Robert's behalf (his delegation, 2026-12-12) and recorded in decisions.md. Superseded 2026-12-14: no plans in the shop and no "Soon" tags (HA-D12, HA-D13). The card picture is decided: a 3D still (HA-D10).
 
 About photo: decided (Robert, 2026-12-12): no photo yet, so the page ships with a labelled blank spot (HA-D11). Nothing is open for Robert in this epic.
 
