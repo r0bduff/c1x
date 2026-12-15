@@ -47,4 +47,10 @@ This story is complete when `/about` shows Robert's story, the coffee card and t
 1. The approved About card says "The tip jar opens soon." until the tip link exists (0.7, with payments). Keep that line, or leave the coffee card off About until the link exists? This story keeps the line, as designed.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `/about` (tab title "About · Cut Once") in `web/src/app/pages/about/`: story block with the single `h1`, the 4:3 "The first tote wall" placeholder, the coffee card, and the questions card with the `support@cutonce.build` mail link. The coffee card is its own component, `web/src/app/about/coffee-card.*` (`<app-coffee-card>`), so ST-06 can reuse it; the page puts `id="coffee"` on it, and the router's existing anchor scrolling does the rest. The tip link moved to `web/src/app/about/tip-url.ts` (`TIP_URL`, still empty); `home.ts` now imports it from there.
+
+**Left open by the story, my call.** The eyebrow above the h1 reads "Who's behind this" (the story gives none). The page uses the shared `page-wide` width and the site's one 900 px breakpoint: story left and photo right on desktop, then the two cards side by side below; one column on phones. The page is not wrapped in the text-page frame because it has a two-column layout.
+
+**Not done.** The Home page still shows its own old About section (heading "Measure twice. Cut once.", `h3`, "Free to use. Fueled by coffee."); replacing it with the shared card is ST-06. The real photo and tip link are out of scope (requirement 8).
+
+**Tests.** Unit (`web/src/app/pages/about/about.spec.ts`) and browser at phone and desktop (`web/e2e/about.spec.ts`, plus a 360 px check; screenshots in `test-results/shots/<size>-about.png`): AC1 `ST02_AC1_…`, AC2 `ST02_AC2_…` (no link, and a link opening in a new tab with `noopener`, unit only for the link case since the tip link is empty), AC3 `ST02_AC3_…` (`/about#coffee` in view), AC4 `ST02_AC4_…`, AC5 `ST02_AC5_…`, AC6 `ST02_AC6_…` (order, photo beside story, no sideways scroll, 44 px, clean console via the shared fixture).

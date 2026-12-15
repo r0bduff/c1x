@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Tests.ToteWall;
+using Plans.Core.Units;
 
 namespace Plans.Api.Tests;
 
@@ -93,6 +94,80 @@ public class ToteWallApiTests
             expected.Items("validation").Select(m => (m.Str("severity"), m.Str("code"), m.Str("inputKey"))),
             response.Items("validation").Select(m => (m.Str("severity"), m.Str("code"), m.Str("inputKey"))));
         Assert.Contains(response.Items("validation"), m => m.Str("code") == "CEILING_EXCEEDED");
+    }
+
+    // CR-12: TW-GC-01 through the real tote-wall plan, read from golden-cases.json, never copied.
+    private static async Task<(JsonElement Expected, JsonElement Response)> ConfigureDefault()
+    {
+        var golden = ToteWallTestKit.Case("TW-GC-01");
+        using var app = App();
+        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure",
+            JsonSerializer.Serialize(new { inputs = ToteWallTestKit.InputsOf(golden) }));
+        return (golden.GetProperty("expected"), response);
+    }
+
+    [Fact]
+    public async Task CR12_AC1_TheDefaultToteWallExtentIsTheGoldenCasesOverallSizeFromTheOrigin()
+    {
+        var (expected, response) = await ConfigureDefault();
+
+        // Every number is within 1/16" (CR-11.AC1): the turned brace's outline leaves min a hair under 0.
+        const decimal sixteenth = 0.0625m;
+        void Near(decimal expectedValue, JsonElement vec, string axis) =>
+            Assert.InRange(Math.Abs(vec.GetProperty(axis).GetDecimal() - expectedValue), 0, sixteenth);
+        var extent = response.GetProperty("extent");
+        foreach (var axis in new[] { "x", "y", "z" })
+            Near(0, extent.GetProperty("min"), axis);
+        var size = extent.GetProperty("size");
+        Near(expected.GetProperty("overallWidth").GetDecimal(), size, "x");
+        Near(expected.GetProperty("overallHeight").GetDecimal(), size, "y");
+        Near(expected.GetProperty("overallDepth").GetDecimal(), size, "z");
+    }
+
+    [Fact]
+    public async Task CR12_AC2_TheDefaultToteWallExtentTextsEqualTheSummarysOverallSizeTexts()
+    {
+        var (_, response) = await ConfigureDefault();
+
+        var extent = response.GetProperty("extent");
+        string SummaryText(string key) => response.Items("summary").Single(v => v.Str("key") == key).Str("text");
+        Assert.Equal(SummaryText("overallWidth"), extent.Str("widthText"));
+        Assert.Equal(SummaryText("overallHeight"), extent.Str("heightText"));
+        Assert.Equal(SummaryText("overallDepth"), extent.Str("depthText"));
+    }
+
+    [Fact]
+    public async Task CR13_AC5_TheDefaultToteWallsBoardsReadInFeet_EveryOtherLengthStaysInInches()
+    {
+        var (expected, response) = await ConfigureDefault();
+        JsonElement Summary(string key) => response.Items("summary").Single(v => v.Str("key") == key);
+
+        var boards = Summary("boardLength");
+        Assert.Equal("ft", boards.Str("unit"));
+        Assert.Equal("8'", boards.Str("text"));
+
+        // Overall sizes and the extent stay in inches (PE-D33): 91 1/2", 84 1/2", 31 1/2".
+        var extent = response.GetProperty("extent");
+        foreach (var (key, extentText) in new[] { ("overallWidth", "widthText"), ("overallHeight", "heightText"), ("overallDepth", "depthText") })
+        {
+            var inches = InchFormatter.Format(expected.GetProperty(key).GetDecimal());
+            Assert.Equal("in", Summary(key).Str("unit"));
+            Assert.Equal(inches, Summary(key).Str("text"));
+            Assert.Equal(inches, extent.Str(extentText));
+        }
+        Assert.Equal(["91 1/2\"", "84 1/2\"", "31 1/2\""], new[] { "widthText", "heightText", "depthText" }.Select(p => extent.Str(p)));
+
+        // Every rail height and every part length is still written in inches (Cut style).
+        var railCells = Summary("railHeights").Items("rows").SelectMany(row => row.EnumerateArray())
+            .Where(cell => cell.Str("kind") == "number" && cell.Str("unit") != "count").ToList();
+        Assert.NotEmpty(railCells);
+        Assert.All(railCells, cell =>
+        {
+            Assert.Equal("in", cell.Str("unit"));
+            Assert.Equal(InchFormatter.Format(cell.GetProperty("value").GetDecimal()), cell.Str("text"));
+        });
+        Assert.All(response.Items("parts"), part =>
+            Assert.Equal(InchFormatter.Format(part.GetProperty("length").GetDecimal()), part.Str("lengthText")));
     }
 
     [Fact]

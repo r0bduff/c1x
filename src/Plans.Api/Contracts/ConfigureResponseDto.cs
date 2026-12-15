@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
@@ -32,6 +33,12 @@ public sealed record ConfigureResponseDto
     /// visible inputs only, group fields as <c>group[i].field</c>, keys in ordinal order.
     /// </summary>
     public required IReadOnlyDictionary<string, string> Inputs { get; init; }
+
+    /// <summary>
+    /// The inch inputs as a tape measure reads them, without the inch mark (<c>"gap": "1 1/2"</c>): what a settings
+    /// box shows. Same keys as <see cref="Inputs"/>, inch numbers only; <see cref="Inputs"/> stays what is sent back.
+    /// </summary>
+    public required IReadOnlyDictionary<string, string> InputText { get; init; }
 
     /// <summary>What was snapped, clamped, replaced or ignored on the way in.</summary>
     public required IReadOnlyList<InputNoticeDto> Notices { get; init; }
@@ -75,6 +82,7 @@ public sealed record ConfigureResponseDto
             Plan = new(result.Plan.Id, result.Plan.Version),
             Outcome = result.Outcome == ConfigureOutcome.Ok ? ConfigureOutcomeDto.Ok : ConfigureOutcomeDto.Invalid,
             Inputs = result.Inputs,
+            InputText = result.InputText,
             Notices = [.. result.Notices.Select(InputNoticeDto.From)],
             Validation = [.. result.Validation.Select(ValidationMessageDto.From)],
             Checks = [.. result.Checks.Select(CheckDto.From)],
@@ -266,6 +274,8 @@ public sealed record SingleSummaryValueDto : SummaryValueDto
 {
     public required decimal Value { get; init; }
     public required SummaryUnit Unit { get; init; }
+
+    [Description(DisplayText.SummaryTextDescription)]
     public required string Text { get; init; }
 }
 
@@ -294,4 +304,5 @@ public abstract record SummaryCellDto
 
 public sealed record TextCellDto(string Text) : SummaryCellDto;
 
-public sealed record NumberCellDto(decimal Value, SummaryUnit Unit, string Text) : SummaryCellDto;
+public sealed record NumberCellDto(
+    decimal Value, SummaryUnit Unit, [property: Description(DisplayText.SummaryTextDescription)] string Text) : SummaryCellDto;

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Plans.Core.Units;
 
 namespace Plans.Core.Inputs;
 
@@ -62,11 +63,23 @@ public sealed class NormalizedInputs
     public IReadOnlyDictionary<string, string> ToCanonical()
     {
         var canonical = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        AddCanonical(canonical, keyPrefix: "");
+        AddCanonical(canonical, keyPrefix: "", inchText: false);
         return new ReadOnlyDictionary<string, string>(canonical);
     }
 
-    private void AddCanonical(SortedDictionary<string, string> canonical, string keyPrefix)
+    /// <summary>
+    /// The inch inputs as a tape measure reads them, without the inch mark (<c>1 1/2</c>), through the one length
+    /// formatter (PE-D5): what a settings box shows (EP-Plan-Page/ST-03.AC3). Same keys as
+    /// <see cref="ToCanonical"/>, inch numbers only; the canonical form stays the value that is sent and kept.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> ToInchText()
+    {
+        var text = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        AddCanonical(text, keyPrefix: "", inchText: true);
+        return new ReadOnlyDictionary<string, string>(text);
+    }
+
+    private void AddCanonical(SortedDictionary<string, string> canonical, string keyPrefix, bool inchText)
     {
         foreach (var (key, value) in _values)
         {
@@ -76,8 +89,13 @@ public sealed class NormalizedInputs
                     break;   // optional number not set
                 case IReadOnlyList<NormalizedInputs> items:
                     for (var i = 0; i < items.Count; i++)
-                        items[i].AddCanonical(canonical, $"{keyPrefix}{key}[{i}].");
+                        items[i].AddCanonical(canonical, $"{keyPrefix}{key}[{i}].", inchText);
                     break;
+                case decimal inches when inchText && Definition(key) is NumberInput { Unit: NumberUnit.Inches }:
+                    canonical.Add(keyPrefix + key, InchFormatter.Format(inches)[..^1]);   // [..^1]: drop the " (the box has its own "in")
+                    break;
+                case object when inchText:
+                    break;   // not an inch number
                 default:
                     canonical.Add(keyPrefix + key, InputValues.Format(value));
                     break;

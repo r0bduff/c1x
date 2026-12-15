@@ -15,6 +15,7 @@ import { catchError, forkJoin, map, of } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import type { ConfigureResponse, Extent, Part } from '../../api/models';
 import { PartsViewer } from '../../viewer/parts-viewer';
+import { TIP_URL } from '../../about/tip-url';
 
 /** One entry of the home page's plan switcher (not the API's plan summary). */
 interface SwitcherPlan {
@@ -56,9 +57,6 @@ export interface BuildStory {
   rating: number;
   photoUrl: string;
 }
-
-/** Tip-jar link (Buy Me a Coffee, Ko-fi, Stripe…). Config, not code: empty until Robert has an account. */
-const TIP_URL = '';
 
 /** Home page (docs/design/SPEC.md, "Home"; mockup: docs/design/mockups/home.mockup.html). */
 @Component({

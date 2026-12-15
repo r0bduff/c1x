@@ -115,6 +115,19 @@ review_tier() {  # review_tier <card> <pr>
   esac
 }
 
+# Review effort by size (Robert, 2026-12-15): XS/S low, M medium, L/XL and cards built on Opus high.
+# A diff touching FULL_PATHS (API, config, deploy, .claude) goes one step up: low->medium, medium->high.
+review_effort() {  # review_effort <card> <pr>
+  local size e
+  size="$("${BOARD[@]}" get "$1" Size | tr '[:lower:]' '[:upper:]')"
+  case "$size" in XS|S) e=low ;; M) e=medium ;; *) e=high ;; esac
+  [ "$(model_for "$1")" = opus ] && e=high
+  if [ -n "$2" ] && gh pr diff "$2" --name-only | grep -qE "$FULL_PATHS"; then
+    case "$e" in low) e=medium ;; medium) e=high ;; esac
+  fi
+  echo "$e"
+}
+
 sent_back() {  # sent_back <version> <questions> <held>: In progress, no "Claimed by"
   local n
   for n in $("${BOARD[@]}" list inProgress "$1"); do
@@ -252,7 +265,7 @@ run_step() {  # run_step <kind> "<n> [<n>...]" <version>: several cards only for
     pr="$(pr_for "$n" "$3")"
     if [ -n "$pr" ]; then tier="$(review_tier "$n" "$pr")"; else tier=full; fi  # no open PR: the skill finds a merged one
     prompt="/review $n $tier"
-    if [ "$tier" = full ]; then model=opus; else model=sonnet; effort=medium; fi
+    model=opus; effort="$(review_effort "$n" "$pr")"   # Opus at every size; the effort follows the card's size
   else
     model=sonnet; effort=medium; prompt="/build $cards"
     for c in $cards; do   # the batch gets the strongest model and effort any of its cards asks for

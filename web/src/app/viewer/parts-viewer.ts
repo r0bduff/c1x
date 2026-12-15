@@ -14,9 +14,18 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { Axis, Extent, Part } from '../api/models';
+import { Length } from '../length/length';
 import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
 import { ViewerMode, ViewerPreset } from './viewer-types';
+
+/** What the pop-up says about a pulled-out container: its name and its three sizes, as the API's texts. */
+interface Popup {
+  name: string;
+  wide: string;
+  deep: string;
+  tall: string;
+}
 
 /**
  * Generic 3D parts viewer: give it the API's part list and it draws, assembles and spins the build.
@@ -35,6 +44,7 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
  */
 @Component({
   selector: 'app-parts-viewer',
+  imports: [Length],
   template: `
     <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty() || !!picture()"></canvas>
     <!-- A still (card pictures) is kept as this image once drawn, and its canvas is hidden with the drawing surface freed. -->
@@ -44,13 +54,16 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
     <!-- The scene moves each onto its dimension line (width, height, depth, in that order) and hides the ones
          that aren't showing. Hidden from screen readers: the page's summary says the same. -->
     @for (d of dimensions; track d) {
-      <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty() || mode() === 'still'">{{ text(d) }}</span>
+      <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty() || mode() === 'still'"><app-length [text]="text(d)" /></span>
     }
     <!-- ST-10: what a tapped container is. The scene places it beside the part (a bottom sheet on phones, by CSS). -->
     <div #popup class="popup" role="dialog" [attr.aria-label]="open()?.name" [hidden]="!open()">
       <div class="popup-text">
         <b class="type-body">{{ open()?.name }}</b>
-        <span class="type-dimension">{{ open()?.size }}</span>
+        <span class="type-dimension"
+          ><app-length [text]="open()?.wide ?? ''" /> wide × <app-length [text]="open()?.deep ?? ''" /> deep ×
+          <app-length [text]="open()?.tall ?? ''" /> tall</span
+        >
       </div>
       <button type="button" class="popup-close" aria-label="Close" (click)="close()">&times;</button>
     </div>
@@ -184,7 +197,7 @@ export class PartsViewer {
   );
 
   /** The container pulled out right now, as the pop-up words it (ST-10). */
-  protected readonly open = signal<{ name: string; size: string } | null>(null);
+  protected readonly open = signal<Popup | null>(null);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly popup = viewChild.required<ElementRef<HTMLElement>>('popup');
@@ -320,12 +333,12 @@ export class PartsViewer {
   }
 
   /** The part's name, and its size across the world's X (wide), Z (deep) and Y (tall) from the API's own texts. */
-  private describe(id: string): { name: string; size: string } | null {
+  private describe(id: string): Popup | null {
     const part = this.parts().find((p) => p.id === id);
     if (!part) return null;
     const text = { length: part.lengthText, width: part.widthText, thickness: part.thicknessText };
     const along = (axis: Axis) => text[part.orientation[axis]];
-    return { name: part.name, size: `${along('x')} wide × ${along('z')} deep × ${along('y')} tall` };
+    return { name: part.name, wide: along('x'), deep: along('z'), tall: along('y') };
   }
 
   /** Closes the pop-up and slides what was pulled out back in. */

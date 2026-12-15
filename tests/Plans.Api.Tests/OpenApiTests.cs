@@ -35,7 +35,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "inputs", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent"],
+            ["plan", "outcome", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
@@ -123,6 +123,20 @@ public class OpenApiTests
         Assert.Equal("Vec3Dto", RefName(properties.GetProperty("size")));
         foreach (var text in new[] { "widthText", "heightText", "depthText" })
             Assert.Equal("string", properties.GetProperty(text).Str("type"));
+    }
+
+    [Fact]
+    public async Task CR13_AC4_SummaryTextSaysHowInchesAndFeetAreWritten_AndThereIsNoFtinUnit()
+    {
+        var document = await Document();
+
+        Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
+        foreach (var name in new[] { "SummaryValueDtoSingleSummaryValueDto", "SummaryCellDtoNumberCellDto" })
+        {
+            var text = Schema(document, name).GetProperty("properties").GetProperty("text").Str("description");
+            Assert.Contains("in = inches", text);
+            Assert.Contains("ft = feet and inches", text);
+        }
     }
 
     [Fact]

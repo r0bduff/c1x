@@ -52,6 +52,24 @@ public class NormalizedInputsTests
     }
 
     [Fact]
+    public void PlanPageST03_AC3_InchInputsAlsoReadAsATapeMeasureDoes()
+    {
+        // Inch numbers only (group fields too), through the one formatter; counts, choices, bools and unset optionals
+        // have no text. The canonical form is unchanged.
+        var inputs = Normalize(("gap", "1.5"), ("tote", "custom"), ("customDepth", "28.25")).Inputs;
+
+        Assert.Equal(
+        [
+            new("customDepth", "28 1/4"),
+            new("customHeight", "14 1/2"),
+            new("drawers[0].height", "4"),
+            new("drawers[1].height", "4"),
+            new("gap", "1 1/2"),
+        ], inputs.ToInchText().ToList());
+        Assert.Equal("1.5", inputs.ToCanonical()["gap"]);
+    }
+
+    [Fact]
     public void ST04_Req6_KeysAreSortedOrdinally()
     {
         // Ordinal puts upper case before lower case: "customDepth" < "customHeight" < "drawers…"

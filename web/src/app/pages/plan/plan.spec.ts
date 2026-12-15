@@ -1,6 +1,6 @@
 // EP-Plan-Page/ST-01: the plan page frame. Which plan it shows comes from the address; every word comes from the API.
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { By, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -9,9 +9,13 @@ import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/model
 import defaultJson from '../../../testing/fixtures/tote-wall-default.json';
 import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
+import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
+import snappedJson from '../../../testing/fixtures/tote-wall-gap-snapped.json';
+import invalidJson from '../../../testing/fixtures/tote-wall-lip-invalid.json';
+import overHeightJson from '../../../testing/fixtures/tote-wall-over-height.json';
 import { PlanSettings } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
-import { PlanPage } from './plan';
+import { PlanPage, SETTLE_MS } from './plan';
 
 const build = defaultJson as unknown as ConfigureResponse;
 const detail = detailJson as unknown as PlanDetail;
@@ -84,11 +88,7 @@ describe('PlanPage', () => {
     expect(clean(back)).toBe('← See all plans');
     expect(back.getAttribute('href')).toBe('/plans');
 
-    const steps = [...el.querySelectorAll('ol li')];
-    expect(steps.map(clean)).toEqual(['1 Plan', '2 Build Coming soon']);
-    expect(steps[0].getAttribute('aria-current')).toBe('step');
-    expect(steps[1].getAttribute('aria-current')).toBeNull();
-    expect(steps[1].querySelector('a, button')).toBeNull(); // Build is plain text in 0.4.0 (PP-D8)
+    expect(el.querySelector('ol, ul')).toBeNull(); // no step list (CR-09)
 
     expect(clean(el.querySelector('h1')!)).toBe(detail.name);
     expect(viewer()!.parts()).toEqual(build.parts);
@@ -98,13 +98,38 @@ describe('PlanPage', () => {
     const singles = build.summary.filter((v) => v.kind === 'single');
     expect(clean(el.querySelector('.summary')!)).toBe(singles.map((v) => `${v.text} ${v.label}`).join(' · '));
 
-    // In order: back link, steps, model, hint, summary.
-    const order = ['a.back', 'ol', 'app-parts-viewer', '.frame-hint', '.summary'].map((s) => el.querySelector(s)!);
+    // In order: back link, model, hint, summary.
+    const order = ['a.back', 'app-parts-viewer', '.frame-hint', '.summary'].map((s) => el.querySelector(s)!);
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    // Outside the settings (ST-02): Save design (ST-07) and the pop-up's Close: no 3D / Front / Side (PP-D10)
-    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual(['Save design', '×']);
+    // Outside the settings (ST-02): only the pop-up's Close: no Save design (CR-09), no 3D / Front / Side (PP-D10)
+    expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual(['×']);
+  });
+
+  it('CR09_AC2 no Save design button and no Shopping list card or outline', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+
+    expect([...el.querySelectorAll('button')].map(clean)).not.toContain('Save design');
+    expect(el.querySelector('section.shopping, .outline')).toBeNull();
+    expect([...el.querySelectorAll('h2')].map(clean)).not.toContain('Shopping list');
+  });
+
+  it('CR09_AC3 no text on the page says "coming soon" or "coming in the next release"', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+
+    expect(el.textContent).not.toMatch(/coming soon|coming in the next release/i);
+  });
+
+  it('ST07_AC2 the summary draws its sizes with the fraction step and leaves the tote count as sent', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+    const drawn = [...el.querySelectorAll('.summary app-length [role="img"]')];
+    expect(drawn.map((e) => e.getAttribute('aria-label'))).toEqual(['91 1/2"', '84 1/2"', '31 1/2"']);
+    expect(el.querySelectorAll('.summary .frac')).toHaveLength(3);
+    expect(clean(el.querySelector('.summary')!)).toContain('20 Totes');
   });
 
   it("ST02 the settings start from the engine's default answer and write the page's one set of values", async () => {
@@ -114,7 +139,9 @@ describe('PlanPage', () => {
     const boxes = [...el.querySelectorAll<HTMLInputElement>('app-plan-settings input[inputmode]')];
 
     expect(settings.values()).toEqual(build.inputs);
-    expect(boxes.map((b) => b.value)).toEqual(boxes.map((b) => build.inputs[b.id.replace('value-', '')]));
+    // Each box shows the engine's text for an inch value (`1 1/2`), else the value itself (ST-03.AC3).
+    const key = (b: HTMLInputElement) => b.id.replace('value-', '');
+    expect(boxes.map((b) => b.value)).toEqual(boxes.map((b) => build.inputText[key(b)] ?? build.inputs[key(b)]));
     el.querySelector<HTMLButtonElement>('app-plan-settings button.step[aria-label^="Increase"]')!.click();
     harness.detectChanges();
     expect(settings.values()).not.toEqual(build.inputs); // the page's values: ST-03 sends them, ST-04 keeps them
@@ -131,7 +158,7 @@ describe('PlanPage', () => {
       harness.detectChanges();
 
       expect(clean(el.querySelector('h1')!)).toBe('Measured twice. Still not here.');
-      expect(el.querySelector('app-parts-viewer, .steps, a.back')).toBeNull();
+      expect(el.querySelector('app-parts-viewer, a.back')).toBeNull();
       http.expectNone('/api/v1/plans/' + url.slice(1));
       http.expectNone('/api/v1/plans/' + url.slice(1) + '/configure');
     }
@@ -159,7 +186,6 @@ describe('PlanPage', () => {
     );
 
     expect(clean(el.querySelector('h1')!)).toBe('Made-up Shelf');
-    expect([...el.querySelectorAll('ol li')].map(clean)).toEqual(['1 Plan', '2 Build Coming soon']);
     expect(clean(el.querySelector('a.back')!)).toBe('← See all plans');
     expect(viewer()!.parts()).toEqual(build.parts);
     expect(clean(el.querySelector('.summary')!)).toBe('7 sq ft Shelf');
@@ -236,42 +262,148 @@ describe('PlanPage', () => {
     expect(figures.querySelectorAll('app-figure-frame')).toHaveLength(1);
   });
 
-  it('ST07_AC1 the Shopping list card shows its heading, description and "Coming soon", and the page has no $', async () => {
-    await open('/tote-wall');
-    answer('tote-wall');
+  describe('ST-03 the model follows your changes', () => {
+    // The answers are the endpoint's own, recorded for TW-GC-07 (gap snapped), TW-GC-10 (invalid) and TW-GC-04 (over
+    // the max height) by ToteWallFixtureTests. Input keys are read from them, never written here.
+    const snapped = snappedJson as unknown as ConfigureResponse;
+    const invalid = invalidJson as unknown as ConfigureResponse;
+    const overHeight = overHeightJson as unknown as ConfigureResponse;
+    const threeByFour = threeByFourJson as unknown as ConfigureResponse;
+    const gap = snapped.notices[0].inputKey;
+    const configure = '/api/v1/plans/tote-wall/configure';
 
-    const card = el.querySelector('section.shopping')!;
-    expect(clean(card.querySelector('h2')!)).toBe('Shopping list');
-    expect(clean(card.querySelector('p')!)).toBe('Your boards and screws, with an estimate from prices you type in');
-    expect(clean(card.querySelector('.soon')!)).toBe('Coming soon');
-    expect(el.textContent).not.toContain('$');
-  });
+    beforeEach(async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+      vi.useFakeTimers();
+    });
+    afterEach(() => vi.useRealTimers());
 
-  it('ST07_AC2 Save design shows its note, writes nothing to browser storage and asks the engine for nothing', async () => {
-    await open('/tote-wall');
-    answer('tote-wall');
-    const writes = vi.spyOn(Storage.prototype, 'setItem');
-    const button = el.querySelector<HTMLButtonElement>('button.pill')!;
-    expect(clean(button)).toBe('Save design');
-    expect(el.querySelector('.save-note')).toBeNull();
+    /** Types into an input's box and leaves it, as a person does. */
+    function type(key: string, text: string) {
+      const box = el.querySelector<HTMLInputElement>(`#value-${key}`)!;
+      box.value = text;
+      box.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+    }
+    function wait(ms: number) {
+      vi.advanceTimersByTime(ms);
+      harness.detectChanges();
+    }
+    function reply(call: TestRequest, body: ConfigureResponse) {
+      call.flush(body);
+      harness.detectChanges();
+    }
+    const summaryOf = (r: ConfigureResponse) =>
+      r.summary.filter((v) => v.kind === 'single').map((v) => `${v.text} ${v.label}`).join(' · ');
 
-    button.click();
-    harness.detectChanges();
+    it('ST03_AC1 five changes within 300 ms send one configure call, with the last values', () => {
+      for (const text of ['1', '1.25', '1.75', '2', '2.25']) {
+        type(gap, text);
+        wait(50);
+      }
+      http.expectNone(configure);
+      wait(SETTLE_MS);
+      const call = http.expectOne(configure);
+      expect(call.request.body).toEqual({ inputs: { ...build.inputs, [gap]: '2.25' } });
+      expect(clean(el.querySelector('.updating')!)).toBe('Updating');
+      reply(call, snapped);
+      expect(clean(el.querySelector('.updating')!)).toBe('');
+    });
 
-    expect(clean(el.querySelector('.save-note')!)).toBe(
-      'Saving designs is coming in the next release. For now, copy the link to keep your design.',
-    );
-    expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(writes).not.toHaveBeenCalled();
-    // http.verify() in afterEach fails on any request the press made.
-  });
+    it('ST03_AC2 a newer change cancels the older call, so the page shows the newer answer', () => {
+      type(gap, '1');
+      wait(SETTLE_MS);
+      const first = http.expectOne(configure);
+      type(gap, '2');
+      expect(first.cancelled).toBe(true); // its answer can never arrive late
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), threeByFour);
 
-  it('ST07_AC3 the table outline is hidden from screen readers; the card reads heading, description, status', async () => {
-    await open('/tote-wall');
-    answer('tote-wall');
+      expect(viewer()!.parts()).toEqual(threeByFour.parts);
+      expect(clean(el.querySelector('.summary')!)).toBe(summaryOf(threeByFour));
+    });
 
-    const card = el.querySelector('section.shopping')!;
-    expect(card.querySelector('.outline')!.getAttribute('aria-hidden')).toBe('true');
-    expect([...card.children].filter((c) => !c.hasAttribute('aria-hidden')).map((c) => c.tagName)).toEqual(['H2', 'P', 'SPAN']);
+    it("ST03_AC3 the engine's notice shows beside Gap, Gap shows the value it used as 1 1/2, and the notice goes when Gap changes", () => {
+      type(gap, snapped.notices[0].rawValue!);
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), snapped);
+
+      const control = el.querySelector(`[data-key="${gap}"]`)!;
+      const box = () => el.querySelector<HTMLInputElement>(`#value-${gap}`)!;
+      expect(clean(control.querySelector('.notice')!)).toBe(snapped.notices[0].message);
+      expect(box().value).toBe('1 1/2'); // the engine's text for the 1.5 it used (TW-GC-07)
+
+      // + steps from the value the engine used, not from the text: 1.5 → 1.75, shown as sent until the answer.
+      control.querySelector<HTMLButtonElement>('button.step[aria-label^="Increase"]')!.click();
+      harness.detectChanges();
+      expect(box().value).toBe('1.75');
+      expect(el.querySelector(`[data-key="${gap}"] .notice`)).toBeNull();
+    });
+
+    it('ST03_AC4 an invalid answer keeps the last model and summary, dimmed, with its error beside its input', () => {
+      const error = invalid.validation.find((v) => v.severity === 'error')!;
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), invalid);
+
+      expect(viewer()!.parts()).toEqual(build.parts);
+      expect(clean(el.querySelector('.summary')!)).toBe(summaryOf(build));
+      expect(el.querySelector('.model')!.classList).toContain('stale');
+      expect(clean(el.querySelector('.stale-note')!)).toBe('Showing your last working design');
+      expect(clean(el.querySelector(`[data-key="${error.inputKey}"] .error`)!)).toBe(error.message);
+      expect(el.querySelector('app-plan-figures')!.classList).toContain('stale'); // its sizes are the old build's too
+    });
+
+    it('ST03_Req5 an ok answer with no parts is no model either: the last one stays, dimmed', () => {
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), { ...threeByFour, parts: [] });
+
+      expect(viewer()!.parts()).toEqual(build.parts);
+      expect(el.querySelector('.model')!.classList).toContain('stale');
+    });
+
+    it('ST03_AC4 a build over the max height is an ordinary answer: the new model shows, not dimmed', () => {
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), overHeight);
+
+      expect(overHeight.outcome).toBe('ok');
+      expect(viewer()!.parts()).toEqual(overHeight.parts);
+      expect(el.querySelector('.model')!.classList).not.toContain('stale');
+      expect(el.querySelector('.stale-note')).toBeNull();
+    });
+
+    it('ST03_AC5 a failed call keeps the last model and the typed value, and Try again re-sends the current values', () => {
+      type(gap, '2');
+      wait(SETTLE_MS);
+      http.expectOne(configure).flush('down', { status: 502, statusText: 'Bad Gateway' });
+      harness.detectChanges();
+
+      expect(viewer()!.parts()).toEqual(build.parts);
+      expect(el.querySelector<HTMLInputElement>(`#value-${gap}`)!.value).toBe('2');
+      const retry = [...el.querySelectorAll<HTMLButtonElement>('.failed button')].find((b) => clean(b) === 'Try again')!;
+      expect(clean(el.querySelector('.failed p')!)).toBe("That update didn't go through.");
+
+      retry.click();
+      harness.detectChanges();
+      expect(el.querySelector('.failed')).toBeNull();
+      wait(SETTLE_MS);
+      const again = http.expectOne(configure);
+      expect(again.request.body).toEqual({ inputs: { ...build.inputs, [gap]: '2' } });
+      reply(again, snapped);
+    });
+
+    it('ST03_AC6 a good answer goes to the same viewer, which changes in place rather than being made again', () => {
+      const before = viewer();
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), threeByFour);
+
+      expect(viewer()).toBe(before);
+      expect(viewer()!.parts()).toEqual(threeByFour.parts);
+      expect(viewer()!.extent()).toEqual(threeByFour.extent);
+    });
   });
 });
