@@ -48,4 +48,14 @@ This change is complete when the tote wall plan page shows no step row, no Save 
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** Removed from the plan page (`web/src/app/pages/plan/`): the "1 Plan / 2 Build" step row, the Save design pill with its note and `saveNote` state, and the Shopping list card with its tag and outline, plus their CSS. The back link stays; the layout's `.checks`/`.figures` order slots stay, with a comment marking order 5 for the 0.5 shopping list. The empty action row is gone too; a comment in `plan.html` marks where Share link (ST-06) goes.
+
+**Left open, decided here.** The `.actions` wrapper and `.pill` style were deleted rather than kept empty; ST-06 adds its own when it lands.
+
+**Not done.** Nothing outside the requirements. The Share link, build guide link and shopping list stay for ST-06, 0.5 and 0.6.
+
+**Tests.**
+- CR-09.AC1: `ST01_AC1` in `plan.spec.ts` and `e2e/plan.spec.ts` now checks back link, name, model, "Drag to turn", summary, and no `ol`/`ul`.
+- CR-09.AC2: `CR09_AC2` (unit) and `CR09_AC2_AC3` (browser): no Save design button, no Shopping list card or outline.
+- CR-09.AC3: `CR09_AC3` (unit) and `CR09_AC2_AC3` (browser, phone and desktop): no text matching /coming soon|coming in the next release/i.
+- CR-09.AC4: the other ST-01 tests still pass; sideways scroll checked at 375 and 1280 (and 360 by the existing ST01_AC5 phone test). Removed the ST07 tests for the three pieces.
