@@ -42,4 +42,12 @@ This change is complete when configuring the default tote wall returns an overal
 1. Should the same check run over every confirmed `ok` case in `golden-cases.json`, not only TW-GC-01? It would catch a brace or wall-mounted layout whose extent drifts from its summary, at the cost of a larger test. As written, only TW-GC-01 is required.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** two tests in `tests/Plans.Api.Tests/ToteWallApiTests.cs`, no production code changed. Both configure `tote-wall` through `POST /api/v1/plans/tote-wall/configure` with TW-GC-01's inputs and expected sizes read from `golden-cases.json` (via `ToteWallTestKit`), so changing the golden case makes the test fail.
+
+**Decision left open:** AC1's "each within 1/16 in" is applied to the min corner as well as the size (CR-11.AC1 words it the same way). The default rack's extent min comes out about -0.005 in on one axis, because the turned back brace's finished outline reaches a hair past the origin. Exact 0 would fail. The extent code and the generator are untouched (Requirement 4); if Robert wants an exact 0 min, that is a separate change to the extent or the brace.
+
+**Not done:** the Question (run the check over every confirmed `ok` case) is unanswered, so only TW-GC-01 is checked, as written.
+
+**Tests:**
+- CR-12.AC1: `CR12_AC1_TheDefaultToteWallExtentIsTheGoldenCasesOverallSizeFromTheOrigin`
+- CR-12.AC2: `CR12_AC2_TheDefaultToteWallExtentTextsEqualTheSummarysOverallSizeTexts`

@@ -110,14 +110,17 @@ public class ToteWallApiTests
     {
         var (expected, response) = await ConfigureDefault();
 
+        // Every number is within 1/16" (CR-11.AC1): the turned brace's outline leaves min a hair under 0.
+        const decimal sixteenth = 0.0625m;
+        void Near(decimal expectedValue, JsonElement vec, string axis) =>
+            Assert.InRange(Math.Abs(vec.GetProperty(axis).GetDecimal() - expectedValue), 0, sixteenth);
         var extent = response.GetProperty("extent");
         foreach (var axis in new[] { "x", "y", "z" })
-            Assert.Equal(0m, extent.GetProperty("min").GetProperty(axis).GetDecimal());
-        const decimal sixteenth = 0.0625m;
+            Near(0, extent.GetProperty("min"), axis);
         var size = extent.GetProperty("size");
-        Assert.InRange(Math.Abs(size.GetProperty("x").GetDecimal() - expected.GetProperty("overallWidth").GetDecimal()), 0, sixteenth);
-        Assert.InRange(Math.Abs(size.GetProperty("y").GetDecimal() - expected.GetProperty("overallHeight").GetDecimal()), 0, sixteenth);
-        Assert.InRange(Math.Abs(size.GetProperty("z").GetDecimal() - expected.GetProperty("overallDepth").GetDecimal()), 0, sixteenth);
+        Near(expected.GetProperty("overallWidth").GetDecimal(), size, "x");
+        Near(expected.GetProperty("overallHeight").GetDecimal(), size, "y");
+        Near(expected.GetProperty("overallDepth").GetDecimal(), size, "z");
     }
 
     [Fact]
