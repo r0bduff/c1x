@@ -61,6 +61,7 @@ Written by the engine thread, approved by Robert. This epic builds against fixtu
 | [ST-06](ST-06_Share-this-design.md) | Share this design | Front end | 0.4.0 |
 | [ST-07](ST-07_Shopping-list-and-Save-design-wireframes.md) | Shopping list and Save design wireframes | Front end | 0.4.0 |
 | [ST-08](ST-08_Limit-box-in-the-model.md) | The model shows your max height and width | Front end | 0.4.0 |
+| [CR-09](CR-09_Nothing-on-the-plan-page-says-coming-soon.md) | Nothing on the plan page says "coming soon" (→ ST-01, ST-07) | Front end | 0.4.0 |
 
 [EP-Configurator ST-07](../EP-Configurator/ST-07_Fractions-on-screen.md) (fractions drawn as fractions) is already written and stays where it is; ST-03 and ST-05 use its display step.
 

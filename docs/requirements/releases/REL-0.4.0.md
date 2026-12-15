@@ -14,8 +14,9 @@ Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each in
 - [EP-Plan-Page](../EP-Plan-Page/epic.md): the plan page: settings built from the plan's inputs, live model, address that holds the design, Checks, share link, Plan → Build steps, limit box, shopping list and Save design wireframes. Replaces EP-Configurator's outline (PP-D1); its fractions story (ST-07) stays in [EP-Configurator](../EP-Configurator/epic.md). Builds on EP-Model-Viewer (0.3.0).
 - [EP-Home-and-About](../EP-Home-and-About/epic.md): "Plan it / Build it", plan cards from PlanStatus, About (see its folder).
 - [EP-Drawings](../EP-Drawings/epic.md) (Drawings part 1): views a plan declares, flat drawing from parts, the elevation figure.
-- Engine changes these need, as change requests in [EP-Plan-Engine](../EP-Plan-Engine/epic.md) (CR-15 to CR-19) and [EP-Tote-Wall](../EP-Tote-Wall/epic.md) (ST-06, CR-07, CR-08).
+- Engine changes these need, as change requests in [EP-Plan-Engine](../EP-Plan-Engine/epic.md) (CR-15 to CR-19, CR-24) and [EP-Tote-Wall](../EP-Tote-Wall/epic.md) (ST-06, CR-07, CR-08).
 - ~~Home page showcase~~: moved to [0.3.0](REL-0.3.0.md) (Robert, 2026-12-08).
+- 2026-12-14: Home, Plans and About rewritten to the revised site design, with change requests for work already built: EP-Home-and-About/CR-07 (plan cards), EP-Plan-Engine/CR-24 (only live plans listed), EP-Plan-Page/CR-09 (nothing says "coming soon"), EP-Site-Shell/CR-11 (Plans is a plain link). Filed on Robert's word ("File both", 2026-12-14).
 - Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
 ## UAT builds
