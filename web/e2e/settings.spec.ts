@@ -27,7 +27,7 @@ async function showEverything(page: Page) {
   const panel = await open(page);
   await panel.getByRole('button', { name: 'More options' }).click();
   await panel.getByLabel(catalog.label, { exact: true }).selectOption('custom');
-  await panel.getByRole('button', { name: '+ Set a max' }).click();
+  await panel.locator(`#start-${optional.key}`).click();
   return panel;
 }
 
@@ -66,11 +66,11 @@ test('ST02_AC5 Custom size shows the custom sizes; a named tote hides them again
 
 test('ST02_AC6 "+ Set a max" opens the stepper and × takes it away', async ({ page }) => {
   const panel = await open(page);
-  await panel.getByRole('button', { name: '+ Set a max' }).click();
+  await panel.locator(`#start-${optional.key}`).click();
   await expect(panel.locator(`#value-${optional.key}`)).toBeFocused();
   await panel.getByRole('button', { name: `Clear ${optional.label}` }).click();
   await expect(panel.locator(`#value-${optional.key}`)).toHaveCount(0);
-  await expect(panel.getByRole('button', { name: '+ Set a max' })).toBeFocused();
+  await expect(panel.locator(`#start-${optional.key}`)).toBeFocused();
 });
 
 test('ST02_AC7 "More options" starts closed and opens by tap and by keyboard', async ({ page }) => {

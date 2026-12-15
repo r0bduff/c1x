@@ -74,6 +74,8 @@ test('ST02_AC9 a vertical swipe on the model scrolls the page and does not turn 
   await swipe(page, { x, y: box.y + box.height * 0.8 }, { x, y: box.y + box.height * 0.1 });
 
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrolledFrom);
+  // Back to the top so the sticky header isn't over the canvas in the comparison picture.
+  await page.evaluate(() => scrollTo(0, 0));
   expect((await settled(canvas)).equals(before)).toBe(true);
 });
 

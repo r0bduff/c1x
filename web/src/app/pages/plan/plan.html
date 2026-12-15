@@ -4,22 +4,8 @@
   <main class="page-wide plan">
     <div class="top">
       <a class="back" routerLink="/plans">← See all plans</a>
-      <ol class="steps" aria-label="Steps">
-        <li aria-current="step"><span class="num">1</span> Plan</li>
-        <li><span class="num">2</span> Build <span class="hint">Coming soon</span></li>
-        <!-- Build becomes a link when the Build page exists (PP-D8). -->
-      </ol>
-      <div class="actions">
-        <!-- Share link (ST-06) joins this row. Save design is a wireframe until 0.5 (PP-D6): it stores nothing. -->
-        <button type="button" class="pill" aria-controls="save-note" [attr.aria-expanded]="saveNote()" (click)="saveNote.set(!saveNote())">
-          Save design
-        </button>
-        @if (saveNote()) {
-          <p id="save-note" class="save-note">
-            Saving designs is coming in the next release. For now, copy the link to keep your design.
-          </p>
-        }
-      </div>
+      <!-- The action row (Share link, ST-06) goes here. -->
+
     </div>
 
     @if (name()) {
@@ -43,8 +29,12 @@
               <span class="type-label frame-hint">Drag to turn</span>
             }
           </div>
-          @if (summary()) {
-            <p class="summary type-dimension">{{ summary() }}</p>
+          @if (summary().length) {
+            <p class="summary type-dimension">
+              @for (v of summary(); track v.key) {
+                @if (!$first) { · }<app-length [text]="v.text" /> {{ v.label }}
+              }
+            </p>
           }
         </section>
         @if (result(); as r) {
@@ -61,18 +51,8 @@
             [reference]="result()?.reference ?? null"
           />
         }
-        <!-- Checks (.checks, ST-05) go between the settings and the shopping list. -->
-        <!-- Wireframe until 0.5 replaces it (PP-D6): no figures, no prices. The outline is for the eye only. -->
-        <section class="shopping card">
-          <h2>Shopping list</h2>
-          <p>Your boards and screws, with an estimate from prices you type in</p>
-          <span class="soon">Coming soon</span>
-          <div class="outline" aria-hidden="true">
-            @for (row of [1, 2, 3, 4]; track row) {
-              <span></span><span></span><span></span>
-            }
-          </div>
-        </section>
+        <!-- Checks (.checks, ST-05) go after the settings; the shopping list (0.5) after Checks. -->
+
       </div>
     </div>
   </main>
