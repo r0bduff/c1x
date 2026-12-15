@@ -43,4 +43,15 @@ This story is complete when the home page ends with the plans section (up to thr
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** Home's sheet is now the plans section (`#projects`: "Projects to build with C1X", "All plans →", the first three plans as CR-07 `home` cards) and the About teaser (`#about-c1x`) with the ST-02 coffee card beside it. The "What you take to the shop" section, the "Built with C1X" strip and every `/share` link are gone, with their code, styles and the `BuildStory`/`ShopItem` types.
+
+**Decisions the story left open.**
+- Home now reads the plan list and each default build from `PlansService` (`plans$`, `defaultBuild`) instead of calling `PlansApi` itself, so the opener and the cards share one list request and one default-build request per plan (AC5). The showcase still uses `PlansApi` (its own calls).
+- `CoffeeCard` gained a `form` input (`about` | `home`). `home` renders an `h3` and an always-shown button linking to `/about#coffee`; `about` is unchanged.
+- The teaser has no eyebrow above "About": the story lists the contents and an eyebrow isn't among them.
+- Fewer than three plans: the cards grid renders only the cards there are (no placeholders); the grid keeps three columns on desktop, so one card is one third wide.
+- Cards show whatever the first three list entries are, including coming ones (the cards are the same component the Plans page uses).
+
+**Not done.** No `ng lint` target exists in `web/`; the checks are the build, unit tests, `api:test` and Playwright.
+
+**Tests.** `home.spec.ts` `ST06_AC1` (one plan; four plans → first three in order), `ST06_AC2`, `ST06_AC3`; `ST03_Req1` and the "coming plans" test updated because a plan's card now asks for its own build. `e2e/home-plans.spec.ts`: `ST06_AC1/AC2`, `ST06_AC3`, `ST06_AC5` (default-build requests counted once), `ST06_AC6` (stacking, no sideways scroll, 44 px, screenshot per size to `test-results/shots/`). AC4: web build and unit tests pass; `api:test` passes.

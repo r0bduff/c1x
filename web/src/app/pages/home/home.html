@@ -71,89 +71,27 @@
 
 <!-- 2. The sheet: everything after the opener. -->
 <div class="sheet">
-  <section class="shop" aria-labelledby="shop-title">
-    <div class="section-head">
-      <span class="type-label eyebrow">Every plan comes with</span>
-      <h2 id="shop-title" class="big-h2">What you take to the shop</h2>
-    </div>
-    <ul class="shop-list">
-      @for (item of shopItems; track item.letter) {
-        <li>
-          <span class="num">{{ item.letter }}</span>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.text }}</p>
-        </li>
-      }
-    </ul>
-  </section>
-
-  <section class="builds" aria-labelledby="builds-title">
-    <div class="builds-head">
+  <section id="projects" class="plans" aria-labelledby="plans-title">
+    <div class="plans-head">
       <div class="section-head">
-        <span class="type-label eyebrow">From your shops</span>
-        <h2 id="builds-title" class="big-h2">Built with C1X</h2>
+        <span class="type-label eyebrow">Plans</span>
+        <h2 id="plans-title" class="big-h2">Projects to build with C1X</h2>
       </div>
-      <a routerLink="/share" class="btn btn-black">Show us your build</a>
+      <a routerLink="/plans" class="all-plans">All plans →</a>
     </div>
-
-    @if (rolling) {
-      <!-- The list is rendered twice so the loop is seamless; the copy is hidden from screen readers. -->
-      <ul class="roll">
-        @for (copy of [0, 1]; track copy) {
-          @for (b of builds; track $index) {
-            <li class="card" [attr.aria-hidden]="copy === 1 ? 'true' : null">
-              <img [src]="b.photoUrl" alt="" class="card-photo">
-              <div class="card-body">
-                <span class="stars" [attr.aria-label]="b.rating + ' out of 5 stars'">{{ stars(b.rating) }}</span>
-                <p>“{{ b.quote }}”</p>
-                <span class="type-dimension card-meta">{{ b.name }} · {{ b.plan }} · {{ b.size }}</span>
-              </div>
-            </li>
-          }
-        }
-      </ul>
-    } @else {
-      <ul class="roll still">
-        <li class="card">
-          <div class="card-photo empty" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-          </div>
-          <div class="card-body">
-            <p class="first-title">Be the first</p>
-            <p class="first-text">Built a C1X plan? Send a photo and it could be the first one here.</p>
-            <a routerLink="/share" class="first-link">Show us your build</a>
-          </div>
-        </li>
-      </ul>
-    }
+    <app-plan-cards [plans]="cards()" form="home" [level]="3" />
   </section>
 
   <section id="about-c1x" class="about" aria-labelledby="about-title">
     <div class="about-story">
-      <span class="type-label eyebrow">About</span>
-      <h2 id="about-title" class="big-h2">Measure twice.<br>Cut once.</h2>
+      <h2 id="about-title" class="big-h2">About</h2>
       <p class="story">
         C1X started with one wall of tote shelving in my own basement. I wanted plans I could size to my space
         instead of redrawing someone else's, so I built the tool to do it.
       </p>
-      <p class="sign-off">Robert</p>
+      <p class="sign-off">— Robert</p>
+      <a routerLink="/about" class="more">More about C1X →</a>
     </div>
-
-    <aside class="coffee" aria-labelledby="coffee-title">
-      <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16" stroke-linejoin="round" />
-        <path d="M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3" stroke-linecap="round" />
-      </svg>
-      <h3 id="coffee-title">Free to use. Fueled by coffee.</h3>
-      <p>
-        Every plan is free while C1X finds its feet. If one saved you a sheet of plywood or an afternoon of math,
-        you can buy me a coffee.
-      </p>
-      @if (tipUrl) {
-        <a [href]="tipUrl" class="btn btn-orange coffee-btn" rel="noopener" target="_blank">Buy me a coffee</a>
-      } @else {
-        <span class="coffee-soon">The tip jar opens soon.</span>
-      }
-    </aside>
+    <app-coffee-card form="home" class="coffee-slot" />
   </section>
 </div>

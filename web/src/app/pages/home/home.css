@@ -242,62 +242,18 @@ app-parts-viewer.away {
   text-transform: uppercase;
 }
 
-.shop {
+/* Plans */
+.plans {
   max-width: 1320px;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 80px 32px;
+  padding: 80px 32px var(--space-40);
   display: flex;
   flex-direction: column;
-  gap: var(--space-40);
+  gap: var(--space-32);
 }
 
-.shop-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 32px;
-}
-
-.shop-list li {
-  border-top: 1px solid var(--hairline);
-  padding-top: var(--space-16);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.shop-list h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 28px;
-  line-height: 1.1;
-}
-
-.shop-list p {
-  margin: 0;
-  line-height: 24px;
-  color: var(--graphite);
-}
-
-/* Built with C1X */
-.builds {
-  padding: var(--space-40) 0 80px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  overflow: hidden;
-}
-
-.builds-head {
-  max-width: 1320px;
-  width: 100%;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 0 32px;
+.plans-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -305,104 +261,8 @@ app-parts-viewer.away {
   flex-wrap: wrap;
 }
 
-.roll {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 32px;
-  display: flex;
-  gap: 20px;
-  width: max-content;
-  animation: roll 60s linear infinite;
-}
-
-.roll:hover {
-  animation-play-state: paused;
-}
-
-.roll.still {
-  animation: none;
-  width: 100%;
-  max-width: 1320px;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 0 32px;
-}
-
-@keyframes roll {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.card {
-  flex: 0 0 280px;
-  background: var(--surface-raised);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.card-photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-}
-
-.card-photo.empty {
-  background: var(--paper-tint);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.card-photo.empty path,
-.card-photo.empty circle {
-  fill: none;
-  stroke: var(--graphite);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-
-.card-body {
-  padding: 18px 22px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.card-body p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.stars {
-  color: var(--orange);
-  font-size: 18px;
-  letter-spacing: 2px;
-}
-
-.card-meta {
-  font-size: 13px;
-  color: var(--graphite);
-}
-
-/* .card-body p sets body size; this more specific selector wins for the title line. */
-.card-body .first-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 24px;
-  line-height: 1;
-}
-
-.first-text {
-  color: var(--graphite);
-}
-
-.first-link {
+.all-plans,
+.more {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
@@ -444,45 +304,9 @@ app-parts-viewer.away {
   color: var(--graphite);
 }
 
-.coffee {
+.coffee-slot {
   flex: 1 1 320px;
   min-width: 0;
-  background: var(--blade);
-  color: var(--paper);
-  border-radius: var(--radius-lg);
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-.coffee svg path {
-  fill: none;
-  stroke: var(--orange);
-  stroke-width: 1.8;
-}
-
-.coffee h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 32px;
-  line-height: 1;
-}
-
-.coffee p {
-  margin: 0;
-  line-height: 24px;
-  color: var(--hairline);
-}
-
-.coffee-btn {
-  align-self: flex-start;
-}
-
-.coffee-soon {
-  font-size: 14px;
-  color: var(--hairline);
 }
 
 /* ---------- Phones ---------- */
@@ -532,22 +356,13 @@ app-parts-viewer.away {
     min-height: 74px;
   }
 
-  .shop,
-  .builds-head,
+  .plans,
   .about {
     padding-inline: var(--space-24);
   }
 
-  .roll {
-    padding-left: var(--space-24);
-  }
-
-  .roll.still {
-    padding-inline: var(--space-24);
-  }
-
-  .shop {
-    padding-block: var(--space-64);
+  .plans {
+    padding-block: var(--space-64) var(--space-40);
   }
 
   .big-h2 {
@@ -556,10 +371,6 @@ app-parts-viewer.away {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .roll {
-    animation: none;
-  }
-
   .dot {
     transition: none;
   }

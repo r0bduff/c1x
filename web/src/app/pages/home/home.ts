@@ -10,12 +10,15 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import type { ConfigureResponse, Extent, Part } from '../../api/models';
+import { CoffeeCard } from '../../about/coffee-card';
+import { PlansService } from '../../core/plans.service';
+import { PlanCards } from '../../plans/plan-cards';
 import { PartsViewer } from '../../viewer/parts-viewer';
-import { TIP_URL } from '../../about/tip-url';
 
 /** One entry of the home page's plan switcher (not the API's plan summary). */
 interface SwitcherPlan {
@@ -42,31 +45,19 @@ function toBuild(result: ConfigureResponse): Build | null {
   return { parts: result.parts, extent: result.extent };
 }
 
-interface ShopItem {
-  letter: string;
-  title: string;
-  text: string;
-}
-
-/** An approved "Show us your build" submission. None exist yet, so the strip shows a "Be the first" card. */
-export interface BuildStory {
-  name: string; // "First name L."
-  plan: string;
-  size: string; // "5 × 5"
-  quote: string;
-  rating: number;
-  photoUrl: string;
-}
-
 /** Home page (docs/design/SPEC.md, "Home"; mockup: docs/design/mockups/home.mockup.html). */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PartsViewer],
+  imports: [RouterLink, PartsViewer, PlanCards, CoffeeCard],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   private readonly api = inject(PlansApi);
+  private readonly service = inject(PlansService);
+
+  /** The first three plans as cards (ST-06), from the shared list so the page asks for it once. */
+  protected readonly cards = toSignal(this.service.plans$.pipe(map((all) => all.slice(0, 3))));
 
   /** Live plans from the catalog, then the placeholders. Empty until the catalog answers. */
   protected readonly plans = signal<SwitcherPlan[]>([]);
@@ -113,36 +104,6 @@ export class Home {
   /** Desktop shifts the model right of the title; phones centre it. Tracks the one 900px breakpoint. */
   protected readonly wide = signal(false);
 
-  protected readonly shopItems: ShopItem[] = [
-    {
-      letter: 'A',
-      title: 'Cut list',
-      text: 'Every board, every length, to the nearest 1/16 in. Grouped so you make each saw setting once.',
-    },
-    {
-      letter: 'B',
-      title: 'Shopping list',
-      text: 'How many 2x4s to buy at the lengths your store stocks.',
-    },
-    {
-      letter: 'C',
-      title: 'Build steps',
-      text: 'Numbered assembly steps that match the model, part for part.',
-    },
-    {
-      letter: 'D',
-      title: 'Share link',
-      text: 'Your settings live in the URL. Send it and they get your exact build.',
-    },
-  ];
-
-  /** Approved builds only, from moderation (not built yet). Never seed fake reviews. */
-  protected readonly builds: BuildStory[] = [];
-  /** The strip scrolls once there are enough cards to fill a row; below that it shows "Be the first". */
-  protected readonly rolling = this.builds.length >= 3;
-
-  protected readonly tipUrl = TIP_URL;
-
   constructor() {
     const query = window.matchMedia('(min-width: 900px)');
     this.wide.set(query.matches);
@@ -179,17 +140,15 @@ export class Home {
       onCleanup(() => clearInterval(timer));
     });
 
-    this.api.list().subscribe({
-      next: (all) => {
-        const live = all.filter((p) => p.status === 'live').map(({ id, name }) => ({ id, name }));
-        if (live.length === 0) {
-          this.noCatalog.set(true);
-          return;
-        }
-        this.plans.set([...live, ...COMING]);
-        this.pick(0);
-      },
-      error: () => this.noCatalog.set(true),
+    // The shared list: a failed call is an empty list there, which reads here as "no live plan".
+    this.service.plans$.subscribe((all) => {
+      const live = all.filter((p) => p.status === 'live').map(({ id, name }) => ({ id, name }));
+      if (live.length === 0) {
+        this.noCatalog.set(true);
+        return;
+      }
+      this.plans.set([...live, ...COMING]);
+      this.pick(0);
     });
   }
 
@@ -213,10 +172,8 @@ export class Home {
     if (this.asked.has(id)) return;
     this.asked.add(id);
     const keep = (model: Build | 'failed') => this.models.update((m) => ({ ...m, [id]: model }));
-    this.api.configure(id).subscribe({
-      next: (result) => keep(toBuild(result) ?? 'failed'),
-      error: () => keep('failed'),
-    });
+    // The shared default build: the same answer the plan cards draw, so it is asked for once (ST-06.AC5).
+    this.service.defaultBuild(id).subscribe((result) => keep((result && toBuild(result)) ?? 'failed'));
   }
 
   private readonly showcaseAsked = new Set<string>();
@@ -244,9 +201,5 @@ export class Home {
       // No showcase: the default build just stays. Asking again waits for the next time the page comes into view.
       error: () => this.showcaseAsked.delete(id),
     });
-  }
-
-  protected stars(rating: number): string {
-    return '★'.repeat(rating);
   }
 }

@@ -122,17 +122,18 @@ describe('Home', () => {
 
   it('ST03_AC2 coming plans in the catalog are not listed (MV-D6)', () => {
     answer([...plans, { ...plans[0], id: 'later', name: 'Later', status: 'coming' }]);
+    configureCall('later').flush(build); // its card on the page draws it; the switcher still skips it
 
     expect(text('.caption')).toBe('01 / 03 · Tote storage wall');
   });
 
-  it('ST03_Req1 other live plans are fetched when picked, then kept', () => {
+  it('ST03_Req1 other live plans are fetched once (their card asks), and picking one reuses that', () => {
     answer([...plans, { ...plans[0], id: 'cart', name: 'Cart' }]);
-    http.expectNone('/api/v1/plans/cart/configure');
-
-    arrow('Next').click();
+    const cartCall = configureCall('cart'); // the plan's card on the page asks, once
     const cartParts = build.parts.slice(0, 2);
-    configureCall('cart').flush({ ...build, parts: cartParts });
+    cartCall.flush({ ...build, parts: cartParts });
+
+    arrow('Next').click(); // no second call (http.verify)
     fixture.detectChanges();
     expect(viewer()!.parts()).toEqual(cartParts);
 
@@ -181,6 +182,59 @@ describe('Home', () => {
     expect(el.textContent).toContain(message);
     expect(el.querySelector('.switcher-row')).toBeNull();
     expect(el.querySelector('h1')).not.toBeNull();
+  });
+
+  // ---- EP-Home-and-About/ST-06: plans, About teaser, retired strips ----
+
+  const anchors = () => [...el.querySelectorAll('a')];
+
+  it('ST06_AC1 one live plan: heading, "All plans →" and one card with its pill and button', () => {
+    answer();
+
+    expect(text('#projects h2')).toBe('Projects to build with C1X');
+    const all = anchors().find((a) => a.textContent?.trim() === 'All plans →')!;
+    expect(all.getAttribute('href')).toBe('/plans');
+    const cards = el.querySelectorAll('#projects app-plan-card');
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('Free');
+    expect(cards[0].textContent).toContain(plans[0].name);
+    expect(cards[0].textContent).toContain(plans[0].summary);
+    expect(cards[0].textContent).toContain('Plan your build');
+  });
+
+  it('ST06_AC1 a list of four shows exactly the first three, in list order', () => {
+    const four = ['a', 'b', 'c', 'd'].map((id) => ({ ...plans[0], id, name: `Plan ${id}` }));
+    open();
+    listCall().flush(four);
+    fixture.detectChanges();
+    for (const id of ['a', 'b', 'c']) http.expectOne(`/api/v1/plans/${id}/configure`).flush(build);
+    fixture.detectChanges();
+
+    const names = [...el.querySelectorAll('#projects .name')].map((n) => n.textContent?.trim());
+    expect(names).toEqual(['Plan a', 'Plan b', 'Plan c']);
+    expect(el.querySelectorAll('#projects h3').length).toBe(3);
+  });
+
+  it('ST06_AC2 the About teaser reads as designed and links to /about and /about#coffee', () => {
+    answer();
+
+    expect(text('#about-c1x h2')).toBe('About');
+    expect(text('#about-c1x .story')).toContain('C1X started with one wall of tote shelving in my own basement.');
+    expect(text('#about-c1x .sign-off')).toBe('— Robert');
+    const more = anchors().find((a) => a.textContent?.trim() === 'More about C1X →')!;
+    expect(more.getAttribute('href')).toBe('/about');
+    expect(text('#about-c1x h3')).toBe('Fueled by coffee.');
+    const coffee = anchors().find((a) => a.textContent?.trim() === 'Buy me a coffee')!;
+    expect(coffee.getAttribute('href')).toBe('/about#coffee');
+  });
+
+  it('ST06_AC3 no /share link and none of the retired words', () => {
+    answer();
+
+    expect(anchors().filter((a) => a.getAttribute('href')?.startsWith('/share'))).toEqual([]);
+    for (const gone of ['Built with C1X', 'Be the first', 'What you take to the shop', 'Measure twice', 'Show us your build']) {
+      expect(el.textContent).not.toContain(gone);
+    }
   });
 
   // ---- EP-Model-Viewer/ST-08: the hero cycles the plan's showcase builds ----
