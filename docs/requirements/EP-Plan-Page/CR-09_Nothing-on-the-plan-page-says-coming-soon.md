@@ -52,6 +52,8 @@ This change is complete when the tote wall plan page shows no step row, no Save 
 
 **Left open, decided here.** The `.actions` wrapper and `.pill` style were deleted rather than kept empty; ST-06 adds its own when it lands.
 
+**Sent back (phone browser run).** `ST02_AC9 a vertical swipe on the model scrolls the page` failed because the shorter top row puts the model higher, so after the swipe the sticky header covered part of it in the comparison picture. The test now scrolls back to the top before comparing; it still fails if the swipe turns the model.
+
 **Not done.** Nothing outside the requirements. The Share link, build guide link and shopping list stay for ST-06, 0.5 and 0.6.
 
 **Tests.**
