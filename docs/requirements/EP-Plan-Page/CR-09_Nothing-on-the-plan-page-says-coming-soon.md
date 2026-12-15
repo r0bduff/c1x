@@ -5,7 +5,7 @@
 | Epic | EP-Plan-Page |
 | Type | Change request → ST-01 (built, #202) and ST-07 (built, #205) |
 | Agent | Front end |
-| Status | Draft, not filed |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | nothing new |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), boards `Plan`, `PlanPhone`; PP-D14 |

@@ -5,7 +5,7 @@
 | Epic | EP-Home-and-About |
 | Type | Story |
 | Agent | Front end |
-| Status | Draft rewrite to the revised design, not filed. Card #178 keeps the old text until this is filed. |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | CR-07 (the card to the revised design) and ST-02 (coffee card): this story uses both |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), board `Home`: "Plans" and "About" sections. HA-D6, HA-D8, HA-D12, HA-D15 |

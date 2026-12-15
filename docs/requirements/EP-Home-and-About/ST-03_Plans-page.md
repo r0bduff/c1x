@@ -5,7 +5,7 @@
 | Epic | EP-Home-and-About |
 | Type | Story |
 | Agent | Front end |
-| Status | Draft rewrite to the revised design, not filed. Card #175 keeps the old text until this is filed. |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | CR-07 (the card to the revised design); EP-Plan-Engine/CR-24 (area, price, skill and time in the list); EP-Site-Shell header and footer |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), boards `Plans`, `PlansPhone`. HA-D12, HA-D15, HA-D16 |

@@ -5,7 +5,7 @@
 | Epic | EP-Home-and-About |
 | Type | Change request → ST-01 (built, merged into release/0.4.0 in #212) |
 | Agent | Front end |
-| Status | Draft, not filed |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | EP-Plan-Engine/CR-24 (live plans only; area, price, skill and time in the list) |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), boards `Plans`, `PlansPhone`, `Home` ("Plans" section). HA-D10, HA-D12, HA-D15, HA-D16 |

@@ -5,7 +5,7 @@
 | Epic | EP-Home-and-About |
 | Type | Story (reworks what EP-Model-Viewer ST-03 and ST-08 built on the home page) |
 | Agent | Front end |
-| Status | Draft rewrite to the revised design, not filed. Card #176 keeps the old text until this is filed. |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | EP-Plan-Engine/CR-24 (the list holds only live plans); EP-Site-Shell header (its see-through look over the opener) and tokens; EP-Drawings ST-01 (flat drawing, used when 3D can't run) |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), boards `Home`, `HomePhone`: the opener. HA-D5, HA-D9, HA-D12, HA-D14, HA-D15; MV-D5, MV-D10 |

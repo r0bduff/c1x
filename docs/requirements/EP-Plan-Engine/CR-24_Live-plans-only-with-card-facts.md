@@ -5,7 +5,7 @@
 | Epic | EP-Plan-Engine |
 | Type | Change request → CR-17 (built, merged into release/0.4.0 in #199) |
 | Agent | Back end |
-| Status | Draft, not filed |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | nothing new |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), boards `Plans`, `Home`; EP-Home-and-About HA-D12, HA-D16 |

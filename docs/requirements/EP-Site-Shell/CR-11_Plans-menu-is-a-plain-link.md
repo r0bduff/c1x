@@ -5,7 +5,7 @@
 | Epic | EP-Site-Shell |
 | Type | Change request → ST-04 (built, #204) |
 | Agent | Front end |
-| Status | Draft, not filed |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | EP-Home-and-About ST-03 (the Plans page the link goes to) |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), board `Header` (desktop and phone); SS-D16 |

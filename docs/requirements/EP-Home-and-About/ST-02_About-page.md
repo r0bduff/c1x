@@ -5,7 +5,7 @@
 | Epic | EP-Home-and-About |
 | Type | Story |
 | Agent | Front end |
-| Status | Draft rewrite to the revised design, not filed. Card #174 keeps the old text until this is filed. |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | EP-Site-Shell header and footer (the page sits between them); tokens and fonts |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), boards `About`, `AboutPhone` (HA-D15); before that: Canvas boards `About`, `AboutPhone`; HA-D6, HA-D8 |

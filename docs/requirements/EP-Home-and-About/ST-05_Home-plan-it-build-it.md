@@ -5,7 +5,7 @@
 | Epic | EP-Home-and-About |
 | Type | Story |
 | Agent | Front end |
-| Status | Draft rewrite to the revised design, not filed. Card #177 keeps the old text until this is filed. |
+| Status | Tracked on the board |
 | Release | 0.4.0 |
 | Depends on | ST-04 (FIG_01 follows the opener's build); EP-Drawings ST-03 (the elevation figure this story places on Home); EP-Site-Shell tokens |
 | Design refs | Revised design "C1X site, revised" (artifact `5rH5Xh56ivqDGAQ3xbSzvL`), boards `Home`, `HomePhone`: "How it works" and the Plan / Build band. HA-D3, HA-D13, HA-D15; MV-D5 |
