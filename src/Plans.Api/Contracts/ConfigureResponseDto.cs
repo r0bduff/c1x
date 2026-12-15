@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
@@ -273,6 +274,8 @@ public sealed record SingleSummaryValueDto : SummaryValueDto
 {
     public required decimal Value { get; init; }
     public required SummaryUnit Unit { get; init; }
+
+    [Description(DisplayText.SummaryTextDescription)]
     public required string Text { get; init; }
 }
 
@@ -301,4 +304,5 @@ public abstract record SummaryCellDto
 
 public sealed record TextCellDto(string Text) : SummaryCellDto;
 
-public sealed record NumberCellDto(decimal Value, SummaryUnit Unit, string Text) : SummaryCellDto;
+public sealed record NumberCellDto(
+    decimal Value, SummaryUnit Unit, [property: Description(DisplayText.SummaryTextDescription)] string Text) : SummaryCellDto;

@@ -1,7 +1,7 @@
 // EP-Plan-Page/ST-02: the settings panel, in a real browser at phone (375 x 812, touch) and desktop (1280 x 800).
-// Every word comes from the recorded plan description. Each change now goes to the engine (ST-03); fixtures.ts answers
-// values it has no recording for with the values as sent, so these tests check the controls, not the model.
-import type { Locator, Page } from '@playwright/test';
+// Every word comes from the recorded plan description; no configure call goes out yet (ST-03 sends the values), so
+// fixtures.ts fails any test that sends one.
+import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from './fixtures';
@@ -15,9 +15,6 @@ const catalog = plan.inputs.find((i) => i.type === 'catalog-ref')!;
 const optional = plan.inputs.find((i) => i.optional)!;
 const custom = plan.inputs.filter((i) => i.visibleWhen?.key === catalog.key);
 
-/** The first optional input's "+ Set a max" (the plan has more than one since EP-Tote-Wall/CR-08). */
-const setMax = (panel: Locator) => panel.locator(`#start-${optional.key}`).filter({ hasText: '+ Set a max' });
-
 async function open(page: Page) {
   await page.goto('/tote-wall');
   const panel = page.locator('app-plan-settings');
@@ -30,7 +27,7 @@ async function showEverything(page: Page) {
   const panel = await open(page);
   await panel.getByRole('button', { name: 'More options' }).click();
   await panel.getByLabel(catalog.label, { exact: true }).selectOption('custom');
-  await setMax(panel).click();
+  await panel.locator(`#start-${optional.key}`).click();
   return panel;
 }
 
@@ -69,11 +66,11 @@ test('ST02_AC5 Custom size shows the custom sizes; a named tote hides them again
 
 test('ST02_AC6 "+ Set a max" opens the stepper and × takes it away', async ({ page }) => {
   const panel = await open(page);
-  await setMax(panel).click();
+  await panel.locator(`#start-${optional.key}`).click();
   await expect(panel.locator(`#value-${optional.key}`)).toBeFocused();
   await panel.getByRole('button', { name: `Clear ${optional.label}` }).click();
   await expect(panel.locator(`#value-${optional.key}`)).toHaveCount(0);
-  await expect(setMax(panel)).toBeFocused();
+  await expect(panel.locator(`#start-${optional.key}`)).toBeFocused();
 });
 
 test('ST02_AC7 "More options" starts closed and opens by tap and by keyboard', async ({ page }) => {
