@@ -14,6 +14,11 @@ const summary: PlanSummary = {
   access: 'free',
   category: 'storage',
   summary: 'A shelf made up for the tests.',
+  area: 'workshop',
+  price: null,
+  skill: 'beginner',
+  skillText: 'Beginner',
+  time: 'One day',
 };
 
 const detail: PlanDetail = {

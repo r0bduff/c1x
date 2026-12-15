@@ -174,7 +174,7 @@ describe('PlanPage', () => {
   });
 
   it('ST01_AC3 a made-up plan with one input and one single summary value renders the same frame', async () => {
-    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage', summary: 'A shelf made up for the tests.' };
+    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage', summary: 'A shelf made up for the tests.', area: 'workshop', price: null, skill: 'beginner', skillText: 'Beginner', time: 'One day' };
     await open('/made-up', [madeUp]);
     answer(
       'made-up',
@@ -194,7 +194,7 @@ describe('PlanPage', () => {
   it('ST01_Req1 the tab title is the plan\'s name, and plain "C1X" when its description does not load', async () => {
     await open('/tote-wall');
     answer('tote-wall');
-    expect(TestBed.inject(Title).getTitle()).toBe('Tote Wall · C1X');
+    expect(TestBed.inject(Title).getTitle()).toBe('Tote storage wall · C1X');
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({

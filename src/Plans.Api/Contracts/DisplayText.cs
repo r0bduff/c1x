@@ -1,4 +1,5 @@
 using System.Globalization;
+using Plans.Core.Engine;
 using Plans.Core.Results;
 using Plans.Core.Units;
 
@@ -19,6 +20,14 @@ public static class DisplayText
         "count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft).";
 
     public static string Inches(decimal inches) => InchFormatter.Format(inches);
+
+    public static string For(PlanSkill skill) => skill switch
+    {
+        PlanSkill.Beginner => "Beginner",
+        PlanSkill.BeginnerPlus => "Beginner+",
+        PlanSkill.Intermediate => "Intermediate",
+        _ => throw new ArgumentOutOfRangeException(nameof(skill), skill, "Not a skill."),
+    };
 
     public static string For(decimal value, SummaryUnit unit) => unit switch
     {

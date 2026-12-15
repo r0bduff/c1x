@@ -114,16 +114,16 @@ describe('Home', () => {
     answer();
 
     const dots = [...el.querySelectorAll('.dot-btn')].map((d) => d.getAttribute('aria-label'));
-    expect(dots).toEqual(['Tote Wall', 'Workbench (in the shop)', 'Lumber cart (in the shop)']);
-    expect(text('.caption')).toBe('01 / 03 · Tote Wall');
+    expect(dots).toEqual(['Tote storage wall', 'Workbench (in the shop)', 'Lumber cart (in the shop)']);
+    expect(text('.caption')).toBe('01 / 03 · Tote storage wall');
     expect(el.querySelector('.cta-row a')!.getAttribute('href')).toBe('/tote-wall');
-    expect(text('.cta-row a')).toBe('Configure the tote wall');
+    expect(text('.cta-row a')).toBe('Configure the tote storage wall');
   });
 
   it('ST03_AC2 coming plans in the catalog are not listed (MV-D6)', () => {
     answer([...plans, { ...plans[0], id: 'later', name: 'Later', status: 'coming' }]);
 
-    expect(text('.caption')).toBe('01 / 03 · Tote Wall');
+    expect(text('.caption')).toBe('01 / 03 · Tote storage wall');
   });
 
   it('ST03_Req1 other live plans are fetched when picked, then kept', () => {
@@ -241,7 +241,7 @@ describe('Home', () => {
     for (let i = 0; i < 3; i++) {
       expect(el.querySelector('.build-caption')).toBeNull();
       expect(switcher()).not.toMatch(/Default|Three by four|Five wide|totes|wide/);
-      expect(text('.caption')).toBe('01 / 03 · Tote Wall');
+      expect(text('.caption')).toBe('01 / 03 · Tote storage wall');
       nextBuild();
     }
   });

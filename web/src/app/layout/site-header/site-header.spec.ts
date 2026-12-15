@@ -18,6 +18,11 @@ const plan = (id: string, status: PlanSummary['status'] = 'live'): PlanSummary =
   access: 'free',
   category: 'Storage',
   summary: 'A plan made up for the tests.',
+  area: 'workshop',
+  price: null,
+  skill: 'beginner',
+  skillText: 'Beginner',
+  time: 'One day',
 });
 
 @Component({ template: '' })
@@ -256,7 +261,7 @@ describe('SiteHeader', () => {
 
     expect(press(el, fixture, () => button.click())).toBe(true);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(rowTexts(el)).toEqual(['Tote Wall Ready', 'All plans →']);
+    expect(rowTexts(el)).toEqual(['Tote storage wall Ready', 'All plans →']);
 
     expect(press(el, fixture, () => button.click())).toBe(false);
     expect(button.getAttribute('aria-expanded')).toBe('false');

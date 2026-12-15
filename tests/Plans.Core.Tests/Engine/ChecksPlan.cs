@@ -43,6 +43,7 @@ public sealed class ChecksPlan : IPlanGenerator
     public PlanIdentity Identity { get; } = new()
     {
         Id = Id, Version = 1, Name = "Checks plan", Status = PlanStatus.Live, Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+        Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };
 
     public InputSchema Schema { get; } = new([]);

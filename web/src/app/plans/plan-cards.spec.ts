@@ -23,6 +23,11 @@ const coming = (id: string, name: string): PlanSummary => ({
   access: 'free',
   category: 'Storage',
   summary: 'Plan being drawn up now.',
+  area: 'workshop',
+  price: null,
+  skill: 'beginner',
+  skillText: 'Beginner',
+  time: 'One day',
 });
 const down = { status: 502, statusText: 'Bad Gateway' };
 const configureUrl = `/api/v1/plans/${live.id}/configure`;

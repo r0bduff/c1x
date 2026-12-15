@@ -39,7 +39,7 @@ test('ST05_AC1 the footer shows the brand block, four columns in order, and the 
 test('ST05_AC2 the recorded plan list shows as a link, in the API order, with All plans', async ({ page }) => {
   await page.goto('/about');
   const links = page.locator('footer.site-footer .col').first().locator('li');
-  await expect(links).toHaveText(['Tote Wall', 'All plans →']);
+  await expect(links).toHaveText(['Tote storage wall', 'All plans →']);
   await expect(links.first().locator('a')).toHaveAttribute('href', '/tote-wall');
 });
 

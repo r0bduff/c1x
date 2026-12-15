@@ -25,7 +25,7 @@ public class ToteWallApiTests
         var plan = plans.EnumerateArray().First();   // CR-17: the announced plans follow it
         Assert.Equal("tote-wall", plan.Str("id"));
         Assert.Equal(1, plan.GetProperty("version").GetInt32());
-        Assert.Equal("Tote Wall", plan.Str("name"));
+        Assert.Equal("Tote storage wall", plan.Str("name"));
         Assert.Equal("live", plan.Str("status"));
         Assert.Equal("free", plan.Str("access"));
         Assert.Equal("Storage", plan.Str("category"));
