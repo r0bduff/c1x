@@ -29,8 +29,12 @@
               <span class="type-label frame-hint">Drag to turn</span>
             }
           </div>
-          @if (summary()) {
-            <p class="summary type-dimension">{{ summary() }}</p>
+          @if (summary().length) {
+            <p class="summary type-dimension">
+              @for (v of summary(); track v.key) {
+                @if (!$first) { · }<app-length [text]="v.text" /> {{ v.label }}
+              }
+            </p>
           }
         </section>
         @if (result(); as r) {

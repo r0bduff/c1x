@@ -1,0 +1,87 @@
+/* Phone: one column in the order story, photo, coffee, questions. Desktop (900 px, the site's one breakpoint):
+   story left, photo right, then the two cards side by side. */
+.about {
+  max-width: 1320px;
+  padding-block: var(--space-40) var(--space-64);
+  display: grid;
+  gap: var(--space-24);
+}
+
+.story-block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.story {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  max-width: 560px;
+}
+
+.sign-off {
+  margin: 0;
+  color: var(--graphite);
+}
+
+/* Placeholder until Robert has a picture (HA-D11). */
+.photo {
+  aspect-ratio: 4 / 3;
+  border: 1px dashed var(--graphite);
+  border-radius: var(--radius-lg);
+  background: var(--paper-tint);
+  display: grid;
+  place-items: center;
+}
+
+.photo-label {
+  color: var(--graphite);
+}
+
+.coffee-slot {
+  scroll-margin-top: var(--env-banner-height, 0px);
+}
+
+.questions {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.questions h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.questions p {
+  margin: 0;
+  line-height: 24px;
+  color: var(--graphite);
+}
+
+.address {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+@media (min-width: 900px) {
+  .about {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 48px;
+  }
+
+  .story-block {
+    align-self: center;
+  }
+}
