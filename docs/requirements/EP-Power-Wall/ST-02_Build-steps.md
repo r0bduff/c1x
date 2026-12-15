@@ -65,18 +65,18 @@ This story is complete when every valid power tool wall returns its 21 steps in 
    13. "Glue and screw the backer (C) between the sides, behind the bottom and both shelves. It squares the rack." Check: "Measure both diagonals of the front. They should match within 1/16"."
    14. "Screw a cleat (G) across the back, its top 1/2" below the top of the sides, bevel at the bottom with the long point down and toward the wall."
    15. "Screw the spacer (H) across the bottom of the back, flush with the bottom of the sides. It holds the rack plumb on the wall."
-   16. "Screw the second cleat (G) level across the studs, bevel up and sloping down toward the wall, its bottom {wallCleatBottom} up from the floor. Drive {perStud} {stud screw} into each of the {studCount} studs." Check: "Every screw bites into a stud, not just drywall, and the cleat reads level end to end." Caution: "Find the studs first. Drywall anchors alone will not hold a loaded rack."
-   17. "Screw the back strip (J) level across the studs, its bottom {lowerShelfBackBottom} up from the floor. Drive {perStud} {stud screw} into each of the {studCount} studs." Check and caution: the same as step 16, naming the strip.
+   16. "Screw the second cleat (G) level across the studs, bevel up and sloping down toward the wall, its bottom {wallCleatBottom} up from the floor. Drive 2 1/4 × 3 1/2" flat-head structural wood screws into each of the {studCount} studs, one 1" from the top edge and one 1" from the bottom, heads flush." Check: "Every screw bites into a stud, not just drywall, and the cleat reads level end to end." Caution: "Find the studs first. Drywall anchors alone will not hold a loaded rack."
+   17. "Screw the back strip (J) level across the studs, its bottom {lowerShelfBackBottom} up from the floor. Drive 2 1/4 × 3 1/2" flat-head structural wood screws into each of the {studCount} studs, one 1" from the top edge and one 1" from the bottom, heads flush." Check and caution: the same as step 16, naming the strip.
    18. "Glue and screw the lower shelf (K) onto the top edge of the back strip (J), flush at the back and ends."
    19. "Glue a bracket (L) under each end of the shelf, 1" in from the end, its square corner tight to the back strip."
    20. "Lift the rack and drop its cleat (G) over the wall cleat (G) so the bevels hook together." Check: "The spacer (H) sits flat on the wall and the sides read plumb." Caution: "Lift with a helper. Hang it only after every wall cleat screw is in a stud."
    21. "Drop each drill in by its handle. Set the chargers on the charger shelf with the cords out through the side hole, and stand the spare packs on the lower shelf." Caution: "Heavy tools and packs go low. Check the rack sits tight on its cleat before you load it."
-3. **Fasteners.** Each step that uses a fastener lists its hardware code; the hardware lines are:
-   - `wood-glue` "Wood glue": [TBD: quantity and unit] (steps 9 to 13, 18, 19).
-   - `box-screw` "[TBD: type, gauge and length] screws": [TBD: count rule, e.g. a spacing along each joint] (steps 9 to 15, 18).
-   - `stud-screw` "[TBD: type and size] screws": `2 × studCount × perStud`, with `perStud` [TBD] (steps 16, 17). The anchoring captions name this exact spec and count.
+3. **Fasteners.** Each step that uses a fastener lists its hardware code; the hardware lines are (PW-D26, PW-D27):
+   - `wood-glue` "Wood glue, 8 fl oz bottle": 1 (steps 9 to 13, 18, 19).
+   - `box-screw` "#8 × 1 5/8" wood screws": each joint gets `max(2, ceil(L / 6) + 1)` screws, `L` the joint's length, the first and last 1" from its ends; the line is the sum over every joint the steps make (steps 9 to 15, 18).
+   - `stud-screw` "1/4 × 3 1/2" flat-head structural wood screws" (the tote wall's wall screw, TW-D18): `2 × studCount × perStud`, with `perStud` = 2, one 1" below the top edge and one 1" above the bottom edge of the cleat or strip, heads driven flush so the rack and brackets sit tight, no pilot hole (steps 16, 17). The anchoring captions name this exact spec and count.
 
-   Counts come from the generator, never typed (writing guide rule 1). This story is not `Ready` while any [TBD] here is open.
+   Counts come from the generator, never typed (writing guide rule 1).
 4. **Anchoring** (PW-D19, CR-32): steps 16 and 17 carry `anchor: true`. No other step does.
 5. **People:** step 20 needs 2; every other step 1.
 6. **Step views** (PW-D21, EP-Builds-and-Guide ST-06): the plan's default view is (0.55, 0.32, 1). Steps 14, 15 and 16 use (0.8, 0.45, −0.75); steps 17, 18 and 19 use (0.55, −0.12, 1). Every other step uses the default.
@@ -88,13 +88,13 @@ This story is complete when every valid power tool wall returns its 21 steps in 
 ## Assumptions
 - ST-01 is done: every part exists with its id, letter and step number.
 - EP-Plan-Engine CR-21's step fields and shared step check, CR-32's `anchor` flag, and EP-Builds-and-Guide ST-06's step `view` are merged.
-- Gate PW-G1 replaced every [TBD] in Req 3 with the stud screw spec from a tested build or the screw maker's published rating.
+- The golden cases are recomputed at the stock's real 23/32 (PW-D26).
 
 ## Acceptance criteria
 1. **ST-02.AC1** Given PW-GC-01, when configured, then the steps are the 21 in Req 1, in order, with those phases, and they pass the shared step check.
-2. **ST-02.AC2** Given PW-GC-01, then step 9 adds exactly `bottom` and the 5 dividers, step 17 adds `low-back` and the 2 screw heads, step 20 adds nothing, and step 21 adds every reference part and no other part.
+2. **ST-02.AC2** Given PW-GC-01, then step 9 adds exactly `bottom` and the 5 dividers, step 17 adds `low-back` and the 4 screw heads, step 20 adds nothing, and step 21 adds every reference part and no other part.
 3. **ST-02.AC3** Given each `ok` golden case, then steps 16 and 17 have `anchor: true`, a check and a caution, and no other step has `anchor: true`.
-4. **ST-02.AC4** Given each `ok` golden case, then steps 16 and 17 each name the stud screw spec and `perStud`, and the `stud-screw` quantity is `2 × studCount × perStud`.
+4. **ST-02.AC4** Given each `ok` golden case, then steps 16 and 17 each name "1/4 × 3 1/2" flat-head structural wood screws" and 2 per stud, and the `stud-screw` quantity is `4 × studCount`.
 5. **ST-02.AC5** Given PW-GC-01, then step 3's caption reads "Cut the slotted bottom (A) and two shelves (B) at 29 1/4" by 9 1/4", and the backer (C) at 29 1/4" by 21 1/4"." and step 16's caption says "64 1/2" up from the floor" and "each of the 2 studs". (Values at `t` = 3/4; recomputed with the golden cases if PW-D5 changes.)
 6. **ST-02.AC6** Given PW-GC-03, then step 4 names 7 dividers, step 16 names 3 studs, and the 21 titles and phases equal PW-GC-01's.
 7. **ST-02.AC7** Given PW-GC-01, then steps 14 to 16 have view (0.8, 0.45, −0.75), steps 17 to 19 have view (0.55, −0.12, 1), every other step has the default (0.55, 0.32, 1), and step 20 needs 2 people while every other step needs 1.
