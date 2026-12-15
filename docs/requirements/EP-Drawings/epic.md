@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Written and filed 2026-12-12 (Robert: "file this"); stories in Backlog until Robert moves them to Ready. Detail figures (0.5) and step figures (0.7) are later epics or CRs |
+| Status | Written and filed 2026-12-12 (Robert: "file this"); stories in Backlog until Robert moves them to Ready. Detail figures and step figures are after 1.0 (release plan item 91; the 0.6 build page uses 3D step stills) |
 | Release | [0.4.0](../releases/REL-0.4.0.md) |
 | Branch | none: stories branch from and PR into `release/0.4.0` (RP-D22) |
 | Agents | Back end (ST in EP-Plan-Engine and EP-Tote-Wall), Front end (this epic's stories) |
@@ -22,7 +22,7 @@ A woodworker checks a plan against a tape measure, not against a spinning 3D mod
 - **Phone first** (MV-D10): readable at 375 × 812 with touch, no sideways scroll, text never under 12 px.
 
 ## Non-goals
-- Detail figures (a bay, one side, a joint): 0.5. Step figures, cut details and "built so far" views: 0.7.
+- Detail figures (a bay, one side, a joint), step figures, cut details and "built so far" views: after 1.0 (release plan item 91), unless a plan needs one sooner. The 0.6 build page shows 3D stills of each step instead.
 - Cutting diagrams and cut layouts (EP-Cut-Optimizer; 0.5).
 - Part numbers or part names written on the drawing (arrive with the cut list, 0.6).
 - A top (plan) view, sections, hidden lines, dimensions of single parts, metric.

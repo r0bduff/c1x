@@ -21,12 +21,12 @@ Today `/tote-wall` shows one fixed build with its inputs switched off. This epic
 - The address holds the design, so a pasted link opens the same build.
 - ~~**Checks**~~ dropped (Robert, 2026-12-14: "No Checks section"; card #144 closed). The engine still returns every check as data (EP-Plan-Engine/CR-16); the page shows only what the settings and the limit box need (ST-02, ST-08). Warnings in the size panel come in 0.5.
 - A **Share link** panel copies the address.
-- ~~A Plan → Build step indicator~~ and ~~Shopping list and Save design wireframes~~: built, then taken out by CR-09 (nothing on the site says "coming soon"; build steps don't belong on the planning page). They come back as working features: Save design and the shopping list in 0.5, the build guide link in 0.6.
+- ~~A Plan → Build step indicator~~ and ~~Shopping list and Save design wireframes~~: built, then taken out by CR-09 (nothing on the site says "coming soon"; build steps don't belong on the planning page). They come back as working features: the shopping list in 0.5, the build guide link in 0.6, Save design after 1.0 with build records.
 - **Phone first** (README "Phones first"): every story is specified and tested at 375 × 812 with touch and at 1280 × 800.
 
 ## Non-goals
-- Shopping list with prices, Save design and build records (0.5); the Build page (0.6).
-- The detail figures and the elevation drawing (EP-Drawings, 0.4 and 0.5): this page leaves a place for them (ST-01).
+- Shopping list with prices (0.5); the Build page (0.6); Save design and build records (after 1.0, release plan item 85).
+- The detail figures and the elevation drawing (EP-Drawings: elevation in 0.4, detail figures after 1.0): this page leaves a place for them (ST-01).
 - Social-network share buttons and link previews (0.11).
 - The plans index, home page and site header/footer (sibling epics).
 - Any change to the engine (see below).
