@@ -7,6 +7,7 @@ import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
 import { PlanFigures } from '../../drawing/plan-figures';
+import { Length } from '../../length/length';
 import { PlanSettings } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
@@ -20,7 +21,7 @@ import { NotFound } from '../not-found/not-found';
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, PartsViewer, PlanFigures, PlanSettings, NotFound],
+  imports: [RouterLink, Length, PartsViewer, PlanFigures, PlanSettings, NotFound],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })
@@ -66,13 +67,8 @@ export class PlanPage {
   });
   /** Save design is a wireframe (ST-07, PP-D6): pressing it only shows a note. */
   protected readonly saveNote = signal(false);
-  /** The API's single summary values as one line. */
-  protected readonly summary = computed(() =>
-    (this.result()?.summary ?? [])
-      .filter((v) => v.kind === 'single')
-      .map((v) => `${v.text} ${v.label}`)
-      .join(' · '),
-  );
+  /** The API's single summary values, shown as one line. */
+  protected readonly summary = computed(() => (this.result()?.summary ?? []).filter((v) => v.kind === 'single'));
 
   constructor() {
     const title = inject(Title);
