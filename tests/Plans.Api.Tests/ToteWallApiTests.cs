@@ -95,6 +95,46 @@ public class ToteWallApiTests
         Assert.Contains(response.Items("validation"), m => m.Str("code") == "CEILING_EXCEEDED");
     }
 
+    // CR-12: TW-GC-01 through the real tote-wall plan, read from golden-cases.json, never copied.
+    private static async Task<(JsonElement Expected, JsonElement Response)> ConfigureDefault()
+    {
+        var golden = ToteWallTestKit.Case("TW-GC-01");
+        using var app = App();
+        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure",
+            JsonSerializer.Serialize(new { inputs = ToteWallTestKit.InputsOf(golden) }));
+        return (golden.GetProperty("expected"), response);
+    }
+
+    [Fact]
+    public async Task CR12_AC1_TheDefaultToteWallExtentIsTheGoldenCasesOverallSizeFromTheOrigin()
+    {
+        var (expected, response) = await ConfigureDefault();
+
+        // Every number is within 1/16" (CR-11.AC1): the turned brace's outline leaves min a hair under 0.
+        const decimal sixteenth = 0.0625m;
+        void Near(decimal expectedValue, JsonElement vec, string axis) =>
+            Assert.InRange(Math.Abs(vec.GetProperty(axis).GetDecimal() - expectedValue), 0, sixteenth);
+        var extent = response.GetProperty("extent");
+        foreach (var axis in new[] { "x", "y", "z" })
+            Near(0, extent.GetProperty("min"), axis);
+        var size = extent.GetProperty("size");
+        Near(expected.GetProperty("overallWidth").GetDecimal(), size, "x");
+        Near(expected.GetProperty("overallHeight").GetDecimal(), size, "y");
+        Near(expected.GetProperty("overallDepth").GetDecimal(), size, "z");
+    }
+
+    [Fact]
+    public async Task CR12_AC2_TheDefaultToteWallExtentTextsEqualTheSummarysOverallSizeTexts()
+    {
+        var (_, response) = await ConfigureDefault();
+
+        var extent = response.GetProperty("extent");
+        string SummaryText(string key) => response.Items("summary").Single(v => v.Str("key") == key).Str("text");
+        Assert.Equal(SummaryText("overallWidth"), extent.Str("widthText"));
+        Assert.Equal(SummaryText("overallHeight"), extent.Str("heightText"));
+        Assert.Equal(SummaryText("overallDepth"), extent.Str("depthText"));
+    }
+
     [Fact]
     public async Task ST05_AC1_TheShowcaseListsTheFourBuildsInOrder_EachWithItsGoldenCasesInputs()
     {
