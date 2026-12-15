@@ -74,7 +74,7 @@ Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after R
 1. **Merged?** `gh pr view <release PR> --json state,mergeCommit`. Not merged → say so and stop.
 2. **Published?** `gh run list --workflow publish.yml --commit <merge sha> --json conclusion,status`
    shows `success` (publish tags `v<version>` and creates the GitHub Release; never tag yourself).
-3. **Live?** `GET https://c1x.duffhome.net/api/v1/health` reports `<version>`; the VM pulls within
+3. **Live?** `GET https://www.cutonce.build/api/v1/health` reports `<version>`; the VM pulls within
    ~5 minutes, so poll up to 10. Otherwise → `NOT LIVE`, what was checked; stop.
 4. **Record.** `REL-<version>.md`: Status `Released`, Released "<date>, <short sha>"; README table row
    Released. Through `update-requirements` into `main` **after** step 6 deletes the branch (no
@@ -91,7 +91,7 @@ Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after R
 Released <version>
 - <every included card, one plain line each>
 Delivery
-- live at https://c1x.duffhome.net (health reports <version>); publish run <link>; tag v<version>
+- live at https://www.cutonce.build (health reports <version>); publish run <link>; tag v<version>
 Remaining
 - <none | cards not closed | next release: <version>, <k> cards>
 Steps you must do
