@@ -43,6 +43,13 @@ describe('Home opener', () => {
         disconnect(): void {}
       },
     );
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
@@ -401,5 +408,90 @@ describe('Home opener', () => {
   it('ST04_AC8 the opener reads the plan from the list: no plan name or input key is written in the page', () => {
     load(plans.map((p) => ({ ...p, name: 'Some other plan' })));
     expect(text('.caption')).toContain('Fig. 1  Some other plan, ');
+  });
+
+  // ---- EP-Home-and-About/ST-05: "How it works" and the Plan / Build band ----
+
+  describe('ST-05 Plan it. Then build it.', () => {
+    const fig1 = () => el.querySelector('.half.plan app-figure-frame')!;
+    const fig2 = () => el.querySelector('.half.build app-figure-frame')!;
+    const section = () => el.querySelector('app-home-explainer') as HTMLElement;
+    const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
+    const labels = () => [...fig1().querySelectorAll('svg text')].map((t) => t.textContent);
+
+    // The figure measures its room; jsdom has no layout, so give it one.
+    beforeEach(() => vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400));
+
+    it('ST05_AC1 "How it works", both paragraphs and the h2 follow the opener, in that order', () => {
+      load();
+      const s = section();
+      expect(el.querySelector('.opener')!.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(s.querySelector('.eyebrow')!.textContent).toBe('How it works');
+      expect(flat(s.querySelector('.lead')!.textContent!)).toBe(
+        'C1X gives you woodworking plans for your space. Enter your wall, your ceiling height and the stock you have, and the build resizes to match.',
+      );
+      expect(flat(s.querySelector('.sub')!.textContent!)).toBe(
+        'See it in 3D before you buy a board, then build it from a guide drawn to your exact numbers. No guessing, no extra trips to the store.',
+      );
+      expect(s.querySelector('h2')!.textContent).toBe('Plan it.Then build it.');
+      expect(s.querySelector('h2 .then')!.textContent).toBe('Then build it.');
+    });
+
+    it("ST05_AC2 FIG_01 is drawn from the build and its labels read the engine's text, none typed in", () => {
+      load();
+      expect(labels()).toContain(build.extent!.widthText);
+      expect(labels()).toContain(build.extent!.heightText);
+      expect(fig1().querySelectorAll('svg polygon').length).toBeGreaterThan(0);
+      expect(fig1().querySelector('[role="group"]')!.getAttribute('aria-label')).toBe(
+        'Front elevation of the tote storage wall, 91 1/2 by 84 1/2 inches',
+      );
+      expect(fig1().querySelector('figcaption')!.textContent).toBe('FIG_01 · overall elevation · redraws as you adjust');
+      expect(fig1().querySelector('.tag')!.textContent).toBe('FIG_01');
+    });
+
+    it('ST05_AC3 a new build from the handle redraws FIG_01 with its width text and makes no request of its own', () => {
+      load();
+      press('ArrowRight');
+      answerBays(5); // the one call is the opener's; http.verify() in afterEach finds none from FIG_01
+      expect(labels()).toContain(width(5));
+      expect(labels()).not.toContain(build.extent!.widthText);
+    });
+
+    it('ST05_AC4 a build that fails leaves FIG_01 saying so and the rest of the section unchanged', () => {
+      load(plans, 'fails');
+      expect(fig1().textContent).toContain('The drawing is taking a break.');
+      expect(fig1().querySelector('svg')).toBeNull();
+      expect(fig2().querySelector('svg')).not.toBeNull();
+      expect(section().querySelectorAll('dl .row').length).toBe(10);
+    });
+
+    it('ST05_AC5 all ten rows show with their notes, and nothing in the section says Soon', () => {
+      load();
+      const rows = [...section().querySelectorAll('dl .row')].map((r) => [
+        r.querySelector('dt')!.textContent,
+        r.querySelector('dd')!.textContent,
+      ]);
+      expect(rows).toEqual([
+        ['Size it', 'bays, rows, gaps'],
+        ['3D model and drawings', 'update live'],
+        ['Problems caught early', 'before you buy'],
+        ['Shopping list and estimate', 'your prices'],
+        ['Save or share', 'one link'],
+        ['Cut list', 'to 1/16 in'],
+        ['Cutting diagram', 'every board'],
+        ['Numbered steps', 'with drawings and 3D'],
+        ['Track your progress', 'check off as you go'],
+        ['Phone or print', 'PDF'],
+      ]);
+      expect(section().textContent).not.toMatch(/soon/i);
+    });
+
+    it('ST05_AC6 the Build half has no link or button, and FIG_02 is captioned exactly', () => {
+      load();
+      expect(el.querySelector('.half.build a, .half.build button')).toBeNull();
+      expect(el.querySelector('.half.plan a')!.getAttribute('href')).toBe('/plans');
+      expect(fig2().querySelector('figcaption')!.textContent).toBe('FIG_02 · cutting diagram · red dashes are your cuts');
+      expect(fig2().querySelector('svg')!.getAttribute('aria-label')).toContain('Cutting diagram');
+    });
   });
 });

@@ -1,0 +1,110 @@
+<section class="explainer" aria-labelledby="how-title">
+  <div class="intro">
+    <div class="intro-text">
+      <span id="how-title" class="type-label eyebrow">How it works</span>
+      <p class="lead">
+        C1X gives you woodworking plans for your space. Enter your wall, your ceiling height and the stock you have,
+        and the build resizes to match.
+      </p>
+      <p class="sub">
+        See it in 3D before you buy a board, then build it from a guide drawn to your exact numbers. No guessing, no
+        extra trips to the store.
+      </p>
+    </div>
+    <h2 class="big-h2">Plan it.<br><span class="then">Then build it.</span></h2>
+  </div>
+
+  <div class="band">
+    <div class="band-inner">
+      <div class="half plan">
+        <div class="half-text">
+          <span class="big-num" aria-hidden="true">01</span>
+          <h3>Plan</h3>
+          <p>Size the build to your wall. Change the bays, rows, gaps and ceiling height, and the 3D model and drawings redraw as you go.</p>
+          <dl class="rows">
+            @for (r of planRows; track r.name) {
+              <div class="row"><dt>{{ r.name }}</dt><dd>{{ r.note }}</dd></div>
+            }
+          </dl>
+          <a routerLink="/plans" class="btn btn-orange btn-big">Plan your build →</a>
+        </div>
+        <div class="half-fig">
+          @if (elevation() !== undefined) {
+            <app-figure-frame #f [number]="1" caption="overall elevation · redraws as you adjust">
+              @if (elevation(); as e) {
+                <div role="group" [attr.aria-label]="label()">
+                  @if (f.width() > 0) {
+                    <app-plan-drawing
+                      [parts]="e.answer.parts"
+                      [view]="e.view"
+                      [extent]="e.answer.extent"
+                      [summary]="e.answer.summary"
+                      [checks]="e.answer.checks"
+                      [width]="f.width()"
+                    />
+                  }
+                </div>
+              } @else {
+                <p class="break">The drawing is taking a break.</p>
+              }
+            </app-figure-frame>
+          }
+        </div>
+      </div>
+
+      <div class="join" aria-hidden="true">
+        <span class="pill">Your custom plan becomes your build guide</span>
+      </div>
+
+      <div class="half build">
+        <div class="half-text">
+          <span class="big-num" aria-hidden="true">02</span>
+          <h3>Build</h3>
+          <p>Every cut, board and step, drawn to your numbers and ready for the shop.</p>
+          <dl class="rows">
+            @for (r of buildRows; track r.name) {
+              <div class="row"><dt>{{ r.name }}</dt><dd>{{ r.note }}</dd></div>
+            }
+          </dl>
+        </div>
+        <div class="half-fig">
+          <app-figure-frame [number]="2" caption="cutting diagram · red dashes are your cuts">
+            <!-- A fixed example until the cut layout ships (EP-Cut-Optimizer). -->
+            <svg
+              class="cuts"
+              viewBox="0 0 480 150"
+              role="img"
+              aria-label="Cutting diagram: one board cut into uprights and one board ripped, then cut into rails. Red dashes mark the cuts."
+            >
+              <g class="board">
+                <rect x="8" y="14" width="464" height="40" rx="3" />
+                <rect x="8" y="94" width="464" height="40" rx="3" />
+                <line x1="8" y1="114" x2="472" y2="114" class="rip" />
+              </g>
+              <g class="cut">
+                <line x1="164" y1="8" x2="164" y2="60" />
+                <line x1="320" y1="8" x2="320" y2="60" />
+                <line x1="136" y1="88" x2="136" y2="140" />
+                <line x1="264" y1="88" x2="264" y2="140" />
+                <line x1="392" y1="88" x2="392" y2="140" />
+              </g>
+              <g class="name">
+                <text x="86" y="34">Upright</text>
+                <text x="242" y="34">Upright</text>
+                <text x="396" y="34" class="off">Offcut</text>
+                <text x="72" y="104">Rail</text>
+                <text x="200" y="104">Rail</text>
+                <text x="328" y="104">Rail</text>
+                <text x="432" y="104" class="off">Offcut</text>
+                <text x="72" y="124">Rail</text>
+                <text x="200" y="124">Rail</text>
+                <text x="328" y="124">Rail</text>
+                <text x="432" y="124" class="off">Offcut</text>
+              </g>
+            </svg>
+          </app-figure-frame>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

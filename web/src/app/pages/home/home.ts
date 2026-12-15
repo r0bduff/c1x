@@ -10,6 +10,7 @@ import { PlanDrawing } from '../../drawing/plan-drawing';
 import { Length } from '../../length/length';
 import { PlanCards } from '../../plans/plan-cards';
 import { PartsViewer } from '../../viewer/parts-viewer';
+import { Elevation, HomeExplainer } from './explainer';
 
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
 
@@ -37,7 +38,7 @@ function buildOf(answer: ConfigureResponse | null): ConfigureResponse | null {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard],
+  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard, HomeExplainer],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -90,6 +91,15 @@ export class Home {
     const views = setup.detail?.views ?? [];
     const view = views.find((v) => v.direction === 'front') ?? views[0];
     return view ? { view, answer: setup.first } : null;
+  });
+  /** FIG_01 (ST-05): the build on screen drawn in the plan's front view. Undefined while loading, null if it can't be drawn (MV-D5). */
+  protected readonly elevation = computed((): Elevation | null | undefined => {
+    const setup = this.setup();
+    if (setup === undefined) return undefined;
+    const views = setup?.detail?.views ?? [];
+    const view = views.find((v) => v.direction === 'front') ?? views[0];
+    const shown = this.shown();
+    return shown && view ? { answer: shown.answer, view, planName: setup!.plan.name } : null;
   });
   /** The handle's slider values, while there is a model to resize. */
   protected readonly slider = computed(() => {
