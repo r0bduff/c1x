@@ -189,6 +189,7 @@
             [notices]="notices()"
             [errors]="errors()"
             [reference]="answer()?.reference ?? null"
+            [checks]="answer()?.checks ?? []"
             (focusin)="focusSettings($event, true)"
             (focusout)="focusSettings($event, false)"
           />
@@ -209,5 +210,14 @@
         <app-shopping-list class="shopping" [shopping]="shop" [failed]="stale()" [heading]="settingsHeading" />
       }
     </div>
+    @if (result()) {
+      <app-plan-tail
+        [detail]="detail()"
+        [planId]="planId()"
+        [queryParams]="queryParams()"
+        [showBuild]="showBuild()"
+        [summary]="summaryText()"
+      />
+    }
   </main>
 }

@@ -9,7 +9,7 @@ import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
 import { DraftSection } from '../../drafts/draft-section';
 import { DIAGRAM_SAMPLE, type DiagramBoard } from '../../drafts/samples/diagram';
-import { TOOLS_SAMPLE, type ToolItem } from '../../drafts/samples/tools';
+import { TOOLS_SAMPLE, type Tool } from '../../drafts/samples/tools';
 import { Length } from '../../length/length';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
@@ -17,7 +17,7 @@ import { buildLive, designQuery, glanceCells, kickerText } from '../plan/plan-to
 import { buyRows, cutRows, progressKey } from './build-data';
 
 /** The plan detail, plus the `tools` field EP-Plan-Engine/CR-27 adds before the generated client has it. */
-type Detail = PlanDetail & { tools?: ToolItem[] };
+type Detail = PlanDetail & { tools?: Tool[] };
 
 /** What the board draws of a sample board: each piece's place along the 600-wide board (x from 20), cuts between them. */
 function drawBoard(b: DiagramBoard) {
