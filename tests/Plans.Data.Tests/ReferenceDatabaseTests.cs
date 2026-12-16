@@ -1,5 +1,7 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Plans.Core.Reference;
@@ -30,15 +32,16 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
             // The app's own provider serves the seeded rows.
             var provider = app.Services.GetRequiredService<IReferenceDataProvider>();
             Assert.Equal(["greenmade-27", "hdx-27", "commander-27", "members-mark-27"], provider.ActiveTotes().Select(t => t.Id));
-            Assert.Equal(["2x4", "2x4-treated"], provider.ActiveStock().Select(s => s.Id));
+            Assert.Equal(["2x4", "2x4-treated", "hardboard-1-4", "pegboard-1-4", "plywood-1-2", "plywood-1-4", "plywood-3-4"], provider.ActiveStock().Select(s => s.Id));
         }
 
         await using var db = Context(connectionString);
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.Equal(db.Database.GetMigrations(), await db.Database.GetAppliedMigrationsAsync());
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(2, await Count(connectionString, "lumber_stock"));
-        Assert.Equal(8, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(7, await Count(connectionString, "lumber_stock"));
+        Assert.Equal(13, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(3, await Count(connectionString, "hardware_products"));
     }
 
     [DockerFact]
@@ -52,7 +55,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         }
 
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(8, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(13, await Count(connectionString, "lumber_stock_lengths"));
     }
 
     [DockerFact]
@@ -67,7 +70,10 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
             Id = "greenmade-27", DisplayName = "Greenmade 27 gal (Costco)", Brand = "Greenmade", Model = "27 gal",
             Store = "Costco", NominalGallons = 27, RimWidth = 20.25m, Depth = 30m, HeightWithLid = 14.5m,
             LipHeight = 12.875m, RimThickness = 1.25m, Verified = true,
+            Offer = tote.Offer,   // the price guess is CR-25's to check, below
         }, tote);
+        Assert.Equal(799, tote.Offer!.PriceCents);
+        Assert.Equal(["costco"], tote.Offer.Links.Select(l => l.Store));
 
         // Same digits as written in the story, not numeric(8,4)'s 20.2500 (decimal == ignores scale).
         Assert.Equal(["27", "20.25", "30", "14.5", "12.875", "1.25"],
@@ -174,7 +180,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.True(treated.Treated);
         Assert.Equal(SeededLengths, treated.LengthsAvailable);
 
-        Assert.Equal(["2x4", "2x4-treated"], provider.ActiveStock().Select(s => s.Id));
+        Assert.Equal(["2x4", "2x4-treated", "hardboard-1-4", "pegboard-1-4", "plywood-1-2", "plywood-1-4", "plywood-3-4"], provider.ActiveStock().Select(s => s.Id));
     }
 
     [DockerFact]
@@ -216,7 +222,8 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
 
         Assert.Equal("text NOT NULL", columns[("lumber_stock", "id")]);
         Assert.Equal("text NOT NULL", columns[("lumber_stock", "display_name")]);
-        Assert.Equal("numeric(8,4) NOT NULL", columns[("lumber_stock", "actual_thickness")]);
+        Assert.Equal("numeric(9,5) NOT NULL", columns[("lumber_stock", "actual_thickness")]);
+        Assert.Equal("text NOT NULL", columns[("lumber_stock", "kind")]);
         Assert.Equal("numeric(8,4) NOT NULL", columns[("lumber_stock", "actual_width")]);
         Assert.Equal("boolean NOT NULL", columns[("lumber_stock", "treated")]);
         Assert.Equal("boolean NOT NULL", columns[("lumber_stock", "retired")]);
@@ -225,7 +232,56 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("text NOT NULL", columns[("lumber_stock_lengths", "stock_id")]);
         Assert.Equal("numeric(8,4) NOT NULL", columns[("lumber_stock_lengths", "length")]);
 
-        Assert.Equal(16 + 7 + 2, columns.Count); // 16 tote columns, 7 stock, 2 lengths; nothing else
+        // CR-25's prices and links: nullable on the older tables (PE-D18), required on the new hardware table.
+        Assert.Equal("integer NULL", columns[("tote_models", "price_cents")]);
+        Assert.Equal("date NULL", columns[("tote_models", "price_checked_on")]);
+        Assert.Equal("text NULL", columns[("tote_models", "product_url")]);
+        Assert.Equal("integer NULL", columns[("lumber_stock_lengths", "price_cents")]);
+        Assert.Equal("date NULL", columns[("lumber_stock_lengths", "price_checked_on")]);
+        Assert.Equal("text NULL", columns[("lumber_stock_lengths", "shop_name")]);
+        Assert.Equal("text NULL", columns[("lumber_stock_lengths", "home_depot_url")]);
+        Assert.Equal("text NULL", columns[("lumber_stock_lengths", "lowes_url")]);
+        Assert.Equal("text NOT NULL", columns[("hardware_products", "id")]);
+        Assert.Equal("integer NULL", columns[("hardware_products", "box_size")]);
+        Assert.Equal("integer NOT NULL", columns[("hardware_products", "price_cents")]);
+        Assert.Equal("text NOT NULL", columns[("hardware_products", "home_depot_url")]);
+        Assert.Equal("text NOT NULL", columns[("hardware_products", "lowes_url")]);
+        Assert.Equal("date NOT NULL", columns[("hardware_products", "price_checked_on")]);
+        Assert.Equal("timestamp with time zone NOT NULL", columns[("hardware_products", "created_at")]);
+
+        Assert.Equal(16 + 3 + 8 + 2 + 5 + 7, columns.Count); // tote 16+3, stock 8, lengths 2+5, hardware 7; nothing else
+    }
+
+    [DockerFact]
+    public async Task CR23_AC6_RowsFromThePreviousReleaseReadAsBoardAfterTheMigration()
+    {
+        var connectionString = await postgres.CreateEmptyDatabaseAsync();
+        await using (var db = Context(connectionString))
+        {
+            // The database as the previous release left it: before the kind column.
+            await db.GetService<IMigrator>().MigrateAsync("20261207021816_InitialReferenceData");
+        }
+
+        // Written the way the previous release's code writes a stock: no kind column.
+        await Execute(connectionString, """
+            INSERT INTO lumber_stock (id, display_name, actual_thickness, actual_width, treated, retired)
+            VALUES ('2x6', '2x6', 1.5, 5.5, false, false);
+            INSERT INTO lumber_stock_lengths (stock_id, length) VALUES ('2x6', 96);
+            """);
+
+        await using (var db = Context(connectionString))
+            await db.Database.MigrateAsync();
+
+        var provider = Provider(connectionString);
+        Assert.Equal(StockKind.Board, provider.StockById("2x4")!.Kind);
+        Assert.Equal(StockKind.Board, provider.StockById("2x6")!.Kind);
+
+        // And the previous release's insert still works against the migrated table.
+        await Execute(connectionString, """
+            INSERT INTO lumber_stock (id, display_name, actual_thickness, actual_width, treated, retired)
+            VALUES ('2x8', '2x8', 1.5, 7.25, false, false);
+            """);
+        Assert.Equal(StockKind.Board, Provider(connectionString).StockById("2x8")!.Kind);
     }
 
     private static string Invariant(decimal value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);

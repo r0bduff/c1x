@@ -29,8 +29,8 @@ public class ToteWallValidationTests
     public void ST01_AC3_TheGoldenCasesWereLoaded()
     {
         // Guards against the file silently failing to copy (an empty theory passes).
-        Assert.Equal(27, ToteWallTestKit.CaseCount);
-        Assert.Equal(27, ToteWallTestKit.Cases().Count());
+        Assert.Equal(30, ToteWallTestKit.CaseCount);
+        Assert.Equal(30, ToteWallTestKit.Cases().Count());
     }
 
     [Theory]
@@ -299,8 +299,8 @@ public class ToteWallValidationTests
 
         static InMemoryReferenceDataProvider BoardsUpTo(decimal longest) => new(
             [InMemoryReferenceDataProvider.Greenmade27],
-            [InMemoryReferenceDataProvider.TwoByFour with { LengthsAvailable = [96m, longest] },
-                ToteWallTestKit.TwoByFourTreated with { LengthsAvailable = [96m, longest] }]);
+            [InMemoryReferenceDataProvider.TwoByFour with { LengthsAvailable = [96m, longest], Offers = InMemoryReferenceDataProvider.PricedAt(96m, longest) },
+                ToteWallTestKit.TwoByFourTreated with { LengthsAvailable = [96m, longest], Offers = InMemoryReferenceDataProvider.PricedAt(96m, longest) }]);
     }
 
     private static void AssertNumber(IReadOnlyList<InputDefinition> inputs, string key, string group, string label,

@@ -57,4 +57,17 @@ This story is complete when every configure response includes a board layout for
 - **Spares.** Add an extra board to the buy list (some sellers add 10%)? Proposed no; the shopping list story can add a line suggesting one.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `Plans.Core/Layout/BoardLayout.cs` holds the layout types and `BoardLayouter.Build(parts, reference)`: per cut stock sold in lengths, one board length (the shortest sold length that fits the longest part), identical parts cut together and ripped `floor((stock width + kerf) / (part width + kerf))` to a piece, then first-fit with the longest piece first (ties by part number, then part id), 1/8" kerf between pieces. `PlanEngine` runs it after a plan generates and sets `ConfigureResult.Layout` (null when invalid, so no layout). `ConfigureResponseDto` gains `boardLayout` (per stock: `boardLength`, `boardCount`, boards with their pieces and `leftover`) and `buyList` (stock, kind `board`, length, count); both are empty when `invalid`. `web/src/app/api/openapi.json` and `schema.ts` are regenerated, and the recorded tote-wall fixtures in `web/src/testing/fixtures/` are re-recorded with `C1X_RECORD_FIXTURES=1` (ToteWallFixtureTests asks for this when the response changes). No generator, controller or front-end code changed.
+
+**Choices the story left open.**
+- A "board" stock is one whose kind is `board` (EP-Plan-Engine/CR-23) and that is sold in lengths; sheets are left for ST-02. (Review: CR-23 gave sheets a 96" length too, so the kind is what keeps them out; `ST01_Req6_SheetsAreNotInTheLayout`.)
+- Pieces yield `parts` per piece: a rip's last piece carries the remainder (40 rails, 2 to a piece, 20 pieces; an odd count ends with a piece of 1).
+- A part wider than its stock (a plan bug) counts as 1 per piece; a part longer than any board throws `InvalidOperationException`, as the tote wall's `BoardLengthFeet` already does.
+- Stocks are listed in ordinal stock-id order, so the result never depends on part order.
+
+**Not done.**
+- (Done in review, once CR-22 merged in.) Each piece carries its part's `letter`, left out of the response when the plan declares none (the tote wall declares none yet); `ST01_Req5_EachPieceCarriesItsPartsLetter`.
+- The buy-list values were not added to `golden-cases.json` (golden cases are requirement files an agent doesn't edit). The tests assert the values from AC1, AC4 and AC9 against the golden cases' inputs, loaded by ID. Robert or the requirements agent can add `buyList` to TW-GC-01, 05 and 11 from those ACs.
+- The Questions (golden values, board ends, one length, spares) were built as proposed: no trim allowance, one length per stock, no spare. All three golden buy lists match the proposed values.
+
+**Tests.** `tests/Plans.Core.Tests/Layout/BoardLayoutTests.cs`: AC1 (TW-GC-01 buy list), AC2 (rails: 6 boards of 3 and one of 2, 2 parts each), AC3 (uprights alone; leftover = length minus pieces and kerfs; no board over its length for mixed test lengths), AC4 (TW-GC-11), AC5 (50/46/46/4), AC6 (same input twice), AC7 (TW-GC-08 is invalid, so no layout), AC9 (TW-GC-05, all 16 ft); plus Req 6 (reference parts left out) and a part too long. `tests/Plans.Api.Tests/BoardLayoutApiTests.cs`: AC8 (the OpenAPI document has `boardLayout` and `buyList`; the generated client compiles in the web build), the response carries both, and an invalid call returns both empty.

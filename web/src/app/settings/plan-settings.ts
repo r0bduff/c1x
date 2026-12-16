@@ -5,6 +5,9 @@ import { CatalogFacts } from './catalog-facts';
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
 type Values = Record<string, string>;
 
+/** The panel's heading; the shopping list's "Fix the problem under …" line names it (EP-Plan-Page/CR-12 req 8). */
+export const SETTINGS_HEADING = 'Settings';
+
 /** The engine's reserved catalogue value for "the person enters the sizes" (EP-Plan-Engine ST-04). */
 const CUSTOM = 'custom';
 /** The input types this panel draws. A repeating group has no control yet: no plan declares one. */
@@ -23,6 +26,7 @@ const DRAWN = new Set<PlanInput['type']>(['number', 'choice', 'bool', 'catalog-r
   styleUrl: './plan-settings.css',
 })
 export class PlanSettings {
+  protected readonly heading = SETTINGS_HEADING;
   readonly plan = input.required<PlanDetail>();
   readonly values = model<Values>({});
   /** The engine's text for a value, shown in its box in place of the value (`1 1/2` for `1.5`); + and − use the value. */

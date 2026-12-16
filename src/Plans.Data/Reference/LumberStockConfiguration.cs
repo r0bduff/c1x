@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Plans.Core.Reference;
 
 namespace Plans.Data.Reference;
 
@@ -13,9 +14,12 @@ internal sealed class LumberStockConfiguration : IEntityTypeConfiguration<Lumber
 
         stock.Property(s => s.Id).HasColumnName("id");
         stock.Property(s => s.DisplayName).HasColumnName("display_name");
-        stock.Property(s => s.ActualThickness).HasColumnName("actual_thickness").HasColumnType(Columns.Inches);
+        stock.Property(s => s.ActualThickness).HasColumnName("actual_thickness").HasColumnType(Columns.Thickness);
         stock.Property(s => s.ActualWidth).HasColumnName("actual_width").HasColumnType(Columns.Inches);
         stock.Property(s => s.Treated).HasColumnName("treated");
+        // Stored as text ("board" / "sheet"); rows from before CR-23 read as board (PE-D18).
+        stock.Property(s => s.Kind).HasColumnName("kind").HasDefaultValue(StockKind.Board)
+            .HasConversion(k => k == StockKind.Sheet ? "sheet" : "board", v => v == "sheet" ? StockKind.Sheet : StockKind.Board);
         stock.Property(s => s.Retired).HasColumnName("retired").HasDefaultValue(false);
         stock.Property(s => s.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
 
@@ -40,6 +44,12 @@ internal sealed class LumberStockLengthConfiguration : IEntityTypeConfiguration<
 
         length.Property(l => l.StockId).HasColumnName("stock_id");
         length.Property(l => l.Length).HasColumnName("length").HasColumnType(Columns.Inches);
+
+        length.Property(l => l.ShopName).HasColumnName("shop_name");
+        length.Property(l => l.PriceCents).HasColumnName("price_cents");
+        length.Property(l => l.HomeDepotUrl).HasColumnName("home_depot_url");
+        length.Property(l => l.LowesUrl).HasColumnName("lowes_url");
+        length.Property(l => l.PriceCheckedOn).HasColumnName("price_checked_on");
 
         length.HasData(ReferenceSeed.StockLengths);
     }

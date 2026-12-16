@@ -168,6 +168,9 @@ public sealed class ToteWallGeometry
     /// <summary>Clear width of one bay, upright to upright (TW-D6's <c>o</c>).</summary>
     public decimal BayOpening { get; }
 
+    /// <summary>Space between the tote's rim and each upright, one side: what the "Totes slide out" check reports.</summary>
+    public decimal RimToUpright => (BayOpening - Tote.RimWidth) / 2;
+
     /// <summary>Upright to the next upright, start to start (TW-D5).</summary>
     public decimal Pitch { get; }
 

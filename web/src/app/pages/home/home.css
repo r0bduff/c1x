@@ -138,6 +138,13 @@ app-parts-viewer.gone {
   touch-action: none; /* a finger on the handle resizes; it never scrolls the page */
 }
 
+/* While the build plays (CR-16) they are out of sight but keep their place, so nothing moves. */
+.handle.away,
+.hint.away {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .handle path {
   fill: none;
   stroke: var(--ink);
@@ -176,6 +183,18 @@ app-parts-viewer.gone {
   gap: var(--space-8);
   padding-top: var(--space-8);
   text-align: center;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-16);
+  /* Watch it build's words (CR-16) take the row above the caption and the button: the opener's lowest row can sit below
+     the fold of a 1280 x 800 screen, and the words must not. */
+  --watch-text: 1 1 100%;
+  --watch-text-order: -1;
 }
 
 .caption {

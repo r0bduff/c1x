@@ -186,4 +186,30 @@ public class ToteWallApiTests
             Assert.Equal(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(caseId)).OrderBy(p => p.Key), inputs.OrderBy(p => p.Key));
         }
     }
+
+    [Fact]
+    public async Task CR26_AC1_TheCommonSizesAreClosetDefaultGarageBasementWithTheirInputsAndLabels()
+    {
+        using var app = App();
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/tote-wall");
+
+        var sizes = plan.Items("commonSizes");
+        Assert.Equal(
+            [("Closet", "3 x 4, 12 totes", "3", "4"), ("Default", "4 x 5, 20 totes", "4", "5"),
+                ("Garage", "5 x 4, 20 totes", "5", "4"), ("Basement", "5 x 5, 25 totes", "5", "5")],
+            sizes.Select(s => (s.Str("name"), s.Str("label"), s.GetProperty("inputs").Str("bays"), s.GetProperty("inputs").Str("rows"))));
+    }
+
+    [Fact]
+    public async Task CR26_AC3_AConfiguredCeilingWarningCarriesItsFix_AndOtherChecksCarryNone()
+    {
+        using var app = App();
+        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure",
+            JsonSerializer.Serialize(new { inputs = ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-26")) }));
+
+        var checks = response.Items("checks");
+        var fix = checks.Single(c => c.Str("code") == "CEILING_EXCEEDED").GetProperty("fix");
+        Assert.Equal(("Drop a row", "4"), (fix.Str("label"), fix.GetProperty("inputs").Str("rows")));
+        Assert.All(checks.Where(c => c.Str("code") != "CEILING_EXCEEDED"), c => Assert.Equal(JsonValueKind.Null, c.GetProperty("fix").ValueKind));
+    }
 }
