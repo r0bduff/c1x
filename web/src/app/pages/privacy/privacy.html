@@ -1,0 +1,128 @@
+<main class="page-narrow text-page">
+  <header class="text-page-head">
+    <span class="type-label eyebrow">The fine print</span>
+    <h1 class="display display-xl">Privacy</h1>
+    <span class="text-page-meta">Last updated: {{ updated }}</span>
+    <p class="intro">C1X collects as little as it can. It has no accounts, and it doesn’t ask for your name or email.</p>
+    <nav class="jump-pills" aria-label="On this page">
+      <a class="jump-pill" routerLink="/privacy" fragment="collect">Collects</a>
+      <a class="jump-pill" routerLink="/privacy" fragment="not">Doesn’t collect</a>
+      <a class="jump-pill" routerLink="/privacy" fragment="cookies">Cookies</a>
+      <a class="jump-pill" routerLink="/privacy" fragment="services">Services</a>
+      <a class="jump-pill" routerLink="/privacy" fragment="keep">How long</a>
+      <a class="jump-pill" routerLink="/privacy" fragment="your-data">Your data</a>
+      <a class="jump-pill" routerLink="/privacy" fragment="children">Children</a>
+      <a class="jump-pill" routerLink="/privacy" fragment="changes">Changes</a>
+      <a class="jump-pill" routerLink="/privacy" fragment="contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="text-page-section" id="collect" aria-labelledby="collect-h">
+    <h2 id="collect-h">What C1X collects</h2>
+    <p>A share link only holds your plan’s settings, like the number of bays and rows, in the link itself. Nothing about you is stored when you share one.</p>
+    <app-draft-section [sample]="true">
+      <ng-template>
+        <ul class="text-list">
+          <li>Your email address, if you save a build, ask for a PDF or join the email list.</li>
+          <li>The size settings of a build you save (bays, rows, gap, tote, mounting and the other options), so the link it emails you opens that build.</li>
+          <li>If you buy a plan, Stripe passes C1X your email address and the order, so the plan unlocks for you.</li>
+        </ul>
+      </ng-template>
+    </app-draft-section>
+    <app-draft-section [sample]="true">
+      <ng-template>
+        <p>Your email address is used only for what you asked for. You join the email list only if you opt in, and every list email has a one-click unsubscribe link.</p>
+      </ng-template>
+    </app-draft-section>
+  </section>
+
+  <section class="text-page-section" id="not" aria-labelledby="not-h">
+    <h2 id="not-h">What C1X doesn’t collect</h2>
+    <ul class="text-list">
+      <li>No accounts, so no passwords and no profiles.</li>
+      <li>No tracking across other sites, so a Do Not Track setting doesn’t change how C1X works.</li>
+      <li>No advertising cookies.</li>
+      <li>No selling your information.</li>
+    </ul>
+  </section>
+
+  <section class="text-page-section" id="cookies" aria-labelledby="cookies-h">
+    <h2 id="cookies-h">Cookies and store links</h2>
+    <p>C1X uses no advertising cookies. What the analytics tool does is under Analytics, below.</p>
+    <p>Links to stores and share buttons take you to other sites. Their privacy policies apply there.</p>
+    <app-draft-section [sample]="true">
+      <ng-template>
+        <p>Shopping lists link to Home Depot and Lowe’s, and the tote line links to Costco. Clicking a store link takes you to that store, which sets its own cookies (that’s how it knows to credit C1X) and has its own privacy policy. C1X keeps no record of your clicks.</p>
+      </ng-template>
+    </app-draft-section>
+  </section>
+
+  <section class="text-page-section" id="services" aria-labelledby="services-h">
+    <h2 id="services-h">Services C1X uses</h2>
+    <h3>Hosting and server logs</h3>
+    <p>Hosted on a server I run, behind Cloudflare. Server logs are kept for 60 days. Like most sites, the server records basic request details, such as IP address, browser type and pages visited, to run and protect the site.</p>
+    <h3>Fonts</h3>
+    <p>Fonts load from Google Fonts, so Google sees your IP address when a page loads.</p>
+    <h3>Analytics</h3>
+    <p>I count visits with Umami, which runs on my own server at stats.cutonce.build. It sets no cookies and doesn't follow you to other sites. It also makes heat maps of where people click and scroll on a page, so I can find what's confusing and fix it. It doesn't record visits or what you type. C1X uses no advertising cookies.</p>
+    <app-draft-section [sample]="true">
+      <ng-template>
+        <div class="group">
+          <h3>Payments</h3>
+        <p>Stripe sells paid plans for C1X, through Stripe Managed Payments, so Stripe is the seller of record. It takes the payment, charges any sales tax and sends the receipt under its own privacy policy, and C1X never sees your card number.</p>
+        </div>
+      </ng-template>
+    </app-draft-section>
+    <app-draft-section [sample]="true">
+      <ng-template>
+        <div class="group">
+          <h3>Email</h3>
+        <p>Emails are sent through an email service, which stores the addresses for C1X and handles confirmations and unsubscribes.</p>
+        </div>
+      </ng-template>
+    </app-draft-section>
+  </section>
+
+  <section class="text-page-section" id="keep" aria-labelledby="keep-h">
+    <h2 id="keep-h">How long it’s kept</h2>
+    <ul class="text-list">
+      <li>Server logs: 60 days.</li>
+    </ul>
+    <app-draft-section [sample]="true">
+      <ng-template>
+        <ul class="text-list">
+          <li>Saved builds: until you ask for them to be deleted.</li>
+          <li>Plan-ready requests: until that plan’s email goes out.</li>
+          <li>Purchases: as long as the plan needs to stay unlocked for you, and as Stripe’s policy says for its records.</li>
+        </ul>
+      </ng-template>
+    </app-draft-section>
+  </section>
+
+  <section class="text-page-section" id="your-data" aria-labelledby="your-data-h">
+    <h2 id="your-data-h">Your data</h2>
+    <p>Questions about your data? Email <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
+    <app-draft-section [sample]="true">
+      <ng-template>
+        <p>To see what C1X holds about you, or to have it deleted, email <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a> from the address you used.</p>
+      </ng-template>
+    </app-draft-section>
+  </section>
+
+  <section class="text-page-section" id="children" aria-labelledby="children-h">
+    <h2 id="children-h">Children</h2>
+    <p>C1X is not meant for children under 13.</p>
+    <app-draft-section [sample]="true">
+      <ng-template>
+        <p>C1X doesn’t knowingly collect their email addresses. If you think a child has sent one, email <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a> and it will be deleted.</p>
+      </ng-template>
+    </app-draft-section>
+  </section>
+
+  <section class="text-page-section" id="changes" aria-labelledby="changes-h">
+    <h2 id="changes-h">Changes</h2>
+    <p>If this policy changes, the date at the top changes with it, and the new version applies from that date.</p>
+  </section>
+
+  <app-contact-section />
+</main>

@@ -1,0 +1,29 @@
+<main class="page-narrow resend">
+  <p class="type-label eyebrow">Bought a plan?</p>
+  <h1 class="display">Resend my unlock link</h1>
+  <p class="lead">No account needed: the link in your receipt email opens your plan. Lost it? Enter the email you used at checkout and we'll send it again.</p>
+
+  <section class="card" aria-labelledby="rs-h">
+    <h2 id="rs-h">Send it again</h2>
+    @if (!sent()) {
+      <form (submit)="send($event)">
+        <div class="field">
+          <label for="rs-email">Email you used at checkout</label>
+          <input id="rs-email" class="input" type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="rs-help">
+          <p id="rs-help" class="hint">It only goes to the address that bought the plan.</p>
+        </div>
+        <button type="submit" class="btn btn-orange">Send it again</button>
+      </form>
+    } @else {
+      <p role="status" class="done">If that address bought a plan here, its unlock link is on the way. It can take a few minutes, and it sometimes lands in spam or promotions.</p>
+    }
+  </section>
+
+  <section class="more" aria-labelledby="rs-more">
+    <h2 id="rs-more">Still nothing?</h2>
+    <p>Email <a class="address" href="mailto:support@cutonce.build">support&#64;cutonce.build</a> with the plan's name and roughly when you bought it. Not sure which email you used? Try each one here. Only the right one gets a link.</p>
+    <p>Want a refund instead? Within 30 days of buying, email that same address for a full refund.</p>
+  </section>
+
+  <p><a class="back" routerLink="/plans">Back to all plans</a></p>
+</main>
