@@ -54,7 +54,7 @@ public static class ShoppingListBuilder
         {
             var spec = reference.GetStock(buy.Stock);
             var offer = Priced(planId, $"stock \"{buy.Stock}\" at {buy.Length}\"", spec.Offers.GetValueOrDefault(buy.Length));
-            materials.Add(new(buy.Stock, offer.Name ?? spec.DisplayName, UseOf(buy.Stock), buy.Count, ShoppingUnit.Each, offer.PriceCents, offer.Links));
+            materials.Add(new(LumberId(buy), offer.Name ?? spec.DisplayName, UseOf(buy.Stock), buy.Count, ShoppingUnit.Each, offer.PriceCents, offer.Links));
         }
 
         foreach (var item in result.Hardware)
@@ -84,6 +84,9 @@ public static class ShoppingListBuilder
 
         return new(groups);
     }
+
+    /// <summary>Stock and length in inches (<c>2x4@96</c>): a typed price belongs to one item, not every length of a stock (DF-006).</summary>
+    public static string LumberId(BuyLine buy) => $"{buy.Stock}@{buy.Length.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)}";
 
     private static Offer Priced(string planId, string what, Offer? offer) =>
         offer is { PriceCents: > 0, Links.Count: > 0 }

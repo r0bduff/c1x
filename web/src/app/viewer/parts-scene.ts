@@ -30,13 +30,14 @@ const START_ANGLE = -0.5;
 const SWAY = 0.25; // radians either side of the start angle
 const SWAY_RATE = 0.5; // radians per second of the sway's own cycle
 const TURN_LIMIT = 0.6; // radians either side, from drags and scrolling together
-const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2 };
+const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2, top: 0 };
 const DIMENSIONS: Dimension[] = ['width', 'height', 'depth'];
 // Which dimension lines each view shows (ST-09): the ones that lie across the view, not along the line of sight.
 const SHOWN: Record<ViewerPreset, Dimension[]> = {
   iso: DIMENSIONS,
   front: ['width', 'height'],
   side: ['depth', 'height'],
+  top: ['width', 'depth'],
 };
 
 interface DrawnLine {
@@ -256,7 +257,9 @@ export function createPartsScene(
     model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
     // Pull back far enough to keep the whole build in frame at any aspect ratio (narrow screens pull back).
     const dist = cameraDistance(f.radius, camera.aspect);
-    camera.position.set(0, f.centre.y + dist * 0.29, dist);
+    // The top view looks nearly straight down (a little forward, so the camera's up stays defined).
+    if (view === 'top') camera.position.set(0, f.centre.y + dist * 0.98, dist * 0.2);
+    else camera.position.set(0, f.centre.y + dist * 0.29, dist);
     camera.lookAt(0, f.centre.y, 0);
   }
 

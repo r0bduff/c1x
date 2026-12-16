@@ -292,7 +292,7 @@ export class PartsViewer {
       // test turns the model to a preset with this event ('iso', 'front' or 'side').
       this.canvas().nativeElement.addEventListener('c1x:set-view', (e) => {
         const preset = (e as CustomEvent<ViewerPreset>).detail;
-        if (['iso', 'front', 'side'].includes(preset)) this.setView(preset);
+        if (['iso', 'front', 'side', 'top'].includes(preset)) this.setView(preset);
       });
       // For browser tests only: says where a part is on screen, so a test can tap it (ST-10).
       this.canvas().nativeElement.addEventListener('c1x:locate', (e) => {

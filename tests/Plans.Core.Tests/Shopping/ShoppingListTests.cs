@@ -14,6 +14,30 @@ public class ShoppingListTests
 
     private static ShoppingList Shopping(ConfigureResult result) => result.Shopping ?? throw new InvalidOperationException("no shopping list");
 
+    private static IReadOnlyList<string> LumberIds(string goldenId) =>
+        Shopping(ToteWallTestKit.Configure(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(goldenId)))).Groups[0].Lines.Select(l => l.Id).ToList();
+
+    [Fact]
+    public void DF006_AC1_TheSameStockAtAnotherBoardLengthGetsAnotherLineId()
+    {
+        var eightFoot = LumberIds("TW-GC-01");
+        var sixteenFoot = LumberIds("TW-GC-05");
+
+        Assert.Contains("2x4@96", eightFoot);
+        Assert.Contains("2x4@192", sixteenFoot);
+        Assert.DoesNotContain("2x4@192", eightFoot);
+    }
+
+    [Fact]
+    public void DF006_AC2_EveryLineIdInOneListIsUnique()
+    {
+        foreach (var id in new[] { "TW-GC-01", "TW-GC-05" })
+        {
+            var ids = LumberIds(id);
+            Assert.Equal(ids.Count, ids.Distinct().Count());
+        }
+    }
+
     [Fact]
     public void CR25_AC1_TheMaterialsLinesAreTheBuyListThenTheHardware()
     {
@@ -23,7 +47,7 @@ public class ShoppingListTests
         Assert.Equal("materials", materials.Key);
         Assert.Equal("Lumber and hardware", materials.Title);
         Assert.Equal(
-            result.Layout!.BuyList.Select(b => (b.Stock, b.Count)).Concat([("screw-3in", 1), ("screw-2-5in", 2)]),
+            result.Layout!.BuyList.Select(b => (ShoppingListBuilder.LumberId(b), b.Count)).Concat([("screw-3in", 1), ("screw-2-5in", 2)]),
             materials.Lines.Select(l => (l.Id, l.Quantity)));
         Assert.Equal([ShoppingUnit.Each, ShoppingUnit.Each, ShoppingUnit.Box, ShoppingUnit.Box], materials.Lines.Select(l => l.Unit));
     }
