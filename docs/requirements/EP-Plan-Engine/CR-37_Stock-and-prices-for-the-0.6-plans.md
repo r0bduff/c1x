@@ -24,7 +24,7 @@ The `2x4`, `2x4-treated` and sheet rows, their prices, the `screw-3in`, `screw-2
 This change is complete when every stock id and hardware code the three plans' ST-01 and ST-02 name has a seeded row with a price, the migration applies on an empty database and on the 0.5.0 database, and nothing already seeded changes.
 
 ## Verified when
-1. On UAT, the reference data endpoint lists `4x4`, `1x2`, `1x6-cedar`, `2x2-cedar`, `1x2-cedar` and `polycarbonate-8mm` with prices, and the polycarbonate row says it is glazing.
+1. On UAT, the reference data endpoint lists `4x4`, `1x2`, `cedar-1x6`, `cedar-2x2`, `cedar-1x2` and `polycarbonate-8mm` with prices, and the polycarbonate row says it is glazing.
 2. The tote wall's shopping list and prices are unchanged.
 
 ## Requirements
@@ -33,15 +33,15 @@ This change is complete when every stock id and hardware code the three plans' S
    |---|---|---|---|---|
    | `4x4` | 4x4 (untreated pine) | 3 1/2 × 3 1/2 | no | workbench feet (FC-D25) |
    | `1x2` | 1x2 (untreated pine) | 3/4 × 1 1/2 | no | workbench bands (FC-D25) |
-   | `1x6-cedar` | 1x6 cedar | 3/4 × 5 1/2 | no | cold frame front, back and sides |
-   | `2x2-cedar` | 2x2 cedar | 1 1/2 × 1 1/2 | no | cold frame posts, rafters and lid frames |
-   | `1x2-cedar` | 1x2 cedar | 3/4 × 1 1/2 | no | cold frame lid pulls |
+   | `cedar-1x6` | 1x6 cedar | 3/4 × 5 1/2 | no | cold frame front, back and sides |
+   | `cedar-2x2` | 2x2 cedar | 1 1/2 × 1 1/2 | no | cold frame posts, rafters and lid frames |
+   | `cedar-1x2` | 1x2 cedar | 3/4 × 1 1/2 | no | cold frame lid pulls |
    Cedar is rot-resistant untreated wood, so `Treated` stays false.
 2. **Glazing sheet.** `polycarbonate-8mm`, "8 mm twin-wall polycarbonate", kind `sheet`, clear, actual thickness 0.3125 in (8 mm is 0.315; the trade calls it 5/16), 48 × 96 in, `Glazing` true. Its flutes run along its 96 in length, so panels laid unturned keep the flutes down the slope (EP-Cut-Optimizer ST-02).
 3. **Hardware items** (CR-25 shape: code, box size or none, price guess, Home Depot and Lowe's search links). The codes are the ones the plans' ST-02 cards use; a plan card that still names a placeholder code changes to these.
    | Code | What | Sold as | For |
    |---|---|---|---|
-   | `wood-glue` | Wood glue, 8 fl oz | bottle | power wall, workbench |
+   | `wood-glue` | Waterproof wood glue, 8 fl oz | bottle | power wall, workbench, cold frame (one glue suits indoors and out) |
    | `wood-screw-1-5-8in` | #8 × 1 5/8 in wood screws | box of 100 | power wall, workbench |
    | `wood-screw-1-1-4in` | #8 × 1 1/4 in wood screws | box of 100 | power wall |
    | `wood-screw-2in` | #8 × 2 in flat-head wood screws | box of 100 | workbench |
@@ -49,22 +49,21 @@ This change is complete when every stock id and hardware code the three plans' S
    | `structural-screw-5in` | 1/4 × 5 in structural wood screws | box of 25 | workbench |
    | `brad-1-1-4in` | 18 ga × 1 1/4 in brads | box of 1,000 | workbench |
    | `saw-bolt` | 5/16 × 3 in hex bolt with two flat washers and a nylon lock nut | piece (priced as the set) | workbench miter saw |
-   | `exterior-wood-glue` | Exterior wood glue, 8 fl oz | bottle | cold frame |
-   | `ext-screw-1-1-4in` | 1 1/4 in exterior wood screws | box of 100 | cold frame |
-   | `ext-screw-1-5-8in` | 1 5/8 in exterior wood screws | box of 100 | cold frame |
-   | `ext-screw-2-1-2in` | 2 1/2 in exterior wood screws | box of 100 | cold frame |
-   | `ext-screw-3in` | 3 in exterior wood screws | box of 100 | cold frame |
-   | `poly-screw-10x1-1-4in` | #10 × 1 1/4 in washer-head polycarbonate screws with EPDM washers | box of 50 | cold frame glazing |
-   | `t-hinge-4in` | 4 in galvanized T-strap hinge | piece | cold frame lids |
-   | `tie-plate-3x5in` | Galvanized tie plate, about 3 × 5 in | piece | cold frame lid joints |
-   | `end-tape-solid-8mm` | Solid end tape for 8 mm polycarbonate | roll | cold frame glazing, top edge |
-   | `end-tape-vented-8mm` | Vented end tape for 8 mm polycarbonate | roll | cold frame glazing, bottom edge |
-   | `weatherstrip-3-8in` | Closed-cell foam weatherstrip, 3/8 in wide | roll | cold frame lid seal |
+   | `exterior-screw` | #8 × 1 5/8 in exterior screws | box of 100 | cold frame box (FR-D24) |
+   | `exterior-screw-3in` | #10 × 3 in exterior screws | box of 50 | cold frame rafters and lid frames (FR-D24) |
+   | `exterior-screw-3-4in` | #8 × 3/4 in exterior pan-head screws | box of 100 | cold frame tie plates (FR-D11) |
+   | `glazing-screw` | #10 × 1 1/4 in washer-head polycarbonate screws with EPDM washers | box of 50 | cold frame glazing (FR-D8) |
+   | `strap-hinge` | 4 in galvanized T-strap hinge, with screws | piece | cold frame lids (FR-D24) |
+   | `tie-plate` | Galvanized tie plate, about 3 × 5 in | piece | cold frame hold-down (FR-D11) |
+   | `glazing-tape-solid` | Solid polycarbonate end tape | roll | cold frame glazing top edges |
+   | `glazing-tape-vented` | Vented polycarbonate end tape | roll | cold frame glazing bottom edges |
+   | `foam-weatherstrip` | Closed-cell foam weatherstrip, 3/8 in wide | roll | cold frame lid seal (FR-D11) |
+   A row sold by the roll has its box size in feet, the length of the roll priced (for example 17 for a 17 ft roll of weatherstrip); a plan lists it in whole feet (unit `ft`), and the shopping list's box rounding turns those feet into rolls the same way it turns screws into boxes. The cold frame's codes and sizes are confirmed by its ST-02 (EP-Cold-Frame, 2026-12-16).
    The 3 in construction screws (`screw-3in`) and the stud screw (`wall-screw`) already exist and aren't added again.
 4. **Wall screw searches.** `wall-screw`'s Home Depot and Lowe's searches become "1/4 x 3 1/2 in flat head structural screws", since the power wall needs flat heads and they suit the tote wall too. This is a new price guess in the same migration, as CR-25 allows; its id, box size and price stay.
 5. **Prices.** Every new row has a price guess in cents and the date checked, like CR-25: guesses linked to the stores' searches, never quotes. Cedar and polycarbonate are priced per piece at 8 ft and per 4 × 8 sheet.
 6. **One migration.** All rows go in one migration, `ZeroSixStock`, after 0.5.0's. Nothing seeded before changes (a correction is a new row and a retired old row, as ReferenceSeed says).
-7. **API.** Stock rows in the reference data gain `glazing`. The OpenAPI document and the generated client follow.
+7. **API.** Stock rows in the reference data gain `glazing`, and shopping list lines gain the unit `ft` for items sold by the roll (Req 3). The OpenAPI document and the generated client follow.
 8. Not in this change: pressure-treated sizes other than the 2x4, metal or composite stock, the 0.8 and 0.9 plans' materials, and any plan's quantities.
 
 ## Assumptions
