@@ -73,6 +73,23 @@ h3 {
 table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed; /* every group's table has the same columns */
+}
+
+th:nth-child(1) {
+  width: 64px;
+}
+
+th:nth-child(3) {
+  width: 128px;
+}
+
+th:nth-child(4) {
+  width: 120px;
+}
+
+th:nth-child(5) {
+  width: 160px;
 }
 
 th {
@@ -91,7 +108,7 @@ td {
 }
 
 .qty,
-.total {
+td.total {
   font: 500 14px/20px var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
@@ -191,7 +208,7 @@ td.total {
 
   tr {
     display: grid;
-    grid-template-columns: auto auto 1fr;
+    grid-template-columns: 3.5em 112px 1fr;
     grid-template-areas:
       'item  item  item'
       'qty   price total'

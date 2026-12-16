@@ -52,7 +52,7 @@
               <td class="total">{{ money(l.quantity * state.priceOf(l)) }}</td>
               <td class="link">
                 @if (link(l); as k) {
-                  <a [href]="k.url" target="_blank" rel="sponsored noopener">{{ k.name }} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+                  <a [href]="k.url" target="_blank" rel="sponsored noopener">{{ k.name }}&nbsp;<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
                 }
               </td>
             </tr>

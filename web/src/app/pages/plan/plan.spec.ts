@@ -599,7 +599,7 @@ describe('PlanPage', () => {
     const priceBox = (item: string) => el.querySelector<HTMLInputElement>(`app-shopping-list input[aria-label^="Price each, ${item}"]`)!;
     const links = () => [...el.querySelectorAll<HTMLAnchorElement>('app-shopping-list td.link a')].map((a) => a.getAttribute('href'));
     const estimate = () => clean(el.querySelector('app-shopping-list .amount')!);
-    const bar = () => el.querySelector('.bar');
+    const bar = () => el.querySelector('.estimate-bar');
     const inCents = (cents: number) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     /** Types a price into its box and leaves it. */
     function price(box: HTMLInputElement, text: string) {
@@ -633,7 +633,7 @@ describe('PlanPage', () => {
         g.lines.forEach((l, j) => {
           const cells = [...lines[j].children];
           expect(clean(cells[0])).toBe(String(l.quantity));
-          expect(clean(cells[1])).toBe(l.use ? `${l.item} ${l.use}` : l.item);
+          expect(clean(cells[1])).toBe(l.use ? l.item + l.use : l.item); // two block lines, so no space between them in the text
           expect((cells[2].querySelector('input') as HTMLInputElement).value).toBe((l.priceEach / 100).toFixed(2));
           expect(clean(cells[3])).toBe(inCents(l.quantity * l.priceEach));
           const link = cells[4].querySelector('a')!;
@@ -739,37 +739,42 @@ describe('PlanPage', () => {
     });
 
     it('CR12_AC7 the bar shows once the model has scrolled off, and hides while a size input has focus', async () => {
-      let seen: (entries: unknown[]) => void = () => {};
+      // The viewer watches itself too: the callback to use is the one watching the model section.
+      const watched: { callback: (entries: unknown[]) => void; target: Element }[] = [];
       vi.stubGlobal(
         'IntersectionObserver',
         class {
-          constructor(callback: (entries: unknown[]) => void) {
-            seen = callback;
+          constructor(private callback: (entries: unknown[]) => void) {}
+          observe(target: Element): void {
+            watched.push({ callback: this.callback, target });
           }
-          observe(): void {}
           disconnect(): void {}
         },
       );
       await open('/tote-wall');
       answer('tote-wall');
-      expect(bar()!.classList).not.toContain('shown'); // the model is still in view
+      const seen = (bottom: number) => {
+        const model = watched.find((w) => w.target.classList.contains('model'))!;
+        model.callback([{ isIntersecting: false, boundingClientRect: { bottom } }]);
+        harness.detectChanges();
+      };
+      const shown = () => bar()!.classList.contains('shown');
+      expect(shown()).toBe(false); // the model is still in view
 
-      seen([{ isIntersecting: false, boundingClientRect: { bottom: -20 } }]);
-      harness.detectChanges();
-      expect(bar()!.classList).toContain('shown');
+      seen(-20);
+      expect(shown()).toBe(true);
 
       const input = el.querySelector<HTMLInputElement>('app-plan-settings input')!;
       input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
       harness.detectChanges();
-      expect(bar()!.classList).not.toContain('shown');
+      expect(shown()).toBe(false);
 
       input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
       harness.detectChanges();
-      expect(bar()!.classList).toContain('shown');
+      expect(shown()).toBe(true);
 
-      seen([{ isIntersecting: false, boundingClientRect: { bottom: 900 } }]); // below the model, not past it
-      harness.detectChanges();
-      expect(bar()!.classList).not.toContain('shown');
+      seen(900); // below the model, not past it
+      expect(shown()).toBe(false);
     });
 
     it('CR12_AC8 a response with no shopping draws no list and no bar', async () => {

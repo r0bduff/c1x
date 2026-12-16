@@ -74,7 +74,7 @@
         <!-- Checks (.checks, ST-05) go after the settings. -->
         @if (shopping(); as shop) {
           @if (!stale()) {
-            <div class="bar" [class.shown]="pastModel() && !typing()">
+            <div class="estimate-bar" [class.shown]="pastModel() && !typing()">
               <span class="bar-what">
                 <span class="type-label">Your estimate</span>
                 <strong class="bar-amount">{{ shoppingState.estimateText(shop) }}</strong>
