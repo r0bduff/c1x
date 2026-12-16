@@ -523,6 +523,7 @@ export interface components {
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
+            released: boolean;
             inputs: components["schemas"]["InputDto"][];
             groups: components["schemas"]["InputGroupDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
@@ -553,6 +554,7 @@ export interface components {
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
+            released: boolean;
         };
         PlanViewDto: {
             id: string;

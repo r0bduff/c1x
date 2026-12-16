@@ -23,6 +23,7 @@ const plan = (id: string, status: PlanSummary['status'] = 'live'): PlanSummary =
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',
+  released: true,
 });
 
 @Component({ template: '' })

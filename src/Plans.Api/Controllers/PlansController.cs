@@ -15,7 +15,7 @@ namespace Plans.Api.Controllers;
 [Route("api/v1/plans")]
 public class PlansController(IPlanCatalog catalog, IReferenceDataProvider referenceData, PlanEngine engine) : ControllerBase
 {
-    /// <summary>Every live plan (latest version) and every announced one, ordered by position.</summary>
+    /// <summary>Every served plan (latest version), ordered by position: released ones only, unless UAT shows the rest (CR-20).</summary>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<PlanSummaryDto>>(StatusCodes.Status200OK, "application/json")]
     public ActionResult<IReadOnlyList<PlanSummaryDto>> List() =>

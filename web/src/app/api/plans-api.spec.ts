@@ -19,6 +19,7 @@ const summary: PlanSummary = {
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',
+  released: true,
 };
 
 const detail: PlanDetail = {

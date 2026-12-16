@@ -48,7 +48,8 @@ public class PlanCatalogTests
     public void ST05_Req4_ListHasTheLatestOfEachPlanOrderedById()
     {
         var catalog = new PlanCatalog(
-            [new StubPlan("zebra-rack", 1), new TestShelfPlan(1), new StubPlan("alpha-bin", 2), new StubPlan("alpha-bin", 1), new TestShelfPlan(2)]);
+            [new StubPlan("zebra-rack", 1), new TestShelfPlan(1), new StubPlan("alpha-bin", 2), new StubPlan("alpha-bin", 1), new TestShelfPlan(2)],
+            showUnreleased: true);
 
         Assert.Equal(["alpha-bin@2", "test-shelf@2", "zebra-rack@1"], catalog.List().Select(p => p.Identity.ToString()));
     }
@@ -140,7 +141,7 @@ public class PlanCatalogTests
     [InlineData("tote-wall")]
     [InlineData("tote-wall-2")]
     public void ST05_Req1_KebabCaseIdsAreAccepted(string id) =>
-        Assert.NotNull(new PlanCatalog([new StubPlan(id, 1)]).Get(id));
+        Assert.NotNull(new PlanCatalog([new StubPlan(id, 1)], showUnreleased: true).Get(id));
 
     [Theory]
     [InlineData(0)]
