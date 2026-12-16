@@ -29,6 +29,7 @@ describe('PlanPage', () => {
   let el: HTMLElement;
 
   beforeEach(() => {
+    localStorage.clear(); // the shopping list keeps its store and prices there (CR-12)
     // jsdom has none. The viewer never counts as on screen, so nothing is drawn here.
     vi.stubGlobal(
       'IntersectionObserver',
@@ -111,16 +112,17 @@ describe('PlanPage', () => {
       '×',
       'Copy link',
       '×',
+      'Home Depot', // the shopping list's store switch (CR-12)
+      "Lowe's",
     ]);
   });
 
-  it('CR09_AC2 no Save design button and no Shopping list card or outline', async () => {
+  it('CR09_AC2 no Save design button and no greyed Shopping list outline (the real list is CR-12)', async () => {
     await open('/tote-wall');
     answer('tote-wall');
 
     expect([...el.querySelectorAll('button')].map(clean)).not.toContain('Save design');
-    expect(el.querySelector('section.shopping, .outline')).toBeNull();
-    expect([...el.querySelectorAll('h2')].map(clean)).not.toContain('Shopping list');
+    expect(el.querySelector('.outline')).toBeNull();
   });
 
   it('CR09_AC3 no text on the page says "coming soon" or "coming in the next release"', async () => {
@@ -585,6 +587,202 @@ describe('PlanPage', () => {
       }
       expect(url()).toBe('/tote-wall?bays=2');
       expect(history.length).toBe(entries);
+    });
+  });
+
+  describe('CR-12 shopping list and estimate', () => {
+    const invalid = invalidJson as unknown as ConfigureResponse;
+    const shop = build.shopping!;
+    const configure = '/api/v1/plans/tote-wall/configure';
+    const tables = () => [...el.querySelectorAll('app-shopping-list table')];
+    const rows = (table: Element) => [...table.querySelectorAll('tbody tr')];
+    const priceBox = (item: string) => el.querySelector<HTMLInputElement>(`app-shopping-list input[aria-label^="Price each, ${item}"]`)!;
+    const links = () => [...el.querySelectorAll<HTMLAnchorElement>('app-shopping-list td.link a')].map((a) => a.getAttribute('href'));
+    const estimate = () => clean(el.querySelector('app-shopping-list .amount')!);
+    const bar = () => el.querySelector('.estimate-bar');
+    const inCents = (cents: number) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    /** Types a price into its box and leaves it. */
+    function price(box: HTMLInputElement, text: string) {
+      box.value = text;
+      box.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+    }
+    /** A fresh page, as after a reload: nothing is kept but the browser's storage. */
+    async function reload() {
+      http.verify();
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: ':planId', component: PlanPage }])],
+      });
+      http = TestBed.inject(HttpTestingController);
+      await open('/tote-wall');
+      answer('tote-wall');
+    }
+
+    it('CR12_AC1 one table per group shows its lines in order with quantity, item, use, price, line total and link', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+
+      expect(tables()).toHaveLength(shop.groups.length);
+      expect([...el.querySelectorAll('app-shopping-list h3')].map(clean)).toEqual(
+        shop.groups.map((g) => (g.note ? `${g.title} · ${g.note}` : g.title)),
+      );
+      shop.groups.forEach((g, i) => {
+        const lines = rows(tables()[i]);
+        expect(lines).toHaveLength(g.lines.length);
+        g.lines.forEach((l, j) => {
+          const cells = [...lines[j].children];
+          expect(clean(cells[0])).toBe(String(l.quantity));
+          expect(clean(cells[1])).toBe(l.use ? l.item + l.use : l.item); // two block lines, so no space between them in the text
+          expect((cells[2].querySelector('input') as HTMLInputElement).value).toBe((l.priceEach / 100).toFixed(2));
+          expect(clean(cells[3])).toBe(inCents(l.quantity * l.priceEach));
+          const link = cells[4].querySelector('a')!;
+          expect(link.getAttribute('href')).toBe(l.links.find((k) => k.store === 'home-depot')?.url ?? l.links[0].url);
+          expect(link.getAttribute('target')).toBe('_blank');
+          expect(clean(link)).toContain('(opens in a new tab)');
+        });
+      });
+      expect(el.querySelector('app-shopping-list input')!.getAttribute('inputmode')).toBe('decimal');
+    });
+
+    it("CR12_AC2 Lowe's switches every link, and the choice is still there on a fresh page", async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+      const lowes = [...el.querySelectorAll<HTMLButtonElement>('.segmented button')].find((b) => clean(b) === "Lowe's")!;
+      lowes.click();
+      harness.detectChanges();
+
+      expect(lowes.getAttribute('aria-pressed')).toBe('true');
+      shop.groups.flatMap((g) => g.lines).forEach((l, i) => {
+        expect(links()[i]).toBe(l.links.find((k) => k.store === 'lowes')?.url ?? l.links[0].url);
+      });
+      expect(localStorage.getItem('c1x-store')).toBe('lowes');
+
+      await reload();
+      expect(clean(el.querySelector('.segmented [aria-pressed="true"]')!)).toBe("Lowe's");
+      expect(links()[0]).toBe(shop.groups[0].lines[0].links.find((k) => k.store === 'lowes')!.url);
+    });
+
+    it('CR12_AC3 a price set to 0 gives a $0.00 line, a lower estimate, and survives a reload', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+      const first = shop.groups[0].lines[0];
+      expect(estimate()).toBe('About $142');
+
+      price(priceBox(first.item), '0');
+
+      expect(clean(rows(tables()[0])[0].children[3])).toBe('$0.00');
+      expect(estimate()).toBe(`About $${Math.round((shop.estimate - first.quantity * first.priceEach) / 100)}`);
+      expect(clean(el.querySelector('.bar-amount')!)).toBe(estimate());
+      expect(JSON.parse(localStorage.getItem('c1x-prices')!)).toEqual({ [first.id]: 0 });
+
+      await reload();
+      expect(priceBox(first.item).value).toBe('0.00');
+
+      // "Reset prices" puts the server's guess back.
+      el.querySelector<HTMLButtonElement>('.reset')!.click();
+      harness.detectChanges();
+      expect(priceBox(first.item).value).toBe((first.priceEach / 100).toFixed(2));
+      expect(estimate()).toBe('About $142');
+      expect(el.querySelector('.reset')).toBeNull();
+    });
+
+    it('CR12_AC3 a price that is not dollars and cents is put back', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+      const first = shop.groups[0].lines[0];
+      const box = priceBox(first.item);
+      price(box, 'cheap');
+      expect(box.value).toBe((first.priceEach / 100).toFixed(2));
+      expect(localStorage.getItem('c1x-prices')).toBeNull();
+    });
+
+    it("CR12_AC4 with no edits the estimate is the response's, in whole dollars, in the table and the bar", async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+
+      const dollars = `About $${Math.round(shop.estimate / 100)}`;
+      expect(estimate()).toBe(dollars);
+      expect(clean(el.querySelector('.bar-amount')!)).toBe(dollars);
+    });
+
+    it('CR12_AC5 the commission line shows once when affiliate is true', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, { ...build, shopping: { ...shop, affiliate: true } });
+      expect(el.textContent!.match(/C1X earns a small commission from these store links\./g)).toHaveLength(1);
+    });
+
+    it('CR12_AC5 no commission line when affiliate is false', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+      expect(shop.affiliate).toBe(false);
+      expect(el.textContent).not.toContain('C1X earns a small commission');
+    });
+
+    it('CR12_AC6 a failed answer replaces the tables and the bar with the fix line', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+      vi.useFakeTimers();
+      const box = el.querySelector<HTMLInputElement>('app-plan-settings input')!;
+      box.value = '99';
+      box.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+      vi.advanceTimersByTime(SETTLE_MS);
+      vi.useRealTimers();
+      http.expectOne(configure).flush(invalid);
+      harness.detectChanges();
+
+      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Settings to see this list.');
+      expect(tables()).toHaveLength(0);
+      expect(bar()).toBeNull();
+      expect(clean(el.querySelector('app-shopping-list h2')!)).toBe('Shopping list');
+    });
+
+    it('CR12_AC7 the bar shows once the model has scrolled off, and hides while a size input has focus', async () => {
+      // The viewer watches itself too: the callback to use is the one watching the model section.
+      const watched: { callback: (entries: unknown[]) => void; target: Element }[] = [];
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          constructor(private callback: (entries: unknown[]) => void) {}
+          observe(target: Element): void {
+            watched.push({ callback: this.callback, target });
+          }
+          disconnect(): void {}
+        },
+      );
+      await open('/tote-wall');
+      answer('tote-wall');
+      const seen = (bottom: number) => {
+        const model = watched.find((w) => w.target.classList.contains('model'))!;
+        model.callback([{ isIntersecting: false, boundingClientRect: { bottom } }]);
+        harness.detectChanges();
+      };
+      const shown = () => bar()!.classList.contains('shown');
+      expect(shown()).toBe(false); // the model is still in view
+
+      seen(-20);
+      expect(shown()).toBe(true);
+
+      const input = el.querySelector<HTMLInputElement>('app-plan-settings input')!;
+      input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      harness.detectChanges();
+      expect(shown()).toBe(false);
+
+      input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      harness.detectChanges();
+      expect(shown()).toBe(true);
+
+      seen(900); // below the model, not past it
+      expect(shown()).toBe(false);
+    });
+
+    it('CR12_AC8 a response with no shopping draws no list and no bar', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, { ...build, shopping: null });
+
+      expect(el.querySelector('app-shopping-list')).toBeNull();
+      expect(bar()).toBeNull();
     });
   });
 });

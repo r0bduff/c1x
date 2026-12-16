@@ -93,7 +93,7 @@ test('ST03_AC8 desktop: the figure sits under the model in the left column', asy
   await open(page);
   const model = await box(page, '.model');
   const figure = await box(page, 'app-figure-frame');
-  const side = await box(page, '.layout > .column:last-child');
+  const side = await box(page, '.layout > .column:nth-child(2)');
 
   expect(figure.y).toBeGreaterThanOrEqual(model.y + model.height);
   expect(figure.x).toBeCloseTo(model.x, 0);
