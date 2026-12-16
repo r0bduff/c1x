@@ -185,13 +185,13 @@ export class PlanPage {
 
     effect((onCleanup) => {
       const box = this.modelBox()?.nativeElement;
-      if (!box || typeof IntersectionObserver === 'undefined') return;
-      const seen = new IntersectionObserver((entries) => {
-        const e = entries[entries.length - 1];
-        this.pastModel.set(!e.isIntersecting && e.boundingClientRect.bottom < 0);
-      });
-      seen.observe(box);
-      onCleanup(() => seen.disconnect());
+      if (!box) return;
+      // A scroll listener, not an IntersectionObserver: with the model below the screen, a jump past it never
+      // intersects, so the observer would not fire.
+      const check = () => this.pastModel.set(box.getBoundingClientRect().bottom < 0);
+      check();
+      addEventListener('scroll', check, { passive: true });
+      onCleanup(() => removeEventListener('scroll', check));
     });
 
     // ST-04 req 1-4: the address always holds the design on screen, defaults left out and unknown keys dropped. It
