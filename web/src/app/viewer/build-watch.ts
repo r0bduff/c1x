@@ -40,7 +40,7 @@ export interface Placement {
 }
 
 /** The step timeline, in seconds from the start of play. A step adds the parts whose own `step` is its number. */
-export function watchSteps(steps: AssemblyStep[], parts: Part[]): WatchStep[] {
+export function watchSteps(steps: AssemblyStep[], parts: Part[], total = steps.length): WatchStep[] {
   let t = LEAD_SECONDS;
   return steps.map((s) => {
     const mine = parts.filter((p) => p.step === s.number);
@@ -48,7 +48,7 @@ export function watchSteps(steps: AssemblyStep[], parts: Part[]): WatchStep[] {
     const seconds = mine.length ? Math.min(STEP_BASE + PER_PART * mine.length, STEP_CAP) : works.length ? WORK_ONLY : NOTHING;
     const spread = seconds - STEP_BASE; // the parts leave the pile one after another across it
     const step: WatchStep = {
-      caption: `Step ${s.number} of ${steps.length}: ${s.title}`,
+      caption: `Step ${s.number} of ${total}: ${s.title}`,
       start: t,
       end: t + seconds,
       added: mine.map((p, k) => ({ id: p.id, delay: mine.length > 1 ? (spread * k) / (mine.length - 1) : 0 })),

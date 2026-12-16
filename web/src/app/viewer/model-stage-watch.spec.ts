@@ -49,6 +49,20 @@ describe('Watch it build plays the steps in order (CR-16)', () => {
     expect(plan.length).toBe(15);
   });
 
+  it('CR14_AC4 playing only the first two steps names the whole build in the caption and ends after step 2', () => {
+    const { stage, now } = setup();
+
+    expect(stage.watch(wall.steps.slice(0, 2), now, wall.steps.length)).toBe(true);
+    const plan = watchSteps(wall.steps.slice(0, 2), wall.parts, wall.steps.length);
+    expect(plan.map((s) => s.caption)).toEqual([caption(wall.steps, 1), caption(wall.steps, 2)]);
+    run(stage, now, plan[1].end + 0.1);
+    expect(stage.caption).toBe(caption(wall.steps, 2));
+
+    run(stage, now + (plan[1].end + 0.1) * 1000, 2);
+    expect(stage.watching).toBe(false);
+    expect(wall.parts.every((p) => inPlace(stage, p))).toBe(true);
+  });
+
   it('CR16_AC2 by "Fit the first pair of rails" two rails are in place and the other rails still wait in the pile', () => {
     const { stage, now } = setup();
     const plan = watchSteps(wall.steps, wall.parts);

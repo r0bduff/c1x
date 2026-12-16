@@ -55,6 +55,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/plans/plans').then((m) => m.PlansPage),
   },
   {
+    path: 'drafts/paid-plan', // a draft page (CR-14, SS-D18): the plan page for a sample paid plan, 404 in production; nothing links to it
+    canMatch: [draftRoute],
+    data: { paidSample: true },
+    loadComponent: () => import('./pages/plan/plan').then((m) => m.PlanPage),
+  },
+  {
     path: 'support',
     title: 'Support · C1X',
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),

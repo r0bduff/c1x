@@ -55,4 +55,26 @@ This change is complete when, on UAT, a paid plan's page shows the preview state
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end, `web/`)
+- `pages/plan/plan.ts`, `.html`, `.css`: the one plan page draws the paid states when the plan detail's `price` is above 0 (`paid`). `preview` = paid and not owned. In the right column, after the size panel: the corrections line, then "The plan" buy panel (price as `$10.00` from the whole-dollar `price` the client has today, price notes, "Buy the plan · $10.00", the board's Stripe and refund text, "Resend my link" to `/resend`), then the "Check first" box. "What's in the plan" runs under both columns. On a phone the `order` classes give: model, size panel, corrections line, buy panel, Check first, What's in the plan, Dimensions.
+- Preview limits: `showBuild` is false while previewing, so the Build step, both "Start building →" buttons and CR-13's "Ready to build" card don't draw. `PlanSettings` has a new `preview` input: common sizes stay, the steppers and "More options" are replaced by "Buy the plan to size it to your space." The model, dimensions and shopping list follow the chosen common size as before. The page draws no cut list anywhere (it never did).
+- Watch it build: `PartsViewer` has a `watchLimit` input (2 in preview). It plays only those steps, the captions still say "Step n of 15" (`total` passed down through `parts-scene` and `model-stage` to `watchSteps`), and when play ends the caption line reads "Buy the plan to see every step."
+- UAT switch: "Sample owned" in the top row (paid plans, outside production only). On: the buy panel becomes "You own this plan.", the size panel opens, Start building and the Build step show, Watch it build plays every step.
+- Drafts (SS-D18): `drafts/samples/paid-plan.ts` has the hand-made `priceNotes`, `caution` and `includes` shapes and samples; each shows its sample with the "Sample" tag until the plan detail sends the field. The buy panel (its button and resend link are actions) and the corrections link draw only outside production.
+- No paid plan generator is served, so the draft route `/drafts/paid-plan` (404 in production, nothing links to it) draws the first live plan as a paid plan at a sample price (the story's Assumption). Page code names no plan.
+
+**Decisions the story left open**
+- Buy panel, corrections link and sample boxes are hidden in production; the preview limits themselves are not (a paid plan is never sized or built without buying, whatever the environment).
+- "Check first" shows before and after buying; "What's in the plan" only before.
+- `ModelStage.watch` now also plays when no step adds a part but some step works on parts. Without it the tote wall's first two steps (cut-list steps that add nothing) would play nothing.
+- Kicker for a paid plan reads `$10 · area` (CR-10's wording), from the list's price, or the sample's.
+
+**Not done / notes**
+- The tail's PDF box (CR-13) still shows in preview and its text names the cut list; nothing in this card changes it (the download is an action draft). Worth a look when 0.7.0 locks downloads.
+- The price is read as whole dollars (`$${price.toFixed(2)}`); when the money epic moves it to cents the client type changes and this one line moves with it.
+
+**Tests that prove each AC**
+- AC1: `plan.spec.ts` `CR14_AC1…`. AC2: `CR14_AC2…`, `CR14_Req5…`, and `e2e/paid-plan.spec.ts` `CR14_AC2 AC3 AC7…`.
+- AC3: `plan.spec.ts` `CR14_AC3…`; e2e same test. AC4: `model-stage-watch.spec.ts` `CR14_AC4…`, `plan.spec.ts` `CR14_AC4…` (limit 2, then none), e2e `CR14_AC4…` (plays, then the buy line).
+- AC5: `plan.spec.ts` `CR14_AC5…`, e2e `CR14_AC5…` (no non-GET request). AC6: `plan.spec.ts` `CR14_AC6…` (UAT and production), e2e `CR14_AC6…` (owned; production 404).
+- AC7: e2e `CR14_AC2 AC3 AC7…` checks the Phone order at 375 × 812 touch and the desktop column at 1280 × 800; screenshots `test-results/shots/{phone,desktop}-paid-plan{,-owned}.png`.

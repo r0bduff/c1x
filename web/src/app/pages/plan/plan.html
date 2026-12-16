@@ -14,6 +14,9 @@
         </nav>
       }
       <div class="actions">
+        @if (paid() && health.showDrafts()) {
+          <button type="button" class="btn btn-outline owned-toggle" [attr.aria-pressed]="owned()" (click)="owned.set(!owned())">Sample owned</button>
+        }
         <app-share-link [summary]="summaryText()" />
         @if (showBuild()) {
           <a class="btn btn-orange start start-top" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building →</a>
@@ -72,6 +75,7 @@
                 [limits]="limits()"
                 [steps]="result()?.steps ?? []"
                 [guide]="showBuild()"
+                [watchLimit]="preview() ? 2 : null"
                 mode="drag"
                 label="3D model of the plan. Drag to turn it."
               />
@@ -191,9 +195,56 @@
             [errors]="errors()"
             [reference]="answer()?.reference ?? null"
             [checks]="answer()?.checks ?? []"
+            [preview]="preview()"
             (focusin)="focusSettings($event, true)"
             (focusout)="focusSettings($event, false)"
           />
+        }
+        @if (paid()) {
+          @if (health.showDrafts()) {
+            <p class="corrections">
+              Any fixes to this plan are listed on <a [routerLink]="['/corrections']" [fragment]="planId()">Corrections</a>.
+            </p>
+          }
+          @if (owned()) {
+            <section class="buy card" aria-label="Your plan">
+              <p class="owned-line">You own this plan.</p>
+            </section>
+          } @else if (health.showDrafts()) {
+            <section class="buy card" aria-labelledby="buy-h">
+              <div class="buy-head">
+                <h2 id="buy-h" class="display">The plan</h2>
+                <span class="price type-dimension">{{ priceText() }}</span>
+              </div>
+              <app-draft-section [live]="extras()?.priceNotes ?? null" [sample]="priceNotesSample">
+                <ng-template let-notes>
+                  <ul class="price-notes">
+                    @for (note of notes; track $index) {
+                      <li>{{ note }}</li>
+                    }
+                  </ul>
+                </ng-template>
+              </app-draft-section>
+              <button type="button" class="btn btn-orange buy-button" (click)="buyMessage.set('Coming in a later release')">Buy the plan · {{ priceText() }}</button>
+              <p class="buy-message" role="status">{{ buyMessage() }}</p>
+              <p class="fine">Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.</p>
+              <p class="fine">Bought it already? <a routerLink="/resend">Resend my link</a></p>
+            </section>
+          }
+          @if (extras()?.caution || health.showDrafts()) {
+            <section class="caution" aria-label="Check first">
+              <app-draft-section [live]="extras()?.caution ?? null" [sample]="cautionSample">
+                <ng-template let-box>
+                  <h2 class="display">{{ box.title }}</h2>
+                  <ul>
+                    @for (item of box.items; track $index) {
+                      <li>{{ item }}</li>
+                    }
+                  </ul>
+                </ng-template>
+              </app-draft-section>
+            </section>
+          }
         }
         <!-- Checks (.checks, ST-05) go after the settings. -->
         @if (shopping(); as shop) {
@@ -207,6 +258,20 @@
           }
         }
       </div>
+      @if (preview() && (extras()?.includes || health.showDrafts())) {
+        <section class="includes" aria-labelledby="in-h">
+          <h2 id="in-h" class="display">What's in the plan</h2>
+          <app-draft-section [live]="extras()?.includes ?? null" [sample]="includesSample">
+            <ng-template let-items>
+              <ul>
+                @for (item of items; track $index) {
+                  <li><span class="big type-dimension">{{ item.big }}</span><span>{{ item.text }}</span></li>
+                }
+              </ul>
+            </ng-template>
+          </app-draft-section>
+        </section>
+      }
       @if (shopping(); as shop) {
         <app-shopping-list class="shopping" [shopping]="shop" [failed]="stale()" [heading]="settingsHeading" />
       }
