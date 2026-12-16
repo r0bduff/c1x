@@ -19,6 +19,7 @@ import { ShoppingState } from '../../shopping/shopping-state';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { WatchBuild } from '../../viewer/watch-build';
 import { NotFound } from '../not-found/not-found';
+import { PlanTail } from './plan-tail';
 import { assembly, buildLive, glanceCells } from './plan-top';
 
 type Values = Record<string, string>;
@@ -38,7 +39,7 @@ export const SETTLE_MS = 300;
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, ShoppingList, NotFound, DraftSection],
+  imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, ShoppingList, NotFound, DraftSection, PlanTail],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })

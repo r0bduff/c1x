@@ -52,4 +52,27 @@ This change is complete when the plan page on UAT shows every section listed her
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end, `web/`)
+- `pages/plan/plan-tail.*` (`PlanTail`) draws everything below the shopping list, in the board's order: the PDF box, Tools, Ready to build, Finishing, Questions, More plans, Share this build. The plan page shows it once there is a model. It names no plan.
+- Tools, Finishing and Questions use `app-draft-section` (SS-D18): the plan detail's `tools`, `finishing`, `questions` when they have entries, otherwise UAT-only samples with a "Sample" tag (`drafts/samples/tools.ts`, `finishing.ts`, `questions.ts`, each with the hand-made shape CR-27 names). The PDF box is a sample-only draft (UAT only). Pressing "Download the PDF" or "Email it" only changes that button's words to "Coming in a later release"; no request is sent.
+- Ready to build shows only when the top row's "Start building →" does (`showBuild`, CR-10), with the same address query.
+- More plans reads the shared plans list: up to three other `live` plans, list order, skipping this one; "Paid plan" and the price only when the plan has a price; link text "See the plan →", described by the plan's name.
+- Share this build is ST-06's `ShareLink`, now with an `inline` input that draws the same panel as a section (id `share-build`) instead of a button and dialog. The address shown and copied is the page's current address. In both modes the heading now reads "Share this build" and the Web Share button "Share to an app…" (the board's words). The top row's "Share link" still opens the dialog on a phone; at 900 px and up, when the page has the section, it scrolls to it and focuses it.
+
+**Decisions the CR left open**
+- CR-13 asks for each tool's "what it's for", but CR-27's `tools` is `{ name, needed, cheaper? }` with no such field. The front end reads an optional `use`; the sample has it. A live tool without `use` shows no line. Robert/CR-27 may want to add the field.
+- CR-27's `finishing` entries are `{ title, text }`: each is one paragraph, title in bold.
+- The "Required" / "Helpful" label shows beside the tool's name (CR-13 asks for it; the board has none).
+- More plans cards have no 3D picture (the board's cards do): the requirement lists none and each picture would cost a configure call per plan.
+- The existing ST-06 browser tests for the dialog now run on the phone project only, because on a desktop the button scrolls instead; the desktop behaviour is tested in `e2e/plan-tail.spec.ts`.
+
+**Tests that prove each AC**
+- AC1: `plan.spec.ts` `CR13_AC1 UAT…` and `CR13_AC1 production…`; `e2e/plan-tail.spec.ts` `CR13_AC1 in production…`.
+- AC2: `plan.spec.ts` `CR13_AC2 … (production)` and `(UAT)`.
+- AC3: `plan.spec.ts` `CR13_AC3…`; `e2e/plan-tail.spec.ts` `CR13_AC3…` (no request); production: `CR13_AC1 production…`.
+- AC4: `plan.spec.ts` `CR13_AC4…` (two tests: the cards, and none when no other live plan).
+- AC5: `plan.spec.ts` `CR13_AC5…`; `e2e/plan-tail.spec.ts` `CR13_AC5…` (copies the address, a new tab opens the same build: Verified when 3).
+- AC6: `plan.spec.ts` `CR13_AC6…`; `e2e/plan-tail.spec.ts` `CR13_AC6…`.
+- AC7: `e2e/plan-tail.spec.ts` `CR13_AC7…` at 375 × 812 and 1280 × 800 (order, nothing sideways, 44 px targets, Sample tags only on the drafts); screenshots `test-results/shots/<size>-plan-tail.png`.
+- Req 7: `plan.spec.ts` `CR13_Req7…`; `e2e/plan-tail.spec.ts` `CR13_Req7…` (address follows the settings; Share link dialog on a phone, scroll on a desktop).
+- Verified when 1 and 2 on UAT and live: manual (Robert).
