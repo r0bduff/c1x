@@ -997,7 +997,7 @@ describe('PlanPage', () => {
       expect(texts('.price-notes li')).toEqual(['Launch price']);
       expect(clean(el.querySelector('.caution h2')!)).toBe('Before you buy');
       expect(texts('.caution li')).toEqual(['A stud wall.']);
-      expect(texts('.includes li')).toEqual(['9 parts']);
+      expect(texts('.includes li span')).toEqual(['9', 'parts']);
       expect(el.querySelector('.buy [role="note"], .caution [role="note"], .includes [role="note"]')).toBeNull();
     });
 
