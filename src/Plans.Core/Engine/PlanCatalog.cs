@@ -69,13 +69,14 @@ public sealed class PlanCatalog : IPlanCatalog
 
     public IReadOnlyList<PlanIdentity> Listed() => _listed;
 
+    // Latest served version: an unreleased newer version doesn't hide a released older one.
     public IReadOnlyList<IPlanGenerator> List() =>
-        [.. _byId.Values.Select(versions => versions[0]).Where(Served)];
+        [.. _byId.Values.Select(versions => versions.FirstOrDefault(Served)).OfType<IPlanGenerator>()];
 
     public IPlanGenerator? Get(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
-        return _byId.TryGetValue(id, out var versions) && Served(versions[0]) ? versions[0] : null;
+        return _byId.TryGetValue(id, out var versions) ? versions.FirstOrDefault(Served) : null;
     }
 
     public IPlanGenerator? Get(string id, int version)

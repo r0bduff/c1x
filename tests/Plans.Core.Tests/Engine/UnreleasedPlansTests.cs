@@ -57,7 +57,10 @@ public class UnreleasedPlansTests
     {
         var catalog = new PlanCatalog([new TestShelfPlan(1), new TestShelfPlan(2, paid: true)]);
 
-        Assert.Null(catalog.Get("test-shelf"));
+        // The released v1 stays served (list, detail, configure); the paid v2 is never reached.
+        Assert.Equal(1, catalog.Get("test-shelf")!.Identity.Version);
+        Assert.Equal(1, Assert.Single(catalog.List()).Identity.Version);
+        Assert.Equal(1, Assert.Single(catalog.Listed()).Version);
         Assert.Null(catalog.Get("test-shelf", 2));
         Assert.NotNull(catalog.Get("test-shelf", 1));
     }
