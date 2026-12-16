@@ -59,7 +59,9 @@ Only items that move, merge or close are listed; everything else stays where the
 | 53 Plywood cutting diagram | 0.8 | Closed into 23 (0.6, BG ST-11) | Same diagram |
 | 55 Round holes and ports | 0.8 | 0.8, smaller | Holes exist in the engine; only display is new |
 | 57 Face frames and doors | 0.8 | 0.8, smaller | Doors swing with 0.6 moving parts |
-| 59, 60, 61 Outdoor lumber, angles, panels | 0.9 | 0.9, smaller | Treated boards, clipped corners and sheet stock exist |
+| 59, 60, 61 Outdoor lumber, angles, panels | 0.9 | 0.9, smaller; the cold frame's cedar, polycarbonate and outdoor hardware move to 0.6 (EP-Plan-Engine CR-37, 2026-12-16) | Treated boards, clipped corners and sheet stock exist |
+| Cold frame (generator, steps, tilted lids, glazing) | 0.9 | 0.6 (EP-Cold-Frame, EP-Plan-Engine CR-36, CR-30's `Clear` look; dev review and Robert, 2026-12-16: "Cold frame in 0.6") | It replaces the fold-down bench in 0.6 |
+| Fold-down bench | 0.6 | 0.8 (EP-Fold-Down-Bench) | It needs parent pivots and a plan generated open, which 0.6's moving parts (CR-31) no longer have |
 | 71 Grouped by area | 0.10 | Closed | The Plans page already filters by area |
 | 72, 74, 75 Unlock button, 3D cards, badges | 0.10 | 0.7 plan-card change | One rework instead of three |
 | 73 Legal and Privacy | 0.10 | Layout 0.5 (SS CR-14); safety notes in each generator story; wall-hung plans show one generic notice and no load rating (PRODUCT-RULES 21, EP-Plan-Engine CR-32); store links and Stripe wording filled as those arrive | The wireframed pages ship in 0.5; each plan's limits belong with its numbers |
@@ -73,10 +75,10 @@ Only items that move, merge or close are listed; everything else stays where the
 Six more releases after 0.4: **0.5, 0.6, 0.7, 0.8, 0.9, 1.0.** 0.10 goes away: 71 closes, 72, 74 and 75 join 0.7, and the rest ends 0.9.
 
 - **0.5 The wireframed site:** every page on the revised boards built as front end (plan page in full, build page with a sample cutting diagram, step player, Legal and Privacy, paid preview, resend and corrections as drafts, garage mode, print), plus the data that is ready: lock, steps in phases, part letters, sheet goods, board layout, catalogue facts and tote brands, common sizes and fixes, shopping list with prices. Sections still waiting on data are UAT-only samples.
-- **0.6 Fill in the guide:** plan content (glance facts, assembly notes, tools, finishing, questions), the cutting diagram and sheet layout, exploded view and step cameras, angled cuts, moving parts, hardware look, wall inputs; power tool wall, fold-down bench and workbench generators, hidden.
+- **0.6 Fill in the guide:** plan content (glance facts, assembly notes, tools, finishing, questions), the cutting diagram and sheet layout, exploded view and step cameras, angled cuts and tapers, single pivots and slides, hardware and glazing looks, tilted parts, wall inputs, stock and prices for the new plans; power tool wall, workbench and cold frame generators, hidden.
 - **0.7 Money:** paid lock, checkout, purchase record, unlock link, PDF, wiring the paid preview and resend page built in 0.5, one plan-card change, test purchase.
-- **0.8 Woodshop and house:** recessed cuts, tool presets, holes, face frames; four generators, hidden.
-- **0.9 Garden, yard and launch content:** outdoor stock, rafters, curves, bird presets; six generators, hidden; then Legal, titles, analytics events and sign-up across all 14.
+- **0.8 Woodshop and house:** recessed cuts, tool presets, holes, face frames, parent pivots and plans generated open; five generators (with the fold-down bench), hidden.
+- **0.9 Garden, yard and launch content:** outdoor stock, rafters, curves, bird presets; five generators (the cold frame moved to 0.6), hidden; then Legal, titles, analytics events and sign-up across all 14.
 - **1.0 Launch:** checks at three sizes, QA test purchase, frozen candidate, Stripe live.
 
 0.8 and 0.9 could ship as one release, since everything in them is hidden until 1.0. That saves one sign-off but leaves about 30 cards in one release branch with no live point between them, so the split is kept.
