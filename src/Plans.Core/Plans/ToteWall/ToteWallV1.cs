@@ -212,15 +212,11 @@ public sealed class ToteWallV1 : IPlanGenerator
         Code = ToteWallCodes.StringerTooLong,
         InputKey = Keys.Bays,
         Message = $"The rack would be {InchFormatter.Format(geometry.OverallWidth)} wide, wider than the longest " +
-                  $"board ({FormatBoard(geometry.LongestStringerBoard)}), so build two racks side by side.",
+                  $"board ({InchFormatter.Format(geometry.LongestStringerBoard, LengthStyle.Size)}), so build two racks side by side.",
         Values = new Dictionary<string, decimal>
         {
             ["overallWidth"] = geometry.OverallWidth,
             ["longestBoard"] = geometry.LongestStringerBoard,
         },
     };
-
-    /// <summary>"16 ft" for a board sold in whole feet (they all are today), otherwise inches.</summary>
-    private static string FormatBoard(decimal inches) =>
-        inches % 12 == 0 ? $"{inches / 12} ft" : InchFormatter.Format(inches);
 }

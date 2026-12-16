@@ -45,7 +45,7 @@ public static class SharedRules
                 Severity = ValidationSeverity.Pass,
                 Code = code,
                 InputKey = inputKey,
-                Title = okTitle,
+                Title = notSet,
                 Detail = notSet,
                 Message = $"{notSet}.",
                 Values = new Dictionary<string, decimal> { [sizeKey] = size },
@@ -71,6 +71,20 @@ public static class SharedRules
                 Limit = limitCheck,
             };
         }
+
+        if (size == max)
+            return new ValidationMessage
+            {
+                Severity = ValidationSeverity.Warning,
+                Status = CheckStatus.Fail,
+                Code = code,
+                InputKey = inputKey,
+                Title = failTitle,
+                Detail = "Right at the limit",
+                Message = $"{InchFormatter.Format(size)} {measure}: right at your {(axis == Axis.Y ? limitName : limitLabel.ToLowerInvariant())} of {InchFormatter.Format(max)}.",
+                Values = values,
+                Limit = limitCheck,
+            };
 
         var over = Difference(size, max);
         return new ValidationMessage

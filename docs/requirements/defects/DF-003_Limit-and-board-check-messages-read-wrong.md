@@ -6,7 +6,7 @@
 | Severity | Minor |
 | Found in | EP-Plan-Engine/CR-16 (the shared size-limit check) and EP-Tote-Wall/CR-07 (the tote wall's checks); the board-length wording since EP-Plan-Engine/CR-13 |
 | Found in build | `release/0.4.0` at `4d24204` (no rc deployed with the checks yet) |
-| Fixed in build | – |
+| Fixed in build | pending UAT |
 | Found by | Build reviews of #190, #194 and #242 (follow-up cards #191, #198, #241) |
 | Golden case that should have caught it | TW-GC-20 and TW-GC-24 (they pinned the wrong wording; corrected in this fix) |
 | Card fields | Back end · Sonnet · Size S · Release 0.4.0 · Depends on: none |
@@ -38,3 +38,15 @@ Nobody sees 1 and 2 today (the plan page has no Checks section), but the limit b
 - `src/Plans.Core/Results/ValidationMessage.cs`: leave the status out of equality, or store it only when it differs from the severity's default.
 - Golden cases (Robert, 2026-12-15: update them in this fix): TW-GC-20 already is TW-GC-01 with `ceilingHeight` 84.5, so it is the at-the-limit case and no new one is added. TW-GC-20 and TW-GC-24 now expect detail `Right at the limit`; TW-GC-01, 04, 13, 20, 21, 22, 23 and 24 expect the not-set titles. Its AC is `DF003_AC1`; the not-set title (`DF003_AC2`), the board wording (`DF003_AC3`) and equality (`DF003_AC4`) get unit tests.
 - No front-end change: the page shows the engine's words.
+
+### Built
+- `SharedRules.CheckSizeLimit`: at-the-limit branch (`Right at the limit`, plain message; height says "ceiling", width says "max width"); not-set title is now `No max height set` / `No max width set`.
+- `ToteWallV1`: the longest-board message uses `InchFormatter.Format(.., LengthStyle.Size)`; `FormatBoard` removed.
+- `ValidationMessage`: explicit `Equals`/`GetHashCode` compare the resulting `Status`, not the private field.
+- Golden cases were already updated by the requirements commit; the tote wall golden tests load them.
+
+### Tests
+- DF003_AC1: `DF003_AC1_AtTheLimitSaysSoPlainlyForHeightAndWidth`, `CR16_AC4_SizeLimitIs...`, `CR08_AC2_AC3_AC4_...` (TW-GC-20/24).
+- DF003_AC2: not-set titles in `CR16_AC4_SizeLimitIs...` and `CR16_AC4_WidthUses...`.
+- DF003_AC3: `ST01_Req6_TheTreatedStockLimits...` (`longest board (8')`).
+- DF003_AC4: `DF003_AC4_MessagesWithTheSameFieldsAndStatusAreEqual`.

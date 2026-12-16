@@ -57,8 +57,8 @@ public sealed record ValidationMessage
     /// <summary>
     /// How the check shows. Unless the rule sets it: <see cref="ValidationSeverity.Pass"/> → ok,
     /// <see cref="ValidationSeverity.Warning"/> → warn, <see cref="ValidationSeverity.Error"/> → fail.
-    /// A status the rule set is kept by <c>with { Severity = … }</c>, and record equality compares the
-    /// set value, so a set <c>Fail</c> doesn't equal a <c>Fail</c> that came from an error's severity.
+    /// A status the rule set is kept by <c>with { Severity = … }</c>. Equality compares the resulting
+    /// status, so a set <c>Fail</c> equals a <c>Fail</c> that came from an error's severity (DF-003).
     /// </summary>
     public CheckStatus Status
     {
@@ -82,4 +82,13 @@ public sealed record ValidationMessage
 
     /// <summary>The limit a size check measured against; null for every other check.</summary>
     public CheckLimit? Limit { get; init; }
+
+    // The synthesized equality would compare the private nullable _status field (DF-003 AC4).
+    public bool Equals(ValidationMessage? other) =>
+        other is not null && Severity == other.Severity && Code == other.Code && InputKey == other.InputKey
+        && Message == other.Message && Equals(Values, other.Values) && Status == other.Status
+        && Title == other.Title && Detail == other.Detail && View == other.View && Equals(Limit, other.Limit);
+
+    public override int GetHashCode() =>
+        HashCode.Combine(Severity, Code, InputKey, Message, Values, Status, HashCode.Combine(Title, Detail, View, Limit));
 }
