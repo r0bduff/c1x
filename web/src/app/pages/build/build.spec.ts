@@ -128,6 +128,11 @@ describe('BuildPage', () => {
     for (const r of rows) expect(r.from, r.letter).toMatch(/^[\w ]+ × \d+ ft, boards? \d/);
   });
 
+  it('ST01_AC3 "per board" counts every piece of the part on a board: TW-GC-01 rails are three 30" pieces ripped in two', () => {
+    const rail = cutRows(build).find((r) => r.letter === 'B')!;
+    expect(rail.from).toMatch(/· 6 per board$/);
+  });
+
   it('ST01_AC4 production draws no cutting diagram; UAT draws the sample, labelled', async () => {
     await open('/tote-wall/build');
     expect(el.querySelector('#diagram')).toBeNull();

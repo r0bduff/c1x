@@ -43,10 +43,11 @@ function fromBoards(result: ConfigureResponse, partNumber: string): string {
     const boards: number[] = [];
     let per = 0;
     stock.boards.forEach((board, i) => {
-      const piece = board.pieces.find((p) => p.partNumber === partNumber);
-      if (!piece) return;
+      // A board can hold several pieces of one part, each ripped into `parts`: the board gives their sum.
+      const here = board.pieces.filter((p) => p.partNumber === partNumber).reduce((n, p) => n + p.parts, 0);
+      if (!here) return;
       boards.push(i + 1);
-      per = Math.max(per, piece.parts);
+      per = Math.max(per, here);
     });
     if (boards.length) {
       return `${stockName(stock.stock)} × ${feet(stock.boardLength)}, ${boards.length === 1 ? 'board' : 'boards'} ${numbers(boards)}${per > 1 ? ` · ${per} per board` : ''}`;
