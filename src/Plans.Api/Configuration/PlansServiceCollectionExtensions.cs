@@ -30,7 +30,10 @@ public static class PlansServiceCollectionExtensions
             "Old desk cabinets become a shop counter, with a miter saw station if you want one.",
             position: 3, PlanArea.Workshop, price: 15, PlanSkill.BeginnerPlus, "One to two weekends"));
 
-        services.AddSingleton<IPlanCatalog>(sp => new PlanCatalog(sp.GetServices<IPlanGenerator>(), sp.GetServices<PlanIdentity>()));
+        services.AddSingleton<IPlanCatalog>(sp => new PlanCatalog(
+            sp.GetServices<IPlanGenerator>(), sp.GetServices<PlanIdentity>(),
+            // CR-20 Req 4: UAT sets Plans__ShowUnreleased; the live stack never does.
+            showUnreleased: sp.GetRequiredService<IConfiguration>().GetValue<bool>("Plans:ShowUnreleased")));
         services.AddSingleton<PlanEngine>();
         return services;
     }
