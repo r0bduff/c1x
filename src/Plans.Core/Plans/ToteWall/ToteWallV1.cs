@@ -168,7 +168,7 @@ public sealed class ToteWallV1 : IPlanGenerator
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
-        return ToteWallGenerator.Build(inputs, reference);
+        return ToteWallGenerator.Build(inputs, reference, PartLetters);
     }
 
     private static ShowcasePreset Preset(string name, params (string Key, string Value)[] inputs) =>
@@ -177,7 +177,7 @@ public sealed class ToteWallV1 : IPlanGenerator
     /// <summary>The space left between the rim and each upright (TW-D6: at least ⅜"), so a buildable rack always passes.</summary>
     private static ValidationMessage TotesSlideOut(ToteWallGeometry g)
     {
-        var space = (g.BayOpening - g.Tote.RimWidth) / 2;
+        var space = g.RimToUpright;
         var detail = $"{InchFormatter.Format(space)} from rim to upright each side";
         return new()
         {
