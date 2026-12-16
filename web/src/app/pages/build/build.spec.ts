@@ -339,9 +339,10 @@ describe('BuildPage', () => {
     expect(stepCards(null)).toEqual({ phases: [], steps: [] });
   });
 
-  it('ST02_AC8 in production captions on only some steps is the 404 page, not a failure', async () => {
+  it('ST02_AC8 in production captions on only the first two steps draw just those, not a failure', async () => {
     await open('/tote-wall/build', captionsOnFirstTwo());
-    expect(el.querySelector('app-not-found')).not.toBeNull();
+    expect(el.querySelector('app-not-found')).toBeNull();
+    expect(cards().map((c) => c.id)).toEqual(['step-1', 'step-2']);
   });
 
   it('ST02_AC8 on UAT captions on only some steps draw just those', async () => {
