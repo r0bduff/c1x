@@ -35,7 +35,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent"],
+            ["plan", "outcome", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent", "boardLayout", "buyList"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
