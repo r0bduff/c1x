@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Plans.Api.Configuration;
 using Plans.Core.Engine;
+using Plans.Core.Inputs;
 using Plans.Core.Tests.Engine;
 
 namespace Plans.Data.Tests;
@@ -18,6 +19,23 @@ public class PlanViewTests
         using var services = new ServiceCollection().AddPlans().BuildServiceProvider();
 
         var problems = ViewCheck.Problems(services.GetServices<IPlanGenerator>(), TestRows.Seeded());
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    /// <summary>
+    /// CR-22 Req 7: the shared letter check over every registered plan's default build, so a plan
+    /// that declares letters can't skip it. Its own tests add its smallest, largest and option builds.
+    /// </summary>
+    [Fact]
+    public void CR22_Req7_EveryRegisteredPlansDefaultBuildPassesTheLetterCheck()
+    {
+        using var services = new ServiceCollection().AddPlans().BuildServiceProvider();
+        var plans = services.GetServices<IPlanGenerator>().ToList();
+        var engine = new PlanEngine(new PlanCatalog(plans), TestRows.Seeded());
+
+        var problems = plans.SelectMany(plan => LetterCheck.Problems(plan,
+            [engine.Configure(plan.Identity.Id, plan.Identity.Version, RawInputs.Empty).Result!])).ToList();
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }

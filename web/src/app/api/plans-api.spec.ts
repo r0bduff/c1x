@@ -19,6 +19,7 @@ const summary: PlanSummary = {
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',
+  released: true,
 };
 
 const detail: PlanDetail = {
@@ -39,6 +40,7 @@ const detail: PlanDetail = {
   catalogs: { totes: null },
   showcase: [{ name: 'Small', inputs: { width: '24' } }],
   views: [],
+  commonSizes: [],
 };
 
 /** One part: a turned brace with a clipped corner. */
@@ -50,7 +52,10 @@ const configured: ConfigureResponse = {
   notices: [],
   validation: [],
   checks: [],
-  reference: { totes: {}, stock: {} },
+  reference: { totes: {}, stock: {}, choices: {} },
+  boardLayout: [],
+  buyList: [],
+  shopping: null,
   parts: [
     {
       id: 'brace-1',

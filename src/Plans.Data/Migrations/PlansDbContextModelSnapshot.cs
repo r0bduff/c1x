@@ -22,6 +22,78 @@ namespace Plans.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Plans.Data.Reference.HardwareProduct", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("BoxSize")
+                        .HasColumnType("integer")
+                        .HasColumnName("box_size");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("HomeDepotUrl")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("home_depot_url");
+
+                    b.Property<string>("LowesUrl")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("lowes_url");
+
+                    b.Property<int>("PriceCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("price_cents");
+
+                    b.Property<DateOnly>("PriceCheckedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("price_checked_on");
+
+                    b.HasKey("Id")
+                        .HasName("pk_hardware_products");
+
+                    b.ToTable("hardware_products", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "screw-3in",
+                            BoxSize = 100,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/3%20in%20construction%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%20in%20construction%20screws",
+                            PriceCents = 1198,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15)
+                        },
+                        new
+                        {
+                            Id = "screw-2-5in",
+                            BoxSize = 100,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/2%201%2F2%20in%20construction%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2%201%2F2%20in%20construction%20screws",
+                            PriceCents = 998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15)
+                        },
+                        new
+                        {
+                            Id = "wall-screw",
+                            BoxSize = 25,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20x%203%201%2F2%20in%20structural%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20x%203%201%2F2%20in%20structural%20screws",
+                            PriceCents = 2498,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15)
+                        });
+                });
+
             modelBuilder.Entity("Plans.Data.Reference.LumberStock", b =>
                 {
                     b.Property<string>("Id")
@@ -29,7 +101,7 @@ namespace Plans.Data.Migrations
                         .HasColumnName("id");
 
                     b.Property<decimal>("ActualThickness")
-                        .HasColumnType("numeric(8,4)")
+                        .HasColumnType("numeric(9,5)")
                         .HasColumnName("actual_thickness");
 
                     b.Property<decimal>("ActualWidth")
@@ -46,6 +118,13 @@ namespace Plans.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("display_name");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("board")
+                        .HasColumnName("kind");
 
                     b.Property<bool>("Retired")
                         .ValueGeneratedOnAdd()
@@ -70,6 +149,7 @@ namespace Plans.Data.Migrations
                             ActualWidth = 3.5m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "2x4 (kiln-dried stud)",
+                            Kind = "board",
                             Retired = false,
                             Treated = false
                         },
@@ -80,8 +160,64 @@ namespace Plans.Data.Migrations
                             ActualWidth = 3.5m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "2x4 pressure-treated",
+                            Kind = "board",
                             Retired = false,
                             Treated = true
+                        },
+                        new
+                        {
+                            Id = "plywood-3-4",
+                            ActualThickness = 0.71875m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "3/4 plywood",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "plywood-1-2",
+                            ActualThickness = 0.46875m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1/2 plywood",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "plywood-1-4",
+                            ActualThickness = 0.21875m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1/4 plywood",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "hardboard-1-4",
+                            ActualThickness = 0.25m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1/4 hardboard",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "pegboard-1-4",
+                            ActualThickness = 0.25m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1/4 pegboard",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
                         });
                 });
 
@@ -95,6 +231,26 @@ namespace Plans.Data.Migrations
                         .HasColumnType("numeric(8,4)")
                         .HasColumnName("length");
 
+                    b.Property<string>("HomeDepotUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("home_depot_url");
+
+                    b.Property<string>("LowesUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("lowes_url");
+
+                    b.Property<int?>("PriceCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("price_cents");
+
+                    b.Property<DateOnly?>("PriceCheckedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("price_checked_on");
+
+                    b.Property<string>("ShopName")
+                        .HasColumnType("text")
+                        .HasColumnName("shop_name");
+
                     b.HasKey("StockId", "Length")
                         .HasName("pk_lumber_stock_lengths");
 
@@ -104,42 +260,132 @@ namespace Plans.Data.Migrations
                         new
                         {
                             StockId = "2x4",
-                            Length = 96m
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%208%20ft",
+                            PriceCents = 428,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "2x4 8 ft"
                         },
                         new
                         {
                             StockId = "2x4",
-                            Length = 120m
+                            Length = 120m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%2010%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%2010%20ft",
+                            PriceCents = 698,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "2x4 10 ft"
                         },
                         new
                         {
                             StockId = "2x4",
-                            Length = 144m
+                            Length = 144m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%2012%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%2012%20ft",
+                            PriceCents = 898,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "2x4 12 ft"
                         },
                         new
                         {
                             StockId = "2x4",
-                            Length = 192m
+                            Length = 192m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%2016%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%2016%20ft",
+                            PriceCents = 1448,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "2x4 16 ft"
                         },
                         new
                         {
                             StockId = "2x4-treated",
-                            Length = 96m
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%20pressure-treated%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20pressure-treated%208%20ft",
+                            PriceCents = 698,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "2x4 pressure-treated 8 ft"
                         },
                         new
                         {
                             StockId = "2x4-treated",
-                            Length = 120m
+                            Length = 120m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%20pressure-treated%2010%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20pressure-treated%2010%20ft",
+                            PriceCents = 1098,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "2x4 pressure-treated 10 ft"
                         },
                         new
                         {
                             StockId = "2x4-treated",
-                            Length = 144m
+                            Length = 144m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%20pressure-treated%2012%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20pressure-treated%2012%20ft",
+                            PriceCents = 1398,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "2x4 pressure-treated 12 ft"
                         },
                         new
                         {
                             StockId = "2x4-treated",
-                            Length = 192m
+                            Length = 192m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%20pressure-treated%2016%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20pressure-treated%2016%20ft",
+                            PriceCents = 2098,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "2x4 pressure-treated 16 ft"
+                        },
+                        new
+                        {
+                            StockId = "plywood-3-4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/3%2F4%20plywood%204x8%20ft%20sheet",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20plywood%204x8%20ft%20sheet",
+                            PriceCents = 5498,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "3/4 plywood 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "plywood-1-2",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F2%20plywood%204x8%20ft%20sheet",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F2%20plywood%204x8%20ft%20sheet",
+                            PriceCents = 3998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "1/2 plywood 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "plywood-1-4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20plywood%204x8%20ft%20sheet",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20plywood%204x8%20ft%20sheet",
+                            PriceCents = 2598,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "1/4 plywood 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "hardboard-1-4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20hardboard%204x8%20ft%20sheet",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20hardboard%204x8%20ft%20sheet",
+                            PriceCents = 1898,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "1/4 hardboard 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "pegboard-1-4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20pegboard%204x8%20ft%20sheet",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20pegboard%204x8%20ft%20sheet",
+                            PriceCents = 2298,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ShopName = "1/4 pegboard 4x8 ft sheet"
                         });
                 });
 
@@ -180,6 +426,18 @@ namespace Plans.Data.Migrations
                     b.Property<decimal>("NominalGallons")
                         .HasColumnType("numeric(6,2)")
                         .HasColumnName("nominal_gallons");
+
+                    b.Property<int?>("PriceCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("price_cents");
+
+                    b.Property<DateOnly?>("PriceCheckedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("price_checked_on");
+
+                    b.Property<string>("ProductUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("product_url");
 
                     b.Property<bool>("Retired")
                         .ValueGeneratedOnAdd()
@@ -232,6 +490,9 @@ namespace Plans.Data.Migrations
                             LipHeight = 12.875m,
                             Model = "27 gal",
                             NominalGallons = 27m,
+                            PriceCents = 799,
+                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            ProductUrl = "https://www.costco.com/CatalogSearch?keyword=greenmade+27+gallon+tote",
                             Retired = false,
                             RimThickness = 1.25m,
                             RimWidth = 20.25m,
@@ -240,6 +501,66 @@ namespace Plans.Data.Migrations
                             Verified = true,
                             VerifiedBy = "Robert (own build)",
                             VerifiedOn = new DateOnly(2026, 11, 18)
+                        },
+                        new
+                        {
+                            Id = "hdx-27",
+                            Brand = "HDX",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Depth = 28.5m,
+                            HeightWithLid = 15.25m,
+                            LipHeight = 13.625m,
+                            Model = "Tough Tote 27 gal",
+                            NominalGallons = 27m,
+                            PriceCents = 998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            ProductUrl = "https://www.homedepot.com/s/HDX%2027%20gal%20tough%20tote",
+                            Retired = false,
+                            RimThickness = 1.25m,
+                            RimWidth = 19.625m,
+                            SourceNote = "Store listing size. Lip height and rim thickness are estimates; measure your own tote if it's a tight fit.",
+                            Store = "Home Depot",
+                            Verified = false
+                        },
+                        new
+                        {
+                            Id = "commander-27",
+                            Brand = "Project Source",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 1, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Depth = 30.625m,
+                            HeightWithLid = 14.5m,
+                            LipHeight = 12.875m,
+                            Model = "Commander 27 gal",
+                            NominalGallons = 27m,
+                            PriceCents = 998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            ProductUrl = "https://www.lowes.com/search?searchTerm=Project%20Source%20Commander%2027%20gallon%20tote",
+                            Retired = false,
+                            RimThickness = 1.25m,
+                            RimWidth = 20.625m,
+                            SourceNote = "Store listing size. Lip height and rim thickness are estimates; measure your own tote if it's a tight fit.",
+                            Store = "Lowe's",
+                            Verified = false
+                        },
+                        new
+                        {
+                            Id = "members-mark-27",
+                            Brand = "Member's Mark",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 2, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Depth = 30.625m,
+                            HeightWithLid = 14.5m,
+                            LipHeight = 12.875m,
+                            Model = "27 gal",
+                            NominalGallons = 27m,
+                            PriceCents = 798,
+                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            ProductUrl = "https://www.samsclub.com/s/members%20mark%2027%20gallon%20storage%20tote",
+                            Retired = false,
+                            RimThickness = 1.25m,
+                            RimWidth = 20.625m,
+                            SourceNote = "Store listing size. Lip height and rim thickness are estimates; measure your own tote if it's a tight fit.",
+                            Store = "Sam's Club",
+                            Verified = false
                         });
                 });
 

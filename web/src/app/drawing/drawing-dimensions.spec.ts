@@ -30,6 +30,7 @@ const limitCheck = (axis: 'x' | 'y', value: number, status: Check['status'], lab
   view: 'front',
   limit: { axis, value, valueText: `${value}"`, label },
   values: {},
+  fix: null,
 });
 
 const draw = (r: ConfigureResponse, width = 343, view = front, checks: Check[] = r.checks) =>

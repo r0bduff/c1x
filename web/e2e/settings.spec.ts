@@ -40,7 +40,7 @@ test('ST02_AC3 + stops at the plan’s limit, disabled there and announced', asy
   await expect(plus).toHaveAttribute('aria-disabled', 'true');
   await plus.click({ force: true }); // still focusable and pressable at the limit: it says so instead of moving
   await expect(box).toHaveValue(String(firstNumber.max));
-  await expect(panel.locator('[aria-live]')).toHaveText(`${firstNumber.label} is at its maximum`);
+  await expect(panel.locator('p[aria-live]')).toHaveText(`${firstNumber.label} is at its maximum`);
 });
 
 test('ST02_AC4 typed text stays in the box as typed, and nothing breaks', async ({ page }) => {
@@ -96,6 +96,7 @@ test('ST02_AC8 every control is reachable by keyboard and at least 44 px, with n
   page,
   isMobile,
 }, info) => {
+  test.slow(); // two widths and a tab walk on software WebGL took 32 s on a busy CI runner
   for (const width of isMobile ? [375, 360] : [1280]) {
     await page.setViewportSize({ width, height: isMobile ? 812 : 800 });
     const panel = await showEverything(page);

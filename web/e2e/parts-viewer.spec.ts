@@ -104,6 +104,7 @@ test('CR12_AC7 phone: /tote-wall draws the default build, every container shaped
   test.skip(!isMobile, 'phone only');
   const start = Date.now();
   await page.goto('/tote-wall');
+  await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(readyCanvas(page)).toBeVisible();
   expect(Date.now() - start).toBeLessThan(3000); // fixtures.ts fails the test on any console error
 });

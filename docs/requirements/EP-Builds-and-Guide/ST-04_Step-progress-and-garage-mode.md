@@ -42,4 +42,13 @@ This story is complete when ticking a step on the build page or finishing it in 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `web/src/app/pages/build/progress.ts` holds the shared store (`readStored`, `updateStored`, `clearStored`) and garage mode (`injectGarage`). Progress lives under the existing `progressKey`, as `{have, done, last}`: the build page's buy-list ticks, the finished step numbers and the last step shown. Each page merges into the object, so neither overwrites the other's fields.
+- Build page: a "Done" checkbox on each step card; phase chips read "done/total done"; a "Garage mode" switch in the header actions.
+- Player: Next (button, right arrow, left swipe) finishes the step shown. On open with some steps finished it shows "Pick up at step N?" with the note, a yes button and "Start over" (after `window.confirm`, removes the key and goes to step 1). Next while the prompt shows takes the offer. A "Garage mode" switch sits in the top bar.
+- Garage mode: `c1x-garage` in local storage; sets `data-theme="dark"` on the document only while the build page or player is alive; removed on `beforeprint` and restored on `afterprint`, and when the page is left.
+
+**Decisions the story left open.** With every step finished the player opens on the finished screen and shows no pick-up prompt. The ST-02 phase chip no longer shows the step count (req 4 replaces it with "done/total"), so the ST02_AC1 test now expects "0/5 done". Step numbers (not positions) are what is stored.
+
+**Not done.** The story stick screen view doesn't exist in `web/` yet, so garage mode isn't wired to it; it should call `injectGarage()` when it is built. No server change; nothing leaves the device.
+
+**Tests.** `steps.spec.ts` (ST04_AC1 to AC5, plus Next-keeps-progress, declined Start over and the all-finished case), `build.spec.ts` (ST04_AC3 tick, chip count, garage), `e2e/progress.spec.ts` at phone and desktop (AC1 to AC5; screenshots `test-results/shots/<size>-progress-*.png`).

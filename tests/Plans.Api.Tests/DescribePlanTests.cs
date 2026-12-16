@@ -132,7 +132,7 @@ public class DescribePlanTests
     [Fact]
     public async Task ST08_Req2_DescribesBoolAndRepeatingGroupInputs()
     {
-        using var app = new ApiFactory { Plans = [new FormPlan()] };
+        using var app = new ApiFactory { Plans = [new FormPlan()], ShowUnreleased = true };
         var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
 
         Assert.Equal("coming", plan.Str("status"));
@@ -160,7 +160,7 @@ public class DescribePlanTests
     [Fact]
     public async Task ST08_Req2_NoTotesWhenTheSchemaReferencesNoCatalog()
     {
-        using var app = new ApiFactory { Plans = [new FormPlan(withTotes: false)] };
+        using var app = new ApiFactory { Plans = [new FormPlan(withTotes: false)], ShowUnreleased = true };
         var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
 
         Assert.Equal(JsonValueKind.Null, plan.GetProperty("catalogs").GetProperty("totes").ValueKind);
@@ -196,7 +196,7 @@ public class DescribePlanTests
     public async Task CR10_AC2_ShowcaseIsAnEmptyListForAPlanWithNone()
     {
         // FormPlan doesn't mention Showcase at all, so this is the contract's default.
-        using var app = new ApiFactory { Plans = [new FormPlan()] };
+        using var app = new ApiFactory { Plans = [new FormPlan()], ShowUnreleased = true };
         var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
 
         Assert.Empty(plan.Items("showcase"));
@@ -236,7 +236,7 @@ public class DescribePlanTests
     public async Task CR15_AC2_ViewsIsAnEmptyListForAPlanWithNone()
     {
         // FormPlan doesn't mention Views at all, so this is the contract's default.
-        using var app = new ApiFactory { Plans = [new FormPlan()] };
+        using var app = new ApiFactory { Plans = [new FormPlan()], ShowUnreleased = true };
         var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
 
         Assert.Empty(plan.Items("views"));

@@ -22,6 +22,7 @@ const plan = (id: string, status: PlanSummary['status']): PlanSummary => ({
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',
+  released: true,
 });
 
 describe('SiteFooter', () => {
@@ -109,7 +110,20 @@ describe('SiteFooter', () => {
     expect(items(column(el, 'Legal'))).toEqual([
       ['Safety', '/legal#safety'],
       ['Terms', '/legal#terms'],
-      ['Privacy', '/legal#privacy'],
+      ['Privacy', '/privacy'],
+    ]);
+  });
+
+  it('CR14_AC5 production (and before health answers) lists no link to the draft pages', async () => {
+    const el = await render([], { environment: 'Production', version: '0.5.0' });
+    expect(items(column(el, 'Legal')).map(([, href]) => href)).toEqual(['/legal#safety', '/legal#terms', '/privacy']);
+  });
+
+  it('CR14_AC5 UAT adds Resend my unlock link and Corrections to the Legal column', async () => {
+    const el = await render([], { environment: 'UAT', version: '0.5.0-rc.1' });
+    expect(items(column(el, 'Legal')).slice(3)).toEqual([
+      ['Resend my unlock link', '/resend'],
+      ['Corrections', '/corrections'],
     ]);
   });
 

@@ -5,11 +5,14 @@ import { Subject, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import type { ConfigureResponse, PlanInput } from '../../api/models';
 import { CoffeeCard } from '../../about/coffee-card';
+import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
 import { PlanDrawing } from '../../drawing/plan-drawing';
 import { Length } from '../../length/length';
 import { PlanCards } from '../../plans/plan-cards';
 import { PartsViewer } from '../../viewer/parts-viewer';
+import { WatchBuild } from '../../viewer/watch-build';
+import { buildLive } from '../plan/plan-top';
 import { Elevation, HomeExplainer } from './explainer';
 
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
@@ -38,13 +41,14 @@ function buildOf(answer: ConfigureResponse | null): ConfigureResponse | null {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard, HomeExplainer],
+  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard, HomeExplainer, WatchBuild],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   private readonly api = inject(PlansApi);
   private readonly plans = inject(PlansService);
+  private readonly health = inject(HealthService);
 
   /** The first three plans as cards (ST-06), from the shared list so the page asks for it once. */
   protected readonly cards = toSignal(this.plans.plans$.pipe(map((all) => all.slice(0, 3))));
@@ -68,6 +72,11 @@ export class Home {
       map((s) => (s?.first ? { plan: s.plan, detail: s.detail, first: s.first } : null)),
     ),
   );
+  /** The build page is up for this plan (the plan page's rule), so "Watch it build" may point to it (ST-02 req 5). */
+  protected readonly guideLive = computed(() => {
+    const answer = this.setup()?.first ?? null;
+    return !!answer && (this.health.showDrafts() || buildLive(answer));
+  });
   /** What the handle resizes: the plan's first number input in schema order. */
   protected readonly input = computed(
     () => this.setup()?.detail?.inputs.find((i): i is NumberInput => i.type === 'number') ?? null,
@@ -82,7 +91,7 @@ export class Home {
   private readonly want = linkedSignal(() => this.shown()?.value ?? NaN);
   private readonly asks = new Subject<number>();
 
-  private readonly viewer = viewChild(PartsViewer);
+  protected readonly viewer = viewChild(PartsViewer);
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   /** No 3D (EP-Drawings/ST-01 stands in): the plan's front view of its default build, when it declares one. */
   protected readonly drawing = computed(() => {

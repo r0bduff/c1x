@@ -4,6 +4,16 @@ What changed in each released version of C1X, newest first. One short, user-faci
 release, written on the release branch before it ships; the publish workflow copies the section
 into the GitHub Release. How releases work: [docs/requirements/releases/](docs/requirements/releases/README.md).
 
+## [0.5.0]
+
+- **A full build guide for the tote wall.** Press Start building for your cut list, with a letter for every part, and 15 steps drawn at your size, with checks and cautions where they matter.
+- **A step player for the shop.** One step per screen with the 3D model building as you go. It keeps the screen awake, remembers where you stopped, and has a dark Garage mode.
+- **A shopping list with prices.** Every board, screw and tote, with links to Home Depot or Lowe's. Prices are our guesses: change any of them and the estimate follows.
+- **Watch it build.** Press it under the model and the wall goes together step by step.
+- **Pick a size to start from.** Four common sizes, and a one-tap fix when the wall is too tall or too wide for your space.
+- **Three more totes.** HDX, Commander and Member's Mark, using the stores' listed sizes. Measure your own tote if it's a tight fit.
+- **About, in Robert's own words,** and a Privacy page of its own.
+
 ## [0.4.0]
 
 - **Make the tote wall yours.** Change the bays, rows, gap, tote, mounting and more, and the 3D model and sizes follow as you go. Type fractions like 1 1/2 if you want to.

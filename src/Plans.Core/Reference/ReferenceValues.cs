@@ -26,7 +26,15 @@ public sealed class ReferenceValues
     {
         Totes = Sorted(totes, nameof(totes));
         Stock = Sorted(stock, nameof(stock));
+        Choices = new ReadOnlyDictionary<string, CatalogChoice>(
+            Totes.ToDictionary(pair => pair.Key, pair => CatalogChoice.For(pair.Value), StringComparer.Ordinal));
     }
+
+    /// <summary>
+    /// The chosen row and its written-out facts for each catalog input that chose a row (CR-34), by
+    /// input key. A custom or hidden input has no entry. Derived from <see cref="Totes"/>, so the same keys.
+    /// </summary>
+    public IReadOnlyDictionary<string, CatalogChoice> Choices { get; }
 
     /// <summary>
     /// Tote specs by the key of the catalog-ref input that chose them. An input set to

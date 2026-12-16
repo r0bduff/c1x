@@ -11,6 +11,7 @@
   "skill": "beginner",
   "skillText": "Beginner",
   "time": "One weekend",
+  "released": true,
   "inputs": [
     {
       "type": "number",
@@ -264,6 +265,39 @@
         "depth": 30,
         "heightWithLid": 14.5,
         "lipHeight": 12.875
+      },
+      {
+        "id": "hdx-27",
+        "displayName": "HDX Tough Tote 27 gal (Home Depot)",
+        "brand": "HDX",
+        "store": "Home Depot",
+        "verified": false,
+        "rimWidth": 19.625,
+        "depth": 28.5,
+        "heightWithLid": 15.25,
+        "lipHeight": 13.625
+      },
+      {
+        "id": "commander-27",
+        "displayName": "Project Source Commander 27 gal (Lowe\u0027s)",
+        "brand": "Project Source",
+        "store": "Lowe\u0027s",
+        "verified": false,
+        "rimWidth": 20.625,
+        "depth": 30.625,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875
+      },
+      {
+        "id": "members-mark-27",
+        "displayName": "Member\u0027s Mark 27 gal (Sam\u0027s Club)",
+        "brand": "Member\u0027s Mark",
+        "store": "Sam\u0027s Club",
+        "verified": false,
+        "rimWidth": 20.625,
+        "depth": 30.625,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875
       }
     ]
   },
@@ -315,6 +349,40 @@
       "heightMarks": {
         "table": "railHeights",
         "column": "Rail top"
+      }
+    }
+  ],
+  "commonSizes": [
+    {
+      "name": "Closet",
+      "label": "3 x 4, 12 totes",
+      "inputs": {
+        "bays": "3",
+        "rows": "4"
+      }
+    },
+    {
+      "name": "Default",
+      "label": "4 x 5, 20 totes",
+      "inputs": {
+        "bays": "4",
+        "rows": "5"
+      }
+    },
+    {
+      "name": "Garage",
+      "label": "5 x 4, 20 totes",
+      "inputs": {
+        "bays": "5",
+        "rows": "4"
+      }
+    },
+    {
+      "name": "Basement",
+      "label": "5 x 5, 25 totes",
+      "inputs": {
+        "bays": "5",
+        "rows": "5"
       }
     }
   ]

@@ -8,6 +8,8 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 - Listens on **8080** (`ASPNETCORE_URLS=http://+:8080`)
 - Health: `GET /api/v1/health` → 200
 - Env: `ConnectionStrings__Plans`, `ASPNETCORE_ENVIRONMENT=Production`
+- **UAT-only setting:** `Plans__ShowUnreleased=true` (CR-20). Set on the UAT stack, never on the live one. Off or unset, the plans list, plan detail and configure serve only released plans (live and free); on, they also serve every registered plan that isn't released, each marked `released: false`. Announced plans are never served.
+- **Optional store tags (CR-25):** `Stores__HomeDepot__Tag` and `Stores__Lowes__Tag`, added to that store's shopping-list links as `tag=<value>`. Unset, the links are plain and `affiliate` is false. Robert sets them when he has the accounts; the parameter name is C1X's, so change it in `ShoppingDto` if a store's program wants another.
 - DB: `db` service (`postgres:18-alpine`) on the internal compose network only, never published; the app connects with `Host=db`
 - The homelab side (VM, firewall, tunnel, update timer) is specified in `HOMELAB-c1x-infra.md`; the UAT stack's VM side in [`deploy/HANDOFF-uat.md`](../deploy/HANDOFF-uat.md) (Phase B: bring it up, update timer, database reset, checks), after Phase A in [`docs/requirements/EP-Release-Pipeline/handoffs/homelab-agent.md`](requirements/EP-Release-Pipeline/handoffs/homelab-agent.md)
 

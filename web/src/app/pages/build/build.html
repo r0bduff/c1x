@@ -1,0 +1,330 @@
+@if (page() === 'missing') {
+  <app-not-found />
+} @else if (page()) {
+  <main class="page-wide build">
+    <div class="top">
+      <a class="crumb" [routerLink]="['/', planId()]" [queryParams]="query()">
+        <span class="type-label">Plans /</span><span class="crumb-name">{{ name() }}</span>
+      </a>
+      <nav class="steps" aria-label="Project stage">
+        <ol>
+          <li><a class="step" [routerLink]="['/', planId()]" [queryParams]="query()"><span class="num" aria-hidden="true">✓</span>Plan</a></li>
+          <li class="bar" aria-hidden="true"></li>
+          <li class="step current" aria-current="step"><span class="num" aria-hidden="true">2</span>Build</li>
+        </ol>
+      </nav>
+      <div class="actions">
+        <a class="btn btn-outline btn-compact" [routerLink]="['/', planId()]" [queryParams]="query()">← Edit plan</a>
+        <button type="button" class="btn btn-outline btn-compact noprint" [attr.aria-pressed]="garage.on()" (click)="garage.toggle()">Garage mode</button>
+        @if (result()) {
+          <button type="button" class="btn btn-outline btn-compact" (click)="print()">Print this page</button>
+          <!-- The cutting diagram is a UAT-only sample until ST-11, so its tip is too (DF-007). -->
+          @if (health.showDrafts()) {
+            <span class="print-tip">Printing the cutting diagram? Set the scale to 100%, not "Fit to page", so the lengths come out true.</span>
+          }
+        }
+      </div>
+    </div>
+
+    @if (result(); as r) {
+      <header class="title">
+        @if (kicker()) {
+          <span class="type-label kicker">{{ kicker() }}</span>
+        }
+        <h1 class="display display-lg">Build guide: {{ name() }}</h1>
+        @if (stamp()) {
+          <p class="stamp type-dimension">{{ stamp() }}</p>
+        }
+        <p class="print-only type-dimension">{{ address() }}</p>
+        @if (lead()) {
+          <p class="lead">{{ lead() }}</p>
+        }
+      </header>
+
+      <section class="model" aria-label="Model">
+        <div class="frame">
+          <app-parts-viewer
+            [parts]="r.parts"
+            [extent]="r.extent"
+            mode="drag"
+            label="3D model of the finished build. Drag to turn it."
+          />
+          <span class="type-label frame-hint">Drag to turn</span>
+        </div>
+        @if (viewer()?.cannotDraw()) {
+          <p class="no-gl">Every number on this page is still right.</p>
+        }
+      </section>
+
+      <section class="before card" aria-labelledby="before-h">
+        <h2 id="before-h" class="display">Before you start</h2>
+        @if (glance().length) {
+          <dl class="facts">
+            @for (cell of glance(); track cell.key) {
+              <div class="fact">
+                <dt class="type-label">{{ cell.key }}</dt>
+                <dd class="value">
+                  @for (t of cell.value.split(' × '); track $index) {
+                    @if (!$first) { × }<app-length [text]="t" />
+                  }
+                </dd>
+                @if (cell.note) {
+                  <dd class="note">{{ cell.note }}</dd>
+                }
+                @if (cell.sample) {
+                  <dd class="sample"><span class="chip chip-shop" role="note" aria-label="Sample data">Sample</span></dd>
+                }
+              </div>
+            }
+          </dl>
+        }
+
+        @if (buy().length) {
+          <div class="shop">
+            <div class="shop-head">
+              <h3 class="type-label">Do you have everything?</h3>
+              <span class="count" aria-live="polite">{{ haveCount() }}</span>
+            </div>
+            <ul class="buy">
+              @for (b of buy(); track b.id) {
+                <li>
+                  <label>
+                    <input type="checkbox" [checked]="have().has(b.id)" (change)="toggle(b.id)" />
+                    <span class="what">
+                      <span class="item">{{ b.item }}</span>
+                      @if (b.detail) {
+                        <span class="detail">{{ b.detail }}</span>
+                      }
+                    </span>
+                    <span class="qty">{{ b.qty }}</span>
+                  </label>
+                </li>
+              }
+            </ul>
+            <p class="shop-note">
+              @if (hasHardware()) {
+                Screw counts are exact, so buy boxes that hold about 10% more.
+              }
+              <a [routerLink]="['/', planId()]" [queryParams]="query()" fragment="shopping-h">Prices and store links are on the plan page →</a>
+            </p>
+          </div>
+        }
+
+        <app-draft-section [live]="tools()" [sample]="toolsSample">
+          <ng-template let-tools>
+            <div class="tools">
+              <h3 class="type-label">Tools</h3>
+              <ul>
+                @for (t of tools; track t.name) {
+                  <li>
+                    {{ t.name }}
+                    @if (t.cheaper) {
+                      <span class="cheaper">Cheaper: {{ t.cheaper }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          </ng-template>
+        </app-draft-section>
+      </section>
+
+      @if (cut().length) {
+        <section id="cut" class="cut" aria-labelledby="cut-h">
+          <h2 id="cut-h" class="display display-md">Cut list</h2>
+          <p class="cut-lead">Write the part letter on each piece as you cut it.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Part</th>
+                  <th scope="col">Name</th>
+                  <th scope="col" class="num">Qty</th>
+                  <th scope="col" class="num">Length</th>
+                  <th scope="col">Section</th>
+                  <th scope="col">From</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of cut(); track row.letter) {
+                  <tr>
+                    <th scope="row" class="letter type-dimension">{{ row.letter }}</th>
+                    <td class="name">{{ row.name }}</td>
+                    <td class="num" data-label="Qty">{{ row.count }}</td>
+                    <td class="num" data-label="Length"><app-length [text]="row.length" /></td>
+                    <td class="section" data-label="Section"><app-length [text]="row.thickness" /> × <app-length [text]="row.width" /></td>
+                    <td class="from" data-label="From">{{ row.from }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <app-draft-section [live]="null" [sample]="diagram">
+        <ng-template let-boards>
+          <section id="diagram" class="diagram" aria-labelledby="diagram-h">
+            <h2 id="diagram-h" class="display display-md">Cutting diagram</h2>
+            <div class="boards" tabindex="0" role="region" aria-label="Cutting diagram">
+              @for (b of boards; track b.head) {
+                <svg viewBox="0 0 640 96" role="img" [attr.aria-label]="b.aria">
+                  <text x="20" y="16" class="head">{{ b.head }}</text>
+                  <rect x="20" y="30" width="600" height="36" class="board" />
+                  @for (p of b.pieces; track p.letter) {
+                    <rect [attr.x]="p.x" y="30" [attr.width]="p.w" height="36" class="piece" />
+                    <text [attr.x]="p.x + p.w / 2" y="53" text-anchor="middle" class="letter">{{ p.letter }}</text>
+                  }
+                  @for (x of b.cutAt; track x) {
+                    <path [attr.d]="'M' + x + ' 26V70'" class="cut-line" />
+                  }
+                  <path d="M20 84H620M16 88L24 80M616 88L624 80" class="dim-line" />
+                  <rect x="280" y="76" width="80" height="16" class="dim-gap" />
+                  <text x="320" y="88" text-anchor="middle" class="dim">{{ b.dim }}</text>
+                </svg>
+              }
+            </div>
+            <p class="caption">Fig. 2 One board of each kind. Red dashes are cuts.</p>
+          </section>
+        </ng-template>
+      </app-draft-section>
+      <app-draft-section [live]="guide()" [sample]="stepsSample()">
+        <ng-template let-g>
+          <section id="steps" class="guide" aria-labelledby="steps-h">
+            <div class="guide-head">
+              <h2 id="steps-h" class="display display-md">Build steps</h2>
+              <p class="cut-lead">{{ g.steps.length }} steps in {{ g.phases.length }} phases. Each one shows what to add, what it uses and what to check before you move on.</p>
+              <div class="noprint guide-nav">
+                <ol class="chips" aria-label="Build phases">
+                  @for (p of g.phases; track p.id) {
+                    <li>
+                      <a class="phase-chip" [routerLink]="[]" queryParamsHandling="preserve" [fragment]="p.id">
+                        <span class="phase-chip-name">{{ p.label }}</span>
+                        <span class="phase-chip-count">{{ phaseDone(p.id) }}/{{ p.count }} done</span>
+                      </a>
+                    </li>
+                  }
+                </ol>
+                <div class="player">
+                  <a class="btn btn-orange" [routerLink]="['/', planId(), 'build', 'steps']" [queryParams]="query()">Walk through it in 3D<span aria-hidden="true">→</span></a>
+                  <span class="player-note">Or follow the written steps below. The step player shows one step per screen, for a phone on a stand, and keeps your place.</span>
+                </div>
+              </div>
+              <p class="legend noprint">
+                <span><i class="swatch new" aria-hidden="true"></i>new this step</span>
+                <span><i class="swatch built" aria-hidden="true"></i>built so far</span>
+              </p>
+            </div>
+
+            @for (s of g.steps; track s.id) {
+              @if (s.first) {
+                <div class="phase" [id]="s.phaseId">
+                  <span class="phase-name">Phase {{ s.phaseNumber }}: {{ s.phaseLabel }}</span>
+                  <span class="phase-count">{{ s.of }} {{ s.of === 1 ? 'step' : 'steps' }}</span>
+                </div>
+              }
+              <section [id]="s.id" class="step-card" [attr.aria-labelledby]="s.id + '-h'">
+                <div class="step-head">
+                  <h3 [id]="s.id + '-h'">Step {{ s.number }}: {{ s.title }}</h3>
+                  <label class="noprint tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />Done</label>
+                  <span class="pill mono">Step {{ s.place }} of {{ s.of }} in this phase</span>
+                  @if (s.first) {
+                    <span class="pill">First in {{ s.phaseLabel }}</span>
+                  }
+                  @if (s.people >= 2) {
+                    <span class="pill people">
+                      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3" /><circle cx="17" cy="8" r="2.5" /><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 1.5 4 5" /></svg>
+                      {{ s.people }} people
+                    </span>
+                  }
+                </div>
+                <div class="step-body">
+                  @if (s.still.length) {
+                    <figure class="still">
+                      <div class="still-frame">
+                        <app-parts-viewer
+                          [parts]="s.still"
+                          [extent]="r.extent"
+                          mode="still"
+                          [eager]="true"
+                          [label]="'Step ' + s.number + ' in 3D: ' + s.title + '. Built so far in wood, new parts in orange.'"
+                        />
+                      </div>
+                      <figcaption>Step {{ s.number }}, new parts in orange</figcaption>
+                    </figure>
+                  }
+                  <div class="step-text">
+                    <p class="caption-text">{{ s.caption }}</p>
+                    @if (s.uses.length) {
+                      <p class="uses">
+                        USES ·
+                        @for (u of s.uses; track $index) {
+                          @if (!$first) { · }<span class="use">@if (u.letter) {<b>{{ u.letter }}</b> · }{{ u.name }} ×{{ u.count }}</span>
+                        }
+                      </p>
+                    }
+                    @if (s.check) {
+                      <p class="note check">
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7 12.5l3.2 3.2L17 9" /></svg>
+                        <span><strong>Check:</strong> {{ s.check }}</span>
+                      </p>
+                    }
+                    @if (s.caution) {
+                      <p class="note caution">
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 21h20L12 3z" /><path d="M12 10v5M12 17.5v.5" /></svg>
+                        <span><strong>Caution:</strong> {{ s.caution }}</span>
+                      </p>
+                    }
+                    <p class="noprint"><a class="report" [href]="report(s)">Report a problem with this step</a></p>
+                  </div>
+                </div>
+              </section>
+            }
+          </section>
+        </ng-template>
+      </app-draft-section>
+
+      <section id="finish" class="finish noprint" aria-labelledby="finish-h">
+        <h2 id="finish-h" class="display display-md">Finish line</h2>
+        <figure class="finish-still">
+          <div class="finish-frame">
+            <app-parts-viewer [parts]="r.parts" [extent]="r.extent" mode="still" [eager]="true" label="Your finished build in 3D." />
+          </div>
+        </figure>
+        <app-draft-section [live]="null" [sample]="finishSample">
+          <ng-template let-f>
+            <p class="caption">{{ f.caption }}</p>
+            <p class="finish-lead">{{ f.lead }}</p>
+          </ng-template>
+        </app-draft-section>
+        <div class="finish-grid">
+          @if (nextBuilds().length) {
+            <div class="card next">
+              <h3 class="display">Your next build</h3>
+              <ul>
+                @for (p of nextBuilds(); track p.id) {
+                  <li><strong>{{ p.name }}</strong>, ${{ p.price }}. {{ p.summary }}</li>
+                }
+              </ul>
+              <a class="btn btn-orange" routerLink="/plans">See the plans</a>
+            </div>
+          }
+          <app-coffee-card />
+        </div>
+        <p class="photo"><a class="report" [href]="photo()">Built it? Send a photo</a></p>
+      </section>
+    } @else {
+      <section class="failed" aria-labelledby="failed-h">
+        <h1 id="failed-h" class="display display-lg">Build guide: {{ name() }}</h1>
+        <p class="lead">This size can't be built yet. Fix these on the plan and come back.</p>
+        @if (failedChecks().length) {
+          <ul class="checks">
+            @for (c of failedChecks(); track c.code) {
+              <li><strong>{{ c.title }}</strong> {{ c.detail }}</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </main>
+}

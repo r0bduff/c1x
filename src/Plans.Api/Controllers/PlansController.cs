@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using Plans.Api.Configuration;
 using Plans.Api.Contracts;
 using Plans.Core.Engine;
@@ -13,9 +14,10 @@ namespace Plans.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/plans")]
-public class PlansController(IPlanCatalog catalog, IReferenceDataProvider referenceData, PlanEngine engine) : ControllerBase
+public class PlansController(
+    IPlanCatalog catalog, IReferenceDataProvider referenceData, PlanEngine engine, IOptions<StoresOptions> stores) : ControllerBase
 {
-    /// <summary>Every live plan (latest version) and every announced one, ordered by position.</summary>
+    /// <summary>Every served plan (latest version), ordered by position: released ones only, unless UAT shows the rest (CR-20).</summary>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<PlanSummaryDto>>(StatusCodes.Status200OK, "application/json")]
     public ActionResult<IReadOnlyList<PlanSummaryDto>> List() =>
@@ -47,7 +49,7 @@ public class PlansController(IPlanCatalog catalog, IReferenceDataProvider refere
         var result = engine.Configure(id, request.Version, request.ToRawInputs());
         return result.Outcome == ConfigureOutcome.NotFound
             ? PlanNotFound(id, request.Version)
-            : Ok(ConfigureResponseDto.From(result));
+            : Ok(ConfigureResponseDto.From(result, stores.Value));
     }
 
     private ObjectResult PlanNotFound(string id, int? version) => Problem(

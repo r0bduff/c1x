@@ -48,4 +48,26 @@ This story is complete when the build page shows every step of the configure res
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end only), in `web/src/app/pages/build/` (`build-data.ts` `stepCards`, `mailto`; `build.html`, `build.css`): the Build steps section after the cutting diagram (lead, phase chips that jump with the same query, "Walk through it in 3D" to `/:planId/build/steps`, the new/built legend), a phase heading with its step count above each phase, and a card per step (title, "Step N of M in this phase", "First in {phase}" badge, "{n} people" pill from 2, the still, text, USES, Check, Caution, "Report a problem with this step"). Then the Finish line (the finished still, caption and lead, "Your next build", the coffee card, "Built it? Send a photo") and the print rules (`build.css` `@media print`, plus the site frame rule in `styles.css`). `PartsViewer` gained two inputs: `eager` (draw at once, so stills exist when someone prints) and `guide` (adds "Every step is in the build guide." to the reduced-motion line; the plan page passes its `showBuild`, Home passes the plan page's rule).
+
+**Choices the story left open**
+- *The still (req 2):* the viewer's `still` mode, one image per step. Parts of earlier steps look as they do; the step's own parts (added, or `worksOn`) are redrawn with the `reference-accent` (orange) look; later parts aren't drawn. So no viewer change was needed for the shading. A cut step shows the parts it works on, in place, not loose pieces. Containers keep their own look.
+- *Phase heading:* "Phase N: {phase}" and "{n} steps", counted over the steps drawn. A step with no `phase` goes under "Steps".
+- *USES:* the parts the step adds (a part's own `step`) plus `worksOn`, one row per part number as "B · Rail ×40", in letter order, parts with no letter last.
+- *Steps lead:* "N steps in M phases. Each one shows ..." (the design's sentence, no plan words).
+- *AC8:* a step without a `caption` isn't drawn. The ST-01 live rule (`buildLive`) needs at least one captioned step (changed in review from "every step", which made AC8's production case the 404 page), so in production and on UAT the captioned ones draw. The steps sample (`drafts/samples/steps.ts`) shows on UAT when no step has a caption.
+- *Finish caption and lead:* no CR-27 field is named yet, so they are a UAT-only sample (`FINISH_SAMPLE`); nothing in production. "Your next build" draws only live paid plans from the list, so it is absent until one exists.
+- *Print:* header, footer, banner (via `body:has(.build)`), the top row, the live model, buttons, links to other pages and the finish line aren't printed; the cut list and cutting diagram start their own pages; the page address prints under the size stamp. The print button still calls `window.print()`.
+- *Print tip wording:* "Printing the cutting diagram? Set the scale to 100%, not "Fit to page", so the lengths come out true." (the board has no wording for it).
+- *Support address:* `CONTACTS[0]` from the Legal page's contact list.
+
+**Not done, and why**
+- "Walk through it in 3D" has no page to open until ST-03 adds `/:planId/build/steps`.
+- The story stick link under a step (the board's) is ST-05's.
+- Print can't be checked as paper here; the browser test checks the print media rules (hidden pieces, break rules, still images).
+
+**Proof by AC** (unit: `build/build.spec.ts`; browser: `e2e/build-steps.spec.ts`)
+- AC1: `ST02_AC1` (three phases, counts, order, chips), browser `ST02_AC1` (both sizes, 44 px targets, no sideways scroll). AC2: `ST02_AC2` ×2. AC3: `ST02_AC3` ×2. AC4: `ST02_AC4`, browser `ST02_AC4 AC9`.
+- AC5: `ST02_AC5` (still-mode pictures, print-hide markers), browser `ST02_AC5` (print media: frame, buttons, canvas hidden; images visible; break rules).
+- AC6: `ST02_AC6`, browser `ST02_AC6`. AC7: `ST02_AC7`, browser `ST02_AC7`. AC8: `ST02_AC8` ×3. AC9: `ST02_AC9`, browser `ST02_AC4 AC9`.
+- Changed: `e2e/watch-build.spec.ts` expects the second sentence (the fixtures' build page is live).
