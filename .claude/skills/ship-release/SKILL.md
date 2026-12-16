@@ -79,9 +79,11 @@ Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after R
 4. **Record.** `REL-<version>.md`: Status `Released`, Released "<date>, <short sha>"; README table row
    Released. Through `update-requirements` into `main` **after** step 6 deletes the branch (no
    release is open then), or into the next open release branch if one exists.
-5. **Cards.** CR-06 live (`.github/board.json` on `main`) → check every card for the release is
-   Done and closed; list any that aren't. Not live → `move-card <n> done` and
-   `gh issue close <n> --comment "Released in v<version>"` for each card that was In UAT.
+5. **Cards.** `board.sh list uat <version>`: for each card still In UAT, `move-card <n> done`
+   (it decides whether CR-06 is live: `board.json` **and** the `PROJECT_TOKEN` secret), then
+   `gh issue close <n> --comment "Released in v<version>"`. `LEFT TO CR-06` on a card that is still
+   In UAT, or any `board.sh` error (no board access), → `CARDS NOT MOVED`, list them; never report
+   the release closed out with cards left In UAT.
 6. **Close the branch.** Merge `main` into any other open release branch (PR, checks, merge). Then
    `git push origin --delete release/<version>`.
 
