@@ -3,7 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subject, catchError, debounceTime, forkJoin, map, of, startWith, switchMap, takeUntil, tap } from 'rxjs';
+import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, forkJoin, map, of, startWith, switchMap, takeUntil, tap } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
@@ -40,7 +40,12 @@ export class PlanPage {
   private readonly plans = inject(PlansService);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
-  private readonly planId$ = this.route.paramMap.pipe(map((params) => params.get('planId')!));
+  // A new query (a link to the same plan, DF-005) starts the page afresh too; its own address updates skip the router.
+  private readonly planId$ = combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
+    map(([params, query]) => ({ id: params.get('planId')!, query: query.keys.map((k) => `${k}=${query.get(k)}`).join('&') })),
+    distinctUntilChanged((a, b) => a.id === b.id && a.query === b.query),
+    map(({ id }) => id),
+  );
   /** Each change the person makes (and each "Try again"), with the values to send. */
   private readonly changes = new Subject<Values>();
 

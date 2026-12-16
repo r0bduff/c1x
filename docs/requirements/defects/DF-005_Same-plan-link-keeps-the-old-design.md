@@ -24,3 +24,7 @@ The address becomes `/tote-wall`, but the settings and the model still show the 
 ## Fix notes
 - `web/src/app/pages/plan/plan.ts`: `planId$` comes only from the route's path, and the router reuses the page when just the query changes, so `load` never runs again. Let a change of the route's query start the page afresh too (for example, build `planId$` from the path and the query together). The page's own address updates go through `Location`, not the router, so they don't set it off.
 - Tests: `DF005_AC1` in `web/e2e/address.spec.ts`, at phone and desktop: open the shared design, press the footer's plan link, and the settings show the plan's defaults and the address has no query. The existing ST-04 tests still pass, including that changing a setting doesn't reload the page.
+
+### Built
+- `plan.ts`: `planId$` now also follows the route's query (path and query together, repeats dropped), so a link to the same plan with a different query starts the page afresh. The page's own `Location.replaceState` updates don't reach the router, so changing a setting still doesn't reload.
+- Test: `DF005_AC1` in `web/e2e/address.spec.ts` (runs at both sizes via the Playwright projects).
