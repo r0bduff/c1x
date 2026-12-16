@@ -501,6 +501,66 @@ namespace Plans.Data.Migrations
                             Verified = true,
                             VerifiedBy = "Robert (own build)",
                             VerifiedOn = new DateOnly(2026, 11, 18)
+                        },
+                        new
+                        {
+                            Id = "hdx-27",
+                            Brand = "HDX",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Depth = 28.5m,
+                            HeightWithLid = 15.25m,
+                            LipHeight = 13.625m,
+                            Model = "Tough Tote 27 gal",
+                            NominalGallons = 27m,
+                            PriceCents = 998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            ProductUrl = "https://www.homedepot.com/s/HDX%2027%20gal%20tough%20tote",
+                            Retired = false,
+                            RimThickness = 1.25m,
+                            RimWidth = 19.625m,
+                            SourceNote = "Store listing size. Lip height and rim thickness are estimates; measure your own tote if it's a tight fit.",
+                            Store = "Home Depot",
+                            Verified = false
+                        },
+                        new
+                        {
+                            Id = "commander-27",
+                            Brand = "Project Source",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 1, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Depth = 30.625m,
+                            HeightWithLid = 14.5m,
+                            LipHeight = 12.875m,
+                            Model = "Commander 27 gal",
+                            NominalGallons = 27m,
+                            PriceCents = 998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            ProductUrl = "https://www.lowes.com/search?searchTerm=Project%20Source%20Commander%2027%20gallon%20tote",
+                            Retired = false,
+                            RimThickness = 1.25m,
+                            RimWidth = 20.625m,
+                            SourceNote = "Store listing size. Lip height and rim thickness are estimates; measure your own tote if it's a tight fit.",
+                            Store = "Lowe's",
+                            Verified = false
+                        },
+                        new
+                        {
+                            Id = "members-mark-27",
+                            Brand = "Member's Mark",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 2, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Depth = 30.625m,
+                            HeightWithLid = 14.5m,
+                            LipHeight = 12.875m,
+                            Model = "27 gal",
+                            NominalGallons = 27m,
+                            PriceCents = 798,
+                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            ProductUrl = "https://www.samsclub.com/s/members%20mark%2027%20gallon%20storage%20tote",
+                            Retired = false,
+                            RimThickness = 1.25m,
+                            RimWidth = 20.625m,
+                            SourceNote = "Store listing size. Lip height and rim thickness are estimates; measure your own tote if it's a tight fit.",
+                            Store = "Sam's Club",
+                            Verified = false
                         });
                 });
 
