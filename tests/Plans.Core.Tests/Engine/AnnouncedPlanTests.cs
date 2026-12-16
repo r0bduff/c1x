@@ -108,7 +108,7 @@ public class AnnouncedPlanTests
     {
         var catalog = new PlanCatalog([
             Live("paid-plan", 2, i => i with { Access = PlanAccess.Paid, Price = 10 }),
-            Live("free-plan", 1, i => i with { Access = PlanAccess.Free, Price = null })]);
+            Live("free-plan", 1, i => i with { Access = PlanAccess.Free, Price = null })], showUnreleased: true);
 
         var listed = catalog.Listed();
         Assert.Equal(["free-plan", "paid-plan"], listed.Select(p => p.Id));
