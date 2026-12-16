@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Version | 0.4.0 |
-| Status | Approved |
+| Status | Released |
 | Branch | `release/0.4.0` |
 | Previous release | 0.3.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.3.0`) |
-| Released | – |
+| Released | 2026-12-15, `5eb1b40` |
 
 ## Scope
 Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each in its own folder:
@@ -26,7 +26,7 @@ Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each in
 | 0.4.0-rc.1 | c8bf9c5 | 2026-12-12 | – | – | Version set only; no app changes yet. |
 | 0.4.0-rc.48 | 90b7a8d | 2026-12-15 | Claude (smoke check) | Pass | All 45 UAT tests; every page loaded at phone and desktop size with no console errors, screenshots looked at. |
 | 0.4.0-rc.50 | 2f7d532 | 2026-12-15 | Claude (smoke check) | Pass | rc.48 plus DF-005, the Legal page's date and the release notes. 45 UAT tests, every page, and changing, sharing and resetting a design at both sizes. |
-| 0.4.0-rc.51 | this commit | 2026-12-15 | Claude (smoke check, before the release PR merges) | – | The build that ships: the same app as rc.50, with `main` merged in (one tooling doc, #179). |
+| 0.4.0-rc.51 | bd8861e | 2026-12-15 | Claude (smoke check) | Pass | The build that ships: the same app as rc.50, with `main` merged in (one tooling doc, #179). |
 
 ## Notes
 - The Legal page's effective date is December 15, 2026, the day 0.4.0 goes live (EP-Site-Shell/ST-06 requirement 2).
