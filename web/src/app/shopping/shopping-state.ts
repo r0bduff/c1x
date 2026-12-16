@@ -12,6 +12,7 @@ const STORE_NAMES: Record<string, string> = {
   'home-depot': 'Home Depot',
   lowes: "Lowe's",
   costco: 'Costco',
+  'sams-club': "Sam's Club",
 };
 export const storeName = (id: string) => STORE_NAMES[id] ?? id;
 

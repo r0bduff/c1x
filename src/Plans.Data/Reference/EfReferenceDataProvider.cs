@@ -112,7 +112,7 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
     };
 
     // "Costco" -> "costco", "Home Depot" -> "home-depot": the store id a link carries.
-    private static string StoreId(string store) => store.Trim().ToLowerInvariant().Replace(' ', '-');
+    private static string StoreId(string store) => store.Trim().ToLowerInvariant().Replace("'", "").Replace(' ', '-');
 
     // A hardware row with no price is still served (priced at 0), so the shopping list names it as unpriced.
     private static HardwareSpec ToSpec(HardwareProduct row) =>

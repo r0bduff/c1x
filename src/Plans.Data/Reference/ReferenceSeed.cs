@@ -43,18 +43,24 @@ internal static class ReferenceSeed
             Id = "hdx-27", Brand = "HDX", Model = "Tough Tote 27 gal", Store = "Home Depot", NominalGallons = 27m,
             RimWidth = 19.625m, Depth = 28.5m, HeightWithLid = 15.25m, LipHeight = 13.625m, RimThickness = 1.25m,
             Verified = false, SourceNote = ListingNote, Retired = false, CreatedAt = AddedByCr11,
+            PriceCents = 998, PriceCheckedOn = new DateOnly(2026, 12, 16),
+            ProductUrl = "https://www.homedepot.com/s/HDX%2027%20gal%20tough%20tote",
         },
         new()
         {
             Id = "commander-27", Brand = "Project Source", Model = "Commander 27 gal", Store = "Lowe's", NominalGallons = 27m,
             RimWidth = 20.625m, Depth = 30.625m, HeightWithLid = 14.5m, LipHeight = 12.875m, RimThickness = 1.25m,
             Verified = false, SourceNote = ListingNote, Retired = false, CreatedAt = AddedByCr11.AddSeconds(1),
+            PriceCents = 998, PriceCheckedOn = new DateOnly(2026, 12, 16),
+            ProductUrl = "https://www.lowes.com/search?searchTerm=Project%20Source%20Commander%2027%20gallon%20tote",
         },
         new()
         {
             Id = "members-mark-27", Brand = "Member's Mark", Model = "27 gal", Store = "Sam's Club", NominalGallons = 27m,
             RimWidth = 20.625m, Depth = 30.625m, HeightWithLid = 14.5m, LipHeight = 12.875m, RimThickness = 1.25m,
             Verified = false, SourceNote = ListingNote, Retired = false, CreatedAt = AddedByCr11.AddSeconds(2),
+            PriceCents = 798, PriceCheckedOn = new DateOnly(2026, 12, 16),
+            ProductUrl = "https://www.samsclub.com/s/members%20mark%2027%20gallon%20storage%20tote",
         },
     ];
 
