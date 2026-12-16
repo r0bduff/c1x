@@ -1,16 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HealthService } from '../../core/health.service';
+import { DraftSection } from '../../drafts/draft-section';
+import { ContactSection, LAST_UPDATED } from '../fine-print/fine-print';
 
-/** The one place the effective date lives. Set it to the day 0.4.0 goes live (ST-06 requirement 2). */
-const EFFECTIVE = 'December 15, 2026';
-
-/** Legal page: Safety, Terms and Privacy on one page (EP-Site-Shell/ST-06). The frame styles are in styles.css. */
+/**
+ * Legal page: Safety and Terms, plus Paid plans, Store links and Email as draft sections (EP-Site-Shell/ST-06,
+ * CR-14, SS-D18). Privacy has its own page. The frame styles are in styles.css.
+ */
 @Component({
   selector: 'app-legal',
-  imports: [RouterLink], // a bare href="#x" would resolve against <base href="/"> and leave the page
+  imports: [RouterLink, DraftSection, ContactSection], // a bare href="#x" would resolve against <base href="/"> and leave the page
   templateUrl: './legal.html',
   styleUrl: './legal.css',
 })
 export class Legal {
-  protected readonly effective = EFFECTIVE;
+  protected readonly updated = LAST_UPDATED;
+  protected readonly health = inject(HealthService);
 }
