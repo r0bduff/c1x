@@ -9,13 +9,23 @@
 | Released | – (date, commit) |
 
 ## Scope
-Fill in the guide, and build the first three paid plans hidden until 1.0 (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 16 to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
-- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-27, CR-29, CR-30, CR-31, CR-32.
+Fill in the guide, and build the first three paid plans hidden until 1.0: the power tool and battery wall, the file cabinet workbench and the cold frame (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 16 to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
+- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-27, CR-29, CR-30, CR-31, CR-32, CR-36, CR-37.
 - [EP-Cut-Optimizer](../EP-Cut-Optimizer/epic.md): ST-02.
 - [EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md): ST-06, ST-07, ST-10, ST-11.
 - [EP-Model-Viewer](../EP-Model-Viewer/epic.md): CR-17, CR-18.
 - [EP-Plan-Page](../EP-Plan-Page/epic.md): CR-15.
-- [EP-Power-Wall](../EP-Power-Wall/epic.md), [EP-Fold-Down-Bench](../EP-Fold-Down-Bench/epic.md), [EP-File-Cabinet-Workbench](../EP-File-Cabinet-Workbench/epic.md): ST-01 and ST-02 each. Before each ST-01 is Ready, its golden cases are recomputed at 23/32 plywood and its epic's gate is passed.
+- [EP-Power-Wall](../EP-Power-Wall/epic.md), [EP-File-Cabinet-Workbench](../EP-File-Cabinet-Workbench/epic.md) and EP-Cold-Frame: ST-01 and ST-02 each. Before each ST-01 is Ready, its golden cases are recomputed at 23/32 plywood (where it uses plywood) and its epic's gate is passed.
+
+### Scope changes
+- 2026-12-16, 0.6.0 dev review and Robert ("Cold frame in 0.6"): the cold frame replaces the fold-down bench. EP-Fold-Down-Bench moves to 0.8.0, because it needs parent pivots and a plan generated open, which CR-31 no longer has. The cold frame's engine work joins 0.6: CR-36 (tilted lids), the `Clear` glazing look (CR-30, CR-18), its outdoor stock and hardware (CR-37, moved from 0.9) and the taper note (CR-29). CR-31 shrinks to single pivots and slides with no collision checks, which more than covers the bench's removed engine work. Nothing else leaves 0.6.
+
+## Build order
+1. Start any time, nothing blocks them: EP-Plan-Engine CR-27, EP-Builds-and-Guide ST-06, EP-Plan-Page CR-15.
+2. Shared engine cards: EP-Plan-Engine CR-29, CR-30, CR-31, CR-32, CR-36 and CR-37 (CR-37 before CR-30, which checks the `Glazing` mark).
+3. The sheet layout: EP-Cut-Optimizer ST-02.
+4. Viewer and guide: EP-Builds-and-Guide ST-07 before EP-Model-Viewer CR-17 (the exploded view first, so the open and close control returns to it correctly), then CR-18, EP-Builds-and-Guide ST-10 and ST-11.
+5. Plans, each ST-01 then ST-02: the power tool wall, then the workbench, then the cold frame.
 
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
