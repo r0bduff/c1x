@@ -16,6 +16,8 @@ public sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) : D
 
     public DbSet<LumberStockLength> LumberStockLengths => Set<LumberStockLength>();
 
+    public DbSet<HardwareProduct> HardwareProducts => Set<HardwareProduct>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlansDbContext).Assembly);
 

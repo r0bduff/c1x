@@ -10,6 +10,7 @@ import { PlanDrawing } from '../../drawing/plan-drawing';
 import { Length } from '../../length/length';
 import { PlanCards } from '../../plans/plan-cards';
 import { PartsViewer } from '../../viewer/parts-viewer';
+import { WatchBuild } from '../../viewer/watch-build';
 import { Elevation, HomeExplainer } from './explainer';
 
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
@@ -38,7 +39,7 @@ function buildOf(answer: ConfigureResponse | null): ConfigureResponse | null {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard, HomeExplainer],
+  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard, HomeExplainer, WatchBuild],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -82,7 +83,7 @@ export class Home {
   private readonly want = linkedSignal(() => this.shown()?.value ?? NaN);
   private readonly asks = new Subject<number>();
 
-  private readonly viewer = viewChild(PartsViewer);
+  protected readonly viewer = viewChild(PartsViewer);
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   /** No 3D (EP-Drawings/ST-01 stands in): the plan's front view of its default build, when it declares one. */
   protected readonly drawing = computed(() => {

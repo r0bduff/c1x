@@ -93,4 +93,35 @@ This change is complete when the default tote wall returns its build as 15 steps
 - **TW-GC-01's captions** with numbers, proposed from the confirmed golden values: rim width 20 1/4", lip 12 7/8", rail width 1 11/16", 10 uprights at 81 1/2", 2 stringers and 2 treated stringers at 91 1/2", 40 rails at 30", marks 14 3/8" to 78 3/8", bay opening 21", frames 30" apart, rim clearance 3/8", braces at 93 3/4". Confirm and they go into the golden case.
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built.** The tote wall's four steps are now up to 15 steps in 5 phases, built in a new internal class, `src/Plans.Core/Plans/ToteWall/ToteWallSteps.cs`. `ToteWallGenerator.Build` hands it the parts; it returns the steps (phase, title, caption, check, caution, people, works-on, hardware) and the parts with each one's step number set to the finer step that installs it, still ordered by step then id. Each step is one `Def` row in the order of requirement 1; a step that exists to add parts drops out when it has none to add ("Fit the rest of the rails" and "Load the totes" on a 1 x 1), "Rip the rail stock" is left out when `ripRails` is off, and the rest are numbered 1 … n without gaps. Free-standing gets "Brace the back" (phase Brace), wall-mounted gets "Attach the rack to the wall" (phase Anchor, no parts, `wall-screw`). Part ids, sizes, positions and hardware totals don't change, so the plan stays `tote-wall@1` (TW-D39, already recorded). Small supports: `ToteWallGeometry.RimToUpright` (the number the "Totes slide out" check reports, now shared with the rim clearance in step 11's check), and the generator's hardware codes and `WallScrewCount` are internal so the steps use the same values.
+
+**Numbers and letters in the captions.** Every number comes from the geometry or the built parts, written in the Cut style (`InchFormatter.Format`). Letters come from the plan's own `PartLetters` (CR-10) looked up by the part's actual part number, so a rail that shares a number with a stringer (custom tote, PE-D7) is named with that letter. Braces of two lengths are each named with their letter (requirement 5, tested on TW-GC-09). Marks are each rail top minus the bottom stringer's thickness.
+
+**Decisions the story left open**
+- **Step 11's check wording.** The draft ("... of play each side. Tight? Check the rail height.") has three sentences; a check may have two (the shared step check, CR-21). It reads "It should slide with about 3/8" of play each side. If it is tight, check the rail height." Robert may reword it within two sentences.
+- **Step 6 with treated bottoms.** The draft's `{bottom stringer description}` is written as "Lay the back stringers flat on the floor, the treated one (D) at the bottom and the other (C) at the top, 81 1/2" apart." With treated bottoms off: "Lay both back stringers (C) flat on the floor, 81 1/2" apart."
+- **"Apart" numbers.** Step 6 uses the upright length (the gap between the stringers' inner faces), step 7 the bay opening, step 9 the frame depth (the tote depth, TW-D2).
+- **Title keys** are `check-tote`, `rip-rails`, `cut-uprights`, `cut-stringers-and-rails`, `mark-rail-heights`, `lay-out-back-frame`, `screw-in-uprights`, `build-front-frame`, `stand-frames`, `fit-first-rails`, `test-fit-tote`, `fit-rest-of-rails`, `brace-back`, `attach-to-wall`, `square-and-level`, `load-totes`.
+- **Hardware per step.** Steps 7 and 8 and the brace step use `screw-3in`; steps 10 and 12 use `screw-2-5in`; the wall step `wall-screw`. Steps with no screws list none.
+- **Works-on.** Step 1 the first tote; step 2 every rail; step 3 and 5 every upright; step 4 every stringer and rail (the ids of those parts).
+
+**Golden cases.** Every case that lists `steps` has the new titles (20 cases; TW-GC-11 has 14, TW-GC-13 and 14 have the wall step, TW-GC-02 has 13). TW-GC-01 gains `stepDetails` (phase, caption, check, caution, people for each of its 15 steps) with the numbers from the story's Questions: they match the generator, which confirms the proposed values. One line added to the file's notes to describe `stepDetails`. No expected value other than the step titles changed.
+
+**Existing tests changed.** `ST02_Req4_…` now asserts the 15 steps' part numbers and hardware; `ST02_Req2_PartsHaveTheStepsAndDisplayHintsOf…` the new step numbers; `ST02_AC8_NoTableSaw…` ignores the step number that moves down one and checks the rip step is the only one gone; `ST02_AC10_WallMounted…` looks for step 13. `CR21_AC5_TheToteWallStepsDeclareNoPhasesOrWordsYet` is removed, because this change is what declares them.
+
+**Front-end fixtures.** The eight `web/src/testing/fixtures/tote-wall-*.json` files were re-recorded by the real endpoint (`dotnet test tests/Plans.Api.Tests -e C1X_RECORD_FIXTURES=1 --filter ToteWallFixtureTests`), as their test asks: the steps gain their phase, caption, check, caution, people and works-on. No other `web/` file changed.
+
+**Not done / not in this story.** Camera angles, the exploded view, tools per step, step text for other plans, and the page that shows the steps (EP-Model-Viewer CR-16; the build guide is 0.6.0), as requirement 9 says.
+
+**Tests that prove each AC** (all in `tests/Plans.Core.Tests/ToteWall/ToteWallStepsTests.cs`, goldens loaded from `golden-cases.json`)
+- AC1: `CR09_AC1_TheDefaultBuildHasTheFifteenStepsInFivePhasesInOrder` (titles, phases, the shared step check, and every caption, check, caution and people count against TW-GC-01's `stepDetails`).
+- AC2: `CR09_AC2_TheFirstRailsTheFirstToteTheRestOfTheRailsAndTheRestOfTheTotesAreSeparateSteps`.
+- AC3: `CR09_AC3_TheCutCaptionsCarryTheBuildsOwnNumbers`.
+- AC4: `CR09_AC4_WithRippingOffThereIsNoRipStepAndTheStepsRunWithoutAGap`.
+- AC5: `CR09_AC5_WallMountedHasTheAnchorStepInPlaceOfTheBraceWithTheWallScrewCount`.
+- AC6: `CR09_AC6_AOneByOneRackHasNoStepForTheRestOfTheRailsOrTheTotes`.
+- AC7: `CR09_AC7_WithTreatedBottomsOffTheCutCaptionNamesOnlyStringers`.
+- AC8: `CR09_AC8_EveryCaseHasItsStepTitlesItsHardwareAndPassesTheChecks` (each golden case that builds; the parts, sizes and hardware are also still checked by `ST02_AC1`, `ST02_AC2`, `ST02_AC3`).
+- AC9: `CR09_AC9_OnlyATopRailAboveReachGetsTheStepStoolCaution`.
+- Requirements 1 and 5: `CR09_Req1_OnlyStandingTheFramesNeedsTwoPeopleAndFourStepsCarryACheck`, `CR09_Req5_BracesOfTwoLengthsAreEachNamedWithTheirLetter`.

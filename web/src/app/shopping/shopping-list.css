@@ -1,0 +1,254 @@
+.shopping {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-24);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+/* The design system's Segmented: a tint track, the chosen segment on paper in orange-ink. */
+.segmented {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+}
+
+.segmented button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/18px var(--font-sans);
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--orange-ink);
+}
+
+h3 {
+  padding-top: var(--space-12);
+  font: 600 18px/24px var(--font-sans);
+}
+
+.note {
+  font-weight: 400;
+  color: var(--graphite);
+}
+
+.help {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--graphite);
+}
+
+.fix {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--error-ink);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; /* every group's table has the same columns */
+}
+
+th:nth-child(1) {
+  width: 64px;
+}
+
+th:nth-child(3) {
+  width: 128px;
+}
+
+th:nth-child(4) {
+  width: 120px;
+}
+
+th:nth-child(5) {
+  width: 160px;
+}
+
+th {
+  padding: 0 var(--space-8) var(--space-8);
+  text-align: left;
+  font: 600 13px/16px var(--font-sans);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+td {
+  padding: var(--space-8);
+  border-top: 1px solid var(--hairline);
+  vertical-align: middle;
+}
+
+.qty,
+td.total {
+  font: 500 14px/20px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+th.total,
+td.total {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.item {
+  min-width: 0;
+}
+
+.name {
+  display: block;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.use {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--graphite);
+}
+
+.price .input {
+  width: 96px;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 16px; /* under 16 px makes iOS zoom in */
+  text-align: right;
+}
+
+.link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.estimate {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--ink);
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.amount {
+  font: 500 20px/28px var(--font-mono);
+}
+
+.reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-8);
+  border: 0;
+  background: none;
+  color: var(--orange-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Phones: each line is a stacked row, item and use, then quantity × price = total, then the link (PlanPhone). */
+@media (max-width: 899.98px) {
+  .shopping {
+    padding: var(--space-20);
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table,
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: 3.5em 112px 1fr;
+    grid-template-areas:
+      'item  item  item'
+      'qty   price total'
+      'link  link  link';
+    align-items: center;
+    column-gap: var(--space-8);
+    padding: var(--space-12) 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  td {
+    padding: 0;
+    border: 0;
+  }
+
+  .item {
+    grid-area: item;
+  }
+
+  .qty {
+    grid-area: qty;
+  }
+
+  .qty::after {
+    content: ' ×';
+  }
+
+  .price {
+    grid-area: price;
+  }
+
+  .total {
+    grid-area: total;
+  }
+
+  .total::before {
+    content: '= ';
+  }
+
+  .link {
+    grid-area: link;
+  }
+}

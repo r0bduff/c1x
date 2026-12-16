@@ -22,4 +22,7 @@ public interface IReferenceDataProvider
 
     /// <summary>A stock by id, retired ones included; null when there is no such id.</summary>
     StockSpec? StockById(string id);
+
+    /// <summary>A purchased item (screws, bolts) by its hardware code; null when the catalog has none (CR-25). Default: none.</summary>
+    HardwareSpec? HardwareById(string code) => null;
 }

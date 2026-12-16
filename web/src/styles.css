@@ -7,6 +7,14 @@
   --env-banner-height: 39px;
 }
 
+/* The plan page's phone estimate bar (EP-Plan-Page/CR-12) is fixed to the bottom: room under the footer so it never
+   covers the footer's last line. Same breakpoint as plan.css. */
+@media (max-width: 899.98px) {
+  body:has(.estimate-bar.shown) {
+    padding-bottom: 88px;
+  }
+}
+
 /* Pill buttons (BRAND.md: buttons are full pills, text on orange is black). Used on every page, so they live here. */
 .btn {
   display: inline-flex;
@@ -195,7 +203,7 @@ a:where(:not([class])):is(:hover, :focus-visible) {
   max-width: 760px;
 }
 
-/* Text-page frame (Legal, Support): put .page-narrow .text-page on <main>. Inside: a .text-page-head
+/* Text-page frame (Legal, Privacy, Support): put .page-narrow .text-page on <main>. Inside: a .text-page-head
    (eyebrow, .display .display-xl h1, optional .text-page-meta, optional .jump-pills), then one
    .text-page-section per section (h2, optional h3s, paragraphs). */
 .text-page {
@@ -267,6 +275,28 @@ a:where(:not([class])):is(:hover, :focus-visible) {
   font-size: 18px;
   font-weight: 600;
   color: var(--ink);
+}
+
+.text-page-section .text-list {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  font-size: 17px;
+  line-height: 27px;
+  color: var(--graphite);
+}
+
+/* A link inside a sentence can't be 44 px tall without breaking the line, so an invisible 44 px area surrounds it. */
+.text-page p a {
+  position: relative;
+}
+
+.text-page p a::after {
+  content: '';
+  position: absolute;
+  inset: -14px -4px;
 }
 
 .text-page-section p {

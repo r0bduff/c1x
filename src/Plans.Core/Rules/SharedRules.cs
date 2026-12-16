@@ -26,7 +26,9 @@ public static class SharedRules
     /// <param name="limitLabel">The limit input's own label, e.g. "Max height".</param>
     /// <param name="inputKey">The input the check points at (usually the limit input), or null.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="axis"/> is Z: a limit is a height or a width.</exception>
-    public static ValidationMessage CheckSizeLimit(decimal size, decimal? limit, Axis axis, string limitLabel, string? inputKey)
+    /// <param name="fix">The plan's way to clear a failed check (CR-26), asked only when the size is at or over the limit; null for none.</param>
+    public static ValidationMessage CheckSizeLimit(
+        decimal size, decimal? limit, Axis axis, string limitLabel, string? inputKey, Func<CheckFix?>? fix = null)
     {
         var (code, sizeKey, limitKey, measure, limitName, okTitle, failTitle) = axis switch
         {
@@ -84,6 +86,7 @@ public static class SharedRules
                 Message = $"{InchFormatter.Format(size)} {measure}: right at your {(axis == Axis.Y ? limitName : limitLabel.ToLowerInvariant())} of {InchFormatter.Format(max)}.",
                 Values = values,
                 Limit = limitCheck,
+                Fix = fix?.Invoke(),
             };
 
         var over = Difference(size, max);
@@ -99,6 +102,7 @@ public static class SharedRules
                       $"{InchFormatter.Format(max)}: {over} too {measure}.",
             Values = values,
             Limit = limitCheck,
+            Fix = fix?.Invoke(),
         };
     }
 

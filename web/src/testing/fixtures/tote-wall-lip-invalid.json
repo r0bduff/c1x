@@ -51,7 +51,8 @@
       "values": {
         "lipHeight": 14.0000,
         "heightWithLid": 14.0000
-      }
+      },
+      "fix": null
     }
   ],
   "reference": {
@@ -68,7 +69,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -81,7 +83,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       }
     },
     "choices": {}
@@ -90,5 +93,8 @@
   "hardware": [],
   "steps": [],
   "summary": [],
-  "extent": null
+  "extent": null,
+  "boardLayout": [],
+  "buyList": [],
+  "shopping": null
 }

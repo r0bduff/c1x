@@ -1,0 +1,44 @@
+<main class="corrections">
+  <header class="head">
+    <p class="type-label eyebrow">Plan corrections</p>
+    <h1 class="display">Corrections</h1>
+    <p class="lead">When a plan has a mistake, it gets fixed in the plan and written down here with the date, so you can tell whether a build you started is affected. Your saved build links always open the plan as it is now.</p>
+  </header>
+
+  <section class="card" aria-labelledby="c-how">
+    <h2 id="c-how">How to read this page</h2>
+    <ul>
+      <li>Newest first under each plan.</li>
+      <li>Each entry says what changed, the sizes it affects, and what to do if you already cut parts.</li>
+      <li>Bought the plan? The receipt email's unlock link always opens the corrected version.</li>
+    </ul>
+  </section>
+
+  <app-draft-section [sample]="sample">
+    <ng-template let-plans>
+      <section class="list" aria-labelledby="c-list">
+        <h2 id="c-list" class="by-plan">By plan</h2>
+        <ul>
+          @for (plan of plans; track plan.planName) {
+            <li>
+              <h3>
+                @if (plan.path) {
+                  <a [routerLink]="plan.path">{{ plan.planName }}</a>
+                } @else {
+                  {{ plan.planName }}
+                }
+              </h3>
+              @for (c of newestFirst(plan.corrections); track c.date + c.text) {
+                <p><time class="date" [attr.datetime]="c.date">{{ c.date | date: 'longDate' }}</time> {{ c.text }}</p>
+              } @empty {
+                <p class="none">No corrections yet.</p>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    </ng-template>
+  </app-draft-section>
+
+  <p class="none">Found something that doesn't add up? Email <a class="address" href="mailto:support@cutonce.build">support&#64;cutonce.build</a> with the plan and your build link.</p>
+</main>
