@@ -1,5 +1,6 @@
 /* The step player (EP-Builds-and-Guide/ST-03). Phone first: one column, the model, then the card, Back and Next last. */
 .player {
+  scroll-margin-top: var(--env-banner-height, 0px);
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
@@ -339,6 +340,11 @@
   gap: var(--space-12);
   padding-block: var(--space-8);
   background: var(--paper);
+}
+
+/* A step with a caution: Next comes after it, never over it, so it can't be pressed past unread (DF-007). */
+.player:has(.caution) .nav {
+  position: static;
 }
 
 .nav .btn {
