@@ -73,14 +73,14 @@ This change is complete when the plan page shows the board's top row, kicker, At
 - Holds cell: until a plan marks its glance items (CR-27), the first summary item with unit `count` ("20 Totes"), else the first single. The literal "first item" would repeat Size's width.
 - The build page is "live" when the response has steps and every step has a `caption`, plus a non-empty `boardLayout`.
 - A table summary item (rail heights) shows as a small table in Dimensions.
-- A part's name in How it goes together is the first part's name for that letter, and the count is how many parts carry it (the engine gives identical parts one letter, CR-22 Req 4).
+- A letter's name in How it goes together: the engine names each part ("Upright 1, back"), not each letter, so the page keeps the words before the first comma that all parts of the letter share ("Upright", "Rail", "Top stringer"); the count is how many parts carry the letter. If the heads differ in length the first part's head stands. A letter-level name from the engine would be better; that is a follow-up for CR-27.
 - Letters are listed A to Z, then AA.. (single letters before double).
 - Sample sentences for letters show only in UAT, each tagged "Sample"; with no letters in the response the sample rows show instead.
 - "Start building →" is drawn twice (top row on desktop, under the title block on a phone); CSS shows one. The Sample note for a changed Skill (needs inputs) is not drafted.
 
 **Not done / notes**
 - `/:planId/build` has no route yet (EP-Builds-and-Guide ST-01), so in UAT the links open the 404 page until that card merges.
-- The recorded fixtures have no `letter` or step `caption`, so the unit tests add them to the recorded answer.
+- The recorded fixtures have letters but no step captions, so the unit tests add captions to make the build page live.
 - Existing browser tests changed because the figure now sits in the Dimensions card: `figures.spec.ts` ST03_AC8 (position, not exact width) and `plan.spec.ts` ST01_AC1 (the steps list is back). Nothing else changed.
 
 **Tests that prove each AC**

@@ -33,21 +33,30 @@ export function glanceCells(detail: PlanDetail | null, result: Answer | null, dr
   return cells;
 }
 
-/** One lettered part for "How it goes together": its name (the first part's), how many, and the plan's sentence. */
+/** One lettered part for "How it goes together": its name (what the parts of that letter share), how many, and the plan's sentence. */
 export interface AssemblyRow extends LetterRow {
   text?: string;
 }
 
+/**
+ * One name for the parts that share a letter. Parts of a kind are numbered or sided ("Upright 1, back", "Left rail, bay 2
+ * row 1"): what follows the first comma is where this one is, so it goes, and so does any word before it that differs
+ * between the parts ("Left", "1"): "Upright", "Rail". Heads of different lengths can't be lined up, so the first stands.
+ */
+export function commonName(names: string[]): string {
+  const heads = names.map((n) => n.split(',')[0].split(' '));
+  const same = heads.every((h) => h.length === heads[0].length);
+  const text = same ? heads[0].filter((w, i) => heads.every((h) => h[i] === w)).join(' ') : heads[0].join(' ');
+  return (text || heads[0].join(' ')).replace(/^./, (c) => c.toUpperCase());
+}
+
 /** The letters of the cut parts in letter order (A to Z, then AA), each once, with the count; reference parts have none. */
 export function letterRows(result: Answer | null): LetterRow[] {
-  const rows = new Map<string, LetterRow>();
-  for (const p of result?.parts ?? []) {
-    if (p.role !== 'cut' || !p.letter) continue;
-    const row = rows.get(p.letter);
-    if (row) row.count++;
-    else rows.set(p.letter, { letter: p.letter, name: p.name, count: 1 });
-  }
-  return [...rows.values()].sort((a, b) => a.letter.length - b.letter.length || a.letter.localeCompare(b.letter));
+  const names = new Map<string, string[]>();
+  for (const p of result?.parts ?? []) if (p.role === 'cut' && p.letter) names.set(p.letter, [...(names.get(p.letter) ?? []), p.name]);
+  return [...names]
+    .map(([letter, all]) => ({ letter, name: commonName(all), count: all.length }))
+    .sort((a, b) => a.letter.length - b.letter.length || a.letter.localeCompare(b.letter));
 }
 
 /**

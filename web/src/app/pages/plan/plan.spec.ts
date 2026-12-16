@@ -94,7 +94,7 @@ describe('PlanPage', () => {
     expect(clean(back)).toBe('← See all plans');
     expect(back.getAttribute('href')).toBe('/plans');
 
-    expect(el.querySelector('ol, ul')).toBeNull(); // no step list (CR-09)
+    expect(el.querySelector('ol')).toBeNull(); // production, and no step captions: no Plan / Build steps (CR-10 AC5)
 
     expect(clean(el.querySelector('h1')!)).toBe(detail.name);
     expect(viewer()!.parts()).toEqual(build.parts);
@@ -620,14 +620,8 @@ describe('PlanPage', () => {
   });
 
   describe('CR-10 the top of the page: steps, at a glance, dimensions, how it goes together', () => {
-    // The 0.5.0 engine's fields, added to the recorded answer: a letter per kind of cut part, step captions and a board layout.
-    const letterOf = new Map<string, string>();
-    for (const p of build.parts) if (p.role === 'cut' && !letterOf.has(p.partNumber)) letterOf.set(p.partNumber, 'ABCDEFGH'[letterOf.size]);
-    const lettered: ConfigureResponse = {
-      ...build,
-      parts: build.parts.map((p) => (p.role === 'cut' ? { ...p, letter: letterOf.get(p.partNumber) } : p)),
-      steps: build.steps.map((s) => ({ ...s, caption: 'Words.' })),
-    };
+    // The recorded answer has letters and a board layout; its steps get captions here, which is what makes the build page live.
+    const lettered: ConfigureResponse = { ...build, steps: build.steps.map((s) => ({ ...s, caption: 'Words.' })) };
     const drawable = lettered; // captions on every step, and the recorded answer already has a board layout
     const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
     const cellsOf = () => texts('.glance .cell dt');
@@ -651,7 +645,7 @@ describe('PlanPage', () => {
       expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(2); // People and Cost are samples
       expect(cell('time')!.querySelector('[role="note"]')).toBeNull();
       expect(el.querySelector('.assembly [role="note"]')).not.toBeNull(); // the exploded still and the letters are drafts
-      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D']); // no letters in the answer yet: the sample's
+      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']); // the answer's own letters, with sample sentences
     });
 
     it('CR10_AC2 production: Size is the extent, Time and Skill the plan their own, and no People or Cost cell', async () => {
@@ -683,11 +677,9 @@ describe('PlanPage', () => {
       await open('/tote-wall');
       answer('tote-wall', detail, lettered);
 
-      const counts = new Map<string, number>();
-      for (const p of lettered.parts) if (p.letter) counts.set(p.letter, (counts.get(p.letter) ?? 0) + 1);
-      const first = (letter: string) => lettered.parts.find((p) => p.letter === letter)!.name;
-      expect(texts('.assembly .letter')).toEqual([...counts.keys()].sort());
-      expect(texts('.assembly .what')).toEqual([...counts.keys()].sort().map((l) => `${first(l)} × ${counts.get(l)}`));
+      // One name for the parts of a letter, whatever their numbers and sides (the recorded part names are per part).
+      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']);
+      expect(texts('.assembly .what')).toEqual(['Upright × 10', 'Rail × 40', 'Top stringer × 2', 'Bottom stringer × 2', 'Back brace × 2']);
       expect(el.querySelector('.assembly')!.textContent).not.toContain('Greenmade'); // the tote is a reference part
     });
 
