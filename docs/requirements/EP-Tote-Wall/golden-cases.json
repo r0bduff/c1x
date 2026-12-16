@@ -31,8 +31,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
-          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "No max height set", "detail": "No max height set" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "No max width set", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -344,7 +344,7 @@
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
           { "code": "CEILING_EXCEEDED", "status": "fail", "title": "Too tall for your ceiling", "detail": "12 1/2\" over" },
-          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "No max width set", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -1117,8 +1117,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "Anchored to the wall" },
-          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
-          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "No max height set", "detail": "No max height set" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "No max width set", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -1810,8 +1810,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "fail", "title": "Too tall for your ceiling", "detail": "0\" over" },
-          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
+          { "code": "CEILING_EXCEEDED", "status": "fail", "title": "Too tall for your ceiling", "detail": "Right at the limit" },
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "No max width set", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -1937,7 +1937,7 @@
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
           { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "1/2\" to spare" },
-          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "No max width set" }
+          { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "No max width set", "detail": "No max width set" }
         ],
         "railTops": [
           15.875,
@@ -2057,7 +2057,7 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "No max height set", "detail": "No max height set" },
           { "code": "WIDTH_EXCEEDED", "status": "fail", "title": "Too wide for your space", "detail": "19 1/2\" over" }
         ],
         "railTops": [
@@ -2183,7 +2183,7 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "No max height set", "detail": "No max height set" },
           { "code": "WIDTH_EXCEEDED", "status": "ok", "title": "Fits your width", "detail": "8 1/2\" to spare" }
         ],
         "railTops": [
@@ -2304,8 +2304,8 @@
           { "code": "LID_ROOM", "status": "ok", "title": "Room to lift lids", "detail": "1 1/2\" gap between rows" },
           { "code": "REACH_HIGH", "status": "warn", "title": "Top row needs a step stool", "detail": "At 79 7/8\", above 72\"" },
           { "code": "TIP_RISK", "status": "ok", "title": "Won't tip", "detail": "84 1/2\" tall on a 30\" deep base" },
-          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "Fits under your ceiling", "detail": "No max height set" },
-          { "code": "WIDTH_EXCEEDED", "status": "fail", "title": "Too wide for your space", "detail": "0\" over" }
+          { "code": "CEILING_EXCEEDED", "status": "ok", "title": "No max height set", "detail": "No max height set" },
+          { "code": "WIDTH_EXCEEDED", "status": "fail", "title": "Too wide for your space", "detail": "Right at the limit" }
         ],
         "railTops": [
           15.875,

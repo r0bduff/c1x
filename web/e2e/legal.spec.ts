@@ -26,6 +26,15 @@ test('ST06_AC1 the eyebrow, heading, date, three pills and three sections in ord
   await page.screenshot({ path: `test-results/shots/${test.info().project.name}-legal.png`, fullPage: true });
 });
 
+test('CR12_AC1 the Analytics and cookies paragraph names the stats and heat maps; AC2 no "no analytics" anywhere', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 812 });
+  await open(page, '#privacy');
+  const text = "I count visits with Umami, which runs on my own server at stats.cutonce.build. It sets no cookies and doesn't follow you to other sites. It also makes heat maps of where people click and scroll on a page, so I can find what's confusing and fix it. It doesn't record visits or what you type. C1X uses no advertising cookies.";
+  await expect(page.locator('#privacy h3', { hasText: 'Analytics and cookies' }).locator('+ p')).toHaveText(text);
+  expect((await page.locator('main').innerText()).toLowerCase()).not.toContain('no analytics');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 /** The heading is inside the window and the thing at its centre point is the heading (nothing covers it). */
 async function headingUncovered(page: Page, id: string) {
   const heading = page.locator(`#${id}-h`);

@@ -29,16 +29,17 @@ public class SharedRulesTests
         var checks = new[] { Ceiling(90m, 100m), Ceiling(99.75m, 100m), Ceiling(100m, 100m), Ceiling(100.25m, 100m), Ceiling(90m, null) };
 
         Assert.Equal([CheckStatus.Ok, CheckStatus.Ok, CheckStatus.Fail, CheckStatus.Fail, CheckStatus.Ok], checks.Select(c => c.Status));
-        Assert.Equal(["10\" to spare", "1/4\" to spare", "0\" over", "1/4\" over", "No max height set"], checks.Select(c => c.Detail));
+        Assert.Equal(["10\" to spare", "1/4\" to spare", "Right at the limit", "1/4\" over", "No max height set"], checks.Select(c => c.Detail));
         Assert.Equal(
             [ValidationSeverity.Pass, ValidationSeverity.Pass, ValidationSeverity.Warning, ValidationSeverity.Warning, ValidationSeverity.Pass],
             checks.Select(c => c.Severity));
         Assert.All(checks, c => Assert.Equal("CEILING_EXCEEDED", c.Code));
         Assert.DoesNotContain(checks, c => c.Severity == ValidationSeverity.Error);
         Assert.Equal(
-            ["Fits under your ceiling", "Fits under your ceiling", "Too tall for your ceiling", "Too tall for your ceiling", "Fits under your ceiling"],
+            ["Fits under your ceiling", "Fits under your ceiling", "Too tall for your ceiling", "Too tall for your ceiling", "No max height set"],
             checks.Select(c => c.Title));
-        Assert.Equal("100\" tall, but your ceiling is 100\": 0\" too tall.", checks[2].Message);
+        Assert.Equal("100\" tall: right at your ceiling of 100\".", checks[2].Message);
+        Assert.Equal("No max height set.", checks[4].Message);
     }
 
     [Fact]
@@ -54,7 +55,29 @@ public class SharedRulesTests
         Assert.Equal(("Too wide for your space", "19 1/2\" over"), (over.Title, over.Detail));
         Assert.Equal(new Dictionary<string, decimal> { ["overallWidth"] = 91.5m, ["maxWidth"] = 72m }, over.Values);
         AssertPass(unset, "WIDTH_EXCEEDED");
-        Assert.Equal(("Fits your width", "No max width set"), (unset.Title, unset.Detail));
+        Assert.Equal(("No max width set", "No max width set"), (unset.Title, unset.Detail));
+    }
+
+    [Fact]
+    public void DF003_AC1_AtTheLimitSaysSoPlainlyForHeightAndWidth()
+    {
+        var wide = SharedRules.CheckSizeLimit(91.5m, 91.5m, Axis.X, "Max width", "maxWidth");
+
+        Assert.Equal(("Too wide for your space", "Right at the limit", CheckStatus.Fail), (wide.Title, wide.Detail, wide.Status));
+        Assert.Equal("91 1/2\" wide: right at your max width of 91 1/2\".", wide.Message);
+    }
+
+    [Fact]
+    public void DF003_AC4_MessagesWithTheSameFieldsAndStatusAreEqual()
+    {
+        var values = new Dictionary<string, decimal>();
+        var fromSeverity = new ValidationMessage { Severity = ValidationSeverity.Error, Code = "X", Message = "m", Values = values };
+        var set = fromSeverity with { Status = CheckStatus.Fail };
+
+        Assert.Equal(fromSeverity.Status, set.Status);
+        Assert.True(fromSeverity.Equals(set));
+        Assert.Equal(fromSeverity.GetHashCode(), set.GetHashCode());
+        Assert.False(fromSeverity.Equals(set with { Status = CheckStatus.Warn }));
     }
 
     [Fact]
