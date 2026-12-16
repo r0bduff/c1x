@@ -80,7 +80,22 @@ public sealed class PlanEngine
         // 6. Generate.
         var result = plan.Generate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
+        result = WithLetters(plan, result);
         return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with { InputText = inputText };
+    }
+
+    /// <summary>Gives every cut part the letter its plan declared for its part number (CR-22); reference parts get none.</summary>
+    private static PlanResult WithLetters(IPlanGenerator plan, PlanResult result)
+    {
+        var letters = plan.PartLetters;
+        if (letters.Count == 0)
+            return result;
+        return result with
+        {
+            Parts = [.. result.Parts.Select(p => p.Role == PartRole.Cut && letters.TryGetValue(p.PartNumber, out var letter)
+                ? p with { Letter = letter }
+                : p)],
+        };
     }
 
     /// <summary>

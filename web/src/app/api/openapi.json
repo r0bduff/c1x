@@ -1225,6 +1225,12 @@
           "name": {
             "type": "string"
           },
+          "letter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "role": {
             "$ref": "#/components/schemas/PartRole"
           },

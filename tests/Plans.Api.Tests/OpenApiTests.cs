@@ -105,6 +105,18 @@ public class OpenApiTests
     }
 
     [Fact]
+    public async Task CR22_AC7_PartsDescribeAnOptionalLetter()
+    {
+        var document = await Document();
+        var part = Schema(document, "PartDto");
+
+        var letter = part.GetProperty("properties").GetProperty("letter");
+        Assert.Equal(["null", "string"], letter.Items("type").Select(t => t.GetString()).Order());
+        Assert.DoesNotContain("letter", Required(part));
+        Assert.Contains("partNumber", Required(part));
+    }
+
+    [Fact]
     public async Task CR11_AC3_TheConfigureResponseSchemaHasExtent()
     {
         var document = await Document();

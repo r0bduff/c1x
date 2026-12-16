@@ -17,6 +17,24 @@ public class ConfigureTests
     }
 
     [Fact]
+    public async Task CR22_Req8_ALetterIsSentWhenThePlanDeclaresOneAndAbsentOtherwise()
+    {
+        const string body = """{ "inputs": { "width": "30" } }""";
+        var plain = await Configure(body);
+        Assert.All(plain.Items("parts"), p => Assert.False(p.TryGetProperty("letter", out _)));
+
+        using var app = new ApiFactory
+        {
+            Plans = [new TestShelfPlan { PartLetters = new Dictionary<string, string> { ["S-01"] = "A", ["H-01"] = "C" } }],
+        };
+        var lettered = (await app.CreateClient().PostJson(Url, body)).Items("parts");
+
+        Assert.Equal("A", lettered[0].Str("letter"));        // S-01
+        Assert.False(lettered[1].TryGetProperty("letter", out _));   // S-02 was not declared
+        Assert.Equal("C", lettered[2].Str("letter"));        // H-01
+    }
+
+    [Fact]
     public async Task ST08_AC3_AValidBodyReturnsOkWithTheFullModel()
     {
         var result = await Configure("""{ "version": 1, "inputs": { "width": "30" } }""");

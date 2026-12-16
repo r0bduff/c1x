@@ -79,6 +79,12 @@ public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
     /// <summary>None unless a view test (CR-15) supplies some.</summary>
     public IReadOnlyList<PlanView> Views { get; init; } = [];
 
+    /// <summary>None unless a letter test (CR-22) supplies some.</summary>
+    public IReadOnlyDictionary<string, string> PartLetters { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>None unless a letter test (CR-22) supplies some.</summary>
+    public IReadOnlyList<ExclusivePartPair> ExclusivePartNumbers { get; init; } = [];
+
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
         var width = inputs.GetNumber(Width.Key)!.Value;
