@@ -38,3 +38,6 @@ export type ValidationMessage = Schemas['ValidationMessageDto'];
 export type ReferenceSnapshot = Schemas['ReferenceSnapshotDto'];
 /** One value the engine adds up for the build: a single number or a table (the tote wall's rail heights). */
 export type SummaryValue = Schemas['SummaryValueDto'];
+/** The build's shopping list: groups of lines with prices in cents and store links, and the estimate (EP-Plan-Engine CR-25). */
+export type Shopping = Schemas['ShoppingDto'];
+export type ShoppingLine = Schemas['ShoppingLineDto'];

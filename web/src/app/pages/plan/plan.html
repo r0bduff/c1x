@@ -14,7 +14,7 @@
 
     <div class="layout">
       <div class="column">
-        <section class="model" aria-label="Model" [class.stale]="stale()">
+        <section #model class="model" aria-label="Model" [class.stale]="stale()">
           <div class="frame">
             @if (page()) {
               <app-parts-viewer
@@ -73,11 +73,25 @@
             [notices]="notices()"
             [errors]="errors()"
             [reference]="answer()?.reference ?? null"
+            (focusin)="focusSettings($event, true)"
+            (focusout)="focusSettings($event, false)"
           />
         }
-        <!-- Checks (.checks, ST-05) go after the settings; the shopping list (0.5) after Checks. -->
-
+        <!-- Checks (.checks, ST-05) go after the settings. -->
+        @if (shopping(); as shop) {
+          @if (!stale()) {
+            <div class="estimate-bar" [class.shown]="pastModel() && !typing()">
+              <span class="bar-what">
+                <span class="type-label">Your estimate</span>
+                <strong class="bar-amount">{{ shoppingState.estimateText(shop) }}</strong>
+              </span>
+            </div>
+          }
+        }
       </div>
+      @if (shopping(); as shop) {
+        <app-shopping-list class="shopping" [shopping]="shop" [failed]="stale()" [heading]="settingsHeading" />
+      }
     </div>
   </main>
 }
