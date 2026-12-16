@@ -105,7 +105,7 @@ public class ToteWallChecksTests
     [Theory]
     [InlineData("TW-GC-22", ValidationSeverity.Warning, CheckStatus.Fail, "19 1/2\" over")]
     [InlineData("TW-GC-23", ValidationSeverity.Pass, CheckStatus.Ok, "8 1/2\" to spare")]
-    [InlineData("TW-GC-24", ValidationSeverity.Warning, CheckStatus.Fail, "0\" over")]
+    [InlineData("TW-GC-24", ValidationSeverity.Warning, CheckStatus.Fail, "Right at the limit")]
     public void CR08_AC2_AC3_AC4_ARackAtOrOverTheMaxWidthWarnsAndStillBuilds(
         string id, ValidationSeverity severity, CheckStatus status, string detail)
     {

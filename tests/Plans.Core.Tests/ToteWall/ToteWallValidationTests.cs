@@ -280,7 +280,7 @@ public class ToteWallValidationTests
 
         var error = Assert.Single(treated.Validation, m => m.Code == "STRINGER_TOO_LONG");
         Assert.Equal(96m, error.Values["longestBoard"]);
-        Assert.Contains("8 ft", error.Message, StringComparison.Ordinal);
+        Assert.Contains("longest board (8')", error.Message, StringComparison.Ordinal); // DF003_AC3
         Assert.DoesNotContain(untreated.Validation, m => m.Code == "STRINGER_TOO_LONG");
     }
 
