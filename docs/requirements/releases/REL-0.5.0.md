@@ -21,6 +21,10 @@ The wireframed website as working pages, and the back-end data that fills them (
 
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
+## Homelab steps
+The homelab agent owns the live compose files, so these are theirs to do:
+- Set `Plans__ShowUnreleased=true` on the UAT stack (EP-Plan-Engine/CR-20), so unreleased plans can be tested there. Do not set it on the live stack.
+
 ## UAT builds
 | Build | Commit | Deployed | Tested by | Result | Notes |
 |---|---|---|---|---|---|

@@ -12,7 +12,7 @@ public class ConfigureTests
 
     private static async Task<JsonElement> Configure(string body, string url = Url)
     {
-        using var app = new ApiFactory { Plans = [new TestShelfPlan(), new FormPlan()] };
+        using var app = new ApiFactory { Plans = [new TestShelfPlan(), new FormPlan()], ShowUnreleased = true };
         return await app.CreateClient().PostJson(url, body);
     }
 

@@ -229,12 +229,36 @@ public sealed record HardwareItemDto(string Code, string Name, int Quantity, Har
     public static HardwareItemDto From(HardwareItem item) => new(item.Code, item.Name, item.Quantity, item.Unit, item.Note);
 }
 
-/// <summary>One assembly step and the part numbers and hardware it uses.</summary>
+/// <summary>
+/// One assembly step: the part numbers and hardware it uses, and (CR-21) its phase and words.
+/// <c>phase</c>, <c>caption</c>, <c>check</c> and <c>caution</c> are left out when the plan gave none;
+/// <c>people</c> is 1 or 2; <c>worksOn</c> lists part ids the step works on without installing them.
+/// </summary>
 public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, IReadOnlyList<string> PartNumbers,
     IReadOnlyList<string> HardwareCodes)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Phase { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Caption { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Check { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Caution { get; init; }
+
+    public int People { get; init; } = 1;
+
+    public IReadOnlyList<string> WorksOn { get; init; } = [];
+
     public static AssemblyStepDto From(AssemblyStep step) =>
-        new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes);
+        new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
+        {
+            Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
+            People = step.People, WorksOn = step.WorksOn,
+        };
 }
 
 /// <summary>

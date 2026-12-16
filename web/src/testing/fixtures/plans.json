@@ -11,6 +11,7 @@
     "price": null,
     "skill": "beginner",
     "skillText": "Beginner",
-    "time": "One weekend"
+    "time": "One weekend",
+    "released": true
   }
 ]

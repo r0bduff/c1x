@@ -26,6 +26,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: UAT
       ConnectionStrings__Plans: "Host=db;Port=5432;Database=plans;Username=plans;Password=${UAT_POSTGRES_PASSWORD}"
+      # CR-20: UAT also serves plans that aren't released, for testing. Never set on the live stack.
+      Plans__ShowUnreleased: "true"
     depends_on:
       db:
         condition: service_healthy

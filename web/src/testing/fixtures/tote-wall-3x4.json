@@ -2158,7 +2158,9 @@
       ],
       "hardwareCodes": [
         "screw-3in"
-      ]
+      ],
+      "people": 1,
+      "worksOn": []
     },
     {
       "number": 2,
@@ -2169,7 +2171,9 @@
       ],
       "hardwareCodes": [
         "screw-2-5in"
-      ]
+      ],
+      "people": 1,
+      "worksOn": []
     },
     {
       "number": 3,
@@ -2180,7 +2184,9 @@
       ],
       "hardwareCodes": [
         "screw-3in"
-      ]
+      ],
+      "people": 1,
+      "worksOn": []
     },
     {
       "number": 4,
@@ -2189,7 +2195,9 @@
       "partNumbers": [
         "B-01"
       ],
-      "hardwareCodes": []
+      "hardwareCodes": [],
+      "people": 1,
+      "worksOn": []
     }
   ],
   "summary": [

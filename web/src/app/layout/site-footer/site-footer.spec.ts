@@ -22,6 +22,7 @@ const plan = (id: string, status: PlanSummary['status']): PlanSummary => ({
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',
+  released: true,
 });
 
 describe('SiteFooter', () => {
