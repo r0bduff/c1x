@@ -18,6 +18,7 @@ Rules when building from them:
 | Story stick, prints at full size on US Letter | `StoryStick.dc.html` | EP-Builds-and-Guide ST-05 |
 | Legal, Privacy | `Legal*.dc.html`, `Privacy*.dc.html` | EP-Site-Shell CR-14 |
 | Resend my unlock link, Corrections | `Resend*.dc.html`, `Corrections*.dc.html` | EP-Site-Shell CR-14 |
+| Buying: flow and data, back from checkout, My plans, the unlock email (added 2026-12-16) | `BuyFlow.dc.html`, `Unlocked*.dc.html`, `MyPlans*.dc.html`, `UnlockEmail.dc.html` | EP-Paid-Plans CR-07 (data), CR-08 (pages), ST-04 (email), in 0.7.0 |
 | Home | `Home.dc.html`, `HomePhone.dc.html` | Built in 0.4.0; Watch it build: CR-16; the cutting diagram figure: EP-Builds-and-Guide ST-01 |
 
 The look (tokens, components, garage mode) is in [`../system/DESIGN-SYSTEM.md`](../system/DESIGN-SYSTEM.md).

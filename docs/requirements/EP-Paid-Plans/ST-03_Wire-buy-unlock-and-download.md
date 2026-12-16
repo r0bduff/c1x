@@ -8,7 +8,7 @@
 | Size | M |
 | Release | 0.7.0 |
 | Depends on | ST-01, ST-02; EP-Plan-Engine CR-33; EP-Builds-and-Guide ST-08 |
-| Design refs | `docs/design/revised/PowerToolWall.dc.html`, `PowerToolWallPhone.dc.html`, `PowerToolWallPlan*.dc.html`, `PowerToolWallBuild*.dc.html`; PA-D2 to PA-D6; SS-D18 (a wiring card removes the draft flag) |
+| Design refs | `docs/design/revised/PowerToolWall.dc.html`, `PowerToolWallPhone.dc.html`, `PowerToolWallPlan*.dc.html`, `PowerToolWallBuild*.dc.html`, `Unlocked.dc.html`, `UnlockedPhone.dc.html` (back from checkout: done, confirming and slow); PA-D2 to PA-D6; SS-D18 (a wiring card removes the draft flag) |
 
 ## Intent
 To make the buy button, the owned state and "Download the PDF" work on the page 0.5.0 already drew, so a visitor can buy a plan, land back on it unlocked, open it on another device from their link, and download their PDF, because until now those were drafts that said "Coming in a later release".
@@ -31,8 +31,8 @@ This change is complete when, on UAT in Stripe test mode, a visitor can press Bu
 
 ## Requirements
 1. **Buy.** "Buy the plan · {price}" calls checkout (ST-02) with the page's query and sends the browser to the address it returns. While waiting the button shows a busy state; on an error it shows "Checkout didn't open. Try again." and stays on the page.
-2. **Back from Stripe.** `/unlocked?session_id=…` calls claim. On 202 it shows "Confirming your payment…" and retries every 2 s for up to 30 s, then says "Your payment is still confirming. Your link is on its way by email." On success it stores the token, then shows the order number, the unlock link (`{site}/unlock/{token}`) with a Copy button, the line "We've emailed this link too", and "Start building →" to the plan at the bought size.
-3. **Unlock link.** `/unlock/:token` calls `GET /api/v1/unlock` with the token; on success stores it and opens the plan page; on 404 shows "That link doesn't open a plan. Resend my link" (to `/resend`).
+2. **Back from Stripe.** `/unlocked?session_id=…` calls claim. On 202 it shows "Confirming your payment…" and retries every 2 s for up to 30 s, then says "Your payment is still confirming. Your link is on its way by email." On success it stores the token, then shows the order number, the unlock link (`{site}/unlock/{token}`) with a Copy button, the line "We've emailed this link too", and "Start building →" to the plan at the bought size. Layout and wording follow `Unlocked.dc.html`: "The plan is yours", the link on a dark card, "Start building →" (orange) beside an outline button to the plan page, and a short "Good to know" list (the receipt comes from Link, fixes are free, My plans lists plans on this device). The slow state links to `/my-plans` (ST-07) to send the link again.
+3. **Unlock link.** `/unlock/:token` calls `GET /api/v1/unlock` with the token; on success stores it and opens the plan page; on 404 shows "That link doesn't open a plan. Email me my links" (to `/my-plans`, ST-07).
 4. **Storing tokens.** In local storage under `c1x-unlock:{plan id}`. The plans service sends `X-Unlock-Token` on every request for that plan only. A token is never put in the page address after the `/unlock` route reads it (it replaces the address).
 5. **Owned and locked.** The page draws the owned state from plan detail `owned` and the preview from configure `locked` (CR-14 Req 3, 4 and 9; CR-15). Configure never answers `PLAN_LOCKED` (PA-D4 as amended 2026-12-16), so a size change before buying updates the locked preview like any other change.
 6. **Order number.** On the build page of an owned plan, the header shows "Order {order number}".
@@ -40,7 +40,7 @@ This change is complete when, on UAT in Stripe test mode, a visitor can press Bu
 8. **PDF download.** "Download the PDF" on the plan page and a "Download PDF" button beside the build page's print button post the page's build to the PDF endpoint (with the token for a paid plan) and save the file. For a locked paid plan neither shows.
 9. **Production.** Paid plans are not served in production until 1.0 (PA-D10), so none of this is reachable there; the free tote wall's PDF download is live in production with this change.
 10. **Phones first.** Checked at 375 × 812 with touch and 1280 × 800.
-11. Not in this change: resend, emailing the PDF, corrections, legal and footer (ST-05).
+11. Not in this change: My plans and sending links again (ST-07), emailing the PDF, corrections, legal and footer (ST-05).
 
 ## Assumptions
 - Stripe test mode is set up on UAT (epic, Needs from Robert).

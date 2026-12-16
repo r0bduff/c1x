@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unlock email · Cut Once</title>
+<script src="./support.js"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+</style>
+<div style="min-height:100%;background:#ece8df;color:#000;font-family:'Barlow',system-ui,sans-serif;padding:48px 24px;box-sizing:border-box">
+<div style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+<dl style="margin:0;display:grid;grid-template-columns:72px 1fr;gap:6px 12px;font-size:15px;line-height:22px">
+<dt style="color:#55575b">From</dt><dd style="margin:0">Cut Once &lt;donotreply@cutonce.build&gt;</dd>
+<dt style="color:#55575b">To</dt><dd style="margin:0">alex@example.com</dd>
+<dt style="color:#55575b">Subject</dt><dd style="margin:0;font-weight:600">{{subject}}</dd>
+</dl>
+<article style="background:#fbfbf8;border:1px solid #d9d7d0;border-radius:24px;padding:32px clamp(20px,4vw,40px);display:flex;flex-direction:column;gap:20px">
+<p style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;letter-spacing:.5px;text-transform:uppercase">Cut Once</p>
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:40px;line-height:1">{{heading}}</h1>
+<p style="margin:0;font-size:17px;line-height:26px">{{lead}}</p>
+<sc-if value="{{one}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div><a href="Unlocked.dc.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:16px;text-decoration:none">Open my plan</a></div>
+<p style="margin:0;font-size:14px;line-height:20px;color:#55575b">Or paste this into your browser: <span style="font-family:'IBM Plex Mono',monospace;font-weight:500;color:#000;overflow-wrap:anywhere">https://www.cutonce.build/unlock/q8Zr4vN2xK7…</span></p>
+</div>
+</sc-if>
+<sc-if value="{{many}}" hint-placeholder-val="{{false}}">
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="2"><li style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 0;border-bottom:1px solid #d9d7d0"><span style="display:flex;flex-direction:column"><span style="font-size:17px;line-height:24px;font-weight:600">{{r.name}}</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#55575b">{{r.order}}</span></span><a href="Unlocked.dc.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #000;color:#000;font-weight:600;font-size:15px;text-decoration:none">Open</a></li></sc-for>
+</ul>
+</sc-if>
+<p style="margin:0;font-size:17px;line-height:26px;color:#55575b">{{keep}}</p>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">Your receipt comes separately from Link, the checkout Stripe runs for Cut Once. Within 30 days, write to us for a full refund.</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #d9d7d0;font-size:14px;line-height:20px;color:#55575b">Questions? Write to support@cutonce.build. Replies to this address aren't read.</p>
+</article>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["after checkout","resend (several plans)"],"default":"after checkout"},"$preview":{"width":900,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // EP-Paid-Plans ST-04. Plain HTML email with a text part; every link is a fresh token, and only its SHA-256 hash is stored.
+    const many = this.props.kind === 'resend (several plans)';
+    return {
+      one: !many, many,
+      subject: many ? 'Your plan links from Cut Once' : 'Your Power Tool and Battery Wall plan from Cut Once',
+      heading: many ? 'Your plan links' : 'Your plan is ready',
+      lead: many ? 'Here is a fresh link for every plan this address bought. Older links keep working too.'
+                 : 'Thanks for buying the Power Tool and Battery Wall, order C1X-7K4Q2M. This button opens it on any phone or computer.',
+      keep: 'Keep this email. Every fix to a plan is free, and the same link always opens the newest version.',
+      rows: [
+        { name: 'Power Tool and Battery Wall', order: 'C1X-7K4Q2M' },
+        { name: 'File Cabinet Workbench', order: 'C1X-3HN8WZ' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

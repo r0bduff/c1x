@@ -74,7 +74,7 @@ Six more releases after 0.4: **0.5, 0.6, 0.7, 0.8, 0.9, 1.0.** 0.10 goes away: 7
 
 - **0.5 The wireframed site:** every page on the revised boards built as front end (plan page in full, build page with a sample cutting diagram, step player, Legal and Privacy, paid preview, resend and corrections as drafts, garage mode, print), plus the data that is ready: lock, steps in phases, part letters, sheet goods, board layout, catalogue facts and tote brands, common sizes and fixes, shopping list with prices. Sections still waiting on data are UAT-only samples.
 - **0.6 Fill in the guide:** plan content (glance facts, assembly notes, tools, finishing, questions), the cutting diagram and sheet layout, exploded view and step cameras, angled cuts, moving parts, hardware look, wall inputs; power tool wall, fold-down bench and workbench generators, hidden.
-- **0.7 Money:** paid lock, checkout, purchase record, unlock link, PDF, wiring the paid preview and resend page built in 0.5, one plan-card change, test purchase.
+- **0.7 Money:** paid lock, checkout, purchase record, unlock link, PDF, wiring the paid preview built in 0.5, My plans in place of the resend page (no accounts for 1.0, buyers grouped by email: PA-D12), one plan-card change, test purchase.
 - **0.8 Woodshop and house:** recessed cuts, tool presets, holes, face frames; four generators, hidden.
 - **0.9 Garden, yard and launch content:** outdoor stock, rafters, curves, bird presets; six generators, hidden; then Legal, titles, analytics events and sign-up across all 14.
 - **1.0 Launch:** checks at three sizes, QA test purchase, frozen candidate, Stripe live.

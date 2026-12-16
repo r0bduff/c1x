@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How buying works · Cut Once</title>
+<script src="./support.js"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #d9d7d0;border-radius:12px;background:#fff;font-size:15px;line-height:22px}
+.t th{text-align:left;font-weight:600;padding:10px 12px;background:#ece8df;border-bottom:1px solid #d9d7d0}
+.t td{padding:10px 12px;border-bottom:1px solid #d9d7d0;vertical-align:top}
+.t tr:last-child td{border-bottom:0}
+.m{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:14px}
+</style>
+<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif;padding:56px 64px 72px;box-sizing:border-box;display:flex;flex-direction:column;gap:40px">
+<header style="display:flex;flex-direction:column;gap:8px;max-width:900px">
+<p style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">How buying works · no accounts</p>
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:56px;line-height:.95">Buy once, open anywhere</h1>
+<p style="margin:0;font-size:18px;line-height:28px;color:#55575b">The buyer's email is the key. C1X stores no passwords and never sees a card. Every link we send is a fresh random token, and the database keeps only its hash.</p>
+</header>
+
+<ol aria-label="Steps" style="list-style:none;margin:0;padding:0;display:flex;align-items:stretch;gap:0">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5"><li style="flex:1 1 0;display:flex;align-items:center;min-width:0">
+<div style="{{s.box}}">
+<p style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;color:#a84a1a">{{s.n}}</p>
+<h2 style="margin:0;font-size:19px;line-height:24px;font-weight:600">{{s.title}}</h2>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">{{s.body}}</p>
+<p style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#a84a1a">{{s.where}}</p>
+</div>
+<span aria-hidden="true" style="{{s.arrow}}">→</span>
+</li></sc-for>
+</ol>
+
+<section aria-labelledby="bf-data" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="bf-data" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:32px;line-height:1">What the database keeps</h2>
+<p style="margin:0;font-size:17px;line-height:26px;color:#55575b;max-width:900px">One row per email, one row per plan bought, one row per link sent. Grouping by email shows every plan a person bought, and it is how a later account would claim them.</p>
+<div style="display:grid;grid-template-columns:0.9fr 1.4fr 1.3fr;gap:24px;align-items:start">
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:17px;font-weight:600">buyers <span style="font-weight:400;color:#55575b">(new)</span></h3>
+<table class="t">
+<thead><tr><th scope="col" style="width:22%">id</th><th scope="col" style="width:78%">email_normalized</th></tr></thead>
+<tbody>
+<tr><td class="m">1</td><td class="m">alex@example.com</td></tr>
+<tr><td class="m">2</td><td class="m">sam@example.com</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:14px;line-height:20px;color:#55575b">Trimmed and lowercased, unique. Alex@Example.com and alex@example.com are one buyer.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:17px;font-weight:600">purchases <span style="font-weight:400;color:#55575b">(adds buyer_id)</span></h3>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">order</th><th scope="col" style="width:14%">buyer</th><th scope="col" style="width:36%">plan</th><th scope="col" style="width:20%">refunded</th></tr></thead>
+<tbody>
+<tr><td class="m">C1X-7K4Q2M</td><td class="m">1</td><td class="m">power-tool-wall</td><td>no</td></tr>
+<tr><td class="m">C1X-3HN8WZ</td><td class="m">1</td><td class="m">file-cabinet-bench</td><td>no</td></tr>
+<tr><td class="m">C1X-9PB2TD</td><td class="m">2</td><td class="m">shop-vac-cart</td><td>yes</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:14px;line-height:20px;color:#55575b">Also keeps the amount, currency, Stripe session and the email as typed at checkout.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="margin:0;font-size:17px;font-weight:600">unlock_tokens</h3>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">order</th><th scope="col" style="width:40%">token_hash</th><th scope="col" style="width:30%">state</th></tr></thead>
+<tbody>
+<tr><td class="m">C1X-7K4Q2M</td><td class="m">9f2c…e41a</td><td>checkout page</td></tr>
+<tr><td class="m">C1X-7K4Q2M</td><td class="m">b07d…1c9e</td><td>email</td></tr>
+<tr><td class="m">C1X-9PB2TD</td><td class="m">44aa…0f73</td><td>revoked, refund</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:14px;line-height:20px;color:#55575b">SHA-256 of the token. A leaked table opens nothing, and a lost link can't be rebuilt from it, so we send a new one.</p>
+</div>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+<section aria-labelledby="bf-rules" style="background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:10px">
+<h2 id="bf-rules" style="margin:0;font-size:19px;line-height:24px;font-weight:600">Link rules</h2>
+<ul style="margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:24px;color:#55575b">
+<li>A link never expires on a timer. A plan bought is a plan kept.</li>
+<li>A full refund, or support by hand, revokes every link for that order.</li>
+<li>"Email my links" sends a fresh link for each plan, and older links keep working.</li>
+<li>A link opens the plan, not the buyer's email or other orders.</li>
+<li>Asking for links answers the same way for any address, so nobody can test who bought.</li>
+</ul>
+</section>
+<section aria-labelledby="bf-later" style="background:#232325;color:#fbfbf8;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:10px">
+<h2 id="bf-later" style="margin:0;font-size:19px;line-height:24px;font-weight:600">If accounts come later</h2>
+<p style="margin:0;font-size:16px;line-height:24px;color:#d9d7d0">A hosted sign-in service checks the email with a one-time code. When the verified email matches a buyer's email, every plan that buyer bought appears in the account at once. No migration and no new links; the emailed links keep working.</p>
+<p style="margin:0;font-size:14px;line-height:20px;color:#d9d7d0">Only a verified email links purchases, never one typed into a form.</p>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const card = 'flex:1 1 auto;min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:24px;box-sizing:border-box;';
+    const raw = [
+      { n: '1', title: 'Buy', body: 'The buy card on the plan page. One orange button.', where: 'plan page' },
+      { n: '2', title: "Stripe's checkout", body: 'Stripe sells the plan through Link and takes the card, tax and receipt. Not our page.', where: 'stripe hosted', stripe: true },
+      { n: '3', title: 'The plan is yours', body: 'We confirm the payment, open the plan on this device and show the link.', where: '/unlocked' },
+      { n: '4', title: 'Email', body: 'The same plan, a fresh link, from donotreply@cutonce.build.', where: 'inbox' },
+      { n: '5', title: 'Any device', body: 'Open the link, or use My plans to have every link sent again.', where: '/unlock · /my-plans' },
+    ];
+    const steps = raw.map((s, i) => Object.assign({}, s, {
+      box: card + (s.stripe ? 'background:#fbfbf8;border:2px dashed #8a8c90;' : 'background:#fff;border:1px solid #d9d7d0;'),
+
+      arrow: i === raw.length - 1 ? 'display:none' : 'flex:0 0 32px;text-align:center;font-size:22px;color:#55575b',
+    }));
+    return { steps };
+  }
+}
+</script>
+</body>
+</html>

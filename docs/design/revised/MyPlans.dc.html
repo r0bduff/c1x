@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Plans · Cut Once</title>
+<script src="./support.js"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+</style>
+<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<dc-import name="Header" current="none" hint-size="100%,80px"></dc-import>
+<main id="main" tabindex="-1" style="max-width:760px;margin:0 auto;padding:64px clamp(16px,4vw,32px) 120px;outline:none;display:flex;flex-direction:column;gap:24px">
+<p style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">No account needed</p>
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(44px,7vw,72px);line-height:.95">My plans</h1>
+<p style="margin:0;font-size:20px;line-height:30px;color:#55575b;max-width:640px">Each plan you buy has its own link, emailed to you at checkout. Open it once on a phone or computer and the plan stays open there.</p>
+
+<section aria-labelledby="mp-here" style="display:flex;flex-direction:column;gap:12px">
+<h2 id="mp-here" style="margin:0;font-size:18px;line-height:24px;font-weight:600">Open on this device</h2>
+<sc-if value="{{hasPlans}}" hint-placeholder-val="{{true}}">
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{plans}}" as="p" hint-placeholder-count="2"><li style="background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:20px clamp(16px,3vw,24px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px">
+<div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<h3 style="margin:0;font-size:20px;line-height:26px;font-weight:600">{{p.name}}</h3>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">Order <span style="font-family:'IBM Plex Mono',monospace;font-weight:500;color:#000">{{p.order}}</span> · {{p.note}}</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px">
+<a href="{{p.href}}" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:16px;text-decoration:none">Open plan</a>
+<button onClick="{{p.remove}}" style="display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#a84a1a;font-weight:600;font-size:15px;text-decoration:underline;cursor:pointer">Remove from this device</button>
+</div>
+</li></sc-for>
+</ul>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">Removing a plan here only forgets it on this device. Your emailed link still opens it.</p>
+</sc-if>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+<div style="background:#ece8df;border-radius:24px;padding:24px clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:8px">
+<p style="margin:0;font-size:17px;line-height:26px">No plans are open on this device yet. Open the link from your Cut Once email, or have it sent again below.</p>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">The tote wall is free and never needs a link. <a href="Plans.dc.html" style="font-weight:600">Browse all plans</a></p>
+</div>
+</sc-if>
+</section>
+
+<section aria-labelledby="mp-send" style="background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:24px clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0">
+<h2 id="mp-send" style="margin:0;font-size:18px;line-height:24px;font-weight:600">Email me my links</h2>
+<sc-if value="{{formOpen}}" hint-placeholder-val="{{true}}">
+<form onSubmit="{{send}}" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="mp-email" style="font-size:15px;line-height:22px;font-weight:600">Email you used at checkout</label>
+<input id="mp-email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="mp-help" style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#ffffff;color:#000;width:100%">
+<p id="mp-help" style="margin:0;font-size:14px;line-height:20px;color:#55575b">One email lists every plan that address bought, each with a fresh link.</p>
+</div>
+<div><button type="submit" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:999px;font-weight:600;font-size:16px;white-space:nowrap;background:#f47a3c;color:#000;cursor:pointer">Email my links</button></div>
+</form>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;padding:12px 16px;border-radius:12px;background:#ece8df;color:#000;font-size:15px;line-height:22px">If that address bought a plan here, its links are on the way. It can take a few minutes, and it sometimes lands in spam or promotions.</p></sc-if>
+</section>
+
+<section aria-labelledby="mp-more" style="display:flex;flex-direction:column;gap:8px">
+<h2 id="mp-more" style="margin:0;font-size:18px;line-height:24px;font-weight:600">Still nothing?</h2>
+<p style="margin:0;font-size:17px;line-height:26px;color:#55575b">Email <a href="mailto:support@cutonce.build" style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:15px">support@cutonce.build</a> with the plan's name and roughly when you bought it. Within 30 days of buying, that same address gives a full refund.</p>
+</section>
+</main>
+<dc-import name="Footer" hint-size="100%,580px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["plans","empty"],"default":"plans"},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sent: false, removed: [] }; }
+  renderVals() {
+    // Design stand-in for /my-plans. The real page reads the c1x-unlock:{plan id} entries this browser holds and asks the API
+    // which plans those tokens open. Nothing about the buyer is shown that the device didn't already have. The form posts to
+    // /api/v1/purchases/resend, which always answers the same way, so the page never tells anyone which addresses bought.
+    const all = [
+      { key: 'ptw', name: 'Power Tool and Battery Wall', order: 'C1X-7K4Q2M', note: 'Opened on this device', href: 'PowerToolWallBuild.dc.html' },
+      { key: 'fcw', name: 'File Cabinet Workbench', order: 'C1X-3HN8WZ', note: 'Opened on this device', href: 'Build.dc.html' },
+    ];
+    const plans = (this.props.view === 'empty' ? [] : all)
+      .filter(p => !this.state.removed.includes(p.key))
+      .map(p => Object.assign({}, p, { remove: () => this.setState({ removed: this.state.removed.concat(p.key) }) }));
+    return {
+      plans, hasPlans: plans.length > 0, empty: plans.length === 0,
+      formOpen: !this.state.sent, sent: this.state.sent,
+      send: (e) => { e.preventDefault(); this.setState({ sent: true }); },
+    };
+  }
+}
+</script>
+</body>
+</html>
