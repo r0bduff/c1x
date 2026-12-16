@@ -1,18 +1,28 @@
-<button type="button" class="btn btn-outline open" (click)="open()">Share link</button>
-<dialog #panel class="panel" aria-labelledby="share-title" (close)="closed()" (click)="backdrop($event)">
-  <div class="card">
-    <button type="button" class="close" aria-label="Close" (click)="close()">×</button>
-    <h2 id="share-title" class="display">Share this design</h2>
-    <p>Anyone with the link opens your exact design: {{ summary() }}.</p>
-    <p #addressBox class="address type-dimension">{{ address() }}</p>
-    <div class="actions">
-      <button type="button" class="btn btn-orange" (click)="copy()">
-        {{ copied() ? 'Copied' : manual() && touch ? 'Press and hold to copy' : 'Copy link' }}
-      </button>
-      @if (canShare) {
-        <button type="button" class="btn btn-outline" (click)="share()">More options…</button>
-      }
+@if (inline()) {
+  <!-- Drawn in the page as a section (EP-Plan-Page/CR-13): the same copy and share code, no dialog. -->
+  <section id="share-build" class="inline" aria-labelledby="share-title-inline" tabindex="-1">
+    <ng-container *ngTemplateOutlet="body" />
+  </section>
+} @else {
+  <button type="button" class="btn btn-outline open" (click)="open()">Share link</button>
+  <dialog #panel class="panel" aria-labelledby="share-title" (close)="closed()" (click)="backdrop($event)">
+    <div class="card">
+      <button type="button" class="close" aria-label="Close" (click)="close()">×</button>
+      <ng-container *ngTemplateOutlet="body" />
     </div>
-    <span class="status" role="status" aria-live="polite">{{ copied() ? 'Copied' : '' }}</span>
+  </dialog>
+}
+<ng-template #body>
+  <h2 [id]="inline() ? 'share-title-inline' : 'share-title'" class="display">Share this build</h2>
+  <p>Anyone with the link opens your exact design: {{ summary() }}.</p>
+  <p #addressBox class="address type-dimension">{{ shownAddress() }}</p>
+  <div class="actions">
+    <button type="button" class="btn btn-orange" (click)="copy()">
+      {{ copied() ? 'Copied' : manual() && touch ? 'Press and hold to copy' : 'Copy link' }}
+    </button>
+    @if (canShare) {
+      <button type="button" class="btn btn-outline" (click)="share()">Share to an app…</button>
+    }
   </div>
-</dialog>
+  <span class="status" role="status" aria-live="polite">{{ copied() ? 'Copied' : '' }}</span>
+</ng-template>

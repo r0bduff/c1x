@@ -17,6 +17,23 @@
   background: color-mix(in srgb, var(--blade) 50%, transparent);
 }
 
+/* Inline (CR-13): the same card, in the page. Its own scroll target, so no focus ring box is drawn around the whole section. */
+.inline {
+  position: relative;
+  padding: var(--space-24);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.inline:focus {
+  outline: none;
+}
+
+.inline .address {
+  max-width: 640px;
+}
+
 .card {
   position: relative;
   padding: var(--space-24);

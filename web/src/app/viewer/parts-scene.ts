@@ -66,7 +66,7 @@ export interface PartsScene {
    * Plays the build by its steps (CR-16): false when there is nothing to play or motion is reduced. Play ends by itself,
    * on `endWatch`, on a new build and when the canvas leaves the screen; `TapTarget.caption` hears each step and the end.
    */
-  watch(steps: AssemblyStep[]): boolean;
+  watch(steps: AssemblyStep[], total?: number): boolean;
   /** Ends play at once, with everything in place. */
   endWatch(): void;
   /** Slides whatever is pulled out back in (the page closing its pop-up). */
@@ -569,9 +569,9 @@ export function createPartsScene(
     putBack() {
       if (pulledId) pull(null);
     },
-    watch(steps) {
+    watch(steps, total) {
       if (pulledId) pull(null);
-      const playing = stage.watch(steps, performance.now());
+      const playing = stage.watch(steps, performance.now(), total);
       tellCaption();
       return playing;
     },
