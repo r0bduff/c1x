@@ -279,7 +279,7 @@ h1 {
 /* A link in a line of text: padding makes its touch area 44 px tall without moving the lines. */
 .corrections a,
 .buy .fine a {
-  padding-block: 12px;
+  padding-block: 14px;
   color: var(--ink);
   font-weight: 600;
 }

@@ -26,7 +26,7 @@ test('CR14_AC2 AC3 AC7 the paid preview: the buy panel, common sizes only, no St
   await expect(page.getByRole('button', { name: 'Buy the plan · $10.00' })).toBeVisible();
   await expect(page.locator('.buy')).toContainText('Stripe sells the plan for C1X');
   await expect(page.getByRole('link', { name: 'Resend my link' })).toHaveAttribute('href', '/resend');
-  await expect(page.getByRole('link', { name: 'Corrections' })).toHaveAttribute('href', /\/corrections#/);
+  await expect(page.locator('main').getByRole('link', { name: 'Corrections' })).toHaveAttribute('href', /\/corrections#/);
   await expect(page.getByRole('heading', { name: "What's in the plan" })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Check first' })).toBeVisible();
 
