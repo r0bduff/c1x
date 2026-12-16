@@ -17,13 +17,17 @@ public sealed class PlanCatalog : IPlanCatalog
     // id → versions, highest first. Ordinal: ids are exact and case-sensitive, like URLs.
     private readonly SortedDictionary<string, IPlanGenerator[]> _byId = new(StringComparer.Ordinal);
 
+    // CR-20 Req 4: UAT only. When false, a plan that isn't released isn't there at all.
+    private readonly bool _showUnreleased;
+
     /// <exception cref="InvalidOperationException">
     /// A plan is broken: an id that isn't kebab-case, a version below 1, an <c>id@version</c>
     /// registered twice, a schema that fails its self-check (ST-04), a catalog ref to a catalog
     /// the engine can't serve (<see cref="ReferenceCatalogs"/>), bad showcase presets (CR-10) or bad views (CR-15).
     /// </exception>
-    public PlanCatalog(IEnumerable<IPlanGenerator> plans, IEnumerable<PlanIdentity>? announced = null)
+    public PlanCatalog(IEnumerable<IPlanGenerator> plans, IEnumerable<PlanIdentity>? announced = null, bool showUnreleased = false)
     {
+        _showUnreleased = showUnreleased;
         ArgumentNullException.ThrowIfNull(plans);
         var registered = plans.ToList();
         var teasers = (announced ?? []).ToList();
@@ -56,9 +60,8 @@ public sealed class PlanCatalog : IPlanCatalog
         foreach (var versions in registered.GroupBy(p => p.Identity.Id, StringComparer.Ordinal))
             _byId[versions.Key] = [.. versions.OrderByDescending(p => p.Identity.Version)];
 
-        // CR-24: announced plans stay registered but only live ones are listed.
-        _listed = [.. _byId.Values.Select(versions => versions[0].Identity).Concat(teasers)
-            .Where(identity => identity.Status == PlanStatus.Live)
+        // CR-24, CR-20 Req 3: announced plans have no generator, so they are never listed or served.
+        _listed = [.. List().Select(plan => plan.Identity)
             .OrderBy(identity => identity.Position).ThenBy(identity => identity.Id, StringComparer.Ordinal)];
     }
 
@@ -66,21 +69,24 @@ public sealed class PlanCatalog : IPlanCatalog
 
     public IReadOnlyList<PlanIdentity> Listed() => _listed;
 
-    public IReadOnlyList<IPlanGenerator> List() => [.. _byId.Values.Select(versions => versions[0])];
+    public IReadOnlyList<IPlanGenerator> List() =>
+        [.. _byId.Values.Select(versions => versions[0]).Where(Served)];
 
     public IPlanGenerator? Get(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
-        return _byId.TryGetValue(id, out var versions) ? versions[0] : null;
+        return _byId.TryGetValue(id, out var versions) && Served(versions[0]) ? versions[0] : null;
     }
 
     public IPlanGenerator? Get(string id, int version)
     {
         ArgumentNullException.ThrowIfNull(id);
         return _byId.TryGetValue(id, out var versions)
-            ? versions.FirstOrDefault(p => p.Identity.Version == version)
-            : null;
+            && versions.FirstOrDefault(p => p.Identity.Version == version) is { } plan && Served(plan) ? plan : null;
     }
+
+    // CR-20 Req 5: the one place the released check lives, so no endpoint can forget it.
+    private bool Served(IPlanGenerator plan) => _showUnreleased || plan.Identity.IsReleased;
 
     private static IEnumerable<string> ProblemsWith(IPlanGenerator plan)
     {

@@ -52,6 +52,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// </summary>
     public string? WebRoot { get; init; }
 
+    /// <summary>The UAT setting <c>Plans:ShowUnreleased</c> (CR-20); off, like the live site, by default.</summary>
+    public bool ShowUnreleased { get; init; }
+
     /// <summary>Extra configuration, e.g. <c>RateLimiting:Configure:PermitLimit</c>.</summary>
     public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>();
 
@@ -61,6 +64,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         if (WebRoot is not null)
             builder.UseWebRoot(WebRoot);
         builder.UseSetting("ConnectionStrings:Plans", UnusedConnectionString);
+        builder.UseSetting("Plans:ShowUnreleased", ShowUnreleased ? "true" : "false");
         foreach (var (key, value) in Settings)
             builder.UseSetting(key, value);
 

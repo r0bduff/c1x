@@ -60,4 +60,30 @@ This change is complete when the live site's plans list holds only released plan
 - 0.5.0 card review (2026-12-15): with the UAT setting on, announced plans now stay unlisted too (the draft listed them), because CR-24 already took them off the list and a card for a plan with no generator leads to a 404. Say if you want them back on UAT.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (back end, `release/0.5.0`):
+- `PlanIdentity.IsReleased` (`Plans.Core/Engine/PlanIdentity.cs`): live **and** free (Req 1). A paid plan is never released, even when live.
+- `PlanCatalog` (`Plans.Core/Engine/PlanCatalog.cs`) takes `showUnreleased` (default false). One private check, `Served`, sits in `List()`, `Get(id)` and `Get(id, version)`, so `Listed()` and `PlanEngine` (which resolves through `Get`) can't forget it (Req 5). A plan that isn't served is `null`, so the controller's existing `PlanNotFound` answers it and the response is the one an unknown id gets (Req 2); a request that names a version goes through `Get(id, version)`, which checks that version (AC8). Each version is checked on its own.
+- `Listed()` is now the served registered plans by position then id (Req 6). The announced identities stay in the catalog for their startup checks but are never listed or served, on either setting (Req 3). Before, `Listed()` also concatenated them and filtered to live; announced plans are always `Coming`, so that was dead and is removed.
+- The setting `Plans:ShowUnreleased` (`Plans__ShowUnreleased`) is read where the catalog is registered (`PlansServiceCollectionExtensions.AddPlans`); default off (Req 4).
+- `released` (boolean) is on `PlanSummaryDto` and `PlanDetailDto`, taken from `IsReleased` (Req 7). Off, only released plans are served, so it is always `true`. The generated client (`openapi.json`, `schema.ts`) and the recorded fixtures (`tote-wall-plan.json`, `plans.json`) follow. Nothing on the page reads it.
+- `docs/deployment.md` lists `Plans__ShowUnreleased` as a UAT-only setting (AC7); `REL-0.5.0.md` has a "Homelab steps" section naming it for the homelab agent (Req 4).
+
+**Decisions the story left open**
+- `List()` is filtered too, not only `Listed()`, so no later endpoint can read an unreleased plan through it.
+- AC2 compares the two 404 bodies with the per-request `traceId` removed: ASP.NET adds a different `traceId` to every problem response, for a made-up id as much as for an unreleased one, so it carries no hint about the plan.
+- Test support: `TestShelfPlan(paid: true)` makes the live paid generator AC3/4/8 ask for; `ApiFactory.ShowUnreleased` sets the setting. Existing tests that used a Coming or paid plan (`StubPlan`, `FormPlan`) now turn the setting on, because those plans are exactly what the live settings now hide.
+
+**Not done:** nothing in the story. The live compose files are the homelab agent's.
+
+| AC | Proven by |
+|---|---|
+| CR-20.AC1 | `UnreleasedPlansApiTests.CR20_AC1_TheLiveListHoldsOnlyTheToteWallAsReleased` |
+| CR-20.AC2 | `UnreleasedPlansApiTests.CR20_AC2_AnAnnouncedPlanAnswersExactlyLikeAnUnknownIdOnTheLiveSettings` (both plans) |
+| CR-20.AC3 | `UnreleasedPlansApiTests.CR20_AC3_ALivePaidPlanIsNotListedAndAnswers404OnTheLiveSettings`; catalog level `UnreleasedPlansTests.CR20_AC3_*` |
+| CR-20.AC4 | `UnreleasedPlansApiTests.CR20_AC4_ALivePaidPlanIsListedAsNotReleasedAndConfiguresWhenUnreleasedPlansAreShown`; `UnreleasedPlansTests.CR20_AC4_*` |
+| CR-20.AC5 | `UnreleasedPlansApiTests.CR20_AC5_AnnouncedPlansStayOffEvenWhenUnreleasedPlansAreShown`; `UnreleasedPlansTests.CR20_AC5_*` |
+| CR-20.AC6 | `UnreleasedPlansApiTests.CR20_AC6_TheToteWallIsTheSameOnBothSettingsAndReleased`; the recorded fixture check `ToteWallFixtureTests` |
+| CR-20.AC7 | `docs/deployment.md` (read it; no test) |
+| CR-20.AC8 | `UnreleasedPlansApiTests.CR20_AC8_ConfigureWithAVersionOnAnUnreleasedPlanAnswersTheSame404` |
+
+Requirement details are tested as `UnreleasedPlansTests.CR20_Req1_*` (live and free is the only released pair), `CR20_Req2_*` (each version on its own) and `CR20_Req5_*` (the engine answers `NotFound`).
