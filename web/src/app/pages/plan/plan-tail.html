@@ -1,0 +1,112 @@
+<!-- The PDF and email box: an action draft (SS-D18), so UAT only, until EP-Builds-and-Guide wires it. -->
+<app-draft-section [sample]="true">
+  <ng-template>
+    <section class="pdf" aria-labelledby="pdf-h">
+      <div class="pdf-text">
+        <h2 id="pdf-h" class="display">Get this sized plan as a PDF</h2>
+        <p class="lead">Your size, the shopping list, the cut list and the build steps in one PDF, plus a link that reopens this exact build.</p>
+      </div>
+      <div class="pdf-actions">
+        <button type="button" class="btn btn-outline" (click)="pressed.set('pdf')">
+          {{ pressed() === 'pdf' ? 'Coming in a later release' : 'Download the PDF' }}
+        </button>
+        <label for="plan-email" class="type-label">Or email it to me</label>
+        <div class="email-row">
+          <input id="plan-email" class="email" type="email" autocomplete="email" />
+          <button type="button" class="btn btn-orange" (click)="pressed.set('email')">
+            {{ pressed() === 'email' ? 'Coming in a later release' : 'Email it' }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </ng-template>
+</app-draft-section>
+
+<app-draft-section [live]="tools()" [sample]="toolsSample">
+  <ng-template let-list>
+    <section class="block" aria-labelledby="tools-h">
+      <h2 id="tools-h" class="display">Tools</h2>
+      <p class="lead">What the build calls for, and the cheaper way to do each job if you don't own the bigger tool.</p>
+      <ul class="grid">
+        @for (tool of list; track $index) {
+          <li class="tile">
+            <div class="tile-head">
+              <h3 class="display">{{ tool.name }}</h3>
+              <span class="need" [class.required]="tool.needed === 'required'">{{ tool.needed === 'required' ? 'Required' : 'Helpful' }}</span>
+            </div>
+            @if (tool.use) {
+              <p>{{ tool.use }}</p>
+            }
+            @if (tool.cheaper) {
+              <p class="cheaper"><strong>Cheaper:</strong> {{ tool.cheaper }}</p>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </ng-template>
+</app-draft-section>
+
+<!-- Ready to build follows the top row's rule: no Build link, no card (CR-10 req 1). -->
+@if (showBuild()) {
+  <section class="card" aria-labelledby="go-h">
+    <h2 id="go-h" class="display">Ready to build</h2>
+    <p class="lead">The build guide has every step, with the model building as you go and a check-off for each part.</p>
+    <a class="btn btn-outline go" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building →</a>
+  </section>
+}
+
+<app-draft-section [live]="finishing()" [sample]="finishingSample">
+  <ng-template let-notes>
+    <section class="card" aria-labelledby="fin-h">
+      <h2 id="fin-h" class="display">Finishing</h2>
+      @for (note of notes; track $index) {
+        <p class="note"><strong>{{ note.title }}</strong> {{ note.text }}</p>
+      }
+    </section>
+  </ng-template>
+</app-draft-section>
+
+<app-draft-section [live]="questions()" [sample]="questionsSample">
+  <ng-template let-items>
+    <section class="block" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="display">Questions</h2>
+      <ul class="faq">
+        @for (item of items; track $index; let i = $index) {
+          <li>
+            <h3 class="q">
+              <button type="button" [attr.aria-expanded]="open().has(i)" [attr.aria-controls]="'faq-a-' + i" (click)="toggle(i)">
+                <span>{{ item.question }}</span>
+                <span class="plus" aria-hidden="true">{{ open().has(i) ? '−' : '+' }}</span>
+              </button>
+            </h3>
+            <p class="a" [id]="'faq-a-' + i" [hidden]="!open().has(i)">{{ item.answer }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  </ng-template>
+</app-draft-section>
+
+@if (others().length) {
+  <section class="block" aria-labelledby="more-h">
+    <h2 id="more-h" class="display">More plans</h2>
+    <ul class="grid more">
+      @for (plan of others(); track plan.id) {
+        <li class="tile">
+          @if (plan.price != null) {
+            <div class="tile-head">
+              <span class="need">Paid plan</span>
+              <span class="type-dimension">${{ plan.price }}</span>
+            </div>
+          }
+          <h3 class="display" [id]="'more-' + plan.id">{{ plan.name }}</h3>
+          <p>{{ plan.summary }}</p>
+          <a class="btn btn-outline see" [routerLink]="path(plan)" [attr.aria-describedby]="'more-' + plan.id">See the plan →</a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<app-share-link [inline]="true" [summary]="summary()" />

@@ -1,12 +1,17 @@
 import { Component, Injector, afterNextRender, computed, inject, input, model, signal } from '@angular/core';
-import type { InputGroup, InputNotice, PlanDetail, PlanInput, ReferenceSnapshot, ValidationMessage } from '../api/models';
-import { CatalogFacts } from './catalog-facts';
+import type { Check, InputGroup, InputNotice, PlanDetail, PlanInput, ReferenceSnapshot, ValidationMessage } from '../api/models';
+import { DraftSection } from '../drafts/draft-section';
+import { commonSizesSample } from '../drafts/samples/common-sizes';
+import { Length } from '../length/length';
 
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
 type Values = Record<string, string>;
 
-/** The panel's heading; the shopping list's "Fix the problem under …" line names it (EP-Plan-Page/CR-12 req 8). */
-export const SETTINGS_HEADING = 'Settings';
+/** The panel's heading (CR-11 req 1; the plan gives no short name yet); the shopping list's "Fix the problem under …" line names it. */
+export const SETTINGS_HEADING = 'Size your build';
+
+/** The board's marks for a check that isn't passed: the icon and what a screen reader hears first (a failure is also a warning). */
+const MARKS = { warn: { icon: '!', say: 'Warning: ' }, fail: { icon: '×', say: 'Warning: ' } } as const;
 
 /** The engine's reserved catalogue value for "the person enters the sizes" (EP-Plan-Engine ST-04). */
 const CUSTOM = 'custom';
@@ -21,7 +26,7 @@ const DRAWN = new Set<PlanInput['type']>(['number', 'choice', 'bool', 'catalog-r
  */
 @Component({
   selector: 'app-plan-settings',
-  imports: [CatalogFacts],
+  imports: [DraftSection, Length],
   templateUrl: './plan-settings.html',
   styleUrl: './plan-settings.css',
 })
@@ -35,8 +40,13 @@ export class PlanSettings {
   readonly notices = input<InputNotice[]>([]);
   /** The engine's errors from its latest answer, each shown under the input it names (ST-03 req 5). */
   readonly errors = input<ValidationMessage[]>([]);
-  /** The catalogue rows the latest answer used, shown under a catalogue select. */
+  /** The latest answer's catalogue facts, shown under a catalogue select (CR-34). */
   readonly reference = input<ReferenceSnapshot | null>(null);
+  /** The latest answer's checks; the ones that aren't passed show at the bottom of the panel (CR-11 req 3). */
+  readonly checks = input<Check[]>([]);
+  /** A paid plan before buying: the common sizes only, no steppers and no More options (CR-14 req 3). */
+  readonly preview = input(false);
+  protected readonly sample = commonSizesSample;
 
   private readonly injector = inject(Injector);
   /** Groups the person opened or closed; the rest follow `changed` (ST-02 req 4). */
@@ -55,6 +65,14 @@ export class PlanSettings {
       }))
       .filter((g) => g.inputs.length);
   });
+
+  /** The plan's common sizes; null while it has none, so the draft section shows its sample (UAT only). */
+  protected readonly commonSizes = computed(() => (this.plan().commonSizes.length ? this.plan().commonSizes : null));
+
+  /** Every check that isn't passed, in the order sent, with its mark. */
+  protected readonly warnings = computed(() =>
+    this.checks().flatMap((check) => (check.status === 'ok' ? [] : [{ check, mark: MARKS[check.status] }])),
+  );
 
   protected isOpen(group: InputGroup): boolean {
     return !group.collapsed || (this.toggled()[group.name] ?? this.changed(group));
@@ -82,6 +100,32 @@ export class PlanSettings {
   }
 
   protected readonly custom = CUSTOM;
+
+  /** A choice of two to four options draws as the design system's Segmented; more stay pills. */
+  protected segmented(i: Extract<PlanInput, { type: 'choice' }>): boolean {
+    return i.options.length >= 2 && i.options.length <= 4;
+  }
+
+  /** The catalogue facts for a chosen row; none for a custom size or a row the answer hasn't caught up with. */
+  protected facts(i: PlanInput) {
+    const row = this.reference()?.choices[i.key];
+    return row && row.id === this.text(i) ? row : null;
+  }
+
+  /** The common size whose inputs are all the current values shows as pressed. */
+  protected matches(inputs: Record<string, string>): boolean {
+    return Object.entries(inputs).every(([key, value]) => {
+      const input = this.plan().inputs.find((i) => i.key === key);
+      return (this.values()[key] ?? (input && defaultText(input))) === value;
+    });
+  }
+
+  /** A common size or a check's fix: sets exactly the inputs it lists, keeps every other value. */
+  protected apply(inputs: Record<string, string>): void {
+    const next: Values = { ...this.values(), ...inputs };
+    for (const i of this.plan().inputs) if (!this.shown(i, next)) delete next[i.key];
+    this.values.set(next);
+  }
 
   /** Writes one value (undefined clears it) and drops every input that is now hidden (ST-02 req 3). */
   protected set(key: string, value: string | undefined): void {

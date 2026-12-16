@@ -1,5 +1,29 @@
 <h2>{{ heading }}</h2>
-@for (g of groups(); track g.group.name) {
+<app-draft-section [live]="commonSizes()" [sample]="sample">
+  <ng-template let-sizes>
+    <div class="sizes">
+      <span class="sizes-label" id="sizes-label">Start from a common size</span>
+      <div class="size-grid" role="group" aria-labelledby="sizes-label">
+        @for (z of sizes; track z.name) {
+          <button
+            type="button"
+            class="size"
+            [attr.aria-pressed]="matches(z.inputs)"
+            [attr.aria-label]="z.name + ', ' + z.label"
+            (click)="apply(z.inputs)"
+          >
+            <span class="size-name">{{ z.name }}</span>
+            <span class="size-label type-dimension">{{ z.label }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </ng-template>
+</app-draft-section>
+@if (preview()) {
+  <p class="hint preview-note">Buy the plan to size it to your space.</p>
+}
+@for (g of preview() ? [] : groups(); track g.group.name) {
   @let open = isOpen(g.group);
   @if (g.group.collapsed) {
     <button
@@ -7,6 +31,7 @@
       class="more"
       [attr.aria-expanded]="open"
       [attr.aria-controls]="'group-' + $index"
+      [attr.aria-label]="'More options, ' + g.group.name"
       (click)="toggle(g.group)"
     >
 More options</button>
@@ -68,26 +93,39 @@ More options</button>
             @if (i.help) {
               <p class="hint" [id]="'help-' + i.key">{{ i.help }}</p>
             }
-            <div
-              class="pills"
-              role="radiogroup"
-              [attr.aria-labelledby]="'label-' + i.key"
-              [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
-            >
-              @for (o of i.options; track o.value) {
-                <label class="option">
-                  <input
-                    class="sr-only"
-                    type="radio"
-                    [name]="i.key"
-                    [value]="o.value"
-                    [checked]="text(i) === o.value"
-                    (change)="set(i.key, o.value)"
-                  />
-                  {{ o.label }}
-                </label>
-              }
-            </div>
+            @if (segmented(i)) {
+              <div
+                class="segmented"
+                role="group"
+                [attr.aria-labelledby]="'label-' + i.key"
+                [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
+              >
+                @for (o of i.options; track o.value) {
+                  <button type="button" [attr.aria-pressed]="text(i) === o.value" (click)="set(i.key, o.value)">{{ o.label }}</button>
+                }
+              </div>
+            } @else {
+              <div
+                class="pills"
+                role="radiogroup"
+                [attr.aria-labelledby]="'label-' + i.key"
+                [attr.aria-describedby]="i.help ? 'help-' + i.key : null"
+              >
+                @for (o of i.options; track o.value) {
+                  <label class="option">
+                    <input
+                      class="sr-only"
+                      type="radio"
+                      [name]="i.key"
+                      [value]="o.value"
+                      [checked]="text(i) === o.value"
+                      (change)="set(i.key, o.value)"
+                    />
+                    {{ o.label }}
+                  </label>
+                }
+              </div>
+            }
           }
           @case ('bool') {
             <label class="switch">
@@ -122,7 +160,16 @@ More options</button>
                 <option [value]="custom" [selected]="text(i) === custom">Custom size</option>
               }
             </select>
-            <app-catalog-facts [catalog]="i.catalog" [inputKey]="i.key" [id]="text(i)" [reference]="reference()" />
+            @if (facts(i); as f) {
+              <p class="facts type-dimension">
+                @for (x of f.facts; track $index) {
+                  @if (!$first) { · }{{ x.label }} <app-length [text]="x.text" />
+                }
+              </p>
+              @if (f.note) {
+                <p class="hint">{{ f.note }}</p>
+              }
+            }
           }
         }
         @for (n of noticesFor(i); track $index) {
@@ -134,5 +181,24 @@ More options</button>
       </div>
     }
   </fieldset>
+}
+@if (warnings().length) {
+  <ul class="warnings" aria-live="polite">
+    @for (w of warnings(); track $index) {
+      <li class="warning">
+        <span class="badge" [class.fail]="w.check.status === 'fail'" aria-hidden="true">{{ w.mark.icon }}</span>
+        <div class="warning-body">
+          <span class="warning-title"><span class="sr-only">{{ w.mark.say }}</span>{{ w.check.title }}</span>
+          @if (w.check.detail) {
+            <span class="hint">{{ w.check.detail }}</span>
+          }
+          @if (preview() ? null : w.check.fix; as fix) {
+            <span class="fix-text">{{ fix.text }}</span>
+            <button type="button" class="small" (click)="apply(fix.inputs)">{{ fix.label }}</button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
 }
 <p class="sr-only" aria-live="polite">{{ said() }}</p>

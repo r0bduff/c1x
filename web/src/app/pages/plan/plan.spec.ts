@@ -14,6 +14,7 @@ import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
 import snappedJson from '../../../testing/fixtures/tote-wall-gap-snapped.json';
 import invalidJson from '../../../testing/fixtures/tote-wall-lip-invalid.json';
 import overHeightJson from '../../../testing/fixtures/tote-wall-over-height.json';
+import { HealthService } from '../../core/health.service';
 import { PlanSettings } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { PlanPage, SETTLE_MS } from './plan';
@@ -24,11 +25,14 @@ const plans = plansJson as unknown as PlanSummary[];
 const message = 'The model is taking a break. Try again in a moment.';
 
 describe('PlanPage', () => {
+  /** CR-10: UAT (drafts show) or production. Production unless a test says otherwise. */
+  const env = { drafts: false };
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
   let el: HTMLElement;
 
   beforeEach(() => {
+    env.drafts = false;
     localStorage.clear(); // the shopping list keeps its store and prices there (CR-12)
     // jsdom has none. The viewer never counts as on screen, so nothing is drawn here.
     vi.stubGlobal(
@@ -50,6 +54,7 @@ describe('PlanPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: ':planId', component: PlanPage }]),
+        { provide: HealthService, useValue: { showDrafts: () => env.drafts } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -90,7 +95,7 @@ describe('PlanPage', () => {
     expect(clean(back)).toBe('← See all plans');
     expect(back.getAttribute('href')).toBe('/plans');
 
-    expect(el.querySelector('ol, ul')).toBeNull(); // no step list (CR-09)
+    expect(el.querySelector('.steps ol')).not.toBeNull(); // the recorded answer has step captions and a board layout (CR-10 AC5)
 
     expect(clean(el.querySelector('h1')!)).toBe(detail.name);
     expect(viewer()!.parts()).toEqual(build.parts);
@@ -114,6 +119,7 @@ describe('PlanPage', () => {
       '×',
       'Home Depot', // the shopping list's store switch (CR-12)
       "Lowe's",
+      'Copy link', // Share this build, in the page (CR-13)
     ]);
   });
 
@@ -364,6 +370,32 @@ describe('PlanPage', () => {
       expect(el.querySelector('app-plan-figures')!.classList).toContain('stale'); // its sizes are the old build's too
     });
 
+    it('CR10_AC7 an invalid answer keeps At a glance and Dimensions showing the last working design, faded', () => {
+      const before = clean(el.querySelector('.glance')!);
+      const sizes = clean(el.querySelector('.dims')!);
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), invalid);
+
+      expect(clean(el.querySelector('.glance')!)).toBe(before);
+      expect(clean(el.querySelector('.dims')!)).toBe(sizes);
+      for (const part of ['.glance dl', '.dims', 'app-plan-figures']) expect(el.querySelector(part)!.closest('.stale, .glance.stale, .dims.stale') ?? el.querySelector(part + '.stale')).not.toBeNull();
+    });
+
+    it('CR10_AC7 an invalid answer keeps At a glance and Dimensions on the last working design, faded', () => {
+      const glance = clean(el.querySelector('.glance')!);
+      const dims = clean(el.querySelector('.dims')!);
+      expect(el.querySelector('.glance.stale, .dims.stale')).toBeNull();
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), invalid);
+
+      expect(clean(el.querySelector('.glance')!)).toBe(glance);
+      expect(clean(el.querySelector('.dims')!)).toBe(dims);
+      expect(el.querySelector('.glance')!.classList).toContain('stale');
+      expect(el.querySelector('.dims')!.classList).toContain('stale');
+    });
+
     it('ST03_Req5 an ok answer with no parts is no model either: the last one stays, dimmed', () => {
       type(gap, '1');
       wait(SETTLE_MS);
@@ -432,6 +464,7 @@ describe('PlanPage', () => {
         view: null,
         limit: limitOf,
         values: {},
+        fix: null,
       });
       /** The default build with these made-up checks. */
       const withChecks = (...checks: Check[]): ConfigureResponse => ({ ...build, checks });
@@ -590,6 +623,138 @@ describe('PlanPage', () => {
     });
   });
 
+  describe('CR-10 the top of the page: steps, at a glance, dimensions, how it goes together', () => {
+    // The recorded answer has letters, step captions and a board layout (EP-Tote-Wall/CR-09); captions are set here too so these tests don't depend on it.
+    const lettered: ConfigureResponse = { ...build, steps: build.steps.map((s) => ({ ...s, caption: 'Words.' })) };
+    const drawable = lettered; // captions on every step, and the recorded answer already has a board layout
+    const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
+    const cellsOf = () => texts('.glance .cell dt');
+    const cell = (key: string) => [...el.querySelectorAll('.glance .cell')].find((c) => clean(c.querySelector('dt')!).toLowerCase() === key);
+
+    it('CR10_AC1 UAT: the top row, kicker, lead, At a glance, Dimensions and How it goes together show in the board order, samples tagged', async () => {
+      env.drafts = true;
+      await open('/tote-wall');
+      answer('tote-wall', detail, build);
+
+      expect(texts('.steps li').map((t) => t.replace(/^\d/, ''))).toEqual(['Plan', '', 'Build']);
+      expect(el.querySelector('.steps [aria-current="step"]')).not.toBeNull();
+      expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Garage and home'); // PP-D3: the list's own words
+      expect(clean(el.querySelector('.lead')!)).toBe(plans[0].summary);
+      expect([...el.querySelectorAll('button')].map(clean)).not.toContain('Save');
+      const order = ['a.back', '.steps', '.kicker', 'h1', '.glance', '.dimensions', '.assembly'].map((s) => el.querySelector(s)!);
+      order.slice(1).forEach((next, i) => {
+        expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
+      });
+      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people', 'cost']);
+      expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(2); // People and Cost are samples
+      expect(cell('time')!.querySelector('[role="note"]')).toBeNull();
+      expect(el.querySelector('.assembly [role="note"]')).not.toBeNull(); // the exploded still and the letters are drafts
+      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']); // the answer's own letters, with sample sentences
+    });
+
+    it('CR10_AC2 production: Size is the extent, Time and Skill the plan their own, and no People or Cost cell', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+
+      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill']);
+      const e = build.extent!;
+      expect(clean(cell('size')!.querySelector('.value')!)).toBe(`${e.widthText} × ${e.heightText} × ${e.depthText}`);
+      expect(clean(cell('time')!.querySelector('.value')!)).toBe(detail.time);
+      expect(clean(cell('skill')!.querySelector('.value')!)).toBe(detail.skillText);
+      expect(clean(cell('holds')!.querySelector('.value')!)).toBe('20 Totes');
+      expect(el.querySelector('.glance [role="note"], .exploded')).toBeNull();
+    });
+
+    it('CR10_Req3 a glance fact from the server replaces the plan-detail cell with its key and adds the others', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, {
+        ...build,
+        glance: [{ key: 'skill', value: 'Beginner+', note: 'A note.' }, { key: 'people', value: '2' }],
+      } as ConfigureResponse);
+
+      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people']);
+      expect(texts('.glance .cell').map((t) => t.replace(/\s/g, ''))).toContain('skillBeginner+Anote.');
+      expect(el.querySelector('.glance [role="note"]')).toBeNull();
+    });
+
+    it('CR10_AC3 with letters, How it goes together lists each cut letter once, in order, with name and count, and no reference part', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, lettered);
+
+      // One name for the parts of a letter, whatever their numbers and sides (the recorded part names are per part).
+      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']);
+      expect(texts('.assembly .what')).toEqual(['Upright × 10', 'Rail × 40', 'Top stringer × 2', 'Bottom stringer × 2', 'Back brace × 2']);
+      expect(el.querySelector('.assembly')!.textContent).not.toContain('Greenmade'); // the tote is a reference part
+    });
+
+    it('CR10_AC3 two-letter names sort after single letters', async () => {
+      await open('/tote-wall');
+      let n = 0;
+      answer('tote-wall', detail, { ...lettered, parts: lettered.parts.map((p) => (p.letter ? { ...p, letter: n++ ? p.letter : 'AA' } : p)) });
+
+      expect(texts('.assembly .letter').at(-1)).toBe('AA');
+    });
+
+    it('CR10_AC4 UAT: Start building opens the build guide with the plan page\'s own query', async () => {
+      env.drafts = true;
+      await open('/tote-wall?bays=3');
+      http.expectOne('/api/v1/plans/tote-wall').flush(detail);
+      http.expectOne('/api/v1/plans/tote-wall/configure').flush({ ...build, inputs: { ...build.inputs, bays: '3' } });
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+
+      const hrefs = [...el.querySelectorAll('a.start, .steps a')].map((a) => a.getAttribute('href'));
+      expect(hrefs).toEqual(['/tote-wall/build?bays=3', '/tote-wall/build?bays=3', '/tote-wall/build?bays=3']);
+      expect(TestBed.inject(Location).path()).toBe('/tote-wall?bays=3');
+    });
+
+    it('CR10_AC5 production: no Build link and no Start building until the answer has step captions and a board layout', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, { ...build, steps: build.steps.map((s) => ({ ...s, caption: undefined })) }); // no step captions
+      expect(el.querySelector('.steps, a.start')).toBeNull();
+    });
+
+    it('CR10_AC5 production: with captions and a board layout the Build step and Start building show, and nothing needs a draft', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, drawable);
+      expect(el.querySelector('.steps a')!.getAttribute('href')).toBe('/tote-wall/build');
+      expect(el.querySelector('a.start')!.textContent).toContain('Start building');
+    });
+
+    it('CR10_AC5 production: a board layout alone is not enough', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, { ...drawable, boardLayout: [] });
+      expect(el.querySelector('.steps, a.start')).toBeNull();
+    });
+
+    it('CR10_AC6 Dimensions lists every summary item in the response order, with the summary line\'s text', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+
+      const items = [...el.querySelectorAll('.dims > div')];
+      expect(items.map((i) => clean(i.querySelector('dt')!))).toEqual(build.summary.map((v) => v.label));
+      build.summary.forEach((v, i) => {
+        if (v.kind === 'single') expect(clean(items[i].querySelector('dd')!)).toBe(v.text);
+        else expect(items[i].querySelectorAll('tbody tr')).toHaveLength(v.rows.length);
+      });
+      // The summary line's own text, for the same singles.
+      const line = clean(el.querySelector('.summary')!);
+      for (const v of build.summary.filter((x) => x.kind === 'single')) expect(line).toContain(v.text);
+    });
+
+    it('CR10_Req6 a made-up plan gets every section with no front-end change', async () => {
+      const madeUp: PlanSummary = { ...plans[0], id: 'made-up', name: 'Made-up Shelf', category: 'Storage', summary: 'A shelf.', area: 'workshop' };
+      await open('/made-up', [madeUp]);
+      answer('made-up', { ...detail, ...madeUp, inputs: [detail.inputs[0]], showcase: [] }, lettered);
+
+      expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Workshop');
+      expect(el.querySelector('.glance')).not.toBeNull();
+      expect(el.querySelector('.dimensions')).not.toBeNull();
+      expect(el.querySelector('.assembly')).not.toBeNull();
+    });
+  });
+
   describe('CR-12 shopping list and estimate', () => {
     const invalid = invalidJson as unknown as ConfigureResponse;
     const shop = build.shopping!;
@@ -659,7 +824,7 @@ describe('PlanPage', () => {
       expect(localStorage.getItem('c1x-store')).toBe('lowes');
 
       await reload();
-      expect(clean(el.querySelector('.segmented [aria-pressed="true"]')!)).toBe("Lowe's");
+      expect(clean(el.querySelector('app-shopping-list .segmented [aria-pressed="true"]')!)).toBe("Lowe's");
       expect(links()[0]).toBe(shop.groups[0].lines[0].links.find((k) => k.store === 'lowes')!.url);
     });
 
@@ -732,30 +897,19 @@ describe('PlanPage', () => {
       http.expectOne(configure).flush(invalid);
       harness.detectChanges();
 
-      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Settings to see this list.');
+      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Size your build to see this list.');
       expect(tables()).toHaveLength(0);
       expect(bar()).toBeNull();
       expect(clean(el.querySelector('app-shopping-list h2')!)).toBe('Shopping list');
     });
 
     it('CR12_AC7 the bar shows once the model has scrolled off, and hides while a size input has focus', async () => {
-      // The viewer watches itself too: the callback to use is the one watching the model section.
-      const watched: { callback: (entries: unknown[]) => void; target: Element }[] = [];
-      vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-          constructor(private callback: (entries: unknown[]) => void) {}
-          observe(target: Element): void {
-            watched.push({ callback: this.callback, target });
-          }
-          disconnect(): void {}
-        },
-      );
       await open('/tote-wall');
       answer('tote-wall');
+      // The bar follows the page's scroll: say where the model's bottom edge is, then scroll.
       const seen = (bottom: number) => {
-        const model = watched.find((w) => w.target.classList.contains('model'))!;
-        model.callback([{ isIntersecting: false, boundingClientRect: { bottom } }]);
+        vi.spyOn(el.querySelector('.model')!, 'getBoundingClientRect').mockReturnValue({ bottom } as DOMRect);
+        dispatchEvent(new Event('scroll'));
         harness.detectChanges();
       };
       const shown = () => bar()!.classList.contains('shown');
@@ -783,6 +937,291 @@ describe('PlanPage', () => {
 
       expect(el.querySelector('app-shopping-list')).toBeNull();
       expect(bar()).toBeNull();
+    });
+  });
+
+  describe('CR-14 a paid plan: the buy panel, the preview limits and the after-buying page', () => {
+    const paid = { ...detail, access: 'paid', price: 10 } as unknown as PlanDetail;
+    const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, access: 'paid', price: 10 } : p)) as PlanSummary[];
+    const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
+    const buttons = () => texts('button');
+    const paidPage = async (extras: object = {}) => {
+      env.drafts = true;
+      await open('/tote-wall', paidList);
+      answer('tote-wall', { ...paid, ...extras } as PlanDetail);
+    };
+    const press = (label: string) => {
+      [...el.querySelectorAll('button')].find((b) => clean(b) === label)!.click();
+      harness.detectChanges();
+    };
+
+    it('CR14_AC1 a plan with no price draws no paid state, and the page is the free plan\'s', async () => {
+      env.drafts = true;
+      await open('/tote-wall');
+      answer('tote-wall');
+
+      for (const selector of ['.buy', '.caution', '.includes', '.corrections', '.owned-toggle']) expect(el.querySelector(selector), selector).toBeNull();
+      expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Garage and home');
+      expect(el.querySelector('app-plan-settings')!.textContent).toContain('More options');
+      expect(el.querySelector('a.start')).not.toBeNull();
+      expect(viewer()!.watchLimit()).toBeNull();
+    });
+
+    it('CR14_AC2 The plan shows the price with cents, the buy button, the Stripe and refund text and the resend link', async () => {
+      await paidPage();
+
+      const buy = el.querySelector('.buy')!;
+      expect(clean(buy.querySelector('h2')!)).toBe('The plan');
+      expect(clean(buy.querySelector('.price')!)).toBe('$10.00');
+      expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $10.00');
+      expect(buy.textContent).toContain(
+        "Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.",
+      );
+      const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Resend my link')!;
+      expect(resend.getAttribute('href')).toBe('/resend');
+      expect(buy.textContent).toContain('Bought it already?');
+      expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done'); // the sample, tagged
+      expect(clean(el.querySelector('.kicker')!)).toBe('$10 · Garage and home');
+      expect(clean(el.querySelector('.corrections a')!)).toBe('Corrections');
+      expect(el.querySelector('.corrections a')!.getAttribute('href')).toBe('/corrections#tote-wall');
+      expect(clean(el.querySelector('.includes h2')!)).toBe("What's in the plan");
+      expect(clean(el.querySelector('.caution h2')!)).toBe('Check first');
+    });
+
+    it('CR14_Req5 the plan detail sends price notes, a caution and includes: they replace the samples', async () => {
+      await paidPage({
+        priceNotes: ['Launch price'],
+        caution: { title: 'Before you buy', items: ['A stud wall.'] },
+        includes: [{ big: '9', text: 'parts' }],
+      });
+
+      expect(texts('.price-notes li')).toEqual(['Launch price']);
+      expect(clean(el.querySelector('.caution h2')!)).toBe('Before you buy');
+      expect(texts('.caution li')).toEqual(['A stud wall.']);
+      expect(texts('.includes li span')).toEqual(['9', 'parts']);
+      expect(el.querySelector('.buy [role="note"], .caution [role="note"], .includes [role="note"]')).toBeNull();
+    });
+
+    it('CR14_AC3 before buying the size panel has the common sizes only, no Start building and no cut list or part sizes', async () => {
+      await paidPage();
+
+      const settings = el.querySelector('app-plan-settings')!;
+      expect(settings.querySelector('.size-grid')).not.toBeNull();
+      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan to size it to your space.');
+      expect(settings.querySelector('.stepper, .more, fieldset')).toBeNull();
+      expect(el.querySelector('a.start, .steps a')).toBeNull();
+      expect(el.querySelector('[href$="/build"]')).toBeNull();
+      expect(el.querySelector('#cut, .cut-list, [aria-labelledby="cutb-h"]')).toBeNull(); // the cut list lives on the build page
+      expect(el.querySelector('#go-h')).toBeNull(); // no "Ready to build" card either
+      // The model and shopping list are still the plan's (the same page as the free plan's, req 2).
+      expect(viewer()!.parts()).toEqual(build.parts);
+      expect(el.querySelector('app-shopping-list')).not.toBeNull();
+      expect(el.querySelector('.dimensions')).not.toBeNull();
+      expect(el.querySelector('.assembly')).not.toBeNull();
+    });
+
+    it('CR14_AC3 a paid plan whose description fails to load still previews, from the plans list price', async () => {
+      env.drafts = true;
+      await open('/tote-wall', paidList);
+      http.expectOne('/api/v1/plans/tote-wall').flush('down', { status: 502, statusText: 'Bad Gateway' });
+      http.expectOne('/api/v1/plans/tote-wall/configure').flush(build);
+      harness.detectChanges();
+
+      expect(el.querySelector('a.start, [href$="/build"]')).toBeNull();
+      expect(viewer()!.watchLimit()).toBe(2);
+    });
+
+    it('CR14_AC4 before buying Watch it build plays two steps; after buying, all of them', async () => {
+      await paidPage();
+      expect(viewer()!.watchLimit()).toBe(2);
+
+      press('Sample owned');
+      expect(viewer()!.watchLimit()).toBeNull();
+    });
+
+    it('CR14_AC5 the buy button sends nothing and says Coming in a later release', async () => {
+      await paidPage();
+
+      press('Buy the plan · $10.00');
+
+      expect(clean(el.querySelector('.buy-message')!)).toBe('Coming in a later release');
+      http.expectNone((r) => r.method !== 'GET' || /buy|checkout|stripe/i.test(r.url)); // afterEach verifies nothing else is out
+    });
+
+    it('CR14_AC6 UAT: Sample owned shows the owned line, drops the buy panel and opens the page; production has no switch', async () => {
+      await paidPage();
+      expect(el.querySelector('.owned-toggle')!.getAttribute('aria-pressed')).toBe('false');
+
+      press('Sample owned');
+
+      expect(el.querySelector('.owned-toggle')!.getAttribute('aria-pressed')).toBe('true');
+      expect(clean(el.querySelector('.buy')!)).toBe('You own this plan.');
+      expect(el.querySelector('.buy-button')).toBeNull();
+      expect(el.querySelector('.includes')).toBeNull();
+      expect(el.querySelector('app-plan-settings .stepper')).not.toBeNull();
+      expect(el.querySelector('app-plan-settings .preview-note')).toBeNull();
+      expect(clean(el.querySelector('a.start')!)).toBe('Start building →');
+      expect(el.querySelector('.steps a')).not.toBeNull();
+      expect(buttons()).not.toContain('Buy the plan · $10.00');
+
+      press('Sample owned'); // and back
+      expect(el.querySelector('.buy-button')).not.toBeNull();
+    });
+
+    it('CR14_AC6 production: no switch, and a paid plan draws no buy panel (an action draft), corrections link or samples', async () => {
+      await open('/tote-wall', paidList);
+      answer('tote-wall', paid);
+
+      expect(el.querySelector('.owned-toggle')).toBeNull();
+      for (const selector of ['.buy', '.corrections', '.caution', '.includes']) expect(el.querySelector(selector), selector).toBeNull();
+      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview: no sizing, no Build
+      expect(el.querySelector('a.start, .steps a')).toBeNull();
+    });
+  });
+
+  describe('CR-13 tools, ready to build, finishing, questions, more plans, share and the PDF box', () => {
+    const headings = () => [...el.querySelectorAll('main h2')].map(clean);
+    const tag = (section: string) => el.querySelector(`${section} [role="note"]`);
+    const other = (id: string, name: string, price: number | null): PlanSummary =>
+      ({ ...plans[0], id, name, summary: `About ${name}.`, access: price === null ? 'free' : 'paid', price }) as PlanSummary;
+    const withContent = {
+      ...detail,
+      tools: [
+        { name: 'Hand saw', needed: 'required', use: 'Cuts the boards.', cheaper: 'A borrowed saw.' },
+        { name: 'Pencil', needed: 'helpful' },
+      ],
+      finishing: [{ title: 'Sand it.', text: 'Edges first.' }],
+      questions: [{ question: 'Why?', answer: 'Because.' }],
+    } as PlanDetail;
+
+    it('CR13_AC1 UAT: with no tools, finishing or questions the sections show their samples tagged; production draws none of them or the PDF box', async () => {
+      env.drafts = true;
+      await open('/tote-wall');
+      answer('tote-wall');
+      expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Tools', 'Ready to build', 'Finishing', 'Questions', 'Share this build']));
+      for (const s of ['.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
+        expect(el.querySelector(s)?.parentElement?.querySelector('.sample-tag'), s).not.toBeNull();
+      }
+      // None on Ready to build, More plans or Share this build.
+      expect(tag('[aria-labelledby="go-h"]')).toBeNull();
+      expect(tag('[aria-labelledby="share-title-inline"]')).toBeNull();
+      // Board order: the shopping list, the PDF box, Tools, Ready to build, Finishing, Questions, Share this build.
+      const order = ['app-shopping-list', '.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="go-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]', '#share-build'];
+      order.slice(1).forEach((s, i) => {
+        expect(el.querySelector(order[i])!.compareDocumentPosition(el.querySelector(s)!) & Node.DOCUMENT_POSITION_FOLLOWING, s).toBeTruthy();
+      });
+    });
+
+    it('CR13_AC1 production: Tools, Finishing, Questions and the PDF box are not drawn; Share this build is', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+      for (const h of ['Get this sized plan as a PDF', 'Tools', 'Finishing', 'Questions']) expect(headings(), h).not.toContain(h);
+      expect(headings()).toContain('Share this build');
+      expect(el.querySelector('.sample-tag')).toBeNull();
+    });
+
+    /** CR13_AC2 in either environment: the plan's own tools, finishing and questions, with no Sample tag on them. */
+    async function showsPlanContent(drafts: boolean) {
+      env.drafts = drafts;
+      await open('/tote-wall');
+      answer('tote-wall', withContent);
+      const rows = [...el.querySelectorAll('[aria-labelledby="tools-h"] li')];
+      expect(rows.map((r) => clean(r.querySelector('h3')!))).toEqual(['Hand saw', 'Pencil']);
+      const parts = (row: Element) => [...row.querySelectorAll('h3, .need, p')].map(clean);
+      expect(parts(rows[0])).toEqual(['Hand saw', 'Required', 'Cuts the boards.', 'Cheaper: A borrowed saw.']);
+      expect(parts(rows[1])).toEqual(['Pencil', 'Helpful']); // no "Cheaper:" without one
+      expect(clean(el.querySelector('[aria-labelledby="fin-h"] p')!)).toBe('Sand it. Edges first.');
+      expect(clean(el.querySelector('.faq button span')!)).toBe('Why?');
+      // Only the PDF box is still a draft, so it is the one Sample tag in UAT.
+      expect(el.querySelectorAll('app-plan-tail .sample-tag')).toHaveLength(drafts ? 1 : 0);
+      expect(el.querySelector('.pdf')?.parentElement?.querySelector('.sample-tag') != null).toBe(drafts);
+    }
+    it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (production)', () => showsPlanContent(false));
+    it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (UAT)', () => showsPlanContent(true));
+
+    it('CR13_AC3 UAT: pressing Download the PDF or Email it sends nothing and the button says it is coming', async () => {
+      env.drafts = true;
+      await open('/tote-wall');
+      answer('tote-wall');
+      const buttons = () => [...el.querySelectorAll<HTMLButtonElement>('.pdf button')];
+      expect(buttons().map(clean)).toEqual(['Download the PDF', 'Email it']);
+      expect(clean(el.querySelector('.pdf label')!)).toBe('Or email it to me');
+      buttons()[0].click();
+      harness.detectChanges();
+      expect(buttons().map(clean)).toEqual(['Coming in a later release', 'Email it']);
+      buttons()[1].click();
+      harness.detectChanges();
+      expect(buttons().map(clean)).toEqual(['Download the PDF', 'Coming in a later release']);
+      // http.verify() in afterEach: no request was made.
+    });
+
+    it('CR13_AC4 More plans shows the other live plans with their names, words and prices, up to three, in the list order', async () => {
+      const list = [plans[0], other('a', 'Plan A', 10), { ...other('soon', 'Not yet', 5), status: 'coming' } as PlanSummary, other('b', 'Plan B', null), other('c', 'Plan C', 15), other('d', 'Plan D', 20)];
+      await open('/tote-wall', list);
+      answer('tote-wall');
+      const cards = [...el.querySelectorAll('[aria-labelledby="more-h"] li')];
+      const parts = (card: Element) => [...card.querySelectorAll('.need, .type-dimension, h3, p, a')].map(clean);
+      expect(cards.map(parts)).toEqual([
+        ['Paid plan', '$10', 'Plan A', 'About Plan A.', 'See the plan →'],
+        ['Plan B', 'About Plan B.', 'See the plan →'], // free: no price row
+        ['Paid plan', '$15', 'Plan C', 'About Plan C.', 'See the plan →'],
+      ]);
+      expect(cards[0].querySelector('a')!.getAttribute('href')).toBe('/a');
+    });
+
+    it('CR13_AC4 More plans is not drawn when no other plan is live', async () => {
+      await open('/tote-wall', [plans[0], { ...other('soon', 'Not yet', 5), status: 'coming' } as PlanSummary]);
+      answer('tote-wall');
+      expect(headings()).not.toContain('More plans');
+    });
+
+    it('CR13_AC5 Copy link in Share this build copies the current address and says Copied, with the shared component', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+      await open('/tote-wall');
+      answer('tote-wall');
+      const section = el.querySelector('#share-build')!;
+      expect(clean(section.querySelector('h2')!)).toBe('Share this build');
+      expect(clean(section.querySelector('.address')!)).toBe(document.location.href);
+      section.querySelector<HTMLButtonElement>('.btn-orange')!.click();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      expect(writeText).toHaveBeenCalledWith(document.location.href);
+      expect(clean(section.querySelector('.btn-orange')!)).toBe('Copied');
+      expect(clean(section.querySelector('[role="status"]')!)).toBe('Copied');
+    });
+
+    it('CR13_AC6 a question opens its answer: aria-expanded true and the plus becomes a minus', async () => {
+      env.drafts = true;
+      await open('/tote-wall');
+      answer('tote-wall');
+      const first = el.querySelector<HTMLButtonElement>('.faq button')!;
+      const answerOf = () => document.getElementById(first.getAttribute('aria-controls')!)!;
+      expect(first.getAttribute('aria-expanded')).toBe('false');
+      expect(answerOf().hidden).toBe(true);
+      first.click();
+      harness.detectChanges();
+      expect(first.getAttribute('aria-expanded')).toBe('true');
+      expect(answerOf().hidden).toBe(false);
+      expect(clean(first.querySelector('.plus')!)).toBe('−');
+      first.click();
+      harness.detectChanges();
+      expect(first.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('CR13_Req3 Ready to build follows CR-10: it shows in UAT, and in production only once the build page can draw the plan', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, { ...build, steps: build.steps.map((s) => ({ ...s, caption: '' })) }); // no step words: no build page yet
+      expect(headings()).not.toContain('Ready to build');
+      expect([...el.querySelectorAll('a')].map(clean)).not.toContain('Start building →');
+    });
+
+    it('CR13_Req7 the top row keeps its Share link dialog; the page draws the same component inline for Share this build', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+      expect(el.querySelectorAll('app-share-link')).toHaveLength(2);
+      expect(el.querySelectorAll('dialog')).toHaveLength(1);
+      expect(el.querySelector('#share-build button.close')).toBeNull(); // no dialog chrome inline
     });
   });
 });

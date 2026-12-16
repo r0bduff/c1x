@@ -14,7 +14,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import type { Axis, Extent, Part } from '../api/models';
+import type { AssemblyStep, Axis, Extent, Part } from '../api/models';
 import { Length } from '../length/length';
 import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
@@ -212,6 +212,24 @@ export class PartsViewer {
   private readonly follow = contentChild<ElementRef<HTMLElement>>('follow');
   /** Size limits to draw as a box around the model, with the engine's words (ST-08). None draws no box. */
   readonly limits = input<ViewerLimit[]>([]);
+  /** The build's steps, from the same response as the parts. With them the page can offer Watch it build (CR-16). */
+  readonly steps = input<AssemblyStep[]>([]);
+  /** Draw as soon as the page is up instead of when the canvas nears the screen (the build page's stills, so they print). */
+  readonly eager = input(false);
+  /** The page has a build guide to point to: with reduced motion the caption says where every step is (ST-02 req 5). */
+  readonly guide = input(false);
+  /** Watch it build plays only this many steps, then says to buy the plan for the rest (CR-14); null plays them all. */
+  readonly watchLimit = input<number | null>(null);
+  /** The last play stopped short at `watchLimit`, so the line after it says why. */
+  private limited = false;
+
+  /** A build is playing by its steps. */
+  readonly watching = signal(false);
+  /** The step's caption while a build plays; after a press with reduced motion, the line saying nothing plays. */
+  readonly caption = signal('');
+  private readonly drawn = signal(false);
+  /** The 3D model is up and has steps to show: the page may offer Watch it build. */
+  readonly canWatch = computed(() => this.drawn() && !this.empty() && this.steps().length > 0);
 
   /** `still` mode: the finished drawing as an image, once it has been taken. */
   protected readonly picture = signal<string | null>(null);
@@ -248,6 +266,8 @@ export class PartsViewer {
 
     // afterNextRender: runs once, in the browser only, after the canvas exists in the page.
     afterNextRender(() => {
+      // An eager viewer draws at once: a page that prints its stills can't wait for them to scroll into view.
+      if (this.eager()) this.near.set(true);
       const nearScreen = new IntersectionObserver(
         ([entry]) => {
           if (!entry.isIntersecting) return;
@@ -307,7 +327,13 @@ export class PartsViewer {
     effect(() => {
       this.parts();
       this.extent();
-      untracked(() => this.close());
+      this.steps();
+      untracked(() => {
+        this.close();
+        this.watching.set(false); // a new build ends play: the scene has already put every part in place
+        this.limited = false; // a build changed mid-play isn't "stopped short"
+        this.caption.set('');
+      });
     });
     effect(() => this.scene?.setOffsetX(this.offsetX()));
     effect(() => this.scene?.setHidden(this.hidden()));
@@ -341,6 +367,10 @@ export class PartsViewer {
             this.open.set(id ? this.describe(id) : null);
             if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
           },
+          caption: (text) => {
+            this.watching.set(text !== null);
+            this.caption.set(text ?? (this.limited ? 'Buy the plan to see every step.' : ''));
+          },
           lost: () => this.noDrawing.set(true),
         },
         { x, y },
@@ -364,6 +394,7 @@ export class PartsViewer {
         this.scene = scene;
       }
       this.canvas().nativeElement.dataset['ready'] = ''; // for browser tests: the model is up
+      this.drawn.set(this.mode() !== 'still');
     } catch {
       // shortcut: no retry, since a missing WebGL won't fix itself; a reload tries again.
       this.noDrawing.set(true);
@@ -390,6 +421,24 @@ export class PartsViewer {
     const text = { length: part.lengthText, width: part.widthText, thickness: part.thicknessText };
     const along = (axis: Axis) => text[part.orientation[axis]];
     return { name: part.name, wide: along('x'), deep: along('z'), tall: along('y') };
+  }
+
+  /**
+   * The page's Watch it build button (CR-16): plays the build by its steps, or ends play with everything in place. With
+   * reduced motion nothing plays: the finished model stays and the caption says so.
+   */
+  toggleWatch(): void {
+    if (this.watching()) return this.scene?.endWatch();
+    if (!this.canWatch()) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.caption.set(`Reduced motion is on, so this shows the finished build.${this.guide() ? ' Every step is in the build guide.' : ''}`);
+      return;
+    }
+    this.close();
+    this.caption.set('');
+    const limit = this.watchLimit();
+    this.limited = limit !== null && limit < this.steps().length;
+    this.scene?.watch(this.limited ? this.steps().slice(0, limit!) : this.steps(), this.steps().length);
   }
 
   /** Closes the pop-up and slides what was pulled out back in. */

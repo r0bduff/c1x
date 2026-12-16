@@ -2699,6 +2699,59 @@
       }
     },
     {
+      "id": "TW-GC-29",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Default 4 x 5 with the HDX 27 gal preset (CR-11): a taller lip and narrower rim; four 1-bay braces; tip warning (88 1/4 in tall on a 28 1/2 in base).",
+      "inputs": { "gap": "1.5", "tote": "hdx-27", "bays": "4", "rows": "5" },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [ 16.625, 33.375, 50.125, 66.875, 83.625 ],
+        "overallWidth": 89,
+        "overallHeight": 88.25,
+        "overallDepth": 30,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          { "partNumber": "U-01", "stock": "2x4", "qty": 10, "length": 85.25, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "S-01", "stock": "2x4", "qty": 2, "length": 89, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "S-02", "stock": "2x4-treated", "qty": 2, "length": 89, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "R-01", "stock": "2x4", "qty": 40, "length": 28.5, "width": 1.6875, "thickness": 1.5 },
+          { "partNumber": "X-01", "stock": "2x4", "qty": 4, "length": 88.3125, "width": 3.5, "thickness": 1.5 }
+        ],
+        "reference": [ { "partNumber": "B-01", "stock": "hdx-27", "qty": 20 } ],
+        "hardware": { "screw-3in": 56, "screw-2-5in": 160 },
+        "steps": [
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
+          "Brace the back",
+          "Square and level",
+          "Load the totes"
+        ],
+        "validation": [
+          { "severity": "warning", "code": "REACH_HIGH", "inputKey": "rows" },
+          { "severity": "warning", "code": "TIP_RISK", "inputKey": "rows" }
+        ],
+        "notices": [],
+        "braces": [
+          { "id": "brace-1", "partNumber": "X-01", "bays": 1, "length": 88.3125, "endCut": 11.0625, "angleDegrees": 72.4 },
+          { "id": "brace-2", "partNumber": "X-01", "bays": 1, "length": 88.3125, "endCut": 11.0625, "angleDegrees": 72.4 },
+          { "id": "brace-3", "partNumber": "X-01", "bays": 1, "length": 88.3125, "endCut": 11.0625, "angleDegrees": 72.4 },
+          { "id": "brace-4", "partNumber": "X-01", "bays": 1, "length": 88.3125, "endCut": 11.0625, "angleDegrees": 72.4 }
+        ]
+      }
+    },
+    {
       "id": "TW-GC-25",
       "status": "confirmed",
       "tier": "common",
@@ -2743,6 +2796,257 @@
             }
           ]
         }
+      }
+    },
+    {
+      "id": "TW-GC-26",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Default 4 x 5 (84 1/2 in tall) under an 84 in ceiling: warns, and the ceiling check's fix drops to 4 rows (CR-26). Same rack as TW-GC-01.",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5",
+        "ceilingHeight": "84"
+      },
+      "expected": {
+        "outcome": "ok",
+        "sameOutputAs": "TW-GC-01",
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          },
+          {
+            "severity": "warning",
+            "code": "CEILING_EXCEEDED",
+            "inputKey": "ceilingHeight"
+          }
+        ],
+        "notices": [],
+        "fixes": [
+          { "code": "CEILING_EXCEEDED", "label": "Drop a row", "inputs": { "rows": "4" } }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-30",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Default 4 x 5 with the Commander 27 gal preset (CR-11): wider and deeper than the Greenmade, the same lip height.",
+      "inputs": { "gap": "1.5", "tote": "commander-27", "bays": "4", "rows": "5" },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [ 15.875, 31.875, 47.875, 63.875, 79.875 ],
+        "overallWidth": 93,
+        "overallHeight": 84.5,
+        "overallDepth": 32.125,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          { "partNumber": "U-01", "stock": "2x4", "qty": 10, "length": 81.5, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "S-01", "stock": "2x4", "qty": 2, "length": 93, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "S-02", "stock": "2x4-treated", "qty": 2, "length": 93, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "R-01", "stock": "2x4", "qty": 40, "length": 30.625, "width": 1.6875, "thickness": 1.5 },
+          { "partNumber": "X-01", "stock": "2x4", "qty": 2, "length": 94.125, "width": 3.5, "thickness": 1.5 }
+        ],
+        "reference": [ { "partNumber": "B-01", "stock": "commander-27", "qty": 20 } ],
+        "hardware": { "screw-3in": 52, "screw-2-5in": 160 },
+        "steps": [
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
+          "Brace the back",
+          "Square and level",
+          "Load the totes"
+        ],
+        "validation": [
+          { "severity": "warning", "code": "REACH_HIGH", "inputKey": "rows" }
+        ],
+        "notices": [],
+        "braces": [
+          { "id": "brace-1", "partNumber": "X-01", "bays": 2, "length": 94.125, "endCut": 5.5625, "angleDegrees": 57.8 },
+          { "id": "brace-2", "partNumber": "X-01", "bays": 2, "length": 94.125, "endCut": 5.5625, "angleDegrees": 57.8 }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-31",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "Default 4 x 5 with the Member's Mark 27 gal preset (CR-11): the same rack as TW-GC-30, because the listed sizes are the same.",
+      "inputs": { "gap": "1.5", "tote": "members-mark-27", "bays": "4", "rows": "5" },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [ 15.875, 31.875, 47.875, 63.875, 79.875 ],
+        "overallWidth": 93,
+        "overallHeight": 84.5,
+        "overallDepth": 32.125,
+        "toteCount": 20,
+        "boardLengthFeet": 8,
+        "cutList": [
+          { "partNumber": "U-01", "stock": "2x4", "qty": 10, "length": 81.5, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "S-01", "stock": "2x4", "qty": 2, "length": 93, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "S-02", "stock": "2x4-treated", "qty": 2, "length": 93, "width": 3.5, "thickness": 1.5 },
+          { "partNumber": "R-01", "stock": "2x4", "qty": 40, "length": 30.625, "width": 1.6875, "thickness": 1.5 },
+          { "partNumber": "X-01", "stock": "2x4", "qty": 2, "length": 94.125, "width": 3.5, "thickness": 1.5 }
+        ],
+        "reference": [ { "partNumber": "B-01", "stock": "members-mark-27", "qty": 20 } ],
+        "hardware": { "screw-3in": 52, "screw-2-5in": 160 },
+        "steps": [
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
+          "Brace the back",
+          "Square and level",
+          "Load the totes"
+        ],
+        "validation": [
+          { "severity": "warning", "code": "REACH_HIGH", "inputKey": "rows" }
+        ],
+        "notices": [],
+        "braces": [
+          { "id": "brace-1", "partNumber": "X-01", "bays": 2, "length": 94.125, "endCut": 5.5625, "angleDegrees": 57.8 },
+          { "id": "brace-2", "partNumber": "X-01", "bays": 2, "length": 94.125, "endCut": 5.5625, "angleDegrees": 57.8 }
+        ]
+      }
+    },
+    {
+      "id": "TW-GC-27",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "TW-GC-26 with its fix applied: 4 bays x 4 rows (68 1/2 in tall) under the 84 in ceiling. No ceiling warning, no reach warning, and no fix (CR-26).",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "4",
+        "ceilingHeight": "84"
+      },
+      "expected": {
+        "outcome": "ok",
+        "railTops": [
+          15.875,
+          31.875,
+          47.875,
+          63.875
+        ],
+        "overallWidth": 91.5,
+        "overallHeight": 68.5,
+        "overallDepth": 31.5,
+        "toteCount": 16,
+        "boardLengthFeet": 8,
+        "cutList": [
+          {
+            "partNumber": "U-01",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 65.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-02",
+            "stock": "2x4-treated",
+            "qty": 2,
+            "length": 91.5,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "stock": "2x4",
+            "qty": 32,
+            "length": 30,
+            "width": 1.6875,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 80.25,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "B-01",
+            "stock": "greenmade-27",
+            "qty": 16
+          }
+        ],
+        "hardware": {
+          "screw-3in": 52,
+          "screw-2-5in": 128
+        },
+        "steps": [
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
+          "Brace the back",
+          "Square and level",
+          "Load the totes"
+        ],
+        "validation": [],
+        "notices": [],
+        "fixes": [],
+        "braces": [
+          {
+            "id": "brace-1",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 80.25,
+            "endCut": 4.5,
+            "angleDegrees": 52.1
+          },
+          {
+            "id": "brace-2",
+            "partNumber": "X-01",
+            "bays": 2,
+            "length": 80.25,
+            "endCut": 4.5,
+            "angleDegrees": 52.1
+          }
+        ]
       }
     }
   ]

@@ -12,6 +12,8 @@ export type PlanDetail = Schemas['PlanDetailDto'];
 export type ConfigureRequest = Schemas['ConfigureRequest'];
 export type ConfigureResponse = Schemas['ConfigureResponseDto'];
 export type Part = Schemas['PartDto'];
+/** One build step: its number, title and the parts it works on. A part says which step adds it (EP-Plan-Engine CR-21). */
+export type AssemblyStep = Schemas['AssemblyStepDto'];
 /** The whole build's size from the finished parts (EP-Plan-Engine CR-11): what the viewer frames and labels. */
 export type Extent = Schemas['ExtentDto'];
 /** A union: narrow on `kind` (`hole`, `slot`, `clip`). */
@@ -39,3 +41,5 @@ export type SummaryValue = Schemas['SummaryValueDto'];
 /** The build's shopping list: groups of lines with prices in cents and store links, and the estimate (EP-Plan-Engine CR-25). */
 export type Shopping = Schemas['ShoppingDto'];
 export type ShoppingLine = Schemas['ShoppingLineDto'];
+/** One start-from size a plan offers: its name, a label, and the inputs it sets (EP-Plan-Engine CR-26). */
+export type CommonSize = Schemas['CommonSizeDto'];

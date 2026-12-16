@@ -29,7 +29,8 @@
       "limit": null,
       "values": {
         "rimToUpright": 0.375
-      }
+      },
+      "fix": null
     },
     {
       "code": "LID_ROOM",
@@ -41,7 +42,8 @@
       "limit": null,
       "values": {
         "gap": 1.00
-      }
+      },
+      "fix": null
     },
     {
       "code": "REACH_HIGH",
@@ -54,7 +56,8 @@
       "values": {
         "height": 61.875,
         "threshold": 72
-      }
+      },
+      "fix": null
     },
     {
       "code": "TIP_RISK",
@@ -68,7 +71,8 @@
         "height": 66.000,
         "baseDepth": 30,
         "maxRatio": 3
-      }
+      },
+      "fix": null
     },
     {
       "code": "CEILING_EXCEEDED",
@@ -80,7 +84,8 @@
       "limit": null,
       "values": {
         "overallHeight": 66.000
-      }
+      },
+      "fix": null
     },
     {
       "code": "WIDTH_EXCEEDED",
@@ -92,7 +97,8 @@
       "limit": null,
       "values": {
         "overallWidth": 69.000
-      }
+      },
+      "fix": null
     }
   ],
   "reference": {
@@ -140,6 +146,27 @@
           192
         ],
         "kind": "board"
+      }
+    },
+    "choices": {
+      "tote": {
+        "id": "greenmade-27",
+        "name": "Greenmade 27 gal (Costco)",
+        "facts": [
+          {
+            "label": "Rim width",
+            "text": "20 1/4\u0022"
+          },
+          {
+            "label": "Depth",
+            "text": "30\u0022"
+          },
+          {
+            "label": "Height with lid",
+            "text": "14 1/2\u0022"
+          }
+        ],
+        "note": "Measured from a real tote"
       }
     }
   },

@@ -1,0 +1,207 @@
+// What the build page draws, worked out from the configure response (EP-Builds-and-Guide/ST-01). Nothing here names a plan.
+import type { AssemblyStep, ConfigureResponse, Part } from '../../api/models';
+import { CONTACTS } from '../fine-print/fine-print';
+import { commonName } from '../plan/plan-top';
+
+export interface CutRow {
+  letter: string;
+  name: string;
+  count: number;
+  length: string;
+  thickness: string;
+  width: string;
+  /** Which stock and boards it comes from, worked out from the board layout; empty when the layout has no such part. */
+  from: string;
+}
+
+export interface BuyRow {
+  /** Stable across sizes, so a tick stays with its item. */
+  id: string;
+  item: string;
+  detail: string;
+  qty: string;
+}
+
+/** "5 to 8" for a run of three or more, else the numbers one by one. */
+function numbers(list: number[]): string {
+  const out: string[] = [];
+  for (let i = 0; i < list.length; ) {
+    let j = i;
+    while (list[j + 1] === list[j] + 1) j++;
+    if (j - i >= 2) out.push(`${list[i]} to ${list[j]}`);
+    else out.push(...list.slice(i, j + 1).map(String));
+    i = j + 1;
+  }
+  return out.join(', ');
+}
+
+const stockName = (stock: string) => stock.replace(/-/g, ' ');
+const feet = (inches: number) => (inches % 12 === 0 ? `${inches / 12} ft` : `${inches} in`);
+
+/** Where a part number's pieces are cut: its stock and board numbers, and how many come from each board. */
+function fromBoards(result: ConfigureResponse, partNumber: string): string {
+  for (const stock of result.boardLayout) {
+    const boards: number[] = [];
+    let per = 0;
+    stock.boards.forEach((board, i) => {
+      // A board can hold several pieces of one part, each ripped into `parts`: the board gives their sum.
+      const here = board.pieces.filter((p) => p.partNumber === partNumber).reduce((n, p) => n + p.parts, 0);
+      if (!here) return;
+      boards.push(i + 1);
+      per = Math.max(per, here);
+    });
+    if (boards.length) {
+      return `${stockName(stock.stock)} × ${feet(stock.boardLength)}, ${boards.length === 1 ? 'board' : 'boards'} ${numbers(boards)}${per > 1 ? ` · ${per} per board` : ''}`;
+    }
+  }
+  return '';
+}
+
+/**
+ * The cut list: one row per lettered cut part number, in letter order (A to Z, then AA). A part with no letter or no
+ * length text is left out, so a response without them draws no cut list (AC9).
+ */
+export function cutRows(result: ConfigureResponse | null): CutRow[] {
+  const groups = new Map<string, ConfigureResponse['parts']>();
+  for (const p of result?.parts ?? []) {
+    if (p.role === 'cut' && p.letter && p.lengthText) groups.set(p.partNumber, [...(groups.get(p.partNumber) ?? []), p]);
+  }
+  return [...groups]
+    .map(([partNumber, parts]) => ({
+      letter: parts[0].letter!,
+      name: commonName(parts.map((p) => p.name)),
+      count: parts.length,
+      length: parts[0].lengthText,
+      thickness: parts[0].thicknessText,
+      width: parts[0].widthText,
+      from: fromBoards(result!, partNumber),
+    }))
+    .sort((a, b) => a.letter.length - b.letter.length || a.letter.localeCompare(b.letter));
+}
+
+/** "Do you have everything?": the boards to buy, then the hardware. The shopping list's `use` words are the detail when it has them. */
+export function buyRows(result: ConfigureResponse | null): BuyRow[] {
+  if (!result) return [];
+  const use = new Map((result.shopping?.groups ?? []).flatMap((g) => g.lines.map((l) => [l.id, l.use ?? ''] as const)));
+  return [
+    ...result.buyList.map((b) => ({
+      id: `board:${b.stock}:${b.length}`,
+      item: `${stockName(b.stock)} × ${feet(b.length)}`,
+      detail: use.get(b.stock) ?? '',
+      qty: `× ${b.count}`,
+    })),
+    ...result.hardware.map((h) => ({
+      id: `hardware:${h.code}`,
+      item: h.name,
+      detail: h.note ?? use.get(h.code) ?? '',
+      qty: `× ${h.quantity}${h.unit === 'ft' ? ' ft' : ''}`,
+    })),
+  ];
+}
+
+/** Local storage key for a build's progress (ST-04 req 1): the same build always gets the same key. */
+export function progressKey(result: ConfigureResponse, query: Record<string, string>): string {
+  return `c1x-steps:${result.plan.id}@${result.plan.version}?${new URLSearchParams(query).toString()}`;
+}
+
+/** The support address the Legal page lists (EP-Site-Shell ST-06): where "Report a problem" and "Send a photo" write to. */
+export function mailto(subject: string, body: string): string {
+  return `mailto:${CONTACTS[0].address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export interface UseRow {
+  letter: string | null;
+  name: string;
+  count: number;
+}
+
+export interface StepCard {
+  id: string;
+  number: number;
+  title: string;
+  caption: string;
+  people: number;
+  check: string | null;
+  caution: string | null;
+  /** The parts it adds or works on, a row per part number. */
+  uses: UseRow[];
+  /** Where it sits: its phase, its place in it, and whether it opens the phase. */
+  phaseId: string;
+  phaseLabel: string;
+  phaseNumber: number;
+  place: number;
+  of: number;
+  first: boolean;
+  /** What its still draws: the build so far, the step's own parts in the orange look. */
+  still: Part[];
+}
+
+export interface PhaseChip {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface StepGuide {
+  phases: PhaseChip[];
+  steps: StepCard[];
+}
+
+/** The parts a step adds (their own `step`) and works on (`worksOn`), once each. */
+function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
+  const works = new Set(step.worksOn ?? []);
+  return parts.filter((p) => p.step === step.number || works.has(p.id));
+}
+
+/**
+ * The model at a step: every part of an earlier step as it is, the step's own parts in the orange look. Containers keep
+ * theirs (their shape depends on it). Nothing here names a plan: it reads `step` and `appearance`.
+ */
+function stillAt(step: AssemblyStep, parts: Part[]): Part[] {
+  const mine = new Set(stepParts(step, parts).map((p) => p.id));
+  return parts
+    .filter((p) => mine.has(p.id) || (p.step > 0 && p.step < step.number))
+    .map((p) => (mine.has(p.id) && p.appearance !== 'container' ? { ...p, appearance: 'reference-accent' as const } : p));
+}
+
+/**
+ * The step cards, grouped in phases in the order they first appear (ST-02 req 1, 2). A step with no `caption` isn't drawn
+ * (AC8), so a response that carries them for some steps shows those and never fails. `steps` is the response's, or the
+ * UAT sample when it has none.
+ */
+export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[] = result?.steps ?? []): StepGuide {
+  const shown = steps.filter((s) => !!s.caption);
+  const label = (s: AssemblyStep) => s.phase || 'Steps';
+  const names = [...new Set(shown.map(label))];
+  const phases = names.map((name, i) => ({ id: `phase-${i + 1}`, label: name, count: shown.filter((s) => label(s) === name).length }));
+  const placed = new Map<string, number>();
+  const parts = result?.parts ?? [];
+  const cards = shown.map((s) => {
+    const phase = phases[names.indexOf(label(s))];
+    const place = (placed.get(phase.id) ?? 0) + 1;
+    placed.set(phase.id, place);
+    const groups = new Map<string, Part[]>();
+    for (const p of stepParts(s, parts)) groups.set(p.partNumber, [...(groups.get(p.partNumber) ?? []), p]);
+    return {
+      id: `step-${s.number}`,
+      number: s.number,
+      title: s.title,
+      caption: s.caption!,
+      people: s.people ?? 1,
+      check: s.check ?? null,
+      caution: s.caution ?? null,
+      // In letter order (A to Z, then AA), parts with no letter last.
+      uses: [...groups.values()]
+        .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: g.length }))
+        .sort((a, b) => (a.letter ? 0 : 1) - (b.letter ? 0 : 1) || (a.letter?.length ?? 0) - (b.letter?.length ?? 0) || (a.letter ?? '').localeCompare(b.letter ?? '')),
+      phaseId: phase.id,
+      phaseLabel: phase.label,
+      phaseNumber: names.indexOf(phase.label) + 1,
+      place,
+      of: phase.count,
+      first: place === 1,
+      still: stillAt(s, parts),
+    };
+  });
+  return { phases, steps: cards };
+}

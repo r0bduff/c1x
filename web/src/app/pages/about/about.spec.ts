@@ -19,7 +19,17 @@ describe('About', () => {
     expect([...page.querySelectorAll('h1')].map((h) => h.textContent)).toEqual(['About']);
     expect(page.textContent).not.toContain('Measure twice');
     expect(page.querySelector('.story')!.textContent).toContain('C1X started with one wall of tote shelving');
-    expect(page.querySelector('.sign-off')!.textContent).toBe('— Robert');
+    expect(page.querySelector('.sign-off')!.textContent).toBe('Thanks,Robert');
+    expect(page.textContent).not.toContain('— Robert');
+  });
+
+  it('CR10_AC1_AC2_four_paragraphs_and_a_mail_link_for_robert', async () => {
+    const page = await open();
+    expect(page.querySelectorAll('.story').length).toBe(4);
+    expect(page.querySelector('.story')!.textContent).toContain('so I built a prototype of the tool');
+    expect(page.textContent).not.toContain('so I built the tool to do it.');
+    expect(page.querySelectorAll('.story a').length).toBe(1);
+    expect(page.querySelector('.story a')!.getAttribute('href')).toBe('mailto:robert@cutonce.build');
   });
 
   it('ST02_AC2_no_tip_link_says_the_jar_opens_soon_and_has_no_button', async () => {

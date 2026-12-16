@@ -55,9 +55,20 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/plans/plans').then((m) => m.PlansPage),
   },
   {
+    path: 'drafts/paid-plan', // a draft page (CR-14, SS-D18): the plan page for a sample paid plan, 404 in production; nothing links to it
+    canMatch: [draftRoute],
+    data: { paidSample: true },
+    loadComponent: () => import('./pages/plan/plan').then((m) => m.PlanPage),
+  },
+  {
     path: 'support',
     title: 'Support · C1X',
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),
+  },
+  {
+    // A plan's build page (EP-Builds-and-Guide/ST-01). It decides for itself whether it is live: a 404 in production until the plan's answer has step captions and a board layout.
+    path: ':planId/build',
+    loadComponent: () => import('./pages/build/build').then((m) => m.BuildPage),
   },
   {
     // Any one-word address: a live plan's page, or the 404 when it isn't one (EP-Plan-Page/ST-01). Pages with

@@ -15,6 +15,23 @@
   }
 }
 
+/* Printing the build page (EP-Builds-and-Guide/ST-02 req 6): no banner, header or footer, black on white. The page's own
+   print rules are in build.css. */
+@media print {
+  @page {
+    margin: 0.5in;
+  }
+  body:has(.build) {
+    background: white;
+    padding: 0;
+  }
+  body:has(.build) app-env-banner,
+  body:has(.build) app-site-header,
+  body:has(.build) app-site-footer {
+    display: none;
+  }
+}
+
 /* Pill buttons (BRAND.md: buttons are full pills, text on orange is black). Used on every page, so they live here. */
 .btn {
   display: inline-flex;

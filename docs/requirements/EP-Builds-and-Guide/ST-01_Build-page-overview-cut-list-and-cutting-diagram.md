@@ -55,4 +55,31 @@ This story is complete when `/:planId/build?<the plan page's query>` shows the b
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end only): `/:planId/build` (`web/src/app/pages/build/`), lazy route above `:planId`. It makes the plan page's configure call from the same address and draws the top (breadcrumb, Plan ✓ · Build row, ← Edit plan, Print, kicker, "Build guide: {name}", size stamp, lead), the parts viewer, "Before you start" (the plan page's `glanceCells`), "Do you have everything?", Tools, the cut list and the cutting diagram. `plan-top.ts` gained `designQuery` and `kickerText`, which the plan page now uses too, so both pages agree on the address and the kicker.
+
+**Choices the story left open**
+- *Live rule (req 1):* the page decides itself. It waits for health; then an `ok` answer that fails `buildLive` is the 404 page in production and opens on UAT. No route guard, because the answer is only known after the configure call.
+- *Failed build (req 2):* an invalid answer or a failed call shows the heading, the answer's checks and ← Edit plan only.
+- *Ticks (req 6):* stored as JSON `{ "have": [item ids] }` under `c1x-steps:<plan>@<version>?<query>` (ST-04's key). Ids are `board:<stock>:<length>` and `hardware:<code>`, so a tick stays with its item. **ST-04 must keep `have` when it adds its finished-steps and last-step fields to the same object**; the page already preserves other fields when it writes.
+- *Buy list wording:* items are `<stock id with dashes as spaces> × <length>` for boards (the response carries no display name for stock), the hardware's own name otherwise. The detail line is the shopping list's `use` for that id, else the hardware note. Totes (reference parts) aren't listed.
+- *From column:* stock, board length and board numbers from `boardLayout`, e.g. "2x4 × 8 ft, boards 5 to 14", with "· N per board" where a board holds more than one.
+- *Section column:* thickness × width as the response's `thicknessText` and `widthText`, with the fraction display.
+- *Stamp:* the plan page's summary line (the single summary values).
+
+**Not done, and why**
+- Name's note in the cut list: no server field carries one yet, so the line isn't drawn.
+- Story stick link (req 10): ST-05's page isn't live, so it is not drawn. Add it with ST-05.
+- Print button calls `window.print()`; the print stylesheet is ST-02.
+- Tools has no `tools` field in the client yet (CR-27): a UAT-only sample in `drafts/samples/tools.ts`. The cutting diagram is a UAT-only sample in `drafts/samples/diagram.ts` until ST-11. The "On this page" outline on the board isn't in this story's requirements and isn't built.
+- The failed-WebGL line "Every number on this page is still right." shows when the viewer reports it cannot draw; not covered by a test (jsdom and the browser tests both draw or stub).
+
+**Proof by AC** (unit: `build/build.spec.ts`; browser: `e2e/build.spec.ts`, `e2e/build-extra.spec.ts`)
+- AC1: `ST01_AC1` ×4 (production 404 without captions, without layout; opens with both; UAT opens regardless). The plan page's link rule is CR-10's `buildLive`, unchanged.
+- AC2: `ST01_AC2` (call body `{ inputs: { bays: '3' } }`, stamp, Edit plan keeps the query), browser `ST01_AC2`.
+- AC3: `ST01_AC3` (one row per letter, count and length from the response, letter order; From column).
+- AC4: `ST01_AC4` (production none, UAT sample with tag), browser AC8 test checks the Sample tag.
+- AC5: `ST01_AC5` (three ticks, fresh page, still three, "3 of N ready"), browser `ST01_AC5` reload.
+- AC6: `ST01_AC6`, browser `ST01_AC6`.
+- AC7: nothing in Home changed; existing home tests pass.
+- AC8: browser `ST01_AC8` at 375 × 812 touch and 1280 × 800: section order, no sideways scroll, 44 px targets, stacked cut rows on phones.
+- AC9: `ST01_AC9`.

@@ -113,6 +113,15 @@ public sealed class ToteWallV1 : IPlanGenerator
         Preset("On the wall", (Keys.Bays, "4"), (Keys.Rows, "5"), (Keys.Gap, "1.5"), (Keys.Tote, "greenmade-27"), (Keys.Mounting, ToteWallInputs.MountingOptions.Wall)),
     ];
 
+    /// <summary>The sizes a visitor starts from on the plan page (CR-26); each label's tote count is bays x rows.</summary>
+    public IReadOnlyList<CommonSize> CommonSizes { get; } =
+    [
+        Size("Closet", 3, 4),
+        Size("Default", 4, 5),
+        Size("Garage", 5, 4),
+        Size("Basement", 5, 5),
+    ];
+
     /// <summary>
     /// The checks, in the order TW-D14 lists them, returning every message that applies. A custom
     /// tote with a bad lip height or a rim too narrow to hang on the rails stops there: the sizes
@@ -156,9 +165,11 @@ public sealed class ToteWallV1 : IPlanGenerator
         messages.Add(SharedRules.CheckTipOver(
             geometry.OverallHeight, geometry.FrameDepth, MaxTipRatio, isAnchored: !geometry.FreeStanding, Keys.Rows));
         messages.Add(SharedRules.CheckSizeLimit(
-            geometry.OverallHeight, inputs.GetNumber(Keys.CeilingHeight), Axis.Y, "Max height", Keys.CeilingHeight));
+            geometry.OverallHeight, inputs.GetNumber(Keys.CeilingHeight), Axis.Y, "Max height", Keys.CeilingHeight,
+            () => DropRows(geometry, inputs.GetNumber(Keys.CeilingHeight)!.Value)));
         messages.Add(SharedRules.CheckSizeLimit(
-            geometry.OverallWidth, inputs.GetNumber(Keys.MaxWidth), Axis.X, "Max width", Keys.MaxWidth));
+            geometry.OverallWidth, inputs.GetNumber(Keys.MaxWidth), Axis.X, "Max width", Keys.MaxWidth,
+            () => DropWidth(geometry, inputs.GetNumber(Keys.MaxWidth)!.Value)));
 
         return messages;
     }
@@ -170,6 +181,56 @@ public sealed class ToteWallV1 : IPlanGenerator
         ArgumentNullException.ThrowIfNull(reference);
         return ToteWallGenerator.Build(inputs, reference, PartLetters);
     }
+
+    private static CommonSize Size(string name, int bays, int rows) => new()
+    {
+        Name = name, Label = $"{bays} x {rows}, {bays * rows} totes",
+        Inputs = new Dictionary<string, string> { [Keys.Bays] = $"{bays}", [Keys.Rows] = $"{rows}" },
+    };
+
+    /// <summary>CR-26 Req 4: the most rows, fewer than now, that get the rack under the ceiling; none if even the fewest don't.</summary>
+    private static CheckFix? DropRows(ToteWallGeometry g, decimal ceiling)
+    {
+        var perRow = g.Tote.HeightWithLid + g.Gap;
+        for (var rows = g.Rows - 1; rows >= ToteWallInputs.Rows.Min; rows--)
+            if (g.OverallHeight - (g.Rows - rows) * perRow < ceiling)
+                return new CheckFix(
+                    $"Drop to {Counted(rows, "row")} to clear your {InchFormatter.Format(ceiling)} ceiling.",
+                    g.Rows - rows == 1 ? "Drop a row" : $"Drop {g.Rows - rows} rows",
+                    new Dictionary<string, string> { [Keys.Rows] = $"{rows}" });
+
+        return null;
+    }
+
+    /// <summary>CR-26 Req 4: the most bays, fewer than now, that get the rack under the max width and still fit the stringer board (so the fix never blocks the build).</summary>
+    private static CheckFix? DropWidth(ToteWallGeometry g, decimal maxWidth)
+    {
+        for (var bays = g.Bays - 1; bays >= ToteWallInputs.Bays.Min; bays--)
+            if (WidthFor(g, bays) < maxWidth && WidthFor(g, bays) <= g.LongestStringerBoard)
+                return BaysFix(g, bays, $"to fit your {InchFormatter.Format(maxWidth)} space");
+
+        return null;
+    }
+
+    /// <summary>CR-26 Req 4: the most bays that fit the longest stringer board; none if even one doesn't.</summary>
+    private static CheckFix? DropToFitBoard(ToteWallGeometry g)
+    {
+        for (var bays = g.Bays - 1; bays >= ToteWallInputs.Bays.Min; bays--)
+            if (WidthFor(g, bays) <= g.LongestStringerBoard)
+                return BaysFix(g, bays, "so the stringers fit the longest board");
+
+        return null;
+    }
+
+    private static CheckFix BaysFix(ToteWallGeometry g, int bays, string reason) => new(
+        $"Drop to {Counted(bays, "bay")} {reason}.",
+        g.Bays - bays == 1 ? "Drop a bay" : $"Drop {g.Bays - bays} bays",
+        new Dictionary<string, string> { [Keys.Bays] = $"{bays}" });
+
+    /// <summary>TW-D10: (bays + 1) uprights and one bay opening per bay.</summary>
+    private static decimal WidthFor(ToteWallGeometry g, int bays) => (bays + 1) * g.Thickness + bays * g.BayOpening;
+
+    private static string Counted(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n} {noun}s";
 
     private static ShowcasePreset Preset(string name, params (string Key, string Value)[] inputs) =>
         new() { Name = name, Inputs = inputs.ToDictionary(i => i.Key, i => i.Value) };
@@ -241,6 +302,7 @@ public sealed class ToteWallV1 : IPlanGenerator
         InputKey = Keys.Bays,
         Message = $"The rack would be {InchFormatter.Format(geometry.OverallWidth)} wide, wider than the longest " +
                   $"board ({InchFormatter.Format(geometry.LongestStringerBoard, LengthStyle.Size)}), so build two racks side by side.",
+        Fix = DropToFitBoard(geometry),
         Values = new Dictionary<string, decimal>
         {
             ["overallWidth"] = geometry.OverallWidth,

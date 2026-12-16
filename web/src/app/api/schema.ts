@@ -241,6 +241,16 @@ export interface components {
             /** Format: int32 */
             count: number;
         };
+        CatalogChoiceDto: {
+            id: string;
+            name: string;
+            facts: components["schemas"]["CatalogFactDto"][];
+            note: null | string;
+        };
+        CatalogFactDto: {
+            label: string;
+            text: string;
+        };
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
@@ -254,6 +264,14 @@ export interface components {
             limit: null | components["schemas"]["CheckLimitDto"];
             values: {
                 [key: string]: number;
+            };
+            fix: null | components["schemas"]["CheckFixDto"];
+        };
+        CheckFixDto: {
+            text: string;
+            label: string;
+            inputs: {
+                [key: string]: string;
             };
         };
         CheckLimitDto: {
@@ -271,6 +289,13 @@ export interface components {
         };
         /** @enum {string} */
         ClipCorner: "u-min-v-min" | "u-min-v-max" | "u-max-v-min" | "u-max-v-max";
+        CommonSizeDto: {
+            name: string;
+            label: string;
+            inputs: {
+                [key: string]: string;
+            };
+        };
         /** @enum {string} */
         ConfigureOutcomeDto: "ok" | "invalid";
         ConfigureRequest: {
@@ -539,6 +564,7 @@ export interface components {
             catalogs: components["schemas"]["CatalogsDto"];
             showcase: components["schemas"]["ShowcasePresetDto"][];
             views: components["schemas"]["PlanViewDto"][];
+            commonSizes: components["schemas"]["CommonSizeDto"][];
         };
         PlanRefDto: {
             id: string;
@@ -587,6 +613,9 @@ export interface components {
             };
             stock: {
                 [key: string]: components["schemas"]["StockSpecDto"];
+            };
+            choices: {
+                [key: string]: components["schemas"]["CatalogChoiceDto"];
             };
         };
         RotationDto: {
