@@ -63,6 +63,7 @@ test('ST03_AC2 the model adds the step\'s parts: the picture changes from one st
 });
 
 test('ST03_AC3 the last step reads Finish and leads to the finished screen', async ({ page }, info) => {
+  test.slow(); // walks every step, then takes settled screenshots: ~17s here, over 30s on a loaded CI runner
   await open(page);
   for (let i = 0; i < total - 1; i++) await page.keyboard.press('ArrowRight');
   await expect(page.locator('.nav .btn-orange')).toContainText('Finish');
