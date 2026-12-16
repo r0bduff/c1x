@@ -29,8 +29,8 @@ public class ToteWallValidationTests
     public void ST01_AC3_TheGoldenCasesWereLoaded()
     {
         // Guards against the file silently failing to copy (an empty theory passes).
-        Assert.Equal(24, ToteWallTestKit.CaseCount);
-        Assert.Equal(24, ToteWallTestKit.Cases().Count());
+        Assert.Equal(27, ToteWallTestKit.CaseCount);
+        Assert.Equal(27, ToteWallTestKit.Cases().Count());
     }
 
     [Theory]

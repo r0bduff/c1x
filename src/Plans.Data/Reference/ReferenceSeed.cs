@@ -16,6 +16,12 @@ internal static class ReferenceSeed
     // A fixed timestamp keeps the generated migration deterministic.
     private static readonly DateTimeOffset Seeded = new(2026, 12, 6, 0, 0, 0, TimeSpan.Zero);
 
+    // Catalog order is created-at order, then id (EfReferenceDataProvider): one second apart keeps the picker's order.
+    private static readonly DateTimeOffset AddedByCr11 = new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero);
+
+    private const string ListingNote =
+        "Store listing size. Lip height and rim thickness are estimates; measure your own tote if it's a tight fit.";
+
     /// <summary>Lengths both 2x4 stocks are sold in: 8, 10, 12 and 16 ft (PE-D17).</summary>
     private static readonly decimal[] StudLengths = [96m, 120m, 144m, 192m];
 
@@ -27,6 +33,24 @@ internal static class ReferenceSeed
             RimWidth = 20.25m, Depth = 30m, HeightWithLid = 14.5m, LipHeight = 12.875m, RimThickness = 1.25m,
             Verified = true, VerifiedBy = "Robert (own build)", VerifiedOn = new DateOnly(2026, 11, 18),
             SourceNote = "Measured from Robert's basement tote wall build.", Retired = false, CreatedAt = Seeded,
+        },
+        new()
+        {
+            Id = "hdx-27", Brand = "HDX", Model = "Tough Tote 27 gal", Store = "Home Depot", NominalGallons = 27m,
+            RimWidth = 19.625m, Depth = 28.5m, HeightWithLid = 15.25m, LipHeight = 13.625m, RimThickness = 1.25m,
+            Verified = false, SourceNote = ListingNote, Retired = false, CreatedAt = AddedByCr11,
+        },
+        new()
+        {
+            Id = "commander-27", Brand = "Project Source", Model = "Commander 27 gal", Store = "Lowe's", NominalGallons = 27m,
+            RimWidth = 20.625m, Depth = 30.625m, HeightWithLid = 14.5m, LipHeight = 12.875m, RimThickness = 1.25m,
+            Verified = false, SourceNote = ListingNote, Retired = false, CreatedAt = AddedByCr11.AddSeconds(1),
+        },
+        new()
+        {
+            Id = "members-mark-27", Brand = "Member's Mark", Model = "27 gal", Store = "Sam's Club", NominalGallons = 27m,
+            RimWidth = 20.625m, Depth = 30.625m, HeightWithLid = 14.5m, LipHeight = 12.875m, RimThickness = 1.25m,
+            Verified = false, SourceNote = ListingNote, Retired = false, CreatedAt = AddedByCr11.AddSeconds(2),
         },
     ];
 

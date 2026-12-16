@@ -18,9 +18,22 @@ public static class ToteWallTestKit
         ActualWidth = 3.5m, Treated = true, LengthsAvailable = [96m, 120m, 144m, 192m],
     };
 
-    /// <summary>Greenmade plus both 2x4 stocks: all the tote wall needs from the database.</summary>
+    /// <summary>The three unverified presets CR-11 seeds, with the sizes of its table (a database test checks the rows).</summary>
+    public static readonly ToteSpec Hdx27 = Preset("hdx-27", "HDX", "Tough Tote 27 gal", "Home Depot", 19.625m, 28.5m, 15.25m, 13.625m);
+
+    public static readonly ToteSpec Commander27 = Preset("commander-27", "Project Source", "Commander 27 gal", "Lowe's", 20.625m, 30.625m, 14.5m, 12.875m);
+
+    public static readonly ToteSpec MembersMark27 = Preset("members-mark-27", "Member's Mark", "27 gal", "Sam's Club", 20.625m, 30.625m, 14.5m, 12.875m);
+
+    private static ToteSpec Preset(string id, string brand, string model, string store, decimal rim, decimal depth, decimal height, decimal lip) => new()
+    {
+        Id = id, DisplayName = $"{brand} {model} ({store})", Brand = brand, Model = model, Store = store, NominalGallons = 27,
+        RimWidth = rim, Depth = depth, HeightWithLid = height, LipHeight = lip, RimThickness = 1.25m, Verified = false,
+    };
+
+    /// <summary>The four catalog totes (Greenmade first, CR-11) plus both 2x4 stocks: all the tote wall needs from the database.</summary>
     public static InMemoryReferenceDataProvider ReferenceData(StockSpec? treated = null) =>
-        new([InMemoryReferenceDataProvider.Greenmade27],
+        new([InMemoryReferenceDataProvider.Greenmade27, Hdx27, Commander27, MembersMark27],
             [InMemoryReferenceDataProvider.TwoByFour, treated ?? TwoByFourTreated]);
 
     /// <summary>The engine with the real tote wall.</summary>

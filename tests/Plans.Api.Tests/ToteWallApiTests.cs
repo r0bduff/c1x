@@ -72,7 +72,7 @@ public class ToteWallApiTests
         Assert.True(ceiling.GetProperty("optional").GetBoolean());
         Assert.Equal(JsonValueKind.Null, ceiling.GetProperty("default").ValueKind);
 
-        var tote = Assert.Single(plan.GetProperty("catalogs").Items("totes"));
+        var tote = plan.GetProperty("catalogs").Items("totes")[0];
         Assert.Equal("greenmade-27", tote.Str("id"));
         Assert.True(tote.GetProperty("verified").GetBoolean());
         Assert.Equal(20.25m, tote.GetProperty("rimWidth").GetDecimal());
