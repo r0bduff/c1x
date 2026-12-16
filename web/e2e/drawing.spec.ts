@@ -24,7 +24,7 @@ test('ST01_AC1 the default build draws 56 lumber shapes and 20 dashed outlines, 
   expect(await svg.locator('polygon.reference').count()).toBe(20);
   expect(await svg.locator('polygon:not(.reference)').count()).toBe(56);
   // ST-02 adds the dimension groups: their lines, paper gaps and text.
-  expect(await svg.locator('*').evaluateAll((all) => all.filter((e) => !['polygon', 'line', 'g', 'rect', 'text'].includes(e.tagName)).length)).toBe(0);
+  expect(await svg.locator('*').evaluateAll((all) => all.filter((e) => !['polygon', 'line', 'g', 'rect', 'text', 'tspan'].includes(e.tagName)).length)).toBe(0);
 });
 
 test('ST01_AC7 colours come from the brand tokens, reference outlines are dashed and unfilled, lines are 1 px', async ({ page }) => {
