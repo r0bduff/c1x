@@ -127,6 +127,7 @@ def todays_read_set(spec):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows defaults to cp1252, which has no ⅞ or →
     pack = build(sys.argv[1])
     if "--measure" in sys.argv:
         print(f"{todays_read_set(sys.argv[1])} {len(pack.encode())} {sys.argv[1]}")

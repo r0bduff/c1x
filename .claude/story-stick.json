@@ -145,6 +145,8 @@
       "Bash(node:*)",
       "Bash(bash .claude/scripts/board.sh:*)",
       "Bash(.claude/scripts/board.sh:*)",
+      "Bash(bash .claude/scripts/checks.sh:*)",
+      "Bash(.claude/scripts/checks.sh:*)",
       "Bash(curl:*)",
       "Bash(python3:*)",
       "Bash(cd:*)",
