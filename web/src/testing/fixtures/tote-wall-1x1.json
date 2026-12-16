@@ -139,6 +139,27 @@
           192
         ]
       }
+    },
+    "choices": {
+      "tote": {
+        "id": "greenmade-27",
+        "name": "Greenmade 27 gal (Costco)",
+        "facts": [
+          {
+            "label": "Rim width",
+            "text": "20 1/4\u0022"
+          },
+          {
+            "label": "Depth",
+            "text": "30\u0022"
+          },
+          {
+            "label": "Height with lid",
+            "text": "14 1/2\u0022"
+          }
+        ],
+        "note": "Measured from a real tote"
+      }
     }
   },
   "parts": [
