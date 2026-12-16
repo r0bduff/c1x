@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { draftRoute } from './drafts/draft-route';
 
 // Each route maps a URL path to a page component. `title` sets the browser tab text.
 // loadComponent = lazy: that page's code only downloads when someone visits it.
@@ -22,6 +23,12 @@ export const routes: Routes = [
     path: 'drawing-test', // only for browser tests (EP-Drawings/ST-01); nothing links to it
     title: 'Drawing test · C1X',
     loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),
+  },
+  {
+    path: 'draft-test', // only for browser tests (EP-Site-Shell/CR-13); a draft page: 404 in production
+    title: 'Draft test · C1X',
+    canMatch: [draftRoute],
+    loadComponent: () => import('./pages/draft-test/draft-test').then((m) => m.DraftTest),
   },
   {
     path: 'plans',
