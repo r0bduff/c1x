@@ -23,7 +23,7 @@ function render(showDrafts: boolean, live: string | null) {
 
 describe('DraftSection', () => {
   it('CR13_AC3_production_with_no_live_value_draws_nothing', () => {
-    expect(render(false, null).querySelector('app-draft-section')!.innerHTML.trim()).not.toContain('<');
+    expect(render(false, null).querySelector('app-draft-section')!.children.length).toBe(0);
   });
 
   it('CR13_AC4_outside_production_with_no_live_value_draws_the_sample_and_its_tag', () => {
