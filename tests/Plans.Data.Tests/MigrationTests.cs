@@ -18,11 +18,11 @@ public class MigrationTests
     }
 
     [Fact]
-    public void ST07_Req8_ThereIsOneMigrationSoFar()
+    public void ST07_Req8_MigrationsAreAppliedInOrder()
     {
         using var db = new PlansDbContext(
             new DbContextOptionsBuilder<PlansDbContext>().UseNpgsql("Host=unused.invalid;Database=none").Options);
 
-        Assert.Equal(["InitialReferenceData"], db.Database.GetMigrations().Select(m => m[(m.IndexOf('_') + 1)..]));
+        Assert.Equal(["InitialReferenceData", "SheetStock"], db.Database.GetMigrations().Select(m => m[(m.IndexOf('_') + 1)..]));
     }
 }

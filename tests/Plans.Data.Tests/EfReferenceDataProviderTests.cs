@@ -27,6 +27,34 @@ public class EfReferenceDataProviderTests
     }
 
     [Fact]
+    public void CR23_AC1_TheSeededSheetsAreSheetsWithTheirRealThicknessAndEveryOtherStockIsABoard()
+    {
+        var stock = TestRows.Seeded().ActiveStock().ToDictionary(s => s.Id);
+
+        (string Id, string Name, decimal Thickness)[] sheets =
+        [
+            ("plywood-3-4", "3/4 plywood", 23m / 32m),
+            ("plywood-1-2", "1/2 plywood", 15m / 32m),
+            ("plywood-1-4", "1/4 plywood", 7m / 32m),
+            ("hardboard-1-4", "1/4 hardboard", 0.25m),
+            ("pegboard-1-4", "1/4 pegboard", 0.25m),
+        ];
+        foreach (var (id, name, thickness) in sheets)
+        {
+            var sheet = stock[id];
+            Assert.Equal(StockKind.Sheet, sheet.Kind);
+            Assert.Equal(name, sheet.DisplayName);
+            Assert.Equal(thickness, sheet.ActualThickness);
+            Assert.Equal(48m, sheet.ActualWidth);
+            Assert.Equal([96m], sheet.LengthsAvailable);
+        }
+
+        Assert.Equal(StockKind.Board, stock["2x4"].Kind);
+        Assert.Equal(StockKind.Board, stock["2x4-treated"].Kind);
+        Assert.Equal(7, stock.Count);
+    }
+
+    [Fact]
     public void ST07_Req5_StockRowMapsToStockSpecWithLengthsAscending()
     {
         var spec = Assert.Single(Provider(TestRows.Stock("2x4", false, 192m, 96m, 144m, 120m)).ActiveStock());

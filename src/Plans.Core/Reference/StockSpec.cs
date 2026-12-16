@@ -2,6 +2,19 @@ using Plans.Core.Results;
 
 namespace Plans.Core.Reference;
 
+/// <summary>How a stock is sold (CR-23).</summary>
+public enum StockKind
+{
+    /// <summary>Sold by length (a 2x4).</summary>
+    Board,
+
+    /// <summary>
+    /// Sold whole (plywood, hardboard, pegboard): <see cref="StockSpec.ActualWidth"/> is the
+    /// sheet's width (48") and each of <see cref="StockSpec.LengthsAvailable"/> a whole sheet (96").
+    /// </summary>
+    Sheet,
+}
+
 /// <summary>
 /// One lumber stock from the reference catalog (design doc §5.5): its actual, not nominal,
 /// size (a 2x4 is 1.5 × 3.5) and the lengths it is sold in. Decimal inches. Immutable once
@@ -25,6 +38,9 @@ public sealed record StockSpec
     public required decimal ActualWidth { get; init; }
 
     public required bool Treated { get; init; }
+
+    /// <summary>A board is sold by length; a sheet is sold whole (CR-23). Defaults to a board.</summary>
+    public StockKind Kind { get; init; } = StockKind.Board;
 
     /// <summary>The lengths a store sells it in, e.g. 96, 120, 144, 192. Copied on construction.</summary>
     public required IReadOnlyList<decimal> LengthsAvailable

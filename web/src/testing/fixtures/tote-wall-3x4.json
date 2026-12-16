@@ -124,7 +124,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -137,7 +138,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       }
     }
   },
@@ -2366,5 +2368,235 @@
     "widthText": "69\u0022",
     "heightText": "66\u0022",
     "depthText": "31 1/2\u0022"
-  }
+  },
+  "boardLayout": [
+    {
+      "stock": "2x4",
+      "boardLength": 96,
+      "boardCount": 13,
+      "boards": [
+        {
+          "pieces": [
+            {
+              "partNumber": "X-01",
+              "length": 93.3125,
+              "parts": 1
+            }
+          ],
+          "leftover": 2.6875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "S-01",
+              "length": 69.000,
+              "parts": 1
+            }
+          ],
+          "leftover": 27.000
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "S-01",
+              "length": 69.000,
+              "parts": 1
+            }
+          ],
+          "leftover": 27.000
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 5.750
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            }
+          ],
+          "leftover": 66
+        }
+      ]
+    },
+    {
+      "stock": "2x4-treated",
+      "boardLength": 96,
+      "boardCount": 2,
+      "boards": [
+        {
+          "pieces": [
+            {
+              "partNumber": "S-02",
+              "length": 69.000,
+              "parts": 1
+            }
+          ],
+          "leftover": 27.000
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "S-02",
+              "length": 69.000,
+              "parts": 1
+            }
+          ],
+          "leftover": 27.000
+        }
+      ]
+    }
+  ],
+  "buyList": [
+    {
+      "stock": "2x4",
+      "kind": "board",
+      "length": 96,
+      "count": 13
+    },
+    {
+      "stock": "2x4-treated",
+      "kind": "board",
+      "length": 96,
+      "count": 2
+    }
+  ]
 }

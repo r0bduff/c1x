@@ -1,3 +1,5 @@
+using Plans.Core.Reference;
+
 namespace Plans.Core.Results;
 
 /// <summary>The consistency rule a <see cref="ResultProblem"/> breaks (ST-03 Req 2, with CR-A/B/C).</summary>
@@ -35,6 +37,9 @@ public enum CheckRule
 
     /// <summary>(CR-21) Steps with phases and words: phases consecutive, text within its limits, people 1 or 2, worked-on parts exist.</summary>
     StepText,
+
+    /// <summary>(CR-23) A cut part from a sheet stock has the sheet's real thickness and fits on one sheet, either way round.</summary>
+    SheetFit,
 }
 
 /// <summary>One thing wrong with a <see cref="PlanResult"/>.</summary>
@@ -54,7 +59,7 @@ public static class PlanResultChecker
     /// </summary>
     public const decimal FloorTolerance = 1e-20m;
 
-    public static IReadOnlyList<ResultProblem> Check(PlanResult result)
+    public static IReadOnlyList<ResultProblem> Check(PlanResult result, ReferenceValues? reference = null)
     {
         ArgumentNullException.ThrowIfNull(result);
 
@@ -69,6 +74,7 @@ public static class PlanResultChecker
         CheckCrossReferences(result, problems);                           // 2.7
         CheckContainerHints(result, problems);                            // CR-C
         CheckStepText(result, problems);                                  // CR-21
+        CheckSheetFit(result, reference, problems);                       // CR-23
         return problems.AsReadOnly();
     }
 
@@ -393,6 +399,39 @@ public static class PlanResultChecker
             foreach (var code in step.HardwareCodes.Distinct(StringComparer.Ordinal).Where(c => !hardwareCodes.Contains(c)))
             {
                 problems.Add(new(CheckRule.StepCrossCheck, $"Step {step.Number} uses hardware '{code}', which isn't in the hardware list."));
+            }
+        }
+    }
+
+    // ---- CR-23: sheet fit ---------------------------------------------------------------------
+
+    private static void CheckSheetFit(PlanResult result, ReferenceValues? reference, List<ResultProblem> problems)
+    {
+        if (reference is null)
+        {
+            return;
+        }
+
+        foreach (var part in result.Parts.Where(p => p.Role == PartRole.Cut))
+        {
+            if (!reference.Stock.TryGetValue(part.Stock, out var sheet) || sheet.Kind != StockKind.Sheet)
+            {
+                continue;
+            }
+
+            if (part.Thickness != sheet.ActualThickness)
+            {
+                problems.Add(new(CheckRule.SheetFit,
+                    $"Part '{part.Id}' is {part.Thickness} thick but {sheet.DisplayName} is {sheet.ActualThickness}."));
+            }
+
+            // Either way round (grain isn't tracked, CR-23 Req 6): short side to the sheet's short side, long to long.
+            var (small, large) = (Math.Min(part.Length, part.Width), Math.Max(part.Length, part.Width));
+            var sheetLength = sheet.LengthsAvailable.DefaultIfEmpty(0m).Max();
+            if (small > Math.Min(sheet.ActualWidth, sheetLength) || large > Math.Max(sheet.ActualWidth, sheetLength))
+            {
+                problems.Add(new(CheckRule.SheetFit,
+                    $"Part '{part.Id}' is {part.Length} × {part.Width}, too big for one {sheet.DisplayName} sheet."));
             }
         }
     }
