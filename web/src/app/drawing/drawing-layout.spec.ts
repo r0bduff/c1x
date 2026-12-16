@@ -124,12 +124,15 @@ describe('ST-01 the flat drawing from the parts', () => {
     expect(of('reference')).toHaveLength(c.referenceOutlines!);
   });
 
-  // Counts only. DR-GC-02 also says the lumber spans 24 in within 0.01, but the engine's own extent for this build is 24.0245 in
-  // (the turned brace's corner pokes 0.0245 in past the frame) and the drawing matches it. Raised as a follow-up card; ST-02 uses this case.
-  it('ST01_AC1 the smallest build (DR-GC-02) has 11 lumber shapes and 1 outline', () => {
+  it('DF004_AC3 the smallest build (DR-GC-02) has 11 lumber shapes, 1 outline and the corrected 24.0245 by 20.5 in span', () => {
     const c = golden.cases.find((g) => g.id === 'DR-GC-02')!.expected;
-    const of = paints(draw(fixtures['TW-GC-02'], 343, viewOf('DR-GC-02')));
+    const d = draw(fixtures['TW-GC-02'], 343, viewOf('DR-GC-02'));
+    const of = paints(d);
     expect([of('lumber').length, of('reference').length]).toEqual([c.lumberShapes, c.referenceOutlines]);
+    const lumber = worldBox(d, fixtures['TW-GC-02'], of('lumber').flatMap((s) => s.points));
+    const { width, height, tolerance } = c.lumberSpan!;
+    expect(Math.abs(lumber.x1 - lumber.x0 - width)).toBeLessThanOrEqual(tolerance);
+    expect(Math.abs(lumber.y1 - lumber.y0 - height)).toBeLessThanOrEqual(tolerance);
   });
 
   it('ST01_AC8 the width is the width given, and inches are the same size across and up', () => {
@@ -190,6 +193,40 @@ describe('ST-01 the flat drawing from the parts', () => {
       expect({ where, v: drawn.y1 }).toEqual({ where, v: expect.closeTo(model.max.y, 4) });
     }
     look.dispose();
+  });
+});
+
+describe('DF-004 fractions in the drawing labels', () => {
+  const labelsOf = (id: 'DR-GC-01' | 'DR-GC-02', r: ConfigureResponse) =>
+    layoutDrawing(r.parts, viewOf(id), r.extent, 343, { summary: r.summary, checks: r.checks })!.dimensions.flatMap((d) => (d.label ? [d.label] : []));
+
+  it('DF004_AC1 every label on DR-GC-01 and DR-GC-02 with a fraction draws its parts, and plain ones stay text', () => {
+    for (const [id, r] of [['DR-GC-01', fixtures['TW-GC-01']], ['DR-GC-02', fixtures['TW-GC-02']]] as const) {
+      const expected = golden.cases.find((g) => g.id === id)!.expected.labels!;
+      const labels = labelsOf(id, r);
+      for (const text of [expected.width!, expected.height!, ...(expected.marks ?? [])]) {
+        const l = labels.find((x) => x.text === text || x.text === `${text} in`)!;
+        expect(l, text).toBeDefined();
+        expect(l.frac !== null).toBe(/\d+\/\d+"/.test(text));
+      }
+    }
+    const mark = labelsOf('DR-GC-02', fixtures['TW-GC-02']).find((l) => l.text === '15 7/8"')!;
+    expect(mark.frac).toEqual({ before: '15', gap: ' ', num: '7', den: '8', after: '' });
+  });
+
+  it('DF004_AC1 the component draws the fraction as raised and lowered tspans, with the API text as the name', () => {
+    const fixture = TestBed.createComponent(PlanDrawing);
+    const r = fixtures['TW-GC-02'];
+    fixture.componentRef.setInput('parts', r.parts);
+    fixture.componentRef.setInput('extent', r.extent);
+    fixture.componentRef.setInput('view', viewOf('DR-GC-02'));
+    fixture.componentRef.setInput('summary', r.summary);
+    fixture.componentRef.setInput('width', 343);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect([...el.querySelectorAll('text')].some((t) => t.textContent === '15 7/8"')).toBe(true);
+    expect(el.querySelectorAll('tspan.n').length).toBeGreaterThanOrEqual(4);
+    expect(el.querySelector('svg')!.getAttribute('aria-label')).toContain('15 7/8"');
   });
 });
 
