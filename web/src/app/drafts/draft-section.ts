@@ -25,6 +25,10 @@ import { HealthService } from '../core/health.service';
     }
   `,
   styles: `
+    /* No box of its own, so an empty draft section adds no flex gap to the page around it. */
+    :host {
+      display: contents;
+    }
     .draft {
       display: flex;
       flex-direction: column;
