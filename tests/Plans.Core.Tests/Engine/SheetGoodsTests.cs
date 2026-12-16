@@ -16,8 +16,8 @@ public class SheetGoodsTests
         Treated = false, Kind = StockKind.Sheet, LengthsAvailable = [96m],
     };
 
-    private static ConfigureResult Configure(TestSheetPlan plan, string length, string width) =>
-        new PlanEngine(new PlanCatalog([plan]), new InMemoryReferenceDataProvider([], [Plywood]))
+    private static ConfigureResult Configure(TestSheetPlan plan, string length, string width, StockSpec? sheet = null) =>
+        new PlanEngine(new PlanCatalog([plan]), new InMemoryReferenceDataProvider([], [sheet ?? Plywood]))
             .Configure(TestSheetPlan.Id, null, new RawInputs { Values = new Dictionary<string, string> { ["length"] = length, ["width"] = width } });
 
     private static IReadOnlyList<ResultProblem> Problems(ConfigureResult configured) =>
@@ -41,6 +41,17 @@ public class SheetGoodsTests
     [InlineData("96", "48")]   // the other way round
     public void CR23_Req5_APartThatFillsASheetFitsEitherWayRound(string length, string width) =>
         Assert.Empty(Problems(Configure(new TestSheetPlan(), length, width)));
+
+    [Theory]
+    [InlineData("30", "20", true)]    // 30 runs along the 48 side
+    [InlineData("49", "20", false)]   // longer than either side
+    [InlineData("30", "25", false)]   // wider than the 24 side
+    public void CR23_Req5_ASheetWiderThanItIsLongStillFitsEitherWayRound(string length, string width, bool fits)
+    {
+        var halfSheet = Plywood with { LengthsAvailable = [24m] };   // 48 wide by 24 long
+
+        Assert.Equal(fits, Problems(Configure(new TestSheetPlan(), length, width, halfSheet)).Count == 0);
+    }
 
     [Theory]
     [InlineData("50", "50")]   // the story's case

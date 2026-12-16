@@ -425,9 +425,10 @@ public static class PlanResultChecker
                     $"Part '{part.Id}' is {part.Thickness} thick but {sheet.DisplayName} is {sheet.ActualThickness}."));
             }
 
-            // Either way round (grain isn't tracked, CR-23 Req 6): the short side across the width, the long side along a sheet.
+            // Either way round (grain isn't tracked, CR-23 Req 6): short side to the sheet's short side, long to long.
             var (small, large) = (Math.Min(part.Length, part.Width), Math.Max(part.Length, part.Width));
-            if (small > sheet.ActualWidth || large > sheet.LengthsAvailable.DefaultIfEmpty(0m).Max())
+            var sheetLength = sheet.LengthsAvailable.DefaultIfEmpty(0m).Max();
+            if (small > Math.Min(sheet.ActualWidth, sheetLength) || large > Math.Max(sheet.ActualWidth, sheetLength))
             {
                 problems.Add(new(CheckRule.SheetFit,
                     $"Part '{part.Id}' is {part.Length} × {part.Width}, too big for one {sheet.DisplayName} sheet."));
