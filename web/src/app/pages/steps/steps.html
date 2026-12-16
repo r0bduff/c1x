@@ -1,0 +1,125 @@
+@if (page() === 'missing') {
+  <app-not-found />
+} @else if (result(); as r) {
+  <main class="page-wide player" (window:keydown)="onKey($event)">
+    <header class="bar">
+      <a class="close" [routerLink]="['/', planId(), 'build']" [queryParams]="query()">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+        Build guide
+      </a>
+      <p class="plan-name">{{ name() }}</p>
+    </header>
+
+    <nav aria-label="Build phases">
+      <ol class="phases">
+        @for (p of phases(); track p.id) {
+          <li>
+            <button type="button" class="phase" [class.on]="p.current" [attr.aria-current]="p.current ? 'step' : null" (click)="go(p.first)">
+              <span class="phase-name">{{ p.label }}</span>
+              <span class="phase-sub">{{ p.done >= p.count ? '✓ done' : p.done + '/' + p.count }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <p class="sr" aria-live="polite">{{ announce() }}</p>
+
+    <div class="body">
+      <div class="stage">
+        <div class="model">
+          <app-parts-viewer
+            mode="drag"
+            [parts]="parts()"
+            [extent]="r.extent"
+            [label]="finished() ? 'Your finished build in 3D.' : 'The build at ' + label().toLowerCase() + ' in 3D: built so far in wood, new parts in orange.'"
+          />
+          <button
+            type="button"
+            class="chipbtn finished-btn"
+            [attr.aria-pressed]="showAll()"
+            (pointerdown)="finishedDown($event)"
+            (pointerup)="finishedUp()"
+            (pointerleave)="finishedUp()"
+            (pointercancel)="finishedUp()"
+            (click)="finishedClick()"
+          >
+            Show finished
+          </button>
+          <div role="group" aria-label="Camera" class="group">
+            <button type="button" class="chipbtn" (click)="show(null)">Reset view</button>
+            <button type="button" class="chipbtn" [attr.aria-pressed]="view() === 'front'" (click)="show('front')">Front</button>
+            <button type="button" class="chipbtn" [attr.aria-pressed]="view() === 'side'" (click)="show('side')">Side</button>
+            <button type="button" class="chipbtn" [attr.aria-pressed]="view() === 'top'" (click)="show('top')">Top</button>
+          </div>
+        </div>
+        @if (noModel()) {
+          <p class="nogl">The 3D model isn't available on this device. Each step lists the parts it uses.</p>
+        }
+      </div>
+
+      <section class="card" aria-labelledby="player-h" (pointerdown)="swipeStart($event)" (pointerup)="swipeEnd($event)" (pointercancel)="swipeCancel()">
+        @if (step(); as s) {
+          <p class="progress" role="progressbar" aria-label="Build progress" aria-valuemin="0" [attr.aria-valuemax]="steps().length" [attr.aria-valuenow]="at() + 1" [attr.aria-valuetext]="label()">
+            <span class="progress-text">{{ label() }} · {{ s.phaseLabel }}</span>
+            <span class="track" aria-hidden="true"><span class="fill" [style.width.%]="((at() + 1) / steps().length) * 100"></span></span>
+          </p>
+          <div class="head">
+            <h1 id="player-h" class="title">{{ s.title }}</h1>
+            <span class="pill">{{ s.phaseLabel }}</span>
+            @if (s.people >= 2) {
+              <span class="pill people">
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3" /><circle cx="17" cy="8" r="2.5" /><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 1.5 4 5" /></svg>
+                {{ s.people }} people
+              </span>
+            }
+          </div>
+          <p class="text">{{ s.caption }}</p>
+          @if (s.uses.length) {
+            <ul class="uses" aria-label="Uses">
+              @for (u of s.uses; track $index) {
+                <li><span class="uses-key">USES</span> @if (u.letter) {<b>{{ u.letter }}</b> · }{{ u.name }} ×{{ u.count }}</li>
+              }
+            </ul>
+          }
+          @if (s.check) {
+            <p class="note check"><strong>Check:</strong> {{ s.check }}</p>
+          }
+          @if (s.caution) {
+            <p class="note caution"><strong>Caution:</strong> {{ s.caution }}</p>
+          }
+        } @else {
+          <h1 id="player-h" class="title">Finished: your {{ name() }}</h1>
+          @if (nextBuilds().length) {
+            <section class="next" aria-labelledby="next-h">
+              <h2 id="next-h" class="title small">Your next build</h2>
+              <ul>
+                @for (p of nextBuilds(); track p.id) {
+                  <li>
+                    <strong>{{ p.name }}</strong>, ${{ p.price }}. {{ p.summary }}
+                    <a class="btn btn-outline" [routerLink]="['/', p.id]">See the plan</a>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+          <app-coffee-card />
+        }
+        <p class="stamp"><span>Built for:</span> {{ stamp() }}</p>
+      </section>
+    </div>
+
+    <nav class="nav" aria-label="Step">
+      <button type="button" class="btn btn-outline" [attr.aria-disabled]="at() === 0" (click)="go(at() - 1)">
+        <span aria-hidden="true">←</span>Back
+      </button>
+      @if (finished()) {
+        <a class="btn btn-orange" [routerLink]="['/', planId(), 'build']" [queryParams]="query()">Back to the build guide</a>
+      } @else {
+        <button type="button" class="btn btn-orange" (click)="go(at() + 1)">
+          {{ at() === steps().length - 1 ? 'Finish' : 'Next' }}<span aria-hidden="true">→</span>
+        </button>
+      }
+    </nav>
+  </main>
+}

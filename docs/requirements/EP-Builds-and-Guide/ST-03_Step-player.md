@@ -45,4 +45,20 @@ This story is complete when the step player shows every step of the configure re
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** The step player at `/:planId/build/steps` (`web/src/app/pages/steps/`). It makes the build page's configure call from the same address and draws the response's captioned steps one per screen: phase strip (label and steps done, a tap jumps to the phase), "Step N of M" with a progress bar, the step card (title, phase badge, "2 people", text, USES, Check, Caution), Back and Next (Next reads "Finish" on the last step), the "Build guide" link back with the same query, and the 404 under the build page's rule. Left and right arrow keys and a sideways swipe on the card (not the model) also move. Each move is announced ("Step 4 of 15: title") in a live region. A Screen Wake Lock is requested while the player is visible and released when the tab is hidden or the page closes; without the API nothing happens. The finished screen shows the whole model, "Finished: your {plan name}", up to two live paid plans with "See the plan", the coffee card, the "Built for:" stamp and "Back to the build guide". Without WebGL the card still works and says each step lists its parts.
+
+**How the model shows a step.** No new playback code: the player gives the existing viewer the step's `still` parts (built so far in wood, this step's in orange, from ST-02) and the viewer's own change animation brings the new parts in, in one frame with reduced motion. The viewer gained a `top` view (looking nearly straight down) for the Top button; Reset view is the three-quarter view. The page shares the build page's loading through `build-source.ts` (moved out of `build.ts`, unchanged behaviour) so the two pages cannot drift.
+
+**Choices the story left open.**
+- Garage mode and its switch are left to ST-04 (req 9 says garage mode itself is not in this change, and the top bar's switch only does something there). The same goes for saving progress and "Pick up at step N?".
+- "Show finished" draws all parts in plain wood (no step highlight). A mouse holds it while pressed; touch and the keyboard toggle it.
+- "Step N of M" counts the captioned steps the player shows (a step without a caption isn't drawn, as on the build page), so it can differ from a step's own `number`.
+- The player starts on the three-quarter view with no auto-spin (a turntable is wrong for a phone on a stand); dragging the model still turns it.
+- The "next build" cards show name, price and summary, with no picture (the board draws a small 3D one; not needed to meet the requirement).
+- The site header and footer stay around the player; the controls sit over the model on phones so the step text stays on the first screen.
+
+**Not done.** Nothing in this story's requirements, apart from the items above that belong to ST-04.
+
+**Tests.**
+- `web/src/app/pages/steps/steps.spec.ts` (unit): ST03_AC1 (opens at step 1 with its text; 404 without captions), ST03_AC2 (Next, arrow key, left swipe, right swipe, vertical drag does nothing; announcement), ST03_AC3 (Finish, finished screen, link back), ST03_AC4 (wake lock held, released on hidden, re-taken, released on close), the address carried into the configure call and the back link.
+- `web/e2e/steps.spec.ts` (Playwright, phone 375 × 812 touch and desktop 1280 × 800): ST03_AC1 (no sideways scroll, 44 px targets, screenshot), ST03_AC2 (buttons, key, swipe, and the model changing), ST03_AC3 (finished screen and screenshot), ST03_AC4 (wake lock in the browser), ST03_AC5 (reduced motion lands at once), ST03_AC6 (a drag turns the model and the step stays), the view buttons, Show finished, phase jump, phone landscape, and no WebGL. Screenshots are in `web/test-results/shots/*-steps-*.png`.

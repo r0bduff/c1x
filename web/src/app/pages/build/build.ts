@@ -1,12 +1,9 @@
 import { Component, computed, inject, linkedSignal, effect, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { catchError, combineLatest, distinctUntilChanged, forkJoin, map, of, startWith, switchMap } from 'rxjs';
-import type { ConfigureResponse, PlanDetail } from '../../api/models';
-import { PlansApi } from '../../api/plans-api';
-import { HealthService } from '../../core/health.service';
-import { PlansService } from '../../core/plans.service';
+import { RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+import type { PlanDetail } from '../../api/models';
 import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
 import { DIAGRAM_SAMPLE, type DiagramBoard } from '../../drafts/samples/diagram';
@@ -15,7 +12,8 @@ import { TOOLS_SAMPLE, type Tool } from '../../drafts/samples/tools';
 import { Length } from '../../length/length';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
-import { buildLive, designQuery, glanceCells, kickerText } from '../plan/plan-top';
+import { glanceCells, kickerText } from '../plan/plan-top';
+import { injectBuildSource } from './build-source';
 import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from './build-data';
 
 /** The plan detail, plus the `tools` field EP-Plan-Engine/CR-27 adds before the generated client has it. */
@@ -45,74 +43,28 @@ function drawBoard(b: DiagramBoard) {
   styleUrl: './build.css',
 })
 export class BuildPage {
-  private readonly api = inject(PlansApi);
-  private readonly plans = inject(PlansService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly health = inject(HealthService);
+  private readonly source = injectBuildSource();
+  private readonly health = this.source.health;
+  private readonly plans = this.source.plans;
   protected readonly viewer = viewChild(PartsViewer);
   protected readonly diagram = DIAGRAM_SAMPLE.map(drawBoard);
   protected readonly toolsSample = TOOLS_SAMPLE;
   protected readonly finishSample = FINISH_SAMPLE;
 
-  /** The environment is known: until then the page behaves as production and shows nothing (SS-D18). */
-  private readonly environment = toSignal(this.health.settled, { initialValue: undefined });
-  private readonly planId$ = combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
-    map(([params, query]) => ({ id: params.get('planId')!, query: query.keys.map((k) => `${k}=${query.get(k)}`).join('&') })),
-    distinctUntilChanged((a, b) => a.id === b.id && a.query === b.query),
-    map(({ id }) => id),
-  );
-  /** Undefined while loading; 'missing' when the id isn't a live plan; else what loaded (null where a call failed). */
-  private readonly loaded = toSignal(
-    this.planId$.pipe(
-      switchMap((id) =>
-        this.plans.plans$.pipe(
-          switchMap((list) => (list.some((p) => p.id === id && p.status === 'live') ? this.load(id) : of('missing' as const))),
-          startWith(undefined),
-        ),
-      ),
-    ),
-  );
   /** What the page shows: nothing yet, the 404, or the build (its answer may be a failed one). */
-  protected readonly page = computed(() => {
-    const loaded = this.loaded();
-    if (!loaded || !this.environment()) return undefined;
-    if (loaded === 'missing') return 'missing' as const;
-    // Not live yet (ST-01 req 1): a draft page, a 404 in production.
-    if (loaded.result?.outcome === 'ok' && !buildLive(loaded.result) && !this.health.showDrafts()) return 'missing' as const;
-    return loaded;
-  });
-  protected readonly detail = computed(() => {
-    const page = this.page();
-    return page && page !== 'missing' ? page.detail : null;
-  });
-  /** The engine's answer, an invalid one included; null where the call failed. */
-  private readonly answer = computed(() => {
-    const page = this.page();
-    return page && page !== 'missing' ? page.result : null;
-  });
-  /** The answer when it can be built from; a failed call or an invalid answer is the "fix" page. */
-  protected readonly result = computed(() => {
-    const answer = this.answer();
-    return answer?.outcome === 'ok' && answer.parts.length > 0 ? answer : null;
-  });
+  protected readonly page = this.source.page;
+  protected readonly detail = this.source.detail;
+  private readonly answer = this.source.answer;
+  protected readonly result = this.source.result;
   /** The checks of an invalid answer: all the failed page shows. */
   protected readonly failedChecks = computed(() => this.answer()?.checks ?? []);
-  private readonly card = toSignal(
-    this.planId$.pipe(switchMap((id) => this.plans.plans$.pipe(map((list) => list.find((p) => p.id === id))))),
-  );
-  protected readonly planId = computed(() => this.card()?.id ?? '');
-  protected readonly name = computed(() => this.card()?.name ?? this.detail()?.name ?? '');
+  private readonly card = this.source.card;
+  protected readonly planId = this.source.planId;
+  protected readonly name = this.source.name;
   protected readonly kicker = computed(() => kickerText(this.card()));
   protected readonly lead = computed(() => this.card()?.summary ?? '');
-  /** The plan page's address for this design: the same query, so "Edit plan" lands on the same size. */
-  protected readonly query = computed(() => designQuery(this.answer(), this.detail()));
-  /** The plan page's size line. */
-  protected readonly stamp = computed(() =>
-    (this.result()?.summary ?? [])
-      .filter((v) => v.kind === 'single')
-      .map((v) => `${v.text} ${v.label}`)
-      .join(' · '),
-  );
+  protected readonly query = this.source.query;
+  protected readonly stamp = this.source.stamp;
   protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
   protected readonly buy = computed(() => buyRows(this.result()));
   protected readonly cut = computed(() => cutRows(this.result()));
@@ -183,16 +135,6 @@ What went wrong:
 
   protected print(): void {
     window.print();
-  }
-
-  private load(id: string) {
-    // Req 2: the address's query is the starting values, sent as is, exactly as the plan page does.
-    const query = this.route.snapshot.queryParamMap;
-    const inputs = Object.fromEntries(query.keys.map((key) => [key, query.get(key)!]));
-    return forkJoin({
-      detail: this.api.get(id).pipe(catchError(() => of<PlanDetail | null>(null))),
-      result: this.api.configure(id, query.keys.length ? { inputs } : {}).pipe(catchError(() => of<ConfigureResponse | null>(null))),
-    });
   }
 }
 

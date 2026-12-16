@@ -6,7 +6,7 @@
  * the 3D drawing surface is released straight after.
  */
 export type ViewerMode = 'hero' | 'drag' | 'still';
-export type ViewerPreset = 'iso' | 'front' | 'side';
+export type ViewerPreset = 'iso' | 'front' | 'side' | 'top';
 
 /**
  * A size limit the engine gave, to draw around the model (EP-Plan-Page/ST-08): the axis it limits (x width, y height; z
