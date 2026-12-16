@@ -7,7 +7,7 @@ test('ST02_AC1 tab title, one h1 "About", Robert\'s story and sign-off', async (
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText('About');
   await expect(page.locator('main')).not.toContainText('Measure twice');
-  await expect(page.locator('.story')).toContainText('C1X started with one wall of tote shelving');
+  await expect(page.locator('.story.lead')).toContainText('C1X started with one wall of tote shelving');
   await expect(page.locator('.sign-off')).toHaveText(/Thanks,\s*Robert/);
   await expect(page.locator('main')).not.toContainText('— Robert');
   await expect(page.locator('.story a')).toHaveAttribute('href', 'mailto:robert@cutonce.build');
