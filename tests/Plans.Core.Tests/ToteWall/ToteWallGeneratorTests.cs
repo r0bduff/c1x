@@ -166,18 +166,17 @@ public class ToteWallGeneratorTests
     [Fact]
     public void ST02_Req4_EachStepListsItsPartNumbersAndHardware()
     {
+        // CR-09 split TW-D16's four steps into fifteen: each part belongs to the finer step that installs it.
         var steps = Build("TW-GC-01").Steps;
-        Assert.Equal([1, 2, 3, 4], steps.Select(s => s.Number));
-        Assert.Equal(["S-01", "S-02", "U-01"], steps[0].PartNumbers);
-        Assert.Equal(["screw-3in"], steps[0].HardwareCodes);
-        Assert.Equal(["R-01"], steps[1].PartNumbers);
-        Assert.Equal(["screw-2-5in"], steps[1].HardwareCodes);
-        Assert.Equal(["X-01"], steps[2].PartNumbers);
-        Assert.Equal(["screw-3in"], steps[2].HardwareCodes);
-        Assert.Equal(["B-01"], steps[3].PartNumbers);
-        Assert.Empty(steps[3].HardwareCodes);
+        Assert.Equal(Enumerable.Range(1, 15), steps.Select(s => s.Number));
+        Assert.Equal(
+            [("", ""), ("", ""), ("", ""), ("", ""), ("", ""),
+                ("S-01 S-02", ""), ("U-01", "screw-3in"), ("S-01 S-02 U-01", "screw-3in"), ("", ""),
+                ("R-01", "screw-2-5in"), ("B-01", ""), ("R-01", "screw-2-5in"),
+                ("X-01", "screw-3in"), ("", ""), ("B-01", "")],
+            steps.Select(s => (string.Join(" ", s.PartNumbers), string.Join(" ", s.HardwareCodes))));
 
-        var wallStep = Build("TW-GC-13").Steps[2];
+        var wallStep = Build("TW-GC-13").Steps.Single(s => s.TitleKey == "attach-to-wall");
         Assert.Equal("Attach the rack to the wall", wallStep.Title);
         Assert.Empty(wallStep.PartNumbers);
         Assert.Equal(["wall-screw"], wallStep.HardwareCodes);
@@ -189,7 +188,9 @@ public class ToteWallGeneratorTests
     [MemberData(nameof(OkCases))]
     public void ST02_AC4_TheResultPassesThePlanResultChecker(string caseId)
     {
-        Assert.Empty(PlanResultChecker.Check(Build(caseId)));
+        // With the reference data, so every rule runs, sheet fit (CR-23) included.
+        var configured = ToteWallTestKit.Configure(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(caseId)));
+        Assert.Empty(PlanResultChecker.Check(NotNull(configured.Result), configured.Reference));
     }
 
     // ---- ST-02.AC5 --------------------------------------------------------------------------------
@@ -378,18 +379,18 @@ public class ToteWallGeneratorTests
                 Assert.Equal(3.5m, part.Width);
                 Assert.Equal((before.Min.X, before.Min.Z), (part.Min.X, part.Min.Z));
                 Assert.Equal(before.Min.Y + before.Width, part.Min.Y + part.Width);   // same rail top
-                Assert.Equal(Describe(before with { PartNumber = "R-02", Width = 3.5m, Min = part.Min }), Describe(part));
+                Assert.Equal(Describe(before with { PartNumber = "R-02", Width = 3.5m, Min = part.Min, Step = part.Step }), Describe(part));
             }
             else
             {
-                Assert.Equal(Describe(before), Describe(part));
+                // The step number moves down one: the rip step is gone (CR-09 AC4).
+                Assert.Equal(Describe(before with { Step = part.Step }), Describe(part));
             }
         }
 
-        Assert.Equal(["Install the rails"], noSaw.Steps.Where(s => s.Number == 2).Select(s => s.Title));
-        Assert.Equal("Rip and install the rails", baseline.Steps[1].Title);
-        Assert.Equal(["R-02"], noSaw.Steps[1].PartNumbers);
-        Assert.Equal(baseline.Steps.Where(s => s.Number != 2).Select(DescribeStep), noSaw.Steps.Where(s => s.Number != 2).Select(DescribeStep));
+        // Only the "Rip the rail stock" step goes (CR-09 AC4); the first rails are the whole boards.
+        Assert.Equal(baseline.Steps.Where(s => s.TitleKey != "rip-rails").Select(s => s.Title), noSaw.Steps.Select(s => s.Title));
+        Assert.Equal(["R-02"], noSaw.Steps.Single(s => s.TitleKey == "fit-first-rails").PartNumbers);
         Assert.Equal(baseline.Hardware, noSaw.Hardware);
     }
 
@@ -478,8 +479,8 @@ public class ToteWallGeneratorTests
         var expected = Expected("TW-GC-13");
         var wall = Build("TW-GC-13");
 
-        Assert.Equal("Attach the rack to the wall", wall.Steps.Single(s => s.Number == 3).Title);
-        Assert.Empty(wall.Steps.Single(s => s.Number == 3).PartNumbers);
+        Assert.Equal("Attach the rack to the wall", wall.Steps.Single(s => s.Number == 13).Title);
+        Assert.Empty(wall.Steps.Single(s => s.Number == 13).PartNumbers);
         // floor(overallWidth / 16) + 1 studs, and no brace space behind the frames (TW-D4, TW-D25).
         Assert.Equal(expected.GetProperty("hardware").GetProperty("wall-screw").GetInt32(),
             wall.Hardware.Single(h => h.Code == "wall-screw").Quantity);
@@ -546,16 +547,16 @@ public class ToteWallGeneratorTests
     }
 
     [Fact]
-    public void ST02_Req2_PartsHaveTheStepsAndDisplayHintsOfTWD16AndTWD20()
+    public void ST02_Req2_PartsHaveTheStepsAndDisplayHintsOfCR09AndTWD20()
     {
         var parts = Build("TW-GC-01").Parts.GroupBy(p => p.Id.Split('-')[0]).ToDictionary(g => g.Key, g => g.First());
 
-        Assert.Equal((1, Appearance.LumberTreated, AssembleStyle.SlideIn), Hints(Build("TW-GC-01").Parts.First(p => p.PartNumber == "S-02")));
-        Assert.Equal((1, Appearance.Lumber, AssembleStyle.Drop), Hints(Build("TW-GC-01").Parts.First(p => p.Id == "stringer-top-back")));
-        Assert.Equal((1, Appearance.Lumber, AssembleStyle.Grow), Hints(parts["upright"]));
-        Assert.Equal((2, Appearance.Lumber, AssembleStyle.Drop), Hints(parts["rail"]));
-        Assert.Equal((3, Appearance.Lumber, AssembleStyle.Drop), Hints(parts["brace"]));
-        Assert.Equal((4, Appearance.Container, AssembleStyle.SlideIn), Hints(parts["tote"]));
+        Assert.Equal((6, Appearance.LumberTreated, AssembleStyle.SlideIn), Hints(Build("TW-GC-01").Parts.First(p => p.PartNumber == "S-02")));
+        Assert.Equal((6, Appearance.Lumber, AssembleStyle.Drop), Hints(Build("TW-GC-01").Parts.First(p => p.Id == "stringer-top-back")));
+        Assert.Equal((7, Appearance.Lumber, AssembleStyle.Grow), Hints(parts["upright"]));
+        Assert.Equal((10, Appearance.Lumber, AssembleStyle.Drop), Hints(parts["rail"]));
+        Assert.Equal((13, Appearance.Lumber, AssembleStyle.Drop), Hints(parts["brace"]));
+        Assert.Equal((11, Appearance.Container, AssembleStyle.SlideIn), Hints(parts["tote"]));
 
         var tote = parts["tote"];
         Assert.Equal(PartRole.Reference, tote.Role);
@@ -588,7 +589,7 @@ public class ToteWallGeneratorTests
         Assert.Empty(PlanResultChecker.Check(result));
         Assert.DoesNotContain(result.Parts, p => p.PartNumber == "R-02");
         Assert.All(result.Parts.Where(p => p.Id.StartsWith("rail-", StringComparison.Ordinal)), r => Assert.Equal("S-01", r.PartNumber));
-        Assert.Contains("S-01", result.Steps[1].PartNumbers);
+        Assert.Contains("S-01", result.Steps.Single(s => s.TitleKey == "fit-first-rails").PartNumbers);
     }
 
     // ---- through the engine -----------------------------------------------------------------------

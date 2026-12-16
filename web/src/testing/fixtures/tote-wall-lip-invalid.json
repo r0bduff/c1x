@@ -69,7 +69,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -82,7 +83,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       }
     }
   },
@@ -90,5 +92,8 @@
   "hardware": [],
   "steps": [],
   "summary": [],
-  "extent": null
+  "extent": null,
+  "boardLayout": [],
+  "buyList": [],
+  "shopping": null
 }

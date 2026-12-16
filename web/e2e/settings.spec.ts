@@ -96,6 +96,7 @@ test('ST02_AC8 every control is reachable by keyboard and at least 44 px, with n
   page,
   isMobile,
 }, info) => {
+  test.slow(); // two widths and a tab walk on software WebGL took 32 s on a busy CI runner
   for (const width of isMobile ? [375, 360] : [1280]) {
     await page.setViewportSize({ width, height: isMobile ? 812 : 800 });
     const panel = await showEverything(page);

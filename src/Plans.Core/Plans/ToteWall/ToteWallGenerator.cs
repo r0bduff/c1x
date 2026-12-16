@@ -37,18 +37,12 @@ internal static class ToteWallGenerator
     private const string WholeRailNumber = "R-02";
     private const string ToteNumber = "B-01";
 
-    // Steps (TW-D16): the parts belong to the step that installs them.
-    private const int FramesStep = 1;
-    private const int RailsStep = 2;
-    private const int BraceOrWallStep = 3;
-    private const int TotesStep = 4;
-
     // Hardware codes (TW-D18).
-    private const string ThreeInchScrew = "screw-3in";
-    private const string TwoAndAHalfInchScrew = "screw-2-5in";
-    private const string WallScrew = "wall-screw";
+    internal const string ThreeInchScrew = "screw-3in";
+    internal const string TwoAndAHalfInchScrew = "screw-2-5in";
+    internal const string WallScrew = "wall-screw";
 
-    public static PlanResult Build(NormalizedInputs inputs, ReferenceValues reference)
+    public static PlanResult Build(NormalizedInputs inputs, ReferenceValues reference, IReadOnlyDictionary<string, string> letters)
     {
         var geometry = ToteWallGeometry.From(inputs, reference);
         var ripRails = inputs.GetBool(Keys.RipRails);
@@ -60,16 +54,14 @@ internal static class ToteWallGenerator
         AddBraces(parts, geometry);
         AddTotes(parts, geometry);
 
-        var ordered = ShareNumbersOfIdenticalParts(parts)
-            .OrderBy(p => p.Step)
-            .ThenBy(p => p.Id, StringComparer.Ordinal)
-            .ToList();
+        var shared = ShareNumbersOfIdenticalParts(parts);
+        var (steps, ordered) = ToteWallSteps.Build(geometry, ripRails, shared, letters);
 
         return new PlanResult
         {
             Parts = ordered,
             Hardware = BuildHardware(geometry),
-            Steps = BuildSteps(geometry, ripRails, ordered),
+            Steps = steps,
             Summary = BuildSummary(geometry, ordered, reference.GetStock(ToteWallV1.StudStock)),
         };
     }
@@ -97,7 +89,7 @@ internal static class ToteWallGenerator
                     Orientation = new Orientation(PartDimension.Length, PartDimension.Thickness, PartDimension.Width),
                     Appearance = treated ? Appearance.LumberTreated : Appearance.Lumber,
                     Assemble = bottom ? AssembleStyle.SlideIn : AssembleStyle.Drop,
-                    Step = FramesStep,
+                    Step = 0,   // set in Build, once the steps are known
                 });
             }
         }
@@ -122,7 +114,7 @@ internal static class ToteWallGenerator
                     Orientation = new Orientation(PartDimension.Thickness, PartDimension.Length, PartDimension.Width),
                     Appearance = Appearance.Lumber,
                     Assemble = AssembleStyle.Grow,
-                    Step = FramesStep,
+                    Step = 0,   // set in Build, once the steps are known
                 });
             }
         }
@@ -174,7 +166,7 @@ internal static class ToteWallGenerator
                         Orientation = new Orientation(PartDimension.Thickness, PartDimension.Width, PartDimension.Length),
                         Appearance = Appearance.Lumber,
                         Assemble = AssembleStyle.Drop,
-                        Step = RailsStep,
+                        Step = 0,   // set in Build, once the steps are known
                     });
                 }
             }
@@ -234,7 +226,7 @@ internal static class ToteWallGenerator
                 ],
                 Appearance = Appearance.Lumber,
                 Assemble = AssembleStyle.Drop,
-                Step = BraceOrWallStep,
+                Step = 0,   // set in Build, once the steps are known
             });
         }
     }
@@ -268,7 +260,7 @@ internal static class ToteWallGenerator
                     Orientation = new Orientation(PartDimension.Width, PartDimension.Thickness, PartDimension.Length),
                     Appearance = Appearance.Container,
                     Assemble = AssembleStyle.SlideIn,
-                    Step = TotesStep,
+                    Step = 0,   // set in Build, once the steps are known
                     ContainerHints = hints,
                 });
             }
@@ -300,6 +292,9 @@ internal static class ToteWallGenerator
 
     // ---- hardware and steps ---------------------------------------------------------------------
 
+    /// <summary>One wall screw into each stud, studs every 16" (TW-D4, TW-D18).</summary>
+    internal static int WallScrewCount(ToteWallGeometry g) => (int)Math.Floor(g.OverallWidth / StudSpacing) + 1;
+
     /// <summary>TW-D18: simple counts a builder can check by hand.</summary>
     private static List<HardwareItem> BuildHardware(ToteWallGeometry g)
     {
@@ -317,36 +312,13 @@ internal static class ToteWallGenerator
 
         if (!g.FreeStanding)
         {
-            var studs = (int)Math.Floor(g.OverallWidth / StudSpacing) + 1;
+            var studs = WallScrewCount(g);
             items.Add(new(WallScrew, "1/4 x 3 1/2 in structural screws", studs, HardwareUnit.Each,
                 "One into each stud, assuming studs every 16 in."));
         }
 
         return items;
     }
-
-    /// <summary>TW-D16's four steps; each lists the numbers of the parts it installs and the hardware it uses.</summary>
-    private static List<AssemblyStep> BuildSteps(ToteWallGeometry g, bool ripRails, IReadOnlyList<Part> parts) =>
-    [
-        Step(FramesStep, "build-frames", "Build the back and front frames", parts, [ThreeInchScrew]),
-        ripRails
-            ? Step(RailsStep, "rip-and-install-rails", "Rip and install the rails", parts, [TwoAndAHalfInchScrew])
-            : Step(RailsStep, "install-rails", "Install the rails", parts, [TwoAndAHalfInchScrew]),
-        g.FreeStanding
-            ? Step(BraceOrWallStep, "brace-back", "Brace the back", parts, [ThreeInchScrew])
-            : Step(BraceOrWallStep, "attach-to-wall", "Attach the rack to the wall", parts, [WallScrew]),
-        Step(TotesStep, "slide-in-totes", "Slide in the totes", parts, []),
-    ];
-
-    private static AssemblyStep Step(
-        int number, string key, string title, IReadOnlyList<Part> parts, IReadOnlyList<string> hardwareCodes) => new()
-    {
-        Number = number,
-        TitleKey = key,
-        Title = title,
-        PartNumbers = [.. parts.Where(p => p.Step == number).Select(p => p.PartNumber).Distinct().Order(StringComparer.Ordinal)],
-        HardwareCodes = hardwareCodes,
-    };
 
     // ---- summary --------------------------------------------------------------------------------
 

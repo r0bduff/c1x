@@ -53,6 +53,9 @@ const configured: ConfigureResponse = {
   validation: [],
   checks: [],
   reference: { totes: {}, stock: {} },
+  boardLayout: [],
+  buyList: [],
+  shopping: null,
   parts: [
     {
       id: 'brace-1',

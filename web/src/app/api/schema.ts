@@ -208,9 +208,39 @@ export interface components {
             title: string;
             partNumbers: string[];
             hardwareCodes: string[];
+            phase?: null | string;
+            caption?: null | string;
+            check?: null | string;
+            caution?: null | string;
+            /** Format: int32 */
+            people?: number;
+            worksOn?: string[];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
+        BoardDto: {
+            pieces: components["schemas"]["BoardPieceDto"][];
+            /** Format: double */
+            leftover: number;
+        };
+        BoardPieceDto: {
+            partNumber: string;
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            parts: number;
+            letter?: null | string;
+        };
+        /** @enum {string} */
+        BuyKindDto: "board";
+        BuyLineDto: {
+            stock: string;
+            kind: components["schemas"]["BuyKindDto"];
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            count: number;
+        };
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
@@ -288,6 +318,9 @@ export interface components {
             steps: components["schemas"]["AssemblyStepDto"][];
             summary: components["schemas"]["SummaryValueDto"][];
             extent: null | components["schemas"]["ExtentDto"];
+            boardLayout: components["schemas"]["StockBoardsDto"][];
+            buyList: components["schemas"]["BuyLineDto"][];
+            shopping: null | components["schemas"]["ShoppingDto"];
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -469,6 +502,7 @@ export interface components {
             id: string;
             partNumber: string;
             name: string;
+            letter?: null | string;
             role: components["schemas"]["PartRole"];
             stock: string;
             /** Format: double */
@@ -577,6 +611,31 @@ export interface components {
             /** Format: double */
             rise: number;
         };
+        ShoppingDto: {
+            groups: components["schemas"]["ShoppingGroupDto"][];
+            /** Format: int32 */
+            estimate: number;
+            affiliate: boolean;
+        };
+        ShoppingGroupDto: {
+            key: string;
+            title: string;
+            note: null | string;
+            lines: components["schemas"]["ShoppingLineDto"][];
+        };
+        ShoppingLineDto: {
+            id: string;
+            item: string;
+            use: null | string;
+            /** Format: int32 */
+            quantity: number;
+            unit: components["schemas"]["ShoppingUnitDto"];
+            /** Format: int32 */
+            priceEach: number;
+            links: components["schemas"]["StoreLinkDto"][];
+        };
+        /** @enum {string} */
+        ShoppingUnitDto: "each" | "box";
         ShowcasePresetDto: {
             name: string;
             inputs: {
@@ -585,6 +644,16 @@ export interface components {
         };
         /** @enum {string} */
         SlotEdge: "u-min" | "u-max" | "v-min" | "v-max";
+        StockBoardsDto: {
+            stock: string;
+            /** Format: double */
+            boardLength: number;
+            /** Format: int32 */
+            boardCount: number;
+            boards: components["schemas"]["BoardDto"][];
+        };
+        /** @enum {string} */
+        StockKind: "board" | "sheet";
         StockSpecDto: {
             id: string;
             displayName: string;
@@ -594,6 +663,11 @@ export interface components {
             actualWidth: number;
             treated: boolean;
             lengthsAvailable: number[];
+            kind: components["schemas"]["StockKind"];
+        };
+        StoreLinkDto: {
+            store: string;
+            url: string;
         };
         SummaryCellDto: components["schemas"]["SummaryCellDtoTextCellDto"] | components["schemas"]["SummaryCellDtoNumberCellDto"];
         SummaryCellDtoNumberCellDto: {

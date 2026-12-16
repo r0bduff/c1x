@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { filter, take } from 'rxjs';
 import type { Health } from '../api/models';
 
 /**
@@ -24,6 +26,20 @@ export class HealthService {
   private readonly http = inject(HttpClient);
   private readonly health = signal<HealthResponse | null>(null);
   private requested = false;
+  private readonly answered = signal(false);
+
+  /**
+   * True on the live site, and until health has answered or if it fails, so production never flashes a draft
+   * (EP-Site-Shell/CR-13, SS-D18). Draft sections and links read `showDrafts`.
+   */
+  readonly isProduction = computed(() => {
+    const environment = text(this.health()?.environment).toLowerCase();
+    return environment === '' || environment === 'production';
+  });
+  readonly showDrafts = computed(() => !this.isProduction());
+
+  /** Resolves once health has answered or failed, so a route guard can wait for the environment. */
+  readonly settled = toObservable(this.answered).pipe(filter(Boolean), take(1));
 
   /** What to show for the running build; `none` until (and unless) health answers with a version. */
   readonly build = computed(() => toBuildDisplay(this.health()));
@@ -37,8 +53,14 @@ export class HealthService {
     if (this.requested) return;
     this.requested = true;
     this.http.get<HealthResponse>('/api/v1/health').subscribe({
-      next: (response) => this.health.set(response),
-      error: () => this.health.set(null), // no banner, no version, no message (ST-04 Req 4)
+      next: (response) => {
+        this.health.set(response);
+        this.answered.set(true);
+      },
+      error: () => {
+        this.health.set(null); // no banner, no version, no message (ST-04 Req 4)
+        this.answered.set(true);
+      },
     });
   }
 }

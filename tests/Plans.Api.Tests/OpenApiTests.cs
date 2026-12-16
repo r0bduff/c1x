@@ -35,7 +35,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent"],
+            ["plan", "outcome", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent", "boardLayout", "buyList", "shopping"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
@@ -102,6 +102,18 @@ public class OpenApiTests
         // Never null.
         Assert.Equal("string", properties.GetProperty("lengthText").Str("type"));
         Assert.Equal("array", properties.GetProperty("cuts").Str("type"));
+    }
+
+    [Fact]
+    public async Task CR22_AC7_PartsDescribeAnOptionalLetter()
+    {
+        var document = await Document();
+        var part = Schema(document, "PartDto");
+
+        var letter = part.GetProperty("properties").GetProperty("letter");
+        Assert.Equal(["null", "string"], letter.Items("type").Select(t => t.GetString()).Order());
+        Assert.DoesNotContain("letter", Required(part));
+        Assert.Contains("partNumber", Required(part));
     }
 
     [Fact]

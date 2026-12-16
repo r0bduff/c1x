@@ -130,7 +130,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -143,7 +144,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       }
     }
   },
@@ -152,6 +154,7 @@
       "id": "stringer-bottom-back",
       "partNumber": "S-02",
       "name": "Bottom stringer, back",
+      "letter": "D",
       "role": "cut",
       "stock": "2x4-treated",
       "length": 69.000,
@@ -171,46 +174,7 @@
       "cuts": [],
       "appearance": "lumber-treated",
       "assemble": "slide-in",
-      "step": 1,
-      "group": null,
-      "containerHints": null,
-      "size": {
-        "x": 69.000,
-        "y": 1.5,
-        "z": 3.5
-      },
-      "faceAxes": {
-        "u": "x",
-        "v": "z"
-      },
-      "lengthText": "69\u0022",
-      "widthText": "3 1/2\u0022",
-      "thicknessText": "1 1/2\u0022"
-    },
-    {
-      "id": "stringer-bottom-front",
-      "partNumber": "S-02",
-      "name": "Bottom stringer, front",
-      "role": "cut",
-      "stock": "2x4-treated",
-      "length": 69.000,
-      "width": 3.5,
-      "thickness": 1.5,
-      "min": {
-        "x": 0,
-        "y": 0,
-        "z": 28.0
-      },
-      "orientation": {
-        "x": "length",
-        "y": "thickness",
-        "z": "width"
-      },
-      "rotation": null,
-      "cuts": [],
-      "appearance": "lumber-treated",
-      "assemble": "slide-in",
-      "step": 1,
+      "step": 6,
       "group": null,
       "containerHints": null,
       "size": {
@@ -230,6 +194,7 @@
       "id": "stringer-top-back",
       "partNumber": "S-01",
       "name": "Top stringer, back",
+      "letter": "C",
       "role": "cut",
       "stock": "2x4",
       "length": 69.000,
@@ -249,46 +214,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 1,
-      "group": null,
-      "containerHints": null,
-      "size": {
-        "x": 69.000,
-        "y": 1.5,
-        "z": 3.5
-      },
-      "faceAxes": {
-        "u": "x",
-        "v": "z"
-      },
-      "lengthText": "69\u0022",
-      "widthText": "3 1/2\u0022",
-      "thicknessText": "1 1/2\u0022"
-    },
-    {
-      "id": "stringer-top-front",
-      "partNumber": "S-01",
-      "name": "Top stringer, front",
-      "role": "cut",
-      "stock": "2x4",
-      "length": 69.000,
-      "width": 3.5,
-      "thickness": 1.5,
-      "min": {
-        "x": 0,
-        "y": 64.500,
-        "z": 28.0
-      },
-      "orientation": {
-        "x": "length",
-        "y": "thickness",
-        "z": "width"
-      },
-      "rotation": null,
-      "cuts": [],
-      "appearance": "lumber",
-      "assemble": "drop",
-      "step": 1,
+      "step": 6,
       "group": null,
       "containerHints": null,
       "size": {
@@ -308,6 +234,7 @@
       "id": "upright-0-back",
       "partNumber": "U-01",
       "name": "Upright 1, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 63.000,
@@ -327,46 +254,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
-      "step": 1,
-      "group": null,
-      "containerHints": null,
-      "size": {
-        "x": 1.5,
-        "y": 63.000,
-        "z": 3.5
-      },
-      "faceAxes": {
-        "u": "y",
-        "v": "z"
-      },
-      "lengthText": "63\u0022",
-      "widthText": "3 1/2\u0022",
-      "thicknessText": "1 1/2\u0022"
-    },
-    {
-      "id": "upright-0-front",
-      "partNumber": "U-01",
-      "name": "Upright 1, front",
-      "role": "cut",
-      "stock": "2x4",
-      "length": 63.000,
-      "width": 3.5,
-      "thickness": 1.5,
-      "min": {
-        "x": 0.000,
-        "y": 1.5,
-        "z": 28.0
-      },
-      "orientation": {
-        "x": "thickness",
-        "y": "length",
-        "z": "width"
-      },
-      "rotation": null,
-      "cuts": [],
-      "appearance": "lumber",
-      "assemble": "grow",
-      "step": 1,
+      "step": 7,
       "group": null,
       "containerHints": null,
       "size": {
@@ -386,6 +274,7 @@
       "id": "upright-1-back",
       "partNumber": "U-01",
       "name": "Upright 2, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 63.000,
@@ -405,46 +294,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
-      "step": 1,
-      "group": null,
-      "containerHints": null,
-      "size": {
-        "x": 1.5,
-        "y": 63.000,
-        "z": 3.5
-      },
-      "faceAxes": {
-        "u": "y",
-        "v": "z"
-      },
-      "lengthText": "63\u0022",
-      "widthText": "3 1/2\u0022",
-      "thicknessText": "1 1/2\u0022"
-    },
-    {
-      "id": "upright-1-front",
-      "partNumber": "U-01",
-      "name": "Upright 2, front",
-      "role": "cut",
-      "stock": "2x4",
-      "length": 63.000,
-      "width": 3.5,
-      "thickness": 1.5,
-      "min": {
-        "x": 22.500,
-        "y": 1.5,
-        "z": 28.0
-      },
-      "orientation": {
-        "x": "thickness",
-        "y": "length",
-        "z": "width"
-      },
-      "rotation": null,
-      "cuts": [],
-      "appearance": "lumber",
-      "assemble": "grow",
-      "step": 1,
+      "step": 7,
       "group": null,
       "containerHints": null,
       "size": {
@@ -464,6 +314,7 @@
       "id": "upright-2-back",
       "partNumber": "U-01",
       "name": "Upright 3, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 63.000,
@@ -483,46 +334,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
-      "step": 1,
-      "group": null,
-      "containerHints": null,
-      "size": {
-        "x": 1.5,
-        "y": 63.000,
-        "z": 3.5
-      },
-      "faceAxes": {
-        "u": "y",
-        "v": "z"
-      },
-      "lengthText": "63\u0022",
-      "widthText": "3 1/2\u0022",
-      "thicknessText": "1 1/2\u0022"
-    },
-    {
-      "id": "upright-2-front",
-      "partNumber": "U-01",
-      "name": "Upright 3, front",
-      "role": "cut",
-      "stock": "2x4",
-      "length": 63.000,
-      "width": 3.5,
-      "thickness": 1.5,
-      "min": {
-        "x": 45.000,
-        "y": 1.5,
-        "z": 28.0
-      },
-      "orientation": {
-        "x": "thickness",
-        "y": "length",
-        "z": "width"
-      },
-      "rotation": null,
-      "cuts": [],
-      "appearance": "lumber",
-      "assemble": "grow",
-      "step": 1,
+      "step": 7,
       "group": null,
       "containerHints": null,
       "size": {
@@ -542,6 +354,7 @@
       "id": "upright-3-back",
       "partNumber": "U-01",
       "name": "Upright 4, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 63.000,
@@ -561,7 +374,207 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
-      "step": 1,
+      "step": 7,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 63.000,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "63\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "stringer-bottom-front",
+      "partNumber": "S-02",
+      "name": "Bottom stringer, front",
+      "letter": "D",
+      "role": "cut",
+      "stock": "2x4-treated",
+      "length": 69.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0,
+        "y": 0,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber-treated",
+      "assemble": "slide-in",
+      "step": 8,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 69.000,
+        "y": 1.5,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "69\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "stringer-top-front",
+      "partNumber": "S-01",
+      "name": "Top stringer, front",
+      "letter": "C",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 69.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0,
+        "y": 64.500,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "step": 8,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 69.000,
+        "y": 1.5,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "69\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-0-front",
+      "partNumber": "U-01",
+      "name": "Upright 1, front",
+      "letter": "A",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 63.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0.000,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 8,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 63.000,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "63\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-1-front",
+      "partNumber": "U-01",
+      "name": "Upright 2, front",
+      "letter": "A",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 63.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 22.500,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 8,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 63.000,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "63\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "upright-2-front",
+      "partNumber": "U-01",
+      "name": "Upright 3, front",
+      "letter": "A",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 63.000,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 45.000,
+        "y": 1.5,
+        "z": 28.0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "step": 8,
       "group": null,
       "containerHints": null,
       "size": {
@@ -581,6 +594,7 @@
       "id": "upright-3-front",
       "partNumber": "U-01",
       "name": "Upright 4, front",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 63.000,
@@ -600,7 +614,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
-      "step": 1,
+      "step": 8,
       "group": null,
       "containerHints": null,
       "size": {
@@ -620,6 +634,7 @@
       "id": "rail-b1-r1-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -639,7 +654,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 10,
       "group": null,
       "containerHints": null,
       "size": {
@@ -659,6 +674,7 @@
       "id": "rail-b1-r1-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -678,7 +694,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 10,
       "group": null,
       "containerHints": null,
       "size": {
@@ -695,9 +711,54 @@
       "thicknessText": "1 1/2\u0022"
     },
     {
+      "id": "tote-b1-r1",
+      "partNumber": "B-01",
+      "name": "Greenmade 27 gal tote",
+      "role": "reference",
+      "stock": "greenmade-27",
+      "length": 30,
+      "width": 20.25,
+      "thickness": 14.5,
+      "min": {
+        "x": 1.875,
+        "y": 2.500,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "container",
+      "assemble": "slide-in",
+      "step": 11,
+      "group": null,
+      "containerHints": {
+        "lipHeight": 12.875,
+        "rim": 1.25,
+        "bottomInsetX": 1,
+        "bottomInsetZ": 1.25
+      },
+      "size": {
+        "x": 20.25,
+        "y": 14.5,
+        "z": 30
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "20 1/4\u0022",
+      "thicknessText": "14 1/2\u0022"
+    },
+    {
       "id": "rail-b1-r2-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -717,7 +778,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -737,6 +798,7 @@
       "id": "rail-b1-r2-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -756,7 +818,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -776,6 +838,7 @@
       "id": "rail-b1-r3-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -795,7 +858,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -815,6 +878,7 @@
       "id": "rail-b1-r3-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -834,7 +898,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -854,6 +918,7 @@
       "id": "rail-b1-r4-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -873,7 +938,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -893,6 +958,7 @@
       "id": "rail-b1-r4-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -912,7 +978,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -932,6 +998,7 @@
       "id": "rail-b2-r1-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -951,7 +1018,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -971,6 +1038,7 @@
       "id": "rail-b2-r1-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -990,7 +1058,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1010,6 +1078,7 @@
       "id": "rail-b2-r2-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1029,7 +1098,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1049,6 +1118,7 @@
       "id": "rail-b2-r2-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1068,7 +1138,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1088,6 +1158,7 @@
       "id": "rail-b2-r3-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1107,7 +1178,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1127,6 +1198,7 @@
       "id": "rail-b2-r3-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1146,7 +1218,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1166,6 +1238,7 @@
       "id": "rail-b2-r4-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1185,7 +1258,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1205,6 +1278,7 @@
       "id": "rail-b2-r4-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1224,7 +1298,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1244,6 +1318,7 @@
       "id": "rail-b3-r1-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1263,7 +1338,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1283,6 +1358,7 @@
       "id": "rail-b3-r1-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1302,7 +1378,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1322,6 +1398,7 @@
       "id": "rail-b3-r2-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1341,7 +1418,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1361,6 +1438,7 @@
       "id": "rail-b3-r2-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1380,7 +1458,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1400,6 +1478,7 @@
       "id": "rail-b3-r3-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1419,7 +1498,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1439,6 +1518,7 @@
       "id": "rail-b3-r3-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1458,7 +1538,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1478,6 +1558,7 @@
       "id": "rail-b3-r4-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1497,7 +1578,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1517,6 +1598,7 @@
       "id": "rail-b3-r4-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1536,7 +1618,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 2,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1556,6 +1638,7 @@
       "id": "brace-1",
       "partNumber": "X-01",
       "name": "Back brace 1",
+      "letter": "E",
       "role": "cut",
       "stock": "2x4",
       "length": 93.3125,
@@ -1591,7 +1674,7 @@
       ],
       "appearance": "lumber",
       "assemble": "drop",
-      "step": 3,
+      "step": 13,
       "group": null,
       "containerHints": null,
       "size": {
@@ -1606,50 +1689,6 @@
       "lengthText": "93 5/16\u0022",
       "widthText": "3 1/2\u0022",
       "thicknessText": "1 1/2\u0022"
-    },
-    {
-      "id": "tote-b1-r1",
-      "partNumber": "B-01",
-      "name": "Greenmade 27 gal tote",
-      "role": "reference",
-      "stock": "greenmade-27",
-      "length": 30,
-      "width": 20.25,
-      "thickness": 14.5,
-      "min": {
-        "x": 1.875,
-        "y": 2.500,
-        "z": 1.5
-      },
-      "orientation": {
-        "x": "width",
-        "y": "thickness",
-        "z": "length"
-      },
-      "rotation": null,
-      "cuts": [],
-      "appearance": "container",
-      "assemble": "slide-in",
-      "step": 4,
-      "group": null,
-      "containerHints": {
-        "lipHeight": 12.875,
-        "rim": 1.25,
-        "bottomInsetX": 1,
-        "bottomInsetZ": 1.25
-      },
-      "size": {
-        "x": 20.25,
-        "y": 14.5,
-        "z": 30
-      },
-      "faceAxes": {
-        "u": "x",
-        "v": "z"
-      },
-      "lengthText": "30\u0022",
-      "widthText": "20 1/4\u0022",
-      "thicknessText": "14 1/2\u0022"
     },
     {
       "id": "tote-b1-r2",
@@ -1674,7 +1713,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -1718,7 +1757,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -1762,7 +1801,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -1806,7 +1845,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -1850,7 +1889,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -1894,7 +1933,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -1938,7 +1977,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -1982,7 +2021,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -2026,7 +2065,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -2070,7 +2109,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -2114,7 +2153,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
-      "step": 4,
+      "step": 15,
       "group": null,
       "containerHints": {
         "lipHeight": 12.875,
@@ -2155,8 +2194,170 @@
   "steps": [
     {
       "number": 1,
-      "titleKey": "build-frames",
-      "title": "Build the back and front frames",
+      "titleKey": "check-tote",
+      "title": "Check your tote",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "caption": "Measure one tote: 20 1/4\u0022 across the lip, lip 12 7/8\u0022 up from the floor. Same numbers? Carry on.",
+      "check": "Different numbers: switch to Custom tote on the plan before you cut.",
+      "people": 1,
+      "worksOn": [
+        "tote-b1-r1"
+      ]
+    },
+    {
+      "number": 2,
+      "titleKey": "rip-rails",
+      "title": "Rip the rail stock",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "caption": "Rip each rail board in half lengthwise, to two strips 1 11/16\u0022 wide.",
+      "caution": "Table saw rip: use the fence and a push stick, and keep hands clear of the blade line.",
+      "people": 1,
+      "worksOn": [
+        "rail-b1-r1-L",
+        "rail-b1-r1-R",
+        "rail-b1-r2-L",
+        "rail-b1-r2-R",
+        "rail-b1-r3-L",
+        "rail-b1-r3-R",
+        "rail-b1-r4-L",
+        "rail-b1-r4-R",
+        "rail-b2-r1-L",
+        "rail-b2-r1-R",
+        "rail-b2-r2-L",
+        "rail-b2-r2-R",
+        "rail-b2-r3-L",
+        "rail-b2-r3-R",
+        "rail-b2-r4-L",
+        "rail-b2-r4-R",
+        "rail-b3-r1-L",
+        "rail-b3-r1-R",
+        "rail-b3-r2-L",
+        "rail-b3-r2-R",
+        "rail-b3-r3-L",
+        "rail-b3-r3-R",
+        "rail-b3-r4-L",
+        "rail-b3-r4-R"
+      ]
+    },
+    {
+      "number": 3,
+      "titleKey": "cut-uprights",
+      "title": "Cut the uprights",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "caption": "Set a stop block at 63\u0022 and cut all 8 uprights (A) to match.",
+      "people": 1,
+      "worksOn": [
+        "upright-0-back",
+        "upright-0-front",
+        "upright-1-back",
+        "upright-1-front",
+        "upright-2-back",
+        "upright-2-front",
+        "upright-3-back",
+        "upright-3-front"
+      ]
+    },
+    {
+      "number": 4,
+      "titleKey": "cut-stringers-and-rails",
+      "title": "Cut stringers and rails",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "caption": "Cut 2 stringers (C) and 2 treated stringers (D) at 69\u0022, then 24 rails (B) at 30\u0022 on a stop block.",
+      "people": 1,
+      "worksOn": [
+        "stringer-bottom-back",
+        "stringer-bottom-front",
+        "stringer-top-back",
+        "stringer-top-front",
+        "rail-b1-r1-L",
+        "rail-b1-r1-R",
+        "rail-b1-r2-L",
+        "rail-b1-r2-R",
+        "rail-b1-r3-L",
+        "rail-b1-r3-R",
+        "rail-b1-r4-L",
+        "rail-b1-r4-R",
+        "rail-b2-r1-L",
+        "rail-b2-r1-R",
+        "rail-b2-r2-L",
+        "rail-b2-r2-R",
+        "rail-b2-r3-L",
+        "rail-b2-r3-R",
+        "rail-b2-r4-L",
+        "rail-b2-r4-R",
+        "rail-b3-r1-L",
+        "rail-b3-r1-R",
+        "rail-b3-r2-L",
+        "rail-b3-r2-R",
+        "rail-b3-r3-L",
+        "rail-b3-r3-R",
+        "rail-b3-r4-L",
+        "rail-b3-r4-R"
+      ]
+    },
+    {
+      "number": 5,
+      "titleKey": "mark-rail-heights",
+      "title": "Mark the rail heights",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "caption": "Mark each rail top on one upright (A), measured from its bottom end: 13 7/8\u0022, 29 3/8\u0022, 44 7/8\u0022, 60 3/8\u0022. Gang the uprights and transfer the marks.",
+      "check": "Every mark is measured from the bottom end, never the top.",
+      "people": 1,
+      "worksOn": [
+        "upright-0-back",
+        "upright-0-front",
+        "upright-1-back",
+        "upright-1-front",
+        "upright-2-back",
+        "upright-2-front",
+        "upright-3-back",
+        "upright-3-front"
+      ]
+    },
+    {
+      "number": 6,
+      "titleKey": "lay-out-back-frame",
+      "title": "Lay out the back frame",
+      "partNumbers": [
+        "S-01",
+        "S-02"
+      ],
+      "hardwareCodes": [],
+      "phase": "Frames",
+      "caption": "Lay the back stringers flat on the floor, the treated one (D) at the bottom and the other (C) at the top, 63\u0022 apart.",
+      "people": 1,
+      "worksOn": []
+    },
+    {
+      "number": 7,
+      "titleKey": "screw-in-uprights",
+      "title": "Screw in the uprights",
+      "partNumbers": [
+        "U-01"
+      ],
+      "hardwareCodes": [
+        "screw-3in"
+      ],
+      "phase": "Frames",
+      "caption": "Set each upright (A) between the stringers, 21\u0022 apart, and drive two 3\u0022 screws through each stringer into it.",
+      "check": "Measure both diagonals. They should match within 1/16\u0022.",
+      "people": 1,
+      "worksOn": []
+    },
+    {
+      "number": 8,
+      "titleKey": "build-front-frame",
+      "title": "Build the front frame",
       "partNumbers": [
         "S-01",
         "S-02",
@@ -2164,21 +2365,69 @@
       ],
       "hardwareCodes": [
         "screw-3in"
-      ]
+      ],
+      "phase": "Frames",
+      "caption": "Build the front frame the same way, on top of the back one so the uprights line up.",
+      "people": 1,
+      "worksOn": []
     },
     {
-      "number": 2,
-      "titleKey": "rip-and-install-rails",
-      "title": "Rip and install the rails",
+      "number": 9,
+      "titleKey": "stand-frames",
+      "title": "Stand the frames",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Rails",
+      "caption": "Stand both frames up, 30\u0022 apart, back to front. This takes two people.",
+      "people": 2,
+      "worksOn": []
+    },
+    {
+      "number": 10,
+      "titleKey": "fit-first-rails",
+      "title": "Fit the first pair of rails",
       "partNumbers": [
         "R-01"
       ],
       "hardwareCodes": [
         "screw-2-5in"
-      ]
+      ],
+      "phase": "Rails",
+      "caption": "Screw a rail (B) to the inside face of each upright in bay 1, its top on your mark. Factory edge up: the tote lip rides on it.",
+      "people": 1,
+      "worksOn": []
     },
     {
-      "number": 3,
+      "number": 11,
+      "titleKey": "test-fit-tote",
+      "title": "Test-fit one tote",
+      "partNumbers": [
+        "B-01"
+      ],
+      "hardwareCodes": [],
+      "phase": "Rails",
+      "caption": "Slide one tote in on the first rails before you go further.",
+      "check": "It should slide with about 3/8\u0022 of play each side. If it is tight, check the rail height.",
+      "people": 1,
+      "worksOn": []
+    },
+    {
+      "number": 12,
+      "titleKey": "fit-rest-of-rails",
+      "title": "Fit the rest of the rails",
+      "partNumbers": [
+        "R-01"
+      ],
+      "hardwareCodes": [
+        "screw-2-5in"
+      ],
+      "phase": "Rails",
+      "caption": "Work row by row from the bottom, four 2 1/2\u0022 screws per rail.",
+      "people": 1,
+      "worksOn": []
+    },
+    {
+      "number": 13,
       "titleKey": "brace-back",
       "title": "Brace the back",
       "partNumbers": [
@@ -2186,16 +2435,36 @@
       ],
       "hardwareCodes": [
         "screw-3in"
-      ]
+      ],
+      "phase": "Brace",
+      "caption": "Cut each brace (E) at 93 5/16\u0022, both ends plumb, then screw it to every upright it crosses.",
+      "caution": "Brace it before you load it. An unbraced rack racks sideways under weight.",
+      "people": 1,
+      "worksOn": []
     },
     {
-      "number": 4,
-      "titleKey": "slide-in-totes",
-      "title": "Slide in the totes",
+      "number": 14,
+      "titleKey": "square-and-level",
+      "title": "Square and level",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Totes",
+      "caption": "Check the rack is level side to side and front to back. Shim under the bottom stringers if it rocks.",
+      "people": 1,
+      "worksOn": []
+    },
+    {
+      "number": 15,
+      "titleKey": "load-totes",
+      "title": "Load the totes",
       "partNumbers": [
         "B-01"
       ],
-      "hardwareCodes": []
+      "hardwareCodes": [],
+      "phase": "Totes",
+      "caption": "Slide the totes in. Heavy ones go low.",
+      "people": 1,
+      "worksOn": []
     }
   ],
   "summary": [
@@ -2327,5 +2596,366 @@
     "widthText": "69\u0022",
     "heightText": "66\u0022",
     "depthText": "31 1/2\u0022"
+  },
+  "boardLayout": [
+    {
+      "stock": "2x4",
+      "boardLength": 96,
+      "boardCount": 13,
+      "boards": [
+        {
+          "pieces": [
+            {
+              "partNumber": "X-01",
+              "length": 93.3125,
+              "parts": 1,
+              "letter": "E"
+            }
+          ],
+          "leftover": 2.6875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "S-01",
+              "length": 69.000,
+              "parts": 1,
+              "letter": "C"
+            }
+          ],
+          "leftover": 27.000
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "S-01",
+              "length": 69.000,
+              "parts": 1,
+              "letter": "C"
+            }
+          ],
+          "leftover": 27.000
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 5.750
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 66
+        }
+      ]
+    },
+    {
+      "stock": "2x4-treated",
+      "boardLength": 96,
+      "boardCount": 2,
+      "boards": [
+        {
+          "pieces": [
+            {
+              "partNumber": "S-02",
+              "length": 69.000,
+              "parts": 1,
+              "letter": "D"
+            }
+          ],
+          "leftover": 27.000
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "S-02",
+              "length": 69.000,
+              "parts": 1,
+              "letter": "D"
+            }
+          ],
+          "leftover": 27.000
+        }
+      ]
+    }
+  ],
+  "buyList": [
+    {
+      "stock": "2x4",
+      "kind": "board",
+      "length": 96,
+      "count": 13
+    },
+    {
+      "stock": "2x4-treated",
+      "kind": "board",
+      "length": 96,
+      "count": 2
+    }
+  ],
+  "shopping": {
+    "groups": [
+      {
+        "key": "materials",
+        "title": "Lumber and hardware",
+        "note": null,
+        "lines": [
+          {
+            "id": "2x4",
+            "item": "8 ft board",
+            "use": "Uprights, rails and braces",
+            "quantity": 13,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "2x4-treated",
+            "item": "8 ft board",
+            "use": "Bottom stringers",
+            "quantity": 2,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "screw-3in",
+            "item": "3 in construction screws, box of 100",
+            "use": "Frames and braces",
+            "quantity": 1,
+            "unit": "box",
+            "priceEach": 1198,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "screw-2-5in",
+            "item": "2 1/2 in construction screws, box of 100",
+            "use": "Rails",
+            "quantity": 1,
+            "unit": "box",
+            "priceEach": 998,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "reference",
+        "title": "Totes",
+        "note": "Skip if you have totes",
+        "lines": [
+          {
+            "id": "greenmade-27",
+            "item": "Greenmade 27 gal (Costco)",
+            "use": null,
+            "quantity": 12,
+            "unit": "each",
+            "priceEach": 799,
+            "links": [
+              {
+                "store": "costco",
+                "url": "https://costco.test/tote"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "estimate": 9396,
+    "affiliate": false
   }
 }

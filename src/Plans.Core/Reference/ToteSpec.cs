@@ -35,4 +35,7 @@ public sealed record ToteSpec
 
     /// <summary>True when the dimensions were measured from a real tote, not copied from a listing.</summary>
     public required bool Verified { get; init; }
+
+    /// <summary>Price guess and where to buy one (CR-25); null when the catalog has none.</summary>
+    public Offer? Offer { get; init; }
 }

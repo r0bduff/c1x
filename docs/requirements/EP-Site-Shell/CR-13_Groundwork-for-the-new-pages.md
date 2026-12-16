@@ -52,4 +52,27 @@ This change is complete when the design system's token additions are in `web/`, 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**Built**
+- Tokens: every token from `docs/design/system/c1x-design-tokens.css` is now in `web/src/styles/c1x-tokens.css` with the same value (grid, treated, scrim, spaces 12/20, layout, button ladder, `--garage-type-step`, and the garage block's grid and type-step values). Nothing existing changed; `--grid-fine` stays beside the new `--grid-minor`. Garage mode is `data-theme="dark"`; the `.c1x-dark` class is not added. Nothing turns it on.
+- Environment: `HealthService.isProduction` (true until health answers, if it fails, or if it says Production in any case), `showDrafts` (its opposite; page cards use it for draft links with `@if`), and `settled` (resolves once health has answered or failed).
+- `app-draft-section` (`web/src/app/drafts/draft-section.ts`): inputs `live` and `sample`, the body is an `ng-template` that receives the value. The "Sample" tag is the shared `chip chip-shop` in its own row above the section, right aligned, so it never covers a heading on a phone; it reads as "Sample data".
+- `draftRoute` (`draft-route.ts`), a `canMatch` guard. It waits for health to settle, so a deep link to a draft page in UAT is not turned away while the environment is unknown; in production, or if health fails, it doesn't match and the address falls to the 404.
+- Test page `/draft-test` (a draft page itself, so it 404s in production). Its routes and page can go when a real page uses the mechanism. `drawing-test` was left alone.
+- `web/src/app/drafts/samples/` exists with a README; no samples yet (the page cards write them).
+
+**Decisions the story left open**
+- Waiting for health in the guard (above) is my reading of AC7 for UAT deep links.
+- A missing `environment` in a health answer counts as production.
+- The "Sample" tag takes one row above the section instead of floating over its corner, to meet requirement 6.
+
+**Not done:** the garage mode switch and any page using the mechanism (requirement 7). `docs/design/brand/c1x-tokens.css` and `tokens.json` were not touched; the story names only the web file.
+
+**Proof by acceptance criterion**
+- AC1: `CR13_AC1_light_tokens_match_the_design_system` and `CR13_AC1_garage_tokens_match_the_design_system` (`web/scripts/tokens.test.mjs`, run by `npm test`); existing values are unchanged because the edit only adds lines.
+- AC2: `CR13_AC2_garage_mode_uses_the_garage_colours` (`web/e2e/drafts.spec.ts`).
+- AC3: `CR13_AC3_production_with_no_live_value_draws_nothing` (`draft-section.spec.ts`), `CR13_AC3_AC4_…` (`health.service.spec.ts`), `CR13_AC3_AC7_production_draws_nothing_and_the_draft_route_is_a_404` (e2e).
+- AC4: `CR13_AC4_UAT_draws_the_sample_with_a_Sample_tag` (e2e, phone and desktop; screenshots `test-results/shots/<size>-drafts.png`) and the unit test of the same name prefix.
+- AC5: `CR13_AC5_a_live_value_is_drawn_with_no_tag` (unit) and the live section in the AC4 e2e test.
+- AC6: `CR13_AC6_is_production_until_health_answers`, `CR13_AC6_stays_production_if_health_fails` (unit) and `CR13_AC6_AC7_until_health_answers_…` (e2e).
+- AC7: `CR13_AC3_AC7_…` (production 404) and `CR13_AC6_AC7_…` (UAT shows the page), e2e.

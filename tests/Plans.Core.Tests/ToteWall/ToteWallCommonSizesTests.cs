@@ -56,18 +56,18 @@ public class ToteWallCommonSizesTests
     [Fact]
     public void CR26_AC3_TheCeilingWarningsFixSetsRows_AndTheFixedBuildHasNoCeilingWarning()
     {
-        // TW-GC-25: the default 5 rows (84 1/2") under an 84" ceiling; TW-GC-26: the same with the fix's rows.
-        var over = ConfigureCase("TW-GC-25");
+        // TW-GC-26: the default 5 rows (84 1/2") under an 84" ceiling; TW-GC-27: the same with the fix's rows.
+        var over = ConfigureCase("TW-GC-26");
         var fix = Assert.IsType<CheckFix>(Check(over, "CEILING_EXCEEDED").Fix);
 
-        var expected = ToteWallTestKit.Case("TW-GC-25").GetProperty("expected").GetProperty("fixes")[0];
+        var expected = ToteWallTestKit.Case("TW-GC-26").GetProperty("expected").GetProperty("fixes")[0];
         Assert.Equal(expected.GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!), fix.Inputs);
         Assert.Equal(expected.GetProperty("label").GetString(), fix.Label);
         Assert.Equal("Drop to 4 rows to clear your 84\" ceiling.", fix.Text);
 
-        var fixedInputs = ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-26"));
+        var fixedInputs = ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-27"));
         Assert.Equal(fix.Inputs["rows"], fixedInputs["rows"]);
-        var fixedResult = ConfigureCase("TW-GC-26");
+        var fixedResult = ConfigureCase("TW-GC-27");
         Assert.Equal(ConfigureOutcome.Ok, fixedResult.Outcome);
         Assert.DoesNotContain(fixedResult.Validation, m => m.Code == "CEILING_EXCEEDED");
         Assert.Null(Check(fixedResult, "CEILING_EXCEEDED").Fix);

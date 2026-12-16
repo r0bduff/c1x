@@ -205,7 +205,7 @@ public class ToteWallApiTests
     {
         using var app = App();
         var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure",
-            JsonSerializer.Serialize(new { inputs = ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-25")) }));
+            JsonSerializer.Serialize(new { inputs = ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-26")) }));
 
         var checks = response.Items("checks");
         var fix = checks.Single(c => c.Str("code") == "CEILING_EXCEEDED").GetProperty("fix");
