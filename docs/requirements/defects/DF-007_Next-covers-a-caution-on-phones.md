@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | In Progress |
+| Status | Fixed |
 | Severity | Major |
 | Found in | EP-Builds-and-Guide/ST-03 (step player); EP-Builds-and-Guide/ST-02 requirement 7 (print tip) |
 | Found in build | 0.5.0, UAT viewed as production (whole-release review, 2026-12-16) |
-| Fixed in build | – |
+| Fixed in build | 0.5.0-rc.28 |
 | Found by | Claude, whole-release review |
 | Golden case that should have caught it | none: page layout, covered by browser tests (see Fix notes) |
 | Card fields | Front end · Sonnet · Size XS · Release 0.5.0 · Depends on: none |

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 /** The one place the "Last updated" date lives, for Legal and Privacy. Set it to the day the page goes live (CR-14 req 2). */
-export const LAST_UPDATED = 'December 15, 2026';
+export const LAST_UPDATED = 'December 16, 2026';
 
 /** The three addresses and what each is for (SS-D7, SS-D15). Legal, Privacy and Support all list these. */
 export const CONTACTS = [

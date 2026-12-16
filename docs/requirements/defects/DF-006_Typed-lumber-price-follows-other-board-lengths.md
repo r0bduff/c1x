@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | Open |
+| Status | Fixed |
 | Severity | Major |
 | Found in | EP-Plan-Engine/CR-25 (shopping line ids), seen through EP-Plan-Page/CR-12 (prices kept by line id) |
 | Found in build | PR #356 (CR-12), before merge into `release/0.5.0` |
-| Fixed in build | pending UAT |
+| Fixed in build | 0.5.0-rc.25 |
 | Found by | Review of PR #356, 2026-12-16 (read from the code) |
 | Golden case that should have caught it | none: no golden case has two builds whose lumber differs only in board length. Add one (see Fix notes) |
 | Card fields | Back end · Sonnet · Size S · Release 0.5.0 · Depends on: EP-Plan-Page/CR-12 |
