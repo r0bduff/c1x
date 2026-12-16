@@ -66,3 +66,12 @@ test('ST01_AC6 an unknown plan id shows the 404 page', async ({ page }) => {
   await page.goto('/not-a-plan/build');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Measured twice. Still not here.');
 });
+
+test('DF007_AC2 the cutting diagram print tip shows only where the sample diagram does', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.print-tip')).toHaveCount(1); // the fixtures answer as UAT
+  await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', version: '0.5.0', commit: 'abc1234', builtAt: '2026-12-16T00:00:00Z', environment: 'Production' } }));
+  await page.goto('/tote-wall/build');
+  await expect(page.getByRole('button', { name: 'Print this page' })).toBeVisible();
+  await expect(page.locator('.print-tip')).toHaveCount(0);
+});

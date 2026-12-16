@@ -186,3 +186,27 @@ test('ST03 without WebGL the card still works and says each step lists its parts
   await page.keyboard.press('ArrowRight');
   await expect(announced(page)).toHaveText(new RegExp(`^Step 2 of ${total}: `));
 });
+
+test('DF007_AC1 on a short phone every caution sits above Next, and the next step starts at its top', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a phone layout');
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  let cautions = 0;
+  for (let n = 1; n <= total; n++) {
+    await expect(announced(page)).toHaveText(new RegExp(`^Step ${n} of ${total}: `));
+    const next = page.locator('.nav .btn-orange');
+    const caution = page.locator('.note.caution');
+    if (await caution.count()) {
+      cautions++;
+      await next.scrollIntoViewIfNeeded();
+      const [c, b] = [(await caution.boundingBox())!, (await next.boundingBox())!];
+      expect(c.y + c.height, `step ${n}`).toBeLessThanOrEqual(b.y);
+    }
+    if (n === total) break;
+    await next.click();
+    expect(await page.locator('.player').evaluate((el) => el.getBoundingClientRect().top), `after step ${n}`).toBeGreaterThanOrEqual(0);
+  }
+  expect(cautions).toBe(build.steps.filter((s) => 'caution' in s && s.caution).length);
+  expect(cautions).toBeGreaterThan(0);
+});

@@ -43,7 +43,7 @@ function drawBoard(b: DiagramBoard) {
 })
 export class BuildPage {
   private readonly source = injectBuildSource();
-  private readonly health = this.source.health;
+  protected readonly health = this.source.health;
   protected readonly viewer = viewChild(PartsViewer);
   protected readonly diagram = DIAGRAM_SAMPLE.map(drawBoard);
   protected readonly toolsSample = TOOLS_SAMPLE;

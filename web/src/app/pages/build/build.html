@@ -18,7 +18,10 @@
         <button type="button" class="btn btn-outline btn-compact noprint" [attr.aria-pressed]="garage.on()" (click)="garage.toggle()">Garage mode</button>
         @if (result()) {
           <button type="button" class="btn btn-outline btn-compact" (click)="print()">Print this page</button>
-          <span class="print-tip">Printing the cutting diagram? Set the scale to 100%, not "Fit to page", so the lengths come out true.</span>
+          <!-- The cutting diagram is a UAT-only sample until ST-11, so its tip is too (DF-007). -->
+          @if (health.showDrafts()) {
+            <span class="print-tip">Printing the cutting diagram? Set the scale to 100%, not "Fit to page", so the lengths come out true.</span>
+          }
         }
       </div>
     </div>

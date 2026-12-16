@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { CoffeeCard } from '../../about/coffee-card';
@@ -32,6 +32,7 @@ const SWIPE = 50;
 export class StepsPage {
   private readonly source = injectBuildSource();
   private readonly viewer = viewChild(PartsViewer);
+  private readonly player = viewChild<ElementRef<HTMLElement>>('player');
   protected readonly page = this.source.page;
   protected readonly result = this.source.result;
   protected readonly planId = this.source.planId;
@@ -143,6 +144,9 @@ export class StepsPage {
     this.at.set(at);
     this.resume.set(null);
     this.showAll.set(false);
+    // Scrolled down to read the last step: start this one at its top (DF-007).
+    const player = this.player()?.nativeElement;
+    if (player && player.getBoundingClientRect().top < 0) player.scrollIntoView();
     const key = this.key();
     if (key) updateStored(key, { last: at });
   }
