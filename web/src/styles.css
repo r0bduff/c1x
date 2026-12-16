@@ -7,6 +7,14 @@
   --env-banner-height: 39px;
 }
 
+/* The plan page's phone estimate bar (EP-Plan-Page/CR-12) is fixed to the bottom: room under the footer so it never
+   covers the footer's last line. Same breakpoint as plan.css. */
+@media (max-width: 899.98px) {
+  body:has(.estimate-bar.shown) {
+    padding-bottom: 88px;
+  }
+}
+
 /* Pill buttons (BRAND.md: buttons are full pills, text on orange is black). Used on every page, so they live here. */
 .btn {
   display: inline-flex;

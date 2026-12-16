@@ -235,7 +235,48 @@ h1 {
   order: 5;
 }
 
-/* The shopping list (CR-12) takes order 6. */
+.shopping {
+  display: block;
+  order: 6;
+}
+
+/* The estimate bar (CR-12). On a phone it is fixed to the bottom of the screen, once the model has scrolled off and
+   while no size input has focus; on a desktop it ends the right column. */
+.estimate-bar {
+  order: 7; /* the end of the right column */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--blade);
+  color: var(--paper);
+}
+
+.bar-what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bar-amount {
+  font: 500 20px/28px var(--font-mono);
+}
+
+@media (max-width: 899.98px) {
+  .estimate-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .estimate-bar:not(.shown) {
+    display: none;
+  }
+}
 
 .frame {
   position: relative;
@@ -473,6 +514,11 @@ h1 {
 
   .frame {
     aspect-ratio: 16 / 9;
+  }
+
+  /* A five-column table needs the width, so the list runs under both columns. */
+  .shopping {
+    grid-column: 1 / -1;
   }
 }
 

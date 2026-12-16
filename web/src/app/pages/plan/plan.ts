@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Location } from '@angular/common';
@@ -13,7 +13,9 @@ import { areaName } from '../../plans/areas';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
-import { PlanSettings, defaultText } from '../../settings/plan-settings';
+import { PlanSettings, SETTINGS_HEADING, defaultText } from '../../settings/plan-settings';
+import { ShoppingList } from '../../shopping/shopping-list';
+import { ShoppingState } from '../../shopping/shopping-state';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
 import { assembly, buildLive, glanceCells } from './plan-top';
@@ -35,7 +37,7 @@ export const SETTLE_MS = 300;
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, Length, ShareLink, PartsViewer, PlanFigures, PlanSettings, NotFound, DraftSection],
+  imports: [RouterLink, Length, ShareLink, PartsViewer, PlanFigures, PlanSettings, ShoppingList, NotFound, DraftSection],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })
@@ -163,6 +165,15 @@ export class PlanPage {
   /** The summary line as plain text, for the share panel. */
   protected readonly summaryText = computed(() => this.summary().map((v) => `${v.text} ${v.label}`).join(' · '));
 
+  // The shopping list (CR-12): the last good answer's list. It stays while the latest answer fails, but as the "fix" line.
+  protected readonly shopping = computed(() => this.result()?.shopping ?? null);
+  protected readonly shoppingState = inject(ShoppingState);
+  protected readonly settingsHeading = SETTINGS_HEADING;
+  private readonly modelBox = viewChild<ElementRef<HTMLElement>>('model');
+  /** The phone's estimate bar shows once the model has scrolled off the top, and not while a size input has focus (req 7). */
+  protected readonly pastModel = signal(false);
+  protected readonly typing = signal(false);
+
   constructor() {
     const title = inject(Title);
     // No route title: the router would set it again after this does.
@@ -170,6 +181,17 @@ export class PlanPage {
       const page = this.page();
       if (page === 'missing') title.setTitle('Page not found · C1X');
       else title.setTitle(page && this.name() ? `${this.name()} · C1X` : 'C1X'); // plain while a new id loads
+    });
+
+    effect((onCleanup) => {
+      const box = this.modelBox()?.nativeElement;
+      if (!box || typeof IntersectionObserver === 'undefined') return;
+      const seen = new IntersectionObserver((entries) => {
+        const e = entries[entries.length - 1];
+        this.pastModel.set(!e.isIntersecting && e.boundingClientRect.bottom < 0);
+      });
+      seen.observe(box);
+      onCleanup(() => seen.disconnect());
     });
 
     // ST-04 req 1-4: the address always holds the design on screen, defaults left out and unknown keys dropped. It
@@ -225,6 +247,11 @@ export class PlanPage {
     this.values.set(values);
     this.failed.set(false);
     this.changes.next(values);
+  }
+
+  /** Focus moving into or out of the settings: a field with focus has the keyboard up, so the bar steps aside. */
+  protected focusSettings(event: FocusEvent, entering: boolean): void {
+    this.typing.set(entering && event.target instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName));
   }
 
   /** "Try again": sends the current values once more. */
