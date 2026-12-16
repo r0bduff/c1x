@@ -94,7 +94,7 @@ describe('PlanPage', () => {
     expect(clean(back)).toBe('← See all plans');
     expect(back.getAttribute('href')).toBe('/plans');
 
-    expect(el.querySelector('ol')).toBeNull(); // production, and no step captions: no Plan / Build steps (CR-10 AC5)
+    expect(el.querySelector('.steps ol')).not.toBeNull(); // the recorded answer has step captions and a board layout (CR-10 AC5)
 
     expect(clean(el.querySelector('h1')!)).toBe(detail.name);
     expect(viewer()!.parts()).toEqual(build.parts);
@@ -620,7 +620,7 @@ describe('PlanPage', () => {
   });
 
   describe('CR-10 the top of the page: steps, at a glance, dimensions, how it goes together', () => {
-    // The recorded answer has letters and a board layout; its steps get captions here, which is what makes the build page live.
+    // The recorded answer has letters, step captions and a board layout (EP-Tote-Wall/CR-09); captions are set here too so these tests don't depend on it.
     const lettered: ConfigureResponse = { ...build, steps: build.steps.map((s) => ({ ...s, caption: 'Words.' })) };
     const drawable = lettered; // captions on every step, and the recorded answer already has a board layout
     const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
@@ -707,7 +707,7 @@ describe('PlanPage', () => {
 
     it('CR10_AC5 production: no Build link and no Start building until the answer has step captions and a board layout', async () => {
       await open('/tote-wall');
-      answer('tote-wall', detail, build); // no step captions
+      answer('tote-wall', detail, { ...build, steps: build.steps.map((s) => ({ ...s, caption: undefined })) }); // no step captions
       expect(el.querySelector('.steps, a.start')).toBeNull();
     });
 
