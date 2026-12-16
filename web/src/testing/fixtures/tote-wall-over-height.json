@@ -177,6 +177,7 @@
       "id": "stringer-bottom-back",
       "partNumber": "S-02",
       "name": "Bottom stringer, back",
+      "letter": "D",
       "role": "cut",
       "stock": "2x4-treated",
       "length": 91.500,
@@ -216,6 +217,7 @@
       "id": "stringer-bottom-front",
       "partNumber": "S-02",
       "name": "Bottom stringer, front",
+      "letter": "D",
       "role": "cut",
       "stock": "2x4-treated",
       "length": 91.500,
@@ -255,6 +257,7 @@
       "id": "stringer-top-back",
       "partNumber": "S-01",
       "name": "Top stringer, back",
+      "letter": "C",
       "role": "cut",
       "stock": "2x4",
       "length": 91.500,
@@ -294,6 +297,7 @@
       "id": "stringer-top-front",
       "partNumber": "S-01",
       "name": "Top stringer, front",
+      "letter": "C",
       "role": "cut",
       "stock": "2x4",
       "length": 91.500,
@@ -333,6 +337,7 @@
       "id": "upright-0-back",
       "partNumber": "U-01",
       "name": "Upright 1, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -372,6 +377,7 @@
       "id": "upright-0-front",
       "partNumber": "U-01",
       "name": "Upright 1, front",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -411,6 +417,7 @@
       "id": "upright-1-back",
       "partNumber": "U-01",
       "name": "Upright 2, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -450,6 +457,7 @@
       "id": "upright-1-front",
       "partNumber": "U-01",
       "name": "Upright 2, front",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -489,6 +497,7 @@
       "id": "upright-2-back",
       "partNumber": "U-01",
       "name": "Upright 3, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -528,6 +537,7 @@
       "id": "upright-2-front",
       "partNumber": "U-01",
       "name": "Upright 3, front",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -567,6 +577,7 @@
       "id": "upright-3-back",
       "partNumber": "U-01",
       "name": "Upright 4, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -606,6 +617,7 @@
       "id": "upright-3-front",
       "partNumber": "U-01",
       "name": "Upright 4, front",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -645,6 +657,7 @@
       "id": "upright-4-back",
       "partNumber": "U-01",
       "name": "Upright 5, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -684,6 +697,7 @@
       "id": "upright-4-front",
       "partNumber": "U-01",
       "name": "Upright 5, front",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 81.500,
@@ -723,6 +737,7 @@
       "id": "rail-b1-r1-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -762,6 +777,7 @@
       "id": "rail-b1-r1-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -801,6 +817,7 @@
       "id": "rail-b1-r2-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -840,6 +857,7 @@
       "id": "rail-b1-r2-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -879,6 +897,7 @@
       "id": "rail-b1-r3-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -918,6 +937,7 @@
       "id": "rail-b1-r3-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -957,6 +977,7 @@
       "id": "rail-b1-r4-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -996,6 +1017,7 @@
       "id": "rail-b1-r4-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1035,6 +1057,7 @@
       "id": "rail-b1-r5-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 5",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1074,6 +1097,7 @@
       "id": "rail-b1-r5-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 5",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1113,6 +1137,7 @@
       "id": "rail-b2-r1-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1152,6 +1177,7 @@
       "id": "rail-b2-r1-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1191,6 +1217,7 @@
       "id": "rail-b2-r2-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1230,6 +1257,7 @@
       "id": "rail-b2-r2-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1269,6 +1297,7 @@
       "id": "rail-b2-r3-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1308,6 +1337,7 @@
       "id": "rail-b2-r3-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1347,6 +1377,7 @@
       "id": "rail-b2-r4-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1386,6 +1417,7 @@
       "id": "rail-b2-r4-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1425,6 +1457,7 @@
       "id": "rail-b2-r5-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 2 row 5",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1464,6 +1497,7 @@
       "id": "rail-b2-r5-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 2 row 5",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1503,6 +1537,7 @@
       "id": "rail-b3-r1-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1542,6 +1577,7 @@
       "id": "rail-b3-r1-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1581,6 +1617,7 @@
       "id": "rail-b3-r2-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1620,6 +1657,7 @@
       "id": "rail-b3-r2-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1659,6 +1697,7 @@
       "id": "rail-b3-r3-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1698,6 +1737,7 @@
       "id": "rail-b3-r3-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1737,6 +1777,7 @@
       "id": "rail-b3-r4-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1776,6 +1817,7 @@
       "id": "rail-b3-r4-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1815,6 +1857,7 @@
       "id": "rail-b3-r5-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 3 row 5",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1854,6 +1897,7 @@
       "id": "rail-b3-r5-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 3 row 5",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1893,6 +1937,7 @@
       "id": "rail-b4-r1-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 4 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1932,6 +1977,7 @@
       "id": "rail-b4-r1-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 4 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -1971,6 +2017,7 @@
       "id": "rail-b4-r2-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 4 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -2010,6 +2057,7 @@
       "id": "rail-b4-r2-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 4 row 2",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -2049,6 +2097,7 @@
       "id": "rail-b4-r3-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 4 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -2088,6 +2137,7 @@
       "id": "rail-b4-r3-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 4 row 3",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -2127,6 +2177,7 @@
       "id": "rail-b4-r4-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 4 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -2166,6 +2217,7 @@
       "id": "rail-b4-r4-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 4 row 4",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -2205,6 +2257,7 @@
       "id": "rail-b4-r5-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 4 row 5",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -2244,6 +2297,7 @@
       "id": "rail-b4-r5-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 4 row 5",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -2283,6 +2337,7 @@
       "id": "brace-1",
       "partNumber": "X-01",
       "name": "Back brace 1",
+      "letter": "E",
       "role": "cut",
       "stock": "2x4",
       "length": 93.75,
@@ -2338,6 +2393,7 @@
       "id": "brace-2",
       "partNumber": "X-01",
       "name": "Back brace 2",
+      "letter": "E",
       "role": "cut",
       "stock": "2x4",
       "length": 93.75,
@@ -3495,7 +3551,8 @@
             {
               "partNumber": "X-01",
               "length": 93.75,
-              "parts": 1
+              "parts": 1,
+              "letter": "E"
             }
           ],
           "leftover": 2.25
@@ -3505,7 +3562,8 @@
             {
               "partNumber": "X-01",
               "length": 93.75,
-              "parts": 1
+              "parts": 1,
+              "letter": "E"
             }
           ],
           "leftover": 2.25
@@ -3515,7 +3573,8 @@
             {
               "partNumber": "S-01",
               "length": 91.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "C"
             }
           ],
           "leftover": 4.500
@@ -3525,7 +3584,8 @@
             {
               "partNumber": "S-01",
               "length": 91.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "C"
             }
           ],
           "leftover": 4.500
@@ -3535,7 +3595,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3545,7 +3606,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3555,7 +3617,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3565,7 +3628,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3575,7 +3639,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3585,7 +3650,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3595,7 +3661,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3605,7 +3672,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3615,7 +3683,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3625,7 +3694,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3635,17 +3705,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3655,17 +3728,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3675,17 +3751,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3695,17 +3774,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3715,17 +3797,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3735,17 +3820,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3755,12 +3843,14 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 35.875
@@ -3777,7 +3867,8 @@
             {
               "partNumber": "S-02",
               "length": 91.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "D"
             }
           ],
           "leftover": 4.500
@@ -3787,7 +3878,8 @@
             {
               "partNumber": "S-02",
               "length": 91.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "D"
             }
           ],
           "leftover": 4.500

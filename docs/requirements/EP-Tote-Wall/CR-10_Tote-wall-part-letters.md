@@ -49,4 +49,10 @@ This change is complete when every cut part in every tote wall build carries its
 - **Letters.** A Upright, B Rail, C Stringer, D Treated stringer, E and on for braces, as the writing guide's example. Do you want the treated stringer to share C with the plain stringer instead (they're the same length; the shopping list already separates the lumber)? (Moved here from CR-09.)
 
 ## Implementation notes
-(filled in by the build agent)
+- `ToteWallV1` declares `PartLetters` and `ExclusivePartNumbers` (`R-01`/`R-02` share B, as CR-22 Req 4 allows). CR-22's engine stamps the letters; the generator is untouched, so ids, sizes, positions and the plan version (`tote-wall@1`) don't change.
+- Braces are declared `X-01` to `X-08` (letters E onward, skipping I, via `PartLetters.At`): a build has at most one brace section per bay and bays top out at 8. `CR10_Req1` builds 8 bays and runs the letter check.
+- Tests: `tests/Plans.Core.Tests/ToteWall/ToteWallLetterTests.cs`, one per AC, reading each case's inputs from `golden-cases.json`.
+- `golden-cases.json` was not edited (agents don't change golden files), so Req 3's "TW-GC-01 gains the letter of each part" is checked in the tests, not in the file. Adding letters to the file is a requirements change for Robert.
+- The open question (treated stringer sharing C) is unanswered; built as the ACs say (D).
+- Recorded web fixtures re-recorded with `C1X_RECORD_FIXTURES=1`; the only difference is the new `letter` on cut parts.
+- Notes copied here at review (PR #351): a hook blocked the build agent's edit.

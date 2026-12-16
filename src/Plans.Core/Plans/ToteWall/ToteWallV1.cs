@@ -74,6 +74,23 @@ public sealed class ToteWallV1 : IPlanGenerator
     ];
 
     /// <summary>
+    /// The builder's letters (CR-10), in the order the parts are first cut: upright A, rail B, stringer C,
+    /// treated stringer D, then one letter per brace length. Totes (<c>B-01</c>) carry none.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> PartLetters { get; } = new Dictionary<string, string>
+    {
+        ["U-01"] = "A", ["R-01"] = "B", ["R-02"] = "B", ["S-01"] = "C", ["S-02"] = "D",
+        // At most one brace length per bay (TW-D24), so as many brace numbers as the 8-bay limit.
+        ["X-01"] = Results.PartLetters.At(4), ["X-02"] = Results.PartLetters.At(5),
+        ["X-03"] = Results.PartLetters.At(6), ["X-04"] = Results.PartLetters.At(7),
+        ["X-05"] = Results.PartLetters.At(8), ["X-06"] = Results.PartLetters.At(9),
+        ["X-07"] = Results.PartLetters.At(10), ["X-08"] = Results.PartLetters.At(11),
+    };
+
+    /// <summary>A ripped rail and a whole-board rail are never in one build (ripping is an option), so they share B.</summary>
+    public IReadOnlyList<ExclusivePartPair> ExclusivePartNumbers { get; } = [new("R-01", "R-02")];
+
+    /// <summary>
     /// The four example builds (TW-D30), each the inputs of a confirmed golden case: TW-GC-01, TW-GC-03,
     /// TW-GC-17 and TW-GC-13 (EP-Tote-Wall/ST-05).
     /// </summary>

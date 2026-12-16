@@ -148,6 +148,7 @@
       "id": "stringer-bottom-back",
       "partNumber": "S-02",
       "name": "Bottom stringer, back",
+      "letter": "D",
       "role": "cut",
       "stock": "2x4-treated",
       "length": 24.000,
@@ -187,6 +188,7 @@
       "id": "stringer-bottom-front",
       "partNumber": "S-02",
       "name": "Bottom stringer, front",
+      "letter": "D",
       "role": "cut",
       "stock": "2x4-treated",
       "length": 24.000,
@@ -226,6 +228,7 @@
       "id": "stringer-top-back",
       "partNumber": "S-01",
       "name": "Top stringer, back",
+      "letter": "C",
       "role": "cut",
       "stock": "2x4",
       "length": 24.000,
@@ -265,6 +268,7 @@
       "id": "stringer-top-front",
       "partNumber": "S-01",
       "name": "Top stringer, front",
+      "letter": "C",
       "role": "cut",
       "stock": "2x4",
       "length": 24.000,
@@ -304,6 +308,7 @@
       "id": "upright-0-back",
       "partNumber": "U-01",
       "name": "Upright 1, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 17.500,
@@ -343,6 +348,7 @@
       "id": "upright-0-front",
       "partNumber": "U-01",
       "name": "Upright 1, front",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 17.500,
@@ -382,6 +388,7 @@
       "id": "upright-1-back",
       "partNumber": "U-01",
       "name": "Upright 2, back",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 17.500,
@@ -421,6 +428,7 @@
       "id": "upright-1-front",
       "partNumber": "U-01",
       "name": "Upright 2, front",
+      "letter": "A",
       "role": "cut",
       "stock": "2x4",
       "length": 17.500,
@@ -460,6 +468,7 @@
       "id": "rail-b1-r1-L",
       "partNumber": "R-01",
       "name": "Left rail, bay 1 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -499,6 +508,7 @@
       "id": "rail-b1-r1-R",
       "partNumber": "R-01",
       "name": "Right rail, bay 1 row 1",
+      "letter": "B",
       "role": "cut",
       "stock": "2x4",
       "length": 30,
@@ -538,6 +548,7 @@
       "id": "brace-1",
       "partNumber": "X-01",
       "name": "Back brace 1",
+      "letter": "E",
       "role": "cut",
       "stock": "2x4",
       "length": 29.4375,
@@ -803,17 +814,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "X-01",
               "length": 29.4375,
-              "parts": 1
+              "parts": 1,
+              "letter": "E"
             },
             {
               "partNumber": "S-01",
               "length": 24.000,
-              "parts": 1
+              "parts": 1,
+              "letter": "C"
             }
           ],
           "leftover": 12.3125
@@ -823,27 +837,32 @@
             {
               "partNumber": "S-01",
               "length": 24.000,
-              "parts": 1
+              "parts": 1,
+              "letter": "C"
             },
             {
               "partNumber": "U-01",
               "length": 17.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             },
             {
               "partNumber": "U-01",
               "length": 17.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             },
             {
               "partNumber": "U-01",
               "length": 17.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             },
             {
               "partNumber": "U-01",
               "length": 17.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 1.500
@@ -860,12 +879,14 @@
             {
               "partNumber": "S-02",
               "length": 24.000,
-              "parts": 1
+              "parts": 1,
+              "letter": "D"
             },
             {
               "partNumber": "S-02",
               "length": 24.000,
-              "parts": 1
+              "parts": 1,
+              "letter": "D"
             }
           ],
           "leftover": 47.875
