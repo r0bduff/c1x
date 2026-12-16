@@ -3,6 +3,7 @@ using Plans.Core.Inputs;
 using Plans.Core.Reference;
 using Plans.Core.Results;
 using Plans.Core.Rules;
+using Plans.Core.Shopping;
 using Plans.Core.Units;
 using Keys = Plans.Core.Plans.ToteWall.ToteWallInputs.Keys;
 
@@ -62,6 +63,16 @@ public sealed class ToteWallV1 : IPlanGenerator
     public InputSchema Schema { get; } = ToteWallInputs.Schema();
 
     public IReadOnlyList<string> StockIds { get; } = [StudStock, TreatedStock];
+
+    /// <summary>CR-25: the totes are held, not bought, and what each board and screw is for.</summary>
+    public ShoppingText Shopping { get; } = new("Totes", "Skip if you have totes", new Dictionary<string, string>
+    {
+        [StudStock] = "Uprights, rails and braces",
+        [TreatedStock] = "Bottom stringers",
+        ["screw-3in"] = "Frames and braces",
+        ["screw-2-5in"] = "Rails",
+        ["wall-screw"] = "Fixing to the wall studs",
+    });
 
     /// <summary>The front drawing: totes shown, rail tops written down the side (ST-06, DR-D4).</summary>
     public IReadOnlyList<PlanView> Views { get; } =

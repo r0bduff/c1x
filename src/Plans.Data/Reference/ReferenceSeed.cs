@@ -29,7 +29,45 @@ internal static class ReferenceSeed
             RimWidth = 20.25m, Depth = 30m, HeightWithLid = 14.5m, LipHeight = 12.875m, RimThickness = 1.25m,
             Verified = true, VerifiedBy = "Robert (own build)", VerifiedOn = new DateOnly(2026, 11, 18),
             SourceNote = "Measured from Robert's basement tote wall build.", Retired = false, CreatedAt = Seeded,
+            PriceCents = 799, PriceCheckedOn = PricesChecked,
+            ProductUrl = "https://www.costco.com/CatalogSearch?keyword=greenmade+27+gallon+tote",
         },
+    ];
+
+    // ---- price guesses (CR-25) --------------------------------------------------------------------
+    // Guesses, not quotes: each links to the store's search for the item, so nothing here goes stale
+    // when a store changes its product pages. A newer guess is a new migration, with a new date.
+
+    // Properties, not fields: the tote row above is built before a field declared here would be set.
+    private static DateOnly PricesChecked => new(2026, 12, 15);
+
+    private static DateTimeOffset PricesSeeded => new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero);
+
+    private static string HomeDepot(string search) => $"https://www.homedepot.com/s/{Uri.EscapeDataString(search)}";
+
+    private static string Lowes(string search) => $"https://www.lowes.com/search?searchTerm={Uri.EscapeDataString(search)}";
+
+    private static LumberStockLength Length(string stockId, decimal inches, string shopName, int cents) => new()
+    {
+        StockId = stockId, Length = inches, ShopName = shopName, PriceCents = cents,
+        HomeDepotUrl = HomeDepot(shopName), LowesUrl = Lowes(shopName), PriceCheckedOn = PricesChecked,
+    };
+
+    private static LumberStockLength[] Boards(string stockId, string name, params int[] cents) =>
+        [.. StudLengths.Select((inches, i) => Length(stockId, inches, $"{name} {inches / 12m:0} ft", cents[i]))];
+
+    private static HardwareProduct Screws(string code, int? boxSize, int cents, string search) => new()
+    {
+        Id = code, BoxSize = boxSize, PriceCents = cents, HomeDepotUrl = HomeDepot(search), LowesUrl = Lowes(search),
+        PriceCheckedOn = PricesChecked, CreatedAt = PricesSeeded,
+    };
+
+    /// <summary>The purchased items the plans list (CR-25), by their hardware code.</summary>
+    public static readonly HardwareProduct[] Hardware =
+    [
+        Screws("screw-3in", 100, 1198, "3 in construction screws"),
+        Screws("screw-2-5in", 100, 998, "2 1/2 in construction screws"),
+        Screws("wall-screw", 25, 2498, "1/4 x 3 1/2 in structural screws"),
     ];
 
     private static readonly DateTimeOffset SheetsSeeded = new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero);
@@ -71,10 +109,17 @@ internal static class ReferenceSeed
         .. Sheets,
     ];
 
+    // Sheet prices in cents, by stock id (a sheet has the one length, SheetLength).
+    private static readonly Dictionary<string, int> SheetCents = new()
+    {
+        ["plywood-3-4"] = 5498, ["plywood-1-2"] = 3998, ["plywood-1-4"] = 2598,
+        ["hardboard-1-4"] = 1898, ["pegboard-1-4"] = 2298,
+    };
+
     public static readonly LumberStockLength[] StockLengths =
     [
-        .. StudLengths.Select(l => new LumberStockLength { StockId = "2x4", Length = l }),
-        .. StudLengths.Select(l => new LumberStockLength { StockId = "2x4-treated", Length = l }),
-        .. Sheets.Select(s => new LumberStockLength { StockId = s.Id, Length = SheetLength }),
+        .. Boards("2x4", "2x4", 428, 698, 898, 1448),
+        .. Boards("2x4-treated", "2x4 pressure-treated", 698, 1098, 1398, 2098),
+        .. Sheets.Select(s => Length(s.Id, SheetLength, $"{s.DisplayName} 4x8 ft sheet", SheetCents[s.Id])),
     ];
 }

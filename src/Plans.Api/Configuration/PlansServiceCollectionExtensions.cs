@@ -35,6 +35,8 @@ public static class PlansServiceCollectionExtensions
             // CR-20 Req 4: UAT sets Plans__ShowUnreleased; the live stack never does.
             showUnreleased: sp.GetRequiredService<IConfiguration>().GetValue<bool>("Plans:ShowUnreleased")));
         services.AddSingleton<PlanEngine>();
+        // CR-25 Req 5: each store's affiliate tag, from Stores__HomeDepot__Tag and Stores__Lowes__Tag.
+        services.AddOptions<StoresOptions>().BindConfiguration("Stores");
         return services;
     }
 

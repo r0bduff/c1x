@@ -42,6 +42,9 @@ public sealed record StockSpec
     /// <summary>A board is sold by length; a sheet is sold whole (CR-23). Defaults to a board.</summary>
     public StockKind Kind { get; init; } = StockKind.Board;
 
+    /// <summary>Price guess and store links per length in <see cref="LengthsAvailable"/> (CR-25). A length with no offer can't go on a shopping list.</summary>
+    public IReadOnlyDictionary<decimal, Offer> Offers { get; init; } = new Dictionary<decimal, Offer>();
+
     /// <summary>The lengths a store sells it in, e.g. 96, 120, 144, 192. Copied on construction.</summary>
     public required IReadOnlyList<decimal> LengthsAvailable
     {

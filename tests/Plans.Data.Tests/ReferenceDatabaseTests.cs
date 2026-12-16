@@ -41,6 +41,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal(1, await Count(connectionString, "tote_models"));
         Assert.Equal(7, await Count(connectionString, "lumber_stock"));
         Assert.Equal(13, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(3, await Count(connectionString, "hardware_products"));
     }
 
     [DockerFact]
@@ -69,7 +70,9 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
             Id = "greenmade-27", DisplayName = "Greenmade 27 gal (Costco)", Brand = "Greenmade", Model = "27 gal",
             Store = "Costco", NominalGallons = 27, RimWidth = 20.25m, Depth = 30m, HeightWithLid = 14.5m,
             LipHeight = 12.875m, RimThickness = 1.25m, Verified = true,
+            Offer = tote.Offer,   // the price guess is CR-25's to check, below
         }, tote);
+        Assert.Equal((799, ["costco"]), (tote.Offer!.PriceCents, tote.Offer.Links.Select(l => l.Store).ToArray()));
 
         // Same digits as written in the story, not numeric(8,4)'s 20.2500 (decimal == ignores scale).
         Assert.Equal(["27", "20.25", "30", "14.5", "12.875", "1.25"],
