@@ -118,7 +118,7 @@ export class ModelStage {
   /** `now` is in milliseconds, as performance.now() gives. No parts or no extent clears the stage (MV-D5). */
   setParts(list: Part[], extent: Extent | null, now: number): void {
     this.unhover(); // the highlighted holders are about to be replaced
-    this.finish(); // a new build ends play, with every part back in place to morph from
+    this.finish(now); // a new build ends play, with every part back in place to morph from
     this.extent = extent;
     if (list.length === 0 || !extent) return this.clear();
     const t = now / 1000;
