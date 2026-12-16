@@ -105,6 +105,17 @@ public class OpenApiTests
     }
 
     [Fact]
+    public async Task CR34_AC5_TheReferenceSnapshotSchemaDescribesChoices()
+    {
+        var document = await Document();
+
+        var snapshot = Schema(document, "ReferenceSnapshotDto");
+        Assert.Contains("choices", Required(snapshot));
+        Assert.Equal(["id", "name", "facts", "note"], Schema(document, "CatalogChoiceDto").GetProperty("properties").EnumerateObject().Select(p => p.Name));
+        Assert.Equal(["label", "text"], Required(Schema(document, "CatalogFactDto")));
+    }
+
+    [Fact]
     public async Task CR11_AC3_TheConfigureResponseSchemaHasExtent()
     {
         var document = await Document();

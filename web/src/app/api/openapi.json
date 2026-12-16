@@ -225,6 +225,50 @@
         ],
         "type": "string"
       },
+      "CatalogChoiceDto": {
+        "required": [
+          "id",
+          "name",
+          "facts",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogFactDto"
+            }
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CatalogFactDto": {
+        "required": [
+          "label",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "CatalogsDto": {
         "required": [
           "totes"
@@ -1594,7 +1638,8 @@
       "ReferenceSnapshotDto": {
         "required": [
           "totes",
-          "stock"
+          "stock",
+          "choices"
         ],
         "type": "object",
         "properties": {
@@ -1608,6 +1653,12 @@
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/StockSpecDto"
+            }
+          },
+          "choices": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CatalogChoiceDto"
             }
           }
         }

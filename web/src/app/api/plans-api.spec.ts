@@ -51,7 +51,7 @@ const configured: ConfigureResponse = {
   notices: [],
   validation: [],
   checks: [],
-  reference: { totes: {}, stock: {} },
+  reference: { totes: {}, stock: {}, choices: {} },
   parts: [
     {
       id: 'brace-1',
