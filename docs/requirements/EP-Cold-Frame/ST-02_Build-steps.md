@@ -8,7 +8,7 @@
 | Release | 0.6.0 |
 | Status | Tracked on the board |
 | Depends on | ST-01; EP-Plan-Engine CR-21, CR-25 (0.5); EP-Plan-Engine CR-27, CR-37, EP-Builds-and-Guide ST-06 (0.6) |
-| Design refs | [decisions.md](decisions.md) CF-D7 to CF-D11, CF-D14, CF-D17, CF-D22 to CF-D24; revised plan page board `ColdFrame.dc.html`; C1X plan writing guide §1, §4 and §5; EP-Fold-Down-Bench ST-02 (the same kind of story) |
+| Design refs | [decisions.md](decisions.md) FR-D7 to FR-D11, FR-D14, FR-D17, FR-D22 to FR-D24; revised plan page board `ColdFrame.dc.html`; C1X plan writing guide §1, §4 and §5; EP-Fold-Down-Bench ST-02 (the same kind of story) |
 
 ## Intent
 To describe the cold frame's build as short steps in phases, each with the words, hardware and camera a builder needs, and to give the plan its page content, so a first-time builder can cut tapered boards, build the box square and fit polycarbonate lids that seal and open, because ST-01 gives the steps only a title.
@@ -22,7 +22,7 @@ This story is complete when every cold frame returns its steps with phase, capti
 3. Adding up the hardware named in every step gives the hardware list.
 
 ## Requirements
-1. **Steps.** Phase, title, what the step adds (installs, from ST-01) or works on, people and extras. Letters are CF-D14's. Numbers are for a build with two or more lids; with one lid, steps 5 and 12 are left out and the rest renumber.
+1. **Steps.** Phase, title, what the step adds (installs, from ST-01) or works on, people and extras. Letters are FR-D14's. Numbers are for a build with two or more lids; with one lid, steps 5 and 12 are left out and the rest renumber.
 
    | # | Phase | Title | Adds | Works on | People | Extras |
    |---|---|---|---|---|---|---|
@@ -59,9 +59,9 @@ This story is complete when every cold frame returns its steps with phase, capti
    9. "Lay the back corner posts (A) [and joint posts (C) at {joint centres}" from the left] flat, bottoms on a line, corner posts 3/4" in from the ends. Screw on {F} full boards (F)[, the ripped board (G)] and the top board (H), bevel up and high at the back, two 1 5/8" screws per post." Check: "Measure both diagonals of the wall. They should match within 1/8"."
    10. "Lay the front corner posts (B) [and joint posts (D), at the same centres as the back, mitered tops sloping down away from the boards] the same way and screw on the 2 front boards (E), two 1 5/8" screws into every post."
    11. "Stand the back and front walls up on a flat spot. Fit the side boards between them course by course from the bottom, J first, and screw each into the posts it crosses with two 1 5/8" screws." Check: "Measure the box's diagonals across the bottom. Push it square until they match within 1/8"."
-   12. "Set each rafter (S) on its pair of joint posts (C, D), plumb ends against the walls, and drive a 2 1/2" screw down through it into each post, heads flush." Check: "A straightedge laid across from side to side touches each rafter along its length."
+   12. "Set each rafter (S) on its pair of joint posts (C, D), plumb ends against the walls, and drive a 3" screw down through it into each post, heads flush." Check: "A straightedge laid across from side to side touches each rafter along its length."
    13. "Lay a straightedge from side to side at several points down the slope. Plane any board edge that stands proud until the straightedge touches every top edge." Check: "An angle finder or phone level on a side reads {slope} degrees."
-   14. "Lift the box onto the bed, outside faces flush with the bed's. Screw {plates} galvanized tie plates across the joint on the outside, two on each wall 6" from the ends [and one at the middle of the front and back], four 1 1/4" screws in each." Caution: "Lift by the corners with a helper. The tall back racks if you lift it alone."
+   14. "Lift the box onto the bed, outside faces flush with the bed's. Screw {plates} galvanized tie plates across the joint on the outside, two on each wall 6" from the ends [and one at the middle of the front and back], four 3/4" pan-head screws in each, so no point comes through the frame." Caution: "Lift by the corners with a helper. The tall back racks if you lift it alone."
    15. "Stick foam weatherstrip along the top edges of the front wall and both sides [and on each rafter], about {foam feet} ft in all, so the lids seal when closed."
    16. "For each lid, glue the rails (T) to the ends of {stiles per lid} stiles (U), outer stiles flush with the rail ends [and the middle one centred], and drive one 3" screw through the rail into each stile end." Check: "Measure the diagonals. They should match within 1/8"." Caution: "Cedar splits. Drill a pilot hole for every screw."
    17. "Peel the film back 2" at each end of every panel (V). Seal the top end with solid polycarbonate tape and the bottom end with vented tape, folded over both faces."
@@ -69,29 +69,28 @@ This story is complete when every cold frame returns its steps with phase, capti
    19. "Set each lid on the box, back edge flush with the back wall [and 1/4" from the next lid]. Fix two T-strap hinges per lid, T leaf on the back rail and strap down the back wall, centred 4" in from each side, then screw a pull (W) to the middle of the front rail." Check: "Each lid closes flat on the foam all round and opens without rubbing its neighbour."
    20. "Open a lid, stand a prop stick (X) on the front wall and rest the lid's front rail in a notch. Store each stick on edge inside the front wall." Check: "The lid stays put in every notch." Caution: "Prop the lids open on sunny days above about 50 F, or the plants can cook."
 
-   The `{…}` values are: the part lengths from the cut list (A, C, D, G, H, J, S, U and the side boards); `joints` = `n` − 1; `stiles` = stiles per lid x `n`; `w` lid width; `Ls` lid slope length; joint centres per CF-D16; `plates` per CF-D11; `foam feet` = the foam length (CF-D24) in feet, rounded up to a whole foot. Step 18 is the free sample (CF-D23): its caption holds no build-specific measurement.
-3. **Hardware lines** (CF-D24; codes are placeholders until EP-Plan-Engine CR-37 names the rows):
+   The `{…}` values are: the part lengths from the cut list (A, C, D, G, H, J, S, U and the side boards); `joints` = `n` − 1; `stiles` = stiles per lid x `n`; `w` lid width; `Ls` lid slope length; joint centres per FR-D16; `plates` per FR-D11; `foam feet` = the foam length (FR-D24) in feet, rounded up to a whole foot. Step 18 is the free sample (FR-D23): its caption holds no build-specific measurement.
+3. **Hardware lines** (FR-D24; the codes are EP-Plan-Engine CR-37's rows):
 
-   | Code | Name | Count | Steps |
+   | Code | Name | Quantity | Steps |
    |---|---|---|---|
-   | `screw-ext-1-5-8` | 1 5/8" exterior screws | 2 per board crossing a post, plus 2 per pull | 9, 10, 11, 19 |
-   | `screw-ext-2-1-2` | 2 1/2" exterior screws | 2 per rafter | 12 |
-   | `screw-ext-3` | 3" exterior screws | 2 per stile | 16 |
-   | `screw-polycarb-1-1-4` | #10 x 1 1/4" washer-head screws with EPDM washers, for polycarbonate | per lid: `ceil((w − 4)/12) + 1` on each rail, `ceil((Ls − 4)/12) − 1` on each stile | 18 |
-   | `t-hinge-4` | 4" galvanized T-strap hinges, with screws | 2 per lid | 19 |
-   | `tie-plate-galv` | Galvanized tie plates, about 3 x 5" | 8, or 10 when `length` is over 60 | 14 |
-   | `screw-ext-1-1-4` | 1 1/4" exterior screws | 4 per tie plate | 14 |
-   | `tape-polycarb-solid` | Solid polycarbonate end tape | `w` per lid, by the roll | 17 |
-   | `tape-polycarb-vented` | Vented polycarbonate end tape | `w` per lid, by the roll | 17 |
-   | `foam-weatherstrip` | Closed-cell foam weatherstrip, 3/8" wide | CF-D24 length, by the roll | 15 |
-   | `glue-exterior` | Exterior wood glue, 8 fl oz | 1 | 16 |
+   | `exterior-screw` | #8 x 1 5/8" exterior screws | 2 per board crossing a post, plus 2 per pull | 9, 10, 11, 19 |
+   | `exterior-screw-3in` | #10 x 3" exterior screws | 2 per rafter, 2 per stile | 12, 16 |
+   | `glazing-screw` | #10 x 1 1/4" washer-head screws with EPDM washers, for polycarbonate | per lid: `ceil((w − 4)/12) + 1` on each rail, `ceil((Ls − 4)/12) − 1` on each stile | 18 |
+   | `strap-hinge` | 4" galvanized T-strap hinges, with screws | 2 per lid | 19 |
+   | `tie-plate` | Galvanized tie plates, about 3 x 5" | 8, or 10 when `length` is over 60 | 14 |
+   | `exterior-screw-3-4in` | #8 x 3/4" exterior pan-head screws | 4 per tie plate | 14 |
+   | `glazing-tape-solid` | Solid polycarbonate end tape | `n·w` in whole feet, rounded up (unit ft) | 17 |
+   | `glazing-tape-vented` | Vented polycarbonate end tape | `n·w` in whole feet, rounded up (unit ft) | 17 |
+   | `foam-weatherstrip` | Closed-cell foam weatherstrip, 3/8" wide | FR-D24 length in whole feet, rounded up (unit ft) | 15 |
+   | `wood-glue` | Waterproof wood glue, 8 fl oz | 1 | 16 |
 
    Each step names the hardware it uses with its count for this build. The counts across all steps equal the golden `hardwareLines`. Polycarbonate sheets are counted by the sheet layout, not here.
 4. **Step views** (EP-Builds-and-Guide ST-06): the default view (0.75, 0.55, 1) except step 13, from the side, (1, 0.15, 0.1), so the slope shows; step 19, from behind and above, (−0.3, 0.7, −1), so the hinges show; and step 20, low at the front, (0.3, 0.25, 1), so the prop shows. Draft directions.
 5. **Version.** The plan stays `cold-frame@1`: this story adds words and content, and no part changes.
 6. **Plan content** (EP-Plan-Engine CR-27), from the revised board's copy, kept as Robert wrote it unless the build gives a reason to change it:
    - `shortName` "cold frame".
-   - Glance facts per CF-D18 (Fits, Height, Lids, Glazing), with the note "New skill: cutting a board to a taper".
+   - Glance facts per FR-D18 (Fits, Height, Lids, Glazing), with the note "New skill: cutting a board to a taper".
    - Assembly notes: one plain sentence per letter or group of letters, in build order.
    - Tools (name, needed, use, cheaper way): circular saw with a straight guide (required; rips, bevels and tapers; a jigsaw cuts the tapers if you go slowly); block plane (helpful; trims a proud edge on the slope); utility knife and straightedge (required; scores the polycarbonate along the flutes); fine-tooth blade, 10 teeth per inch or more (required; cuts the polycarbonate across the flutes); drill and driver (required; pilot holes, since cedar splits); speed square and tape measure (required; square cuts and diagonals); angle finder or a phone level (helpful; checks the slope).
    - Finishing: let the cedar weather to silver or oil it once a year; leave every face that touches soil bare; the polycarbonate's UV side always faces the sky.
@@ -104,14 +103,14 @@ This story is complete when every cold frame returns its steps with phase, capti
 - EP-Plan-Engine CR-21, CR-25 and CR-27 are merged, CR-37 has named the hardware rows and prices, and EP-Builds-and-Guide ST-06 gives the step view.
 
 ## Acceptance criteria
-1. **ST-02.AC1** Given CF-GC-01, when configured, then the steps are the 20 in requirement 1, in order, with those phases and people, and every step passes the shared step check (CR-21).
-2. **ST-02.AC2** Given CF-GC-02 (one lid), then the steps are 18: "Cut the rafters" and "Fit the rafters" are absent, and no caption names C, D or S.
-3. **ST-02.AC3** Given CF-GC-01, then step 2's caption reads "Cut 2 back corner posts (A) at 27 5/8" and 2 front corner posts (B) at 11". Cut 1 back joint post (C) at 26 5/8" and 1 front joint post (D) at 10 1/4" to the long point, each with its top mitered 20 degrees." (singular where the count is 1).
-4. **ST-02.AC4** Given CF-GC-06 (top course not shared), then step 3's caption has no ripped board (G) and step 9's names no G.
+1. **ST-02.AC1** Given FR-GC-01, when configured, then the steps are the 20 in requirement 1, in order, with those phases and people, and every step passes the shared step check (CR-21).
+2. **ST-02.AC2** Given FR-GC-02 (one lid), then the steps are 18: "Cut the rafters" and "Fit the rafters" are absent, and no caption names C, D or S.
+3. **ST-02.AC3** Given FR-GC-01, then step 2's caption reads "Cut 2 back corner posts (A) at 27 5/8" and 2 front corner posts (B) at 11". Cut 1 back joint post (C) at 26 5/8" and 1 front joint post (D) at 10 1/4" to the long point, each with its top mitered 20 degrees." (singular where the count is 1).
+4. **ST-02.AC4** Given FR-GC-06 (top course not shared), then step 3's caption has no ripped board (G) and step 9's names no G.
 5. **ST-02.AC5** Given every `ok` case, then for each hardware code the counts named in the steps add up to its line, and the lines equal `expected.hardwareLines` (counts, and lengths within 0.01).
-6. **ST-02.AC6** Given CF-GC-01, then every step has a view direction, steps 13, 19 and 20 have those in requirement 4, and the rest have the default.
+6. **ST-02.AC6** Given FR-GC-01, then every step has a view direction, steps 13, 19 and 20 have those in requirement 4, and the rest have the default.
 7. **ST-02.AC7** Given every `ok` case, then no caption, check or caution holds `[TBD]`, a non-ASCII character, a check or caution of more than two sentences, or "repeat for the rest" without a count.
-8. **ST-02.AC8** Given the plan detail, then `shortName`, tools (with `use`), finishing and questions are present, and `assembly` covers every letter of CF-GC-01 exactly once.
+8. **ST-02.AC8** Given the plan detail, then `shortName`, tools (with `use`), finishing and questions are present, and `assembly` covers every letter of FR-GC-01 exactly once.
 9. **ST-02.AC9** Given step 18, then its caption holds no number taken from the build's inputs.
 
 ## Questions

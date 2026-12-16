@@ -6,7 +6,7 @@
 | Plan | `cold-frame@1` · Paid ($10) · hidden on the live site until 1.0 (EP-Plan-Engine CR-20) |
 | Release | 0.6.0 |
 | Agents | Back end |
-| Key | `CF` |
+| Key | `FR` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model `c1x-research/concept-models/src/models/cold-frame.js`, revised plan page board `ColdFrame.dc.html` |
 
 ## Why
@@ -23,13 +23,13 @@ The cold frame is a cedar box with sloped, hinged polycarbonate lids that sits o
 ## Non-goals
 - Any `web/` change. The open and close control, the Clear look and the step player are EP-Model-Viewer and EP-Builds-and-Guide.
 - The shared engine changes the plan needs (turn about any axis, the taper cut note, the Clear look, the outdoor stock and price rows): they are 0.6 engine cards, listed under What it builds on.
-- A frame on the ground without a bed, a bed height input, a taller front, other glazing, an automatic opener as a part (CF-D25).
+- A frame on the ground without a bed, a bed height input, a taller front, other glazing, an automatic opener as a part (FR-D25).
 - Checkout, the free sample step's lock, and hiding cut sizes from an unpaid visitor (0.7).
 - Cutting diagrams and board or sheet counts (EP-Cut-Optimizer).
 
 ## Anti-goals
 - A lid that seats on nothing at a joint, or glazing with its flutes running across the slope (water would sit in them).
-- Any cold frame knowledge outside `Plans.Core`'s cold frame folder (and its tests and seed rows).
+- Any cold frame knowledge outside `Plans.Core`'s cold frame folder (and its tests; its stock rows are EP-Plan-Engine CR-37's).
 - Any snow, wind or load rating.
 
 ## What it builds on
@@ -37,14 +37,14 @@ The cold frame is a cedar box with sloped, hinged polycarbonate lids that sits o
 - **EP-Plan-Engine 0.6:** CR-29 (angled cuts, with the "Taper one edge" note the dev review adds), CR-30 (context and hardware parts, the Clear look), CR-31 (one pivot per moving part, generated in its rest pose), CR-36 (one turn about any of a part's three axes), CR-37 (stock and price rows for the 0.6 plans: this plan's rows are listed in ST-01 requirement 3), CR-27 (plan content), EP-Builds-and-Guide ST-06 (exploded offsets and step views), EP-Cut-Optimizer ST-02 (sheet layout that never turns the glazing).
 - **The fold-down bench and tote wall** as the pattern for a plan epic.
 
-## Gate CF-G1 (before any story starts)
+## Gate FR-G1 (before any story starts)
 Robert can change any row in [decisions.md](decisions.md) or any `proposed` case in [golden-cases.json](golden-cases.json); he asked for high-level calls only, so Claude's calls stand unless he does. The shared 0.6 engine cards named above must give this plan the turn, taper, Clear look and stock it needs; ST-01 goes to Ready once they are written.
 
 ## Stories
 
 | ID | Title | Agent | Size | Status |
 |---|---|---|---|---|
-| [ST-01](ST-01_Inputs-generator-and-golden-cases.md) | Cold frame inputs, generator and golden cases | Back end | L | Backlog (after Gate CF-G1 and the 0.6 engine CRs) |
+| [ST-01](ST-01_Inputs-generator-and-golden-cases.md) | Cold frame inputs, generator and golden cases | Back end | L | Backlog (after Gate FR-G1 and the 0.6 engine CRs) |
 | [ST-02](ST-02_Build-steps.md) | Cold frame build steps and plan content | Back end | M | Backlog (after ST-01) |
 
 ## Release

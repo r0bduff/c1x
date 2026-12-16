@@ -3,16 +3,16 @@
   "plan": "cold-frame@1",
   "notes": [
     "All lengths in decimal inches, rounded to 4 places (compare within 0.001). Every case is proposed: Robert has not signed any of them off. Agents must not change expected values.",
-    "Computed by c1x-research/cold-frame/golden.py, which follows the concept model cold-frame.js generate() with the CF-D rules in decisions.md (joint posts and rafters, square-cut corner posts, side boards cut to their finished shape, pull and prop stick sizes, hardware rules). Values were copied from its output, not retyped.",
-    "cutList: one entry per part number, role cut, in letter order. Side boards for courses 1 and 2 are always full rectangles and share S-01; every higher course has its own part number S-03 to S-09 (CF-D13). outline gives a shaped side board's finished face as (u, v) points: u along the board from its back end, v up from its bottom edge.",
+    "Computed by c1x-research/cold-frame/golden.py, which follows the concept model cold-frame.js generate() with the FR-D rules in decisions.md (joint posts and rafters, square-cut corner posts, side boards cut to their finished shape, pull and prop stick sizes, hardware rules). Values were copied from its output, not retyped.",
+    "cutList: one entry per part number, role cut, in letter order. Side boards for courses 1 and 2 are always full rectangles and share S-01; every higher course has its own part number S-03 to S-09 (FR-D14). outline gives a shaped side board's finished face as (u, v) points: u along the board from its back end, v up from its bottom edge.",
     "cutNote is the wording this plan expects. The 'Taper one edge from A to B' and 'to a point' wording waits on the shared taper cut (EP-Plan-Engine, dev review A); the outline is the check that does not depend on wording.",
-    "hardwareLines: count is a number of pieces; lengthIn is a total length the shopping list turns into rolls (CF-D24). Codes are placeholders until the 0.6 stock and price seed card (EP-Plan-Engine CR-37) names them.",
+    "hardwareLines: quantity and unit as the plan returns them (HardwareItem): pieces (each), or whole feet rounded up for tape and weatherstrip, which the shopping list turns into rolls by the row's box size (FR-D24). Codes are the rows in EP-Plan-Engine CR-37.",
     "checks.courses: each back course's bottom and top, measured up from the top of the bed. checks.lidFrontBottomEdge: the closed lid's front bottom edge, in world z and y. lidOpenAngle: the open pose's turn from closed, in degrees about +X (negative lifts the front).",
-    "Not in any case yet: part positions beyond the checks listed, the open-pose clearance numbers (a plan test, CF-D10), and the glazing sheet count (the sheet layout's job, EP-Cut-Optimizer ST-02)."
+    "Not in any case yet: part positions beyond the checks listed, the open-pose clearance numbers (a plan test, FR-D10), and the glazing sheet count (the sheet layout's job, EP-Cut-Optimizer ST-02)."
   ],
   "cases": [
     {
-      "id": "CF-GC-01",
+      "id": "FR-GC-01",
       "status": "proposed",
       "tier": "common",
       "description": "Default (first preset): a 4 x 8 bed, two lids, 20 deg.",
@@ -81,7 +81,7 @@
             "partNumber": "P-01",
             "letter": "A",
             "name": "Back corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 27.6516,
             "width": 1.5,
@@ -91,7 +91,7 @@
             "partNumber": "P-02",
             "letter": "B",
             "name": "Front corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 11.0,
             "width": 1.5,
@@ -101,7 +101,7 @@
             "partNumber": "P-03",
             "letter": "C",
             "name": "Back joint post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 1,
             "length": 26.6013,
             "width": 1.5,
@@ -112,7 +112,7 @@
             "partNumber": "P-04",
             "letter": "D",
             "name": "Front joint post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 1,
             "length": 10.2227,
             "width": 1.5,
@@ -123,7 +123,7 @@
             "partNumber": "F-01",
             "letter": "E",
             "name": "Front board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 96.0,
             "width": 5.5,
@@ -133,7 +133,7 @@
             "partNumber": "B-01",
             "letter": "F",
             "name": "Back board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 96.0,
             "width": 5.5,
@@ -143,7 +143,7 @@
             "partNumber": "B-02",
             "letter": "G",
             "name": "Back board, ripped",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 96.0,
             "width": 3.2353,
@@ -154,7 +154,7 @@
             "partNumber": "B-03",
             "letter": "H",
             "name": "Back board, top",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 96.0,
             "width": 3.2353,
@@ -165,7 +165,7 @@
             "partNumber": "S-01",
             "letter": "J",
             "name": "Side board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 46.5,
             "width": 5.5,
@@ -175,7 +175,7 @@
             "partNumber": "S-03",
             "letter": "K",
             "name": "Side board, course 3",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 46.5,
             "width": 5.5,
@@ -208,7 +208,7 @@
             "partNumber": "S-04",
             "letter": "L",
             "name": "Side board, course 4",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 32.1389,
             "width": 5.5,
@@ -237,7 +237,7 @@
             "partNumber": "S-05",
             "letter": "M",
             "name": "Side board, course 5",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 17.0277,
             "width": 3.2353,
@@ -266,7 +266,7 @@
             "partNumber": "S-06",
             "letter": "N",
             "name": "Side board, course 6",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 8.1389,
             "width": 2.9623,
@@ -291,7 +291,7 @@
             "partNumber": "R-01",
             "letter": "S",
             "name": "Rafter",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 1,
             "length": 50.0302,
             "width": 1.5,
@@ -302,7 +302,7 @@
             "partNumber": "L-01",
             "letter": "T",
             "name": "Lid rail",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 4,
             "length": 47.875,
             "width": 1.5,
@@ -312,7 +312,7 @@
             "partNumber": "L-02",
             "letter": "U",
             "name": "Lid stile",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 6,
             "length": 49.0805,
             "width": 1.5,
@@ -333,7 +333,7 @@
             "partNumber": "K-01",
             "letter": "W",
             "name": "Lid pull",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 2,
             "length": 6.0,
             "width": 1.5,
@@ -343,7 +343,7 @@
             "partNumber": "K-02",
             "letter": "X",
             "name": "Prop stick",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 2,
             "length": 16.0,
             "width": 1.5,
@@ -353,54 +353,60 @@
         ],
         "hardwareLines": [
           {
-            "code": "screw-ext-1-5-8",
-            "count": 84
+            "code": "exterior-screw",
+            "quantity": 84,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-2-1-2",
-            "count": 2
+            "code": "exterior-screw-3in",
+            "quantity": 14,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-3",
-            "count": 12
+            "code": "glazing-screw",
+            "quantity": 44,
+            "unit": "each"
           },
           {
-            "code": "screw-polycarb-1-1-4",
-            "count": 44
+            "code": "strap-hinge",
+            "quantity": 4,
+            "unit": "each"
           },
           {
-            "code": "t-hinge-4",
-            "count": 4
+            "code": "tie-plate",
+            "quantity": 10,
+            "unit": "each"
           },
           {
-            "code": "tie-plate-galv",
-            "count": 10
+            "code": "exterior-screw-3-4in",
+            "quantity": 40,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-1-1-4",
-            "count": 40
+            "code": "glazing-tape-solid",
+            "quantity": 8,
+            "unit": "ft"
           },
           {
-            "code": "tape-polycarb-solid",
-            "lengthIn": 95.75
-          },
-          {
-            "code": "tape-polycarb-vented",
-            "lengthIn": 95.75
+            "code": "glazing-tape-vented",
+            "quantity": 8,
+            "unit": "ft"
           },
           {
             "code": "foam-weatherstrip",
-            "lengthIn": 340.4528
+            "quantity": 29,
+            "unit": "ft"
           },
           {
-            "code": "glue-exterior",
-            "count": 1
+            "code": "wood-glue",
+            "quantity": 1,
+            "unit": "each"
           }
         ]
       }
     },
     {
-      "id": "CF-GC-02",
+      "id": "FR-GC-02",
       "status": "proposed",
       "tier": "common",
       "description": "Second preset: a 4 x 4 bed, one lid, 30 deg. The lid is exactly one sheet wide.",
@@ -475,7 +481,7 @@
             "partNumber": "P-01",
             "letter": "A",
             "name": "Back corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 37.4138,
             "width": 1.5,
@@ -485,7 +491,7 @@
             "partNumber": "P-02",
             "letter": "B",
             "name": "Front corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 11.0,
             "width": 1.5,
@@ -495,7 +501,7 @@
             "partNumber": "F-01",
             "letter": "E",
             "name": "Front board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 48.0,
             "width": 5.5,
@@ -505,7 +511,7 @@
             "partNumber": "B-01",
             "letter": "F",
             "name": "Back board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 6,
             "length": 48.0,
             "width": 5.5,
@@ -515,7 +521,7 @@
             "partNumber": "B-02",
             "letter": "G",
             "name": "Back board, ripped",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 48.0,
             "width": 2.8564,
@@ -526,7 +532,7 @@
             "partNumber": "B-03",
             "letter": "H",
             "name": "Back board, top",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 48.0,
             "width": 2.8564,
@@ -537,7 +543,7 @@
             "partNumber": "S-01",
             "letter": "J",
             "name": "Side board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 46.5,
             "width": 5.5,
@@ -547,7 +553,7 @@
             "partNumber": "S-03",
             "letter": "K",
             "name": "Side board, course 3",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 46.5,
             "width": 5.5,
@@ -580,7 +586,7 @@
             "partNumber": "S-04",
             "letter": "L",
             "name": "Side board, course 4",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 37.7237,
             "width": 5.5,
@@ -609,7 +615,7 @@
             "partNumber": "S-05",
             "letter": "M",
             "name": "Side board, course 5",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 28.1974,
             "width": 5.5,
@@ -638,7 +644,7 @@
             "partNumber": "S-06",
             "letter": "N",
             "name": "Side board, course 6",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 18.6712,
             "width": 5.5,
@@ -667,7 +673,7 @@
             "partNumber": "S-07",
             "letter": "P",
             "name": "Side board, course 7",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 9.1449,
             "width": 2.8564,
@@ -696,7 +702,7 @@
             "partNumber": "S-08",
             "letter": "Q",
             "name": "Side board, course 8",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 4.1974,
             "width": 2.4234,
@@ -721,7 +727,7 @@
             "partNumber": "L-01",
             "letter": "T",
             "name": "Lid rail",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 48.0,
             "width": 1.5,
@@ -731,7 +737,7 @@
             "partNumber": "L-02",
             "letter": "U",
             "name": "Lid stile",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 3,
             "length": 53.4256,
             "width": 1.5,
@@ -752,7 +758,7 @@
             "partNumber": "K-01",
             "letter": "W",
             "name": "Lid pull",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 1,
             "length": 6.0,
             "width": 1.5,
@@ -762,7 +768,7 @@
             "partNumber": "K-02",
             "letter": "X",
             "name": "Prop stick",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 1,
             "length": 16.0,
             "width": 1.5,
@@ -772,54 +778,60 @@
         ],
         "hardwareLines": [
           {
-            "code": "screw-ext-1-5-8",
-            "count": 82
+            "code": "exterior-screw",
+            "quantity": 82,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-2-1-2",
-            "count": 0
+            "code": "exterior-screw-3in",
+            "quantity": 6,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-3",
-            "count": 6
+            "code": "glazing-screw",
+            "quantity": 22,
+            "unit": "each"
           },
           {
-            "code": "screw-polycarb-1-1-4",
-            "count": 22
+            "code": "strap-hinge",
+            "quantity": 2,
+            "unit": "each"
           },
           {
-            "code": "t-hinge-4",
-            "count": 2
+            "code": "tie-plate",
+            "quantity": 8,
+            "unit": "each"
           },
           {
-            "code": "tie-plate-galv",
-            "count": 8
+            "code": "exterior-screw-3-4in",
+            "quantity": 32,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-1-1-4",
-            "count": 32
+            "code": "glazing-tape-solid",
+            "quantity": 4,
+            "unit": "ft"
           },
           {
-            "code": "tape-polycarb-solid",
-            "lengthIn": 48.0
-          },
-          {
-            "code": "tape-polycarb-vented",
-            "lengthIn": 48.0
+            "code": "glazing-tape-vented",
+            "quantity": 4,
+            "unit": "ft"
           },
           {
             "code": "foam-weatherstrip",
-            "lengthIn": 203.3872
+            "quantity": 17,
+            "unit": "ft"
           },
           {
-            "code": "glue-exterior",
-            "count": 1
+            "code": "wood-glue",
+            "quantity": 1,
+            "unit": "each"
           }
         ]
       }
     },
     {
-      "id": "CF-GC-03",
+      "id": "FR-GC-03",
       "status": "proposed",
       "tier": "edge",
       "description": "Smallest frame: every input at its minimum.",
@@ -878,7 +890,7 @@
             "partNumber": "P-01",
             "letter": "A",
             "name": "Back corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 16.8279,
             "width": 1.5,
@@ -888,7 +900,7 @@
             "partNumber": "P-02",
             "letter": "B",
             "name": "Front corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 11.0,
             "width": 1.5,
@@ -898,7 +910,7 @@
             "partNumber": "F-01",
             "letter": "E",
             "name": "Front board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 24.0,
             "width": 5.5,
@@ -908,7 +920,7 @@
             "partNumber": "B-01",
             "letter": "F",
             "name": "Back board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 24.0,
             "width": 5.5,
@@ -918,7 +930,7 @@
             "partNumber": "B-02",
             "letter": "G",
             "name": "Back board, ripped",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 24.0,
             "width": 3.2154,
@@ -929,7 +941,7 @@
             "partNumber": "B-03",
             "letter": "H",
             "name": "Back board, top",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 24.0,
             "width": 3.2154,
@@ -940,7 +952,7 @@
             "partNumber": "S-01",
             "letter": "J",
             "name": "Side board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 22.5,
             "width": 5.5,
@@ -950,7 +962,7 @@
             "partNumber": "S-03",
             "letter": "K",
             "name": "Side board, course 3",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 22.5,
             "width": 3.2154,
@@ -983,7 +995,7 @@
             "partNumber": "S-04",
             "letter": "L",
             "name": "Side board, course 4",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 11.25,
             "width": 3.0144,
@@ -1008,7 +1020,7 @@
             "partNumber": "L-01",
             "letter": "T",
             "name": "Lid rail",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 24.0,
             "width": 1.5,
@@ -1018,7 +1030,7 @@
             "partNumber": "L-02",
             "letter": "U",
             "name": "Lid stile",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 22.8466,
             "width": 1.5,
@@ -1039,7 +1051,7 @@
             "partNumber": "K-01",
             "letter": "W",
             "name": "Lid pull",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 1,
             "length": 6.0,
             "width": 1.5,
@@ -1049,7 +1061,7 @@
             "partNumber": "K-02",
             "letter": "X",
             "name": "Prop stick",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 1,
             "length": 16.0,
             "width": 1.5,
@@ -1059,54 +1071,60 @@
         ],
         "hardwareLines": [
           {
-            "code": "screw-ext-1-5-8",
-            "count": 50
+            "code": "exterior-screw",
+            "quantity": 50,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-2-1-2",
-            "count": 0
+            "code": "exterior-screw-3in",
+            "quantity": 4,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-3",
-            "count": 4
+            "code": "glazing-screw",
+            "quantity": 8,
+            "unit": "each"
           },
           {
-            "code": "screw-polycarb-1-1-4",
-            "count": 8
+            "code": "strap-hinge",
+            "quantity": 2,
+            "unit": "each"
           },
           {
-            "code": "t-hinge-4",
-            "count": 2
+            "code": "tie-plate",
+            "quantity": 8,
+            "unit": "each"
           },
           {
-            "code": "tie-plate-galv",
-            "count": 8
+            "code": "exterior-screw-3-4in",
+            "quantity": 32,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-1-1-4",
-            "count": 32
+            "code": "glazing-tape-solid",
+            "quantity": 2,
+            "unit": "ft"
           },
           {
-            "code": "tape-polycarb-solid",
-            "lengthIn": 24.0
-          },
-          {
-            "code": "tape-polycarb-vented",
-            "lengthIn": 24.0
+            "code": "glazing-tape-vented",
+            "quantity": 2,
+            "unit": "ft"
           },
           {
             "code": "foam-weatherstrip",
-            "lengthIn": 94.5874
+            "quantity": 8,
+            "unit": "ft"
           },
           {
-            "code": "glue-exterior",
-            "count": 1
+            "code": "wood-glue",
+            "quantity": 1,
+            "unit": "each"
           }
         ]
       }
     },
     {
-      "id": "CF-GC-04",
+      "id": "FR-GC-04",
       "status": "proposed",
       "tier": "edge",
       "description": "Largest and steepest: 96 x 48, 35 deg, four lids (nine back courses).",
@@ -1189,7 +1207,7 @@
             "partNumber": "P-01",
             "letter": "A",
             "name": "Back corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 43.0345,
             "width": 1.5,
@@ -1199,7 +1217,7 @@
             "partNumber": "P-02",
             "letter": "B",
             "name": "Front corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 11.0,
             "width": 1.5,
@@ -1209,7 +1227,7 @@
             "partNumber": "P-03",
             "letter": "C",
             "name": "Back joint post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 3,
             "length": 42.2536,
             "width": 1.5,
@@ -1220,7 +1238,7 @@
             "partNumber": "P-04",
             "letter": "D",
             "name": "Front joint post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 3,
             "length": 10.7443,
             "width": 1.5,
@@ -1231,7 +1249,7 @@
             "partNumber": "F-01",
             "letter": "E",
             "name": "Front board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 96.0,
             "width": 5.5,
@@ -1241,7 +1259,7 @@
             "partNumber": "B-01",
             "letter": "F",
             "name": "Back board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 7,
             "length": 96.0,
             "width": 5.5,
@@ -1251,7 +1269,7 @@
             "partNumber": "B-02",
             "letter": "G",
             "name": "Back board, ripped",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 96.0,
             "width": 3.055,
@@ -1262,7 +1280,7 @@
             "partNumber": "B-03",
             "letter": "H",
             "name": "Back board, top",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 96.0,
             "width": 3.055,
@@ -1273,7 +1291,7 @@
             "partNumber": "S-01",
             "letter": "J",
             "name": "Side board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 46.5,
             "width": 5.5,
@@ -1283,7 +1301,7 @@
             "partNumber": "S-03",
             "letter": "K",
             "name": "Side board, course 3",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 46.5,
             "width": 5.5,
@@ -1316,7 +1334,7 @@
             "partNumber": "S-04",
             "letter": "L",
             "name": "Side board, course 4",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 39.3952,
             "width": 5.5,
@@ -1345,7 +1363,7 @@
             "partNumber": "S-05",
             "letter": "M",
             "name": "Side board, course 5",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 31.5404,
             "width": 5.5,
@@ -1374,7 +1392,7 @@
             "partNumber": "S-06",
             "letter": "N",
             "name": "Side board, course 6",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 23.6856,
             "width": 5.5,
@@ -1403,7 +1421,7 @@
             "partNumber": "S-07",
             "letter": "P",
             "name": "Side board, course 7",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 15.8307,
             "width": 5.5,
@@ -1432,7 +1450,7 @@
             "partNumber": "S-08",
             "letter": "Q",
             "name": "Side board, course 8",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 7.9759,
             "width": 3.055,
@@ -1461,7 +1479,7 @@
             "partNumber": "S-09",
             "letter": "R",
             "name": "Side board, course 9",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 3.613,
             "width": 2.5298,
@@ -1486,7 +1504,7 @@
             "partNumber": "R-01",
             "letter": "S",
             "name": "Rafter",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 3,
             "length": 57.8163,
             "width": 1.5,
@@ -1497,7 +1515,7 @@
             "partNumber": "L-01",
             "letter": "T",
             "name": "Lid rail",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 8,
             "length": 23.8125,
             "width": 1.5,
@@ -1507,7 +1525,7 @@
             "partNumber": "L-02",
             "letter": "U",
             "name": "Lid stile",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 8,
             "length": 56.5972,
             "width": 1.5,
@@ -1528,7 +1546,7 @@
             "partNumber": "K-01",
             "letter": "W",
             "name": "Lid pull",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 4,
             "length": 6.0,
             "width": 1.5,
@@ -1538,7 +1556,7 @@
             "partNumber": "K-02",
             "letter": "X",
             "name": "Prop stick",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 4,
             "length": 16.0,
             "width": 1.5,
@@ -1548,54 +1566,60 @@
         ],
         "hardwareLines": [
           {
-            "code": "screw-ext-1-5-8",
-            "count": 162
+            "code": "exterior-screw",
+            "quantity": 162,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-2-1-2",
-            "count": 6
+            "code": "exterior-screw-3in",
+            "quantity": 22,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-3",
-            "count": 16
+            "code": "glazing-screw",
+            "quantity": 56,
+            "unit": "each"
           },
           {
-            "code": "screw-polycarb-1-1-4",
-            "count": 56
+            "code": "strap-hinge",
+            "quantity": 8,
+            "unit": "each"
           },
           {
-            "code": "t-hinge-4",
-            "count": 8
+            "code": "tie-plate",
+            "quantity": 10,
+            "unit": "each"
           },
           {
-            "code": "tie-plate-galv",
-            "count": 10
+            "code": "exterior-screw-3-4in",
+            "quantity": 40,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-1-1-4",
-            "count": 40
+            "code": "glazing-tape-solid",
+            "quantity": 8,
+            "unit": "ft"
           },
           {
-            "code": "tape-polycarb-solid",
-            "lengthIn": 95.25
-          },
-          {
-            "code": "tape-polycarb-vented",
-            "lengthIn": 95.25
+            "code": "glazing-tape-vented",
+            "quantity": 8,
+            "unit": "ft"
           },
           {
             "code": "foam-weatherstrip",
-            "lengthIn": 475.8301
+            "quantity": 40,
+            "unit": "ft"
           },
           {
-            "code": "glue-exterior",
-            "count": 1
+            "code": "wood-glue",
+            "quantity": 1,
+            "unit": "each"
           }
         ]
       }
     },
     {
-      "id": "CF-GC-05",
+      "id": "FR-GC-05",
       "status": "proposed",
       "tier": "common",
       "description": "A 3 x 6 bed with three lids at 25 deg.",
@@ -1665,7 +1689,7 @@
             "partNumber": "P-01",
             "letter": "A",
             "name": "Back corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 26.7379,
             "width": 1.5,
@@ -1675,7 +1699,7 @@
             "partNumber": "P-02",
             "letter": "B",
             "name": "Front corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 11.0,
             "width": 1.5,
@@ -1685,7 +1709,7 @@
             "partNumber": "P-03",
             "letter": "C",
             "name": "Back joint post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 25.7823,
             "width": 1.5,
@@ -1696,7 +1720,7 @@
             "partNumber": "P-04",
             "letter": "D",
             "name": "Front joint post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 10.3941,
             "width": 1.5,
@@ -1707,7 +1731,7 @@
             "partNumber": "F-01",
             "letter": "E",
             "name": "Front board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 72.0,
             "width": 5.5,
@@ -1717,7 +1741,7 @@
             "partNumber": "B-01",
             "letter": "F",
             "name": "Back board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 72.0,
             "width": 5.5,
@@ -1727,7 +1751,7 @@
             "partNumber": "B-02",
             "letter": "G",
             "name": "Back board, ripped",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 72.0,
             "width": 2.8935,
@@ -1738,7 +1762,7 @@
             "partNumber": "B-03",
             "letter": "H",
             "name": "Back board, top",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 72.0,
             "width": 2.8935,
@@ -1749,7 +1773,7 @@
             "partNumber": "S-01",
             "letter": "J",
             "name": "Side board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 34.5,
             "width": 5.5,
@@ -1759,7 +1783,7 @@
             "partNumber": "S-03",
             "letter": "K",
             "name": "Side board, course 3",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 34.5,
             "width": 5.5,
@@ -1792,7 +1816,7 @@
             "partNumber": "S-04",
             "letter": "L",
             "name": "Side board, course 4",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 23.4552,
             "width": 5.5,
@@ -1821,7 +1845,7 @@
             "partNumber": "S-05",
             "letter": "M",
             "name": "Side board, course 5",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 11.6604,
             "width": 2.8935,
@@ -1850,7 +1874,7 @@
             "partNumber": "S-06",
             "letter": "N",
             "name": "Side board, course 6",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 5.4552,
             "width": 2.5438,
@@ -1875,7 +1899,7 @@
             "partNumber": "R-01",
             "letter": "S",
             "name": "Rafter",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 38.766,
             "width": 1.5,
@@ -1886,7 +1910,7 @@
             "partNumber": "L-01",
             "letter": "T",
             "name": "Lid rail",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 6,
             "length": 23.8333,
             "width": 1.5,
@@ -1896,7 +1920,7 @@
             "partNumber": "L-02",
             "letter": "U",
             "name": "Lid stile",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 6,
             "length": 37.7216,
             "width": 1.5,
@@ -1917,7 +1941,7 @@
             "partNumber": "K-01",
             "letter": "W",
             "name": "Lid pull",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 3,
             "length": 6.0,
             "width": 1.5,
@@ -1927,7 +1951,7 @@
             "partNumber": "K-02",
             "letter": "X",
             "name": "Prop stick",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 3,
             "length": 16.0,
             "width": 1.5,
@@ -1937,54 +1961,60 @@
         ],
         "hardwareLines": [
           {
-            "code": "screw-ext-1-5-8",
-            "count": 102
+            "code": "exterior-screw",
+            "quantity": 102,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-2-1-2",
-            "count": 4
+            "code": "exterior-screw-3in",
+            "quantity": 16,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-3",
-            "count": 12
+            "code": "glazing-screw",
+            "quantity": 36,
+            "unit": "each"
           },
           {
-            "code": "screw-polycarb-1-1-4",
-            "count": 36
+            "code": "strap-hinge",
+            "quantity": 6,
+            "unit": "each"
           },
           {
-            "code": "t-hinge-4",
-            "count": 6
+            "code": "tie-plate",
+            "quantity": 10,
+            "unit": "each"
           },
           {
-            "code": "tie-plate-galv",
-            "count": 10
+            "code": "exterior-screw-3-4in",
+            "quantity": 40,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-1-1-4",
-            "count": 40
+            "code": "glazing-tape-solid",
+            "quantity": 6,
+            "unit": "ft"
           },
           {
-            "code": "tape-polycarb-solid",
-            "lengthIn": 71.5
-          },
-          {
-            "code": "tape-polycarb-vented",
-            "lengthIn": 71.5
+            "code": "glazing-tape-vented",
+            "quantity": 6,
+            "unit": "ft"
           },
           {
             "code": "foam-weatherstrip",
-            "lengthIn": 296.2662
+            "quantity": 25,
+            "unit": "ft"
           },
           {
-            "code": "glue-exterior",
-            "count": 1
+            "code": "wood-glue",
+            "quantity": 1,
+            "unit": "each"
           }
         ]
       }
     },
     {
-      "id": "CF-GC-06",
+      "id": "FR-GC-06",
       "status": "proposed",
       "tier": "edge",
       "description": "Top course ripped but not shared (its rest is 2 in or more).",
@@ -2049,7 +2079,7 @@
             "partNumber": "P-01",
             "letter": "A",
             "name": "Back corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 23.284,
             "width": 1.5,
@@ -2059,7 +2089,7 @@
             "partNumber": "P-02",
             "letter": "B",
             "name": "Front corner post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 2,
             "length": 11.0,
             "width": 1.5,
@@ -2069,7 +2099,7 @@
             "partNumber": "P-03",
             "letter": "C",
             "name": "Back joint post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 1,
             "length": 22.2337,
             "width": 1.5,
@@ -2080,7 +2110,7 @@
             "partNumber": "P-04",
             "letter": "D",
             "name": "Front joint post",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 1,
             "length": 10.2227,
             "width": 1.5,
@@ -2091,7 +2121,7 @@
             "partNumber": "F-01",
             "letter": "E",
             "name": "Front board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 72.0,
             "width": 5.5,
@@ -2101,7 +2131,7 @@
             "partNumber": "B-01",
             "letter": "F",
             "name": "Back board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 72.0,
             "width": 5.5,
@@ -2111,7 +2141,7 @@
             "partNumber": "B-03",
             "letter": "H",
             "name": "Back board, top",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 1,
             "length": 72.0,
             "width": 2.1029,
@@ -2122,7 +2152,7 @@
             "partNumber": "S-01",
             "letter": "J",
             "name": "Side board",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 4,
             "length": 34.5,
             "width": 5.5,
@@ -2132,7 +2162,7 @@
             "partNumber": "S-03",
             "letter": "K",
             "name": "Side board, course 3",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 34.5,
             "width": 5.5,
@@ -2165,7 +2195,7 @@
             "partNumber": "S-04",
             "letter": "L",
             "name": "Side board, course 4",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 20.1389,
             "width": 5.5,
@@ -2194,7 +2224,7 @@
             "partNumber": "S-05",
             "letter": "M",
             "name": "Side board, course 5",
-            "stock": "1x6-cedar",
+            "stock": "cedar-1x6",
             "qty": 2,
             "length": 5.0277,
             "width": 1.83,
@@ -2219,7 +2249,7 @@
             "partNumber": "R-01",
             "letter": "S",
             "name": "Rafter",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 1,
             "length": 37.2601,
             "width": 1.5,
@@ -2230,7 +2260,7 @@
             "partNumber": "L-01",
             "letter": "T",
             "name": "Lid rail",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 4,
             "length": 35.875,
             "width": 1.5,
@@ -2240,7 +2270,7 @@
             "partNumber": "L-02",
             "letter": "U",
             "name": "Lid stile",
-            "stock": "2x2-cedar",
+            "stock": "cedar-2x2",
             "qty": 4,
             "length": 36.3104,
             "width": 1.5,
@@ -2261,7 +2291,7 @@
             "partNumber": "K-01",
             "letter": "W",
             "name": "Lid pull",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 2,
             "length": 6.0,
             "width": 1.5,
@@ -2271,7 +2301,7 @@
             "partNumber": "K-02",
             "letter": "X",
             "name": "Prop stick",
-            "stock": "1x2-cedar",
+            "stock": "cedar-1x2",
             "qty": 2,
             "length": 16.0,
             "width": 1.5,
@@ -2281,54 +2311,60 @@
         ],
         "hardwareLines": [
           {
-            "code": "screw-ext-1-5-8",
-            "count": 74
+            "code": "exterior-screw",
+            "quantity": 74,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-2-1-2",
-            "count": 2
+            "code": "exterior-screw-3in",
+            "quantity": 10,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-3",
-            "count": 8
+            "code": "glazing-screw",
+            "quantity": 24,
+            "unit": "each"
           },
           {
-            "code": "screw-polycarb-1-1-4",
-            "count": 24
+            "code": "strap-hinge",
+            "quantity": 4,
+            "unit": "each"
           },
           {
-            "code": "t-hinge-4",
-            "count": 4
+            "code": "tie-plate",
+            "quantity": 10,
+            "unit": "each"
           },
           {
-            "code": "tie-plate-galv",
-            "count": 10
+            "code": "exterior-screw-3-4in",
+            "quantity": 40,
+            "unit": "each"
           },
           {
-            "code": "screw-ext-1-1-4",
-            "count": 40
+            "code": "glazing-tape-solid",
+            "quantity": 6,
+            "unit": "ft"
           },
           {
-            "code": "tape-polycarb-solid",
-            "lengthIn": 71.75
-          },
-          {
-            "code": "tape-polycarb-vented",
-            "lengthIn": 71.75
+            "code": "glazing-tape-vented",
+            "quantity": 6,
+            "unit": "ft"
           },
           {
             "code": "foam-weatherstrip",
-            "lengthIn": 254.1424
+            "quantity": 22,
+            "unit": "ft"
           },
           {
-            "code": "glue-exterior",
-            "count": 1
+            "code": "wood-glue",
+            "quantity": 1,
+            "unit": "each"
           }
         ]
       }
     },
     {
-      "id": "CF-GC-07",
+      "id": "FR-GC-07",
       "status": "proposed",
       "tier": "validation",
       "description": "One lid on an 8 ft bed: the lid is wider than a 48 in sheet.",
@@ -2350,7 +2386,7 @@
       }
     },
     {
-      "id": "CF-GC-08",
+      "id": "FR-GC-08",
       "status": "proposed",
       "tier": "validation",
       "description": "Two lids on a 3 ft bed: each lid is narrower than 18 in.",

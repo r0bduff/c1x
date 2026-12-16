@@ -41,16 +41,22 @@ This change is complete when every stock id and hardware code the three plans' S
 3. **Hardware items** (CR-25 shape: code, box size or none, price guess, Home Depot and Lowe's search links):
    | Code | What | Sold as | For |
    |---|---|---|---|
-   | `wood-glue` | Wood glue, 8 fl oz | bottle | power wall, workbench |
+   | `wood-glue` | Waterproof wood glue, 8 fl oz | bottle | power wall, workbench, cold frame (one glue suits indoors and out) |
    | `wood-screw-1-5-8in` | #8 × 1 5/8 in wood screws | box of 100 | power wall (PW-D26) |
    | `wood-screw-1-1-4in` | #8 × 1 1/4 in wood screws | box of 100 | power wall, workbench (FC-D25) |
    | `hardboard-screw` | #6 × 1 in flat-head wood screws | box of 100 | workbench top (FC-D23) |
    | `saw-bolt` | 5/16 × 3 in carriage bolts with washers and nuts | piece | workbench miter saw (FC-D25) |
-   | `exterior-screw` | #8 × 1 5/8 in exterior deck screws | box of 100 | cold frame box |
-   | `glazing-screw` | #10 × 1 in washer-head polycarbonate screws | box of 50 | cold frame glazing |
-   | `strap-hinge` | 6 in galvanized strap hinge | piece | cold frame lids |
-   | `glazing-tape` | Polycarbonate end tape, vented and solid | roll pair | cold frame glazing edges |
-   The screw sizes for the workbench and the cold frame are placeholders until each plan's ST-02 names its fasteners; a different size there replaces the row before this card is Ready (the coordinator passes it), so no row is seeded that no plan uses.
+   | `exterior-screw` | #8 × 1 5/8 in exterior screws | box of 100 | cold frame box (FR-D24) |
+   | `exterior-screw-3in` | #10 × 3 in exterior screws | box of 50 | cold frame rafters and lid frames (FR-D24) |
+   | `exterior-screw-3-4in` | #8 × 3/4 in exterior pan-head screws | box of 100 | cold frame tie plates (FR-D11) |
+   | `glazing-screw` | #10 × 1 1/4 in washer-head polycarbonate screws with EPDM washers | box of 50 | cold frame glazing (FR-D8) |
+   | `strap-hinge` | 4 in galvanized T-strap hinge, with screws | piece | cold frame lids (FR-D24) |
+   | `tie-plate` | Galvanized tie plate, about 3 × 5 in | piece | cold frame hold-down (FR-D11) |
+   | `glazing-tape-solid` | Solid polycarbonate end tape | roll | cold frame glazing top edges |
+   | `glazing-tape-vented` | Vented polycarbonate end tape | roll | cold frame glazing bottom edges |
+   | `foam-weatherstrip` | Closed-cell foam weatherstrip, 3/8 in wide | roll | cold frame lid seal (FR-D11) |
+   A row sold by the roll has its box size in feet, the length of the roll priced (for example 17 for a 17 ft roll of weatherstrip); a plan lists it in whole feet (unit `ft`), and the shopping list's box rounding turns those feet into rolls the same way it turns screws into boxes. The cold frame's codes and sizes are confirmed by its ST-02 (EP-Cold-Frame, 2026-12-16).
+   The screw sizes for the workbench are placeholders until its ST-02 names its fasteners; a different size there replaces the row before this card is Ready (the coordinator passes it), so no row is seeded that no plan uses.
 4. **Wall screw searches.** `wall-screw`'s Home Depot and Lowe's searches become "1/4 x 3 1/2 in flat head structural screws", since the power wall needs flat heads and they suit the tote wall too. This is a new price guess in the same migration, as CR-25 allows; its id, box size and price stay.
 5. **Prices.** Every new row has a price guess in cents and the date checked, like CR-25: guesses linked to the stores' searches, never quotes. Cedar and polycarbonate are priced per piece at 8 ft and per 4 × 8 sheet.
 6. **One migration.** All rows go in one migration, `ZeroSixStock`, after 0.5.0's. Nothing seeded before changes (a correction is a new row and a retired old row, as ReferenceSeed says).
