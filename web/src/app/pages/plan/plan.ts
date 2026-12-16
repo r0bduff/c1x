@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Location } from '@angular/common';
@@ -12,6 +12,7 @@ import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
 import { PlanSettings, defaultText } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
+import { WatchBuild } from '../../viewer/watch-build';
 import { NotFound } from '../not-found/not-found';
 
 type Values = Record<string, string>;
@@ -31,7 +32,7 @@ export const SETTLE_MS = 300;
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, Length, ShareLink, PartsViewer, PlanFigures, PlanSettings, NotFound],
+  imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, NotFound],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })
@@ -46,6 +47,8 @@ export class PlanPage {
     distinctUntilChanged((a, b) => a.id === b.id && a.query === b.query),
     map(({ id }) => id),
   );
+  /** The model, for the Watch it build button under it (CR-16). */
+  protected readonly viewer = viewChild(PartsViewer);
   /** Each change the person makes (and each "Try again"), with the values to send. */
   private readonly changes = new Subject<Values>();
 

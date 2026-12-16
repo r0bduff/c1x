@@ -88,6 +88,15 @@ h1 {
   overflow: hidden;
 }
 
+/* Watch it build (CR-16): the button under the model, its step words beside it or under it. */
+.watch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  margin-top: var(--space-16);
+}
+
 .frame-hint {
   position: absolute;
   left: var(--space-24);

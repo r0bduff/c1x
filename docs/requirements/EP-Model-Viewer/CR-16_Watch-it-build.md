@@ -63,4 +63,33 @@ This change is complete when the Home opener and the plan page each have a "Watc
 - The reduced-motion line: the design says "…shows the finished wall. Every step is under Build steps." Proposed for 0.5: "Reduced motion is on, so this shows the finished build.", with the pointer to the steps added in 0.6 when the build guide exists. Keep the design's words if you prefer.
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built** (all in `web/`)
+- `viewer/build-watch.ts` (new, no WebGL): `watchSteps` turns the response's steps and parts into the timeline (a step adds the parts whose own `step` is its number; each step lasts 0.9 s + 0.04 s a part up to 2.1 s, 1.1 s working only, 0.7 s with neither, after a 0.4 s lead; the parts leave the pile one after another across the step; each flies for 0.6 s). `pileFor` says where each moving part waits: cut parts lie flat (length along X, thickness up, any turn undone) in stacks of up to 8 on the floor in front of the build, in groups of like parts; reference parts keep their stance, stacked up to 70 in high, two stacks wide, beside the build on the right.
+- `viewer/model-stage.ts`: `watch(steps, now)`, `finish(now?)`, `watching` and `caption`. The per-part loop hands a moving part to `place`, which eases it from its place to the pile over the lead, holds it there, then flies it into place by its display hint (`drop` rises and lands, `slide-in` comes in from the front, `grow` stands up from lying flat). The parts of the step glow orange (a shared cloned material per original, like the hover glow), worked-on parts glow where they are. The camera's framing eases to the build plus the pile and back. A new build (`setParts`) ends play first, so kept parts morph from their places, not from the pile.
+- `viewer/parts-scene.ts`: `watch` and `endWatch`; while playing the dimension lines and their labels, the limit box and its labels are hidden, the hero's sway holds still, taps and hover do nothing; the canvas going off screen ends play; `TapTarget.caption` tells the viewer each caption and the end.
+- `viewer/parts-viewer.ts`: new `steps` input, `watching`, `caption` and `canWatch` signals and `toggleWatch()`. With reduced motion the press sets the line "Reduced motion is on, so this shows the finished build." and plays nothing. A new build (`parts`, `extent` or `steps` change) ends play.
+- `viewer/watch-build.ts` (new): the pill button and its caption, given the page's viewer. It shows only when `canWatch` (3D drawn, steps present), so no button in the empty state or the flat-drawing fallback. Its two parts join the page's flex row.
+- Home: the button sits in the figure caption's bar (the step words on the row above it, so they stay above the fold at 1280 × 800); the handle and its hint hide while playing (`visibility`, so nothing moves). Plan page: the button and caption under the model's frame. `api/models.ts` names `AssemblyStep`.
+
+**Decisions the story left open**
+- **Which parts a step adds.** The response's `partNumbers` repeat across steps (rails in "first pair" and "rest"), so a step adds the parts whose own `step` equals its number, which is exactly "two rails, then 38". Parts no step adds are never moved.
+- **Pile layout and hints.** The story says "cut parts stacked flat" and "reference parts beside it" but not the layout; the above is mine. How a hint shows on a move from the pile: `drop` arcs up 14 in, `slide-in` comes in 20 in from the front with a 3 in arc, `grow` stands up with a 4 in arc.
+- **Pressing during the load animation** shows every part at once (the pile) rather than waiting for the load to finish.
+- **Reduced-motion line** stays up until the build changes.
+- **Home layout.** The step words sit above the Fig. caption row: the opener is 860 px tall, so a row under the caption is below the fold of a 1280 × 800 screen.
+
+**Not done**
+- Req 11 (re-record `tote-wall-default.json`): not needed. The fixture on this branch already has CR-09's 15 steps with `phase`, `caption` and `worksOn` (the fixture tests that prove it matches the endpoint pass), so the tests use it as recorded.
+- Safari/iPhone untested (Chromium only, like ST-05).
+
+**Tests that prove each AC**
+- CR-16.AC1: `CR16_AC1 the caption reads Step 1 of 15…` (unit); `CR16_AC1 AC9 Home: pressing Watch it build shows step 1…` (browser, both sizes: caption, Skip button, handle and hint hidden, tap target at least 44 px).
+- CR-16.AC2: `CR16_AC2 by "Fit the first pair of rails" two rails are in place and the other rails still wait in the pile` (unit); `CR16_AC2 Home: play reaches the first pair of rails…` (browser).
+- CR-16.AC3: `CR16_AC3 skipping puts every part in place…` (unit); `CR16_AC3 AC9 Home: Skip to the end…` and `CR16_AC1 AC3 AC9 plan page: the dimension lines hide…` (browser).
+- CR-16.AC4: `CR16_AC4 after the last step the caption clears and the model looks as it did before play` (unit: parts, scale, camera). The user's rotation is never touched by play (the scene's turn is separate from the stage).
+- CR-16.AC5: the step count comes from the response (`CR16_AC8 plays its own steps with the right count…` uses a 5-step plan); `CR16_AC5 Home: the sway holds still while the build plays and carries on after it` (browser, on-screen movement of a waiting part).
+- CR-16.AC6: `CR16_AC6 plan page: changing a setting while it plays ends play and shows the new size` (browser); `CR16_AC6 a new build mid-play ends play…, and a pulled-out container is back in place` (unit).
+- CR-16.AC7: `CR16_AC7 with reduced motion nothing plays and no part moves` (unit); `CR16_AC7 AC9 Home …` and `CR16_AC7 AC9 plan page …` (browser: the line shows, no caption, no part moved).
+- CR-16.AC8: `CR16_AC8 plays its own steps…` and `CR16_AC8 cut parts wait flat on the floor, turned ones too…` on a made-up plan with parts turned about each axis.
+- CR-16.AC9: the browser tests above run in the phone (375 × 812, touch) and desktop (1280 × 800) projects. Timings: `CR16_AC1 a step lasts 0.9 s plus 0.04 s a part…`.

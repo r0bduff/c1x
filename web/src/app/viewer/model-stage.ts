@@ -6,7 +6,8 @@
  * No renderer here, so unit tests can step it frame by frame. Only parts-scene.ts imports this file.
  */
 import * as THREE from 'three';
-import type { Extent, Part } from '../api/models';
+import type { AssemblyStep, Extent, Part } from '../api/models';
+import { FLIGHT_SECONDS, LEAD_SECONDS, Placement, TAIL_SECONDS, WatchStep, pileFor, watchSteps } from './build-watch';
 import { Framing, blend, frameOf } from './framing';
 import { Look, Motion, buildPart, motionFor } from './part-shapes';
 
@@ -16,11 +17,17 @@ const CHANGE_SECONDS = 0.8; // a change: everything moving, arriving or fading, 
 const SLIDE_SECONDS = 0.4; // a container sliding out or back (ST-10)
 const SLIDE_SHARE = 2 / 3; // how far out, as a share of its depth (MV-D15)
 const HOVER_GLOW = 0xf47a3c; // --orange
+const STEP_GLOW = 0.4; // how strongly the parts of the current step glow while a build plays (CR-16)
+const LIFT: Record<Motion, number> = { grow: 4, drop: 14, 'slide-in': 3 }; // inches a part rises on its way into place
+const APPROACH = 20; // inches a sliding part comes in from the front
 
 const ease = (k: number) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
 
 interface OnStage {
   id: string;
+  part: Part;
+  /** While a build plays: where this part waits until its step. */
+  pile?: Placement;
   holder: THREE.Group;
   /** Where the finished part's holder sits. */
   home: THREE.Vector3;
@@ -82,6 +89,24 @@ export class ModelStage {
   private change?: { from: Framing; to: Framing; begin: number };
   /** The part under the pointer, with the materials to put back when it leaves. */
   private hovered?: { id: string; originals: Map<THREE.Mesh, THREE.Material> };
+  /** Watch it build (CR-16): the build is playing by its steps. */
+  private show?: {
+    steps: WatchStep[];
+    begin: number;
+    /** Seconds into play that each moving part leaves the pile. */
+    leaves: Map<string, number>;
+    /** The parts glowing now, with the materials to put back. */
+    lit: Map<string, Map<THREE.Mesh, THREE.Material>>;
+    glows: Map<THREE.Material, THREE.MeshStandardMaterial>;
+  };
+  private extent: Extent | null = null;
+  /** The caption for the step playing: empty before the first step and after play. */
+  caption = '';
+
+  /** True while a build plays. */
+  get watching(): boolean {
+    return !!this.show;
+  }
 
   /** `model` holds the parts. With `reduced` (reduced motion) every change lands in one frame. */
   constructor(
@@ -93,6 +118,8 @@ export class ModelStage {
   /** `now` is in milliseconds, as performance.now() gives. No parts or no extent clears the stage (MV-D5). */
   setParts(list: Part[], extent: Extent | null, now: number): void {
     this.unhover(); // the highlighted holders are about to be replaced
+    this.finish(); // a new build ends play, with every part back in place to morph from
+    this.extent = extent;
     if (list.length === 0 || !extent) return this.clear();
     const t = now / 1000;
     const first = this.reduced || this.parts.length === 0;
@@ -108,6 +135,7 @@ export class ModelStage {
       this.model.add(holder);
       const stage: OnStage = {
         id: part.id,
+        part,
         holder,
         home: holder.position.clone(),
         motion: motionFor(part),
@@ -163,6 +191,10 @@ export class ModelStage {
       const h = p.holder;
       const s = p.slide;
       s.now = s.from + (s.to - s.from) * ease((t - s.begin) / SLIDE_SECONDS);
+      if (this.show && p.pile) {
+        this.place(p, t - this.show.begin);
+        continue;
+      }
       if (p.from) {
         const e = this.reduced ? 1 : ease((t - p.begin) / CHANGE_SECONDS);
         if (e >= 1) {
@@ -193,6 +225,8 @@ export class ModelStage {
       }
     }
 
+    if (this.show) this.advance(t);
+
     const done = this.leaving.filter((l) => (t - l.begin) / CHANGE_SECONDS >= 1);
     for (const l of this.leaving) {
       const opacity = 1 - ease((t - l.begin) / CHANGE_SECONDS);
@@ -208,6 +242,121 @@ export class ModelStage {
       const e = ease((t - this.change.begin) / CHANGE_SECONDS);
       this.framing = e >= 1 ? this.change.to : blend(this.change.from, this.change.to, e);
       if (e >= 1) this.change = undefined;
+    }
+  }
+
+  /**
+   * Plays the build by its steps (CR-16): the parts a step adds wait in a pile on the floor, then each step lifts its
+   * parts into place with its caption, the parts it adds or works on glowing. False (nothing started) when no step adds
+   * a part, or with reduced motion. `now` is in milliseconds.
+   */
+  watch(steps: AssemblyStep[], now: number): boolean {
+    const extent = this.extent;
+    const movers = this.parts.filter((p) => steps.some((s) => s.number === p.part.step));
+    if (this.reduced || this.show || !extent || !this.framing || movers.length === 0) return false;
+    const t = now / 1000;
+    this.unhover();
+    this.pull(null, now); // a pulled-out container slides back while the pile forms
+    const moving = movers.map((p) => p.part);
+    const pile = pileFor(moving, extent);
+    const plan = watchSteps(steps, moving);
+    const leaves = new Map<string, number>();
+    plan.forEach((s) => s.added.forEach((a) => leaves.set(a.id, s.start + a.delay)));
+    movers.forEach((p) => (p.pile = pile.places.get(p.id)));
+    this.show = { steps: plan, begin: t, leaves, lit: new Map(), glows: new Map() };
+    this.caption = '';
+    // The camera takes in the pile as well as the build.
+    const size = { x: pile.max.x - pile.min.x, y: pile.max.y - pile.min.y, z: pile.max.z - pile.min.z };
+    this.change = { from: this.framing, to: frameOf({ ...extent, min: pile.min, size }), begin: t };
+    return true;
+  }
+
+  /** Ends play at once: every part in place, the glow off, the camera back on the build (eased when `now` is given). */
+  finish(now?: number): void {
+    const show = this.show;
+    if (!show) return;
+    this.unlight(new Set());
+    this.show = undefined;
+    this.caption = '';
+    show.glows.forEach((glow) => glow.dispose());
+    for (const p of this.parts) {
+      if (!p.pile) continue;
+      p.pile = undefined;
+      p.holder.visible = true;
+      p.holder.quaternion.identity();
+      p.holder.scale.set(1, 1, 1);
+      p.holder.position.copy(p.home);
+      p.holder.position.z += p.slide.now;
+    }
+    if (!this.extent) return;
+    if (this.framing && now !== undefined) this.change = { from: this.framing, to: frameOf(this.extent), begin: now / 1000 };
+    else {
+      this.framing = frameOf(this.extent);
+      this.change = undefined;
+    }
+  }
+
+  /** One part's place `seconds` into play: leaving its place for the pile, waiting there, then flying into place. */
+  private place(p: OnStage, seconds: number): void {
+    const h = p.holder;
+    const pile = p.pile!;
+    h.visible = true; // a part still arriving when play began shows too
+    h.scale.set(1, 1, 1);
+    const k = ease((seconds - this.show!.leaves.get(p.id)!) / FLIGHT_SECONDS);
+    const to = p.home.clone();
+    to.z += p.slide.now;
+    if (k <= 0) {
+      const e = ease(seconds / LEAD_SECONDS);
+      h.position.lerpVectors(to, pile.position, e);
+      h.quaternion.identity().slerp(pile.quaternion, e);
+      return;
+    }
+    h.position.lerpVectors(pile.position, to, k);
+    h.quaternion.slerpQuaternions(pile.quaternion, new THREE.Quaternion(), k);
+    h.position.y += Math.sin(Math.PI * k) * LIFT[p.motion];
+    if (p.motion === 'slide-in') h.position.z += (1 - k) * APPROACH;
+  }
+
+  /** The caption and glow for the step playing, and the end of play. */
+  private advance(t: number): void {
+    const show = this.show!;
+    const clock = t - show.begin;
+    const last = show.steps[show.steps.length - 1];
+    if (!last || clock >= last.end + TAIL_SECONDS) return this.finish(t * 1000);
+    const current = show.steps.filter((s) => clock >= s.start).pop();
+    this.caption = current?.caption ?? '';
+    const glowing = new Set(current && clock < current.end ? [...current.added.map((a) => a.id), ...current.works] : []);
+    this.unlight(glowing);
+    for (const id of glowing) if (!show.lit.has(id)) this.light(id);
+  }
+
+  /** Puts the highlight on one part, keeping the materials to put back. */
+  private light(id: string): void {
+    const show = this.show!;
+    const holder = this.holderOf(id);
+    if (!holder) return;
+    const originals = new Map<THREE.Mesh, THREE.Material>();
+    holder.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !(o.material instanceof THREE.MeshStandardMaterial)) return;
+      originals.set(o, o.material);
+      let glow = show.glows.get(o.material);
+      if (!glow) {
+        glow = o.material.clone(); // its own copy: the original is shared by every part that looks alike
+        glow.emissive.set(HOVER_GLOW);
+        glow.emissiveIntensity = STEP_GLOW;
+        show.glows.set(o.material, glow);
+      }
+      o.material = glow;
+    });
+    show.lit.set(id, originals);
+  }
+
+  /** Takes the highlight off every part that isn't in `keep`. */
+  private unlight(keep: Set<string>): void {
+    for (const [id, originals] of this.show?.lit ?? []) {
+      if (keep.has(id)) continue;
+      originals.forEach((original, mesh) => (mesh.material = original));
+      this.show!.lit.delete(id);
     }
   }
 
@@ -265,6 +414,7 @@ export class ModelStage {
   }
 
   dispose(): void {
+    this.finish();
     this.clear();
   }
 

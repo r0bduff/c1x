@@ -4,7 +4,7 @@
  * stays out of the first download and only loads when a viewer is about to appear.
  */
 import * as THREE from 'three';
-import type { Extent, Part } from '../api/models';
+import type { AssemblyStep, Extent, Part } from '../api/models';
 import { Dimension, FOV, cameraDistance, dimensionLines } from './framing';
 import { ModelStage } from './model-stage';
 import { Look, createLook } from './part-shapes';
@@ -62,6 +62,13 @@ export interface PartsScene {
   setOffsetX(inches: number): void;
   /** Scale the model away (true) or back (false), e.g. when the home switcher shows a plan that isn't ready. */
   setHidden(hidden: boolean): void;
+  /**
+   * Plays the build by its steps (CR-16): false when there is nothing to play or motion is reduced. Play ends by itself,
+   * on `endWatch`, on a new build and when the canvas leaves the screen; `TapTarget.caption` hears each step and the end.
+   */
+  watch(steps: AssemblyStep[]): boolean;
+  /** Ends play at once, with everything in place. */
+  endWatch(): void;
   /** Slides whatever is pulled out back in (the page closing its pop-up). */
   putBack(): void;
   /** An element kept on the build's right edge at mid-height as it turns and resizes (the home page's resize handle). */
@@ -82,6 +89,8 @@ export interface PartsScene {
 export interface TapTarget {
   popup: HTMLElement;
   picked(id: string | null): void;
+  /** The caption of the step playing (empty before the first step); null once play has ended (CR-16). */
+  caption(text: string | null): void;
   lost(): void;
 }
 
@@ -129,7 +138,7 @@ export function createPartsScene(
   // The orange dimension lines just outside the build, each with end ticks: three segments of two points and
   // four tick points, moved as the framing eases.
   let view: ViewerPreset = 'iso';
-  const shows = (d: Dimension) => (still ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
+  const shows = (d: Dimension) => (still || stage.watching ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
   const lines = {} as Record<Dimension, DrawnLine>;
   for (const d of DIMENSIONS) {
     const points = new THREE.BufferAttribute(new Float32Array(18), 3);
@@ -187,7 +196,7 @@ export function createPartsScene(
   function placeLimits(): void {
     const f = stage.framing;
     for (const a of LIMIT_AXES) limitLabels[a].style.visibility = 'hidden'; // placeLimitLabels shows the ones in view
-    if (!f || limits.length === 0) {
+    if (!f || limits.length === 0 || stage.watching) {
       if (box) box.group.visible = false; // no box is built for a plan with no limits
       return;
     }
@@ -349,7 +358,7 @@ export function createPartsScene(
   };
   const onMove = (e: PointerEvent) => {
     if (!dragging) {
-      if (mode === 'drag' && e.pointerType === 'mouse') hover(pickAt(e));
+      if (mode === 'drag' && e.pointerType === 'mouse' && !stage.watching) hover(pickAt(e));
       return;
     }
     // Once it has gone past the slop it is a drag, even if it ends back where it began.
@@ -367,7 +376,7 @@ export function createPartsScene(
     onUp();
     const start = downAt;
     downAt = null;
-    if (mode !== 'drag' || !start || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
+    if (mode !== 'drag' || !start || stage.watching || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
     const hit = pickAt(e);
     const next = hit === pulledId ? null : hit; // the same one again puts it back
     if (next === pulledId) return; // nothing out, nothing hit
@@ -406,9 +415,25 @@ export function createPartsScene(
   let phase = 0; // the hero's sway: advances only while it is moving, so it resumes where it left off
   let follow: HTMLElement | null = null;
   const intersectionObserver = new IntersectionObserver(
-    ([entry]) => (visible = entry.isIntersecting),
+    ([entry]) => {
+      visible = entry.isIntersecting;
+      if (!visible) endWatch(); // off screen: nobody is watching
+    },
   );
   intersectionObserver.observe(canvas);
+
+  // Watch it build (CR-16): the page hears each caption, and when play ends, however it ends.
+  let told: string | null = null;
+  function tellCaption(): void {
+    const now = stage.watching ? stage.caption : null;
+    if (now === told) return;
+    told = now;
+    tap.caption(now);
+  }
+  function endWatch(): void {
+    stage.finish(performance.now());
+    tellCaption();
+  }
 
   let last = performance.now();
   let frame = 0;
@@ -420,12 +445,13 @@ export function createPartsScene(
     if (!visible || document.hidden) return;
 
     stage.tick(now);
+    tellCaption();
     easeLimits();
     place();
 
     let target = angle + extra;
     if (mode === 'hero') {
-      if (!reduced && !paused && !dragging && now > idleUntil) phase += dt * SWAY_RATE;
+      if (!reduced && !paused && !dragging && !stage.watching && now > idleUntil) phase += dt * SWAY_RATE;
       if (!reduced) target += SWAY * Math.sin(phase);
     } else if (!reduced && !touched) angle += dt * AUTO_SPIN;
     // Reduced motion lands every move at once, like the scale below; the easing is per frame, so on a slow
@@ -543,6 +569,13 @@ export function createPartsScene(
     putBack() {
       if (pulledId) pull(null);
     },
+    watch(steps) {
+      if (pulledId) pull(null);
+      const playing = stage.watch(steps, performance.now());
+      tellCaption();
+      return playing;
+    },
+    endWatch,
     screenPointOf(id) {
       const b = screenBox(id);
       return b && { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
