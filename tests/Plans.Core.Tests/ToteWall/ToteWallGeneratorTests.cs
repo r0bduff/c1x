@@ -189,7 +189,9 @@ public class ToteWallGeneratorTests
     [MemberData(nameof(OkCases))]
     public void ST02_AC4_TheResultPassesThePlanResultChecker(string caseId)
     {
-        Assert.Empty(PlanResultChecker.Check(Build(caseId)));
+        // With the reference data, so every rule runs, sheet fit (CR-23) included.
+        var configured = ToteWallTestKit.Configure(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(caseId)));
+        Assert.Empty(PlanResultChecker.Check(NotNull(configured.Result), configured.Reference));
     }
 
     [Theory]

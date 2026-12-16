@@ -217,10 +217,11 @@ public sealed record StockSpecDto(
     decimal ActualThickness,
     decimal ActualWidth,
     bool Treated,
-    IReadOnlyList<decimal> LengthsAvailable)
+    IReadOnlyList<decimal> LengthsAvailable,
+    StockKind Kind)
 {
     public static StockSpecDto From(StockSpec stock) => new(
-        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable);
+        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable, stock.Kind);
 }
 
 /// <summary>A purchased item and how many.</summary>

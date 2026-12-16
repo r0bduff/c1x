@@ -1696,6 +1696,13 @@
         ],
         "type": "string"
       },
+      "StockKind": {
+        "enum": [
+          "board",
+          "sheet"
+        ],
+        "type": "string"
+      },
       "StockSpecDto": {
         "required": [
           "id",
@@ -1703,7 +1710,8 @@
           "actualThickness",
           "actualWidth",
           "treated",
-          "lengthsAvailable"
+          "lengthsAvailable",
+          "kind"
         ],
         "type": "object",
         "properties": {
@@ -1730,6 +1738,9 @@
               "type": "number",
               "format": "double"
             }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StockKind"
           }
         }
       },

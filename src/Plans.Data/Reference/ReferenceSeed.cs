@@ -1,3 +1,5 @@
+using Plans.Core.Reference;
+
 namespace Plans.Data.Reference;
 
 /// <summary>
@@ -30,6 +32,29 @@ internal static class ReferenceSeed
         },
     ];
 
+    private static readonly DateTimeOffset SheetsSeeded = new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero);
+
+    /// <summary>A sheet is sold whole: 48" wide (its <c>ActualWidth</c>) by 96" (its one length), CR-23 Req 2.</summary>
+    private const decimal SheetWidth = 48m;
+
+    private const decimal SheetLength = 96m;
+
+    private static LumberStock Sheet(string id, string name, decimal realThickness) => new()
+    {
+        Id = id, DisplayName = name, ActualThickness = realThickness, ActualWidth = SheetWidth,
+        Treated = false, Kind = StockKind.Sheet, Retired = false, CreatedAt = SheetsSeeded,
+    };
+
+    /// <summary>The common sheets (CR-23 Req 3): trade name, real thickness (23/32 and so on).</summary>
+    private static readonly LumberStock[] Sheets =
+    [
+        Sheet("plywood-3-4", "3/4 plywood", 0.71875m),
+        Sheet("plywood-1-2", "1/2 plywood", 0.46875m),
+        Sheet("plywood-1-4", "1/4 plywood", 0.21875m),
+        Sheet("hardboard-1-4", "1/4 hardboard", 0.25m),
+        Sheet("pegboard-1-4", "1/4 pegboard", 0.25m),
+    ];
+
     // Lengths are seeded separately (StockLengths), so these rows leave Lengths empty.
     public static readonly LumberStock[] Stock =
     [
@@ -43,11 +68,13 @@ internal static class ReferenceSeed
             Id = "2x4-treated", DisplayName = "2x4 pressure-treated", ActualThickness = 1.5m, ActualWidth = 3.5m,
             Treated = true, Retired = false, CreatedAt = Seeded,
         },
+        .. Sheets,
     ];
 
     public static readonly LumberStockLength[] StockLengths =
     [
         .. StudLengths.Select(l => new LumberStockLength { StockId = "2x4", Length = l }),
         .. StudLengths.Select(l => new LumberStockLength { StockId = "2x4-treated", Length = l }),
+        .. Sheets.Select(s => new LumberStockLength { StockId = s.Id, Length = SheetLength }),
     ];
 }
