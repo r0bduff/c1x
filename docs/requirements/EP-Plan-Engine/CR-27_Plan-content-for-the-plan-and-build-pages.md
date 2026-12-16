@@ -9,7 +9,7 @@
 | Release | 0.6.0 |
 | Size | M |
 | Depends on | CR-21 (step text), CR-22 (part letters) |
-| Design refs | `docs/design/revised/Plan.dc.html` (At a glance, How it goes together, Tools, Finishing, Questions) and `Build.dc.html` (Before you start, Tools); release plan items 11, 13, 14, 17 |
+| Design refs | `docs/design/revised/Plan.dc.html` (At a glance, How it goes together, Tools, Finishing, Questions) and `Build.dc.html` (Before you start, Tools); release plan items 11, 13, 14, 17; 0.6.0 dev review (2026-12-16: `use` on each tool) |
 
 ## Intent
 To have each plan supply the written content the plan and build pages show in draft in 0.5.0 (glance facts such as people needed, a short name, a sentence per lettered part, tools with a cheaper way, finishing notes and common questions), so those sections go live by themselves with real words, because the page must never hold a plan's wording.
@@ -29,7 +29,7 @@ This change is complete when the tote wall supplies all of this content, the pla
 1. **Short name.** `shortName` ("tote wall"): the words the page uses in "Size your {short name}".
 2. **Glance facts** (configure response, may depend on inputs): `glance`, a list of `{ key, value, note? }`. Keys the page knows: `people`, `time`, `skill`, `holds`; a fact with the same key as a plan-detail field replaces it on the page. `note` is a short line ("New skill: ripping rails to width"). The plan also marks which summary items show in the glance's Holds cell.
 3. **Assembly notes** (configure response): `assembly`, a list of `{ letters, text }`, one plain sentence per lettered part or group of parts, in build order. Every letter in the parts appears in exactly one entry; a test checks it.
-4. **Tools** (plan detail): a list of `{ name, needed, cheaper? }`. `needed` is `required` or `helpful`; `cheaper` is one sentence on a cheaper way or a tool to borrow ("A circular saw and a straight board work instead of a table saw.").
+4. **Tools** (plan detail): a list of `{ name, use, needed, cheaper? }`. `use` is a short phrase on what the tool does in this build ("Rip the rails", "Drive the stud screws"), so the page says why it's on the list; `needed` is `required` or `helpful`; `cheaper` is one sentence on a cheaper way or a tool to borrow ("A circular saw and a straight board work instead of a table saw.").
 5. **Finishing** (plan detail): a short list of `{ title, text }`.
 6. **Questions** (plan detail): a list of `{ question, answer }`, plain text, at most eight.
 7. **Tote wall content.** Written for the tote wall from its design (`docs/requirements/EP-Tote-Wall/decisions.md`) and the revised board; Robert's wording on the board is the starting point and is kept unless the build gives a reason to change it. No family or personal story in any of it.
@@ -37,7 +37,7 @@ This change is complete when the tote wall supplies all of this content, the pla
 9. Not in this change: the pages (they read these fields already as drafts: EP-Plan-Page CR-10 and CR-13, EP-Builds-and-Guide ST-01), story stick marks (CR-28), any content for paid plans (each plan epic writes its own).
 
 ## Acceptance criteria
-1. **CR-27.AC1** Given the tote wall's plan detail, then `shortName`, `tools`, `finishing` and `questions` are present and non-empty.
+1. **CR-27.AC1** Given the tote wall's plan detail, then `shortName`, `tools`, `finishing` and `questions` are present and non-empty, and every tool has a non-empty `use`.
 2. **CR-27.AC2** Given TW-GC-01, then `glance` has a `people` fact and `assembly` covers every part letter exactly once.
 3. **CR-27.AC3** Given a plan with none of the content members, then none of these fields is sent and its tests pass.
 4. **CR-27.AC4** Given the committed OpenAPI document, then it describes the new fields and the generated client compiles.

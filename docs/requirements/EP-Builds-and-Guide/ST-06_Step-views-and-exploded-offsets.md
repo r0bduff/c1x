@@ -11,7 +11,7 @@
 | Design refs | Release plan items 12 and 27; revised design `Plan.dc.html` (How it goes together still), `StepPlayer.dc.html`; concept models in `c1x-research/concept-models/` (each model sets an explode offset per part and a camera direction) |
 
 ## Intent
-To let a plan say where the camera looks for each step and how far each part moves out in the exploded view, so the step player and the exploded view (ST-07) can show every plan well with no plan code in `web/`, because a generic viewer can't guess which side of a fold-down bench shows the hinge.
+To let a plan say where the camera looks for each step and how far each part moves out in the exploded view, so the step player and the exploded view (ST-07) can show every plan well with no plan code in `web/`, because a generic viewer can't guess which side of a cold frame shows the lid hinges.
 
 ## What changes
 - **EP-Plan-Engine ST-03** defined a part's position and size. A part gains an optional **`explode`** offset.
