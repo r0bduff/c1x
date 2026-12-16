@@ -1,8 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { map } from 'rxjs';
 import { CoffeeCard } from '../../about/coffee-card';
 import { STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { PartsViewer } from '../../viewer/parts-viewer';
@@ -66,10 +64,7 @@ export class StepsPage {
   protected readonly view = signal<ViewerPreset | null>(null);
   /** The viewer says it can't draw (no WebGL): the card still lists each step's parts. */
   protected readonly noModel = computed(() => !!this.viewer()?.cannotDraw());
-  protected readonly nextBuilds = toSignal(
-    this.source.plans.plans$.pipe(map((list) => list.filter((p) => p.status === 'live' && p.access === 'paid').slice(0, 2))),
-    { initialValue: [] },
-  );
+  protected readonly nextBuilds = this.source.nextBuilds;
 
   private lock?: WakeLockSentinelLike;
   private gone = false;
@@ -97,7 +92,8 @@ export class StepsPage {
       if (!wakeLock || this.lock || this.gone || document.visibilityState !== 'visible' || !this.guide().steps.length) return;
       wakeLock
         .request('screen')
-        .then((sentinel) => (this.gone || document.visibilityState !== 'visible' ? void sentinel.release() : (this.lock = sentinel)))
+        // A second request can land while the first is out: keep one lock, release the extra.
+        .then((sentinel) => (this.gone || this.lock || document.visibilityState !== 'visible' ? void sentinel.release() : (this.lock = sentinel)))
         .catch(() => undefined); // refused (low battery, say): the screen may dim, the player works
     };
     const letGo = () => {

@@ -68,6 +68,13 @@ export function injectBuildSource() {
     return a?.outcome === 'ok' && a.parts.length > 0 ? a : null;
   });
   const card = toSignal(planId$.pipe(switchMap((id) => plans.plans$.pipe(map((list) => list.find((p) => p.id === id))))));
+  /** "Your next build": up to two live paid plans, never the one just built. */
+  const nextBuilds = toSignal(
+    planId$.pipe(
+      switchMap((id) => plans.plans$.pipe(map((list) => list.filter((p) => p.id !== id && p.status === 'live' && p.access === 'paid').slice(0, 2)))),
+    ),
+    { initialValue: [] },
+  );
   return {
     health,
     plans,
@@ -77,6 +84,7 @@ export function injectBuildSource() {
     result,
     planId: computed(() => card()?.id ?? ''),
     card,
+    nextBuilds,
     name: computed(() => card()?.name ?? detail()?.name ?? ''),
     /** The plan page's address for this design: the same query, so "Edit plan" lands on the same size. */
     query: computed(() => designQuery(answer(), detail())),

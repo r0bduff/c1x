@@ -122,4 +122,10 @@
       }
     </nav>
   </main>
+} @else if (page()) {
+  <main class="page-wide player failed">
+    <h1 class="title">Step player: {{ name() }}</h1>
+    <p class="text">This size can't be built yet. The build guide lists what to fix.</p>
+    <a class="btn btn-orange" [routerLink]="['/', planId(), 'build']" [queryParams]="query()">Back to the build guide</a>
+  </main>
 }

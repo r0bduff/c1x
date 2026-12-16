@@ -1,8 +1,6 @@
 import { Component, computed, inject, linkedSignal, effect, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { map } from 'rxjs';
 import type { PlanDetail } from '../../api/models';
 import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
@@ -45,7 +43,6 @@ function drawBoard(b: DiagramBoard) {
 export class BuildPage {
   private readonly source = injectBuildSource();
   private readonly health = this.source.health;
-  private readonly plans = this.source.plans;
   protected readonly viewer = viewChild(PartsViewer);
   protected readonly diagram = DIAGRAM_SAMPLE.map(drawBoard);
   protected readonly toolsSample = TOOLS_SAMPLE;
@@ -76,10 +73,7 @@ export class BuildPage {
   });
   protected readonly stepsSample = computed(() => stepCards(this.result(), STEPS_SAMPLE));
   /** The next paid plans that are live, as the plans list sends them (req 4); none draws no card. */
-  protected readonly nextBuilds = toSignal(
-    this.plans.plans$.pipe(map((list) => list.filter((p) => p.status === 'live' && p.access === 'paid').slice(0, 2))),
-    { initialValue: [] },
-  );
+  protected readonly nextBuilds = this.source.nextBuilds;
   protected readonly hasHardware = computed(() => (this.result()?.hardware.length ?? 0) > 0);
 
   // "Do you have everything?": ticks are kept on this device under the build's progress key (ST-04 req 1).

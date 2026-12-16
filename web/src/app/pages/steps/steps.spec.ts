@@ -55,11 +55,11 @@ describe('StepsPage', () => {
   const title = () => clean(el.querySelector('h1')!);
   const announced = () => clean(el.querySelector('.sr')!);
 
-  async function open(url = '/tote-wall/build/steps', result: ConfigureResponse = build) {
+  async function open(url = '/tote-wall/build/steps', result: ConfigureResponse = build, list: PlanSummary[] = plans) {
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     el = harness.routeNativeElement!;
-    http.expectOne('/api/v1/plans').flush(plans);
+    http.expectOne('/api/v1/plans').flush(list);
     http.expectOne('/api/v1/plans/tote-wall').flush(detail);
     http.expectOne('/api/v1/plans/tote-wall/configure').flush(result);
     harness.detectChanges();
@@ -75,6 +75,12 @@ describe('StepsPage', () => {
   it('ST03_AC1 in production a response without captions is the 404 page', async () => {
     await open('/tote-wall/build/steps', { ...build, steps: build.steps.map((s) => ({ ...s, caption: null })) });
     expect(el.querySelector('app-not-found')).not.toBeNull();
+  });
+
+  it('a size the engine can\'t build points back to the build guide instead of a blank page', async () => {
+    await open('/tote-wall/build/steps', { ...build, outcome: 'invalid', parts: [] } as unknown as ConfigureResponse);
+    expect(title()).toContain('Step player:');
+    expect([...el.querySelectorAll('a')].some((a) => clean(a) === 'Back to the build guide')).toBe(true);
   });
 
   it('ST03_AC2 Next, the right arrow key and a left swipe on the card each go to the next step and announce it', async () => {
@@ -111,6 +117,14 @@ describe('StepsPage', () => {
     expect(clean(el.querySelector('.stamp')!)).toMatch(/^Built for: /);
     const back = [...el.querySelectorAll('a')].find((a) => clean(a) === 'Back to the build guide')!;
     expect(back.getAttribute('href')).toBe('/tote-wall/build');
+  });
+
+  it('ST03 "Your next build" never suggests the plan just built', async () => {
+    const paid = (p: PlanSummary, id: string) => ({ ...p, id, name: id, status: 'live', access: 'paid' }) as PlanSummary;
+    const base = plans.find((p) => p.id === 'tote-wall')!;
+    await open('/tote-wall/build/steps', build, [paid(base, 'tote-wall'), paid(base, 'other-a'), paid(base, 'other-b')]);
+    for (let i = 0; i < cards.length; i++) click(i === cards.length - 1 ? 'Finish' : 'Next');
+    expect([...el.querySelectorAll('.next li strong')].map(clean)).toEqual(['other-a', 'other-b']);
   });
 
   it('ST03 the Build guide link and the address keep the design, and the configure call carries the address', async () => {
