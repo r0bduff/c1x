@@ -51,6 +51,7 @@ if [ "$1" = api ]; then
   [ "$m" = GET ] && printf '%s\n' "$@" | grep -qxE -- '-f|-F' && m=POST   # like gh: fields mean POST
   echo "$m $p" >> "$S/calls"
   case "$m $p" in
+    "POST graphql") [ -f "$S/offline" ] && { rm "$S/offline"; exit 1; }; echo true ;;   # offline: fails once
     "GET issues/"*"/comments"*) n="${p#issues/}"; n="${n%%/*}"; cat "$S/comments/$n" 2>/dev/null | jq -rs "$q" ;;
     "POST issues/"*"/comments"|"GET issues/"*"/comments") n="${p#issues/}"; n="${n%%/*}"
        id=$(( $(cat "$S/comment-id" 2>/dev/null || echo 0) + 1 )); echo "$id" > "$S/comment-id"
@@ -174,5 +175,12 @@ STORY_STICK_MAX_STEPS=1 loop review
 [ "$(state "$pr")" = merged ] || fail "approved PR not merged on the next pass"
 [ "$(grep -c '^-p /review-code' "$S/claude-calls")" = "$reviews" ] || fail "an approved PR was reviewed again"
 ok "an approved PR the merge refused is merged next time without a second review; limit words in an answer are not a limit"
+
+# 11. GitHub can't be read for a moment: the worker says so, waits and carries on instead of finishing early.
+B set 6 Size S; B status 6 ready; touch "$S/offline"
+STORY_STICK_MAX_STEPS=1 STORY_STICK_TICK=1 loop build-1
+grep -q "GitHub can't be read" "$S/out" || fail "worker didn't report that GitHub can't be read"
+[ "$(B get 6 Status)" = "In review" ] || fail "card after the outage is '$(B get 6 Status)'"
+ok "a worker waits out a GitHub outage or an empty allowance, then builds"
 
 echo "all flow checks passed"

@@ -519,6 +519,17 @@ park() {  # park <n> <why>: label the card so next_step skips it until Robert re
   say "#$1: parked with the $QLABEL label ($2); carrying on with other cards"
 }
 
+# A failed board read looks like an empty board (the worker finishes early) or ends the script, so
+# don't read it while GitHub is down or its hourly GraphQL allowance is nearly gone.
+wait_for_github() {
+  local told=""
+  until [ "$(gh api graphql -f query='{rateLimit{remaining}}' --jq '.data.rateLimit.remaining >= 200' 2>/dev/null)" = true ]; do
+    [ -f "$STATE/stop" ] && return 0
+    [ -n "$told" ] || say "GitHub can't be read (offline, or its hourly limit is used up); trying again every $TICK s"
+    told=1; sleep "$TICK"
+  done
+}
+
 loop() {  # loop <worker>
   WORKER="$1"
   WORK="${STORY_STICK_WORKTREE:-$STATE/$WORKER/worktree}"
@@ -529,6 +540,7 @@ loop() {  # loop <worker>
   lock
   local steps=0 last="" repeats=0 version step first taken c
   while :; do
+    wait_for_github
     if [ -f "$STATE/stop" ]; then say "stopped on request"; return 0; fi  # left for the other workers; start clears it
     version="$("${BOARD[@]}" release)"
     if [ -z "$version" ]; then say "no open release; nothing to build"; return 0; fi
