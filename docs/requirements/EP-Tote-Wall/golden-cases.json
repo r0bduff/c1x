@@ -2727,8 +2727,8 @@
               "key": "materials",
               "title": "Lumber and hardware",
               "lines": [
-                { "id": "2x4", "quantity": 21, "unit": "each" },
-                { "id": "2x4-treated", "quantity": 2, "unit": "each" },
+                { "id": "2x4@96", "quantity": 21, "unit": "each" },
+                { "id": "2x4-treated@96", "quantity": 2, "unit": "each" },
                 { "id": "screw-3in", "quantity": 1, "unit": "box" },
                 { "id": "screw-2-5in", "quantity": 2, "unit": "box" }
               ]
