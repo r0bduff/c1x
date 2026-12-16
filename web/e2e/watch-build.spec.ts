@@ -14,7 +14,7 @@ const FIRST = 'Step 1 of 15: Check your tote';
 const CALM = 'Reduced motion is on, so this shows the finished build.';
 const used = (r: { inputs: object }) => r.inputs as Record<string, string>;
 const changed = plan.inputs.find((i) => used(wider)[i.key] !== used(first)[i.key])!;
-const PART = 'upright-0-front'; // any part that waits in the pile through the first five steps
+const PART = 'tote-b4-r5'; // waits in the pile until the last step, however slowly a busy machine draws
 
 const watch = (page: Page) => page.getByRole('button', { name: 'Watch it build' });
 const skip = (page: Page) => page.getByRole('button', { name: 'Skip to the end' });
@@ -122,10 +122,11 @@ test('CR16_AC5 Home: the sway holds still while the build plays and carries on a
   const playing = await spread(1.5);
   await skip(page).click();
   await page.waitForTimeout(500);
-  const after = await spread(3);
+  const after = await spread(5); // a little over a half-cycle of the sway
 
-  expect(playing).toBeLessThan(4);
-  expect(after).toBeGreaterThan(playing + 4);
+  // A phone's model is small, so the sway moves a part only a few pixels there; held still it moves under one.
+  expect(playing).toBeLessThan(1.5);
+  expect(after).toBeGreaterThan(2);
 });
 
 test('CR16_AC7 AC9 Home: with reduced motion the button shows the finished model and the line, and nothing plays', async ({ page }) => {
