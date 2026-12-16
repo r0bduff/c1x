@@ -42,7 +42,7 @@ import { canDraw, layoutDrawing } from './drawing-layout';
                   [attr.x]="t.x"
                   [attr.y]="t.y"
                   [attr.transform]="t.turned ? 'rotate(-90 ' + t.x + ' ' + t.y + ')' : null"
-                >{{ t.text }}</text>
+                >@if (t.frac; as f) {{{ f.before }}<tspan class="g">{{ f.gap }}</tspan><tspan class="n" dy="-4">{{ f.num }}</tspan><tspan class="s" dy="4">/</tspan><tspan class="n" dy="3">{{ f.den }}</tspan><tspan dy="-3">"{{ f.after }}</tspan>} @else {{{ t.text }}}</text>
               }
             </g>
           }
@@ -103,6 +103,16 @@ import { canDraw, layoutDrawing } from './drawing-layout';
     text {
       font: 500 12px/1 var(--font-mono);
       font-variant-numeric: tabular-nums;
+    }
+    /* A built-up fraction, as ST-07 draws it in the page: small raised numerator, slash, small lowered denominator. */
+    tspan.n {
+      font-size: 0.7em;
+    }
+    tspan.g {
+      font-size: 0; /* the space before the fraction is kept for copying, not drawn */
+    }
+    tspan.s {
+      font-size: 0.8em;
     }
     .size text,
     .mark text {

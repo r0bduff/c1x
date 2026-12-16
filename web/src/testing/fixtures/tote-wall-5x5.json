@@ -84,7 +84,7 @@
     {
       "code": "CEILING_EXCEEDED",
       "status": "ok",
-      "title": "Fits under your ceiling",
+      "title": "No max height set",
       "detail": "No max height set",
       "inputKey": "ceilingHeight",
       "view": null,
@@ -96,7 +96,7 @@
     {
       "code": "WIDTH_EXCEEDED",
       "status": "ok",
-      "title": "Fits your width",
+      "title": "No max width set",
       "detail": "No max width set",
       "inputKey": "maxWidth",
       "view": null,

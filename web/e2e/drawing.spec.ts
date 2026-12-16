@@ -24,7 +24,7 @@ test('ST01_AC1 the default build draws 56 lumber shapes and 20 dashed outlines, 
   expect(await svg.locator('polygon.reference').count()).toBe(20);
   expect(await svg.locator('polygon:not(.reference)').count()).toBe(56);
   // ST-02 adds the dimension groups: their lines, paper gaps and text.
-  expect(await svg.locator('*').evaluateAll((all) => all.filter((e) => !['polygon', 'line', 'g', 'rect', 'text'].includes(e.tagName)).length)).toBe(0);
+  expect(await svg.locator('*').evaluateAll((all) => all.filter((e) => !['polygon', 'line', 'g', 'rect', 'text', 'tspan'].includes(e.tagName)).length)).toBe(0);
 });
 
 test('ST01_AC7 colours come from the brand tokens, reference outlines are dashed and unfilled, lines are 1 px', async ({ page }) => {
@@ -187,6 +187,23 @@ test('ST02_AC12 every label is inside the drawing, at least 12 px tall, touches 
     parts.forEach((p) => expect(meet(l, p), `${l.text} touches a part`).toBe(false));
   });
   await page.screenshot({ path: `test-results/shots/${test.info().project.name}-drawing-sizes.png`, fullPage: true, clip: { ...(await svg.boundingBox())!, x: 0, width: page.viewportSize()!.width } });
+});
+
+test('DF004_AC2 labels draw built-up fractions, fit inside the drawing and meet nothing, with no sideways scroll (also at 360)', async ({ page, isMobile }) => {
+  for (const width of isMobile ? [375, 360] : [1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    const svg = await open(page);
+    expect(await svg.locator('text tspan.n').count(), 'raised numerators and lowered denominators').toBe(14);
+    const { drawing, labels, parts } = await boxes(svg);
+    labels.forEach((l, i) => {
+      expect(l.x0, l.text).toBeGreaterThanOrEqual(drawing.x0);
+      expect(l.x1, l.text).toBeLessThanOrEqual(drawing.x1);
+      labels.slice(i + 1).forEach((o) => expect(meet(l, o), `${l.text} meets ${o.text}`).toBe(false));
+      parts.forEach((p) => expect(meet(l, p), `${l.text} touches a part`).toBe(false));
+    });
+    expect(await sidewaysScroll(page), `extra width at ${width}`).toBe(0);
+    await page.screenshot({ path: `test-results/shots/${test.info().project.name}-drawing-fractions-${width}.png`, fullPage: true });
+  }
 });
 
 test('ST02_AC12 a failing max height draws a dashed red line at 72 in marked "over", and the build stays whole', async ({ page }) => {
