@@ -20,6 +20,12 @@
   max-width: 560px;
 }
 
+.address-inline {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
 .sign-off {
   margin: 0;
   color: var(--graphite);
@@ -83,5 +89,10 @@
 
   .story-block {
     align-self: center;
+  }
+
+  .story.lead {
+    font-size: 22px;
+    line-height: 32px;
   }
 }
