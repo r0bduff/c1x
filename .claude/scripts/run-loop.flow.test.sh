@@ -80,6 +80,7 @@ esac
 EOF
 cat > "$S/claude" <<'EOF'
 #!/usr/bin/env bash
+[ "$1" = --help ] && exit 0   # the loop asks which flags this CLI knows; not a session
 prompt="$2"; echo "$*" >> "$FAKE_S/claude-calls"
 if [ -n "${FAKE_LIMIT_ONCE:-}" ] && [ ! -f "$FAKE_S/limited" ]; then   # stop mid-task, work half done
   touch "$FAKE_S/limited"; echo "half done" > half.txt
