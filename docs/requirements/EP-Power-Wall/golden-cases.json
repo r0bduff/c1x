@@ -7,7 +7,7 @@
     "Plywood thickness: the concept model uses 0.75 in. The engine's 3/4 plywood stock (EP-Plan-Engine CR-23) is proposed at 23/32 in real thickness. If Robert keeps 23/32 (Question 2), every case is recomputed at 23/32 before Gate PW-G1 closes.",
     "Inputs not listed take their defaults (ST-01): studSpacing 16, firstStud 4, no freeWallLength. The concept model has no stud inputs; it places stud centres 16 in apart starting 4 in from the left end, which is what these defaults reproduce.",
     "Lengths in decimal inches, compared exactly. Some lower shelf values (for example 6.55 and 5.3 for the red kit) are not on the 1/16 grid because pack sizes are published decimals; see Question 10.",
-    "cutList: one entry per part number, role cut; length, width and thickness are the part's own dimensions along its fixed axes (ST-01 Req 6). reference: one count per reference object (a group of boxes counts once). hardwareParts: role Hardware parts (screw heads drawn at each stud on the lower shelf back).",
+    "cutList: one entry per part number, role cut; length, width and thickness are the part's own dimensions along its fixed axes (ST-01 Req 6). reference: one count per reference object (a group of boxes counts once). hardwareParts: role Hardware parts (two screw heads drawn at each stud on the lower shelf back, PW-D27).",
     "validation: matched on severity, code and inputKey; an empty list means none. outcome 'invalid' means no parts. The codes are this epic's proposals (PW-D11); WALL_STUDS_TOO_FEW stands in for the shared check's code from EP-Plan-Engine CR-32 and is renamed when that change names it.",
     "Not in these cases yet, because the concept model doesn't compute them: hardware quantities, step titles and captions. See the epic's Questions."
   ],
@@ -197,7 +197,7 @@
         "hardwareParts": [
           {
             "partNumber": "HW-01",
-            "qty": 2
+            "qty": 4
           }
         ]
       }
@@ -385,7 +385,7 @@
         "hardwareParts": [
           {
             "partNumber": "HW-01",
-            "qty": 2
+            "qty": 4
           }
         ]
       }
@@ -578,7 +578,7 @@
         "hardwareParts": [
           {
             "partNumber": "HW-01",
-            "qty": 3
+            "qty": 6
           }
         ]
       }
@@ -837,7 +837,7 @@
         "hardwareParts": [
           {
             "partNumber": "HW-01",
-            "qty": 6
+            "qty": 12
           }
         ]
       }
@@ -1031,7 +1031,7 @@
         "hardwareParts": [
           {
             "partNumber": "HW-01",
-            "qty": 2
+            "qty": 4
           }
         ]
       }
@@ -1225,7 +1225,7 @@
         "hardwareParts": [
           {
             "partNumber": "HW-01",
-            "qty": 2
+            "qty": 4
           }
         ]
       }

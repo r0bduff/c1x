@@ -38,18 +38,18 @@ The fold-down wall workbench is a full-depth bench that folds flat against the g
 - **The tote wall** as the pattern for a plan epic (EP-Tote-Wall ST-01, ST-02, CR-09).
 
 ## Gate FB-G1 (before any story starts)
-Robert reviews every Proposed and Open row in [decisions.md](decisions.md), answers the questions below, and confirms or changes every `proposed` case in [golden-cases.json](golden-cases.json). Golden values that depend on FB-D5 (plywood thickness) are recomputed before they are confirmed. Then ST-01 goes to Ready; ST-02 also waits for the fastener answers.
+Robert reviews every Proposed and Open row in [decisions.md](decisions.md), answers the questions below, and confirms or changes every `proposed` case in [golden-cases.json](golden-cases.json). Golden values that depend on FB-D5 (plywood thickness) are recomputed before they are confirmed. Then ST-01 goes to Ready. The hardware is set (FB-D11, FB-D24).
 
 ## Stories
 
 | ID | Title | Agent | Size | Status |
 |---|---|---|---|---|
 | [ST-01](ST-01_Inputs-generator-and-golden-cases.md) | Fold-down bench inputs, generator and golden cases | Back end | L | Backlog (after Gate FB-G1 and the 0.6 engine CRs) |
-| [ST-02](ST-02_Build-steps.md) | Fold-down bench build steps | Back end | M | Backlog (after ST-01 and the fastener answers) |
+| [ST-02](ST-02_Build-steps.md) | Fold-down bench build steps | Back end | M | Backlog (after ST-01) |
 
 ## Release
 Ships in **0.6.0** with the engine's moving parts and wall inputs and the EP-Builds-and-Guide step player. As a paid plan it stays unreleased on the live site until 1.0 (EP-Plan-Engine CR-20); UAT shows it with `Plans:ShowUnreleased`. Plans Robert hasn't built sell at half price until his own build or 5 customer builds (0.7 pricing); this plan's status starts there.
 
 ## Questions for Robert
-Settled 2026-12-15 (FB-D23): Robert asked for high-level calls only, so Claude made the rest. Two things remain before ST-01 is Ready: the safety specs (lag screws, piano hinge, leg hinges and a positive leg lock; no rated load, Robert 2026-12-15) must come from a tested build or the makers' published ratings, never a guess; and the golden cases are recomputed at 23/32.
+Settled 2026-12-15 (FB-D23): Robert asked for high-level calls only, so Claude made the rest. The hardware is set: 3/8 × 5 in lags and a 1/4 × 6 in structural screw through the cleat at every stud, a steel piano hinge, a T-hinge and a locking folding brace on each leg (FB-D11, FB-D24; no rated load, Robert 2026-12-15). One thing remains before ST-01 is Ready: the golden cases are recomputed at 23/32.
 

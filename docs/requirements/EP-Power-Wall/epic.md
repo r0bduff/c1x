@@ -33,7 +33,7 @@ The power tool and battery wall is the second plan and the first paid one. Drill
 ## Anti-goals
 - A rack that can be hung without landing on at least two studs.
 - Any load rating (Robert, 2026-12-15).
-- A guessed screw or pack size in a released plan: each stays [TBD] until confirmed (writing guide rule 10).
+- An unstated screw or pack size in a released plan: each is set in decisions.md before its story is Ready (writing guide rule 10).
 - Any power wall knowledge outside `Plans.Core`'s power wall folder and its tests.
 
 ## What it builds on
@@ -52,7 +52,7 @@ Robert answers the blocking questions below (1 to 8) and reviews every decision 
 | [ST-02](ST-02_Build-steps.md) | Power tool wall build steps | Back end | M |
 
 ## Questions for Robert
-Settled 2026-12-15 (PW-D26): Robert asked for high-level calls only, so Claude made the rest. Gate PW-G1 still needs two things before ST-01 is Ready: the stud screw spec (PW Questions 4 and 6 in the history of this file) must come from a tested build or the screw maker's published rating, never a guess (no load limit is needed: Robert, 2026-12-15, no load rating, one generic notice); and the golden cases are recomputed at 23/32.
+Settled 2026-12-15 (PW-D26): Robert asked for high-level calls only, so Claude made the rest. The stud screws are set (PW-D27: 1/4 × 3 1/2 in flat-head structural wood screws, two per stud). One thing remains before ST-01 is Ready: the golden cases are recomputed at 23/32. No load rating is stated (Robert, 2026-12-15).
 
 ## Release
 Built in 0.6.0 and checked in UAT with unreleased plans shown. Goes on sale with every plan at 1.0. Robert hasn't built it, so it sells at half price ($5.00) until his own build or 5 customer builds, whichever comes first (prices with cents from 0.7).
