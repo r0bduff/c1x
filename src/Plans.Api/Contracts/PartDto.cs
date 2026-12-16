@@ -17,6 +17,11 @@ public sealed record PartDto
     public required string PartNumber { get; init; }
 
     public required string Name { get; init; }
+
+    /// <summary>The builder's letter, e.g. <c>A</c> or <c>AA</c>; absent on reference parts.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Letter { get; init; }
+
     public required PartRole Role { get; init; }
 
     /// <summary>Stock id (e.g. <c>2x4</c>) for a cut part, or the reference object's id.</summary>
@@ -66,6 +71,7 @@ public sealed record PartDto
         Id = part.Id,
         PartNumber = part.PartNumber,
         Name = part.Name,
+        Letter = part.Letter,
         Role = part.Role,
         Stock = part.Stock,
         Length = part.Length,

@@ -50,6 +50,13 @@ public sealed record Part
 
     public required string Name { get; init; }
 
+    /// <summary>
+    /// The builder's letter (CR-22), e.g. <c>A</c>: set by the engine from the plan's declared
+    /// <see cref="Engine.IPlanGenerator.PartLetters"/> on every cut part, and null on reference parts.
+    /// A plan never sets it itself.
+    /// </summary>
+    public string? Letter { get; init; }
+
     public required PartRole Role { get; init; }
 
     /// <summary>Stock id (e.g. <c>2x4</c>) for a cut part, or the reference object's id (e.g. a tote model).</summary>

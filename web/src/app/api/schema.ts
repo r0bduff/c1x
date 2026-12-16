@@ -461,6 +461,7 @@ export interface components {
             id: string;
             partNumber: string;
             name: string;
+            letter?: null | string;
             role: components["schemas"]["PartRole"];
             stock: string;
             /** Format: double */

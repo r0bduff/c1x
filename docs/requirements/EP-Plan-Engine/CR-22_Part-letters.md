@@ -56,4 +56,33 @@ This change is complete when every cut part in a configure response carries a le
 - None for the engine. The tote wall's letters are a question in EP-Tote-Wall CR-10.
 
 ## Implementation notes
-(filled in by the build agent)
+Built on `story/EP-Plan-Engine/CR-22`.
+
+**Where things are**
+- `src/Plans.Core/Results/Part.cs`: `Part.Letter` (`string?`).
+- `src/Plans.Core/Results/PartLetters.cs`: `At(index)` (A to Z without I and O, then AA, AB, …; up to 600 letters) and `IsValid`.
+- `src/Plans.Core/Engine/IPlanGenerator.cs`: `PartLetters` (part number → letter) and `ExclusivePartNumbers` (pairs, `ExclusivePartPair`). Both are default interface members, empty by default, so no existing plan changes (same pattern as `Showcase` and `Views`).
+- `src/Plans.Core/Engine/PlanEngine.cs`: after `Generate`, stamps each cut part with its declared letter. A plan never sets `Part.Letter` itself, so the letter can't depend on size or options. Reference parts and undeclared numbers get none.
+- `src/Plans.Api/Contracts/PartDto.cs`: optional `letter`, left out of the JSON when null.
+- `web/src/app/api/openapi.json` and `schema.ts`: regenerated (`letter?: null | string`).
+- `tests/Plans.Core.Tests/Engine/LetterCheck.cs`: the shared letter check (Req 7). `LetterCheck.Problems(plan, builds)` returns problems; each plan's tests call it with the builds they want covered. It does nothing for a plan that declares no letters.
+
+**Decisions left to the builder**
+- The check lives in the tests project, next to `ViewCheck` and `ShowcaseCheck`, because Req 7 says "run in each plan's tests" and the same pattern is already used. EP-Tote-Wall CR-10 calls it from `Plans.Core.Tests`.
+- Letters are checked as one or two capitals from A to Z minus I and O. A declared `I` or `O` gets its own message naming the letter.
+- Two numbers on one letter fail unless the plan lists that pair in `ExclusivePartNumbers` (either order). A build holding both numbers of an exclusive pair also fails.
+- "One part number never has two letters" is held by the declaration (a dictionary has one letter per number) plus the per-build check that each part's letter equals its declared one.
+- The engine does not validate letters at registration; the shared check does, in tests, as the story says.
+
+**AC to test** (all in `tests/Plans.Core.Tests/Engine/PartLetterTests.cs` unless noted)
+| AC | Test |
+|---|---|
+| CR-22.AC1 | `CR22_AC1_EveryCutPartHasItsDeclaredLetterAndReferencePartsNone`, `CR22_AC1_APlanThatDeclaresNoLettersGetsNoLettersAndIsNotChecked`; on the wire: `ConfigureTests.CR22_Req8_ALetterIsSentWhenThePlanDeclaresOneAndAbsentOtherwise` |
+| CR-22.AC2 | `CR22_AC2_NoPartsLetterChangesBetweenTheSmallestAndLargestSizes` |
+| CR-22.AC3 | `CR22_AC3_ALetterIOrOFailsTheCheckNamingTheLetter` (I and O), `CR22_AC3_AMultiLetterOrLowercaseLetterIsChecked` |
+| CR-22.AC4 | `CR22_AC4_ACutPartWhoseNumberHasNoLetterFailsTheCheckNamingThePartNumber` |
+| CR-22.AC5 | `CR22_AC5_TwoNumbersSharingALetterFailUnlessDeclaredExclusive`, `CR22_AC5_ABuildWhereBothExclusiveNumbersAppearFails`, `CR22_AC5_AReferencePartWithALetterAndAWrongLetterFail` |
+| CR-22.AC6 | `CR22_AC6_TheTwentyFifthDistinctLetterIsAA`, `CR22_AC6_NoGeneratedLetterEverContainsIOrO` |
+| CR-22.AC7 | `OpenApiTests.CR22_AC7_PartsDescribeAnOptionalLetter`; the generated client compiles (regenerated, `api:generate`) |
+
+**Not done:** the tote wall's letters (EP-Tote-Wall CR-10) and showing letters on pages, as the story says.
