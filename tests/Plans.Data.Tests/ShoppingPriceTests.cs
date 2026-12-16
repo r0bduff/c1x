@@ -66,6 +66,10 @@ public class ShoppingPriceTests
             });
         });
         Assert.Equal("2x4 8 ft", provider.StockById("2x4")!.Offers[96m].Name);
+
+        // Totes and hardware too: a tote with no price would only fail when someone picks it (Req 6).
+        Assert.All(provider.ActiveTotes(), tote => Assert.True(tote.Offer is { PriceCents: > 0, Links.Count: > 0 }, $"tote {tote.Id} has no price or link"));
+        Assert.All(ReferenceSeed.Hardware, hardware => Assert.True(hardware.PriceCents > 0, $"hardware {hardware.Id} has no price"));
     }
 
     [Fact]

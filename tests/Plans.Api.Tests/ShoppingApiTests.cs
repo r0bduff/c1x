@@ -1,5 +1,9 @@
 using System.Text.Json;
+using Plans.Api.Configuration;
+using Plans.Api.Contracts;
 using Plans.Api.Tests.Infrastructure;
+using Plans.Core.Reference;
+using Plans.Core.Shopping;
 using Plans.Core.Tests.ToteWall;
 
 namespace Plans.Api.Tests;
@@ -24,15 +28,16 @@ public class ShoppingApiTests
     [Fact]
     public async Task CR25_AC1_AC2_TheResponseCarriesTheShoppingListInTheShapeTheStoryWrites()
     {
-        var shopping = (await Configure("TW-GC-01")).GetProperty("shopping");
+        var shopping = (await Configure("TW-GC-25")).GetProperty("shopping");
+        var expected = ToteWallTestKit.Case("TW-GC-25").GetProperty("expected").GetProperty("shopping");
 
-        var groups = shopping.Items("groups").ToList();
-        Assert.Equal(["materials", "reference"], groups.Select(g => g.Str("key")));
-        Assert.Equal(
-            [("2x4", 21, "each"), ("2x4-treated", 2, "each"), ("screw-3in", 1, "box"), ("screw-2-5in", 2, "box")],
-            groups[0].Items("lines").Select(l => (l.Str("id"), l.GetProperty("quantity").GetInt32(), l.Str("unit"))));
-        Assert.Equal("Skip if you have totes", groups[1].Str("note"));
-        Assert.Equal(("greenmade-27", 20), (groups[1].Items("lines").Single().Str("id"), groups[1].Items("lines").Single().GetProperty("quantity").GetInt32()));
+        // TW-GC-25 is TW-GC-01's build; its groups, notes, ids, quantities and units come through the JSON as written.
+        static IEnumerable<(string?, string?, string?, string)> Shape(JsonElement shopping) =>
+            shopping.Items("groups").Select(g => (g.Str("key"), g.Str("title"),
+                g.TryGetProperty("note", out var note) && note.ValueKind == JsonValueKind.String ? note.GetString() : null,
+                string.Join("; ", g.Items("lines").Select(l => $"{l.Str("id")} {l.GetProperty("quantity").GetInt32()} {l.Str("unit")}"))));
+        Assert.Equal(Shape(expected), Shape(shopping));
+        Assert.Equal(expected.GetProperty("affiliate").GetBoolean(), shopping.GetProperty("affiliate").GetBoolean());
         Assert.True(shopping.GetProperty("estimate").GetInt32() > 0);
     }
 
@@ -59,6 +64,19 @@ public class ShoppingApiTests
         Assert.All(links.Where(l => l.Str("store") == "lowes"), l => Assert.EndsWith("?tag=c1x%20lowes", l.Str("url")));
         // The tote's store has no tag: its link stays plain.
         Assert.All(links.Where(l => l.Str("store") == "costco"), l => Assert.DoesNotContain("tag=", l.Str("url")));
+    }
+
+    [Fact]
+    public void CR25_AC5_ATagJoinsALinkThatAlreadyHasAQueryWithAnAmpersand()
+    {
+        // The seeded store links are search pages (".../search?searchTerm=..."), so the tag must not add a second '?'.
+        var list = new ShoppingList([new ShoppingGroup(ShoppingList.MaterialsKey, "Lumber and hardware", null,
+            [new ShoppingLine("2x4", "2x4 8 ft", null, 1, ShoppingUnit.Each, 428,
+                [new StoreLink("lowes", "https://www.lowes.com/search?searchTerm=2x4")])])]);
+
+        var dto = ShoppingDto.From(list, new StoresOptions { Lowes = new StoreOptions { Tag = "c1x" } });
+
+        Assert.Equal("https://www.lowes.com/search?searchTerm=2x4&tag=c1x", dto.Groups[0].Lines[0].Links[0].Url);
     }
 
     [Fact]

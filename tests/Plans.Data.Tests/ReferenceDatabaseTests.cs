@@ -72,7 +72,8 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
             LipHeight = 12.875m, RimThickness = 1.25m, Verified = true,
             Offer = tote.Offer,   // the price guess is CR-25's to check, below
         }, tote);
-        Assert.Equal((799, ["costco"]), (tote.Offer!.PriceCents, tote.Offer.Links.Select(l => l.Store).ToArray()));
+        Assert.Equal(799, tote.Offer!.PriceCents);
+        Assert.Equal(["costco"], tote.Offer.Links.Select(l => l.Store));
 
         // Same digits as written in the story, not numeric(8,4)'s 20.2500 (decimal == ignores scale).
         Assert.Equal(["27", "20.25", "30", "14.5", "12.875", "1.25"],
@@ -207,7 +208,24 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("text NOT NULL", columns[("lumber_stock_lengths", "stock_id")]);
         Assert.Equal("numeric(8,4) NOT NULL", columns[("lumber_stock_lengths", "length")]);
 
-        Assert.Equal(16 + 8 + 2, columns.Count); // 16 tote columns, 8 stock, 2 lengths; nothing else
+        // CR-25's prices and links: nullable on the older tables (PE-D18), required on the new hardware table.
+        Assert.Equal("integer NULL", columns[("tote_models", "price_cents")]);
+        Assert.Equal("date NULL", columns[("tote_models", "price_checked_on")]);
+        Assert.Equal("text NULL", columns[("tote_models", "product_url")]);
+        Assert.Equal("integer NULL", columns[("lumber_stock_lengths", "price_cents")]);
+        Assert.Equal("date NULL", columns[("lumber_stock_lengths", "price_checked_on")]);
+        Assert.Equal("text NULL", columns[("lumber_stock_lengths", "shop_name")]);
+        Assert.Equal("text NULL", columns[("lumber_stock_lengths", "home_depot_url")]);
+        Assert.Equal("text NULL", columns[("lumber_stock_lengths", "lowes_url")]);
+        Assert.Equal("text NOT NULL", columns[("hardware_products", "id")]);
+        Assert.Equal("integer NULL", columns[("hardware_products", "box_size")]);
+        Assert.Equal("integer NOT NULL", columns[("hardware_products", "price_cents")]);
+        Assert.Equal("text NOT NULL", columns[("hardware_products", "home_depot_url")]);
+        Assert.Equal("text NOT NULL", columns[("hardware_products", "lowes_url")]);
+        Assert.Equal("date NOT NULL", columns[("hardware_products", "price_checked_on")]);
+        Assert.Equal("timestamp with time zone NOT NULL", columns[("hardware_products", "created_at")]);
+
+        Assert.Equal(16 + 3 + 8 + 2 + 5 + 7, columns.Count); // tote 16+3, stock 8, lengths 2+5, hardware 7; nothing else
     }
 
     [DockerFact]
