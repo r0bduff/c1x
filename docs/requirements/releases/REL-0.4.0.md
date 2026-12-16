@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.4.0 |
-| Status | Planned |
+| Status | Approved |
 | Branch | `release/0.4.0` |
 | Previous release | 0.3.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.3.0`) |
 | Released | – |
@@ -24,17 +24,30 @@ Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each in
 | Build | Commit | Deployed | Tested by | Result | Notes |
 |---|---|---|---|---|---|
 | 0.4.0-rc.1 | c8bf9c5 | 2026-12-12 | – | – | Version set only; no app changes yet. |
+| 0.4.0-rc.48 | 90b7a8d | 2026-12-15 | Claude (smoke check) | Pass | All 45 UAT tests; every page loaded at phone and desktop size with no console errors, screenshots looked at. |
+| 0.4.0-rc.50 | this commit | 2026-12-15 | Claude (smoke check, before the release PR merges) | – | The build that ships: rc.48 plus DF-005, the Legal page's date and these notes. |
 
 ## Notes
-- Before release: set the Legal page's effective date (one place, `web/src/app/pages/legal/legal.ts`) to the day 0.4.0 goes live (EP-Site-Shell/ST-06 requirement 2). It reads December 12, 2026 as a placeholder.
+- The Legal page's effective date is December 15, 2026, the day 0.4.0 goes live (EP-Site-Shell/ST-06 requirement 2).
 - 2026-12-12: PR #180 merged release/0.4.0 into `main` by mistake while it held only requirement docs and the version number. The publish gate refused it (no CHANGELOG 0.4.0 section), so nothing deployed and no v0.4.0 tag exists. Left in place; release/0.4.0 stays the open release.
 
 ## Defects found
 | Defect | Severity | Found in build | Status |
 |---|---|---|---|
+| [DF-003](../defects/DF-003_Limit-and-board-check-messages-read-wrong.md) | Minor | before the first build with checks | Fixed in rc.46 |
+| [DF-004](../defects/DF-004_Drawing-labels-show-plain-fractions.md) | Minor | `4d24204` | Fixed in rc.47 |
+| [DF-005](../defects/DF-005_Same-plan-link-keeps-the-old-design.md) | Major | rc.44 (whole-release review) | Fixed in rc.49 |
 
 ## Sign-off
-–
+Robert approved shipping 0.4.0 on 2026-12-15, ahead of the final build: "We're going to complete the 0.4 release. When done you may push it to prod and cut the 0.5 release." Build `0.4.0-rc.50` ships on that approval; Claude checked it, Robert did not test that build himself.
 
 ## Release notes
-(written before approval)
+- **Make the tote wall yours.** Change the bays, rows, gap, tote, mounting and more, and the 3D model and sizes follow as you go. Type fractions like 1 1/2 if you want to.
+- **Set a max height or width.** Your limit is drawn around the model and on the drawing, and turns red when the build reaches it.
+- **A front drawing, to scale.** The plan page draws your wall from the front with its sizes and every rail height.
+- **Share your design.** The page's address holds your exact numbers, and Share link copies it.
+- **A new home page.** Drag the orange handle to resize the wall, and see how planning and building work.
+- **New pages.** Plans, About, Support, Legal (safety, terms and privacy) and a proper "not found" page, with a new header and footer on every page.
+- **Sizes read like a tape measure.** Fractions are drawn as fractions, and board lengths read in feet and inches.
+- **Plain words about privacy.** C1X now counts visits and makes heat maps with its own stats server, with no cookies. The Privacy section says exactly what that covers.
+- **A new address:** www.cutonce.build. Old links bring you here.

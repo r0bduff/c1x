@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | Open (drafted by the 0.4.0 continuity review, 2026-12-15; filed on Robert's yes) |
+| Status | Fixed |
 | Severity | Minor |
 | Found in | EP-Configurator/ST-07 (AC2 names "every rail height") with EP-Drawings/ST-02 (labels on the figure) |
 | Found in build | `release/0.4.0` at `4d24204` |
-| Fixed in build | pending UAT |
+| Fixed in build | 0.4.0-rc.47 |
 | Found by | Build reviews of #238 and #194 (follow-up cards #237 and #192) |
 | Golden case that should have caught it | DR-GC-01 and DR-GC-02 labels; DR-GC-02's span corrected in this PR |
 | Card fields | Front end · Sonnet · Size S · Release 0.4.0 · Depends on: none |

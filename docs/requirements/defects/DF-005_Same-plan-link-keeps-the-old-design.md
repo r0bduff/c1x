@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | Open |
+| Status | Fixed |
 | Severity | Major |
 | Found in | EP-Plan-Page/ST-04 (the address holds the design), seen through EP-Plan-Page/ST-06 (Share this design) |
 | Found in build | `0.4.0-rc.44` |
-| Fixed in build | – |
+| Fixed in build | 0.4.0-rc.49 |
 | Found by | Whole-release review of 0.4.0, 2026-12-15 (reproduced in a browser test) |
 | Golden case that should have caught it | none: this is page behaviour, not a calculation. A browser test covers it (see Fix notes) |
 | Card fields | Front end · Sonnet · Size XS · Release 0.4.0 · Depends on: none |
