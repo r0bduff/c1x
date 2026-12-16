@@ -22,10 +22,10 @@ To keep a paid plan's cut sizes, step text, layouts and PDF on the server until 
 The configure pipeline and its responses for free plans, CR-20's 404 rule, the plan detail, the PDF endpoint. A free plan's answers don't change by one byte.
 
 ## Definition of done
-This change is complete when, for a paid plan, a request without a valid token gets only the locked preview (common sizes, rounded parts, no layouts, no step text, no PDF), a request with a valid token gets everything, and a revoked token works like none.
+This change is complete when, for a paid plan, a request without a valid token gets only the locked preview (any valid size, rounded parts, no layouts, no step text, no PDF), a request with a valid token gets everything, and a revoked token works like none.
 
 ## Verified when
-1. Configuring a paid test plan at a common size without a token returns `locked: true`, parts rounded to 1/2 in, no board layout and steps with titles only.
+1. Configuring a paid test plan at a size that isn't a common size, without a token, returns `locked: true`, parts rounded to 1/2 in, no board layout and steps with titles only.
 2. The same request with a valid token returns the full response and `locked: false`.
 3. The PDF for that plan without a token answers 403.
 
@@ -35,7 +35,7 @@ This change is complete when, for a paid plan, a request without a valid token g
 3. **Carrying it.** The browser sends the token in the header `X-Unlock-Token`. Tokens are never logged, never put in an address the server builds, and never returned by any endpoint after they are issued.
 4. **The paid check** runs after CR-20's released check for every endpoint that answers for a plan. Free plans skip it. For a paid plan:
    - **Plan detail** gains `owned` (true only with a valid token) and is otherwise the same for everyone.
-   - **Configure without a valid token:** the inputs must match one of the plan's common sizes (CR-26); anything else answers 403 with error code `PLAN_LOCKED` and the message "Buy the plan to size it to your space." With a match, the response is the locked preview (PA-D4): `locked: true`; parts' sizes, positions and cut numbers rounded to the nearest 1/2 in; `extent` and summary exact; letters, shopping list, glance and assembly notes kept; `boardLayout`, `sheets` and `storyStick` absent; each step keeps number, phase, title, people, adds and works-on, and has no caption, check or caution.
+   - **Configure without a valid token:** any inputs that pass the plan's validation get the locked preview (PA-D4, amended 2026-12-16: any size, not only common sizes; EP-Plan-Page CR-15); invalid inputs get the plan's validation errors as a free plan does. The locked preview: `locked: true`; parts' sizes, positions and cut numbers rounded to the nearest 1/2 in; `extent` and summary exact; letters, shopping list, glance and assembly notes kept; `boardLayout`, `sheets` and `storyStick` absent; each step keeps number, phase, title, people, adds and works-on, and has no caption, check or caution.
    - **Configure with a valid token:** the full response with `locked: false`.
    - **PDF without a valid token:** 403 `PLAN_LOCKED`. With one: the PDF, its cover showing the order number (ST-08 Req 2).
 5. **Who owns what.** `GET /api/v1/unlock` with the header answers `{ planId, orderNumber }` for a valid token, else 404. Rate-limited per address (30 a minute).
@@ -47,7 +47,7 @@ This change is complete when, for a paid plan, a request without a valid token g
 
 ## Acceptance criteria
 1. **ST-01.AC1** Given a paid test plan at a common size and no token, then the response has `locked: true`, every part size and position is a multiple of 1/2 in, there is no `boardLayout`, `sheets` or `storyStick`, and no step has a caption, check or caution.
-2. **ST-01.AC2** Given the same plan at a size that isn't a common size and no token, then it answers 403 `PLAN_LOCKED`.
+2. **ST-01.AC2** Given the same plan at a size that isn't a common size and no token, then it answers the locked preview as in AC1, not `PLAN_LOCKED` (PA-D4 as amended 2026-12-16).
 3. **ST-01.AC3** Given a valid token for that plan, then the full response comes back with `locked: false` and plan detail `owned: true`.
 4. **ST-01.AC4** Given a valid token for another plan, a revoked token, or a token of a refunded purchase, then the answer is the same as with no token.
 5. **ST-01.AC5** Given a token bought for version 1, when the plan is at version 2, then it still unlocks.
