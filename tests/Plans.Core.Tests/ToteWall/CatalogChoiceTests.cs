@@ -1,3 +1,5 @@
+using Plans.Core.Engine;
+using Plans.Core.Inputs;
 using Plans.Core.Reference;
 using Plans.Core.Tests.Engine;
 
@@ -49,5 +51,13 @@ public class CatalogChoiceTests
     }
 
     [Fact]
-    public void CR34_AC4_NoCatalogInputMeansNoChoices() => Assert.Empty(ReferenceValues.Empty.Choices);
+    public void CR34_AC4_NoCatalogInputMeansNoChoices()
+    {
+        // test-sheet@1 has no catalogue input; configure it through the engine, not ReferenceValues.Empty.
+        var engine = new PlanEngine(new PlanCatalog([new TestSheetPlan()]), new InMemoryReferenceDataProvider([], [SheetGoodsTests.Plywood]));
+
+        var configured = engine.Configure(TestSheetPlan.Id, null, RawInputs.Empty);
+
+        Assert.Empty(configured.Reference!.Choices);
+    }
 }

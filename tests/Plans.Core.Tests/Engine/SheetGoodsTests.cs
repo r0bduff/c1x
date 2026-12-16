@@ -10,7 +10,7 @@ namespace Plans.Core.Tests.Engine;
 public class SheetGoodsTests
 {
     /// <summary>3/4 plywood as seeded: real thickness 23/32, one 48 × 96 in sheet.</summary>
-    private static readonly StockSpec Plywood = new()
+    internal static readonly StockSpec Plywood = new()
     {
         Id = TestSheetPlan.Stock, DisplayName = "3/4 plywood", ActualThickness = 0.71875m, ActualWidth = 48m,
         Treated = false, Kind = StockKind.Sheet, LengthsAvailable = [96m],
