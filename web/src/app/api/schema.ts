@@ -208,6 +208,13 @@ export interface components {
             title: string;
             partNumbers: string[];
             hardwareCodes: string[];
+            phase?: null | string;
+            caption?: null | string;
+            check?: null | string;
+            caution?: null | string;
+            /** Format: int32 */
+            people?: number;
+            worksOn?: string[];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";

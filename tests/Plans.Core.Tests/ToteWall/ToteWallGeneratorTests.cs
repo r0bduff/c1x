@@ -192,6 +192,20 @@ public class ToteWallGeneratorTests
         Assert.Empty(PlanResultChecker.Check(Build(caseId)));
     }
 
+    [Theory]
+    [MemberData(nameof(OkCases))]
+    public void CR21_AC5_TheToteWallStepsDeclareNoPhasesOrWordsYet(string caseId)
+    {
+        // EP-Tote-Wall CR-09 declares them; until then the shared step check stays out of the way (checked above).
+        Assert.All(Build(caseId).Steps, s =>
+        {
+            Assert.Null(s.Phase);
+            Assert.Null(s.Caption);
+            Assert.Equal(1, s.People);
+            Assert.Empty(s.WorksOn);
+        });
+    }
+
     // ---- ST-02.AC5 --------------------------------------------------------------------------------
 
     [Fact]
