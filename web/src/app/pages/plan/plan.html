@@ -209,5 +209,14 @@
         <app-shopping-list class="shopping" [shopping]="shop" [failed]="stale()" [heading]="settingsHeading" />
       }
     </div>
+    @if (result()) {
+      <app-plan-tail
+        [detail]="detail()"
+        [planId]="planId()"
+        [queryParams]="queryParams()"
+        [showBuild]="showBuild()"
+        [summary]="summaryText()"
+      />
+    }
   </main>
 }
