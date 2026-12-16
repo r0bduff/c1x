@@ -60,4 +60,32 @@ This change is complete when the size panel matches the board at phone and deskt
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**What was built**
+- `web/src/app/settings/plan-settings.*`: the panel is now "Size your build" (`SETTINGS_HEADING`; the shopping list's "Fix the problem under …" line follows it). At the top, a "Start from a common size" row of pills from the plan detail's `commonSizes` (inside the shared draft section, so UAT draws the sample with a "Sample" tag while the plan sends none, and production draws nothing). Pressing one, or a check's fix pill, calls `apply(inputs)`: it sets only the inputs listed, keeps every other value and drops inputs the plan now hides. A pill shows pressed when every input it lists matches the current values (default counted when a value is unset). At the bottom, every check in the latest answer that isn't `ok`, in the order sent: icon, spoken "Warning: " label, title, detail, and the fix sentence plus pill when the check has a `fix`. No warnings: no list and no space.
+- Choice inputs with two to four options draw as Segmented (`aria-pressed` buttons, 44 px); five or more keep the pills. Catalogue and custom-value inputs are unchanged.
+- Catalogue facts come from `reference.choices[input key]` (the "label text" pairs on one line, drawn through `app-length`, then the note as a hint). `catalog-facts.ts` is deleted; the settings folder is now in the plan-words scan.
+- A collapsed group's button reads "More options, <group>" to assistive tech (visible text unchanged).
+- `web/src/app/drafts/samples/common-sizes.ts`: the board's four tote wall sizes, the only place they appear in the front end. `plan.html` passes `answer().checks` to the panel. `api/models.ts` names `CommonSize`.
+
+**Decisions the story left open**
+- The generated client already carries `commonSizes`, `fix` and `reference.choices` (CR-26 and CR-34 are merged), so only the sample for an empty `commonSizes` is a draft; the rest is live in every environment.
+- Warnings read the latest answer's checks, not the last good model's, so they follow what the inputs say now. An invalid answer carries no checks, so its errors show under their inputs (AC7) and no warnings list shows.
+- The heading is the generic "Size your build" (no `shortName` in the plan detail yet, CR-27).
+- Failing and warning rows both say "Warning: " to a screen reader, as the board does; the red × versus orange ! carries the difference by shape and colour.
+- `scripts/viewer-generic.test.mjs` PP_ST02_AC2 now strips the panel's own heading before matching words, because "Size" is also a tote wall group name.
+
+**Not done, and why**
+- AC4 names TW-GC-01 as "no warnings", but TW-GC-01's recorded checks include `REACH_HIGH` (warn). I did not change the requirement; the test for AC4 uses the default answer with every check set to `ok`, and the default build correctly shows its one reach warning. Robert may want the AC wording corrected.
+- "Fit to my space", the info popovers and the shopping list are out of scope (req 10).
+- Manual check on UAT (Verified when 1 to 3) is Robert's.
+
+**Tests that prove each AC**
+- AC1: `plan-settings.spec.ts` "CR11_AC1 …" (UAT sample with tag, production nothing); `e2e/size-panel.spec.ts` "CR11_AC1 …".
+- AC2: "CR11_AC2 …" (exactly its inputs change, pressed state); e2e "CR11_AC2 CR11_AC9 …" (Closet leaves the gap alone, address too).
+- AC3: "CR11_AC3 …" (title, detail, order, after the controls); e2e "CR11_AC3 CR11_AC5 …". The model and limit box still show: `plan.spec.ts` ST08 tests, unchanged.
+- AC4: "CR11_AC4 …" and e2e "CR11_AC4 …".
+- AC5: "CR11_AC5 …" and e2e "CR11_AC3 CR11_AC5 …" (pill sets rows, panel re-configures).
+- AC6: "CR11_AC6 …" (two segments, pressed, five options stay pills); e2e "CR11_AC6 …" at both sizes.
+- AC7: "CR11_AC7 …".
+- AC8: "CR11_AC8 …" and e2e "CR11_AC8 …"; `scripts/viewer-generic.test.mjs` "PP_ST02_AC2 …" covers the whole settings folder and that `catalog-facts.ts` is gone.
+- Req 9: e2e "CR11_AC2 CR11_AC9 …" (two to a row at 375, pills 44 px or taller, no sideways scroll); screenshots `test-results/shots/{phone,desktop}-size-panel-{common-sizes,sample,warnings,segmented}.png`.
