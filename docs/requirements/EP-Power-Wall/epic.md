@@ -5,12 +5,12 @@
 | Type | Plan epic |
 | Plan | `drill-battery-wall@1` · Paid · $10 · Category "Storage" · area Garage and home |
 | Release | 0.6.0, hidden on the live site until 1.0 (EP-Plan-Engine CR-20, CR-24) |
-| Status | Draft, waiting on Gate PW-G1 |
+| Status | Specs settled 2026-12-16; ST-01 and ST-02 ready to build once their 0.6 engine cards are merged |
 | Agents | Back end |
 | Key | `PW` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model `power-wall.js` (to be copied to `prototypes/power-wall-model/`), approved prototype `prototypes/cordless-tool-model/` |
 
-The plan id `drill-battery-wall` is the one already announced in the catalog. Robert may rename it before it is built (Question 1); every file here uses it until then.
+The plan id `drill-battery-wall` is the one already announced in the catalog and is kept (PW-D26).
 
 ## Why
 The power tool and battery wall is the second plan and the first paid one. Drills hang by the handle through U-slots, chargers sit on a shelf with their cords out the side, and spare packs stand on a plain shelf below. It teaches two new skills: laying out repeated slots and hanging a loaded rack on studs with a French cleat. It is also the first wall-hung plan, so it is the first to carry the wall-hung notice and an anchoring step the builder can't skip.
@@ -21,13 +21,13 @@ The power tool and battery wall is the second plan and the first paid one. Drill
 - Every part with its letter, size, position, cuts (slots, clipped corners, cord hole, 45 degree bevels) and explode offset; the gear (drills, chargers, packs, power strip, bit cases) as reference parts; screw heads as hardware parts.
 - 21 build steps in seven phases with captions, checks, cautions, exact fasteners, two anchoring steps and step views.
 - No load rating anywhere; the site's one wall-hung notice shows instead (Robert, 2026-12-15).
-- Golden cases pass exactly, from the smallest rack that lands on two studs to the widest that fits a sheet.
+- Golden cases pass exactly at the stock's real 23/32 thickness, from the smallest rack that lands on two studs to the widest that fits a sheet.
 
 ## Non-goals
 - Anything in `web/` (the step player, the exploded view and the anchoring gate are EP-Model-Viewer and EP-Builds-and-Guide work).
 - Cutting diagrams and sheet counts for the plywood (EP-Cut-Optimizer; the full plywood diagram is 0.8).
 - Masonry walls (wood studs only in 1.0, CR-32), brand-fitted battery holders or a battery rail (Robert, 2026-12-14), the yard tool module (a later idea in the garage plan list).
-- The wall and studs drawn as parts (PW-D24).
+- Drywall drawn as a part (only the used studs are drawn, as context, PW-D26).
 - Prices and payment (0.7).
 
 ## Anti-goals
@@ -38,11 +38,11 @@ The power tool and battery wall is the second plan and the first paid one. Drill
 
 ## What it builds on
 - **0.5:** EP-Plan-Engine CR-21 (steps in phases with words), CR-22 (part letters), CR-23 (sheet goods: `plywood-3-4`), CR-20 and CR-24 (paid plans stay on the server, card facts).
-- **0.6:** EP-Plan-Engine CR-29 (the 45 degree bevel for the French cleat), CR-30 (cylinders, the hardware role and look), CR-32 (stud spacing, first stud, free wall length, the fewer than 2 studs check, the anchoring step rule and the wall-hung notice), EP-Builds-and-Guide ST-06 (explode per part, view per step).
-- **Possibly new:** a battery pack reference catalog (Question 8). Today the engine's reference catalogs hold only totes.
+- **0.6:** EP-Plan-Engine CR-29 (the 45 degree bevel for the French cleat), CR-29's rule that parts matching after a half turn share a number, CR-30 (cylinders, the hardware and context roles and looks), CR-32 (stud spacing, first stud, free wall length, `STUDS_TOO_FEW`, the anchoring step rule and the wall-hung notice), EP-Builds-and-Guide ST-06 (explode per part, view per step), EP-Builds-and-Guide ST-11 (a build page for a plan cut only from sheets), and the 0.6 price seed card (rows for `wood-glue`, `wood-screw-1-5-8in`, `wood-screw-1-1-4in`; `wall-screw` is stocked).
+- **0.5 shopping list (CR-25):** the gear stand-ins are not catalog items and must make no shopping line (PW-D31).
 
-## Gate PW-G1 (before any story starts)
-Robert answers the blocking questions below (1 to 8) and reviews every decision in [decisions.md](decisions.md) and every `proposed` case in [golden-cases.json](golden-cases.json). If the panel thickness changes (Question 2), the golden cases are recomputed before he confirms them. Then ST-01 and ST-02 can move to Ready.
+## Gate PW-G1 (passed 2026-12-16)
+Robert settled the high-level calls on 2026-12-15 and delegated the rest (PW-D26). On 2026-12-16 the dev review's section C was worked through: every golden case was recomputed at 23/32 and confirmed, three cases were added (24 in stud spacing, a short free wall, a first stud that lands only one stud), and PW-D28 to PW-D34 settle the rounding rule, the first stud, gear placement, fasteners, the cleats' shared part number, the summary key and the outline test.
 
 ## Stories
 
@@ -52,7 +52,7 @@ Robert answers the blocking questions below (1 to 8) and reviews every decision 
 | [ST-02](ST-02_Build-steps.md) | Power tool wall build steps | Back end | M |
 
 ## Questions for Robert
-Settled 2026-12-15 (PW-D26): Robert asked for high-level calls only, so Claude made the rest. The stud screws are set (PW-D27: 1/4 × 3 1/2 in flat-head structural wood screws, two per stud). One thing remains before ST-01 is Ready: the golden cases are recomputed at 23/32. No load rating is stated (Robert, 2026-12-15).
+None open. The stud screws are the stocked 1/4 × 3 1/2 in structural screws, two per stud (PW-D27, PW-D31). No load rating is stated (Robert, 2026-12-15).
 
 ## Release
 Built in 0.6.0 and checked in UAT with unreleased plans shown. Goes on sale with every plan at 1.0. Robert hasn't built it, so it sells at half price ($5.00) until his own build or 5 customer builds, whichever comes first (prices with cents from 0.7).
