@@ -8,7 +8,7 @@
 | Status | Tracked on the board |
 | Release | 0.6.0 |
 | Size | L |
-| Depends on | EP-Plan-Engine CR-10, CR-20, CR-22, CR-23, CR-24, CR-26, CR-30, CR-31, EP-Builds-and-Guide ST-06; EP-Cut-Optimizer ST-02; the shared 0.6.0 materials seed card (the `4x4` and `1x2` rows and the hardware rows with prices); the epic's calls of 2026-12-15 (FC-D25) and the dev review answers (FC-D26 to FC-D37) |
+| Depends on | EP-Plan-Engine CR-10, CR-20, CR-22, CR-23, CR-24, CR-26, CR-30, CR-31, EP-Builds-and-Guide ST-06; EP-Cut-Optimizer ST-02; EP-Plan-Engine CR-37 (the `4x4` and `1x2` rows and the hardware rows with prices); the epic's calls of 2026-12-15 (FC-D25) and the dev review answers (FC-D26 to FC-D37) |
 | Design refs | [decisions.md](decisions.md) FC-D1 to FC-D19, FC-D26 to FC-D28, FC-D33, FC-D34, FC-D36; [golden-cases.json](golden-cases.json); EP-Tote-Wall ST-01 and ST-02 (the shape this follows) |
 
 ## Intent
@@ -25,7 +25,7 @@ This story is complete when the system registers `file-cabinet-workbench` v1, de
 ## Requirements
 1. **Folder.** The plan lives in its own folder, `Plans.Core/Plans/FileCabinetWorkbench/`. Nothing workbench specific goes anywhere else except its registration line and tests.
 2. **Identity** per FC-D1. Registering the generator removes the announced `file-cabinet-workbench` identity (CR-20 Req 3); update `AnnouncedPlansApiTests`, which lists it today.
-3. **Stock.** Parts use `plywood-3-4` (23/32) and `hardboard-1-4` (CR-23), `2x4`, `4x4` and `1x2`. The `4x4` row (kind `board`, actual 3 1/2 x 3 1/2, display name "4x4", 8 ft) and the `1x2` row (kind `board`, actual 3/4 x 1 1/2, display name "1x2", 8 ft), with their prices and store links, come from the shared 0.6.0 materials seed card (FC-D17); this story adds no seed row. Every thickness, width and longest length is read from the stock, never hard-coded (FC-D4).
+3. **Stock.** Parts use `plywood-3-4` (23/32) and `hardboard-1-4` (CR-23), `2x4`, `4x4` and `1x2`. The `4x4` and `1x2` rows come from EP-Plan-Engine CR-37 (FC-D17); this story adds no seed row. Every thickness, width and longest length is read from the stock, never hard-coded (FC-D4).
 4. **Inputs** (labels and help are drafts Robert may edit; defaults and ranges are FC-D25's):
 
    | Key | Group | Type | Label | Default | Range, step | Shown when | Help |
@@ -85,7 +85,7 @@ This story is complete when the system registers `file-cabinet-workbench` v1, de
 ## Assumptions
 - EP-Plan-Engine CR-10, CR-20, CR-22, CR-23, CR-24 and CR-26 are released (0.5 and earlier); EP-Plan-Engine CR-30, CR-31, EP-Builds-and-Guide ST-06 and EP-Cut-Optimizer ST-02 (all 0.6) are merged into `release/0.6.0`.
 - The golden cases are computed at 23/32 plywood with FC-D26's rounding (2026-12-16). They are proposed until Robert confirms them at review.
-- The shared 0.6.0 materials seed card is merged first, so `4x4`, `1x2` and every hardware code ST-02 uses has a price row.
+- EP-Plan-Engine CR-37 is merged first, so `4x4`, `1x2` and every hardware code ST-02 uses has a price row.
 - The default build is the epic's default inputs, which Robert confirms with his own cabinet sizes.
 
 ## Acceptance criteria
@@ -103,7 +103,7 @@ This story is complete when the system registers `file-cabinet-workbench` v1, de
 12. **ST-01.AC12** Given FC-GC-01, then every cabinet has a `-drawer` box and all six share part number `Q-01`, exactly the first unit's first cabinet's file drawer front, pull and box name the slide `drawer`, axis Z, open distance `0.62 × cabinetDepth`, and the lock's top is 1/2 below its cabinet's top; given every golden case, then no other part names a slide or pivot and no reference part has a Z below 0.
 13. **ST-01.AC13** Given a layout other than `two-units-saw`, when configured with `stationWidth` and `sawDrop` sent, then neither appears in the normalized inputs.
 14. **ST-01.AC14** Given each validation check called directly with sizes outside the input ranges (a box top too big for a sheet, a 1x2 band longer than the longest `1x2`, a cleat below the side's bottom), then it returns `SHEET_PART_TOO_BIG`, `BOARD_TOO_LONG` or `SAW_SHELF_TOO_LOW` with requirement 5's input key, in requirement 5's order, and no parts; given FC-GC-05 and FC-GC-06 (every input at its minimum and maximum), then the outcome is `ok` with no validation messages (FC-D36).
-15. **ST-01.AC15** Given the seeded reference data, then `4x4` and `1x2` are present with kind `board`, requirement 3's sizes and an 8 ft length, and the plan reads them from the stock.
+15. **ST-01.AC15** Given the feet and the front bands, then their size and longest length come from the `4x4` and `1x2` stock rows, never a constant (FC-D4).
 16. **ST-01.AC16** Given FC-GC-01, then the steps are requirement 12's seven titles in order and every part's step exists; given FC-GC-02, the first five.
 17. **ST-01.AC17** Given every golden case, then every cut part's length and width is a whole number of sixteenths.
 18. **ST-01.AC18** Given FC-GC-07, then the notices are exactly its `expected.notices` (cabinet width clamped to 18, saw drop clamped to 2) and the build is FC-GC-01's at those values.

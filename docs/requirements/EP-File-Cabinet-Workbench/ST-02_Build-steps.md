@@ -8,7 +8,7 @@
 | Status | Tracked on the board |
 | Release | 0.6.0 |
 | Size | M |
-| Depends on | ST-01; EP-Plan-Engine CR-21, CR-27, EP-Builds-and-Guide ST-06; the shared 0.6.0 materials seed card (a price row for every hardware code below); FC-D25 |
+| Depends on | ST-01; EP-Plan-Engine CR-21, CR-27, EP-Builds-and-Guide ST-06; EP-Plan-Engine CR-37 (a price row for every hardware code below); FC-D25 |
 | Design refs | [decisions.md](decisions.md) FC-D15, FC-D20 to FC-D24, FC-D27 to FC-D32, FC-D35, FC-D37; [golden-cases.json](golden-cases.json); C1X plan writing guide §3 to §5; the revised design's Workbench page (hardware, tools, finishing and FAQ lists); EP-Tote-Wall CR-09 (the same kind of change for the tote wall) |
 
 ## Intent
@@ -82,22 +82,20 @@ This story is complete when the default build returns its 26 steps in eight phas
    24. "Glue the shelf's front edge and nail the shelf band (N) across it with {n} brad nails 1 1/4" long, its top flush with the hardboard (G)."
    25. "Center the saw on the shelf and mark through the 4 holes in its base. Drill a 3/8" hole at each mark and bolt the saw down with 5/16" by 3" bolts, a washer each side and a lock nut under the shelf." Check: "Lay a straightedge from one counter across the saw table to the other. It should touch all three." Caution: "Unplug the saw before you drill or bolt it down."
    26. "Park the shop vac in the open bay under the saw shelf."
-4. **Fasteners** (FC-D29, counts by FC-D30's rule `S(L, p) = max(2, ceil((L − 4) / p) + 1)`). Each step that fastens names its hardware with code and count; the build's totals are the sum over its steps. Hardware codes and names, all with a price row from the materials seed card:
+4. **Fasteners** (FC-D29, counts by FC-D30's rule `S(L, p) = max(2, ceil((L − 4) / p) + 1)`). Each step that fastens names its hardware with code and count; the build's totals are the sum over its steps. Hardware codes and names, each with a price row in EP-Plan-Engine CR-37 (`wood-glue`, `wood-screw-1-5-8in`, `hardboard-screw`, `saw-bolt` already there; the rest added there for this plan):
 
    | Code | Name | Steps (default numbering) | Count in the step |
    |---|---|---|---|
    | `screw-3in` | 3 in construction screws (already seeded) | 9, and in 19 | `4·(n + 1)` |
    | `structural-screw-5in` | 1/4 x 5 in structural wood screws | 10, and in 19 | 2 per foot |
-   | `screw-1-5-8in` | #8 x 1 5/8 in flat-head wood screws | 12, 13, 14, 22, and in 19 | 12: `2·S(cd, 6)`; 13: 2 per strip; 14: `2·S(cd, 6)` + 2 per strip; 22: `2·S(cd, 6)` |
-   | `screw-2in` | #8 x 2 in flat-head wood screws | 15, 21, and in 19 | 15: `4·n`; 21: `2·S(cd, 6)` |
-   | `screw-1in` | #8 x 1 in flat-head wood screws | 17, 23, and in 19 | `2·S(L, 8) + 2·(S(cd, 8) − 2)` for a hardboard `L` long |
-   | `brad-1-25in` | 1 1/4 in brad nails (18 gauge) | 18, 24, and in 19 | `S(L, 8)` for a band `L` long |
+   | `wood-screw-1-5-8in` | #8 x 1 5/8 in flat-head wood screws | 12, 13, 14, 22, and in 19 | 12: `2·S(cd, 6)`; 13: 2 per strip; 14: `2·S(cd, 6)` + 2 per strip; 22: `2·S(cd, 6)` |
+   | `wood-screw-2in` | #8 x 2 in flat-head wood screws | 15, 21, and in 19 | 15: `4·n`; 21: `2·S(cd, 6)` |
+   | `hardboard-screw` | #6 x 1 in flat-head wood screws | 17, 23, and in 19 | `2·S(L, 8) + 2·(S(cd, 8) − 2)` for a hardboard `L` long |
+   | `brad-1-1-4in` | 1 1/4 in brad nails (18 gauge) | 18, 24, and in 19 | `S(L, 8)` for a band `L` long |
    | `wood-glue` | Wood glue | 12 only (FC-D37) | 1 |
-   | `bolt-5-16x3in` | 5/16 x 3 in hex bolts | 25 | 4 |
-   | `washer-5-16` | 5/16 in flat washers | 25 | 8 |
-   | `nut-5-16-lock` | 5/16 in nylon lock nuts | 25 | 4 |
+   | `saw-bolt` | 5/16 x 3 in hex bolt with two flat washers and a nylon lock nut | 25 | 4 |
 
-   "Build the second unit" carries the sum of steps 9 to 18's hardware for unit 2, without glue. Default totals (FC-GC-01): 82 `screw-1-5-8in`, 34 `screw-2in`, 32 `screw-3in`, 24 `structural-screw-5in`, 50 `screw-1in`, 19 `brad-1-25in`, 4 bolts, 8 washers, 4 lock nuts, 1 glue.
+   "Build the second unit" carries the sum of steps 9 to 18's hardware for unit 2, without glue. Default totals (FC-GC-01): 82 `wood-screw-1-5-8in`, 34 `wood-screw-2in`, 32 `screw-3in`, 24 `structural-screw-5in`, 50 `hardboard-screw`, 19 `brad-1-1-4in`, 4 `saw-bolt`, 1 glue.
 5. **Step views.** Every step carries the camera view `(0.7, 0.45, 1)`, which is also the plan's default view (FC-D24; EP-Builds-and-Guide ST-06).
 6. **Part steps.** Each part's step number moves to the step that adds it in requirement 1. Parts, sizes, positions, letters and explode offsets don't change from ST-01. Step 15 adds no part: the box parts already stand where the model draws them.
 7. **Sample step (note only).** The expected sample is "Screw on the top" (FC-D21): it shows an assembly action with no measurement in its words. The 0.7 money epic adds the flag; this story adds nothing for it.
@@ -142,7 +140,7 @@ This story is complete when the default build returns its 26 steps in eight phas
 ## Assumptions
 - ST-01 is merged: every part, letter and id exists.
 - EP-Plan-Engine CR-21 and CR-27 are released, and EP-Builds-and-Guide ST-06 is merged into `release/0.6.0`.
-- The shared 0.6.0 materials seed card is merged, so every hardware code above has a price row (EP-Plan-Engine CR-25 fails the shopping list otherwise).
+- EP-Plan-Engine CR-37 is merged, with the rows this story adds to it (FC-D29), so every hardware code above has a price row (EP-Plan-Engine CR-25 fails the shopping list otherwise).
 
 ## Acceptance criteria
 1. **ST-02.AC1** Given FC-GC-01, when configured, then the steps are the 26 in requirement 1, in order, with those phases, and every step passes the CR-21 shared step check.

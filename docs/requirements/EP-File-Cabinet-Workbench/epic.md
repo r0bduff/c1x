@@ -5,7 +5,7 @@
 | Type | Plan epic |
 | Plan | `file-cabinet-workbench@1` · Paid, $15 · Area "Workshop" · Skill beginner plus · "One to two weekends" (EP-Plan-Engine CR-24) |
 | Release | 0.6.0, built hidden: not served on the live site until 1.0 (EP-Plan-Engine CR-20). Moved from 0.5.0 because it waits on Robert's spec ([MAP-to-1.0](../releases/MAP-to-1.0.md), item 18) |
-| Status | Backlog. Every question is answered (FC-D25) and the 0.6.0 dev review is answered (FC-D26 to FC-D37); both stories can go to Ready once the shared 0.6.0 materials seed card is written |
+| Status | Backlog. Every question is answered (FC-D25) and the 0.6.0 dev review is answered (FC-D26 to FC-D37); both stories can go to Ready once EP-Plan-Engine CR-37 carries the workbench's hardware rows (FC-D29) |
 | Agents | Back end |
 | Key | `FC` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json); concept model `c1x-research/concept-models/src/models/file-cabinet-bench.js` (project files, the reference for this generator); C1X plan writing guide v1.1 |
@@ -28,7 +28,7 @@ It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet 
 - A cabinet catalog of named models (FC-D25). v1 takes the builder's measurements.
 - A counter height or top overhang the builder sets (FC-D25). v1 derives both from the cabinets.
 - Doors, drawers or shelves of its own; casters; a wall mount; the pegboard wall the concept model draws behind the bench.
-- The plywood cutting diagram drawing (EP-Builds-and-Guide ST-11, 0.6), the stock and hardware price rows (the shared 0.6.0 materials seed card), the paid lock and the sample step flag (0.7).
+- The plywood cutting diagram drawing (EP-Builds-and-Guide ST-11, 0.6), the stock and hardware price rows (EP-Plan-Engine CR-37), the paid lock and the sample step flag (0.7).
 
 ## Anti-goals
 - A box the builder's cabinets won't slide into, or a top that sits on the cabinets instead of the box.
@@ -49,7 +49,7 @@ It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet 
 | A drawer that slides open | EP-Plan-Engine CR-31 | 0.6 |
 | Explode offsets per part, camera view per step | EP-Builds-and-Guide ST-06 | 0.6 |
 | Common sizes on the plan page | EP-Plan-Engine CR-26, EP-Plan-Page CR-15 | 0.5, 0.6 |
-| `4x4` and `1x2` board stock and every hardware row, with prices | the shared 0.6.0 materials seed card | 0.6 |
+| `4x4` and `1x2` board stock and every hardware row, with prices | EP-Plan-Engine CR-37 | 0.6 |
 
 ## Stories
 

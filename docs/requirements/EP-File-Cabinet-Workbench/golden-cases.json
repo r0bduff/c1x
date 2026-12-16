@@ -215,16 +215,14 @@
           "Park the shop vac"
         ],
         "hardware": {
-          "bolt-5-16x3in": 4,
-          "brad-1-25in": 19,
-          "nut-5-16-lock": 4,
-          "screw-1-5-8in": 82,
-          "screw-1in": 50,
-          "screw-2in": 34,
+          "brad-1-1-4in": 19,
+          "hardboard-screw": 50,
+          "saw-bolt": 4,
           "screw-3in": 32,
           "structural-screw-5in": 24,
-          "washer-5-16": 8,
-          "wood-glue": 1
+          "wood-glue": 1,
+          "wood-screw-1-5-8in": 82,
+          "wood-screw-2in": 34
         },
         "stepDetails": [
           {
@@ -288,8 +286,8 @@
             "caption": "Work with the box lying on its back. Glue and screw a side (A) over each end of the bottom (B), flush at the bottom, front and back, with 5 screws 1 5/8\" long per side.",
             "check": "Hold a framing square in each corner. Each side should be square to the bottom.",
             "hardware": {
-              "screw-1-5-8in": 10,
-              "wood-glue": 1
+              "wood-glue": 1,
+              "wood-screw-1-5-8in": 10
             }
           },
           {
@@ -297,7 +295,7 @@
             "caption": "Glue a strip (D) on edge at each line, one flush with the front and one flush with the back. Drive two 1 5/8\" screws through the bottom into each strip, heads countersunk flush.",
             "check": "Hold a square against each strip. It should stand square to the bottom.",
             "hardware": {
-              "screw-1-5-8in": 8
+              "wood-screw-1-5-8in": 8
             }
           },
           {
@@ -305,7 +303,7 @@
             "caption": "Glue the top edges of the sides and strips and set the top (C) on them, flush all round. Screw through the top into each side and strip, spaced as on the bottom.",
             "check": "Measure both diagonals of the front. They should match within 1/16\".",
             "hardware": {
-              "screw-1-5-8in": 18
+              "wood-screw-1-5-8in": 18
             }
           },
           {
@@ -313,7 +311,7 @@
             "caption": "With a helper, stand the box up and set it on the base, flush at the back and both ends. Drive two 2\" screws down through the bottom into each rail in every bay.",
             "people": 2,
             "hardware": {
-              "screw-2in": 12
+              "wood-screw-2in": 12
             }
           },
           {
@@ -326,7 +324,7 @@
             "phase": "Top",
             "caption": "Lay the hardboard top (F) on the top (C), smooth face up and flush all round. Fix it with 18 screws 1\" long, 1/2\" in from the edges and no more than 8\" apart, so it can be lifted off and replaced.",
             "hardware": {
-              "screw-1in": 18
+              "hardboard-screw": 18
             }
           },
           {
@@ -334,7 +332,7 @@
             "caption": "Glue the front edge of the top (C) only, then nail the front band (M) across the front with 7 brad nails 1 1/4\" long, its top flush with the hardboard (F).",
             "check": "Open the top drawer of each cabinet. It should clear the band.",
             "hardware": {
-              "brad-1-25in": 7
+              "brad-1-1-4in": 7
             }
           },
           {
@@ -342,12 +340,12 @@
             "caption": "Build the second unit the same way, steps 9 to 18, with another 3 cabinets.",
             "people": 2,
             "hardware": {
-              "brad-1-25in": 7,
-              "screw-1-5-8in": 36,
-              "screw-1in": 18,
-              "screw-2in": 12,
+              "brad-1-1-4in": 7,
+              "hardboard-screw": 18,
               "screw-3in": 16,
-              "structural-screw-5in": 12
+              "structural-screw-5in": 12,
+              "wood-screw-1-5-8in": 36,
+              "wood-screw-2in": 12
             }
           },
           {
@@ -361,7 +359,7 @@
             "caption": "Mark a line 24 3/4\" up from the bottom edge of each side (A) facing the station. Glue and screw a cleat (K) on edge with its top on the line, flush front and back, with 5 screws 2\" long.",
             "caution": "Use 2\" screws here. Longer ones come through the side into the cabinet bay.",
             "hardware": {
-              "screw-2in": 10
+              "wood-screw-2in": 10
             }
           },
           {
@@ -369,21 +367,21 @@
             "caption": "Set the saw shelf (E) on the cleats (K), flush front and back, and drive 5 screws 1 5/8\" long down into each cleat.",
             "check": "Lay a level on the shelf. It should read level both ways.",
             "hardware": {
-              "screw-1-5-8in": 10
+              "wood-screw-1-5-8in": 10
             }
           },
           {
             "phase": "Saw station",
             "caption": "Lay the shelf hardboard (G) on the saw shelf (E), smooth face up, and fix it with 14 screws 1\" long round the edges, as on the top.",
             "hardware": {
-              "screw-1in": 14
+              "hardboard-screw": 14
             }
           },
           {
             "phase": "Saw station",
             "caption": "Glue the shelf's front edge and nail the shelf band (N) across it with 5 brad nails 1 1/4\" long, its top flush with the hardboard (G).",
             "hardware": {
-              "brad-1-25in": 5
+              "brad-1-1-4in": 5
             }
           },
           {
@@ -392,9 +390,7 @@
             "check": "Lay a straightedge from one counter across the saw table to the other. It should touch all three.",
             "caution": "Unplug the saw before you drill or bolt it down.",
             "hardware": {
-              "bolt-5-16x3in": 4,
-              "nut-5-16-lock": 4,
-              "washer-5-16": 8
+              "saw-bolt": 4
             }
           },
           {
@@ -546,13 +542,13 @@
           "Nail on the front band"
         ],
         "hardware": {
-          "brad-1-25in": 7,
-          "screw-1-5-8in": 36,
-          "screw-1in": 18,
-          "screw-2in": 12,
+          "brad-1-1-4in": 7,
+          "hardboard-screw": 18,
           "screw-3in": 16,
           "structural-screw-5in": 12,
-          "wood-glue": 1
+          "wood-glue": 1,
+          "wood-screw-1-5-8in": 36,
+          "wood-screw-2in": 12
         },
         "validation": [],
         "notices": []
@@ -698,13 +694,13 @@
           "Nail on the front band"
         ],
         "hardware": {
-          "brad-1-25in": 5,
-          "screw-1-5-8in": 28,
-          "screw-1in": 14,
-          "screw-2in": 8,
+          "brad-1-1-4in": 5,
+          "hardboard-screw": 14,
           "screw-3in": 12,
           "structural-screw-5in": 8,
-          "wood-glue": 1
+          "wood-glue": 1,
+          "wood-screw-1-5-8in": 28,
+          "wood-screw-2in": 8
         },
         "validation": [],
         "notices": []
@@ -851,13 +847,13 @@
           "Build the second unit"
         ],
         "hardware": {
-          "brad-1-25in": 14,
-          "screw-1-5-8in": 72,
-          "screw-1in": 36,
-          "screw-2in": 24,
+          "brad-1-1-4in": 14,
+          "hardboard-screw": 36,
           "screw-3in": 32,
           "structural-screw-5in": 24,
-          "wood-glue": 1
+          "wood-glue": 1,
+          "wood-screw-1-5-8in": 72,
+          "wood-screw-2in": 24
         },
         "validation": [],
         "notices": []
@@ -1055,16 +1051,14 @@
           "Park the shop vac"
         ],
         "hardware": {
-          "bolt-5-16x3in": 4,
-          "brad-1-25in": 10,
-          "nut-5-16-lock": 4,
-          "screw-1-5-8in": 40,
-          "screw-1in": 26,
-          "screw-2in": 16,
+          "brad-1-1-4in": 10,
+          "hardboard-screw": 26,
+          "saw-bolt": 4,
           "screw-3in": 16,
           "structural-screw-5in": 16,
-          "washer-5-16": 8,
-          "wood-glue": 1
+          "wood-glue": 1,
+          "wood-screw-1-5-8in": 40,
+          "wood-screw-2in": 16
         },
         "validation": [],
         "notices": []
@@ -1274,16 +1268,14 @@
           "Park the shop vac"
         ],
         "hardware": {
-          "bolt-5-16x3in": 4,
-          "brad-1-25in": 27,
-          "nut-5-16-lock": 4,
-          "screw-1-5-8in": 108,
-          "screw-1in": 72,
-          "screw-2in": 44,
+          "brad-1-1-4in": 27,
+          "hardboard-screw": 72,
+          "saw-bolt": 4,
           "screw-3in": 40,
           "structural-screw-5in": 24,
-          "washer-5-16": 8,
-          "wood-glue": 1
+          "wood-glue": 1,
+          "wood-screw-1-5-8in": 108,
+          "wood-screw-2in": 44
         },
         "validation": [],
         "notices": []
@@ -1493,16 +1485,14 @@
           "Park the shop vac"
         ],
         "hardware": {
-          "bolt-5-16x3in": 4,
-          "brad-1-25in": 21,
-          "nut-5-16-lock": 4,
-          "screw-1-5-8in": 82,
-          "screw-1in": 54,
-          "screw-2in": 34,
+          "brad-1-1-4in": 21,
+          "hardboard-screw": 54,
+          "saw-bolt": 4,
           "screw-3in": 32,
           "structural-screw-5in": 24,
-          "washer-5-16": 8,
-          "wood-glue": 1
+          "wood-glue": 1,
+          "wood-screw-1-5-8in": 82,
+          "wood-screw-2in": 34
         },
         "validation": [],
         "notices": [
@@ -1647,13 +1637,13 @@
           "Nail on the front band"
         ],
         "hardware": {
-          "brad-1-25in": 3,
-          "screw-1-5-8in": 20,
-          "screw-1in": 10,
-          "screw-2in": 4,
+          "brad-1-1-4in": 3,
+          "hardboard-screw": 10,
           "screw-3in": 8,
           "structural-screw-5in": 8,
-          "wood-glue": 1
+          "wood-glue": 1,
+          "wood-screw-1-5-8in": 20,
+          "wood-screw-2in": 4
         },
         "validation": [],
         "notices": []
