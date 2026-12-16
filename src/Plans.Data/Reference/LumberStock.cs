@@ -1,3 +1,5 @@
+using Plans.Core.Reference;
+
 namespace Plans.Data.Reference;
 
 /// <summary>
@@ -22,6 +24,9 @@ public sealed class LumberStock : IReferenceRow
     public required decimal ActualWidth { get; init; }
 
     public required bool Treated { get; init; }
+
+    /// <summary>A <see cref="StockKind.Board"/> (sold by length) or a <see cref="StockKind.Sheet"/> (sold whole, CR-23).</summary>
+    public StockKind Kind { get; init; } = StockKind.Board;
 
     /// <summary>Retired stock isn't offered any more but can still be looked up by id.</summary>
     public bool Retired { get; init; }

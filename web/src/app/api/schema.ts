@@ -567,6 +567,8 @@ export interface components {
         };
         /** @enum {string} */
         SlotEdge: "u-min" | "u-max" | "v-min" | "v-max";
+        /** @enum {string} */
+        StockKind: "board" | "sheet";
         StockSpecDto: {
             id: string;
             displayName: string;
@@ -576,6 +578,7 @@ export interface components {
             actualWidth: number;
             treated: boolean;
             lengthsAvailable: number[];
+            kind: components["schemas"]["StockKind"];
         };
         SummaryCellDto: components["schemas"]["SummaryCellDtoTextCellDto"] | components["schemas"]["SummaryCellDtoNumberCellDto"];
         SummaryCellDtoNumberCellDto: {
