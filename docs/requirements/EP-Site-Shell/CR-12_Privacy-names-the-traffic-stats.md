@@ -47,4 +47,5 @@ This change is complete when the Legal page's "Analytics and cookies" paragraph 
 None. Answered by Robert on 2026-12-15 (see Assumptions).
 
 ## Implementation notes
-(filled in by the build agent)
+- Replaced the one line under "Analytics and cookies" in `web/src/app/pages/legal/legal.html` with Requirement 1's text, character for character (straight apostrophes, as written in the requirement). Nothing else on the page changed; the effective date stays in `legal.ts` for the release's last PR (Requirement 3).
+- Tests (`web/e2e/legal.spec.ts`, phone and desktop; phone runs at 360 px): `CR12_AC1` checks the exact paragraph and no sideways scroll; the same test covers AC2 (the page text has no "no analytics"). Other pages carry no such text (grep of `web/` finds none). AC3 is the existing ST-06 tests, unchanged and still run.
