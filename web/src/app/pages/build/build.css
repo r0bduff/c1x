@@ -719,6 +719,21 @@ td.section {
   scroll-margin-top: var(--env-banner-height, 0px);
 }
 
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tick input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--orange);
+}
+
 .step-head {
   display: flex;
   flex-wrap: wrap;

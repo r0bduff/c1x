@@ -112,6 +112,40 @@
   gap: var(--space-8);
 }
 
+.resume {
+  position: absolute;
+  inset: var(--space-12) var(--space-12) auto;
+  z-index: 2;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: var(--space-16);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.resume p {
+  margin: 0;
+}
+
+.resume-q {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.resume-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
 .model {
   position: relative;
   height: clamp(260px, 36dvh, 420px);

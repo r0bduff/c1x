@@ -11,7 +11,8 @@ import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
 import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
 import { HealthService } from '../../core/health.service';
-import { stepCards } from '../build/build-data';
+import { progressKey, stepCards } from '../build/build-data';
+import { designQuery } from '../plan/plan-top';
 import { StepsPage } from './steps';
 
 const build = defaultJson as unknown as ConfigureResponse;
@@ -27,6 +28,7 @@ describe('StepsPage', () => {
   let el: HTMLElement;
 
   beforeEach(() => {
+    localStorage.clear(); // progress is kept per build (ST-04): start each test with none
     env.drafts = false;
     vi.stubGlobal('IntersectionObserver', class { observe(): void {} disconnect(): void {} });
     vi.stubGlobal('ResizeObserver', class { observe(): void {} disconnect(): void {} });
@@ -138,6 +140,85 @@ describe('StepsPage', () => {
     call.flush(threeByFour);
     harness.detectChanges();
     expect(el.querySelector('a.close')!.getAttribute('href')).toMatch(/^\/tote-wall\/build\?(.*&)?bays=3(&|$)/);
+  });
+
+  describe('ST-04 progress and garage mode', () => {
+    const seed = (r: ConfigureResponse, query: Record<string, string>, stored: object) =>
+      localStorage.setItem(progressKey(r, query), JSON.stringify({ have: [], ...stored }));
+    const five = { done: cards.slice(0, 5).map((c) => c.number) };
+    const resumeEl = () => el.querySelector('.resume');
+
+    afterEach(() => {
+      localStorage.clear();
+      document.documentElement.removeAttribute('data-theme');
+    });
+
+    it('ST04_AC1 five finished steps for ?bays=3 offer "Pick up at step 6?"', async () => {
+      seed(threeByFour, designQuery(threeByFour, detail), five); // the page's normalised address
+      await open('/tote-wall/build/steps?bays=3', threeByFour);
+      expect(clean(resumeEl()!.querySelector('.resume-q')!)).toBe('Pick up at step 6?');
+    });
+
+    it('ST04_AC2 the same steps finished offer nothing for ?bays=5, a different build', async () => {
+      seed(threeByFour, designQuery(threeByFour, detail), five);
+      await open('/tote-wall/build/steps?bays=5');
+      expect(resumeEl()).toBeNull();
+    });
+
+    it('ST04_AC3 a step ticked on the build page counts as finished in the player', async () => {
+      seed(build, {}, { done: [1] });
+      await open();
+      expect(clean(resumeEl()!.querySelector('.resume-q')!)).toBe('Pick up at step 2?');
+    });
+
+    it('ST04 Next finishes the step shown and keeps it on the device', async () => {
+      await open();
+      click('Next');
+      expect(JSON.parse(localStorage.getItem(progressKey(build, {}))!).done).toEqual([cards[0].number]);
+    });
+
+    it('ST04_AC4 Start over, once confirmed, clears the key and opens at step 1', async () => {
+      seed(build, {}, five);
+      await open();
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      click('Start over');
+      expect(localStorage.getItem(progressKey(build, {}))).toBeNull();
+      expect(resumeEl()).toBeNull();
+      expect(announced()).toBe(`Step 1 of ${cards.length}: ${cards[0].title}`);
+    });
+
+    it('ST04 declining the Start over confirm keeps everything', async () => {
+      seed(build, {}, five);
+      await open();
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+      click('Start over');
+      expect(localStorage.getItem(progressKey(build, {}))).not.toBeNull();
+      expect(resumeEl()).not.toBeNull();
+    });
+
+    it('ST04 with every step finished the player opens on the finished screen', async () => {
+      seed(build, {}, { done: cards.map((c) => c.number) });
+      await open();
+      expect(title()).toBe(`Finished: your ${detail.name}`);
+      expect(resumeEl()).toBeNull();
+    });
+
+    it('ST04_AC5 garage mode sets data-theme="dark", keeps it, and print takes it off', async () => {
+      await open();
+      const garage = [...el.querySelectorAll<HTMLElement>('button')].find((b) => clean(b) === 'Garage mode')!;
+      garage.click();
+      harness.detectChanges();
+      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+      expect(garage.getAttribute('aria-pressed')).toBe('true');
+      expect(localStorage.getItem('c1x-garage')).toBe('1');
+      window.dispatchEvent(new Event('beforeprint'));
+      expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+      window.dispatchEvent(new Event('afterprint'));
+      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+      garage.click(); // leave the shared setting off for the next test
+      harness.detectChanges();
+      expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+    });
   });
 
   describe('the screen wake lock', () => {
