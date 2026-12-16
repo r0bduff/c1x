@@ -902,23 +902,12 @@ describe('PlanPage', () => {
     });
 
     it('CR12_AC7 the bar shows once the model has scrolled off, and hides while a size input has focus', async () => {
-      // The viewer watches itself too: the callback to use is the one watching the model section.
-      const watched: { callback: (entries: unknown[]) => void; target: Element }[] = [];
-      vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-          constructor(private callback: (entries: unknown[]) => void) {}
-          observe(target: Element): void {
-            watched.push({ callback: this.callback, target });
-          }
-          disconnect(): void {}
-        },
-      );
       await open('/tote-wall');
       answer('tote-wall');
+      // The bar follows the page's scroll: say where the model's bottom edge is, then scroll.
       const seen = (bottom: number) => {
-        const model = watched.find((w) => w.target.classList.contains('model'))!;
-        model.callback([{ isIntersecting: false, boundingClientRect: { bottom } }]);
+        vi.spyOn(el.querySelector('.model')!, 'getBoundingClientRect').mockReturnValue({ bottom } as DOMRect);
+        dispatchEvent(new Event('scroll'));
         harness.detectChanges();
       };
       const shown = () => bar()!.classList.contains('shown');
