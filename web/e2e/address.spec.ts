@@ -32,6 +32,14 @@ test('ST04_AC7 an address with an unknown key opens the design and drops the key
   await expect(page).toHaveURL(new RegExp(`/tote-wall\\?${search}$`));
 });
 
+test('DF005_AC1 a link to the same plan opens its default design', async ({ page }) => {
+  await page.goto(`/tote-wall?${search}`);
+  await expect(page.locator(`#value-${bays}`)).toHaveValue(inputs[bays]);
+  await page.locator('footer a[href="/tote-wall"]').first().click();
+  await expect(page.locator(`#value-${bays}`)).toHaveValue(defaults[bays]);
+  expect(new URL(page.url()).search).toBe('');
+});
+
 test('ST04_AC1 the plain page address has no query', async ({ page }) => {
   await page.goto('/tote-wall');
   await expect(page.locator(`#value-${bays}`)).toHaveValue(defaults[bays]);
