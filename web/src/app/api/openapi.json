@@ -1378,6 +1378,7 @@
           "skill",
           "skillText",
           "time",
+          "released",
           "inputs",
           "groups",
           "catalogs",
@@ -1426,6 +1427,9 @@
           },
           "time": {
             "type": "string"
+          },
+          "released": {
+            "type": "boolean"
           },
           "inputs": {
             "type": "array",
@@ -1500,7 +1504,8 @@
           "price",
           "skill",
           "skillText",
-          "time"
+          "time",
+          "released"
         ],
         "type": "object",
         "properties": {
@@ -1544,6 +1549,9 @@
           },
           "time": {
             "type": "string"
+          },
+          "released": {
+            "type": "boolean"
           }
         }
       },
