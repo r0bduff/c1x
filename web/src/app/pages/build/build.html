@@ -15,6 +15,7 @@
       </nav>
       <div class="actions">
         <a class="btn btn-outline btn-compact" [routerLink]="['/', planId()]" [queryParams]="query()">← Edit plan</a>
+        <button type="button" class="btn btn-outline btn-compact noprint" [attr.aria-pressed]="garage.on()" (click)="garage.toggle()">Garage mode</button>
         @if (result()) {
           <button type="button" class="btn btn-outline btn-compact" (click)="print()">Print this page</button>
           <span class="print-tip">Printing the cutting diagram? Set the scale to 100%, not "Fit to page", so the lengths come out true.</span>
@@ -196,7 +197,7 @@
                     <li>
                       <a class="phase-chip" [routerLink]="[]" queryParamsHandling="preserve" [fragment]="p.id">
                         <span class="phase-chip-name">{{ p.label }}</span>
-                        <span class="phase-chip-count">{{ p.count }} {{ p.count === 1 ? 'step' : 'steps' }}</span>
+                        <span class="phase-chip-count">{{ phaseDone(p.id) }}/{{ p.count }} done</span>
                       </a>
                     </li>
                   }
@@ -222,6 +223,7 @@
               <section [id]="s.id" class="step-card" [attr.aria-labelledby]="s.id + '-h'">
                 <div class="step-head">
                   <h3 [id]="s.id + '-h'">Step {{ s.number }}: {{ s.title }}</h3>
+                  <label class="noprint tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />Done</label>
                   <span class="pill mono">Step {{ s.place }} of {{ s.of }} in this phase</span>
                   @if (s.first) {
                     <span class="pill">First in {{ s.phaseLabel }}</span>

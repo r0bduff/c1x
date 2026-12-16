@@ -12,6 +12,7 @@ import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
 import { glanceCells, kickerText } from '../plan/plan-top';
 import { injectBuildSource } from './build-source';
+import { injectGarage, readStored, updateStored } from './progress';
 import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from './build-data';
 
 /** The plan detail, plus the `tools` field EP-Plan-Engine/CR-27 adds before the generated client has it. */
@@ -85,6 +86,12 @@ export class BuildPage {
     source: this.key,
     computation: (key) => new Set(readStored(key).have),
   });
+  /** Step numbers finished, from a tick here or Next in the player (req 2). */
+  protected readonly done = linkedSignal<string | null, Set<number>>({
+    source: this.key,
+    computation: (key) => new Set(readStored(key).done ?? []),
+  });
+  protected readonly garage = injectGarage();
   protected readonly haveCount = computed(() => {
     const got = this.buy().filter((b) => this.have().has(b.id)).length;
     const all = this.buy().length;
@@ -105,8 +112,20 @@ export class BuildPage {
     if (!next.delete(id)) next.add(id);
     this.have.set(next);
     const key = this.key();
-    // The player (ST-04) keeps its own fields in the same object, so only `have` is replaced.
-    if (key) writeStored(key, { ...readStored(key), have: [...next] });
+    if (key) updateStored(key, { have: [...next] });
+  }
+
+  protected tick(n: number): void {
+    const next = new Set(this.done());
+    if (!next.delete(n)) next.add(n);
+    this.done.set(next);
+    const key = this.key();
+    if (key) updateStored(key, { done: [...next] });
+  }
+
+  /** How many of a phase's steps are finished, for its chip (req 4). */
+  protected phaseDone(phaseId: string): number {
+    return (this.guide()?.steps ?? []).filter((s) => s.phaseId === phaseId && this.done().has(s.number)).length;
   }
 
   /** Where this page is, for the emails and the printed first page. */
@@ -129,27 +148,5 @@ What went wrong:
 
   protected print(): void {
     window.print();
-  }
-}
-
-interface Stored {
-  have: string[];
-  [other: string]: unknown;
-}
-
-function readStored(key: string | null): Stored {
-  try {
-    const value = key ? JSON.parse(localStorage.getItem(key) ?? 'null') : null;
-    return value && typeof value === 'object' && Array.isArray(value.have) ? value : { ...value, have: [] };
-  } catch {
-    return { have: [] }; // private browsing or damaged text: start with nothing ticked
-  }
-}
-
-function writeStored(key: string, value: Stored): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // shortcut: a full or blocked store loses the ticks on reload; the page still works.
   }
 }

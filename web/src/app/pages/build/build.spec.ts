@@ -236,12 +236,28 @@ describe('BuildPage', () => {
   }
   const captionsOnFirstTwo = (): ConfigureResponse => ({ ...build, steps: build.steps.map((x, i) => ({ ...x, caption: i < 2 ? x.caption : null })) });
 
+  it('ST04_AC3 a step ticked on the build page is kept for the build and counts on its phase chip; garage mode sets the dark theme', async () => {
+    const three = phases(build, ['Cut', 'Frames', 'Rails']);
+    await open('/tote-wall/build', three);
+    el.querySelector<HTMLInputElement>('#step-1 .tick input')!.click();
+    harness.detectChanges();
+    expect(JSON.parse(localStorage.getItem(progressKey(three, {}))!).done).toEqual([three.steps[0].number]);
+    expect(text(el.querySelector('.phase-chip-count'))).toBe('1/5 done');
+    const garage = [...el.querySelectorAll<HTMLElement>('button')].find((b) => text(b) === 'Garage mode')!;
+    garage.click();
+    harness.detectChanges();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(garage.getAttribute('aria-pressed')).toBe('true');
+    garage.click(); // the setting is shared by every test in this file
+    localStorage.clear();
+  });
+
   it('ST02_AC1 steps in three phases give three chips with their counts, and every step sits under its phase in order', async () => {
     const names = ['Cut', 'Frames', 'Rails'];
     const three = phases(build, names);
     await open('/tote-wall/build', three);
     const chips = [...el.querySelectorAll('.phase-chip')].map((c) => [text(c.querySelector('.phase-chip-name')), text(c.querySelector('.phase-chip-count'))]);
-    expect(chips).toEqual([['Cut', '5 steps'], ['Frames', '3 steps'], ['Rails', '4 steps']]);
+    expect(chips).toEqual([['Cut', '0/5 done'], ['Frames', '0/3 done'], ['Rails', '0/4 done']]);
     // A phase heading, then its steps, in the response's order.
     const order = [...el.querySelectorAll('.phase, .step-card')].map((e) => (e.classList.contains('phase') ? text(e.querySelector('.phase-name')) : e.id));
     const expected = three.steps.flatMap((x, i) => [
