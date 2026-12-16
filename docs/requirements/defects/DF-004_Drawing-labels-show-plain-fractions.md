@@ -6,7 +6,7 @@
 | Severity | Minor |
 | Found in | EP-Configurator/ST-07 (AC2 names "every rail height") with EP-Drawings/ST-02 (labels on the figure) |
 | Found in build | `release/0.4.0` at `4d24204` |
-| Fixed in build | – |
+| Fixed in build | pending UAT |
 | Found by | Build reviews of #238 and #194 (follow-up cards #237 and #192) |
 | Golden case that should have caught it | DR-GC-01 and DR-GC-02 labels; DR-GC-02's span corrected in this PR |
 | Card fields | Front end · Sonnet · Size S · Release 0.4.0 · Depends on: none |
@@ -32,3 +32,9 @@ Replaces follow-up cards #237 and #192, which close when this card is filed.
 - Keep the engine's text as the value: only how it's drawn changes (no new numbers in the front end).
 - Tests: `DF004_AC1` every label on DR-GC-01 and DR-GC-02 draws its fraction parts (unit); `DF004_AC2` the figure on `/tote-wall` at phone and desktop has no overlapping or clipped labels and no sideways scroll (browser); `DF004_AC3` turn the DR-GC-02 span check back on in `drawing-layout.spec.ts` against the corrected golden case.
 - Screenshots of the figure at both sizes in the PR.
+
+### Built
+- `drawing-layout.ts`: each label keeps the API text (`text`, the screen-reader name) and carries `frac`, the pieces of its length from `length/length.ts` `builtUp` (one source of truth). `textWidth` measures a built-up label so the paper gaps and placement still fit. Limit labels split into plain words plus the length.
+- `plan-drawing.ts`: the SVG text draws `frac` as tspans (raised numerator, slash, lowered denominator); the space before the fraction stays at font-size 0, so copying still gives `15 7/8"`.
+- Left open by the defect: digits are 0.7 and the slash 0.8 of the 12 px label, as the length component does.
+- Tests: DF004_AC1 (drawing-layout.spec.ts, two tests), DF004_AC2 (e2e/drawing.spec.ts, 375, 360 and 1280, screenshots in test-results/shots), DF004_AC3 (DR-GC-02 span check on again).

@@ -4,6 +4,7 @@
  * three.js: the outline comes from viewer/part-outline.ts, which the 3D model uses too.
  */
 import type { Axis, Check, Extent, Part, PlanView, SummaryValue } from '../api/models';
+import { builtUp } from '../length/length';
 import { partOutline } from '../viewer/part-outline';
 
 /** Room in pixels around the build, for the sizes and height marks EP-Drawings/ST-02 writes there. */
@@ -49,7 +50,10 @@ export type Line = [number, number, number, number];
 
 /** 12 px text centred on (x, y), `turned` a quarter turn up the page; `gap` is the paper-coloured patch behind it. */
 export interface Label {
+  /** The API's text, whole: what the screen reader says. */
   text: string;
+  /** The same text with its fraction split out to draw built up (ST-07, DF-004); null when it has none. */
+  frac: { before: string; gap: string; num: string; den: string; after: string } | null;
   x: number;
   y: number;
   turned: boolean;
@@ -160,14 +164,24 @@ export function layoutDrawing(
 const LETTER = 7.2;
 const PAD = 4;
 const TICK = 4;
-const textWidth = (text: string) => text.length * LETTER;
+/** Built-up fraction digits are drawn at 0.7 of the text size and the slash at 0.8 (plan-drawing.ts). */
+const textWidth = (text: string, frac?: Label['frac']) =>
+  frac ? (frac.before.length + frac.after.length + 1) * LETTER + (frac.num.length + frac.den.length) * 0.7 * LETTER + 0.8 * LETTER : text.length * LETTER;
 
-function label(text: string, x: number, y: number, turned: boolean, gap: boolean): Label | null {
-  if (!text) return null;
-  const [w, h] = [textWidth(text) + 2 * PAD, 16];
+/** `core` is the length text the fraction is built from; `prefix` and `suffix` are plain words around it. */
+function label(core: string, x: number, y: number, turned: boolean, gap: boolean, prefix = '', suffix = ''): Label | null {
+  if (!core) return null;
+  const text = prefix + core + suffix;
+  const frac = labelFrac(core, prefix, suffix);
+  const [w, h] = [textWidth(text, frac) + 2 * PAD, 16];
   const patch = turned ? { x: x - h / 2, y: y - w / 2, width: h, height: w } : { x: x - w / 2, y: y - h / 2, width: w, height: h };
-  return { text, x, y, turned, gap: gap ? patch : null };
+  return { text, frac, x, y, turned, gap: gap ? patch : null };
 }
+
+const labelFrac = (core: string, prefix = '', suffix = ''): Label['frac'] => {
+  const b = builtUp(core);
+  return b ? { before: prefix + b.before, gap: b.gap, num: b.numerator, den: b.denominator, after: suffix } : null;
+};
 
 /** An orange line with a 45° tick across each end. */
 const ticked = (x1: number, y1: number, x2: number, y2: number): Line[] => [
@@ -200,7 +214,7 @@ function marks(view: PlanView, summary: SummaryValue[], left: number, floor: num
     const cell = row[index];
     if (cell?.kind !== 'number') return [];
     const y = floor - cell.value * scale;
-    return [{ kind: 'mark', lines: [[left - 10, y, left - 4, y]], label: label(cell.text, left - 14 - textWidth(cell.text) / 2, y, false, false) }];
+    return [{ kind: 'mark', lines: [[left - 10, y, left - 4, y]], label: label(cell.text, left - 14 - textWidth(cell.text, labelFrac(cell.text)) / 2, y, false, false) }];
   });
 }
 
@@ -211,14 +225,14 @@ function limitLines(
 ): Dimension[] {
   return limits.map(({ check, axis, value, valueText, label: name }): Dimension => {
     const over = check.status !== 'ok';
-    const text = `${name} ${valueText}${over ? ' over' : ''}`;
-    const gapWidth = textWidth(text) + 2 * PAD;
+    const [prefix, suffix] = [`${name} `, over ? ' over' : ''];
+    const gapWidth = textWidth(prefix + valueText + suffix, labelFrac(valueText, prefix, suffix)) + 2 * PAD;
     if (axis === 'y') {
       const y = at.floor - value * at.scale;
       const x = Math.max(at.right - gapWidth / 2, at.left + gapWidth / 2); // the right end of the line, inside the drawing
-      return { kind: over ? 'over' : 'limit', lines: [[at.left - 8, y, at.right + 8, y]], label: label(text, x, y, false, true) };
+      return { kind: over ? 'over' : 'limit', lines: [[at.left - 8, y, at.right + 8, y]], label: label(valueText, x, y, false, true, prefix, suffix) };
     }
     const x = MARGIN.left + (value - at.minX) * at.scale;
-    return { kind: over ? 'over' : 'limit', lines: [[x, MARGIN.top, x, at.base]], label: label(text, x, MARGIN.top + gapWidth / 2 + PAD, true, true) };
+    return { kind: over ? 'over' : 'limit', lines: [[x, MARGIN.top, x, at.base]], label: label(valueText, x, MARGIN.top + gapWidth / 2 + PAD, true, true, prefix, suffix) };
   });
 }
