@@ -10,18 +10,17 @@ import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
 import { DraftSection } from '../../drafts/draft-section';
 import { CAUTION_SAMPLE, INCLUDES_SAMPLE, PAID_SAMPLE_PRICE, PRICE_NOTES_SAMPLE, type PaidPlanExtras } from '../../drafts/samples/paid-plan';
-import { areaName } from '../../plans/areas';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
-import { PlanSettings, SETTINGS_HEADING, defaultText } from '../../settings/plan-settings';
+import { PlanSettings, SETTINGS_HEADING } from '../../settings/plan-settings';
 import { ShoppingList } from '../../shopping/shopping-list';
 import { ShoppingState } from '../../shopping/shopping-state';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { WatchBuild } from '../../viewer/watch-build';
 import { NotFound } from '../not-found/not-found';
 import { PlanTail } from './plan-tail';
-import { assembly, buildLive, glanceCells } from './plan-top';
+import { assembly, buildLive, designQuery, glanceCells, kickerText } from './plan-top';
 
 type Values = Record<string, string>;
 /** What the latest change is doing: waiting for the engine, answered, or the call failed. */
@@ -151,9 +150,10 @@ export class PlanPage {
   private readonly card = toSignal(
     this.planId$.pipe(switchMap((id) => this.plans.plans$.pipe(map((list) => list.find((p) => p.id === id))))),
   );
+  /** The sample page draws a free plan at a sample price, so its kicker shows that price. */
   protected readonly kicker = computed(() => {
     const c = this.card();
-    return c ? `${this.paid() ? `$${c.price ?? this.price()}` : 'Free plan'} · ${areaName(c.area)}` : '';
+    return kickerText(c && this.sample ? { ...c, access: 'paid', price: PAID_SAMPLE_PRICE } : c);
   });
   /** The price from the plan's description (whole dollars today; the sample page gives its own); a plan with none is free (CR-14 req 1). */
   protected readonly price = computed(() => (this.sample ? PAID_SAMPLE_PRICE : (this.detail()?.price ?? 0)));
@@ -172,17 +172,7 @@ export class PlanPage {
   protected readonly buyMessage = signal('');
   protected readonly lead = computed(() => this.card()?.summary ?? '');
   /** The address's query for the design on screen: defaults left out, unknown keys dropped (ST-04). The build link carries it. */
-  protected readonly queryParams = computed(() => {
-    const answer = this.answer();
-    const detail = this.detail();
-    if (!answer || !detail) return {};
-    return Object.fromEntries(
-      Object.entries(answer.inputs).filter(([key, value]) => {
-        const input = detail.inputs.find((i) => i.key === key);
-        return input && value !== defaultText(input);
-      }),
-    );
-  });
+  protected readonly queryParams = computed(() => designQuery(this.answer(), this.detail()));
   /** The Build step and "Start building" show in UAT always, and in production once the build page can draw this plan (CR-10 req 1). */
   protected readonly showBuild = computed(
     () => !!this.answer() && !this.preview() && (this.health.showDrafts() || buildLive(this.result())),
