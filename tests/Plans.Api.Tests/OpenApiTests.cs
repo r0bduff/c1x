@@ -147,7 +147,7 @@ public class OpenApiTests
         var checks = Schema(document, "ConfigureResponseDto").GetProperty("properties").GetProperty("checks");
         Assert.Equal("array", checks.Str("type"));
         var check = Schema(document, RefName(checks.GetProperty("items")));
-        Assert.Equal(["code", "status", "title", "detail", "inputKey", "view", "limit", "values"], Required(check));
+        Assert.Equal(["code", "status", "title", "detail", "inputKey", "view", "limit", "values", "fix"], Required(check));
 
         var properties = check.GetProperty("properties");
         Assert.Equal(["ok", "warn", "fail"], Schema(document, RefName(properties.GetProperty("status"))).Items("enum").Select(e => e.GetString()));
@@ -190,6 +190,21 @@ public class OpenApiTests
         Assert.Equal("string", preset.GetProperty("properties").GetProperty("name").Str("type"));
         Assert.Equal("string", preset.GetProperty("properties").GetProperty("inputs")
             .GetProperty("additionalProperties").Str("type"));
+    }
+
+    [Fact]
+    public async Task CR26_AC7_TheDocumentDescribesCommonSizesAndCheckFixes()
+    {
+        var document = await Document();
+
+        var detail = Schema(document, "PlanDetailDto");
+        Assert.Contains("commonSizes", Required(detail));
+        var size = Schema(document, RefName(detail.GetProperty("properties").GetProperty("commonSizes").GetProperty("items")));
+        Assert.Equal(["name", "label", "inputs"], Required(size));
+
+        var check = Schema(document, "CheckDto").GetProperty("properties");
+        var fix = Schema(document, RefName(Assert.Single(check.GetProperty("fix").Items("oneOf"), s => s.TryGetProperty("$ref", out _))));
+        Assert.Equal(["text", "label", "inputs"], Required(fix));
     }
 
     [Fact]

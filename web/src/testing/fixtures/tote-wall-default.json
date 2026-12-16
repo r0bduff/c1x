@@ -40,7 +40,8 @@
       "limit": null,
       "values": {
         "rimToUpright": 0.375
-      }
+      },
+      "fix": null
     },
     {
       "code": "LID_ROOM",
@@ -52,7 +53,8 @@
       "limit": null,
       "values": {
         "gap": 1.5
-      }
+      },
+      "fix": null
     },
     {
       "code": "REACH_HIGH",
@@ -65,7 +67,8 @@
       "values": {
         "height": 79.875,
         "threshold": 72
-      }
+      },
+      "fix": null
     },
     {
       "code": "TIP_RISK",
@@ -79,7 +82,8 @@
         "height": 84.500,
         "baseDepth": 30,
         "maxRatio": 3
-      }
+      },
+      "fix": null
     },
     {
       "code": "CEILING_EXCEEDED",
@@ -91,7 +95,8 @@
       "limit": null,
       "values": {
         "overallHeight": 84.500
-      }
+      },
+      "fix": null
     },
     {
       "code": "WIDTH_EXCEEDED",
@@ -103,7 +108,8 @@
       "limit": null,
       "values": {
         "overallWidth": 91.500
-      }
+      },
+      "fix": null
     }
   ],
   "reference": {

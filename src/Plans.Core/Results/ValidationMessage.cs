@@ -83,12 +83,16 @@ public sealed record ValidationMessage
     /// <summary>The limit a size check measured against; null for every other check.</summary>
     public CheckLimit? Limit { get; init; }
 
+    /// <summary>A one-tap fix that clears this check, set by the plan's own rule (CR-26); null on a pass and when none would clear it.</summary>
+    public CheckFix? Fix { get; init; }
+
     // The synthesized equality would compare the private nullable _status field (DF-003 AC4).
     public bool Equals(ValidationMessage? other) =>
         other is not null && Severity == other.Severity && Code == other.Code && InputKey == other.InputKey
         && Message == other.Message && Equals(Values, other.Values) && Status == other.Status
-        && Title == other.Title && Detail == other.Detail && View == other.View && Equals(Limit, other.Limit);
+        && Title == other.Title && Detail == other.Detail && View == other.View && Equals(Limit, other.Limit)
+        && Equals(Fix, other.Fix);
 
     public override int GetHashCode() =>
-        HashCode.Combine(Severity, Code, InputKey, Message, Values, Status, HashCode.Combine(Title, Detail, View, Limit));
+        HashCode.Combine(Severity, Code, InputKey, Message, Values, Status, HashCode.Combine(Title, Detail, View, Limit, Fix));
 }

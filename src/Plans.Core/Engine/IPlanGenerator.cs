@@ -35,6 +35,13 @@ public interface IPlanGenerator
     IReadOnlyList<ShowcasePreset> Showcase => [];
 
     /// <summary>
+    /// Optional sizes to start from on the plan page, in the order to show them (CR-26). A plan that
+    /// declares none needn't mention this.
+    /// </summary>
+    /// <remarks>Declare it on the class that lists <see cref="IPlanGenerator"/>, as for <see cref="Showcase"/>.</remarks>
+    IReadOnlyList<CommonSize> CommonSizes => [];
+
+    /// <summary>
     /// Optional flat views the plan can be drawn in, in the order to show them (CR-15): at most
     /// <see cref="PlanView.MaxPerPlan"/>. A plan that declares none needn't mention this.
     /// </summary>

@@ -60,4 +60,32 @@ This change is complete when the tote wall's plan detail lists its four common s
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Built on `story/EP-Plan-Engine/CR-26` off `release/0.5.0`.
+
+**What was built**
+- `Plans.Core/Engine/CommonSize.cs` (`Name`, `Label`, `Inputs`) and `IPlanGenerator.CommonSizes`, a default interface member returning an empty list.
+- `Plans.Core/Results/CheckFix.cs` (`Text`, `Label`, `Inputs`) and `ValidationMessage.Fix` (null on a pass and when no change would clear the check).
+- `SharedRules.CheckSizeLimit` takes an optional `Func<CheckFix?>` and asks it only when the size is at or over the limit, so the shared rule stays plan-agnostic.
+- Tote wall (`ToteWallV1`): the four common sizes; a ceiling fix (drops rows one at a time to the first value that clears, down to the schema minimum), a width fix (the same with bays) and a `STRINGER_TOO_LONG` fix (most bays that fit the longest stringer board). The custom-tote errors carry none.
+- API: `commonSizes` on the plan detail (`CommonSizeDto`), `fix` on `CheckDto` (`CheckFixDto`, null when none, as `limit` is). The OpenAPI document and `schema.ts` are regenerated.
+- Golden cases TW-GC-25 (default build, 84" ceiling, fix sets rows 4) and TW-GC-26 (4 x 4, no ceiling warning). The recorded web fixtures are re-recorded, since every check now has a `fix` key and the plan has `commonSizes`.
+
+**Decisions the story left open**
+- The next free golden-case numbers were 25 and 26 (the story said 26 and 27 "at the time of writing"). TW-GC-25 lists its fix under `expected.fixes`; TW-GC-26's braces were taken from the engine and match the 5-row case's numbers once 16" of height comes off.
+- The width fix must also fit the stringer board, so it never turns a warning into a blocked build (Req 3). Label is "Drop a row" / "Drop N rows", and the same for bays.
+- Registration does not check `CommonSizes`; the tote wall's tests do (Req 1 says the plan's tests check it).
+
+**Not done**
+- No Plans.Core check that a plan's common-size inputs match its schema at startup (Req 1 asks only for the plan's tests).
+
+| AC | Proven by |
+|---|---|
+| CR-26.AC1 | `ToteWallCommonSizesTests.CR26_AC1_*`, `ToteWallApiTests.CR26_AC1_*` |
+| CR-26.AC2 | `ToteWallCommonSizesTests.CR26_AC2_EveryCommonSizeBuildsWithTheDefaultsForEverythingElse` |
+| CR-26.AC3 | `ToteWallCommonSizesTests.CR26_AC3_*`, `ToteWallApiTests.CR26_AC3_*`, golden cases TW-GC-25 and TW-GC-26 |
+| CR-26.AC4 | `ToteWallCommonSizesTests.CR26_AC4_*` |
+| CR-26.AC5 | `ToteWallCommonSizesTests.CR26_AC5_ACustomToteErrorHasNoFix` |
+| CR-26.AC6 | `ToteWallCommonSizesTests.CR26_AC6_NoPassingCheckInAnyGoldenCaseHasAFix` |
+| CR-26.AC7 | `OpenApiTests.CR26_AC7_*`, and the `api client` check (regenerates and compiles the client) |
+
+Also: `CR26_Req2_*` (labels are ASCII and their tote counts are bays x rows), `CR26_Req3_*` and `CR26_Req4_*`.
