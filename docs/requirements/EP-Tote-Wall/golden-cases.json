@@ -2722,10 +2722,21 @@
         "reference": [ { "partNumber": "B-01", "stock": "hdx-27", "qty": 20 } ],
         "hardware": { "screw-3in": 56, "screw-2-5in": 160 },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           { "severity": "warning", "code": "REACH_HIGH", "inputKey": "rows" },
@@ -2844,10 +2855,21 @@
         "reference": [ { "partNumber": "B-01", "stock": "commander-27", "qty": 20 } ],
         "hardware": { "screw-3in": 52, "screw-2-5in": 160 },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           { "severity": "warning", "code": "REACH_HIGH", "inputKey": "rows" }
@@ -2883,10 +2905,21 @@
         "reference": [ { "partNumber": "B-01", "stock": "members-mark-27", "qty": 20 } ],
         "hardware": { "screw-3in": 52, "screw-2-5in": 160 },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           { "severity": "warning", "code": "REACH_HIGH", "inputKey": "rows" }

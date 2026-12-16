@@ -67,4 +67,6 @@ This change is complete when the plan's tote input lists four catalog totes, eac
 - **HDX differs:** 88¼ tall on a 28½ base is a tip ratio of 3.10, so TW-GC-29 expects the `TIP_RISK` warning as well as `REACH_HIGH`, and its braces are four 1-bay sections. Still `ok`, no errors.
 - **Tests:** the shared test kit's `ReferenceData()` now lists the four catalog totes (the in-memory `Hdx27` is unchanged). The existing golden theories pick up the new cases; `TotePresetApiTests` covers AC1 to AC3; a Docker test checks the seeded rows. Case-count asserts moved 24 → 27 (20 → 23 buildable). AC4 is the existing cases passing unchanged.
 
+**After the merge with release/0.5.0 (CR-25 shopping list needs a price and link on every tote; Robert, 2026-12-16):** the three new rows carry a dated price guess (checked 2026-12-16) and the store's search page; migration `TotePresetPrices` sets them. The store id for "Sam's Club" is now `sams-club` (the provider drops apostrophes), and the web store-name map knows it. The new golden cases' step titles moved to the release's 15-step list; their hardware was already right.
+
 **Not run here:** the Docker-backed `Plans.Data.Tests` (no Docker in this session).
