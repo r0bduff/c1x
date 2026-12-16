@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Status | Tracked on the board |
 | Release | 0.6.0 |
-| Depends on | ST-01; EP-Plan-Engine CR-21, CR-27 (steps in phases with words); EP-Plan-Engine CR-32 (anchoring step), EP-Builds-and-Guide ST-06 (step views) |
+| Depends on | ST-01; EP-Plan-Engine CR-21, CR-27 (steps in phases with words); EP-Plan-Engine CR-32 (anchoring step), CR-37 (hardware price rows), EP-Builds-and-Guide ST-06 (step views) |
 | Design refs | [decisions.md](decisions.md) PW-D6, PW-D7, PW-D10, PW-D16, PW-D18 to PW-D22, PW-D26 to PW-D31; C1X plan writing guide §1, §4, §5; concept model steps 1 to 7 |
 
 ## Intent
@@ -71,7 +71,7 @@ This story is complete when every valid power tool wall returns its 21 steps in 
    19. "Glue a bracket (L) under each end of the shelf, 1" in from the end, its square corner tight to the back strip. Drill pilot holes and drive {n(bracket)} screws down through the shelf into each bracket."
    20. "Lift the rack and drop its cleat (G) over the wall cleat (G) so the bevels hook together." Check: "The spacer (H) sits flat on the wall and the sides read plumb." Caution: "Lift with a helper. Hang it only after every wall cleat screw is in a stud."
    21. "Drop each drill in by its handle. Set the chargers on the charger shelf with the cords out through the side hole, and stand the spare packs on the lower shelf." Caution: "Heavy tools and packs go low. Check the rack sits tight on its cleat before you load it."
-3. **Fasteners.** Each step that uses a fastener lists its hardware code. Every code needs a price row (EP-Plan-Engine CR-25 Req 6); `wall-screw` is already stocked, the other three are new seed rows. The hardware lines (PW-D26, PW-D27, PW-D29):
+3. **Fasteners.** Each step that uses a fastener lists its hardware code. Every code needs a price row (EP-Plan-Engine CR-25 Req 6); `wall-screw` is already stocked and EP-Plan-Engine CR-37 seeds the other three. The hardware lines (PW-D26, PW-D27, PW-D29):
    - `wood-glue` "Wood glue, 8 fl oz bottle": 1 (steps 9 to 15, 18, 19).
    - `wood-screw-1-5-8in` "#8 x 1 5/8" wood screws", every joint into a panel edge: each joint gets `n(L) = max(2, ceil(L / 6) + 1)` screws, `L` the joint's length, the first and last 1" from its ends. The joints: step 9 and step 10, `S − 1` each at `D − t`; step 11, 4 at `D − t`; step 12, 2 at `D − t`; step 13, 2 at `H` (sides into the backer's edges) and 3 at `innerW` (backer into the bottom and both shelves); step 18, 1 at `W`; step 19, 2 at the bracket length. The line is their sum.
    - `wood-screw-1-1-4in` "#8 x 1 1/4" wood screws", face to face where two 23/32" layers meet (a 1 5/8" screw would come out inside the rack): step 14 and step 15, `n(innerW)` each into the backer.

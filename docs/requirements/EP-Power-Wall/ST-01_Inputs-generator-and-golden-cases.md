@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Status | Tracked on the board |
 | Release | 0.6.0 |
-| Depends on | EP-Plan-Engine CR-21, CR-22, CR-23, CR-25 (0.5); EP-Plan-Engine CR-29, CR-30, CR-32, EP-Builds-and-Guide ST-06 and the 0.6 hardware price seed card (0.6) |
+| Depends on | EP-Plan-Engine CR-21, CR-22, CR-23, CR-25 (0.5); EP-Plan-Engine CR-29, CR-30, CR-32, EP-Builds-and-Guide ST-06, EP-Plan-Engine CR-37 (price rows) (0.6) |
 | Design refs | [decisions.md](decisions.md) PW-D1 to PW-D34; [golden-cases.json](golden-cases.json); concept model `power-wall.js` (copied to `prototypes/power-wall-model/` when this epic is filed) |
 
 ## Intent
@@ -56,7 +56,7 @@ This story is complete when configuring any valid power tool wall returns every 
    | `low-shelf` | LS-01 | K | Lower shelf | `⌊W⌋` × `⌈pL + 1.75⌉` | `(0, yl, 0)` | none | (0, 2, 4) |
    | `low-bracket-0`, `-1` | BR-01 | L | Shelf bracket | `⌈pL + 1.75 − t − 0.5⌉` × 3.5 | `(1, yl − 3.5, t)` and `(W − 1 − t, yl − 3.5, t)` | a clip across the whole face, removing the front bottom half, leaving a right triangle with its square corner at the back top | (0, −1, 6) |
 
-   Both cleats are one part number (PW-D32): identical blanks with the same 45 degree bevel, the wall cleat being the rack cleat turned end over end about its length. In world terms the rack cleat's bevel is on its bottom edge with the long point on the wall face (Z 0), and the wall cleat's bevel is on its top edge with the long point on the room face (Z `t`). They share CL-01 by EP-Plan-Engine CR-29's rule that parts matching after a half turn share a number.
+   Both cleats are one part number (PW-D32): identical blanks with the same 45 degree bevel, the wall cleat being the rack cleat given a half turn about its length axis (bevel edge `VMin` ↔ `VMax`, long face `Back` ↔ `Front`). In world terms the rack cleat's bevel is on its bottom edge with the long point on the wall face (Z 0), and the wall cleat's bevel is on its top edge with the long point on the room face (Z `t`). They share CL-01 by EP-Plan-Engine CR-29 Req 7 (parts that match after a half turn about any axis share a number, no flag; CR-29.AC10 names these cleats).
 7. **Hardware parts** (role `Hardware`, CR-30): `low-screw-i-1` and `low-screw-i-2`, part number HW-01, two at each used stud `x` (PW-D27), steel cylinders along Z, min `(x − 0.2, yl − 1.2, t)` and `(x − 0.2, yl − 3.2, t)`, size 0.4 × 0.4 × 0.06, explode (0, −2, 0).
 8. **Reference parts** (role `reference`, PW-D9). Each object's boxes share one group, part number, stock and step. Accent pieces take the kit's look; the rest are the plain body look.
    - **Drill** `drill-k` (k 0 … S − 1), DR-01, stock `drill-stand-in`, explode (0, 7, 16). With `cx = t + k·P + c/2` and `sz = t + D − sl + sw/2`: head box `(cx − 1.25, y0 + t, sz − 1.5)` 2.5 × 2.75 × 3.9 (accent); collar cylinder along Z `(cx − 0.95, y0 + t + 0.4, sz + 2.4)` 1.9 × 1.9 × 0.5; chuck cylinder along Z `(cx − 0.65, y0 + t + 0.7, sz + 2.9)` 1.3 × 1.3 × 1.6; grip box `(cx − 0.625, y0 − 4.5, sz − 0.75)` 1.25 × `(5 + t)` × 1.5; foot box `(cx − 1.4, y0 − 5.1, sz − 1.6)` 2.8 × 0.6 × 3.6 (accent); pack box `(cx − pW/2, y0 − 5.1 − pH, sz − 1.6)` `pW × 0.7pH × pL`; pack cap box 0.05 in from the pack's min, on top of it, `(pW − 0.1) × 0.3pH × (pL − 0.1)` (accent).
@@ -75,7 +75,7 @@ This story is complete when configuring any valid power tool wall returns every 
 ## Assumptions
 - EP-Plan-Engine CR-21, CR-22 and CR-23 (0.5) are merged, with `plywood-3-4` seeded.
 - EP-Plan-Engine CR-29 gives a `Bevel` cut that names its edge and the face that keeps the long point, and lets parts that match after a half turn share a part number, so both cleats are CL-01. If it can't, stop and ask.
-- EP-Plan-Engine CR-30 gives `Cylinder`, the `Hardware` and `Context` roles and looks, and a step that is optional for context parts; CR-32 gives the shared stud inputs and helper, `STUDS_TOO_FEW`, the free wall warning and the wall-hung notice; CR-25 makes no shopping line for a reference part that is not a catalog item; EP-Builds-and-Guide ST-06 gives each part an explode offset.
+- EP-Plan-Engine CR-30 gives `Cylinder`, the `Hardware` and `Context` roles and looks, and a step that is optional for context parts; CR-32 gives the shared stud inputs and helper, `STUDS_TOO_FEW`, the free wall warning and the wall-hung notice; CR-30 Req 1 makes no shopping line for a reference part that is not a catalog item; CR-37 seeds every hardware code ST-02 names; EP-Builds-and-Guide ST-06 gives each part an explode offset.
 - The checker accepts a clip across a whole face (the brackets). If it doesn't, stop and ask.
 - The golden cases are confirmed at 23/32 (2026-12-16, under Robert's delegation).
 
