@@ -11,7 +11,7 @@ import plan from '../src/testing/fixtures/tote-wall-plan.json';
 test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the other viewer specs
 
 const FIRST = 'Step 1 of 15: Check your tote';
-const CALM = 'Reduced motion is on, so this shows the finished build.';
+const CALM = 'Reduced motion is on, so this shows the finished build. Every step is in the build guide.'; // the build page is live in the fixtures (ST-02 req 5)
 const used = (r: { inputs: object }) => r.inputs as Record<string, string>;
 const changed = plan.inputs.find((i) => used(wider)[i.key] !== used(first)[i.key])!;
 const PART = 'tote-b4-r5'; // waits in the pile until the last step, however slowly a busy machine draws

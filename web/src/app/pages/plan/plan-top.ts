@@ -89,7 +89,7 @@ export function kickerText(card: PlanSummary | undefined): string {
   return card ? `${card.access === 'free' ? 'Free plan' : `$${card.price}`} · ${areaName(card.area)}` : '';
 }
 
-/** The build page is live for this answer: its steps have captions and it has a board layout (EP-Builds-and-Guide ST-01 req 1). */
+/** The build page is live for this answer: it has captioned steps (uncaptioned ones aren't drawn, ST-02.AC8) and a board layout (EP-Builds-and-Guide ST-01 req 1). */
 export function buildLive(result: ConfigureResponse | null): boolean {
-  return !!result && result.steps.length > 0 && result.steps.every((s) => !!s.caption) && result.boardLayout.length > 0;
+  return !!result && result.steps.some((s) => !!s.caption) && result.boardLayout.length > 0;
 }

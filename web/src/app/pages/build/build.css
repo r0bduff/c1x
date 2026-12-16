@@ -420,14 +420,14 @@ td.section {
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
-svg {
+.boards svg {
   flex: 0 0 auto;
   width: 100%;
   min-width: 480px;
   height: auto;
 }
 
-svg text {
+.boards svg text {
   font-family: var(--font-mono);
   font-weight: 500;
 }
@@ -449,7 +449,7 @@ svg text {
   stroke-width: 1.25;
 }
 
-svg .letter {
+.boards svg .letter {
   font-size: 16px;
   fill: var(--ink);
 }
@@ -570,5 +570,412 @@ svg .letter {
 
   .frame {
     aspect-ratio: 16 / 10;
+  }
+}
+
+.print-only {
+  display: none;
+  margin: 0;
+}
+
+.print-tip {
+  flex: 1 1 240px;
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--graphite);
+}
+
+/* Build steps (ST-02): a lead and the phase chips, then each step in its phase. */
+.guide,
+.finish {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding-top: var(--space-40);
+  border-top: 1px dotted var(--border-strong);
+}
+
+.guide-head,
+.guide-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.chips {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.chips li {
+  flex: 1 1 0;
+  min-width: 96px;
+}
+
+.phase-chip {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.phase-chip-name {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 18px;
+}
+
+.phase-chip-count {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--graphite);
+}
+
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-20);
+}
+
+.player-note {
+  max-width: 360px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--graphite);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--graphite);
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.swatch.new {
+  background: var(--orange);
+}
+
+.swatch.built {
+  background: var(--pine);
+}
+
+.phase {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 2px solid var(--ink);
+  scroll-margin-top: var(--env-banner-height, 0px);
+}
+
+.phase-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.phase-count {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--graphite);
+}
+
+.step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-margin-top: var(--env-banner-height, 0px);
+}
+
+.step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}
+
+.step-head h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pill.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.people svg {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.still {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid-major) 1px, transparent 1px), linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+.still-frame {
+  aspect-ratio: 16 / 10;
+}
+
+.still figcaption {
+  padding: 0 20px 14px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--graphite);
+}
+
+.step-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.step-text p {
+  margin: 0;
+}
+
+.caption-text {
+  max-width: 620px;
+  font-size: 17px;
+  line-height: 28px;
+}
+
+.uses {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--graphite);
+}
+
+.use b {
+  color: var(--orange-ink);
+  font-weight: 500;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 620px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.note svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note.caution {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--paper-tint);
+}
+
+.note.caution svg {
+  fill: var(--orange);
+  stroke-width: 1.5;
+}
+
+.report {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--orange-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Finish line (ST-02 req 4). */
+.finish-still {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl, var(--radius-lg));
+  background: var(--surface-raised);
+}
+
+.finish-frame {
+  aspect-ratio: 4 / 3;
+}
+
+.finish-lead {
+  margin: 0;
+  max-width: 620px;
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.finish-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.next ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--graphite);
+}
+
+.next .btn {
+  align-self: flex-start;
+}
+
+.photo {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .step-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .finish-frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .finish-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* Print (ST-02 req 6): the site frame is hidden by styles.css; here the page itself. Black on white, the cut list and
+   the diagram on their own pages, a step kept whole where it fits. Stills print as their images. */
+@media print {
+  .noprint,
+  .top,
+  .model {
+    display: none !important;
+  }
+
+  .build {
+    display: block;
+    padding: 0;
+    color: black;
+    background: white;
+  }
+
+  .build a {
+    color: black;
+    text-decoration: none;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .cut,
+  .diagram {
+    break-before: page;
+  }
+
+  .step-card,
+  .phase,
+  .card {
+    break-inside: avoid;
+  }
+
+  .phase {
+    break-after: avoid;
+  }
+
+  .still {
+    background-image: none;
+  }
+
+  .still-frame {
+    aspect-ratio: auto;
+    max-height: 3.2in;
+  }
+
+  .still-frame ::ng-deep img {
+    max-height: 3.2in;
+    width: auto;
+  }
+
+  .step-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }

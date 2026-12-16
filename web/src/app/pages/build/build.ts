@@ -7,14 +7,16 @@ import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
+import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
 import { DIAGRAM_SAMPLE, type DiagramBoard } from '../../drafts/samples/diagram';
+import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { TOOLS_SAMPLE, type Tool } from '../../drafts/samples/tools';
 import { Length } from '../../length/length';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
 import { buildLive, designQuery, glanceCells, kickerText } from '../plan/plan-top';
-import { buyRows, cutRows, progressKey } from './build-data';
+import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from './build-data';
 
 /** The plan detail, plus the `tools` field EP-Plan-Engine/CR-27 adds before the generated client has it. */
 type Detail = PlanDetail & { tools?: Tool[] };
@@ -38,7 +40,7 @@ function drawBoard(b: DiagramBoard) {
  */
 @Component({
   selector: 'app-build',
-  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection],
+  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard],
   templateUrl: './build.html',
   styleUrl: './build.css',
 })
@@ -50,6 +52,7 @@ export class BuildPage {
   protected readonly viewer = viewChild(PartsViewer);
   protected readonly diagram = DIAGRAM_SAMPLE.map(drawBoard);
   protected readonly toolsSample = TOOLS_SAMPLE;
+  protected readonly finishSample = FINISH_SAMPLE;
 
   /** The environment is known: until then the page behaves as production and shows nothing (SS-D18). */
   private readonly environment = toSignal(this.health.settled, { initialValue: undefined });
@@ -114,6 +117,17 @@ export class BuildPage {
   protected readonly buy = computed(() => buyRows(this.result()));
   protected readonly cut = computed(() => cutRows(this.result()));
   protected readonly tools = computed(() => (this.detail() as Detail | null)?.tools);
+  /** The steps the response captions, in phases; null when it has none, so UAT shows the sample (req 8). */
+  protected readonly guide = computed(() => {
+    const guide = stepCards(this.result());
+    return guide.steps.length ? guide : null;
+  });
+  protected readonly stepsSample = computed(() => stepCards(this.result(), STEPS_SAMPLE));
+  /** The next paid plans that are live, as the plans list sends them (req 4); none draws no card. */
+  protected readonly nextBuilds = toSignal(
+    this.plans.plans$.pipe(map((list) => list.filter((p) => p.status === 'live' && p.access === 'paid').slice(0, 2))),
+    { initialValue: [] },
+  );
   protected readonly hasHardware = computed(() => (this.result()?.hardware.length ?? 0) > 0);
 
   // "Do you have everything?": ticks are kept on this device under the build's progress key (ST-04 req 1).
@@ -147,6 +161,24 @@ export class BuildPage {
     const key = this.key();
     // The player (ST-04) keeps its own fields in the same object, so only `have` is replaced.
     if (key) writeStored(key, { ...readStored(key), have: [...next] });
+  }
+
+  /** Where this page is, for the emails and the printed first page. */
+  protected readonly address = () => window.location.href;
+
+  protected report(step: StepCard): string {
+    return mailto(`${this.name()}, step ${step.number}`, `${this.address()}
+
+Step ${step.number}: ${step.title}
+
+What went wrong:
+`);
+  }
+
+  protected photo(): string {
+    return mailto(`${this.name()}, my build`, `${this.address()}
+
+`);
   }
 
   protected print(): void {

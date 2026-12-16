@@ -74,6 +74,7 @@
                 [failed]="!result()"
                 [limits]="limits()"
                 [steps]="result()?.steps ?? []"
+                [guide]="showBuild()"
                 [watchLimit]="preview() ? 2 : null"
                 mode="drag"
                 label="3D model of the plan. Drag to turn it."

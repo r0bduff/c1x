@@ -1,5 +1,6 @@
 // What the build page draws, worked out from the configure response (EP-Builds-and-Guide/ST-01). Nothing here names a plan.
-import type { ConfigureResponse } from '../../api/models';
+import type { AssemblyStep, ConfigureResponse, Part } from '../../api/models';
+import { CONTACTS } from '../fine-print/fine-print';
 import { commonName } from '../plan/plan-top';
 
 export interface CutRow {
@@ -101,4 +102,106 @@ export function buyRows(result: ConfigureResponse | null): BuyRow[] {
 /** Local storage key for a build's progress (ST-04 req 1): the same build always gets the same key. */
 export function progressKey(result: ConfigureResponse, query: Record<string, string>): string {
   return `c1x-steps:${result.plan.id}@${result.plan.version}?${new URLSearchParams(query).toString()}`;
+}
+
+/** The support address the Legal page lists (EP-Site-Shell ST-06): where "Report a problem" and "Send a photo" write to. */
+export function mailto(subject: string, body: string): string {
+  return `mailto:${CONTACTS[0].address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export interface UseRow {
+  letter: string | null;
+  name: string;
+  count: number;
+}
+
+export interface StepCard {
+  id: string;
+  number: number;
+  title: string;
+  caption: string;
+  people: number;
+  check: string | null;
+  caution: string | null;
+  /** The parts it adds or works on, a row per part number. */
+  uses: UseRow[];
+  /** Where it sits: its phase, its place in it, and whether it opens the phase. */
+  phaseId: string;
+  phaseLabel: string;
+  phaseNumber: number;
+  place: number;
+  of: number;
+  first: boolean;
+  /** What its still draws: the build so far, the step's own parts in the orange look. */
+  still: Part[];
+}
+
+export interface PhaseChip {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface StepGuide {
+  phases: PhaseChip[];
+  steps: StepCard[];
+}
+
+/** The parts a step adds (their own `step`) and works on (`worksOn`), once each. */
+function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
+  const works = new Set(step.worksOn ?? []);
+  return parts.filter((p) => p.step === step.number || works.has(p.id));
+}
+
+/**
+ * The model at a step: every part of an earlier step as it is, the step's own parts in the orange look. Containers keep
+ * theirs (their shape depends on it). Nothing here names a plan: it reads `step` and `appearance`.
+ */
+function stillAt(step: AssemblyStep, parts: Part[]): Part[] {
+  const mine = new Set(stepParts(step, parts).map((p) => p.id));
+  return parts
+    .filter((p) => mine.has(p.id) || (p.step > 0 && p.step < step.number))
+    .map((p) => (mine.has(p.id) && p.appearance !== 'container' ? { ...p, appearance: 'reference-accent' as const } : p));
+}
+
+/**
+ * The step cards, grouped in phases in the order they first appear (ST-02 req 1, 2). A step with no `caption` isn't drawn
+ * (AC8), so a response that carries them for some steps shows those and never fails. `steps` is the response's, or the
+ * UAT sample when it has none.
+ */
+export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[] = result?.steps ?? []): StepGuide {
+  const shown = steps.filter((s) => !!s.caption);
+  const label = (s: AssemblyStep) => s.phase || 'Steps';
+  const names = [...new Set(shown.map(label))];
+  const phases = names.map((name, i) => ({ id: `phase-${i + 1}`, label: name, count: shown.filter((s) => label(s) === name).length }));
+  const placed = new Map<string, number>();
+  const parts = result?.parts ?? [];
+  const cards = shown.map((s) => {
+    const phase = phases[names.indexOf(label(s))];
+    const place = (placed.get(phase.id) ?? 0) + 1;
+    placed.set(phase.id, place);
+    const groups = new Map<string, Part[]>();
+    for (const p of stepParts(s, parts)) groups.set(p.partNumber, [...(groups.get(p.partNumber) ?? []), p]);
+    return {
+      id: `step-${s.number}`,
+      number: s.number,
+      title: s.title,
+      caption: s.caption!,
+      people: s.people ?? 1,
+      check: s.check ?? null,
+      caution: s.caution ?? null,
+      // In letter order (A to Z, then AA), parts with no letter last.
+      uses: [...groups.values()]
+        .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: g.length }))
+        .sort((a, b) => (a.letter ? 0 : 1) - (b.letter ? 0 : 1) || (a.letter?.length ?? 0) - (b.letter?.length ?? 0) || (a.letter ?? '').localeCompare(b.letter ?? '')),
+      phaseId: phase.id,
+      phaseLabel: phase.label,
+      phaseNumber: names.indexOf(phase.label) + 1,
+      place,
+      of: phase.count,
+      first: place === 1,
+      still: stillAt(s, parts),
+    };
+  });
+  return { phases, steps: cards };
 }

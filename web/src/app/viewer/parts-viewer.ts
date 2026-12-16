@@ -214,6 +214,10 @@ export class PartsViewer {
   readonly limits = input<ViewerLimit[]>([]);
   /** The build's steps, from the same response as the parts. With them the page can offer Watch it build (CR-16). */
   readonly steps = input<AssemblyStep[]>([]);
+  /** Draw as soon as the page is up instead of when the canvas nears the screen (the build page's stills, so they print). */
+  readonly eager = input(false);
+  /** The page has a build guide to point to: with reduced motion the caption says where every step is (ST-02 req 5). */
+  readonly guide = input(false);
   /** Watch it build plays only this many steps, then says to buy the plan for the rest (CR-14); null plays them all. */
   readonly watchLimit = input<number | null>(null);
   /** The last play stopped short at `watchLimit`, so the line after it says why. */
@@ -262,6 +266,8 @@ export class PartsViewer {
 
     // afterNextRender: runs once, in the browser only, after the canvas exists in the page.
     afterNextRender(() => {
+      // An eager viewer draws at once: a page that prints its stills can't wait for them to scroll into view.
+      if (this.eager()) this.near.set(true);
       const nearScreen = new IntersectionObserver(
         ([entry]) => {
           if (!entry.isIntersecting) return;
@@ -425,7 +431,7 @@ export class PartsViewer {
     if (this.watching()) return this.scene?.endWatch();
     if (!this.canWatch()) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.caption.set('Reduced motion is on, so this shows the finished build.');
+      this.caption.set(`Reduced motion is on, so this shows the finished build.${this.guide() ? ' Every step is in the build guide.' : ''}`);
       return;
     }
     this.close();
