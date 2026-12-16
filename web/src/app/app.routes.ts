@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { draftRoute } from './drafts/draft-route';
+import { oldPrivacyLink } from './pages/legal/old-privacy-link';
 
 // Each route maps a URL path to a page component. `title` sets the browser tab text.
 // loadComponent = lazy: that page's code only downloads when someone visits it.
@@ -12,7 +13,25 @@ export const routes: Routes = [
   {
     path: 'legal',
     title: 'Legal · C1X',
+    canActivate: [oldPrivacyLink],
     loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+  },
+  {
+    path: 'privacy',
+    title: 'Privacy · Cut Once',
+    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
+  },
+  {
+    path: 'resend', // a draft page (CR-14, SS-D18): 404 in production until the resend card wires it
+    title: 'Resend my unlock link · Cut Once',
+    canMatch: [draftRoute],
+    loadComponent: () => import('./pages/resend/resend').then((m) => m.Resend),
+  },
+  {
+    path: 'corrections', // a draft page (CR-14, SS-D18): 404 in production until the corrections list exists
+    title: 'Corrections · Cut Once',
+    canMatch: [draftRoute],
+    loadComponent: () => import('./pages/corrections/corrections').then((m) => m.Corrections),
   },
   {
     path: 'about',
@@ -42,7 +61,7 @@ export const routes: Routes = [
   },
   {
     // Any one-word address: a live plan's page, or the 404 when it isn't one (EP-Plan-Page/ST-01). Pages with
-    // their own word go above this. No `title`: the page sets its own from the plan's name.
+    // their own word go above this: `legal`, `about`, `plans`, `support`, `privacy`, `resend`, `corrections`, and no plan may use one as its id. No `title`: the page sets its own from the plan's name.
     path: ':planId',
     loadComponent: () => import('./pages/plan/plan').then((m) => m.PlanPage),
   },

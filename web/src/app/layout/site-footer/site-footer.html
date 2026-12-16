@@ -44,7 +44,11 @@
         <ul>
           <li><a routerLink="/legal" fragment="safety" class="link">Safety</a></li>
           <li><a routerLink="/legal" fragment="terms" class="link">Terms</a></li>
-          <li><a routerLink="/legal" fragment="privacy" class="link">Privacy</a></li>
+          <li><a routerLink="/privacy" class="link">Privacy</a></li>
+          @if (drafts()) {
+            <li><a routerLink="/resend" class="link">Resend my unlock link</a></li>
+            <li><a routerLink="/corrections" class="link">Corrections</a></li>
+          }
         </ul>
       </div>
     </nav>
