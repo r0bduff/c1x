@@ -90,7 +90,7 @@ describe('PlanPage', () => {
     expect(clean(back)).toBe('← See all plans');
     expect(back.getAttribute('href')).toBe('/plans');
 
-    expect(el.querySelector('ol, ul')).toBeNull(); // no step list (CR-09)
+    expect(el.querySelector('ol, ul:not(.warnings)')).toBeNull(); // no step list (CR-09); the size panel's warnings are a list (CR-11)
 
     expect(clean(el.querySelector('h1')!)).toBe(detail.name);
     expect(viewer()!.parts()).toEqual(build.parts);
@@ -660,7 +660,7 @@ describe('PlanPage', () => {
       expect(localStorage.getItem('c1x-store')).toBe('lowes');
 
       await reload();
-      expect(clean(el.querySelector('.segmented [aria-pressed="true"]')!)).toBe("Lowe's");
+      expect(clean(el.querySelector('app-shopping-list .segmented [aria-pressed="true"]')!)).toBe("Lowe's");
       expect(links()[0]).toBe(shop.groups[0].lines[0].links.find((k) => k.store === 'lowes')!.url);
     });
 

@@ -145,7 +145,7 @@ describe('PlanSettings', () => {
     expect(text(control('limit')!.querySelector('button.set'))).toBe('+ Set a max');
 
     // Choosing writes the shared values; nothing else changes.
-    control('finish')!.querySelectorAll<HTMLInputElement>('input')[1].click();
+    control('finish')!.querySelectorAll<HTMLButtonElement>('.segmented button')[1].click();
     flag.click();
     fixture.detectChanges();
     expect(values()).toEqual({ finish: 'paint', feet: 'true' });
@@ -269,7 +269,7 @@ describe('PlanSettings', () => {
 
     it('CR11_AC1 no commonSizes: UAT draws the sample with its tag, production draws nothing', () => {
       show(noSizes, build.inputs, [], { drafts: true });
-      expect(sizes().map(text)).toEqual(['Closet 3 x 4, 12 totes', 'Default 4 x 5, 20 totes', 'Garage 5 x 4, 20 totes', 'Basement 5 x 5, 25 totes']);
+      expect(sizes().map(text)).toEqual(['Closet3 x 4, 12 totes', 'Default4 x 5, 20 totes', 'Garage5 x 4, 20 totes', 'Basement5 x 5, 25 totes']);
       expect(text(el.querySelector('[role=note]'))).toBe('Sample');
 
       show(noSizes, build.inputs);

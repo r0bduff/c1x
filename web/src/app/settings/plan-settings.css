@@ -34,7 +34,8 @@ h2 {
   gap: var(--space-8);
 }
 
-.label {
+.label,
+.sizes-label {
   font-weight: 600;
 }
 

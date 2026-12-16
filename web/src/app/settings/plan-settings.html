@@ -2,7 +2,7 @@
 <app-draft-section [live]="commonSizes()" [sample]="sample">
   <ng-template let-sizes>
     <div class="sizes">
-      <span class="label" id="sizes-label">Start from a common size</span>
+      <span class="sizes-label" id="sizes-label">Start from a common size</span>
       <div class="size-grid" role="group" aria-labelledby="sizes-label">
         @for (z of sizes; track z.name) {
           <button
