@@ -32,6 +32,9 @@ public enum CheckRule
 
     /// <summary>(CR-C) Container hints only on a container standing upright (thickness along Y).</summary>
     ContainerHintsUpright,
+
+    /// <summary>(CR-21) Steps with phases and words: phases consecutive, text within its limits, people 1 or 2, worked-on parts exist.</summary>
+    StepText,
 }
 
 /// <summary>One thing wrong with a <see cref="PlanResult"/>.</summary>
@@ -65,6 +68,7 @@ public static class PlanResultChecker
         CheckFloor(result, problems);                                     // 2.6
         CheckCrossReferences(result, problems);                           // 2.7
         CheckContainerHints(result, problems);                            // CR-C
+        CheckStepText(result, problems);                                  // CR-21
         return problems.AsReadOnly();
     }
 
@@ -401,6 +405,98 @@ public static class PlanResultChecker
         {
             problems.Add(new(CheckRule.ContainerHintsUpright,
                 $"Part '{part.Id}' has container hints but its height (thickness) runs along {part.Orientation.ThicknessAxis}, not Y."));
+        }
+    }
+
+    // ---- CR-21: step phases and words ---------------------------------------------------------
+
+    private const int MaxCaption = 300;
+    private const int MaxCheckOrCaution = 200;
+
+    /// <summary>
+    /// Opt-in: runs only once some step sets any CR-21 field, so a plan that hasn't declared
+    /// them (the tote wall before its CR-09) is untouched. Then every step needs a phase and caption.
+    /// </summary>
+    private static void CheckStepText(PlanResult result, List<ResultProblem> problems)
+    {
+        if (result.Steps.All(s => s.Phase is null && s.Caption is null && s.Check is null && s.Caution is null
+                                  && s.People == 1 && s.WorksOn.Count == 0))
+        {
+            return;
+        }
+
+        void Add(AssemblyStep step, string what) => problems.Add(new(CheckRule.StepText, $"Step {step.Number}: {what}."));
+
+        void CheckText(AssemblyStep step, string field, string? text, int max, bool required, int maxSentences)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                if (required || text is not null)
+                {
+                    Add(step, $"{field} is empty");
+                }
+            }
+            else if (text.Length > max)
+            {
+                Add(step, $"{field} is {text.Length} characters; the limit is {max}");
+            }
+            else if (text.Any(c => c is < ' ' or > '~'))
+            {
+                Add(step, $"{field} must be plain ASCII text");
+            }
+            else if (System.Text.RegularExpressions.Regex.Matches(text, @"[.!?](\s|$)").Count > maxSentences)
+            {
+                Add(step, $"{field} has more than {maxSentences} sentences");
+            }
+        }
+
+        var partIds = result.Parts.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var finishedPhases = new HashSet<string>(StringComparer.Ordinal);
+        string? current = null;
+        foreach (var step in result.Steps)
+        {
+            var phase = step.Phase?.Trim();
+            if (string.IsNullOrEmpty(phase) || phase.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 3)
+            {
+                Add(step, "phase must be 1 to 3 words");
+            }
+            else if (phase.Any(c => c is < ' ' or > '~'))
+            {
+                Add(step, "phase must be plain ASCII text");
+            }
+            else if (phase != current)
+            {
+                if (current is not null)
+                {
+                    finishedPhases.Add(current);
+                }
+
+                if (finishedPhases.Contains(phase))
+                {
+                    Add(step, $"phase '{phase}' comes back after another phase started");
+                }
+
+                current = phase;
+            }
+
+            if (string.IsNullOrWhiteSpace(step.Title))
+            {
+                Add(step, "title is empty");
+            }
+
+            CheckText(step, "caption", step.Caption, MaxCaption, required: true, maxSentences: 3);
+            CheckText(step, "check", step.Check, MaxCheckOrCaution, required: false, maxSentences: 2);
+            CheckText(step, "caution", step.Caution, MaxCheckOrCaution, required: false, maxSentences: 2);
+
+            if (step.People is not (1 or 2))
+            {
+                Add(step, $"people is {step.People}; it must be 1 or 2");
+            }
+
+            foreach (var id in step.WorksOn.Distinct(StringComparer.Ordinal).Where(id => !partIds.Contains(id)))
+            {
+                Add(step, $"works on part id '{id}', which isn't in the result");
+            }
         }
     }
 }

@@ -214,6 +214,40 @@
             "items": {
               "type": "string"
             }
+          },
+          "phase": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "caption": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "check": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "caution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "people": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "worksOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
