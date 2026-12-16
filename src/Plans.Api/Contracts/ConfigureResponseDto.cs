@@ -218,13 +218,21 @@ public sealed record CheckDto(
     string? InputKey,
     string? View,
     CheckLimitDto? Limit,
-    IReadOnlyDictionary<string, decimal> Values)
+    IReadOnlyDictionary<string, decimal> Values,
+    CheckFixDto? Fix)
 {
     public static CheckDto From(ValidationMessage check) => new(
         check.Code, check.Status, check.Title ?? check.Message, check.Detail, check.InputKey, check.View,
         check.Limit is { } limit ? new CheckLimitDto(limit.Axis, limit.Value, limit.ValueText, limit.Label) : null,
-        check.Values);
+        check.Values,
+        check.Fix is { } fix ? new CheckFixDto(fix.Text, fix.Label, fix.Inputs) : null);
 }
+
+/// <summary>
+/// A one-tap fix (CR-26): <c>text</c> says what changes, <c>label</c> is the pill's words, <c>inputs</c>
+/// the values to set; configuring with them clears the check. Absent when the check has none.
+/// </summary>
+public sealed record CheckFixDto(string Text, string Label, IReadOnlyDictionary<string, string> Inputs);
 
 /// <summary>
 /// The limit a size check measured against: <c>axis</c> <c>y</c> for a height, <c>x</c> for a width;

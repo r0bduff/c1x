@@ -362,7 +362,8 @@
           "inputKey",
           "view",
           "limit",
-          "values"
+          "values",
+          "fix"
         ],
         "type": "object",
         "properties": {
@@ -408,6 +409,38 @@
             "additionalProperties": {
               "type": "number",
               "format": "double"
+            }
+          },
+          "fix": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CheckFixDto"
+              }
+            ]
+          }
+        }
+      },
+      "CheckFixDto": {
+        "required": [
+          "text",
+          "label",
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
             }
           }
         }
@@ -467,6 +500,28 @@
           "u-max-v-max"
         ],
         "type": "string"
+      },
+      "CommonSizeDto": {
+        "required": [
+          "name",
+          "label",
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
       },
       "ConfigureOutcomeDto": {
         "enum": [
@@ -1491,7 +1546,8 @@
           "groups",
           "catalogs",
           "showcase",
-          "views"
+          "views",
+          "commonSizes"
         ],
         "type": "object",
         "properties": {
@@ -1564,6 +1620,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PlanViewDto"
+            }
+          },
+          "commonSizes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommonSizeDto"
             }
           }
         }

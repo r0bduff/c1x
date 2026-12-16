@@ -40,6 +40,7 @@ const detail: PlanDetail = {
   catalogs: { totes: null },
   showcase: [{ name: 'Small', inputs: { width: '24' } }],
   views: [],
+  commonSizes: [],
 };
 
 /** One part: a turned brace with a clipped corner. */

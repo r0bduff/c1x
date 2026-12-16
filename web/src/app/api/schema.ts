@@ -255,6 +255,14 @@ export interface components {
             values: {
                 [key: string]: number;
             };
+            fix: null | components["schemas"]["CheckFixDto"];
+        };
+        CheckFixDto: {
+            text: string;
+            label: string;
+            inputs: {
+                [key: string]: string;
+            };
         };
         CheckLimitDto: {
             axis: components["schemas"]["Axis"];
@@ -271,6 +279,13 @@ export interface components {
         };
         /** @enum {string} */
         ClipCorner: "u-min-v-min" | "u-min-v-max" | "u-max-v-min" | "u-max-v-max";
+        CommonSizeDto: {
+            name: string;
+            label: string;
+            inputs: {
+                [key: string]: string;
+            };
+        };
         /** @enum {string} */
         ConfigureOutcomeDto: "ok" | "invalid";
         ConfigureRequest: {
@@ -539,6 +554,7 @@ export interface components {
             catalogs: components["schemas"]["CatalogsDto"];
             showcase: components["schemas"]["ShowcasePresetDto"][];
             views: components["schemas"]["PlanViewDto"][];
+            commonSizes: components["schemas"]["CommonSizeDto"][];
         };
         PlanRefDto: {
             id: string;
