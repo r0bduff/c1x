@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Text.Json.Serialization;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
+using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Plans.Core.Results;
 
@@ -70,6 +71,12 @@ public sealed record ConfigureResponseDto
     /// </summary>
     public required ExtentDto? Extent { get; init; }
 
+    /// <summary>The boards to buy of each stock and how to cut each board (EP-Cut-Optimizer/ST-01). Empty when <c>invalid</c>.</summary>
+    public required IReadOnlyList<StockBoardsDto> BoardLayout { get; init; }
+
+    /// <summary>One line per stock and length for the whole build (EP-Cut-Optimizer/ST-01 Req 5). Empty when <c>invalid</c>.</summary>
+    public required IReadOnlyList<BuyLineDto> BuyList { get; init; }
+
     /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
     public static ConfigureResponseDto From(ConfigureResult result)
     {
@@ -92,6 +99,8 @@ public sealed record ConfigureResponseDto
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
             Extent = model?.Extent is { } extent ? ExtentDto.From(extent) : null,
+            BoardLayout = result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
+            BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
         };
     }
 }
@@ -108,6 +117,44 @@ public sealed record ExtentDto(Vec3Dto Min, Vec3Dto Size, string WidthText, stri
         DisplayText.Inches(extent.Size.X),
         DisplayText.Inches(extent.Size.Y),
         DisplayText.Inches(extent.Size.Z));
+}
+
+/// <summary>The boards of one stock, all <c>boardLength</c> inches long, each with its pieces in cutting order.</summary>
+public sealed record StockBoardsDto(string Stock, decimal BoardLength, int BoardCount, IReadOnlyList<BoardDto> Boards)
+{
+    public static StockBoardsDto From(StockBoards stock) =>
+        new(stock.Stock, stock.BoardLength, stock.Boards.Count, [.. stock.Boards.Select(BoardDto.From)]);
+}
+
+/// <summary>One board: its pieces in cutting order and the length left over (kerfs counted).</summary>
+public sealed record BoardDto(IReadOnlyList<BoardPieceDto> Pieces, decimal Leftover)
+{
+    public static BoardDto From(Board board) => new([.. board.Pieces.Select(BoardPieceDto.From)], board.Leftover);
+}
+
+/// <summary>A piece on a board: the part it makes, its letter (left out when the plan has none) and how many parts it yields once ripped.</summary>
+public sealed record BoardPieceDto(string PartNumber, decimal Length, int Parts)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Letter { get; init; }
+
+    public static BoardPieceDto From(BoardPiece piece) => new(piece.PartNumber, piece.Length, piece.Parts) { Letter = piece.Letter };
+}
+
+/// <summary>What a buy-list line is bought as.</summary>
+public enum BuyKindDto
+{
+    Board,
+}
+
+/// <summary>One shopping-list line: <c>count</c> of <c>stock</c> at <c>length</c> inches.</summary>
+public sealed record BuyLineDto(string Stock, BuyKindDto Kind, decimal Length, int Count)
+{
+    public static BuyLineDto From(BuyLine line) => new(line.Stock, line.Kind switch
+    {
+        BuyKind.Board => BuyKindDto.Board,
+        _ => throw new NotSupportedException($"Buy kind {line.Kind} has no API shape."),
+    }, line.Length, line.Count);
 }
 
 /// <summary>Which plan version answered.</summary>
@@ -217,10 +264,11 @@ public sealed record StockSpecDto(
     decimal ActualThickness,
     decimal ActualWidth,
     bool Treated,
-    IReadOnlyList<decimal> LengthsAvailable)
+    IReadOnlyList<decimal> LengthsAvailable,
+    StockKind Kind)
 {
     public static StockSpecDto From(StockSpec stock) => new(
-        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable);
+        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable, stock.Kind);
 }
 
 /// <summary>A purchased item and how many.</summary>
@@ -229,12 +277,36 @@ public sealed record HardwareItemDto(string Code, string Name, int Quantity, Har
     public static HardwareItemDto From(HardwareItem item) => new(item.Code, item.Name, item.Quantity, item.Unit, item.Note);
 }
 
-/// <summary>One assembly step and the part numbers and hardware it uses.</summary>
+/// <summary>
+/// One assembly step: the part numbers and hardware it uses, and (CR-21) its phase and words.
+/// <c>phase</c>, <c>caption</c>, <c>check</c> and <c>caution</c> are left out when the plan gave none;
+/// <c>people</c> is 1 or 2; <c>worksOn</c> lists part ids the step works on without installing them.
+/// </summary>
 public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, IReadOnlyList<string> PartNumbers,
     IReadOnlyList<string> HardwareCodes)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Phase { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Caption { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Check { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Caution { get; init; }
+
+    public int People { get; init; } = 1;
+
+    public IReadOnlyList<string> WorksOn { get; init; } = [];
+
     public static AssemblyStepDto From(AssemblyStep step) =>
-        new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes);
+        new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
+        {
+            Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
+            People = step.People, WorksOn = step.WorksOn,
+        };
 }
 
 /// <summary>

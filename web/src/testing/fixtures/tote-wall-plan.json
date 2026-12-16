@@ -11,6 +11,7 @@
   "skill": "beginner",
   "skillText": "Beginner",
   "time": "One weekend",
+  "released": true,
   "inputs": [
     {
       "type": "number",

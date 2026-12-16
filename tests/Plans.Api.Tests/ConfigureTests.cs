@@ -12,8 +12,26 @@ public class ConfigureTests
 
     private static async Task<JsonElement> Configure(string body, string url = Url)
     {
-        using var app = new ApiFactory { Plans = [new TestShelfPlan(), new FormPlan()] };
+        using var app = new ApiFactory { Plans = [new TestShelfPlan(), new FormPlan()], ShowUnreleased = true };
         return await app.CreateClient().PostJson(url, body);
+    }
+
+    [Fact]
+    public async Task CR22_Req8_ALetterIsSentWhenThePlanDeclaresOneAndAbsentOtherwise()
+    {
+        const string body = """{ "inputs": { "width": "30" } }""";
+        var plain = await Configure(body);
+        Assert.All(plain.Items("parts"), p => Assert.False(p.TryGetProperty("letter", out _)));
+
+        using var app = new ApiFactory
+        {
+            Plans = [new TestShelfPlan { PartLetters = new Dictionary<string, string> { ["S-01"] = "A", ["H-01"] = "C" } }],
+        };
+        var lettered = (await app.CreateClient().PostJson(Url, body)).Items("parts");
+
+        Assert.Equal("A", lettered[0].Str("letter"));        // S-01
+        Assert.False(lettered[1].TryGetProperty("letter", out _));   // S-02 was not declared
+        Assert.Equal("C", lettered[2].Str("letter"));        // H-01
     }
 
     [Fact]

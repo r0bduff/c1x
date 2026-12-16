@@ -109,6 +109,7 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
         ActualThickness = Trim(row.ActualThickness),
         ActualWidth = Trim(row.ActualWidth),
         Treated = row.Treated,
+        Kind = row.Kind,
         LengthsAvailable = [.. row.Lengths.Select(l => Trim(l.Length)).Order()],
     };
 

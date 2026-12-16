@@ -214,6 +214,40 @@
             "items": {
               "type": "string"
             }
+          },
+          "phase": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "caption": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "check": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "caution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "people": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "worksOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -224,6 +258,83 @@
           "z"
         ],
         "type": "string"
+      },
+      "BoardDto": {
+        "required": [
+          "pieces",
+          "leftover"
+        ],
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardPieceDto"
+            }
+          },
+          "leftover": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "BoardPieceDto": {
+        "required": [
+          "partNumber",
+          "length",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "partNumber": {
+            "type": "string"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "parts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "letter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BuyKindDto": {
+        "enum": [
+          "board"
+        ],
+        "type": "string"
+      },
+      "BuyLineDto": {
+        "required": [
+          "stock",
+          "kind",
+          "length",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BuyKindDto"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "CatalogsDto": {
         "required": [
@@ -414,7 +525,9 @@
           "hardware",
           "steps",
           "summary",
-          "extent"
+          "extent",
+          "boardLayout",
+          "buyList"
         ],
         "type": "object",
         "properties": {
@@ -490,6 +603,18 @@
                 "$ref": "#/components/schemas/ExtentDto"
               }
             ]
+          },
+          "boardLayout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockBoardsDto"
+            }
+          },
+          "buyList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuyLineDto"
+            }
           }
         }
       },
@@ -1225,6 +1350,12 @@
           "name": {
             "type": "string"
           },
+          "letter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "role": {
             "$ref": "#/components/schemas/PartRole"
           },
@@ -1344,6 +1475,7 @@
           "skill",
           "skillText",
           "time",
+          "released",
           "inputs",
           "groups",
           "catalogs",
@@ -1392,6 +1524,9 @@
           },
           "time": {
             "type": "string"
+          },
+          "released": {
+            "type": "boolean"
           },
           "inputs": {
             "type": "array",
@@ -1466,7 +1601,8 @@
           "price",
           "skill",
           "skillText",
-          "time"
+          "time",
+          "released"
         ],
         "type": "object",
         "properties": {
@@ -1510,6 +1646,9 @@
           },
           "time": {
             "type": "string"
+          },
+          "released": {
+            "type": "boolean"
           }
         }
       },
@@ -1648,6 +1787,41 @@
         ],
         "type": "string"
       },
+      "StockBoardsDto": {
+        "required": [
+          "stock",
+          "boardLength",
+          "boardCount",
+          "boards"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "string"
+          },
+          "boardLength": {
+            "type": "number",
+            "format": "double"
+          },
+          "boardCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "boards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardDto"
+            }
+          }
+        }
+      },
+      "StockKind": {
+        "enum": [
+          "board",
+          "sheet"
+        ],
+        "type": "string"
+      },
       "StockSpecDto": {
         "required": [
           "id",
@@ -1655,7 +1829,8 @@
           "actualThickness",
           "actualWidth",
           "treated",
-          "lengthsAvailable"
+          "lengthsAvailable",
+          "kind"
         ],
         "type": "object",
         "properties": {
@@ -1682,6 +1857,9 @@
               "type": "number",
               "format": "double"
             }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StockKind"
           }
         }
       },

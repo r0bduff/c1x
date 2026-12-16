@@ -208,9 +208,39 @@ export interface components {
             title: string;
             partNumbers: string[];
             hardwareCodes: string[];
+            phase?: null | string;
+            caption?: null | string;
+            check?: null | string;
+            caution?: null | string;
+            /** Format: int32 */
+            people?: number;
+            worksOn?: string[];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
+        BoardDto: {
+            pieces: components["schemas"]["BoardPieceDto"][];
+            /** Format: double */
+            leftover: number;
+        };
+        BoardPieceDto: {
+            partNumber: string;
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            parts: number;
+            letter?: null | string;
+        };
+        /** @enum {string} */
+        BuyKindDto: "board";
+        BuyLineDto: {
+            stock: string;
+            kind: components["schemas"]["BuyKindDto"];
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            count: number;
+        };
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
@@ -273,6 +303,8 @@ export interface components {
             steps: components["schemas"]["AssemblyStepDto"][];
             summary: components["schemas"]["SummaryValueDto"][];
             extent: null | components["schemas"]["ExtentDto"];
+            boardLayout: components["schemas"]["StockBoardsDto"][];
+            buyList: components["schemas"]["BuyLineDto"][];
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -454,6 +486,7 @@ export interface components {
             id: string;
             partNumber: string;
             name: string;
+            letter?: null | string;
             role: components["schemas"]["PartRole"];
             stock: string;
             /** Format: double */
@@ -499,6 +532,7 @@ export interface components {
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
+            released: boolean;
             inputs: components["schemas"]["InputDto"][];
             groups: components["schemas"]["InputGroupDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
@@ -529,6 +563,7 @@ export interface components {
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
+            released: boolean;
         };
         PlanViewDto: {
             id: string;
@@ -567,6 +602,16 @@ export interface components {
         };
         /** @enum {string} */
         SlotEdge: "u-min" | "u-max" | "v-min" | "v-max";
+        StockBoardsDto: {
+            stock: string;
+            /** Format: double */
+            boardLength: number;
+            /** Format: int32 */
+            boardCount: number;
+            boards: components["schemas"]["BoardDto"][];
+        };
+        /** @enum {string} */
+        StockKind: "board" | "sheet";
         StockSpecDto: {
             id: string;
             displayName: string;
@@ -576,6 +621,7 @@ export interface components {
             actualWidth: number;
             treated: boolean;
             lengthsAvailable: number[];
+            kind: components["schemas"]["StockKind"];
         };
         SummaryCellDto: components["schemas"]["SummaryCellDtoTextCellDto"] | components["schemas"]["SummaryCellDtoNumberCellDto"];
         SummaryCellDtoNumberCellDto: {

@@ -19,6 +19,7 @@ const summary: PlanSummary = {
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',
+  released: true,
 };
 
 const detail: PlanDetail = {
@@ -51,6 +52,8 @@ const configured: ConfigureResponse = {
   validation: [],
   checks: [],
   reference: { totes: {}, stock: {} },
+  boardLayout: [],
+  buyList: [],
   parts: [
     {
       id: 'brace-1',

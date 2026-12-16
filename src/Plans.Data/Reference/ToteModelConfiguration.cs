@@ -37,4 +37,7 @@ internal static class Columns
 {
     /// <summary>A length in decimal inches: up to 9999.9999, to 1/10000".</summary>
     public const string Inches = "numeric(8,4)";
+
+    /// <summary>A stock's real thickness: one more place, so 23/32 (0.71875) is stored exactly (CR-23).</summary>
+    public const string Thickness = "numeric(9,5)";
 }
