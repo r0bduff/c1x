@@ -18,6 +18,7 @@ if [ "${1:-}" != all ] && [[ "$BRANCH" =~ ^(story|fix)/ || "$BRANCH" = HEAD ]]; 
 fi
 exec python3 - "$CONFIG" "$LOGS" "$RECEIPT" "$CHANGED" "${1:-}" <<'PY'
 import json, os, re, subprocess, sys, datetime
+sys.stdout.reconfigure(encoding="utf-8")  # Windows defaults to cp1252; a failing check's log has ✘ and ×
 config, logs, receipt, changed, mode = sys.argv[1:6]
 checks = json.load(open(config)).get("checks") or []
 if not checks:
@@ -38,7 +39,7 @@ for c in checks:
     log = os.path.join(logs, re.sub(r"\W+", "-", name) + ".log")
     with open(log, "w") as out:
         rc = subprocess.call(c["command"], shell=True, stdout=out, stderr=subprocess.STDOUT)
-    lines = open(log, errors="replace").read().splitlines()
+    lines = open(log, encoding="utf-8", errors="replace").read().splitlines()
     count = next((m.group(0) for l in reversed(lines) for m in [re.search(r"\b\d+ (tests? )?(passed|succeeded)\b|Passed!.*|Total tests: \d+", l)] if m), "")
     results.append({"name": name, "command": c["command"], "status": "pass" if rc == 0 else "fail", "count": count})
     if rc != 0:
