@@ -8,14 +8,14 @@
 | Size | M |
 | Release | 0.7.0 |
 | Depends on | EP-Plan-Engine CR-20, CR-26 (common sizes), CR-33; EP-Builds-and-Guide ST-08 |
-| Design refs | PA-D1 to PA-D4, PA-D11; `docs/design/revised/PowerToolWall.dc.html` (what a visitor sees before buying); Robert, 2026-12-14: no cut list dimensions before unlock |
+| Design refs | PA-D1 to PA-D4, PA-D11 to PA-D13; `docs/design/revised/BuyFlow.dc.html` (the three tables); `docs/design/revised/PowerToolWall.dc.html` (what a visitor sees before buying); Robert, 2026-12-14: no cut list dimensions before unlock |
 
 ## Intent
 To keep a paid plan's cut sizes, step text, layouts and PDF on the server until someone has bought it, and to record purchases and unlock tokens, so the preview the 0.5 page draws is all an unpaid visitor can get, because a lock in the browser is no lock at all.
 
 ## What changes
 - **EP-Plan-Engine CR-20** put a released check in the catalog. Next to it, a **paid check** decides, for a paid plan, whether the request carries a valid unlock token, and shapes the answer.
-- **New in Plans.Data:** `purchases` and `unlock_tokens` tables with a migration.
+- **New in Plans.Data:** `buyers`, `purchases` and `unlock_tokens` tables with a migration.
 - **New:** `GET /api/v1/unlock` tells the browser which plan a token opens.
 
 ## Already built, kept as is
@@ -30,8 +30,8 @@ This change is complete when, for a paid plan, a request without a valid token g
 3. The PDF for that plan without a token answers 403.
 
 ## Requirements
-1. **Tables.** `purchases`: id, order number (PA-D11, unique), plan id, email, amount in cents, currency, Stripe checkout session id (unique), created, refunded (nullable time). `unlock_tokens`: id, purchase id, token hash (SHA-256, unique), created, revoked (nullable time). Snake case like the other tables; the migration is additive.
-2. **Tokens.** A shared service issues a token for a purchase (32 random bytes, base64url, PA-D3), stores only its hash and returns the token once. It validates a token by hash, for a plan id: valid when the token isn't revoked, its purchase isn't refunded and the purchase's plan id is the requested plan id, whatever the version (PA-D2).
+1. **Tables.** `buyers`: id, normalized email (unique), created. `purchases`: id, order number (PA-D11, unique), buyer id (required, foreign key to `buyers`), plan id, email as typed at checkout, amount in cents, currency, Stripe checkout session id (unique), created, refunded (nullable time). `unlock_tokens`: id, purchase id, token hash (SHA-256, unique), created, revoked (nullable time). Snake case like the other tables; the migration is additive.
+2. **Tokens.** A shared service issues a token for a purchase (32 random bytes, base64url, PA-D3), stores only its hash and returns the token once. It validates a token by hash, for a plan id: valid when the token isn't revoked, its purchase isn't refunded and the purchase's plan id is the requested plan id, whatever the version (PA-D2). A token has no expiry time: it works until it is revoked (a full refund, PA-D9, or support setting `revoked` by hand) (PA-D13).
 3. **Carrying it.** The browser sends the token in the header `X-Unlock-Token`. Tokens are never logged, never put in an address the server builds, and never returned by any endpoint after they are issued.
 4. **The paid check** runs after CR-20's released check for every endpoint that answers for a plan. Free plans skip it. For a paid plan:
    - **Plan detail** gains `owned` (true only with a valid token) and is otherwise the same for everyone.
@@ -40,7 +40,8 @@ This change is complete when, for a paid plan, a request without a valid token g
    - **PDF without a valid token:** 403 `PLAN_LOCKED`. With one: the PDF, its cover showing the order number (ST-08 Req 2).
 5. **Who owns what.** `GET /api/v1/unlock` with the header answers `{ planId, orderNumber }` for a valid token, else 404. Rate-limited per address (30 a minute).
 6. **API.** `locked`, `owned`, `PLAN_LOCKED` and the unlock endpoint are in the OpenAPI document; the generated client follows.
-7. Not in this change: issuing tokens on purchase (ST-02), email (ST-04), the browser (ST-03).
+7. **Buyers (PA-D12).** A shared service finds or creates the buyer for an email: normalized by trimming spaces and lowercasing the whole address, nothing else (no removing dots or `+tags`). Every purchase belongs to one buyer, so one query lists everything an email bought. No account column: a later account links to the buyer whose normalized email matches the account's verified email.
+8. Not in this change: issuing tokens on purchase (ST-02), email (ST-04), the browser (ST-03, ST-07).
 
 ## Assumptions
 - At least one paid plan is registered (EP-Power-Wall); tests use a paid test plan so they don't depend on it.
@@ -54,6 +55,8 @@ This change is complete when, for a paid plan, a request without a valid token g
 6. **ST-01.AC6** Given the PDF without a token, then 403; with a valid token, a PDF whose cover shows the order number.
 7. **ST-01.AC7** Given the tote wall, then every response is byte for byte what it was before this change.
 8. **ST-01.AC8** Given the database, then no table holds a token itself, and the logs of a test run hold no token.
+9. **ST-01.AC9** Given purchases recorded for ` Alex@Example.com` and `alex@example.com`, then one `buyers` row holds both, and each purchase keeps the email as typed.
+10. **ST-01.AC10** Given a token issued long ago (test clock moved a year on), then it still unlocks.
 
 ## Questions
 (none)
