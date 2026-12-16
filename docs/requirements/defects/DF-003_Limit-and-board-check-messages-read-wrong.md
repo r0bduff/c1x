@@ -8,7 +8,7 @@
 | Found in build | `release/0.4.0` at `4d24204` (no rc deployed with the checks yet) |
 | Fixed in build | – |
 | Found by | Build reviews of #190, #194 and #242 (follow-up cards #191, #198, #241) |
-| Golden case that should have caught it | none — add one (see Fix notes) |
+| Golden case that should have caught it | TW-GC-20 and TW-GC-24 (they pinned the wrong wording; corrected in this fix) |
 | Card fields | Back end · Sonnet · Size S · Release 0.4.0 · Depends on: none |
 
 Replaces follow-up cards #191, #198 and #241, which close when this card is filed. Robert's rule (2026-12-15): bugs are fixed, not parked.
@@ -36,5 +36,5 @@ Nobody sees 1 and 2 today (the plan page has no Checks section), but the limit b
 - `src/Plans.Core/Rules/SharedRules.cs` `CheckSizeLimit`: an at-the-limit branch (size == max) with the wording above; the not-set branch's title. Update `SharedRulesTests` (line ~41).
 - `src/Plans.Core/Plans/ToteWall/ToteWallV1.cs` `FormatBoard`: use `InchFormatter.Format(inches, LengthStyle.Size)`; update the expected text in `ToteWallValidationTests` (~line 283). This changes a pinned message on purpose: it is the fix.
 - `src/Plans.Core/Results/ValidationMessage.cs`: leave the status out of equality, or store it only when it differs from the severity's default.
-- Add golden case TW-GC-NN (next free number in `EP-Tote-Wall/golden-cases.json`): TW-GC-01's inputs with `ceilingHeight` 84.5 → the ceiling check has status fail, severity warning, detail `Right at the limit`, and the plan still builds. Its AC is `DF003_AC1`; the not-set title (`DF003_AC2`), the board wording (`DF003_AC3`) and equality (`DF003_AC4`) get unit tests.
+- Golden cases (Robert, 2026-12-15: update them in this fix): TW-GC-20 already is TW-GC-01 with `ceilingHeight` 84.5, so it is the at-the-limit case and no new one is added. TW-GC-20 and TW-GC-24 now expect detail `Right at the limit`; TW-GC-01, 04, 13, 20, 21, 22, 23 and 24 expect the not-set titles. Its AC is `DF003_AC1`; the not-set title (`DF003_AC2`), the board wording (`DF003_AC3`) and equality (`DF003_AC4`) get unit tests.
 - No front-end change: the page shows the engine's words.
