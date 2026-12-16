@@ -11,7 +11,7 @@
 ## Scope
 The wireframed website as working pages, and the back-end data that fills them (Robert, 2026-12-15; order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 15a to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
 - [EP-Site-Shell](../EP-Site-Shell/epic.md): CR-13 (groundwork, built first), CR-14.
-- [EP-Plan-Page](../EP-Plan-Page/epic.md): CR-10 to CR-14.
+- [EP-Plan-Page](../EP-Plan-Page/epic.md): CR-10 to CR-15.
 - [EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md): ST-01 to ST-04.
 - [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-20 to CR-23, CR-25, CR-26, CR-34.
 - [EP-Tote-Wall](../EP-Tote-Wall/epic.md): CR-09, CR-10, CR-11.

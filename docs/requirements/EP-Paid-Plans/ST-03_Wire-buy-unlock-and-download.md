@@ -34,7 +34,7 @@ This change is complete when, on UAT in Stripe test mode, a visitor can press Bu
 2. **Back from Stripe.** `/unlocked?session_id=…` calls claim. On 202 it shows "Confirming your payment…" and retries every 2 s for up to 30 s, then says "Your payment is still confirming. Your link is on its way by email." On success it stores the token, then shows the order number, the unlock link (`{site}/unlock/{token}`) with a Copy button, the line "We've emailed this link too", and "Start building →" to the plan at the bought size.
 3. **Unlock link.** `/unlock/:token` calls `GET /api/v1/unlock` with the token; on success stores it and opens the plan page; on 404 shows "That link doesn't open a plan. Resend my link" (to `/resend`).
 4. **Storing tokens.** In local storage under `c1x-unlock:{plan id}`. The plans service sends `X-Unlock-Token` on every request for that plan only. A token is never put in the page address after the `/unlock` route reads it (it replaces the address).
-5. **Owned and locked.** The page draws the owned state from plan detail `owned` and the preview from configure `locked` (CR-14 Req 3, 4 and 9). A `PLAN_LOCKED` answer to a size change puts the size back to the last common size and shows the message under the size panel.
+5. **Owned and locked.** The page draws the owned state from plan detail `owned` and the preview from configure `locked` (CR-14 Req 3, 4 and 9; CR-15). Configure never answers `PLAN_LOCKED` (PA-D4 as amended 2026-12-16), so a size change before buying updates the locked preview like any other change.
 6. **Order number.** On the build page of an owned plan, the header shows "Order {order number}".
 7. **Buy panel facts live.** Price notes, What's in the plan and Check first draw from CR-33's fields and lose their draft flags; prices show with cents from `priceNowCents`, and the full price struck through beside it when they differ.
 8. **PDF download.** "Download the PDF" on the plan page and a "Download PDF" button beside the build page's print button post the page's build to the PDF endpoint (with the token for a paid plan) and save the file. For a locked paid plan neither shows.
@@ -50,7 +50,7 @@ This change is complete when, on UAT in Stripe test mode, a visitor can press Bu
 2. **ST-03.AC2** Given `/unlocked` and a claim answering 202 then 200, then the page waits and then shows the order number, the unlock link and "Start building →".
 3. **ST-03.AC3** Given `/unlock/{valid token}`, then the token is stored, the address no longer holds it, and the plan opens owned.
 4. **ST-03.AC4** Given a stored token for plan A, then requests for plan B don't carry it.
-5. **ST-03.AC5** Given a size change answered `PLAN_LOCKED`, then the size returns to the last common size and the message shows.
+5. **ST-03.AC5** Given a paid plan not owned, when the size changes, then the page draws the new locked preview and no `PLAN_LOCKED` message shows.
 6. **ST-03.AC6** Given the tote wall in production, when "Download the PDF" is pressed, then a PDF downloads; given a locked paid plan, the button isn't drawn.
 7. **ST-03.AC7** Given a first-build plan, then the panel shows the price now with cents, the full price struck through and the price note, with no Sample tag.
 8. **ST-03.AC8** Given production, then the "Sample owned" toggle doesn't exist anywhere.
