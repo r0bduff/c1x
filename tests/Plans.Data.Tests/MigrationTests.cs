@@ -18,11 +18,11 @@ public class MigrationTests
     }
 
     [Fact]
-    public void ST07_Req8_ThereIsOneMigrationSoFar()
+    public void ST07_Req8_TheMigrationsAreTheSeedAndTheCr11Presets()
     {
         using var db = new PlansDbContext(
             new DbContextOptionsBuilder<PlansDbContext>().UseNpgsql("Host=unused.invalid;Database=none").Options);
 
-        Assert.Equal(["InitialReferenceData"], db.Database.GetMigrations().Select(m => m[(m.IndexOf('_') + 1)..]));
+        Assert.Equal(["InitialReferenceData", "AddMoreTotePresets"],db.Database.GetMigrations().Select(m => m[(m.IndexOf('_') + 1)..]));
     }
 }

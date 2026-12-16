@@ -265,6 +265,39 @@
         "depth": 30,
         "heightWithLid": 14.5,
         "lipHeight": 12.875
+      },
+      {
+        "id": "hdx-27",
+        "displayName": "HDX Tough Tote 27 gal (Home Depot)",
+        "brand": "HDX",
+        "store": "Home Depot",
+        "verified": false,
+        "rimWidth": 19.625,
+        "depth": 28.5,
+        "heightWithLid": 15.25,
+        "lipHeight": 13.625
+      },
+      {
+        "id": "commander-27",
+        "displayName": "Project Source Commander 27 gal (Lowe's)",
+        "brand": "Project Source",
+        "store": "Lowe's",
+        "verified": false,
+        "rimWidth": 20.625,
+        "depth": 30.625,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875
+      },
+      {
+        "id": "members-mark-27",
+        "displayName": "Member's Mark 27 gal (Sam's Club)",
+        "brand": "Member's Mark",
+        "store": "Sam's Club",
+        "verified": false,
+        "rimWidth": 20.625,
+        "depth": 30.625,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875
       }
     ]
   },
