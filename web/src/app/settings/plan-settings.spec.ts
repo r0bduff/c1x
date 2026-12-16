@@ -1,13 +1,18 @@
 // EP-Plan-Page/ST-02: settings built from the plan's inputs. The tote wall comes from the recorded API answers;
 // the generic cases use a made-up plan. AC2's "names no tote-wall key or label" half is scripts/viewer-generic.test.mjs.
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { ConfigureResponse, InputNotice, PlanDetail, PlanInput } from '../api/models';
+import type { Check, ConfigureResponse, InputNotice, PlanDetail, PlanInput, ValidationMessage } from '../api/models';
 import defaultJson from '../../testing/fixtures/tote-wall-default.json';
+import overHeightJson from '../../testing/fixtures/tote-wall-over-height.json';
 import detailJson from '../../testing/fixtures/tote-wall-plan.json';
+import { HealthService } from '../core/health.service';
 import { PlanSettings } from './plan-settings';
 
 const build = defaultJson as unknown as ConfigureResponse;
+const overHeight = overHeightJson as unknown as ConfigureResponse;
 const toteWall = detailJson as unknown as PlanDetail;
+/** The default build's checks with the one warning passed: nothing to show. */
+const allOk: Check[] = build.checks.map((c) => ({ ...c, status: 'ok' as const }));
 
 const base = { group: 'Main', help: null, visibleWhen: null } as const;
 const num = { type: 'number', unit: 'in', optional: false } as const;
@@ -59,7 +64,14 @@ describe('PlanSettings', () => {
   let fixture: ComponentFixture<PlanSettings>;
   let el: HTMLElement;
 
-  function show(plan: PlanDetail, values: Record<string, string> = {}, notices: InputNotice[] = []) {
+  function show(
+    plan: PlanDetail,
+    values: Record<string, string> = {},
+    notices: InputNotice[] = [],
+    { drafts = false }: { drafts?: boolean } = {},
+  ) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: HealthService, useValue: { showDrafts: () => drafts } }] });
     fixture = TestBed.createComponent(PlanSettings);
     fixture.componentRef.setInput('plan', plan);
     fixture.componentRef.setInput('values', values);
@@ -110,7 +122,7 @@ describe('PlanSettings', () => {
       expect(el.querySelector<HTMLElement>(`#group-${index}`)!.hidden).toBe(g.collapsed);
     }
     expect(el.querySelectorAll('button.more')).toHaveLength(toteWall.groups.filter((g) => g.collapsed).length);
-    expect(button('More options').getAttribute('aria-expanded')).toBe('false');
+    expect(button('More options, Build').getAttribute('aria-expanded')).toBe('false');
   });
 
   it('ST02_AC2 each input type draws its control from a made-up plan', () => {
@@ -122,9 +134,9 @@ describe('PlanSettings', () => {
     expect(button('Increase Width')).toBeTruthy();
     expect(text(control('width')!.querySelector('.hint'))).toBe('How wide.');
 
-    const radios = control('finish')!.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input[type="radio"]');
-    expect([...radios].map((r) => text(r.parentElement))).toEqual(['Oil', 'Paint']);
-    expect([...radios].map((r) => r.checked)).toEqual([true, false]);
+    const segments = control('finish')!.querySelectorAll<HTMLButtonElement>('.segmented button');
+    expect([...segments].map(text)).toEqual(['Oil', 'Paint']);
+    expect([...segments].map((s) => s.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
 
     const flag = control('feet')!.querySelector<HTMLInputElement>('input[role="switch"]')!;
     expect(flag.checked).toBe(false);
@@ -229,25 +241,120 @@ describe('PlanSettings', () => {
     }
   });
 
-  it('ST02_AC5 the chosen tote’s sizes from the answer, and "Measured from a real tote" only when verified', () => {
-    const chosen = build.reference.totes['tote']; // the answer lists the rows it used by input key
+  it('CR11_AC8 the line under the catalogue choice is the response’s facts and note; a custom size shows none', () => {
+    const chosen = build.reference.choices['tote'];
     expect(chosen.id).toBe(build.inputs['tote']);
     show(toteWall, build.inputs);
-    const facts = () => text(el.querySelector('app-catalog-facts'));
-    expect(facts()).toBe(
-      `Rim width ${chosen.rimWidth} in · Depth ${chosen.depth} in · Height with lid ${chosen.heightWithLid} in` +
-        (chosen.verified ? ' Measured from a real tote' : ''),
-    );
+    const facts = () => text(control('tote')!.querySelector('.facts'));
+    const note = () => control('tote')!.querySelector('.facts + .hint');
+    expect(facts()).toBe(chosen.facts.map((f) => `${f.label} ${f.text}`).join(' · '));
+    expect(facts()).toBe('Rim width 20 1/4" · Depth 30" · Height with lid 14 1/2"');
+    expect(text(note())).toBe('Measured from a real tote');
 
-    fixture.componentRef.setInput('reference', {
-      ...build.reference,
-      totes: { tote: { ...chosen, verified: false } },
-    });
+    fixture.componentRef.setInput('reference', { ...build.reference, choices: { tote: { ...chosen, note: null } } });
     fixture.detectChanges();
-    expect(facts()).not.toContain('Measured');
+    expect(note()).toBeNull();
 
     pick('tote', 'custom');
-    expect(facts()).toBe('');
+    expect(control('tote')!.querySelector('.facts')).toBeNull();
+  });
+
+  describe('CR-11 size panel', () => {
+    const noSizes: PlanDetail = { ...toteWall, commonSizes: [] };
+    const sizes = () => [...el.querySelectorAll<HTMLButtonElement>('.size')];
+    const withChecks = (checks: Check[]) => {
+      fixture.componentRef.setInput('checks', checks);
+      fixture.detectChanges();
+    };
+
+    it('CR11_AC1 no commonSizes: UAT draws the sample with its tag, production draws nothing', () => {
+      show(noSizes, build.inputs, [], { drafts: true });
+      expect(sizes().map(text)).toEqual(['Closet 3 x 4, 12 totes', 'Default 4 x 5, 20 totes', 'Garage 5 x 4, 20 totes', 'Basement 5 x 5, 25 totes']);
+      expect(text(el.querySelector('[role=note]'))).toBe('Sample');
+
+      show(noSizes, build.inputs);
+      expect(el.querySelector('.sizes')).toBeNull();
+      expect(el.querySelector('.size-grid')).toBeNull();
+      expect(text(el.querySelector('h2'))).toBe('Size your build');
+    });
+
+    it('CR11_AC2 a common size sets exactly its inputs, keeps the rest, and shows pressed when they match', () => {
+      show(toteWall, { ...build.inputs, gap: '2', mounting: 'wall' });
+      expect(el.querySelector('[role=note]')).toBeNull(); // live sizes carry no tag
+      expect(text(el.querySelector('#sizes-label'))).toBe('Start from a common size');
+      press('Closet, 3 x 4, 12 totes');
+      expect(values()).toEqual({ ...build.inputs, gap: '2', mounting: 'wall', bays: '3', rows: '4' });
+      expect(sizes().map((s) => s.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
+      press('Garage, 5 x 4, 20 totes');
+      expect(values()).toEqual({ ...build.inputs, gap: '2', mounting: 'wall', bays: '5', rows: '4' });
+      expect(sizes().map((s) => s.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true', 'false']);
+    });
+
+    it('CR11_AC3 a failing check shows its title and detail, in the order sent, after the controls', () => {
+      show(toteWall, overHeight.inputs);
+      withChecks(overHeight.checks);
+      const rows = [...el.querySelectorAll('.warning')];
+      expect(rows.map((r) => text(r.querySelector('.warning-title')))).toEqual([
+        'Warning: Top row needs a step stool',
+        'Warning: Too tall for your ceiling',
+      ]);
+      expect(text(rows[1].querySelector('.hint'))).toBe('12 1/2" over');
+      expect(text(rows[1].querySelector('.badge'))).toBe('×');
+      expect(text(rows[0].querySelector('.badge'))).toBe('!');
+      expect(el.querySelector('.control:last-of-type')!.compareDocumentPosition(rows[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('CR11_AC4 with nothing to warn about there is no list and no empty box', () => {
+      show(toteWall, build.inputs);
+      withChecks(allOk);
+      expect(el.querySelector('.warnings')).toBeNull();
+      expect(el.querySelector('.warning')).toBeNull();
+    });
+
+    it('CR11_AC5 a fix pill sets the fix’s inputs; a check without a fix has no sentence or pill', () => {
+      show(toteWall, overHeight.inputs);
+      withChecks(overHeight.checks);
+      const rows = [...el.querySelectorAll('.warning')];
+      expect(rows[0].querySelector('button, .fix-text')).toBeNull();
+      expect(text(rows[1].querySelector('.fix-text'))).toBe('Drop to 4 rows to clear your 72" ceiling.');
+      press('Drop a row');
+      expect(values()).toEqual({ ...overHeight.inputs, rows: '4' });
+    });
+
+    it('CR11_AC6 a choice of two options draws as Segmented with the current one pressed; five or more stay pills', () => {
+      show(toteWall, { ...build.inputs, mounting: 'wall' });
+      const mounting = control('mounting')!;
+      expect([...mounting.querySelectorAll('.segmented button')].map(text)).toEqual(['Free-standing, braced', 'Screwed to the wall']);
+      expect([...mounting.querySelectorAll('.segmented button')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+      (mounting.querySelectorAll('.segmented button')[0] as HTMLButtonElement).click();
+      expect(values()['mounting']).toBe('freestanding');
+
+      const five = {
+        ...madeUp,
+        inputs: madeUp.inputs.map((i) =>
+          i.key === 'finish' && i.type === 'choice'
+            ? { ...i, options: ['a', 'b', 'c', 'd', 'e'].map((v) => ({ value: v, label: v })) }
+            : i,
+        ),
+      } as PlanDetail;
+      show(five);
+      expect(control('finish')!.querySelector('.segmented')).toBeNull();
+      expect(control('finish')!.querySelectorAll('[role="radiogroup"] input')).toHaveLength(5);
+    });
+
+    it('CR11_AC7 a failing input’s error stays under the input and not in the warnings list', () => {
+      show(toteWall, build.inputs);
+      const error: ValidationMessage = { severity: 'error', code: 'X', message: 'Too many bays', inputKey: 'bays' } as ValidationMessage;
+      fixture.componentRef.setInput('errors', [error]);
+      withChecks(allOk);
+      expect(text(control('bays')!.querySelector('.error'))).toBe('Too many bays');
+      expect(el.querySelector('.warnings')).toBeNull();
+    });
+
+    it('CR11 a collapsed group’s button names the group, so two of them don’t read alike', () => {
+      show(madeUp);
+      expect(button('More options, Extras').textContent!.trim()).toBe('More options');
+    });
   });
 
   it('ST02_AC6 an optional number starts as "+ Set a max", opens at the plan’s start value, and × removes it', () => {
@@ -271,15 +378,15 @@ describe('PlanSettings', () => {
 
   it('ST02_AC7 a collapsed group starts closed, opens when pressed, and starts open when a value in it is changed', () => {
     show(madeUp);
-    const more = () => button('More options');
+    const more = () => button('More options, Extras');
     const extras = () => el.querySelector<HTMLElement>(`#${more().getAttribute('aria-controls')}`)!;
     expect(more().getAttribute('aria-expanded')).toBe('false');
     expect(extras().hidden).toBe(true);
-    press('More options');
+    press('More options, Extras');
     expect(more().getAttribute('aria-expanded')).toBe('true');
     expect(extras().hidden).toBe(false);
     expect(control('glue')).toBeTruthy();
-    press('More options');
+    press('More options, Extras');
     expect(extras().hidden).toBe(true);
 
     show(madeUp, { glue: 'true' }); // at its default: still closed

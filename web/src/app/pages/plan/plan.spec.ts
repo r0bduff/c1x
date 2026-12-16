@@ -733,7 +733,7 @@ describe('PlanPage', () => {
       http.expectOne(configure).flush(invalid);
       harness.detectChanges();
 
-      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Settings to see this list.');
+      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Size your build to see this list.');
       expect(tables()).toHaveLength(0);
       expect(bar()).toBeNull();
       expect(clean(el.querySelector('app-shopping-list h2')!)).toBe('Shopping list');

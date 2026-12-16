@@ -73,6 +73,7 @@
             [notices]="notices()"
             [errors]="errors()"
             [reference]="answer()?.reference ?? null"
+            [checks]="answer()?.checks ?? []"
             (focusin)="focusSettings($event, true)"
             (focusout)="focusSettings($event, false)"
           />
