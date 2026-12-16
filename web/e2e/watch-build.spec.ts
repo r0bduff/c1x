@@ -113,16 +113,16 @@ test('CR16_AC5 Home: the sway holds still while the build plays and carries on a
 
   const spread = async (seconds: number) => {
     const xs: number[] = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       xs.push((await where(canvas, PART)).x);
-      await page.waitForTimeout((seconds * 1000) / 3);
+      await page.waitForTimeout((seconds * 1000) / 4);
     }
     return Math.max(...xs) - Math.min(...xs);
   };
   const playing = await spread(1.5);
   await skip(page).click();
   await page.waitForTimeout(500);
-  const after = await spread(5); // a little over a half-cycle of the sway
+  const after = await spread(9); // the sway turns at 0.5 rad/s, so this passes its peak and the swing back; a slow frame rate only shortens it
 
   // A phone's model is small, so the sway moves a part only a few pixels there; held still it moves under one.
   expect(playing).toBeLessThan(1.5);

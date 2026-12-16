@@ -82,6 +82,7 @@ This change is complete when the Home opener and the plan page each have a "Watc
 **Not done**
 - Req 11 (re-record `tote-wall-default.json`): not needed. The fixture on this branch already has CR-09's 15 steps with `phase`, `caption` and `worksOn` (the fixture tests that prove it matches the endpoint pass), so the tests use it as recorded.
 - Safari/iPhone untested (Chromium only, like ST-05).
+- Sent back once for CI: on the phone shard the sway test measured 1.48 px against its 2 px floor (a slow runner), so it now watches 9 s, not 5; and the older `ST02_AC8` settings test ran 32.7 s against 30 s, so it is marked `test.slow()`.
 
 **Tests that prove each AC**
 - CR-16.AC1: `CR16_AC1 the caption reads Step 1 of 15…` (unit); `CR16_AC1 AC9 Home: pressing Watch it build shows step 1…` (browser, both sizes: caption, Skip button, handle and hint hidden, tap target at least 44 px).
