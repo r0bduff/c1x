@@ -17,6 +17,7 @@ import { PlanSettings, SETTINGS_HEADING, defaultText } from '../../settings/plan
 import { ShoppingList } from '../../shopping/shopping-list';
 import { ShoppingState } from '../../shopping/shopping-state';
 import { PartsViewer } from '../../viewer/parts-viewer';
+import { WatchBuild } from '../../viewer/watch-build';
 import { NotFound } from '../not-found/not-found';
 import { assembly, buildLive, glanceCells } from './plan-top';
 
@@ -37,7 +38,7 @@ export const SETTLE_MS = 300;
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, Length, ShareLink, PartsViewer, PlanFigures, PlanSettings, ShoppingList, NotFound, DraftSection],
+  imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, ShoppingList, NotFound, DraftSection],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })
@@ -53,6 +54,8 @@ export class PlanPage {
     distinctUntilChanged((a, b) => a.id === b.id && a.query === b.query),
     map(({ id }) => id),
   );
+  /** The model, for the Watch it build button under it (CR-16). */
+  protected readonly viewer = viewChild(PartsViewer);
   /** Each change the person makes (and each "Try again"), with the values to send. */
   private readonly changes = new Subject<Values>();
 

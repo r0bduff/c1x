@@ -26,6 +26,7 @@
           [failed]="!shown()"
           mode="hero"
           [paused]="paused()"
+          [steps]="shown()?.answer?.steps ?? []"
           [label]="
             '3D model of the ' + setup()?.plan?.name + ', ' + shown()?.answer?.extent?.widthText + ' wide. Drag to turn it.'
           "
@@ -35,6 +36,7 @@
             <div
               #follow
               class="handle"
+              [class.away]="viewer()?.watching()"
               role="slider"
               tabindex="0"
               [attr.aria-label]="s.input.label"
@@ -75,9 +77,15 @@
     @if (shown(); as s) {
       @if (!noGl()) {
         <div class="under">
-          <span class="type-dimension caption" aria-live="polite">{{ figure }}{{ setup()!.plan.name }},&ngsp;<app-length [text]="s.answer.extent!.widthText" /> wide</span>
+          <!-- The design's bar: the figure caption and the button on one row, the step's words under them. -->
+          <div class="bar">
+            <span class="type-dimension caption" aria-live="polite">{{ figure }}{{ setup()!.plan.name }},&ngsp;<app-length [text]="s.answer.extent!.widthText" /> wide</span>
+            @if (viewer(); as v) {
+              <app-watch-build [viewer]="v" />
+            }
+          </div>
           @if (slider()) {
-            <span class="hint">Drag the orange handle, or use the arrow keys, to change the width.</span>
+            <span class="hint" [class.away]="viewer()?.watching()">Drag the orange handle, or use the arrow keys, to change the width.</span>
           }
         </div>
       }

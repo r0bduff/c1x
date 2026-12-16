@@ -70,6 +70,7 @@
                 [extent]="result()?.extent ?? null"
                 [failed]="!result()"
                 [limits]="limits()"
+                [steps]="result()?.steps ?? []"
                 mode="drag"
                 label="3D model of the plan. Drag to turn it."
               />
@@ -80,6 +81,11 @@
             <!-- Always in the page, so the cue appearing moves nothing (ST-03 req 8). -->
             <span class="type-label updating" role="status">{{ updating() ? 'Updating' : '' }}</span>
           </div>
+          @if (viewer(); as v) {
+            @if (v.canWatch()) {
+              <div class="watch"><app-watch-build [viewer]="v" /></div>
+            }
+          }
           @if (summary().length) {
             <p class="summary type-dimension">
               @for (v of summary(); track v.key) {
