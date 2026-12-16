@@ -1,0 +1,74 @@
+<section class="shopping" aria-labelledby="shopping-h">
+  <div class="head">
+    <h2 id="shopping-h">Shopping list</h2>
+    <div class="segmented" role="group" aria-label="Store for the links">
+      @for (s of stores; track s.id) {
+        <button type="button" [attr.aria-pressed]="state.store() === s.id" (click)="state.setStore(s.id)">{{ s.name }}</button>
+      }
+    </div>
+  </div>
+
+  @if (failed()) {
+    <p class="fix"><span aria-hidden="true">× </span>Fix the problem under {{ heading() }} to see this list.</p>
+  } @else {
+    @let shop = shopping();
+    @if (shop.affiliate) {
+      <p class="help">C1X earns a small commission from these store links.</p>
+    }
+    @for (g of shop.groups; track g.key) {
+      <h3>
+        {{ g.title }}@if (g.note) {<span class="note"> · {{ g.note }}</span>}
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Qty</th>
+            <th scope="col">Item</th>
+            <th scope="col">Price each</th>
+            <th scope="col" class="total">Line total</th>
+            <th scope="col">Store link</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of g.lines; track l.id) {
+            <tr>
+              <td class="qty">{{ l.quantity }}</td>
+              <td class="item">
+                <span class="name">{{ l.item }}</span>
+                @if (l.use) {
+                  <span class="use">{{ l.use }}</span>
+                }
+              </td>
+              <td class="price">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  class="input"
+                  [value]="priceText(state.priceOf(l))"
+                  [attr.aria-label]="'Price each, ' + l.item + (l.use ? ', ' + l.use : '')"
+                  (change)="setPrice(l, $event)"
+                />
+              </td>
+              <td class="total">{{ money(l.quantity * state.priceOf(l)) }}</td>
+              <td class="link">
+                @if (link(l); as k) {
+                  <a [href]="k.url" target="_blank" rel="sponsored noopener">{{ k.name }}&nbsp;<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    <div class="estimate">
+      <span class="what"><strong>Estimate</strong><span class="help">Prices vary by store</span></span>
+      <strong class="amount">{{ state.estimateText(shop) }}</strong>
+    </div>
+    <p class="help">
+      Prices are our guesses. Change any to match your store, or set it to 0 if you already have the materials on hand.
+      @if (state.edited(shop)) {
+        <button type="button" class="reset" (click)="state.reset()">Reset prices</button>
+      }
+    </p>
+  }
+</section>

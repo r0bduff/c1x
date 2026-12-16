@@ -31,9 +31,13 @@ internal static class TestRows
                 ActualThickness = stock.ActualThickness,
                 ActualWidth = stock.ActualWidth,
                 Treated = stock.Treated,
+                Kind = stock.Kind,
                 Retired = stock.Retired,
                 // The seed keeps lengths in their own list, as the database does in its own table.
                 Lengths = [.. ReferenceSeed.StockLengths.Where(length => length.StockId == stock.Id)],
             }),
-        ]));
+        ])
+    {
+        Hardware = ReferenceSeed.Hardware,
+    });
 }

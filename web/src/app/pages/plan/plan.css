@@ -5,12 +5,12 @@
   padding-block: var(--space-16) var(--space-64);
 }
 
+/* Phone: the back link, the steps under it, then Share link; from 900 px they share one row. */
 .top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: var(--space-24);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-12);
 }
 
 .back {
@@ -18,12 +18,164 @@
   align-items: center;
   gap: var(--space-8);
   min-height: 44px;
-}
-
-.back {
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
+}
+
+.steps {
+  display: flex;
+  justify-content: center;
+}
+
+.steps ol {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 18px 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.step.current {
+  background: var(--blade);
+  color: var(--paper);
+}
+
+.step .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.step.current .num {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+.bar {
+  width: 28px;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}
+
+/* Phone: "Start building" is a full-width pill under the title block; desktop has it in the top row. */
+.start-top {
+  display: none;
+}
+
+.start-lead {
+  align-self: stretch;
+  margin-top: var(--space-8);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.kicker {
+  color: var(--graphite);
+}
+
+.lead {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--graphite);
+}
+
+/* At a glance: two columns on a phone, one wide cell then the rest on desktop. */
+.glance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.glance h2 {
+  margin: 0;
+}
+
+.glance dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-16) var(--space-20);
+  margin: 0 -1px -1px 0;
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cell.wide {
+  grid-column: 1 / -1;
+}
+
+.cell dt {
+  color: var(--graphite);
+}
+
+.cell dd {
+  margin: 0;
+}
+
+.cell .value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.cell .note {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--graphite);
+}
+
+.cell .sample {
+  align-self: flex-start;
 }
 
 h1 {
@@ -71,11 +223,60 @@ h1 {
   order: 3;
 }
 
-.figures {
+.pair {
+  display: contents;
+}
+
+.dimensions {
   order: 4;
 }
 
-/* The shopping list (0.5) takes order 5. */
+.assembly {
+  order: 5;
+}
+
+.shopping {
+  display: block;
+  order: 6;
+}
+
+/* The estimate bar (CR-12). On a phone it is fixed to the bottom of the screen, once the model has scrolled off and
+   while no size input has focus; on a desktop it ends the right column. */
+.estimate-bar {
+  order: 7; /* the end of the right column */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--blade);
+  color: var(--paper);
+}
+
+.bar-what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bar-amount {
+  font: 500 20px/28px var(--font-mono);
+}
+
+@media (max-width: 899.98px) {
+  .estimate-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .estimate-bar:not(.shown) {
+    display: none;
+  }
+}
 
 .frame {
   position: relative;
@@ -86,6 +287,15 @@ h1 {
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
   overflow: hidden;
+}
+
+/* Watch it build (CR-16): the button under the model, its step words beside it or under it. */
+.watch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  margin-top: var(--space-16);
 }
 
 .frame-hint {
@@ -108,7 +318,9 @@ h1 {
 /* An invalid answer keeps the last working model and summary, dimmed (PP-D9). */
 .stale .frame,
 .stale .summary,
-.figures.stale {
+.figures.stale,
+.glance.stale dl,
+.dims.stale {
   opacity: 0.45;
 }
 
@@ -149,8 +361,147 @@ h1 {
   color: var(--graphite);
 }
 
+/* Dimensions and How it goes together: the figures, then the key/value list; the exploded still, then the letters. */
+.dimensions,
+.assembly {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.dimensions h2,
+.assembly h2 {
+  margin: 0;
+}
+
+.dims {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.dims > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-12);
+  padding: 6px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.dims dt {
+  font-family: var(--font-sans);
+  color: var(--graphite);
+}
+
+.dims dd {
+  margin: 0;
+  text-align: right;
+}
+
+.dims table {
+  border-collapse: collapse;
+  margin-left: auto;
+}
+
+.dims th {
+  padding: 0 0 0 var(--space-16);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--graphite);
+  text-align: right;
+}
+
+.dims td {
+  padding: 0 0 0 var(--space-16);
+  text-align: right;
+}
+
+.exploded {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 5 / 4;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-item);
+  color: var(--graphite);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.sample-tag {
+  align-self: flex-end;
+}
+
+.letters {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.letters li {
+  display: flex;
+  gap: var(--space-12);
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.letter {
+  min-width: 20px;
+  color: var(--orange-ink);
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sentence {
+  color: var(--graphite);
+}
+
 /* Desktop: the model (and drawings) on the left, settings, Checks and the shopping list in a column on the right. */
 @media (min-width: 900px) {
+  .top {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-16);
+  }
+
+  .steps {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .start-top {
+    display: inline-flex;
+  }
+
+  .start-lead {
+    display: none;
+  }
+
+  .glance dl {
+    grid-template-columns: minmax(0, 2fr);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .cell.wide {
+    grid-column: auto;
+  }
+
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 380px;
@@ -163,7 +514,28 @@ h1 {
     gap: var(--space-24);
   }
 
+  .column > .pair {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+    order: 2; /* after the model, whose phone order is 1 */
+  }
+
   .frame {
     aspect-ratio: 16 / 9;
+  }
+
+  /* A five-column table needs the width, so the list runs under both columns. */
+  .shopping {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Wide enough for the two cards side by side under the model. */
+@media (min-width: 1200px) {
+  .column > .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
 }

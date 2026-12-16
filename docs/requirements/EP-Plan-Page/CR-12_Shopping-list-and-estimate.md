@@ -57,4 +57,25 @@ This change is complete when the plan page shows the shopping list in the board'
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end)
+- `web/src/app/shopping/`: `ShoppingState` (the store and the visitor's prices, kept in `c1x-store` and `c1x-prices`; the estimate sum), and `ShoppingList` (store switch, one table per group, price boxes, the estimate, the commission line, the "Fix the problem under …" line). Phones stack each line (item and use, then quantity × price = total, then the link).
+- The plan page (`pages/plan/`) shows the list under both columns on desktop and last on phones, and the estimate bar: fixed to the bottom on phones once the model has scrolled off and hidden while an input in the settings panel has focus; at the end of the right column on desktop.
+- `api/models.ts` names `Shopping` and `ShoppingLine`. `SETTINGS_HEADING` is exported by the settings panel so the fix line names its heading.
+
+**Decisions the story left open**
+- No sample file (req 9): the generated client already has `shopping` (EP-Plan-Engine CR-25 is merged), so by SS-D18 the sample is deleted. With no `shopping` in the response nothing shows in any environment, which also covers AC8.
+- "Start building →" in the bar and the Cost cell in At a glance are **not** built: both belong to CR-10, which isn't merged, and there is no build page route yet. CR-10 adds the link to this bar (`.estimate-bar` in `plan.html`) and reads `ShoppingState.estimateText` for Cost.
+- The list runs under both columns on desktop (five columns don't fit the 380 px side column); the bar is the piece in the right column.
+- A typed price equal to the server's guess is not kept as an edit. A box that isn't dollars and cents goes back to the current price. "Reset prices" shows only while an edit is on the page.
+- The estimate bar is hidden, with the list, while the latest answer fails; the list shows from the last good answer's `shopping`.
+
+**Changes to existing tests**
+- `plan.spec.ts` (unit and browser): the button list now includes the two store buttons; CR09_AC2 checks for no greyed outline (the real list is allowed now); the right column is `.column:nth-child(2)` (the list is the last child of `.layout`), also in `figures.spec.ts`.
+
+**Not done**
+- Verified-when items on UAT are Robert's.
+
+**Tests that prove each AC**
+- AC1–AC6, AC8: `plan.spec.ts` `CR12_AC1` … `CR12_AC8` (and `shopping-state.spec.ts` for price parsing).
+- AC7: `plan.spec.ts` `CR12_AC7` (the observer and focus logic) and `e2e/shopping.spec.ts` `CR12_AC7` at phone and desktop (the bar's place, fixed to the bottom, hidden while an input has focus).
+- Layout, 44 px targets, no sideways scroll and screenshots at both sizes: `e2e/shopping.spec.ts` (`test-results/shots/{phone,desktop}-plan-shopping.png`, `phone-plan-estimate-bar.png`).

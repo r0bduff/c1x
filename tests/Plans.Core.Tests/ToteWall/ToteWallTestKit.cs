@@ -16,6 +16,7 @@ public static class ToteWallTestKit
     {
         Id = ToteWallV1.TreatedStock, DisplayName = "2x4 pressure-treated", ActualThickness = 1.5m,
         ActualWidth = 3.5m, Treated = true, LengthsAvailable = [96m, 120m, 144m, 192m],
+        Offers = InMemoryReferenceDataProvider.PricedAt(96m, 120m, 144m, 192m),
     };
 
     /// <summary>Greenmade plus both 2x4 stocks: all the tote wall needs from the database.</summary>
@@ -53,7 +54,7 @@ public static class ToteWallTestKit
 
     private static readonly JsonElement Golden = GoldenCases.Load("EP-Tote-Wall");
 
-    /// <summary>Every golden case, TW-GC-01 to TW-GC-24 (18 and 19 are the rim overhang cases, ST-03; 20 and 21 the ceiling limit, CR-07; 22 to 24 the width limit, CR-08).</summary>
+    /// <summary>Every golden case, TW-GC-01 to TW-GC-27 (18 and 19 are the rim overhang cases, ST-03; 20 and 21 the ceiling limit, CR-07; 22 to 24 the width limit, CR-08; 25 the shopping list, CR-25; 26 and 27 the ceiling fix, CR-26).</summary>
     public static IEnumerable<JsonElement> Cases() => Golden.GetProperty("cases").EnumerateArray();
 
     public static JsonElement Case(string id) =>

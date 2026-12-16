@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Text.Json.Serialization;
+using Plans.Api.Configuration;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
+using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Plans.Core.Results;
 
@@ -70,8 +72,17 @@ public sealed record ConfigureResponseDto
     /// </summary>
     public required ExtentDto? Extent { get; init; }
 
+    /// <summary>The boards to buy of each stock and how to cut each board (EP-Cut-Optimizer/ST-01). Empty when <c>invalid</c>.</summary>
+    public required IReadOnlyList<StockBoardsDto> BoardLayout { get; init; }
+
+    /// <summary>One line per stock and length for the whole build (EP-Cut-Optimizer/ST-01 Req 5). Empty when <c>invalid</c>.</summary>
+    public required IReadOnlyList<BuyLineDto> BuyList { get; init; }
+
+    /// <summary>What to buy, with price guesses in cents and store links (CR-25). Null when <c>invalid</c>.</summary>
+    public required ShoppingDto? Shopping { get; init; }
+
     /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
-    public static ConfigureResponseDto From(ConfigureResult result)
+    public static ConfigureResponseDto From(ConfigureResult result, StoresOptions stores)
     {
         if (result.Outcome == ConfigureOutcome.NotFound || result.Plan is null || result.Reference is null)
             throw new ArgumentException("A NotFound result has no response body; return 404 instead.", nameof(result));
@@ -92,6 +103,9 @@ public sealed record ConfigureResponseDto
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
             Extent = model?.Extent is { } extent ? ExtentDto.From(extent) : null,
+            BoardLayout = result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
+            BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
+            Shopping = result.Shopping is { } shopping ? ShoppingDto.From(shopping, stores) : null,
         };
     }
 }
@@ -108,6 +122,44 @@ public sealed record ExtentDto(Vec3Dto Min, Vec3Dto Size, string WidthText, stri
         DisplayText.Inches(extent.Size.X),
         DisplayText.Inches(extent.Size.Y),
         DisplayText.Inches(extent.Size.Z));
+}
+
+/// <summary>The boards of one stock, all <c>boardLength</c> inches long, each with its pieces in cutting order.</summary>
+public sealed record StockBoardsDto(string Stock, decimal BoardLength, int BoardCount, IReadOnlyList<BoardDto> Boards)
+{
+    public static StockBoardsDto From(StockBoards stock) =>
+        new(stock.Stock, stock.BoardLength, stock.Boards.Count, [.. stock.Boards.Select(BoardDto.From)]);
+}
+
+/// <summary>One board: its pieces in cutting order and the length left over (kerfs counted).</summary>
+public sealed record BoardDto(IReadOnlyList<BoardPieceDto> Pieces, decimal Leftover)
+{
+    public static BoardDto From(Board board) => new([.. board.Pieces.Select(BoardPieceDto.From)], board.Leftover);
+}
+
+/// <summary>A piece on a board: the part it makes, its letter (left out when the plan has none) and how many parts it yields once ripped.</summary>
+public sealed record BoardPieceDto(string PartNumber, decimal Length, int Parts)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Letter { get; init; }
+
+    public static BoardPieceDto From(BoardPiece piece) => new(piece.PartNumber, piece.Length, piece.Parts) { Letter = piece.Letter };
+}
+
+/// <summary>What a buy-list line is bought as.</summary>
+public enum BuyKindDto
+{
+    Board,
+}
+
+/// <summary>One shopping-list line: <c>count</c> of <c>stock</c> at <c>length</c> inches.</summary>
+public sealed record BuyLineDto(string Stock, BuyKindDto Kind, decimal Length, int Count)
+{
+    public static BuyLineDto From(BuyLine line) => new(line.Stock, line.Kind switch
+    {
+        BuyKind.Board => BuyKindDto.Board,
+        _ => throw new NotSupportedException($"Buy kind {line.Kind} has no API shape."),
+    }, line.Length, line.Count);
 }
 
 /// <summary>Which plan version answered.</summary>
@@ -166,13 +218,21 @@ public sealed record CheckDto(
     string? InputKey,
     string? View,
     CheckLimitDto? Limit,
-    IReadOnlyDictionary<string, decimal> Values)
+    IReadOnlyDictionary<string, decimal> Values,
+    CheckFixDto? Fix)
 {
     public static CheckDto From(ValidationMessage check) => new(
         check.Code, check.Status, check.Title ?? check.Message, check.Detail, check.InputKey, check.View,
         check.Limit is { } limit ? new CheckLimitDto(limit.Axis, limit.Value, limit.ValueText, limit.Label) : null,
-        check.Values);
+        check.Values,
+        check.Fix is { } fix ? new CheckFixDto(fix.Text, fix.Label, fix.Inputs) : null);
 }
+
+/// <summary>
+/// A one-tap fix (CR-26): <c>text</c> says what changes, <c>label</c> is the pill's words, <c>inputs</c>
+/// the values to set; configuring with them clears the check. Absent when the check has none.
+/// </summary>
+public sealed record CheckFixDto(string Text, string Label, IReadOnlyDictionary<string, string> Inputs);
 
 /// <summary>
 /// The limit a size check measured against: <c>axis</c> <c>y</c> for a height, <c>x</c> for a width;
@@ -180,15 +240,30 @@ public sealed record CheckDto(
 /// </summary>
 public sealed record CheckLimitDto(Axis Axis, decimal Value, string ValueText, string Label);
 
-/// <summary>The specs a configure call used: totes by input key, stock by id.</summary>
+/// <summary>
+/// The specs a configure call used: totes by input key, stock by id; and <c>choices</c>, the chosen row of each
+/// catalog input by input key with its facts written out (CR-34). A custom value has no entry.
+/// </summary>
 public sealed record ReferenceSnapshotDto(
     IReadOnlyDictionary<string, ToteSpecDto> Totes,
-    IReadOnlyDictionary<string, StockSpecDto> Stock)
+    IReadOnlyDictionary<string, StockSpecDto> Stock,
+    IReadOnlyDictionary<string, CatalogChoiceDto> Choices)
 {
     public static ReferenceSnapshotDto From(ReferenceValues reference) => new(
         reference.Totes.ToDictionary(pair => pair.Key, pair => ToteSpecDto.From(pair.Value), StringComparer.Ordinal),
-        reference.Stock.ToDictionary(pair => pair.Key, pair => StockSpecDto.From(pair.Value), StringComparer.Ordinal));
+        reference.Stock.ToDictionary(pair => pair.Key, pair => StockSpecDto.From(pair.Value), StringComparer.Ordinal),
+        reference.Choices.ToDictionary(pair => pair.Key, pair => CatalogChoiceDto.From(pair.Value), StringComparer.Ordinal));
 }
+
+/// <summary>A chosen catalog row: its name and facts in display order, plus an optional note.</summary>
+public sealed record CatalogChoiceDto(string Id, string Name, IReadOnlyList<CatalogFactDto> Facts, string? Note)
+{
+    public static CatalogChoiceDto From(CatalogChoice choice) => new(
+        choice.Id, choice.Name, [.. choice.Facts.Select(f => new CatalogFactDto(f.Label, f.Text))], choice.Note);
+}
+
+/// <summary>One fact, e.g. label <c>Rim width</c>, text <c>20 1/4"</c>.</summary>
+public sealed record CatalogFactDto(string Label, string Text);
 
 /// <summary>A tote model's full spec, as the plan received it. Lengths in decimal inches.</summary>
 public sealed record ToteSpecDto(
@@ -217,10 +292,11 @@ public sealed record StockSpecDto(
     decimal ActualThickness,
     decimal ActualWidth,
     bool Treated,
-    IReadOnlyList<decimal> LengthsAvailable)
+    IReadOnlyList<decimal> LengthsAvailable,
+    StockKind Kind)
 {
     public static StockSpecDto From(StockSpec stock) => new(
-        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable);
+        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable, stock.Kind);
 }
 
 /// <summary>A purchased item and how many.</summary>

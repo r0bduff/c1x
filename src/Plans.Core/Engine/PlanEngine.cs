@@ -1,6 +1,8 @@
 using Plans.Core.Inputs;
+using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Plans.Core.Results;
+using Plans.Core.Shopping;
 
 namespace Plans.Core.Engine;
 
@@ -80,7 +82,27 @@ public sealed class PlanEngine
         // 6. Generate.
         var result = plan.Generate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
-        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with { InputText = inputText };
+        result = WithLetters(plan, result);
+        var layout = BoardLayouter.Build(result.Parts, reference);
+        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with
+        {
+            InputText = inputText,
+            Layout = layout,
+            Shopping = ShoppingListBuilder.Build(plan.Identity.Id, plan.Shopping, layout, result, reference, _referenceData),
+        };
+    }
+
+    /// <summary>
+    /// Gives every cut part the letter its plan declared for its part number (CR-22); every other
+    /// part gets none, overwriting any letter the plan set itself.
+    /// </summary>
+    private static PlanResult WithLetters(IPlanGenerator plan, PlanResult result)
+    {
+        var letters = plan.PartLetters;
+        string? LetterOf(Part p) => p.Role == PartRole.Cut && letters.TryGetValue(p.PartNumber, out var letter) ? letter : null;
+        if (result.Parts.All(p => p.Letter == LetterOf(p)))
+            return result;   // nothing to change: hand back the plan's own result
+        return result with { Parts = [.. result.Parts.Select(p => p with { Letter = LetterOf(p) })] };
     }
 
     /// <summary>

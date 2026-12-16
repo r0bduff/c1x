@@ -24,7 +24,7 @@ test('ST01_AC1 the page shows the back link, the model, its hint and the summary
 
   await expect(page.getByRole('link', { name: '← See all plans' })).toHaveAttribute('href', '/plans');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tote storage wall');
-  await expect(page.locator('ol')).toHaveCount(0); // no step list (CR-09)
+  await expect(page.locator('ol')).toHaveCount(1); // the Plan and Build steps are back (CR-10)
   await expect(page.locator('.frame-hint')).toHaveText('Drag to turn');
   await expect(page.locator('.summary')).toHaveText('91 1/2" Wide · 20 Totes · 84 1/2" Tall · 31 1/2" Deep · 8\' Boards'); // feet and inches since EP-Plan-Engine/CR-13
   await expect(page.getByRole('button', { name: /^(3D|Front|Side)$/ })).toHaveCount(0);
@@ -72,7 +72,7 @@ test('ST01_AC5 desktop: the model on the left, a column for the settings on the 
   await open(page);
   const model = await box(page, '.model');
   const frame = await box(page, '.frame');
-  const side = await box(page, '.layout > .column:last-child');
+  const side = await box(page, '.layout > .column:nth-child(2)');
 
   expect(side.x).toBeGreaterThanOrEqual(model.x + model.width);
   expect(side.width).toBeGreaterThan(300);
@@ -81,13 +81,13 @@ test('ST01_AC5 desktop: the model on the left, a column for the settings on the 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
-test('CR09_AC2_AC3 no Save design, no Shopping list card, no "coming soon" text, no sideways scroll', async ({
+test('CR09_AC2_AC3 no Save design, no greyed Shopping list outline, no "coming soon" text, no sideways scroll', async ({
   page,
   isMobile,
 }, info) => {
   await open(page);
   await expect(page.getByRole('button', { name: 'Save design' })).toHaveCount(0);
-  await expect(page.locator('section.shopping, .outline')).toHaveCount(0);
+  await expect(page.locator('.outline')).toHaveCount(0); // the real list is CR-12's
   expect(await page.locator('body').innerText()).not.toMatch(/coming soon|coming in the next release/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
   await page.screenshot({ path: `test-results/shots/${info.project.name}-plan.png`, fullPage: true }); // for the PR
