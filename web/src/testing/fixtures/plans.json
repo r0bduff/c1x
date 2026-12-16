@@ -2,9 +2,15 @@
   {
     "id": "tote-wall",
     "version": 1,
-    "name": "Tote Wall",
+    "name": "Tote storage wall",
     "status": "live",
     "access": "free",
-    "category": "Storage"
+    "category": "Storage",
+    "summary": "Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.",
+    "area": "garage-and-home",
+    "price": null,
+    "skill": "beginner",
+    "skillText": "Beginner",
+    "time": "One weekend"
   }
 ]

@@ -3,7 +3,7 @@
 // model a new build with giveModel (helpers.ts), the way a page will give it new inputs.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { giveModel as give, modelBounds, settled, swipe } from './helpers';
+import { giveModel as give, modelBounds, settled, showView, swipe } from './helpers';
 import small from '../src/testing/fixtures/tote-wall-default.json';
 import big from '../src/testing/fixtures/tote-wall-5x5.json';
 
@@ -16,7 +16,7 @@ async function open(page: Page): Promise<Locator> {
   await expect(canvas).toBeVisible();
   // The floor line's text and the "Drag to turn" hint are page text over the canvas, not part of the model.
   await page.addStyleTag({ content: '.dimension, .frame-hint { visibility: hidden; }' });
-  await page.getByRole('button', { name: 'Front' }).click(); // stops the spin, so every look is the same view
+  await showView(page, 'Front'); // stops the spin, so every look is the same view
   return canvas;
 }
 
@@ -53,6 +53,8 @@ test('ST07_AC5 a bigger build ends centred and whole in the canvas, and so does 
 });
 
 test('ST07_AC5 a change really changes the picture (so the checks above can fail)', async ({ page }) => {
+  // Only the end picture matters here; without this the easing runs ~40 s on CI's software graphics and hung once (#247).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const canvas = await open(page);
   const before = await settled(canvas);
   await give(canvas, big);

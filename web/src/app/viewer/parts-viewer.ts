@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  contentChild,
   ElementRef,
   afterNextRender,
   effect,
@@ -14,9 +15,18 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { Axis, Extent, Part } from '../api/models';
+import { Length } from '../length/length';
 import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
-import { ViewerMode, ViewerPreset } from './viewer-types';
+import { ViewerLimit, ViewerMode, ViewerPreset } from './viewer-types';
+
+/** What the pop-up says about a pulled-out container: its name and its three sizes, as the API's texts. */
+interface Popup {
+  name: string;
+  wide: string;
+  deep: string;
+  tall: string;
+}
 
 /**
  * Generic 3D parts viewer: give it the API's part list and it draws, assembles and spins the build.
@@ -35,21 +45,37 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
  */
 @Component({
   selector: 'app-parts-viewer',
+  imports: [Length],
   template: `
-    <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty()"></canvas>
+    <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty() || !!picture()"></canvas>
+    <!-- A still (card pictures) is kept as this image once drawn, and its canvas is hidden with the drawing surface freed. -->
+    @if (picture(); as src) {
+      <img class="still" [src]="src" [alt]="label()" />
+    }
     <!-- The scene moves each onto its dimension line (width, height, depth, in that order) and hides the ones
          that aren't showing. Hidden from screen readers: the page's summary says the same. -->
     @for (d of dimensions; track d) {
-      <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty()">{{ text(d) }}</span>
+      <span #dimension class="dimension type-dimension" aria-hidden="true" [hidden]="empty() || mode() === 'still'"><app-length [text]="text(d)" /></span>
+    }
+    <!-- ST-08: the width (x) then height (y) limit labels, in the engine's words; the scene puts each on its edge. -->
+    @for (a of limitAxes; track a) {
+      <span #limitLabel class="limit type-dimension" aria-hidden="true" [class.failed]="limit(a)?.failed" [hidden]="empty() || !limit(a)"
+        >{{ limit(a)?.label }} <app-length [text]="limit(a)?.valueText ?? ''"
+      /></span>
     }
     <!-- ST-10: what a tapped container is. The scene places it beside the part (a bottom sheet on phones, by CSS). -->
     <div #popup class="popup" role="dialog" [attr.aria-label]="open()?.name" [hidden]="!open()">
       <div class="popup-text">
         <b class="type-body">{{ open()?.name }}</b>
-        <span class="type-dimension">{{ open()?.size }}</span>
+        <span class="type-dimension"
+          ><app-length [text]="open()?.wide ?? ''" /> wide × <app-length [text]="open()?.deep ?? ''" /> deep ×
+          <app-length [text]="open()?.tall ?? ''" /> tall</span
+        >
       </div>
       <button type="button" class="popup-close" aria-label="Close" (click)="close()">&times;</button>
     </div>
+    <!-- Whatever the page puts inside: an element named #follow rides the build's right edge (see below). -->
+    <ng-content />
     @if (empty()) {
       <p class="empty type-body">The model is taking a break. Try again in a moment.</p>
     }
@@ -69,7 +95,14 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
     canvas[hidden] {
       display: none;
     }
-    .dimension {
+    .still {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .dimension,
+    .limit {
       position: absolute;
       top: 0;
       left: 0;
@@ -83,8 +116,16 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
       border-radius: var(--radius-pill);
       padding: 0 var(--space-8);
     }
-    .dimension[hidden] {
+    .dimension[hidden],
+    .limit[hidden] {
       display: none;
+    }
+    .limit {
+      color: var(--graphite);
+    }
+    .limit.failed {
+      color: var(--error-ink);
+      border-color: var(--cut-red);
     }
     .popup {
       position: absolute;
@@ -100,7 +141,7 @@ import { ViewerMode, ViewerPreset } from './viewer-types';
       background: var(--surface-raised);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-md);
-      box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 12%, transparent);
     }
     .popup[hidden] {
       display: none;
@@ -162,9 +203,24 @@ export class PartsViewer {
   readonly offsetX = input(0);
   /** Scale the model away, e.g. while the home switcher shows a plan that isn't ready. */
   readonly hidden = input(false);
+  /** Holds the hero's sway still (the page's handle is hovered, focused or being dragged). */
+  readonly paused = input(false);
+  /**
+   * Content the page puts inside the viewer and names `#follow` is kept on the build's right edge at mid-height as the
+   * model turns and resizes (EP-Home-and-About/ST-04). The page styles and runs it; the viewer only places it.
+   */
+  private readonly follow = contentChild<ElementRef<HTMLElement>>('follow');
+  /** Size limits to draw as a box around the model, with the engine's words (ST-08). None draws no box. */
+  readonly limits = input<ViewerLimit[]>([]);
 
-  /** The drawing couldn't start (no WebGL, or three.js didn't download): the same quiet message. */
-  private readonly cannotDraw = signal(false);
+  /** `still` mode: the finished drawing as an image, once it has been taken. */
+  protected readonly picture = signal<string | null>(null);
+  private readonly noDrawing = signal(false);
+  /**
+   * The drawing couldn't start (no WebGL, or three.js didn't download) or was lost: the same quiet message, and a page
+   * that has a flat drawing to fall back on shows it.
+   */
+  readonly cannotDraw = this.noDrawing.asReadonly();
   /** The extent the labels read: the input's, until a browser test hands the model another through the event below. */
   private readonly labelled = linkedSignal(() => this.extent());
   protected readonly empty = computed(
@@ -172,12 +228,14 @@ export class PartsViewer {
   );
 
   /** The container pulled out right now, as the pop-up words it (ST-10). */
-  protected readonly open = signal<{ name: string; size: string } | null>(null);
+  protected readonly open = signal<Popup | null>(null);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly popup = viewChild.required<ElementRef<HTMLElement>>('popup');
   protected readonly dimensions: Dimension[] = ['width', 'height', 'depth'];
   private readonly dimension = viewChildren<ElementRef<HTMLElement>>('dimension');
+  protected readonly limitAxes = ['x', 'y'] as const;
+  private readonly limitLabel = viewChildren<ElementRef<HTMLElement>>('limitLabel');
   private scene?: PartsScene;
   private preset?: ViewerPreset;
   private starting = false;
@@ -210,6 +268,12 @@ export class PartsViewer {
         this.close();
         this.scene?.setParts(detail.parts, detail.extent);
       });
+      // For browser tests only: the 3D / Front / Side buttons are gone from the page (EP-Plan-Page/ST-01), so a
+      // test turns the model to a preset with this event ('iso', 'front' or 'side').
+      this.canvas().nativeElement.addEventListener('c1x:set-view', (e) => {
+        const preset = (e as CustomEvent<ViewerPreset>).detail;
+        if (['iso', 'front', 'side'].includes(preset)) this.setView(preset);
+      });
       // For browser tests only: says where a part is on screen, so a test can tap it (ST-10).
       this.canvas().nativeElement.addEventListener('c1x:locate', (e) => {
         const at = this.scene?.screenPointOf((e as CustomEvent<string>).detail);
@@ -235,6 +299,7 @@ export class PartsViewer {
       const parts = this.empty() ? [] : this.parts();
       const extent = this.extent(); // read before the guard so an extent change always re-runs this
       if (!this.near()) return;
+      if (this.picture()) return; // shortcut: a still isn't redrawn; no card changes its build, so give it a new viewer if one ever does
       if (this.scene) this.scene.setParts(parts, extent);
       else if (parts.length > 0) void this.start();
     });
@@ -246,6 +311,9 @@ export class PartsViewer {
     });
     effect(() => this.scene?.setOffsetX(this.offsetX()));
     effect(() => this.scene?.setHidden(this.hidden()));
+    effect(() => this.scene?.setPaused(this.paused()));
+    effect(() => this.scene?.setFollow(this.follow()?.nativeElement ?? null));
+    effect(() => this.scene?.setLimits(this.limits()));
 
     destroyRef.onDestroy(() => {
       this.destroyed = true;
@@ -262,23 +330,43 @@ export class PartsViewer {
       const labels = Object.fromEntries(
         this.dimensions.map((d, i) => [d, this.dimension()[i].nativeElement]),
       ) as Record<Dimension, HTMLElement>;
-      const scene = createPartsScene(this.canvas().nativeElement, this.mode(), labels, {
-        popup: this.popup().nativeElement,
-        picked: (id) => {
-          this.open.set(id ? this.describe(id) : null);
-          if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
+      const [x, y] = this.limitLabel().map((l) => l.nativeElement);
+      const scene = createPartsScene(
+        this.canvas().nativeElement,
+        this.mode(),
+        labels,
+        {
+          popup: this.popup().nativeElement,
+          picked: (id) => {
+            this.open.set(id ? this.describe(id) : null);
+            if (id && !this.open()) scene.putBack(); // nothing to say about it: don't leave it sitting out
+          },
+          lost: () => this.noDrawing.set(true),
         },
-      });
+        { x, y },
+      );
       // Whatever the inputs are by now, not when we started.
       scene.setParts(this.empty() ? [] : this.parts(), this.extent());
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
+      scene.setPaused(this.paused());
+      scene.setFollow(this.follow()?.nativeElement ?? null);
+      scene.setLimits(this.limits());
       if (this.preset) scene.setView(this.preset); // a button pressed while three.js was downloading
-      this.scene = scene;
+      if (this.mode() === 'still') {
+        // Nothing waits between creating the scene and freeing it, so a page of stills holds one drawing surface at a time.
+        try {
+          this.picture.set(scene.snapshot());
+        } finally {
+          scene.dispose();
+        }
+      } else {
+        this.scene = scene;
+      }
       this.canvas().nativeElement.dataset['ready'] = ''; // for browser tests: the model is up
     } catch {
       // shortcut: no retry, since a missing WebGL won't fix itself; a reload tries again.
-      this.cannotDraw.set(true);
+      this.noDrawing.set(true);
     } finally {
       this.starting = false;
     }
@@ -291,13 +379,17 @@ export class PartsViewer {
     return /\d$/.test(t) ? `${t} in` : t;
   }
 
+  protected limit(axis: 'x' | 'y'): ViewerLimit | undefined {
+    return this.limits().find((l) => l.axis === axis);
+  }
+
   /** The part's name, and its size across the world's X (wide), Z (deep) and Y (tall) from the API's own texts. */
-  private describe(id: string): { name: string; size: string } | null {
+  private describe(id: string): Popup | null {
     const part = this.parts().find((p) => p.id === id);
     if (!part) return null;
     const text = { length: part.lengthText, width: part.widthText, thickness: part.thicknessText };
     const along = (axis: Axis) => text[part.orientation[axis]];
-    return { name: part.name, size: `${along('x')} wide × ${along('z')} deep × ${along('y')} tall` };
+    return { name: part.name, wide: along('x'), deep: along('z'), tall: along('y') };
   }
 
   /** Closes the pop-up and slides what was pulled out back in. */
@@ -306,7 +398,12 @@ export class PartsViewer {
     this.scene?.putBack();
   }
 
-  /** For the configurator's 3D / Front / Side buttons. */
+  /** The build's right edge at mid-height and its width, in pixels on the canvas; null until the model is drawn. */
+  edge(): { x: number; y: number; width: number } | null {
+    return this.scene?.edge() ?? null;
+  }
+
+  /** Turns the model to a preset view (a browser test does it through the canvas's c1x:set-view event). */
   setView(preset: ViewerPreset): void {
     this.preset = preset;
     this.close();

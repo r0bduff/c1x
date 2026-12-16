@@ -3,6 +3,7 @@
 How C1X work is specified and handed to build agents. Robert owns these documents; Claude drafts them with him; back-end and front-end Claude Code agents build from them.
 
 **Start here if you are a build agent:** read [`BUILD-ORDER.md`](BUILD-ORDER.md), then the [Agent rules](#agent-rules) below.
+Product-wide rules (plans, prices, store links, paid plans) are in [`PRODUCT-RULES.md`](PRODUCT-RULES.md); a story that touches one links the rule.
 
 ## Layout
 
@@ -41,7 +42,7 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 | Release | `REL-<version>` | `REL-0.3.0` | site-wide; version rules in [releases/](releases/README.md) |
 
 Outside its own epic, qualify an ID: `EP-Tote-Wall/ST-01`, `EP-Tote-Wall/TW-GC-01`.
-Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer, `PP` = Plan-Page, `DR` = Drawings.
+Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer, `PP` = Plan-Page, `DR` = Drawings, `SS` = Site-Shell, `HA` = Home-and-About, `PA` = Paid-Plans, `PW` = Power-Wall, `FB` = Fold-Down-Bench, `FC` = File-Cabinet-Workbench.
 
 ## Statuses
 
@@ -106,6 +107,7 @@ A golden case is a worked example with known-correct answers: exact inputs and e
     - Keep command output short: `dotnet test --verbosity quiet`, `npm test -- --watch=false`; show failures, not full logs.
     - Don't poll CI or wait in loops; the PR checks report back.
     - If the story can't be built as written, rule 4 applies: ask, don't iterate on guesses.
+11. **Every page carries the traffic-stats tag** (Robert, 2026-12-12). The two Umami `<script>` tags for `stats.cutonce.build` (`script.js` and `recorder.js`) sit in the `<head>` of `web/src/index.html`, and a web unit test guards it. Never remove it. Any new HTML page served outside the Angular app gets the same tags.
 
 ## Phones first
 

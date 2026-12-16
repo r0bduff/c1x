@@ -1,0 +1,1234 @@
+{
+  "epic": "EP-Power-Wall",
+  "plan": "drill-battery-wall@1",
+  "notes": [
+    "Every value was computed by running generate() in the concept model (c1x-research/concept-models/src/models/power-wall.js, 2026-12-15) with node, then mapped to part numbers, letters and the fixed part axes in ST-01. Nothing here was typed by hand.",
+    "status 'proposed' on every case: Robert has not signed off (Gate PW-G1). Agents must not change expected values; if one looks wrong, stop and raise it.",
+    "Plywood thickness: the concept model uses 0.75 in. The engine's 3/4 plywood stock (EP-Plan-Engine CR-23) is proposed at 23/32 in real thickness. If Robert keeps 23/32 (Question 2), every case is recomputed at 23/32 before Gate PW-G1 closes.",
+    "Inputs not listed take their defaults (ST-01): studSpacing 16, firstStud 4, no freeWallLength. The concept model has no stud inputs; it places stud centres 16 in apart starting 4 in from the left end, which is what these defaults reproduce.",
+    "Lengths in decimal inches, compared exactly. Some lower shelf values (for example 6.55 and 5.3 for the red kit) are not on the 1/16 grid because pack sizes are published decimals; see Question 10.",
+    "cutList: one entry per part number, role cut; length, width and thickness are the part's own dimensions along its fixed axes (ST-01 Req 6). reference: one count per reference object (a group of boxes counts once). hardwareParts: role Hardware parts (two screw heads drawn at each stud on the lower shelf back, PW-D27).",
+    "validation: matched on severity, code and inputKey; an empty list means none. outcome 'invalid' means no parts. The codes are this epic's proposals (PW-D11); WALL_STUDS_TOO_FEW stands in for the shared check's code from EP-Plan-Engine CR-32 and is renamed when that change names it.",
+    "Not in these cases yet, because the concept model doesn't compute them: hardware quantities, step titles and captions. See the epic's Questions."
+  ],
+  "cases": [
+    {
+      "id": "PW-GC-01",
+      "status": "proposed",
+      "tier": "common",
+      "description": "Default: 6 tools at 5 in spacing, 10 in deep, red 18V kit, 2 chargers. The concept model's \"6 tools\" size.",
+      "inputs": {
+        "slots": "6",
+        "slotPitch": "5",
+        "depth": "10",
+        "cubbyHeight": "9",
+        "chargerGap": "7",
+        "kit": "red",
+        "chargers": "2"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "overallWidth": 30.75,
+        "overallHeight": 21.25,
+        "overallDepth": 10.75,
+        "extent": {
+          "min": [
+            0,
+            31.15,
+            0
+          ],
+          "size": [
+            30.75,
+            40.1,
+            10.75
+          ]
+        },
+        "toolCount": 6,
+        "chargerCount": 2,
+        "sparePackCount": 7,
+        "plywoodSquareFeet": 21,
+        "studsUsed": [
+          4,
+          20
+        ],
+        "heights": {
+          "slottedBottomUnderside": 50,
+          "chargerShelfUnderside": 59.75,
+          "topShelfUnderside": 67.5,
+          "rackTop": 71.25,
+          "wallCleatBottom": 64.5,
+          "rackCleatTop": 70.75,
+          "lowerShelfTop": 35.9,
+          "lowerShelfBackBottom": 31.15
+        },
+        "slotCentresFromBottomLeftEnd": [
+          2.125,
+          7.125,
+          12.125,
+          17.125,
+          22.125,
+          27.125
+        ],
+        "cordHoleFromSideBottom": 14,
+        "cutList": [
+          {
+            "partNumber": "BT-01",
+            "letter": "A",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 29.25,
+            "width": 9.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SH-01",
+            "letter": "B",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 29.25,
+            "width": 9.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BK-01",
+            "letter": "C",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 29.25,
+            "width": 21.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-01",
+            "letter": "D",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 21.25,
+            "width": 10,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-02",
+            "letter": "E",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 21.25,
+            "width": 10,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "DV-01",
+            "letter": "F",
+            "stock": "plywood-3-4",
+            "qty": 5,
+            "length": 9.25,
+            "width": 9,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "CL-01",
+            "letter": "G",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 30.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SP-01",
+            "letter": "H",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 30.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LB-01",
+            "letter": "J",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 30.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LS-01",
+            "letter": "K",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 30.75,
+            "width": 6.55,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BR-01",
+            "letter": "L",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 5.3,
+            "width": 3.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "BP-01",
+            "qty": 9
+          },
+          {
+            "partNumber": "DR-01",
+            "qty": 6
+          },
+          {
+            "partNumber": "CH-01",
+            "qty": 2
+          },
+          {
+            "partNumber": "PS-01",
+            "qty": 1
+          },
+          {
+            "partNumber": "BC-01",
+            "qty": 2
+          }
+        ],
+        "hardwareParts": [
+          {
+            "partNumber": "HW-01",
+            "qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "PW-GC-02",
+      "status": "proposed",
+      "tier": "common",
+      "description": "Small: 4 tools, yellow 20V kit, 1 charger. The concept model's \"4 tools\" size. The yellow pack size is an estimate.",
+      "inputs": {
+        "slots": "4",
+        "slotPitch": "5",
+        "depth": "10",
+        "cubbyHeight": "9",
+        "chargerGap": "7",
+        "kit": "yellow",
+        "chargers": "1"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "overallWidth": 20.75,
+        "overallHeight": 21.25,
+        "overallDepth": 10.75,
+        "extent": {
+          "min": [
+            0,
+            31.35,
+            0
+          ],
+          "size": [
+            20.75,
+            39.9,
+            10.75
+          ]
+        },
+        "toolCount": 4,
+        "chargerCount": 1,
+        "sparePackCount": 4,
+        "plywoodSquareFeet": 15,
+        "studsUsed": [
+          4,
+          20
+        ],
+        "heights": {
+          "slottedBottomUnderside": 50,
+          "chargerShelfUnderside": 59.75,
+          "topShelfUnderside": 67.5,
+          "rackTop": 71.25,
+          "wallCleatBottom": 64.5,
+          "rackCleatTop": 70.75,
+          "lowerShelfTop": 36.1,
+          "lowerShelfBackBottom": 31.35
+        },
+        "slotCentresFromBottomLeftEnd": [
+          2.125,
+          7.125,
+          12.125,
+          17.125
+        ],
+        "cordHoleFromSideBottom": 14,
+        "cutList": [
+          {
+            "partNumber": "BT-01",
+            "letter": "A",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 19.25,
+            "width": 9.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SH-01",
+            "letter": "B",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 19.25,
+            "width": 9.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BK-01",
+            "letter": "C",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 19.25,
+            "width": 21.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-01",
+            "letter": "D",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 21.25,
+            "width": 10,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-02",
+            "letter": "E",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 21.25,
+            "width": 10,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "DV-01",
+            "letter": "F",
+            "stock": "plywood-3-4",
+            "qty": 3,
+            "length": 9.25,
+            "width": 9,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "CL-01",
+            "letter": "G",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 20.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SP-01",
+            "letter": "H",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LB-01",
+            "letter": "J",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LS-01",
+            "letter": "K",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 6.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BR-01",
+            "letter": "L",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 5,
+            "width": 3.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "BP-01",
+            "qty": 5
+          },
+          {
+            "partNumber": "DR-01",
+            "qty": 4
+          },
+          {
+            "partNumber": "CH-01",
+            "qty": 1
+          },
+          {
+            "partNumber": "PS-01",
+            "qty": 1
+          },
+          {
+            "partNumber": "BC-01",
+            "qty": 2
+          }
+        ],
+        "hardwareParts": [
+          {
+            "partNumber": "HW-01",
+            "qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "PW-GC-03",
+      "status": "proposed",
+      "tier": "common",
+      "description": "Large: 8 tools at 5 1/4 in spacing, 10 1/2 in deep, teal 18V kit, 3 chargers. The concept model's \"8 tools\" size.",
+      "inputs": {
+        "slots": "8",
+        "slotPitch": "5.25",
+        "depth": "10.5",
+        "cubbyHeight": "9.5",
+        "chargerGap": "7",
+        "kit": "teal",
+        "chargers": "3"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "overallWidth": 42.75,
+        "overallHeight": 21.75,
+        "overallDepth": 11.25,
+        "extent": {
+          "min": [
+            0,
+            31.15,
+            0
+          ],
+          "size": [
+            42.75,
+            40.6,
+            11.25
+          ]
+        },
+        "toolCount": 8,
+        "chargerCount": 3,
+        "sparePackCount": 10,
+        "plywoodSquareFeet": 29,
+        "studsUsed": [
+          4,
+          20,
+          36
+        ],
+        "heights": {
+          "slottedBottomUnderside": 50,
+          "chargerShelfUnderside": 60.25,
+          "topShelfUnderside": 68,
+          "rackTop": 71.75,
+          "wallCleatBottom": 65,
+          "rackCleatTop": 71.25,
+          "lowerShelfTop": 35.9,
+          "lowerShelfBackBottom": 31.15
+        },
+        "slotCentresFromBottomLeftEnd": [
+          2.25,
+          7.5,
+          12.75,
+          18,
+          23.25,
+          28.5,
+          33.75,
+          39
+        ],
+        "cordHoleFromSideBottom": 14.5,
+        "cutList": [
+          {
+            "partNumber": "BT-01",
+            "letter": "A",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 41.25,
+            "width": 9.75,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SH-01",
+            "letter": "B",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 41.25,
+            "width": 9.75,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BK-01",
+            "letter": "C",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 41.25,
+            "width": 21.75,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-01",
+            "letter": "D",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 21.75,
+            "width": 10.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-02",
+            "letter": "E",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 21.75,
+            "width": 10.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "DV-01",
+            "letter": "F",
+            "stock": "plywood-3-4",
+            "qty": 7,
+            "length": 9.75,
+            "width": 9.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "CL-01",
+            "letter": "G",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 42.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SP-01",
+            "letter": "H",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 42.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LB-01",
+            "letter": "J",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 42.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LS-01",
+            "letter": "K",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 42.75,
+            "width": 6.75,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BR-01",
+            "letter": "L",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 5.5,
+            "width": 3.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "BP-01",
+            "qty": 13
+          },
+          {
+            "partNumber": "DR-01",
+            "qty": 8
+          },
+          {
+            "partNumber": "CH-01",
+            "qty": 3
+          },
+          {
+            "partNumber": "PS-01",
+            "qty": 1
+          },
+          {
+            "partNumber": "BC-01",
+            "qty": 2
+          }
+        ],
+        "hardwareParts": [
+          {
+            "partNumber": "HW-01",
+            "qty": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "PW-GC-04",
+      "status": "proposed",
+      "tier": "edge",
+      "description": "Every input at its minimum: 2 tools at 4 in spacing. Lands on only one stud, so it is blocked; the bays and the charger gap are also tight.",
+      "inputs": {
+        "slots": "2",
+        "slotPitch": "4",
+        "depth": "8",
+        "cubbyHeight": "6",
+        "chargerGap": "5",
+        "kit": "red",
+        "chargers": "1"
+      },
+      "expected": {
+        "outcome": "invalid",
+        "validation": [
+          {
+            "severity": "error",
+            "code": "WALL_STUDS_TOO_FEW",
+            "inputKey": "firstStud"
+          },
+          {
+            "severity": "warning",
+            "code": "HEAD_ROOM_TIGHT",
+            "inputKey": "slotPitch"
+          },
+          {
+            "severity": "warning",
+            "code": "CHARGER_ROOM_TIGHT",
+            "inputKey": "chargerGap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PW-GC-05",
+      "status": "proposed",
+      "tier": "edge",
+      "description": "Every input at its maximum: 12 tools at 8 in spacing. The cleats would be 96 3/4 in long, longer than a sheet, so it is blocked.",
+      "inputs": {
+        "slots": "12",
+        "slotPitch": "8",
+        "depth": "14",
+        "cubbyHeight": "12",
+        "chargerGap": "12",
+        "kit": "red",
+        "chargers": "3"
+      },
+      "expected": {
+        "outcome": "invalid",
+        "validation": [
+          {
+            "severity": "error",
+            "code": "PANEL_TOO_LONG",
+            "inputKey": "slots"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PW-GC-06",
+      "status": "proposed",
+      "tier": "edge",
+      "description": "Widest that fits a sheet with every other input at its maximum: 11 tools at 8 in spacing, teal kit.",
+      "inputs": {
+        "slots": "11",
+        "slotPitch": "8",
+        "depth": "14",
+        "cubbyHeight": "12",
+        "chargerGap": "12",
+        "kit": "teal",
+        "chargers": "3"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "overallWidth": 88.75,
+        "overallHeight": 29.25,
+        "overallDepth": 14.75,
+        "extent": {
+          "min": [
+            0,
+            31.15,
+            0
+          ],
+          "size": [
+            88.75,
+            48.1,
+            14.75
+          ]
+        },
+        "toolCount": 11,
+        "chargerCount": 3,
+        "sparePackCount": 21,
+        "plywoodSquareFeet": 72,
+        "studsUsed": [
+          4,
+          20,
+          36,
+          52,
+          68,
+          84
+        ],
+        "heights": {
+          "slottedBottomUnderside": 50,
+          "chargerShelfUnderside": 62.75,
+          "topShelfUnderside": 75.5,
+          "rackTop": 79.25,
+          "wallCleatBottom": 72.5,
+          "rackCleatTop": 78.75,
+          "lowerShelfTop": 35.9,
+          "lowerShelfBackBottom": 31.15
+        },
+        "slotCentresFromBottomLeftEnd": [
+          3.625,
+          11.625,
+          19.625,
+          27.625,
+          35.625,
+          43.625,
+          51.625,
+          59.625,
+          67.625,
+          75.625,
+          83.625
+        ],
+        "cordHoleFromSideBottom": 19.5,
+        "cutList": [
+          {
+            "partNumber": "BT-01",
+            "letter": "A",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 87.25,
+            "width": 13.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SH-01",
+            "letter": "B",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 87.25,
+            "width": 13.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BK-01",
+            "letter": "C",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 87.25,
+            "width": 29.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-01",
+            "letter": "D",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 29.25,
+            "width": 14,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-02",
+            "letter": "E",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 29.25,
+            "width": 14,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "DV-01",
+            "letter": "F",
+            "stock": "plywood-3-4",
+            "qty": 10,
+            "length": 13.25,
+            "width": 12,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "CL-01",
+            "letter": "G",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 88.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SP-01",
+            "letter": "H",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 88.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LB-01",
+            "letter": "J",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 88.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LS-01",
+            "letter": "K",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 88.75,
+            "width": 6.75,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BR-01",
+            "letter": "L",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 5.5,
+            "width": 3.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "BP-01",
+            "qty": 24
+          },
+          {
+            "partNumber": "DR-01",
+            "qty": 11
+          },
+          {
+            "partNumber": "CH-01",
+            "qty": 3
+          },
+          {
+            "partNumber": "PS-01",
+            "qty": 1
+          },
+          {
+            "partNumber": "BC-01",
+            "qty": 2
+          }
+        ],
+        "hardwareParts": [
+          {
+            "partNumber": "HW-01",
+            "qty": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "PW-GC-07",
+      "status": "proposed",
+      "tier": "edge",
+      "description": "Smallest that lands on two studs at the default stud layout, with depth, cubby height and charger gap at their minimums. Builds, with a charger room warning.",
+      "inputs": {
+        "slots": "4",
+        "slotPitch": "5",
+        "depth": "8",
+        "cubbyHeight": "6",
+        "chargerGap": "5",
+        "kit": "red",
+        "chargers": "1"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "CHARGER_ROOM_TIGHT",
+            "inputKey": "chargerGap"
+          }
+        ],
+        "overallWidth": 20.75,
+        "overallHeight": 16.25,
+        "overallDepth": 8.75,
+        "extent": {
+          "min": [
+            0,
+            31.15,
+            0
+          ],
+          "size": [
+            20.75,
+            35.1,
+            8.75
+          ]
+        },
+        "toolCount": 4,
+        "chargerCount": 1,
+        "sparePackCount": 4,
+        "plywoodSquareFeet": 12,
+        "studsUsed": [
+          4,
+          20
+        ],
+        "heights": {
+          "slottedBottomUnderside": 50,
+          "chargerShelfUnderside": 56.75,
+          "topShelfUnderside": 62.5,
+          "rackTop": 66.25,
+          "wallCleatBottom": 59.5,
+          "rackCleatTop": 65.75,
+          "lowerShelfTop": 35.9,
+          "lowerShelfBackBottom": 31.15
+        },
+        "slotCentresFromBottomLeftEnd": [
+          2.125,
+          7.125,
+          12.125,
+          17.125
+        ],
+        "cordHoleFromSideBottom": 10,
+        "cutList": [
+          {
+            "partNumber": "BT-01",
+            "letter": "A",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 19.25,
+            "width": 7.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SH-01",
+            "letter": "B",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 19.25,
+            "width": 7.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BK-01",
+            "letter": "C",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 19.25,
+            "width": 16.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-01",
+            "letter": "D",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 16.25,
+            "width": 8,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-02",
+            "letter": "E",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 16.25,
+            "width": 8,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "DV-01",
+            "letter": "F",
+            "stock": "plywood-3-4",
+            "qty": 3,
+            "length": 7.25,
+            "width": 6,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "CL-01",
+            "letter": "G",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 20.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SP-01",
+            "letter": "H",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LB-01",
+            "letter": "J",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LS-01",
+            "letter": "K",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 6.55,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BR-01",
+            "letter": "L",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 5.3,
+            "width": 3.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "BP-01",
+            "qty": 5
+          },
+          {
+            "partNumber": "DR-01",
+            "qty": 4
+          },
+          {
+            "partNumber": "CH-01",
+            "qty": 1
+          },
+          {
+            "partNumber": "PS-01",
+            "qty": 1
+          },
+          {
+            "partNumber": "BC-01",
+            "qty": 2
+          }
+        ],
+        "hardwareParts": [
+          {
+            "partNumber": "HW-01",
+            "qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "PW-GC-08",
+      "status": "proposed",
+      "tier": "common",
+      "description": "Small rack asking for 3 chargers: only 2 fit across its 19 1/4 in charger shelf, so 2 are placed with a warning.",
+      "inputs": {
+        "slots": "4",
+        "slotPitch": "5",
+        "depth": "10",
+        "cubbyHeight": "9",
+        "chargerGap": "7",
+        "kit": "red",
+        "chargers": "3"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "CHARGERS_REDUCED",
+            "inputKey": "chargers"
+          }
+        ],
+        "overallWidth": 20.75,
+        "overallHeight": 21.25,
+        "overallDepth": 10.75,
+        "extent": {
+          "min": [
+            0,
+            31.15,
+            0
+          ],
+          "size": [
+            20.75,
+            40.1,
+            10.75
+          ]
+        },
+        "toolCount": 4,
+        "chargerCount": 2,
+        "sparePackCount": 4,
+        "plywoodSquareFeet": 15,
+        "studsUsed": [
+          4,
+          20
+        ],
+        "heights": {
+          "slottedBottomUnderside": 50,
+          "chargerShelfUnderside": 59.75,
+          "topShelfUnderside": 67.5,
+          "rackTop": 71.25,
+          "wallCleatBottom": 64.5,
+          "rackCleatTop": 70.75,
+          "lowerShelfTop": 35.9,
+          "lowerShelfBackBottom": 31.15
+        },
+        "slotCentresFromBottomLeftEnd": [
+          2.125,
+          7.125,
+          12.125,
+          17.125
+        ],
+        "cordHoleFromSideBottom": 14,
+        "cutList": [
+          {
+            "partNumber": "BT-01",
+            "letter": "A",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 19.25,
+            "width": 9.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SH-01",
+            "letter": "B",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 19.25,
+            "width": 9.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BK-01",
+            "letter": "C",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 19.25,
+            "width": 21.25,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-01",
+            "letter": "D",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 21.25,
+            "width": 10,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SD-02",
+            "letter": "E",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 21.25,
+            "width": 10,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "DV-01",
+            "letter": "F",
+            "stock": "plywood-3-4",
+            "qty": 3,
+            "length": 9.25,
+            "width": 9,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "CL-01",
+            "letter": "G",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 20.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "SP-01",
+            "letter": "H",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 3.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LB-01",
+            "letter": "J",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 4,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "LS-01",
+            "letter": "K",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 20.75,
+            "width": 6.55,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "BR-01",
+            "letter": "L",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 5.3,
+            "width": 3.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "BP-01",
+            "qty": 6
+          },
+          {
+            "partNumber": "DR-01",
+            "qty": 4
+          },
+          {
+            "partNumber": "CH-01",
+            "qty": 2
+          },
+          {
+            "partNumber": "PS-01",
+            "qty": 1
+          },
+          {
+            "partNumber": "BC-01",
+            "qty": 2
+          }
+        ],
+        "hardwareParts": [
+          {
+            "partNumber": "HW-01",
+            "qty": 4
+          }
+        ]
+      }
+    }
+  ]
+}

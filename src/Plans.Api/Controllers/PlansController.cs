@@ -15,11 +15,11 @@ namespace Plans.Api.Controllers;
 [Route("api/v1/plans")]
 public class PlansController(IPlanCatalog catalog, IReferenceDataProvider referenceData, PlanEngine engine) : ControllerBase
 {
-    /// <summary>The latest version of every registered plan, ordered by id.</summary>
+    /// <summary>Every live plan (latest version) and every announced one, ordered by position.</summary>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<PlanSummaryDto>>(StatusCodes.Status200OK, "application/json")]
     public ActionResult<IReadOnlyList<PlanSummaryDto>> List() =>
-        Ok(catalog.List().Select(plan => PlanSummaryDto.From(plan.Identity)).ToList());
+        Ok(catalog.Listed().Select(PlanSummaryDto.From).ToList());
 
     /// <summary>The latest version of one plan: its identity, inputs and catalog options.</summary>
     [HttpGet("{id}")]

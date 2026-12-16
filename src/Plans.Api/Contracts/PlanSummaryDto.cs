@@ -9,8 +9,15 @@ public sealed record PlanSummaryDto(
     string Name,
     PlanStatus Status,
     PlanAccess Access,
-    string Category)
+    string Category,
+    string Summary,
+    PlanArea Area,
+    int? Price,
+    PlanSkill Skill,
+    string SkillText,
+    string Time)
 {
     public static PlanSummaryDto From(PlanIdentity identity) => new(
-        identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category);
+        identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary,
+        identity.Area, identity.Price, identity.Skill, DisplayText.For(identity.Skill), identity.Time);
 }

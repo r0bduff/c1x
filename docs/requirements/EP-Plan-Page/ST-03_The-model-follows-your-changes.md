@@ -49,4 +49,32 @@ This story is complete when changing any setting updates the model and summary t
 (none — build agents add questions here and stop)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**Built**
+- `web/src/app/pages/plan/plan.ts`: each change from the settings goes into one RxJS stream: `debounceTime(300)` then `switchMap` to the configure call, with `takeUntil` on the next change so an older call is dropped the moment a newer change arrives (not only once the newer call starts). A new plan id starts the stream afresh. The page keeps the engine's latest answer (`answer`) and the last answer with a model (`result`): the model, figures and summary show `result`; the controls, notices and errors follow `answer`.
+- `plan.html` / `plan.css`: the "Updating" cue is always in the frame's corner (absolutely placed, empty when idle), so it never moves the layout. An invalid answer dims the model frame and summary and adds "Showing your last working design"; a failed call shows "That update didn't go through." and **Try again**, which re-sends the current values.
+- `web/src/app/settings/plan-settings.*`: a new `errors` input shows the engine's errors under the input they name (error ink), and keeps a collapsed group open while one of its inputs has an error. The page now binds `[values]` / `(valuesChange)` instead of `[(values)]`, so it can tell a person's change from an answer coming back.
+- Recorded answers (the endpoint's own, by `ToteWallFixtureTests.PlanPageST03_…`): `tote-wall-gap-snapped.json` (TW-GC-07), `tote-wall-lip-invalid.json` (TW-GC-10), `tote-wall-over-height.json` (TW-GC-04). This adds one test case to `tests/Plans.Api.Tests/` (the recording mechanism lives there); no back-end code changed.
+- `web/e2e/fixtures.ts`: a configure call is answered with the recording whose sent values match (the values the engine used, with any value it changed put back as sent); values with no recording get the default build with the sent values as the ones used (marked `shortcut:`), so the ST-02 settings tests can step and type.
+
+**Decisions the story left open**
+- **AC3's "Gap shows `1 1/2`"** (Robert, 2026-12-15, on #141: fix it in review, engine-side, no second formatter in the browser, address links keep working). Fixed in review: the answer gains `inputText`, the inch inputs as the engine's one length formatter writes them without the inch mark (`"gap": "1 1/2"`; `NormalizedInputs.ToInchText`). Each box shows that text while it still holds the value the engine used; `inputs` stays the canonical decimal, so CR-18 Req 4, ST-04 Req 6 and ST-08's `inputs` are unchanged, the address (ST-04) carries decimals, and + / − step from the number with no fraction reader in the browser. Echoing fractions in `inputs` itself (option 2 as first written) was not done: the steppers would have needed that second reader (CR-18 Req 5). `inputText` is a new field in the configure answer, an addition to ST-08's response for Robert to record.
+- Errors that name no input (none in the tote wall today) show under the dimmed model, since they have no box to sit under.
+- The figures dim with the model and summary while the latest answer has no model, since their sizes are the old build's too. An `ok` answer with no parts counts as no model (MV-D5), like `invalid`.
+- Moving to another plan's page clears the "Updating" cue and any "Try again" message from the last plan.
+- The tote facts under the tote select follow the latest answer, so they match the tote chosen in the box.
+
+**Not done, and why**
+- AC8 is Robert's manual check on his phone in UAT.
+- "Camera keeps the person's rotation" (AC6) is the viewer's own change-in-place behaviour (EP-Model-Viewer ST-07, its tests); this story proves the page hands new parts to the same viewer instance.
+- Checks rows (ST-05), the address (ST-04) and warnings beside inputs (ST-05 req 3) are other stories.
+
+**Tests that prove each AC** (`web/src/app/pages/plan/plan.spec.ts` unless named)
+- AC1: "ST03_AC1 five changes within 300 ms send one configure call, with the last values" (fake timers; also the Updating cue on and off).
+- AC2: "ST03_AC2 a newer change cancels the older call, so the page shows the newer answer".
+- AC3: "ST03_AC3 the engine's notice shows beside Gap, Gap shows the value it used as 1 1/2, and the notice goes when Gap changes" (TW-GC-07 recording; + then steps 1.5 → 1.75); `NormalizedInputsTests.PlanPageST03_AC3_InchInputsAlsoReadAsATapeMeasureDoes`; `ConfigureTests.PlanPageST03_AC3_InchInputsComeBackAsATapeMeasureReadsThemToo`.
+- AC4: "ST03_AC4 an invalid answer keeps the last model and summary, dimmed, with its error beside its input" (TW-GC-10) and "ST03_AC4 a build over the max height is an ordinary answer: the new model shows, not dimmed" (TW-GC-04).
+- AC5: "ST03_AC5 a failed call keeps the last model and the typed value, and Try again re-sends the current values".
+- AC6: "ST03_AC6 a good answer goes to the same viewer, which changes in place rather than being made again".
+- AC7: `web/e2e/model-follows.spec.ts` at phone and desktop: "+ changes the summary to the recorded 5 × 5 answer, and the model never disappears" (a page observer watches for the model going blank) and "an answer the engine cannot build keeps the last model, dimmed, with its error by its input" (no sideways scroll). No console errors (fixtures.ts). Screenshots: `test-results/shots/{phone,desktop}-plan-stale.png` and `-plan-updated.png`.
+- Fixtures: `ToteWallFixtureTests.PlanPageST03_TheRecordedAnswerIsWhatTheEndpointReturns` (×3) fails when a recording stops matching the endpoint.

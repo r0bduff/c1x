@@ -1,10 +1,16 @@
 {
   "id": "tote-wall",
   "version": 1,
-  "name": "Tote Wall",
+  "name": "Tote storage wall",
   "status": "live",
   "access": "free",
   "category": "Storage",
+  "summary": "Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.",
+  "area": "garage-and-home",
+  "price": null,
+  "skill": "beginner",
+  "skillText": "Beginner",
+  "time": "One weekend",
   "inputs": [
     {
       "type": "number",
@@ -202,11 +208,48 @@
       "default": null,
       "optional": true,
       "key": "ceilingHeight",
-      "label": "Ceiling height",
+      "label": "Max height",
       "group": "Room",
       "order": 80,
       "help": null,
       "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 24,
+      "max": 240,
+      "step": 0.5,
+      "default": null,
+      "optional": true,
+      "key": "maxWidth",
+      "label": "Max width",
+      "group": "Room",
+      "order": 90,
+      "help": null,
+      "visibleWhen": null
+    }
+  ],
+  "groups": [
+    {
+      "name": "Size",
+      "collapsed": false
+    },
+    {
+      "name": "Spacing",
+      "collapsed": false
+    },
+    {
+      "name": "Tote",
+      "collapsed": false
+    },
+    {
+      "name": "Build",
+      "collapsed": true
+    },
+    {
+      "name": "Room",
+      "collapsed": false
     }
   ],
   "catalogs": {
@@ -260,6 +303,18 @@
         "gap": "1.5",
         "tote": "greenmade-27",
         "mounting": "wall"
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "front",
+      "title": "Front elevation",
+      "direction": "front",
+      "showReference": true,
+      "heightMarks": {
+        "table": "railHeights",
+        "column": "Rail top"
       }
     }
   ]

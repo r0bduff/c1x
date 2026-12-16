@@ -1,0 +1,77 @@
+@if (page() === 'missing') {
+  <app-not-found />
+} @else {
+  <main class="page-wide plan">
+    <div class="top">
+      <a class="back" routerLink="/plans">← See all plans</a>
+      <div class="actions"><app-share-link [summary]="summaryText()" /></div>
+
+    </div>
+
+    @if (name()) {
+      <h1 class="display display-lg">{{ name() }}</h1>
+    }
+
+    <div class="layout">
+      <div class="column">
+        <section class="model" aria-label="Model" [class.stale]="stale()">
+          <div class="frame">
+            @if (page()) {
+              <app-parts-viewer
+                [parts]="result()?.parts ?? []"
+                [extent]="result()?.extent ?? null"
+                [failed]="!result()"
+                [limits]="limits()"
+                mode="drag"
+                label="3D model of the plan. Drag to turn it."
+              />
+            }
+            @if (result()) {
+              <span class="type-label frame-hint">Drag to turn</span>
+            }
+            <!-- Always in the page, so the cue appearing moves nothing (ST-03 req 8). -->
+            <span class="type-label updating" role="status">{{ updating() ? 'Updating' : '' }}</span>
+          </div>
+          @if (summary().length) {
+            <p class="summary type-dimension">
+              @for (v of summary(); track v.key) {
+                @if (!$first) { · }<app-length [text]="v.text" /> {{ v.label }}
+              }
+            </p>
+          }
+          @if (stale()) {
+            <p class="stale-note">Showing your last working design</p>
+            @for (e of planErrors(); track $index) {
+              <p class="error" role="alert">{{ e.message }}</p>
+            }
+          }
+          @if (failed()) {
+            <div class="failed" role="alert">
+              <p>That update didn't go through.</p>
+              <button type="button" class="pill" (click)="retry()">Try again</button>
+            </div>
+          }
+        </section>
+        @if (result(); as r) {
+          <app-plan-figures class="figures" [class.stale]="stale()" [views]="views()" [build]="r" />
+        }
+      </div>
+      <div class="column">
+        @if (detail(); as plan) {
+          <app-plan-settings
+            class="settings card"
+            [plan]="plan"
+            [values]="values()"
+            [inputText]="inputText()"
+            (valuesChange)="change($event)"
+            [notices]="notices()"
+            [errors]="errors()"
+            [reference]="answer()?.reference ?? null"
+          />
+        }
+        <!-- Checks (.checks, ST-05) go after the settings; the shopping list (0.5) after Checks. -->
+
+      </div>
+    </div>
+  </main>
+}

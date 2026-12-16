@@ -48,4 +48,18 @@ This story is complete when `/support` shows the contact addresses as mail links
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** `/support` (title "Support · C1X") in `web/src/app/pages/support/`, in the ST-02 text-page frame: eyebrow "Help", heading "Support", the intro, then Contact (three `mailto:` addresses in mono 14 px, each with its purpose under it), "Helping me help you" (four items) and "Before you cut" (with "safety notes" linking to `/legal#safety`). Plain text in the page source; no form, input or script. Route added in `app.routes.ts`.
+
+**Decisions the story left open:** each address row is an inline-flex link with a 44 px minimum height, purpose on the line below it (one layout for phone and desktop). Section headings are my wording of the story's section names ("Contact", "Helping me help you", "Before you cut").
+
+**Not done, and why:**
+- AC5's footer link: the footer today is the old one and has no Support link (ST-05 builds the new footer with the Help column). This story makes `/support` open and leaves every header link unmarked; the test checks the page and the header, not a footer click. ST-05's tests should follow the link.
+- `/legal` does not exist yet (ST-06); the link is correct but lands on the fallback until then.
+- No design board exists for this page; screenshots are in the PR.
+
+**Proof by acceptance criterion** (`web/e2e/support.spec.ts`, phone and desktop):
+- AC1: `ST07_AC1 shows the eyebrow, heading and each address as a mail link with its purpose`
+- AC2: `ST07_AC2 lists the four things to include and links safety notes to /legal#safety`
+- AC3: `ST07_AC3 the page has no form, input or script of its own`
+- AC4: `ST07_AC4 one column, no sideways scroll, address rows at least 44 px tall` and `ST07_AC4 holds at 360 px wide`; screenshots `web/test-results/shots/phone-support.png` and `desktop-support.png`
+- AC5: `ST07_AC5 /support opens and no header link is marked current` (footer click: see above)

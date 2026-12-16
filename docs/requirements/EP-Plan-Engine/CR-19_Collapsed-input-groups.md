@@ -47,4 +47,15 @@ This story is complete when a plan can declare a group collapsed, the plan detai
 - (none: Robert confirmed 2026-12-12 that the tote wall collapses **Build** only: rip rails and treated bottom. Size, Spacing, Tote and Room stay open.)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `InputSchema` takes an optional list of collapsed group names and exposes `Groups` (every group in form order with its collapsed flag). A name no input uses is reported by `Check()`, so a typo fails registration at startup. The plan detail gains `groups` (`{ name, collapsed }`). The tote wall declares `Build` collapsed. The OpenAPI document, generated client types and the recorded tote wall fixtures were regenerated; `configure` is untouched.
+
+**Decisions left open by the story.** The typo case reuses the existing "invalid definition" problem kind rather than adding a new one. Groups are read from top-level inputs only (a repeating group's own items keep their own group names, as before). One front-end test file, `web/src/app/api/plans-api.spec.ts`, got `groups: []`-style data because its hand-written plan detail no longer type-checks without the new field.
+
+**Not done.** How the page draws "More options" (Plan page epic, per the story).
+
+**Tests:**
+- AC1: `CR19_AC1_ADeclaredGroupIsCollapsedAndGroupsKeepFormOrder`
+- AC2: `CR19_AC2_NoDeclarationLeavesEveryGroupOpen` (schema), `CR19_AC2_TheDetailListsGroupsInFormOrderAllOpenWhenNoneIsDeclared` (API)
+- AC3: `CR19_AC3_ADeclarationNamingAGroupNoInputUsesFailsTheSchemaCheck`
+- AC4: `CR19_AC4_TheToteWallCollapsesBuildOnly`, `CR19_AC4_TheToteWallDetailMarksOnlyBuildCollapsed`
+- AC5: the full .NET suite passes (the tote wall fixture test was re-recorded as its own note says); the api client check shows no drift after regenerating.

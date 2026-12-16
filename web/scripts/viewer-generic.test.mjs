@@ -24,26 +24,86 @@ export function planLines(source) {
     .filter(({ text }) => planWords.some((word) => word.test(text)));
 }
 
-test('ST02_AC5 no plan, part id, stock id or tote in the viewer code', () => {
-  const files = readdirSync(viewer).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
-  assert.ok(files.length >= 3, 'found the viewer folder');
-  const found = files.flatMap((f) =>
-    planLines(readFileSync(join(viewer, f), 'utf8')).map(
-      ({ line, text }) => `${relative(web, join(viewer, f))}:${line}: ${text.trim()}`,
-    ),
-  );
-  assert.deepEqual(found, []);
-});
+// The flat drawing (EP-Drawings/ST-01.AC11) is held to the same rule as the 3D viewer.
+for (const [dir, ac] of [[viewer, 'ST02_AC5'], [join(web, 'src', 'app', 'drawing'), 'DR_ST01_AC11']]) {
+  test(`${ac} no plan, part id, stock id or tote in ${relative(web, dir)}`, () => {
+    const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
+    assert.ok(files.length >= 2, 'found the folder');
+    const found = files.flatMap((f) =>
+      planLines(readFileSync(join(dir, f), 'utf8')).map(
+        ({ line, text }) => `${relative(web, join(dir, f))}:${line}: ${text.trim()}`,
+      ),
+    );
+    assert.deepEqual(found, []);
+  });
+}
 
-test("ST04_AC3 the tote wall page names none of its summary's fields", () => {
+test("ST01_AC3 the plan page names no plan, none of its summary's fields and none of the plan words", () => {
   const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
   const { summary } = JSON.parse(read('testing/fixtures/tote-wall-default.json'));
-  const code = ['ts', 'html'].map((ext) => read(`app/pages/tote-wall/tote-wall.${ext}`)).join('\n');
-  assert.ok(summary.length > 0);
+  const plans = JSON.parse(read('testing/fixtures/plans.json'));
+  const code = ['ts', 'html', 'css'].map((ext) => read(`app/pages/plan/plan.${ext}`)).join('\n');
+  assert.ok(summary.length > 0 && plans.length > 0);
   assert.deepEqual(
     summary.map((v) => v.key).filter((key) => code.includes(key)),
     [],
   );
+  assert.deepEqual(
+    plans.flatMap((p) => [p.id, p.name]).filter((word) => code.toLowerCase().includes(word.toLowerCase())),
+    [],
+  );
+  assert.deepEqual(planLines(code), []);
+});
+
+// The Plans menu (ST-04) is part of the header, so the one check covers both stories.
+for (const ac of ['ST03_AC6', 'ST04_AC8']) test(`${ac} the site header, its Plans menu and the shared plan list name no plan, and no plan's name or id`, () => {
+  const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
+  const plans = JSON.parse(read('testing/fixtures/plans.json'));
+  const code = [
+    ...['ts', 'html', 'css'].map((ext) => read(`app/layout/site-header/site-header.${ext}`)),
+    read('app/core/plans.service.ts'),
+  ].join('\n');
+  assert.ok(plans.length > 0);
+  assert.deepEqual(
+    plans.flatMap((p) => [p.id, p.name]).filter((word) => code.toLowerCase().includes(word.toLowerCase())),
+    [],
+  );
+  assert.deepEqual(planLines(code), []);
+});
+
+test("ST05_AC7 the site footer names no plan, and no plan's name or id", () => {
+  const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
+  const plans = JSON.parse(read('testing/fixtures/plans.json'));
+  const code = ['ts', 'html', 'css'].map((ext) => read(`app/layout/site-footer/site-footer.${ext}`)).join('\n');
+  assert.ok(plans.length > 0);
+  assert.deepEqual(
+    plans.flatMap((p) => [p.id, p.name]).filter((word) => code.toLowerCase().includes(word.toLowerCase())),
+    [],
+  );
+  assert.deepEqual(planLines(code), []);
+});
+
+test("PP_ST02_AC2 the plan settings name none of the tote wall's input keys, labels, help, options or groups", () => {
+  const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
+  const plan = JSON.parse(read('testing/fixtures/tote-wall-plan.json'));
+  const code = ['ts', 'html', 'css'].map((ext) => read(`app/settings/plan-settings.${ext}`)).join('\n');
+  const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Keys and option values as quoted strings (CSS has its own `gap`); words people read as whole words, case as
+  // written ("Size", a group, is not "Custom size").
+  const keys = plan.inputs.flatMap((i) => [i.key, ...(i.options ?? []).map((o) => o.value)]);
+  const texts = [
+    ...plan.inputs.flatMap((i) => [i.label, i.help, ...(i.options ?? []).map((o) => o.label)]),
+    ...plan.groups.map((g) => g.name),
+  ].filter(Boolean);
+  assert.ok(keys.length > 10 && texts.length > 20, 'read the plan');
+  assert.deepEqual(
+    [
+      ...keys.filter((k) => new RegExp(`['"\`]${escape(k)}['"\`]`).test(code)),
+      ...texts.filter((w) => new RegExp(`\\b${escape(w)}\\b`).test(code)),
+    ],
+    [],
+  );
+  assert.deepEqual(planLines(code), []);
 });
 
 test('ST02_AC5 the check itself catches each kind of plan knowledge', () => {

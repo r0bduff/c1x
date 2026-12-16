@@ -1,0 +1,37 @@
+<main class="page-narrow text-page">
+  <header class="text-page-head">
+    <span class="type-label eyebrow">Help</span>
+    <h1 class="display display-xl">Support</h1>
+    <p class="intro">C1X is made and run by one person. Write to me and I will read it.</p>
+  </header>
+
+  <section class="text-page-section" id="contact">
+    <h2>Contact</h2>
+    <ul class="contacts">
+      @for (c of contacts; track c.address) {
+        <li>
+          <a class="address" href="mailto:{{ c.address }}">{{ c.address }}</a>
+          <span>{{ c.purpose }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="text-page-section" id="include">
+    <h2>Helping me help you</h2>
+    <ul>
+      <li>The page address. It holds your plan's settings, so I can see what you saw.</li>
+      <li>Which phone, tablet or computer and browser you used.</li>
+      <li>What you expected, and what happened instead.</li>
+      <li>A photo, if it is about a build or a cut.</li>
+    </ul>
+  </section>
+
+  <section class="text-page-section" id="before-you-cut">
+    <h2>Before you cut</h2>
+    <p>
+      Plans are for guidance. Check every measurement against your own lumber and space, and read the
+      <a routerLink="/legal" fragment="safety">safety notes</a>.
+    </p>
+  </section>
+</main>

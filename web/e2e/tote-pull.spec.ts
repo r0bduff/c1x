@@ -4,7 +4,7 @@
 // model-stage-pull.spec.ts.)
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { swipe } from './helpers';
+import { showView, swipe } from './helpers';
 import wall from '../src/testing/fixtures/tote-wall-default.json';
 
 test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the other viewer specs
@@ -22,7 +22,7 @@ async function open(page: Page, reduced = true) {
   const canvas = page.locator('app-parts-viewer canvas[data-ready]');
   await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toBeVisible();
-  await page.getByRole('button', { name: 'Front', exact: true }).click(); // stops the spin and faces the rack
+  await showView(page, 'Front'); // stops the spin and faces the rack
   await page.waitForTimeout(reduced ? 300 : 2500); // the arrival and the turn to Front finish
   return { canvas, popup: page.getByRole('dialog') };
 }
@@ -58,6 +58,8 @@ test('ST10_AC1 tapping a tote slides it out and shows its name and size', async 
 });
 
 test('ST10_AC2 tapping it again, the close button, Escape or empty space puts it back and closes the pop-up', async ({ page, isMobile }) => {
+  // Six open/close rounds: ~8 s on a PC, but CI's phone runner is ~6x slower and ran out of the 60 s twice (#208).
+  test.slow();
   const { canvas, popup } = await open(page);
   // Asks again each time: a click elsewhere on the page can scroll it.
   const reopen = async () => {
@@ -88,7 +90,7 @@ test('ST10_AC2 tapping it again, the close button, Escape or empty space puts it
   await expect(popup).toBeHidden();
 
   await reopen();
-  await page.getByRole('button', { name: 'Side', exact: true }).click(); // a view change
+  await showView(page, 'Side'); // a view change
   await expect(popup).toBeHidden();
 });
 

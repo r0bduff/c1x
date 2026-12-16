@@ -48,6 +48,27 @@ public class ToteWallFixtureTests
         await AssertFixture("tote-wall-on-the-wall.json", GoldenInputs("TW-GC-13"), expectedBays: 4, expectedRows: 5);
     }
 
+    // EP-Drawings/ST-01: the smallest rack, which DR-GC-02 draws.
+    [Fact]
+    public async Task DrawingsST01_TheOneByOneFixtureIsWhatTheEndpointReturnsForTWGC02()
+    {
+        await AssertFixture("tote-wall-1x1.json", GoldenInputs("TW-GC-02"), expectedBays: 1, expectedRows: 1);
+    }
+
+    // EP-Plan-Page/ST-03: the plan page's answers to a snapped gap, a custom tote the engine can't build, and a build
+    // over the max height (the browser tests serve each for the values that produce it, web/e2e/fixtures.ts).
+    [Theory]
+    [InlineData("TW-GC-07", "tote-wall-gap-snapped.json", "ok")]
+    [InlineData("TW-GC-10", "tote-wall-lip-invalid.json", "invalid")]
+    [InlineData("TW-GC-04", "tote-wall-over-height.json", "ok")]
+    public async Task PlanPageST03_TheRecordedAnswerIsWhatTheEndpointReturns(string id, string fileName, string outcome)
+    {
+        using var app = Factory();
+        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{GoldenInputs(id)}} }""");
+        Assert.Equal(outcome, response.Str("outcome"));
+        await CheckOrRecord(fileName, response);
+    }
+
     [Fact]
     public async Task ST08_ThePlanFixtureIsWhatTheEndpointReturnsForTheToteWall()
     {

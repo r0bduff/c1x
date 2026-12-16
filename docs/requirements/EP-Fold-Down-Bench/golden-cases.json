@@ -1,0 +1,714 @@
+{
+  "epic": "EP-Fold-Down-Bench",
+  "plan": "fold-down-bench@1",
+  "notes": [
+    "All lengths in decimal inches. Every case is proposed: Robert has not signed any of them off. Agents must not change expected values.",
+    "FB-GC-01 to FB-GC-04 were computed by running the concept model (fold-down-bench.js, generate()) with node and copying its output. Nothing was retyped or rounded except foldClearanceAtLatch (4 places; compare within 0.01).",
+    "PLYWOOD THICKNESS: the concept model builds the top from 3/4 plywood at 0.75 in. The engine seeds plywood-3-4 at its real thickness 23/32 in (EP-Plan-Engine CR-23). Every value that depends on it (cut list thickness of P-01, leg length, legs pivot origin Y, foldedDepth, foldedLegBottom, foldClearanceAtLatch) is the concept value and must be recomputed once Robert decides (epic.md Questions).",
+    "Stock ids are the engine's: the concept's ply-3/4 is written plywood-3-4. 2x6 and 2x2 are not seeded yet (ST-01 Req 3).",
+    "Inputs not listed take their defaults: width 48, depth 24, height 36, studSpacing 16, firstStudOffset 4, no freeWallLength, no ceilingHeight. The wall input keys and the too-few-studs code are placeholders until EP-Plan-Engine CR-32 names them.",
+    "Not yet in any case (no concept value to copy): hardware line counts other than lags (pocket screws, top screws, leg hinges, leg braces, latch; their rules are FB-D24), a 24 in stud spacing build, part positions of cross pieces when they do not land on 1/16 in.",
+    "cutList: one entry per part number, role cut. reference: the studs drawn behind the wall. hardwareParts: the lag heads and piano hinge leaves the model draws.",
+    "summary.foldedHeight is the top of the latch block (the highest point, folded or not). foldedLegBottom is the lowest point of the legs when folded. foldedDepth is how far the folded bench stands off the wall.",
+    "summary.boardLengthFeet: 8 in every geometry case, matching the concept model's own shoppingList() (every 2x6, 2x2 and 2x4 bought as 8 ft, one 4 x 8 sheet)."
+  ],
+  "cases": [
+    {
+      "id": "FB-GC-01",
+      "status": "proposed",
+      "tier": "common",
+      "source": "Concept model fold-down-bench.js generate(), run with node on 2026-12-15. Values copied, not retyped.",
+      "description": "Default bench (the concept model's default size): 48 in wide, 24 in top depth, 36 in work height, studs 16 in on centre with the first 4 in from the left end.",
+      "inputs": {
+        "width": "48",
+        "depth": "24",
+        "height": "36"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "studCentres": [
+          4,
+          20,
+          36
+        ],
+        "lagCount": 3,
+        "crossPieceCount": 3,
+        "latchStudCentre": 20,
+        "cutList": [
+          {
+            "partNumber": "L-01",
+            "letter": "A",
+            "name": "Ledger",
+            "stock": "2x6",
+            "qty": 1,
+            "length": 48,
+            "width": 5.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "C-01",
+            "letter": "B",
+            "name": "Cleat",
+            "stock": "2x2",
+            "qty": 1,
+            "length": 48,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "letter": "C",
+            "name": "Top frame rail",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 48,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "letter": "D",
+            "name": "Top frame cross piece",
+            "stock": "2x4",
+            "qty": 3,
+            "length": 17,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-01",
+            "letter": "E",
+            "name": "Top",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 48,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "F",
+            "name": "Leg",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 33.75,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Leg stretcher",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 38,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "H",
+            "name": "Latch block",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 5,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "W-01",
+            "stock": "stud",
+            "qty": 3
+          }
+        ],
+        "hardwareParts": {
+          "lagHeads": 3,
+          "pianoHingeLength": 46,
+          "pianoHingeLeaves": 2
+        },
+        "summary": {
+          "overallWidth": 48,
+          "overallDepth": 25.5,
+          "workingHeight": 36,
+          "foldedDepth": 7.25,
+          "foldedHeight": 62,
+          "foldedLegBottom": 22,
+          "lagCount": 3,
+          "boardLengthFeet": 8
+        },
+        "extentUnfolded": [
+          48,
+          62,
+          25.5
+        ],
+        "pivots": [
+          {
+            "id": "top",
+            "axis": "x",
+            "origin": [
+              0,
+              36,
+              1.5
+            ],
+            "foldedAngle": -90
+          },
+          {
+            "id": "legs",
+            "parent": "top",
+            "axis": "x",
+            "origin": [
+              0,
+              33.75,
+              21.25
+            ],
+            "foldedAngle": 90
+          }
+        ],
+        "foldClearanceAtLatch": 0.3948
+      }
+    },
+    {
+      "id": "FB-GC-02",
+      "status": "proposed",
+      "tier": "common",
+      "source": "Concept model fold-down-bench.js generate(), run with node on 2026-12-15. Values copied, not retyped.",
+      "description": "The concept model's second size: 72 in wide, 24 in deep, 38 in high.",
+      "inputs": {
+        "width": "72",
+        "depth": "24",
+        "height": "38"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "studCentres": [
+          4,
+          20,
+          36,
+          52,
+          68
+        ],
+        "lagCount": 5,
+        "crossPieceCount": 4,
+        "latchStudCentre": 36,
+        "cutList": [
+          {
+            "partNumber": "L-01",
+            "letter": "A",
+            "name": "Ledger",
+            "stock": "2x6",
+            "qty": 1,
+            "length": 72,
+            "width": 5.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "C-01",
+            "letter": "B",
+            "name": "Cleat",
+            "stock": "2x2",
+            "qty": 1,
+            "length": 72,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "letter": "C",
+            "name": "Top frame rail",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 72,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "letter": "D",
+            "name": "Top frame cross piece",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 17,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-01",
+            "letter": "E",
+            "name": "Top",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 72,
+            "width": 24,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "F",
+            "name": "Leg",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 35.75,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Leg stretcher",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 62,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "H",
+            "name": "Latch block",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 5,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "W-01",
+            "stock": "stud",
+            "qty": 5
+          }
+        ],
+        "hardwareParts": {
+          "lagHeads": 5,
+          "pianoHingeLength": 70,
+          "pianoHingeLeaves": 2
+        },
+        "summary": {
+          "overallWidth": 72,
+          "overallDepth": 25.5,
+          "workingHeight": 38,
+          "foldedDepth": 7.25,
+          "foldedHeight": 64,
+          "foldedLegBottom": 22,
+          "lagCount": 5,
+          "boardLengthFeet": 8
+        },
+        "extentUnfolded": [
+          72,
+          64,
+          25.5
+        ],
+        "pivots": [
+          {
+            "id": "top",
+            "axis": "x",
+            "origin": [
+              0,
+              38,
+              1.5
+            ],
+            "foldedAngle": -90
+          },
+          {
+            "id": "legs",
+            "parent": "top",
+            "axis": "x",
+            "origin": [
+              0,
+              35.75,
+              21.25
+            ],
+            "foldedAngle": 90
+          }
+        ],
+        "foldClearanceAtLatch": 0.3948
+      }
+    },
+    {
+      "id": "FB-GC-03",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "Concept model fold-down-bench.js generate(), run with node on 2026-12-15. Values copied, not retyped.",
+      "description": "Smallest bench the inputs allow: 36 x 18, 30 in high. Lands on exactly 2 studs.",
+      "inputs": {
+        "width": "36",
+        "depth": "18",
+        "height": "30"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "studCentres": [
+          4,
+          20
+        ],
+        "lagCount": 2,
+        "crossPieceCount": 3,
+        "latchStudCentre": 20,
+        "cutList": [
+          {
+            "partNumber": "L-01",
+            "letter": "A",
+            "name": "Ledger",
+            "stock": "2x6",
+            "qty": 1,
+            "length": 36,
+            "width": 5.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "C-01",
+            "letter": "B",
+            "name": "Cleat",
+            "stock": "2x2",
+            "qty": 1,
+            "length": 36,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "letter": "C",
+            "name": "Top frame rail",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 36,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "letter": "D",
+            "name": "Top frame cross piece",
+            "stock": "2x4",
+            "qty": 3,
+            "length": 11,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-01",
+            "letter": "E",
+            "name": "Top",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 36,
+            "width": 18,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "F",
+            "name": "Leg",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 27.75,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Leg stretcher",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 26,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "H",
+            "name": "Latch block",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 5,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "W-01",
+            "stock": "stud",
+            "qty": 2
+          }
+        ],
+        "hardwareParts": {
+          "lagHeads": 2,
+          "pianoHingeLength": 34,
+          "pianoHingeLeaves": 2
+        },
+        "summary": {
+          "overallWidth": 36,
+          "overallDepth": 19.5,
+          "workingHeight": 30,
+          "foldedDepth": 7.25,
+          "foldedHeight": 50,
+          "foldedLegBottom": 16,
+          "lagCount": 2,
+          "boardLengthFeet": 8
+        },
+        "extentUnfolded": [
+          36,
+          50,
+          19.5
+        ],
+        "pivots": [
+          {
+            "id": "top",
+            "axis": "x",
+            "origin": [
+              0,
+              30,
+              1.5
+            ],
+            "foldedAngle": -90
+          },
+          {
+            "id": "legs",
+            "parent": "top",
+            "axis": "x",
+            "origin": [
+              0,
+              27.75,
+              15.25
+            ],
+            "foldedAngle": 90
+          }
+        ],
+        "foldClearanceAtLatch": 0.3599
+      }
+    },
+    {
+      "id": "FB-GC-04",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "Concept model fold-down-bench.js generate(), run with node on 2026-12-15. Values copied, not retyped.",
+      "description": "Largest bench the inputs allow: 96 x 30, 42 in high. The ledger, rails and top each use a full 8 ft board or sheet length.",
+      "inputs": {
+        "width": "96",
+        "depth": "30",
+        "height": "42"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "studCentres": [
+          4,
+          20,
+          36,
+          52,
+          68,
+          84
+        ],
+        "lagCount": 6,
+        "crossPieceCount": 5,
+        "latchStudCentre": 52,
+        "cutList": [
+          {
+            "partNumber": "L-01",
+            "letter": "A",
+            "name": "Ledger",
+            "stock": "2x6",
+            "qty": 1,
+            "length": 96,
+            "width": 5.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "C-01",
+            "letter": "B",
+            "name": "Cleat",
+            "stock": "2x2",
+            "qty": 1,
+            "length": 96,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "R-01",
+            "letter": "C",
+            "name": "Top frame rail",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 96,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "X-01",
+            "letter": "D",
+            "name": "Top frame cross piece",
+            "stock": "2x4",
+            "qty": 5,
+            "length": 23,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-01",
+            "letter": "E",
+            "name": "Top",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 96,
+            "width": 30,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "F",
+            "name": "Leg",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 39.75,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Leg stretcher",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 86,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "H",
+            "name": "Latch block",
+            "stock": "2x4",
+            "qty": 1,
+            "length": 5,
+            "width": 3.5,
+            "thickness": 1.5
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "W-01",
+            "stock": "stud",
+            "qty": 6
+          }
+        ],
+        "hardwareParts": {
+          "lagHeads": 6,
+          "pianoHingeLength": 94,
+          "pianoHingeLeaves": 2
+        },
+        "summary": {
+          "overallWidth": 96,
+          "overallDepth": 31.5,
+          "workingHeight": 42,
+          "foldedDepth": 7.25,
+          "foldedHeight": 74,
+          "foldedLegBottom": 28,
+          "lagCount": 6,
+          "boardLengthFeet": 8
+        },
+        "extentUnfolded": [
+          96,
+          74,
+          31.5
+        ],
+        "pivots": [
+          {
+            "id": "top",
+            "axis": "x",
+            "origin": [
+              0,
+              42,
+              1.5
+            ],
+            "foldedAngle": -90
+          },
+          {
+            "id": "legs",
+            "parent": "top",
+            "axis": "x",
+            "origin": [
+              0,
+              39.75,
+              27.25
+            ],
+            "foldedAngle": 90
+          }
+        ],
+        "foldClearanceAtLatch": 0.4157
+      }
+    },
+    {
+      "id": "FB-GC-05",
+      "status": "proposed",
+      "tier": "common",
+      "source": "Rule case: the outcome follows ST-01 Req 6 (shared wall check). No concept values; the concept model only draws studs at 16 in from 4 in.",
+      "description": "Only one stud behind the bench: 36 in wide, studs 24 in on centre, first stud 20 in from the left end (the next would be at 44 in, past the end).",
+      "inputs": {
+        "width": "36",
+        "studSpacing": "24",
+        "firstStudOffset": "20"
+      },
+      "expected": {
+        "outcome": "invalid",
+        "validation": [
+          {
+            "severity": "error",
+            "code": "<TOO_FEW_STUDS>",
+            "inputKey": "<per EP-Plan-Engine wall inputs>"
+          }
+        ],
+        "studCentres": [
+          20
+        ]
+      }
+    },
+    {
+      "id": "FB-GC-06",
+      "status": "proposed",
+      "tier": "common",
+      "source": "Rule case: the default bench (FB-GC-01, folded height 62 from the concept model) under a 60 in ceiling. Outcome follows ST-01 Req 6.",
+      "description": "Folded top and latch block reach 62 in; the ceiling is 60 in, so the bench cannot fold up.",
+      "inputs": {
+        "ceilingHeight": "60"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "CEILING_EXCEEDED",
+            "inputKey": "ceilingHeight"
+          }
+        ]
+      }
+    },
+    {
+      "id": "FB-GC-07",
+      "status": "proposed",
+      "tier": "common",
+      "source": "Rule case: the default bench (48 in wide) on 40 in of free wall. Outcome follows ST-01 Req 6.",
+      "description": "Bench wider than the free wall the user entered.",
+      "inputs": {
+        "freeWallLength": "40"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "WIDTH_EXCEEDED",
+            "inputKey": "freeWallLength"
+          }
+        ]
+      }
+    }
+  ]
+}

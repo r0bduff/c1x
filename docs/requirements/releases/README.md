@@ -4,7 +4,7 @@ How C1X versions, tests and ships releases. Decisions behind it: [EP-Release-Pip
 
 ## Version numbers
 
-`MAJOR.MINOR.PATCH`, in the 0.x range until **1.0.0**: the first release where the public can configure the tote wall, see it in 3D and follow its build guide.
+`MAJOR.MINOR.PATCH`, in the 0.x range until **1.0.0**: the launch release, where every launch plan is live and the paid ones are on sale (Robert, 2026-12-14: all 14 plans in 1.0; the tote wall stays free). Work planned after 1.0 is listed in the epics that hold it ([EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md) build records, [EP-Cut-Optimizer](../EP-Cut-Optimizer/epic.md) full optimizer).
 
 | Change | Bump | Example |
 |---|---|---|
@@ -92,7 +92,7 @@ main ─────────────────────────
 | Version | Status | Scope |
 |---|---|---|
 | [0.3.1](REL-0.3.1.md) | Released | Build/review loop: parallel builders, tiered reviews, scoped checks (tooling only) |
-| [0.4.0](REL-0.4.0.md) | Planned | EP-Configurator (adjust a plan; home page showcase) |
+| [0.4.0](REL-0.4.0.md) | Approved | Plan page you can adjust and share, new Home, Plans, About, Support and Legal pages, front drawing, www.cutonce.build |
 | [0.3.0](REL-0.3.0.md) | Released | First UAT release; EP-Tote-Wall + EP-Model-Viewer (default tote wall from the backend) |
 | [0.2.0](REL-0.2.0.md) | Released | EP-Release-Pipeline |
 | [0.1.0](REL-0.1.0.md) | Released | Walking skeleton; EP-Plan-Engine |

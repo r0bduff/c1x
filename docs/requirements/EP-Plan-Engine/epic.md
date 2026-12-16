@@ -52,11 +52,27 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-10](CR-10_Showcase-presets.md) | Plans can name a few showcase builds (→ ST-05, ST-08), for release 0.3.0 | Back end | Ready |
 | [CR-11](CR-11_Overall-extent.md) | The result says how big the whole build really is (→ ST-03, ST-08), for release 0.3.0 | Back end | Ready |
 | [CR-12](CR-12_Tote-wall-extent-check.md) | The default tote wall's overall size is checked against its summary (→ CR-11), follow-up from #41, release not set | Back end | Backlog |
-| [CR-13](CR-13_Feet-and-inches.md) | Big sizes and board lengths read in feet and inches (→ ST-02, ST-03, ST-08, CR-09, CR-11), for release 0.4.0 | Back end | Proposed |
+| [CR-13](CR-13_Feet-and-inches.md) | Board lengths read in feet and inches (→ ST-02, ST-03, ST-08, CR-09), for release 0.4.0 | Back end | Proposed |
+| [CR-15](CR-15_Plans-declare-drawing-views.md) | Plans declare the views they can be drawn in (→ ST-05, ST-08), for release 0.4.0 | Back end | Proposed |
 | [CR-16](CR-16_Checks-list-with-passes.md) | The result lists every check, passed or not (→ ST-03, ST-05, ST-06, ST-08), for release 0.4.0 | Back end | Proposed |
 | [CR-17](CR-17_Plan-cards-and-coming-plans.md) | The plans list has what the cards need (→ ST-05, ST-08), for release 0.4.0 | Back end | Proposed |
 | [CR-18](CR-18_Typed-fractions-accepted.md) | Typed fractions are accepted (→ ST-04), for release 0.4.0 | Back end | Proposed |
 | [CR-19](CR-19_Collapsed-input-groups.md) | A plan can mark an input group as "More options" (→ ST-04, ST-08), for release 0.4.0 | Back end | Proposed |
+| [CR-20](CR-20_Unreleased-plans-stay-on-the-server.md) | Unreleased plans stay on the server (→ ST-05, ST-08, CR-17, CR-24), for release 0.5.0 | Back end | Backlog |
+| [CR-21](CR-21_Build-steps-in-phases-with-text.md) | Build steps in phases, with words (→ ST-03, ST-05, ST-08), for release 0.5.0 | Back end | Backlog |
+| [CR-22](CR-22_Part-letters.md) | Every part a builder makes has a letter (→ ST-03, ST-05), for release 0.5.0 | Back end | Backlog |
+| [CR-23](CR-23_Sheet-goods.md) | Plywood and other sheets as stock (→ ST-07), for release 0.5.0 | Back end | Backlog |
+| [CR-24](CR-24_Live-plans-only-with-card-facts.md) | The plans list holds only live plans, with the facts the cards show (→ CR-17), for release 0.4.0 | Back end | Backlog |
+| [CR-25](CR-25_Shopping-list-prices-and-store-links.md) | Shopping list with prices in cents and Home Depot / Lowe's links (→ ST-07, ST-08), for release 0.5.0 | Back end | Backlog |
+| [CR-26](CR-26_Size-panel-data-common-sizes-and-one-tap-fixes.md) | Common sizes and one-tap fixes on checks (→ CR-10, CR-16, ST-05, ST-08), for release 0.5.0 | Back end | Backlog |
+| [CR-27](CR-27_Plan-content-for-the-plan-and-build-pages.md) | Plan content: glance facts, short name, assembly notes, tools, finishing, questions (→ ST-05, ST-08, CR-21), for release 0.6.0 | Back end | Backlog |
+| [CR-28](CR-28_Story-stick-marks.md) | Story stick marks (→ ST-05, ST-08), moved after 1.0 (Robert, 2026-12-15) | Back end | Backlog |
+| [CR-29](CR-29_Angled-cuts.md) | Angled cuts: bevels along and across a board (→ ST-03, CR-A), for release 0.6.0 | Back end | Backlog |
+| [CR-30](CR-30_Hardware-round-parts-and-context.md) | Hardware, round reference parts and context parts (→ ST-03, CR-11), for release 0.6.0 | Back end | Backlog |
+| [CR-31](CR-31_Moving-parts.md) | Moving parts: pivots and slides (→ ST-03), for release 0.6.0 | Back end | Backlog |
+| [CR-32](CR-32_Wall-inputs-and-anchoring.md) | Wall inputs, the anchoring step and the wall-hung notice (→ ST-06, CR-21), for release 0.6.0 | Back end | Backlog |
+| [CR-33](CR-33_Prices-with-cents-and-first-build-pricing.md) | Prices with cents, first-build pricing and the buy panel's facts (→ CR-24), for release 0.7.0 | Back end | Backlog |
+| [CR-34](CR-34_Catalogue-facts-for-any-plan.md) | Catalogue facts written out for any plan's choices (→ ST-07, ST-08; #213), for release 0.5.0 | Back end | Backlog |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

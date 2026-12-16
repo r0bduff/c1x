@@ -214,6 +214,27 @@ export interface components {
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
+        CheckDto: {
+            code: string;
+            status: components["schemas"]["CheckStatus"];
+            title: string;
+            detail: null | string;
+            inputKey: null | string;
+            view: null | string;
+            limit: null | components["schemas"]["CheckLimitDto"];
+            values: {
+                [key: string]: number;
+            };
+        };
+        CheckLimitDto: {
+            axis: components["schemas"]["Axis"];
+            /** Format: double */
+            value: number;
+            valueText: string;
+            label: string;
+        };
+        /** @enum {string} */
+        CheckStatus: "ok" | "warn" | "fail";
         ChoiceOptionDto: {
             value: string;
             label: string;
@@ -240,8 +261,12 @@ export interface components {
             inputs: {
                 [key: string]: string;
             };
+            inputText: {
+                [key: string]: string;
+            };
             notices: components["schemas"]["InputNoticeDto"][];
             validation: components["schemas"]["ValidationMessageDto"][];
+            checks: components["schemas"]["CheckDto"][];
             reference: components["schemas"]["ReferenceSnapshotDto"];
             parts: components["schemas"]["PartDto"][];
             hardware: components["schemas"]["HardwareItemDto"][];
@@ -403,6 +428,10 @@ export interface components {
             help: null | string;
             visibleWhen: null | components["schemas"]["VisibleWhenDto"];
         };
+        InputGroupDto: {
+            name: string;
+            collapsed: boolean;
+        };
         InputNoticeDto: {
             inputKey: string;
             kind: components["schemas"]["InputNoticeKind"];
@@ -453,6 +482,8 @@ export interface components {
         PartRole: "cut" | "reference";
         /** @enum {string} */
         PlanAccess: "free" | "paid";
+        /** @enum {string} */
+        PlanArea: "garage-and-home" | "workshop" | "garden-and-yard";
         PlanDetailDto: {
             id: string;
             /** Format: int32 */
@@ -461,15 +492,26 @@ export interface components {
             status: components["schemas"]["PlanStatus"];
             access: components["schemas"]["PlanAccess"];
             category: string;
+            summary: string;
+            area: components["schemas"]["PlanArea"];
+            /** Format: int32 */
+            price: null | number;
+            skill: components["schemas"]["PlanSkill"];
+            skillText: string;
+            time: string;
             inputs: components["schemas"]["InputDto"][];
+            groups: components["schemas"]["InputGroupDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
             showcase: components["schemas"]["ShowcasePresetDto"][];
+            views: components["schemas"]["PlanViewDto"][];
         };
         PlanRefDto: {
             id: string;
             /** Format: int32 */
             version: number;
         };
+        /** @enum {string} */
+        PlanSkill: "beginner" | "beginner-plus" | "intermediate";
         /** @enum {string} */
         PlanStatus: "live" | "coming";
         PlanSummaryDto: {
@@ -480,6 +522,20 @@ export interface components {
             status: components["schemas"]["PlanStatus"];
             access: components["schemas"]["PlanAccess"];
             category: string;
+            summary: string;
+            area: components["schemas"]["PlanArea"];
+            /** Format: int32 */
+            price: null | number;
+            skill: components["schemas"]["PlanSkill"];
+            skillText: string;
+            time: string;
+        };
+        PlanViewDto: {
+            id: string;
+            title: string;
+            direction: components["schemas"]["ViewDirection"];
+            showReference: boolean;
+            heightMarks: null | components["schemas"]["ViewHeightMarksDto"];
         };
         ProblemDetails: {
             type?: null | string;
@@ -528,6 +584,7 @@ export interface components {
             /** Format: double */
             value: number;
             unit: components["schemas"]["SummaryUnit"];
+            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
             text: string;
         };
         SummaryCellDtoTextCellDto: {
@@ -544,6 +601,7 @@ export interface components {
             /** Format: double */
             value: number;
             unit: components["schemas"]["SummaryUnit"];
+            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
             text: string;
             key: string;
             label: string;
@@ -622,6 +680,12 @@ export interface components {
             y: number;
             /** Format: double */
             z: number;
+        };
+        /** @enum {string} */
+        ViewDirection: "front" | "back" | "left" | "right";
+        ViewHeightMarksDto: {
+            table: string;
+            column: string;
         };
         VisibleWhenDto: {
             key: string;

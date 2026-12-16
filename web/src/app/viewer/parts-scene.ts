@@ -8,17 +8,28 @@ import type { Extent, Part } from '../api/models';
 import { Dimension, FOV, cameraDistance, dimensionLines } from './framing';
 import { ModelStage } from './model-stage';
 import { Look, createLook } from './part-shapes';
-import { ViewerMode, ViewerPreset } from './viewer-types';
+import { ViewerLimit, ViewerMode, ViewerPreset } from './viewer-types';
 
 // three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
 const COLORS = {
   dimension: 0xf47a3c, // --orange
   gridMajor: 0xd9d7d0, // --hairline
   gridMinor: 0xe8e6e0,
+  limit: 0x55575b, // --graphite: a limit edge that fits
+  failed: 0xe8192c, // --cut-red: a limit edge (and the plane) that doesn't
 };
+const LIMIT_PLANE_OPACITY = 0.07; // a faint tint (ST-08)
+const LIMIT_EASE = 0.15; // per frame, like the model's own easing
+type LimitAxis = 'x' | 'y';
+const LIMIT_AXES: LimitAxis[] = ['x', 'y'];
 
 const AUTO_SPIN = 0.18; // radians per second
 const START_ANGLE = -0.5;
+// The hero (EP-Home-and-About/ST-04) sways around the three-quarter front view instead of spinning, and a drag or the
+// scroll can turn it only this far either way, so the front and the handle on the right edge stay in view.
+const SWAY = 0.25; // radians either side of the start angle
+const SWAY_RATE = 0.5; // radians per second of the sway's own cycle
+const TURN_LIMIT = 0.6; // radians either side, from drags and scrolling together
 const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2 };
 const DIMENSIONS: Dimension[] = ['width', 'height', 'depth'];
 // Which dimension lines each view shows (ST-09): the ones that lie across the view, not along the line of sight.
@@ -43,21 +54,35 @@ export interface PartsScene {
    */
   setParts(parts: Part[], extent: Extent | null): void;
   setView(preset: ViewerPreset): void;
+  /** The size limits to draw as a box behind the model (ST-08); none (or only depth) clears it. */
+  setLimits(limits: ViewerLimit[]): void;
+  /** `still` mode: the finished build as a PNG data URL, drawn once at the 3D view. Call it before `dispose`. */
+  snapshot(): string;
   /** Sideways shift in inches (home desktop: 48, phones: 0). Eases into place. */
   setOffsetX(inches: number): void;
   /** Scale the model away (true) or back (false), e.g. when the home switcher shows a plan that isn't ready. */
   setHidden(hidden: boolean): void;
   /** Slides whatever is pulled out back in (the page closing its pop-up). */
   putBack(): void;
+  /** An element kept on the build's right edge at mid-height as it turns and resizes (the home page's resize handle). */
+  setFollow(element: HTMLElement | null): void;
+  /** Holds the hero's sway still (the handle is hovered, focused or being dragged). */
+  setPaused(paused: boolean): void;
+  /** The build's right edge at mid-height and the build's width on screen, in canvas pixels; null with nothing drawn. */
+  edge(): { x: number; y: number; width: number } | null;
   /** Where the part is on screen, in canvas pixels, or null when it isn't drawn. For browser tests. */
   screenPointOf(id: string): { x: number; y: number } | null;
   dispose(): void;
 }
 
-/** What the page shows for a tapped container (ST-10): the scene moves `popup`, and `picked` says which part (null: none). */
+/**
+ * What the page shows for a tapped container (ST-10): the scene moves `popup`, and `picked` says which part (null: none).
+ * `lost` hears that the browser took the drawing surface away (the page then shows what it shows without 3D).
+ */
 export interface TapTarget {
   popup: HTMLElement;
   picked(id: string | null): void;
+  lost(): void;
 }
 
 /** A touch or click that moves less than this many px is a tap; more is a drag (ST-10). */
@@ -67,14 +92,18 @@ const TAP_SLOP = 10;
  * `labels` are the page elements holding each dimension's text; the scene only moves them onto their lines.
  * The home hero draws just the width line; the configurator draws all three, by view (ST-09, MV-D14).
  * In `drag` mode a tap on a container slides it out and `tap.picked` hears about it (ST-10); the hero has no taps.
+ * `limitLabels` hold the text of the width (x) and height (y) limits, moved onto their edges (ST-08).
  */
 export function createPartsScene(
   canvas: HTMLCanvasElement,
   mode: ViewerMode,
   labels: Record<Dimension, HTMLElement>,
   tap: TapTarget,
+  limitLabels: Record<LimitAxis, HTMLElement>,
 ): PartsScene {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = mode === 'still';
+  // A still lands its build in one frame, whatever the person's motion setting.
+  const reduced = still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
@@ -100,7 +129,7 @@ export function createPartsScene(
   // The orange dimension lines just outside the build, each with end ticks: three segments of two points and
   // four tick points, moved as the framing eases.
   let view: ViewerPreset = 'iso';
-  const shows = (d: Dimension) => (mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
+  const shows = (d: Dimension) => (still ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
   const lines = {} as Record<Dimension, DrawnLine>;
   for (const d of DIMENSIONS) {
     const points = new THREE.BufferAttribute(new Float32Array(18), 3);
@@ -110,6 +139,88 @@ export function createPartsScene(
     model.add(object);
     lines[d] = { points, geometry, object, middle: new THREE.Vector3() };
   }
+
+  // The limit box (ST-08): a faint plane at the back of the build with dashed edges at the width and height limits,
+  // built the first time a limit arrives so a plan with none runs none of this. `shown` is each limit's value as drawn:
+  // it eases to the engine's value (a new one appears at once).
+  let limits: (ViewerLimit & { axis: LimitAxis })[] = [];
+  const shown: Partial<Record<LimitAxis, number>> = {};
+  let box: { group: THREE.Group; plane: THREE.Mesh; edges: Record<LimitAxis, THREE.LineSegments> } | undefined;
+
+  function buildBox() {
+    const group = new THREE.Group();
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: LIMIT_PLANE_OPACITY, depthWrite: false, side: THREE.DoubleSide }),
+    );
+    group.add(plane);
+    const edge = (count: number) => {
+      const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+      // Drawn over the build, not hidden by it: an edge crossing the model is the point (ST-08).
+      const line = new THREE.LineSegments(geometry, new THREE.LineDashedMaterial({ dashSize: 3, gapSize: 2, depthTest: false }));
+      line.renderOrder = 1;
+      line.frustumCulled = false; // its bounds are never recomputed as it moves
+      group.add(line);
+      return line;
+    };
+    model.add(group);
+    return { group, plane, edges: { x: edge(4), y: edge(2) } };
+  }
+
+  function setLimits(next: ViewerLimit[]): void {
+    limits = next.filter((l): l is ViewerLimit & { axis: LimitAxis } => l.axis !== 'z');
+    for (const a of LIMIT_AXES) {
+      const value = limits.find((l) => l.axis === a)?.value;
+      if (value === undefined) delete shown[a];
+      else if (reduced || shown[a] === undefined) shown[a] = value;
+    }
+    place();
+  }
+
+  function easeLimits(): void {
+    for (const l of limits) {
+      const now = shown[l.axis] ?? l.value;
+      shown[l.axis] = Math.abs(l.value - now) < 0.01 ? l.value : now + (l.value - now) * LIMIT_EASE;
+    }
+  }
+
+  function placeLimits(): void {
+    const f = stage.framing;
+    for (const a of LIMIT_AXES) limitLabels[a].style.visibility = 'hidden'; // placeLimitLabels shows the ones in view
+    if (!f || limits.length === 0) {
+      if (box) box.group.visible = false; // no box is built for a plan with no limits
+      return;
+    }
+    box ??= buildBox();
+    const left = f.centre.x - (shown.x ?? f.max.x - f.min.x) / 2;
+    const right = f.centre.x + (shown.x ?? f.max.x - f.min.x) / 2;
+    const bottom = f.min.y;
+    const top = shown.y ?? f.max.y;
+    const z = f.min.z;
+    const failed = (a: LimitAxis) => limits.some((l) => l.axis === a && l.failed);
+    const edgeColour = (a: LimitAxis) => (failed(a) ? COLORS.failed : COLORS.limit);
+
+    box.group.visible = true;
+    box.plane.position.set((left + right) / 2, (bottom + top) / 2, z);
+    box.plane.scale.set(right - left, top - bottom, 1);
+    (box.plane.material as THREE.MeshBasicMaterial).color.set(failed('x') || failed('y') ? COLORS.failed : COLORS.dimension);
+    const set = (line: THREE.LineSegments, points: number[][]) => {
+      const position = line.geometry.getAttribute('position') as THREE.BufferAttribute;
+      points.forEach((p, i) => position.setXYZ(i, p[0], p[1], z));
+      position.needsUpdate = true;
+      line.computeLineDistances(); // a dashed line needs its lengths to know where the gaps go
+    };
+    set(box.edges.x, [[left, bottom], [left, top], [right, bottom], [right, top]]);
+    set(box.edges.y, [[left, top], [right, top]]);
+    for (const a of LIMIT_AXES) {
+      box.edges[a].visible = shown[a] !== undefined;
+      (box.edges[a].material as THREE.LineDashedMaterial).color.set(edgeColour(a));
+    }
+    // Where each label sits: the height's at the middle of its top edge, the width's halfway up its right edge.
+    limitAt.x.set(right, (bottom + top) / 2, z);
+    limitAt.y.set((left + right) / 2, top, z);
+  }
+  const limitAt: Record<LimitAxis, THREE.Vector3> = { x: new THREE.Vector3(), y: new THREE.Vector3() };
 
   function setParts(list: Part[], extent: Extent | null): void {
     pulledId = null; // the stage's new parts start in place; the page closes its pop-up itself
@@ -131,6 +242,7 @@ export function createPartsScene(
       lines[d].points.needsUpdate = true;
       lines[d].middle.set((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
     }
+    placeLimits();
     if (!f) return;
     model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
     // Pull back far enough to keep the whole build in frame at any aspect ratio (narrow screens pull back).
@@ -162,9 +274,13 @@ export function createPartsScene(
   let offsetX = 0;
   let targetScale = 1;
 
+  const turn = (by: number) => {
+    extra += by;
+    if (mode === 'hero') extra = Math.min(Math.max(extra, -TURN_LIMIT), TURN_LIMIT);
+  };
   const onScroll = () => {
     const y = window.scrollY;
-    if (lastScrollY !== null) extra += (y - lastScrollY) * 0.006;
+    if (lastScrollY !== null && !reduced) turn((y - lastScrollY) * 0.006); // reduced motion: no scroll-turning
     lastScrollY = y;
   };
   // Tapping (ST-10): a tap on a container slides it out; tapping it again, or anything else, slides it back.
@@ -238,7 +354,7 @@ export function createPartsScene(
     }
     // Once it has gone past the slop it is a drag, even if it ends back where it began.
     if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) >= TAP_SLOP) downAt = null;
-    extra += (e.clientX - dragX) * 0.01;
+    turn((e.clientX - dragX) * 0.01);
     dragX = e.clientX;
     idleUntil = performance.now() + 3000;
   };
@@ -265,17 +381,30 @@ export function createPartsScene(
   }
 
   // pan-y: on phones a vertical swipe still scrolls the page; only sideways drags turn the model.
-  canvas.style.touchAction = 'pan-y';
-  canvas.style.cursor = 'grab';
-  canvas.addEventListener('pointerdown', onDown);
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onRelease);
-  canvas.addEventListener('pointercancel', onUp); // the browser took the touch to scroll the page: not a tap
-  canvas.addEventListener('pointerleave', onLeave);
+  // A still takes no input at all, so none of this is set up for it.
+  if (!still) {
+    canvas.style.touchAction = 'pan-y';
+    canvas.style.cursor = 'grab';
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onRelease);
+    canvas.addEventListener('pointercancel', onUp); // the browser took the touch to scroll the page: not a tap
+    canvas.addEventListener('pointerleave', onLeave);
+  }
   if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Skip rendering while off-screen.
+  // The browser took the drawing surface away: the page shows its no-3D picture instead.
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    tap.lost();
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+
+  // Skip rendering while off-screen or in a hidden tab.
   let visible = true;
+  let paused = false;
+  let phase = 0; // the hero's sway: advances only while it is moving, so it resumes where it left off
+  let follow: HTMLElement | null = null;
   const intersectionObserver = new IntersectionObserver(
     ([entry]) => (visible = entry.isIntersecting),
   );
@@ -288,22 +417,51 @@ export function createPartsScene(
     frame = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    if (!visible) return;
+    if (!visible || document.hidden) return;
 
     stage.tick(now);
+    easeLimits();
     place();
 
-    const spinning = mode === 'hero' ? !dragging && now > idleUntil : !touched;
-    if (!reduced && spinning) angle += dt * AUTO_SPIN;
+    let target = angle + extra;
+    if (mode === 'hero') {
+      if (!reduced && !paused && !dragging && now > idleUntil) phase += dt * SWAY_RATE;
+      if (!reduced) target += SWAY * Math.sin(phase);
+    } else if (!reduced && !touched) angle += dt * AUTO_SPIN;
     // Reduced motion lands every move at once, like the scale below; the easing is per frame, so on a slow
     // (software) renderer it would keep the picture changing for seconds after the model is up.
-    rig.rotation.y = reduced ? angle + extra : rig.rotation.y + (angle + extra - rig.rotation.y) * 0.08;
+    rig.rotation.y = reduced ? target : rig.rotation.y + (target - rig.rotation.y) * 0.08;
     rig.position.x = reduced ? offsetX : rig.position.x + (offsetX - rig.position.x) * 0.1;
     const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
     rig.scale.setScalar(Math.max(scale, 0.001));
     renderer.render(scene, camera);
     placeLabels();
     placePopup();
+    placeFollow();
+  }
+
+  // The build's right edge at mid-height on its front face, and its width across the front, on screen. The handle
+  // sits on the first and a drag counts steps in the second.
+  const edgeAt = new THREE.Vector3();
+  function screenOf(x: number, y: number, z: number): { x: number; y: number } {
+    model.localToWorld(edgeAt.set(x, y, z));
+    edgeAt.project(camera);
+    return { x: ((edgeAt.x + 1) / 2) * canvas.clientWidth, y: ((1 - edgeAt.y) / 2) * canvas.clientHeight };
+  }
+  function edge(): { x: number; y: number; width: number } | null {
+    const f = stage.framing;
+    if (!f) return null;
+    camera.updateMatrixWorld();
+    const y = (f.min.y + f.max.y) / 2;
+    const right = screenOf(f.max.x, y, f.max.z);
+    const left = screenOf(f.min.x, y, f.max.z);
+    return { x: right.x, y: right.y, width: Math.abs(right.x - left.x) };
+  }
+  function placeFollow(): void {
+    const at = follow && edge();
+    if (!follow || !at) return;
+    follow.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)`;
+    follow.style.opacity = String(rig.scale.x); // fades with the model, like the labels
   }
 
   // Each label is centred on its line's middle on screen, so it follows the model as it spins and always
@@ -332,25 +490,56 @@ export function createPartsScene(
       const behind = mode === 'drag' && raycaster.intersectObjects(blockers, false).length > 0;
       label.style.visibility = behind ? 'hidden' : 'visible';
       if (behind) continue;
-      onScreen.copy(world).project(camera);
-      const halfW = label.offsetWidth / 2;
-      const halfH = label.offsetHeight / 2;
-      const x = Math.min(Math.max(((onScreen.x + 1) / 2) * canvas.clientWidth, halfW), canvas.clientWidth - halfW);
-      const y = Math.min(Math.max(((1 - onScreen.y) / 2) * canvas.clientHeight, halfH), canvas.clientHeight - halfH);
-      label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-      label.style.opacity = String(rig.scale.x); // fades with the model when it's scaled away
+      putLabel(label, world);
+    }
+    placeLimitLabels();
+  }
+
+  // The label centred on a point in the world, kept inside the canvas, and faded with the model.
+  function putLabel(label: HTMLElement, at: THREE.Vector3): void {
+    onScreen.copy(at).project(camera);
+    const halfW = label.offsetWidth / 2;
+    const halfH = label.offsetHeight / 2;
+    const x = Math.min(Math.max(((onScreen.x + 1) / 2) * canvas.clientWidth, halfW), canvas.clientWidth - halfW);
+    const y = Math.min(Math.max(((1 - onScreen.y) / 2) * canvas.clientHeight, halfH), canvas.clientHeight - halfH);
+    label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    label.style.opacity = String(rig.scale.x); // fades with the model when it's scaled away
+  }
+
+  // The limit labels (ST-08) sit on their edges and show whenever their limit is drawn. The edges are behind the build,
+  // so unlike the dimension labels they aren't hidden when the model is in front (they carry their own backing).
+  function placeLimitLabels(): void {
+    if (!box?.group.visible) return;
+    for (const a of LIMIT_AXES) {
+      if (shown[a] === undefined) continue;
+      limitLabels[a].style.visibility = 'visible';
+      putLabel(limitLabels[a], model.localToWorld(world.copy(limitAt[a])));
     }
   }
-  frame = requestAnimationFrame(tick);
+  if (!still) frame = requestAnimationFrame(tick); // a still is drawn once, by `snapshot`
 
   return {
     setParts,
+    snapshot() {
+      stage.tick(performance.now());
+      place();
+      rig.rotation.y = angle;
+      renderer.render(scene, camera);
+      return canvas.toDataURL(); // in the same task as the render, so the buffer is still there
+    },
     setOffsetX(inches) {
       offsetX = inches;
     },
     setHidden(hidden) {
       targetScale = hidden ? 0 : 1;
     },
+    setFollow(element) {
+      follow = element;
+    },
+    setPaused(value) {
+      paused = value;
+    },
+    edge,
     putBack() {
       if (pulledId) pull(null);
     },
@@ -358,6 +547,7 @@ export function createPartsScene(
       const b = screenBox(id);
       return b && { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
     },
+    setLimits,
     setView(preset) {
       touched = true;
       extra = 0;
@@ -370,6 +560,7 @@ export function createPartsScene(
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener('scroll', onScroll);
+      canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onRelease);
@@ -377,9 +568,17 @@ export function createPartsScene(
       canvas.removeEventListener('pointerleave', onLeave);
       stage.dispose();
       DIMENSIONS.forEach((d) => lines[d].geometry.dispose());
+      box?.group.traverse((o) => {
+        if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
+          o.geometry.dispose();
+          (o.material as THREE.Material).dispose();
+        }
+      });
       look.dispose();
       dimensionMaterial.dispose();
       renderer.dispose();
+      // A still's canvas stays on the page (hidden), so free its drawing surface now, not when the page goes.
+      if (still) renderer.forceContextLoss();
     },
   };
 }

@@ -49,4 +49,13 @@ This story is complete when `GET /api/v1/plans` returns the tote wall with its d
 - (none) Ids and names confirmed 2026-12-12: `drill-battery-wall` ("Power tool & battery rack") and `file-cabinet-workbench` ("File cabinet workbench"), summary "Plan being drawn up now."
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `PlanIdentity` gains required `Summary` (max 140) and `Position`. `IPlanCatalog.Listed()` returns live plans (latest version) and announced ones by position, then id. `PlanCatalog` takes announced identities as an optional second argument and checks them with the same identity rules as live plans, plus: status must be Coming, no id shared with a live plan, no id announced twice. The list items and plan detail return `summary`. `GET /plans/{id}` and configure are unchanged, so an announced id is a 404 like any unknown id.
+
+**Decisions left open by the story.**
+- Announced plans are registered in `AddPlans` as `PlanIdentity` singletons (one line each), so the test factory can drop them with the live plans. Both get category "Storage" and access Free, since the story didn't say.
+- Positions: tote-wall 1, drill-battery-wall 2, file-cabinet-workbench 3.
+- `IPlanCatalog.List()` still returns generators only; nothing else changed there.
+
+**Outside the back end (needed to keep the web checks green).** Regenerated `web/src/app/api/` (`openapi.json`, `schema.ts`); added `summary` to the typed sample in `plans-api.spec.ts` and to `web/src/testing/fixtures/plans.json`; re-recorded `tote-wall-plan.json`. `plans.json` still lists only the tote wall, because adding the announced plans is a Plans page change (front end).
+
+**Tests.** `AnnouncedPlanTests` (core): AC1, AC2, AC4, AC5 (empty, 140 ok, 141 fails), announced must be Coming. `AnnouncedPlansApiTests` (real registrations): AC1 and AC2 (order, summaries, same twice), AC3 (detail and configure 404), AC6 (tote wall summary). AC6's "unchanged" part is held by the re-recorded fixture test, which differs from before only by `summary`.

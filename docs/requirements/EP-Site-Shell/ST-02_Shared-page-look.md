@@ -48,4 +48,29 @@ This story is complete when every colour, font, corner and space the shell's boa
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**Built** (all in `web/src/styles.css` unless noted; no page uses the new pieces yet, ST-03 onward do):
+- Pill buttons: the existing `.btn-orange`, `.btn-black`, `.btn-outline` now keep the outlined button's 1 px border inside its 48 px; new `.btn-compact` (44 px).
+- Status chips `.chip` with `.chip-ready` and `.chip-shop` (mono 12 px; same box size either way).
+- Text links: any link without a class is `--orange-ink`, black on hover and keyboard focus. Focus ring for everything is 2 px, offset 2 px (was 3 px).
+- `.eyebrow`, `.display` with `.display-xl`/`-lg`/`-md`, page widths `.page-wide` (1320 px) and `.page-narrow` (760 px, padding `clamp(16px, 4vw, 32px)`), and the text-page frame (`.text-page`, `.text-page-head`, `.text-page-meta`, `.jump-pills`/`.jump-pill`, `.text-page-section`).
+- Tokens added to `web/src/styles/c1x-tokens.css`, `docs/design/brand/c1x-tokens.css` and `tokens.json`: `--grid-fine` (#eceae4), `--space-32`, `--radius-item` (16 px, Claude's call per the story).
+- No-raw-colours check: `web/scripts/no-raw-colours.test.mjs`, run by `npm test` and by `npm run api:test` (which CI runs). Skips the token file, the `theme-color` line of `index.html` and `*.spec.ts` (browser tests compare computed `rgb()` values). `home.css` no longer declares its own `--grid-fine` (uses the token); the viewer pop-up shadow in `parts-viewer.ts` was the one existing raw `rgb()`, now `color-mix` on `--ink`.
+
+**Decisions the story left open**
+- Link rule is `a:where(:not([class]))` so buttons, chips and component-styled links (nav, footer) keep their own colours.
+- Chip padding 4 px 9 px with a 1 px border on both kinds, so a row of both lines up.
+- Heading sizes (`.display-xl` 56 to 88 px, `-lg` 44 to 72 px, `-md` 44 px) and the text-page spacing (48 px top, 96 px bottom, 32 px gaps) are my reading of the Legal, Support and 404 boards from the repo's mockups, not measured from the artifact.
+
+**Not done, and why**
+- AC1 audit: I could not open the design artifact from the build session, so the audit compares the repo's mockups and `SPEC.md` with the tokens. Every colour and font matches a token; `#a3a5aa` is the dark-theme graphite. Gaps found and added: fine grid line, 32 px space, 16 px item radius. One left: a 28 px corner appears once in `home.mockup.html` (not a shell board, not tokenised). Robert or the designer should re-check the four shell boards against the artifact when ST-03 to ST-08 are built.
+- Raw colours elsewhere: none found under `web/src/` besides the two fixed above.
+
+**Proof by acceptance criterion**
+- AC1: audit above; the token files list the three additions.
+- AC2: `ST02_AC2 Ready chip is orange with black text, In the shop chip is dashed with graphite text` (`web/e2e/shared-look.spec.ts`; the chips are text, so a screen reader reads the words).
+- AC3: `ST02_AC3 orange, black and outlined buttons are 48 px (44 px compact), text on orange is black`.
+- AC4: `ST02_AC4 a text link is orange-ink, turns black on hover and on keyboard focus, and shows the ring` (includes the 4.5:1 contrast check).
+- AC5: `ST02_AC5 the text-page frame is at most 760 px, pads 32 px (16 on a phone), rules its sections, no sideways scroll`; screenshots `web/test-results/shots/phone-shared-look.png` and `desktop-shared-look.png`.
+- AC6: `ST02_AC6 …` (4 tests in `web/scripts/no-raw-colours.test.mjs`).
+All e2e tests run at phone (375×812, touch) and desktop (1280×800).

@@ -6,8 +6,11 @@ namespace Plans.Core.Rules;
 /// </summary>
 public static class RuleCodes
 {
-    /// <summary>The build is taller than the user's ceiling. An error.</summary>
+    /// <summary>The build reaches or passes the user's max height. A warning, shown as failed (CR-16).</summary>
     public const string CeilingExceeded = "CEILING_EXCEEDED";
+
+    /// <summary>The build reaches or passes the user's max width. A warning, shown as failed (CR-16).</summary>
+    public const string WidthExceeded = "WIDTH_EXCEEDED";
 
     /// <summary>Something the user must reach is above the plan's comfortable reach. A warning.</summary>
     public const string ReachHigh = "REACH_HIGH";
@@ -27,6 +30,12 @@ public static class RuleValueKeys
 
     /// <summary><see cref="RuleCodes.CeilingExceeded"/>: the ceiling it was checked against.</summary>
     public const string CeilingHeight = "ceilingHeight";
+
+    /// <summary><see cref="RuleCodes.WidthExceeded"/>: the build's overall width.</summary>
+    public const string OverallWidth = "overallWidth";
+
+    /// <summary><see cref="RuleCodes.WidthExceeded"/>: the max width it was checked against.</summary>
+    public const string MaxWidth = "maxWidth";
 
     /// <summary><see cref="RuleCodes.ReachHigh"/> and <see cref="RuleCodes.TipRisk"/>: the height checked.</summary>
     public const string Height = "height";

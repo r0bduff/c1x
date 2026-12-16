@@ -1,0 +1,179 @@
+/* Site footer (EP-Site-Shell/ST-05). Wide: brand block twice a link column's width, then four columns, then a
+   bottom line under a hairline. Below 900px (the header's breakpoint) everything stacks in one column. */
+:host {
+  display: block;
+  /* Pushes the footer to the bottom of a short page (the app shell is a flex column) and keeps it above the home grid. */
+  margin-top: auto;
+  position: relative;
+  z-index: 1;
+}
+
+.site-footer {
+  border-top: 1px solid var(--hairline);
+  background: var(--paper);
+}
+
+.inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 48px var(--space-32) var(--space-40);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-40) var(--space-32);
+}
+
+.brand {
+  flex: 2 1 352px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+
+.brand-logo img {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 300px;
+  font-size: 17px;
+  line-height: 26px;
+  color: var(--graphite);
+}
+
+.col {
+  flex: 1 1 176px;
+  min-width: 0;
+}
+
+.label {
+  margin: 0 0 var(--space-8);
+  color: var(--orange-ink);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link,
+.soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.link:is(:hover, :focus-visible) {
+  color: var(--orange-ink);
+}
+
+.soon {
+  color: var(--graphite);
+}
+
+.mail {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-32);
+  margin-top: var(--space-40);
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--hairline);
+  color: var(--graphite);
+}
+
+.bottom p {
+  margin: 0;
+}
+
+.copyright {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.version {
+  margin-left: var(--space-8);
+}
+
+.safety .link {
+  display: inline;
+  min-height: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--orange-ink);
+  text-decoration: underline;
+}
+
+.safety .link:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+/* A touch screen this wide (a tablet) still gets 44px targets. */
+@media (pointer: coarse) {
+  .link,
+  .soon {
+    display: inline-flex;
+    min-height: 44px;
+  }
+
+  /* On its own line, so the 44px box does not stretch the sentence around it. */
+  .safety .link {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .inner {
+    padding-inline: var(--space-24);
+  }
+
+  .top {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .brand,
+  .col {
+    flex: none;
+  }
+
+  .link,
+  .soon {
+    display: inline-flex;
+    min-height: 44px;
+    min-width: 44px; /* short words like "Home" are still a 44 × 44 target */
+  }
+
+  .safety .link {
+    min-width: 44px;
+  }
+
+  .bottom {
+    flex-direction: column;
+  }
+}

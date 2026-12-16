@@ -32,6 +32,12 @@ describe('App', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    // jsdom has no matchMedia; the header listens for the 900px breakpoint.
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
@@ -46,7 +52,10 @@ describe('App', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify()); // no health call left unanswered, and none we didn't expect
+  afterEach(() => {
+    http.verify(); // no health call left unanswered, and none we didn't expect
+    vi.unstubAllGlobals();
+  });
 
   /** Renders the app on `url`, answers the one health call with `respond`, and returns the root element. */
   async function render(
@@ -59,6 +68,7 @@ describe('App', () => {
     const req = http.expectOne('/api/v1/health');
     expect(req.request.method).toBe('GET');
     respond(req);
+    http.expectOne('/api/v1/plans').flush([]); // the header's plan list (ST-03)
     await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
@@ -91,6 +101,24 @@ describe('App', () => {
 
     expect(el.querySelector('.page')?.textContent).toContain('other page');
     expect(banner(el)?.textContent?.trim()).toBe('UAT · 0.3.0-rc.2 · a1b2c3d');
+  });
+
+  it('HomeST04_Req2 the header floats over the Home opener and sits in the page everywhere else', async () => {
+    const { fixture, el } = await render('/', (req) => req.flush(production));
+    const header = () => el.querySelector('app-site-header header')!;
+    await TestBed.inject(Router).navigateByUrl('/'); // a first navigation to Home ends on Home
+    fixture.detectChanges();
+    expect(header().classList).toContain('floating');
+
+    await TestBed.inject(Router).navigateByUrl('/tote-wall');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(header().classList).not.toContain('floating');
+
+    await TestBed.inject(Router).navigateByUrl('/?from=link');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(header().classList).toContain('floating');
   });
 
   it('ST04_AC2 in production shows no banner and "v0.3.0" in the footer', async () => {

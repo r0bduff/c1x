@@ -111,7 +111,7 @@
   },
   "production": {
     "workflow": "publish.yml",
-    "url": "https://c1x.duffhome.net",
+    "url": "https://www.cutonce.build",
     "health": "/api/v1/health"
   },
   "viewports": {
@@ -145,6 +145,8 @@
       "Bash(node:*)",
       "Bash(bash .claude/scripts/board.sh:*)",
       "Bash(.claude/scripts/board.sh:*)",
+      "Bash(bash .claude/scripts/checks.sh:*)",
+      "Bash(.claude/scripts/checks.sh:*)",
       "Bash(curl:*)",
       "Bash(python3:*)",
       "Bash(cd:*)",

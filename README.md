@@ -6,7 +6,7 @@
 </p>
 
 <p align="center"><strong>Woodworking plans you can resize, with a live 3D preview.</strong><br>
-<a href="https://c1x.duffhome.net">c1x.duffhome.net</a></p>
+<a href="https://www.cutonce.build">www.cutonce.build</a></p>
 
 # C1X (Cut Once)
 

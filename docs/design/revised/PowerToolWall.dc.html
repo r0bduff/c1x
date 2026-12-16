@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Power Tool and Battery Wall Plans · Cut Once</title>
+<script src="./support.js"></script>
+<script src="/_blob/975db133b4bf15e69789196a3c86f8b3"></script>
+<script src="/_blob/7ca03ec88492efa1aaa5b6be757a7946"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.c1x-faq>summary{list-style:none}.c1x-faq>summary::-webkit-details-marker{display:none}
+.c1x-faq[open] .c1x-plus{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+@page{margin:0.5in}
+.c1x-noprint,button{display:none!important}
+.c1x-keep{break-inside:avoid;page-break-inside:avoid}
+input[type=checkbox]{display:none!important}
+a{color:#000!important;text-decoration:none!important}
+}
+</style>
+</helmet>
+<div ref="{{setRoot}}" style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<div class="c1x-noprint"><dc-import name="Header" current="plans" hint-size="100%,80px"></dc-import></div>
+<sc-if value="{{isProduct}}" hint-placeholder-val="{{true}}"><div style="{{L.sub}}"><a href="Plans.dc.html" style="{{st.btn}}"><span aria-hidden="true">←</span>See all plans</a></div></sc-if>
+<sc-if value="{{owned}}" hint-placeholder-val="{{false}}"><div class="c1x-noprint" style="{{L.subOwn}}">
+<a href="{{backHref}}" style="{{st.btn}}"><span aria-hidden="true">←</span>{{backLabel}}</a>
+<div style="{{L.phase}}"><nav aria-label="Project phase" style="display:flex;align-items:center;gap:8px">
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{true}}"><span aria-current="step" style="{{L.phOn}}"><span style="{{L.phOnN}}">1</span><span>Plan</span></span></sc-if>
+<sc-if value="{{isBuild}}" hint-placeholder-val="{{false}}"><a href="{{planHref}}" style="{{L.phOff}}"><span aria-hidden="true" style="{{L.phOffN}}">✓</span><span>Plan</span></a></sc-if>
+<span aria-hidden="true" style="width:28px;height:2px;background:#8a8c90"></span>
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{true}}"><a href="{{buildHref}}" style="{{L.phOff}}"><span style="{{L.phOffN}}">2</span><span>Build</span></a></sc-if>
+<sc-if value="{{isBuild}}" hint-placeholder-val="{{false}}"><span aria-current="step" style="{{L.phOn}}"><span aria-hidden="true" style="{{L.phOnN}}">2</span><span>Build</span></span></sc-if>
+</nav></div>
+<div style="{{L.acts}}">
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{true}}"><button onClick="{{saveDesign}}" style="{{st.btn}}">Save</button><button onClick="{{shareLink}}" style="{{st.btn}}">Share link</button></sc-if>
+<sc-if value="{{planWide}}" hint-placeholder-val="{{true}}"><a href="{{buildHref}}" style="{{st.btnO}}">Start building →</a></sc-if>
+<sc-if value="{{isBuild}}" hint-placeholder-val="{{false}}"><button onClick="{{doPrint}}" style="{{st.btn}}">Print the guide</button></sc-if>
+</div>
+<p role="status" style="{{actMsgS}}">{{actMsg}}</p>
+</div></sc-if>
+<main id="main" tabindex="-1" style="{{L.main}}">
+<section aria-labelledby="cp-h1" style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="{{topLabelS}}">{{topLabel}}</span>
+<h1 id="cp-h1" style="{{L.h1}}">{{topH1}}</h1>
+<p style="{{L.lead}}">{{topLead}}</p>
+<sc-if value="{{isBuild}}" hint-placeholder-val="{{false}}"><ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{chips}}" as="c" hint-placeholder-count="5"><li style="{{c.st}}">{{c.text}}</li></sc-for></ul></sc-if>
+</div>
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{false}}"><div style="{{L.owned}}">
+<p style="margin:0;font-size:16px;line-height:24px;color:#fbfbf8;flex:1 1 320px">{{ownedLine}}</p>
+<button onClick="{{undoBuy}}" style="{{L.ownedGhost}}">{{undoLabel}}</button>
+</div></sc-if>
+<sc-if value="{{before}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;{{st.label}}">At a glance</h2>
+<dl style="{{L.glance}}"><sc-for list="{{glance}}" as="g" hint-placeholder-count="6"><div style="{{g.cell}}"><dt style="font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">{{g.k}}</dt><dd style="{{g.vs}}">{{g.v}}</dd><dd style="{{g.noteS}}">{{g.note}}</dd></div></sc-for></dl>
+</div></sc-if>
+</section>
+<section aria-labelledby="m-h" class="c1x-noprint" style="{{L.cfg}}">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<h2 id="m-h" style="{{st.sr}}">The model in 3D</h2>
+<div ref="{{setBox}}" style="{{L.modelBox}}">
+<canvas ref="{{setCanvas}}" tabindex="0" role="img" aria-label="{{canvasLabel}}" onKeyDown="{{canvasKey}}" style="position:absolute;inset:0;width:100%;height:100%;display:block;outline-offset:-4px"></canvas>
+<canvas ref="{{setLabels}}" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none"></canvas>
+<span aria-hidden="true" style="{{L.drag}}">Drag to turn</span>
+<span style="{{L.sum}}">{{sizeLine}}</span>
+<sc-if value="{{noGL}}" hint-placeholder-val="{{false}}"><p style="position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);margin:0;padding:16px 20px;border-radius:24px;background:#fff;border:1px solid #d9d7d0;font-size:16px;line-height:24px;text-align:center">{{glWhy}}</p></sc-if>
+</div>
+<div style="{{L.ctrls}}">
+<div role="group" aria-label="View" style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{modes}}" as="v" hint-placeholder-count="3"><button aria-pressed="{{v.pressed}}" onClick="{{v.pick}}" style="{{v.style}}">{{v.label}}</button></sc-for></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-if value="{{hasGear}}" hint-placeholder-val="{{true}}"><button aria-pressed="{{gearPressed}}" onClick="{{toggleGear}}" style="{{st.btnSm}}">{{gearLabel}}</button></sc-if>
+<sc-if value="{{canWatch}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{toggleWatch}}" style="{{st.btnSm}}"><sc-if value="{{notPlaying}}" hint-placeholder-val="{{true}}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="#000"></path></svg></sc-if>{{watchLabel}}</button></sc-if>
+<button onClick="{{resetView}}" style="{{st.btnSm}}">Reset view</button>
+</div>
+</div>
+<sc-if value="{{hasWatchText}}" hint-placeholder-val="{{false}}"><p aria-live="polite" style="margin:0;font-size:15px;line-height:22px;color:#000">{{watchText}}</p></sc-if>
+<sc-if value="{{hasMotion}}" hint-placeholder-val="{{false}}"><label style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:15px;font-weight:600"><span>{{motionLabel}}</span><input type="range" min="0" max="100" step="1" value="{{motionVal}}" onInput="{{setMotion}}" onChange="{{setMotion}}" style="flex:1;min-width:160px;height:44px;accent-color:#f47a3c"></label></sc-if>
+<sc-if value="{{stepMode}}" hint-placeholder-val="{{false}}"><div aria-live="polite" style="{{st.card}}">
+<span style="{{st.mono}};font-size:13px;color:#55575b">{{stepCount}}</span>
+<h3 style="{{st.h3}}">{{stepTitle}}</h3>
+<p style="margin:0;font-size:16px;line-height:24px">{{stepText}}</p>
+<sc-if value="{{showAdds}}" hint-placeholder-val="{{true}}"><ul style="margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{stepAdds}}" as="a" hint-placeholder-count="2"><li style="display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px 0 4px;border-radius:999px;background:#ece8df;font-size:14px"><b style="{{a.pill}}">{{a.letter}}</b>{{a.text}}</li></sc-for></ul></sc-if>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{prevStep}}" disabled="{{prevOff}}" style="{{prevStyle}}"><span aria-hidden="true">←</span>Back</button><button onClick="{{nextStep}}" disabled="{{nextOff}}" style="{{nextStyle}}">Next step<span aria-hidden="true">→</span></button><sc-if value="{{isBuild}}" hint-placeholder-val="{{false}}"><button aria-pressed="{{curDonePressed}}" onClick="{{toggleCurDone}}" style="{{curDoneStyle}}">{{curDoneLabel}}</button></sc-if></div>
+</div></sc-if>
+</div>
+<div style="{{L.side}}">
+<sc-if value="{{notBuild}}" hint-placeholder-val="{{true}}"><section aria-labelledby="cs-h" style="{{st.card}}">
+<h2 id="cs-h" style="{{sizesTitleS}}">{{sizesTitle}}</h2>
+<p style="margin:0;{{st.help}}">{{sizesHelp}}</p>
+<div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{sizes}}" as="z" hint-placeholder-count="3"><button aria-pressed="{{z.pressed}}" onClick="{{z.pick}}" style="{{z.style}}"><span style="font-weight:600">{{z.name}}</span><span style="{{z.mono}}">{{z.dims}}</span></button></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid #d9d7d0">
+<h3 style="{{st.label}}">Corrections</h3>
+<p style="margin:0;font-size:15px;line-height:22px">Any fixes to this plan are listed on <a href="Corrections.dc.html" style="display:inline-flex;align-items:center;min-height:44px;color:#000;font-weight:600">Corrections</a>.</p>
+</div>
+</section></sc-if>
+<sc-if value="{{isBuild}}" hint-placeholder-val="{{false}}"><section aria-labelledby="pg-h" style="{{st.card}}">
+<h2 id="pg-h" style="{{st.h2}}">Your build</h2>
+<p style="margin:0;{{st.mono}};font-size:15px;line-height:22px">{{sizeLine}}</p>
+<sc-for list="{{progress}}" as="g" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid #d9d7d0"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><a href="{{g.href}}" style="display:inline-flex;align-items:center;min-height:44px;color:#000;font-weight:600">{{g.label}}</a><span aria-live="polite" style="{{st.mono}};font-size:15px">{{g.count}}</span></div><div aria-hidden="true" style="height:8px;border-radius:999px;background:#ece8df;overflow:hidden"><div style="{{g.bar}}"></div></div></div></sc-for>
+<p style="margin:0;padding-top:12px;border-top:1px solid #d9d7d0;{{st.help}}">Need a different size? <a href="{{planHref}}" style="display:inline-flex;align-items:center;min-height:44px;color:#000;font-weight:600">Change it on the plan page</a></p>
+</section></sc-if>
+<sc-if value="{{buyBefore}}" hint-placeholder-val="{{true}}"><section aria-labelledby="buy-h" style="{{L.buy}}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 id="buy-h" style="{{st.h3}};color:#fbfbf8">The plan</h2><span style="{{st.mono}};font-size:28px;color:#fbfbf8">{{price}}</span></div>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px"><sc-for list="{{getList}}" as="u" hint-placeholder-count="5"><li style="display:flex;gap:10px;font-size:15px;line-height:22px;color:#fbfbf8"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex:0 0 auto;margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#f47a3c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>{{u.text}}</span></li></sc-for></ul>
+<button onClick="{{buy}}" style="{{L.buyBtn}}">{{buyLabel}}</button>
+<p style="margin:0;font-size:13px;line-height:18px;color:#d9d7d0">Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.</p>
+<p style="margin:0;font-size:15px;line-height:22px;color:#d9d7d0">Bought it already? <a href="Resend.dc.html" style="display:inline-flex;align-items:center;min-height:44px;color:#fbfbf8;font-weight:600">Resend my link</a></p>
+</section></sc-if>
+</div>
+</section>
+<sc-if value="{{cautionTop}}" hint-placeholder-val="{{false}}"><section aria-labelledby="chk-h" style="{{L.caution}}">
+<h2 id="chk-h" style="{{st.h3}}">{{cautionTitle}}</h2>
+<ul style="margin:0;padding-left:20px;font-size:16px;line-height:24px;display:flex;flex-direction:column;gap:6px"><sc-for list="{{caution}}" as="c" hint-placeholder-count="3"><li>{{c.text}}</li></sc-for></ul>
+</section></sc-if>
+<sc-if value="{{aBefore}}" hint-placeholder-val="{{true}}"><section aria-labelledby="in-h" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="in-h" style="{{st.h2}}">What's in the plan</h2>
+<ul style="{{L.statGrid}}"><sc-for list="{{stats}}" as="s" hint-placeholder-count="4"><li style="{{L.stat}}"><span style="{{L.statBig}}">{{s.big}}</span><span style="font-size:15px;line-height:22px;color:#55575b">{{s.text}}</span></li></sc-for></ul>
+</section></sc-if>
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{false}}"><div style="{{L.pair}}">
+<section aria-labelledby="dim-h" style="{{st.card}}">
+<h2 id="dim-h" style="{{st.h2}}">Dimensions</h2>
+<div style="{{L.stillBox}}"><canvas ref="{{dimRef}}" role="img" aria-label="{{dimAlt}}" style="display:block;width:100%;aspect-ratio:5/4"></canvas></div>
+<dl style="margin:0;display:flex;flex-direction:column"><sc-for list="{{dims}}" as="d" hint-placeholder-count="6"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-top:1px solid #d9d7d0"><dt style="font-size:14px;line-height:20px;color:#55575b">{{d.k}}</dt><dd style="margin:0;{{st.mono}};font-size:14px;line-height:20px;text-align:right">{{d.v}}</dd></div></sc-for></dl>
+</section>
+<section aria-labelledby="asm-h" style="{{st.card}}">
+<h2 id="asm-h" style="{{st.h2}}">How it goes together</h2>
+<div style="{{L.stillBox}}"><canvas ref="{{asmRef}}" role="img" aria-label="{{asmAlt}}" style="display:block;width:100%;aspect-ratio:5/4"></canvas></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><sc-for list="{{asm}}" as="a" hint-placeholder-count="5"><li style="display:flex;gap:12px;align-items:center;padding:6px 0;border-top:1px solid #d9d7d0;font-size:14px;line-height:20px"><b style="{{a.pill}}">{{a.letter}}</b><span style="flex:1;min-width:0">{{a.name}}</span><span style="{{st.mono}};font-size:14px;color:#55575b">{{a.qty}}</span></li></sc-for></ul>
+</section>
+</div></sc-if>
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{false}}"><section id="shop" aria-labelledby="shop-h" style="{{st.card}}">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+<h2 id="shop-h" style="{{st.h2}}">Shopping list</h2>
+<div role="group" aria-label="Store for the links" style="display:flex;gap:4px;padding:4px;background:#ece8df;border-radius:999px"><sc-for list="{{stores}}" as="s" hint-placeholder-count="2"><button aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="{{s.style}}">{{s.name}}</button></sc-for></div>
+</div>
+<p style="margin:0;{{st.help}}">C1X earns a small commission from these store links.</p>
+<div aria-hidden="true" style="{{L.shopHead}}"><span>Qty</span><span>Item</span><span>Price each</span><span style="text-align:right">Line total</span><span>Store link</span></div>
+<h3 style="{{st.h3}}">{{woodHead}}</h3>
+<ul style="list-style:none;margin:0;padding:0"><sc-for list="{{shopWood}}" as="s" hint-placeholder-count="3"><li style="{{s.rowS}}">
+<span style="grid-area:qty;{{st.mono}};font-size:16px">{{s.qty}}</span>
+<span style="grid-area:item;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:16px;line-height:22px">{{s.item}}</span><span style="{{st.help}}">{{s.use}}</span></span>
+<span style="grid-area:price;display:flex;align-items:center;gap:6px"><input type="text" inputmode="decimal" placeholder="$ each" aria-label="{{s.priceLabel}}" value="{{s.price}}" onChange="{{s.setPrice}}" style="{{L.price}}"></span>
+<span style="grid-area:total;{{st.mono}};font-size:14px;text-align:right;white-space:nowrap">{{s.total}}</span>
+<span style="grid-area:store;display:flex;align-items:center"><a href="{{s.href}}" target="_blank" rel="sponsored noopener" style="color:#a84a1a;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center">{{s.store}} <span aria-hidden="true">&nbsp;↗</span><span style="{{st.sr}}"> (opens in a new tab)</span></a></span>
+</li></sc-for></ul>
+<h3 style="{{st.h3}};padding-top:12px">Hardware and glue</h3>
+<ul style="list-style:none;margin:0;padding:0"><sc-for list="{{shopHw}}" as="s" hint-placeholder-count="3"><li style="{{s.rowS}}">
+<span style="grid-area:qty;{{st.mono}};font-size:16px">{{s.qty}}</span>
+<span style="grid-area:item;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:16px;line-height:22px">{{s.item}}</span><span style="{{st.help}}">{{s.use}}</span></span>
+<span style="grid-area:price;display:flex;align-items:center;gap:6px"><input type="text" inputmode="decimal" placeholder="$ each" aria-label="{{s.priceLabel}}" value="{{s.price}}" onChange="{{s.setPrice}}" style="{{L.price}}"></span>
+<span style="grid-area:total;{{st.mono}};font-size:14px;text-align:right;white-space:nowrap">{{s.total}}</span>
+<span style="grid-area:store;display:flex;align-items:center"><a href="{{s.href}}" target="_blank" rel="sponsored noopener" style="color:#a84a1a;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center">{{s.store}} <span aria-hidden="true">&nbsp;↗</span><span style="{{st.sr}}"> (opens in a new tab)</span></a></span>
+</li></sc-for></ul>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px;border-top:1px solid #000"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:16px">Estimate</span><span style="font-size:13px;line-height:18px;color:#55575b">Prices vary by store</span></span><span style="{{estStyle}}">{{estimate}}</span></div>
+<p style="margin:0;{{st.help}}">Prices are our guesses. Change any to match your store, or set it to 0 if you already have the materials on hand.</p>
+</section></sc-if>
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{false}}"><section id="email" aria-labelledby="email-h" style="{{L.band}}">
+<div style="display:flex;flex-direction:column;gap:8px;flex:1 1 360px;min-width:0">
+<h2 id="email-h" style="{{st.h2}}">Get this sized plan as a PDF</h2>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Your size, the shopping list, the cut list and the build steps in one PDF, plus a link that reopens this exact build.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 420px;min-width:0">
+<button onClick="{{downloadPdf}}" style="{{st.btnO}};align-self:flex-start">Download the PDF</button>
+<label for="{{emailId}}" style="{{st.label}}">Or email it to me</label>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><input id="{{emailId}}" ref="{{setEmailEl}}" type="email" autocomplete="email" value="{{email}}" onChange="{{setEmail}}" onKeyDown="{{emailKey}}" aria-invalid="{{emailBad}}" style="flex:1 1 220px;min-width:0;height:48px;box-sizing:border-box;padding:0 16px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;font:inherit;font-size:16px"><button onClick="{{sendEmail}}" style="{{st.btn}}">Email it</button></div>
+<p role="status" style="{{emailMsgStyle}}">{{emailMsg}}</p>
+</div>
+</section></sc-if>
+<sc-if value="{{notBuild}}" hint-placeholder-val="{{true}}"><section aria-labelledby="tools-h" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="tools-h" style="{{st.h2}}">Tools</h2>
+<p style="margin:0;max-width:720px;font-size:16px;line-height:24px;color:#55575b">What the build calls for, and the cheaper way to do each job if you don't own the bigger tool.</p>
+<ul style="{{L.toolGrid}}"><sc-for list="{{tools}}" as="t" hint-placeholder-count="5"><li style="display:flex;flex-direction:column;gap:6px;padding:16px 20px;border:1px solid #d9d7d0;border-radius:24px;background:#fff"><h3 style="{{t.h3}}">{{t.name}}</h3><p style="margin:0;font-size:15px;line-height:22px">{{t.use}}</p><p style="margin:0;font-size:15px;line-height:22px;color:#55575b"><span style="font-weight:600;color:#000">Cheaper: </span>{{t.alt}}</p></li></sc-for></ul>
+</section></sc-if>
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{false}}"><section aria-labelledby="go-h" style="{{st.card}}">
+<h2 id="go-h" style="{{st.h2}}">Ready to build</h2>
+<p style="margin:0;max-width:720px;font-size:16px;line-height:24px;color:#55575b">The build guide has every step, with the model building as you go and a check-off for each part.</p>
+<a href="{{buildHref}}" style="{{st.btnO}};align-self:flex-start">Start building →</a>
+</section></sc-if>
+<sc-if value="{{notBuild}}" hint-placeholder-val="{{true}}"><section aria-labelledby="fin-h" style="{{st.card}}">
+<h2 id="fin-h" style="{{st.h2}}">Finishing</h2>
+<ul style="margin:0;padding-left:20px;font-size:16px;line-height:24px;display:flex;flex-direction:column;gap:6px"><sc-for list="{{finishing}}" as="f" hint-placeholder-count="3"><li>{{f.text}}</li></sc-for></ul>
+</section></sc-if>
+<sc-if value="{{isBuild}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="facts-h" class="c1x-keep" style="{{st.card}};gap:20px">
+<h2 id="facts-h" style="{{st.h2}}">Before you start</h2>
+<dl style="{{L.facts}}"><sc-for list="{{facts}}" as="f" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #d9d7d0;min-width:0"><dt style="{{st.label}}">{{f.k}}</dt><dd style="margin:0;font-size:16px;line-height:24px">{{f.v}}</dd></div></sc-for></dl>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px"><h3 style="{{st.label}}">Do you have everything?</h3><span aria-live="polite" style="{{st.mono}};font-size:13px;line-height:20px;color:#55575b">{{haveCount}}</span></div>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column"><sc-for list="{{have}}" as="b" hint-placeholder-count="6"><li style="border-bottom:1px solid #d9d7d0"><label for="{{b.id}}" style="display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;cursor:pointer"><input id="{{b.id}}" type="checkbox" checked="{{b.checked}}" onChange="{{b.toggle}}" style="width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:#f47a3c"><span style="flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="{{b.itemStyle}}">{{b.item}}</span><span style="font-size:14px;line-height:20px;color:#55575b">{{b.detail}}</span></span><span style="{{st.mono}};font-size:15px;white-space:nowrap">{{b.qty}}</span></label></li></sc-for></ul>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">Buy a box of screws that holds a few more than you need. <a href="{{shopHref}}" class="c1x-noprint" style="font-weight:600;color:#a84a1a">Prices and store links are on the plan page →</a></p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="{{st.label}}">Tools</h3>
+<ul style="{{L.toolList}}"><sc-for list="{{tools}}" as="t" hint-placeholder-count="5"><li style="display:flex;flex-direction:column;gap:2px;font-size:16px;line-height:24px"><span style="font-weight:600">{{t.name}}</span><span style="font-size:14px;line-height:20px;color:#55575b">Cheaper: {{t.alt}}</span></li></sc-for></ul>
+</div>
+<sc-if value="{{hasCaution}}" hint-placeholder-val="{{false}}"><div style="{{L.caution}};max-width:none"><h3 style="{{st.h3}}">{{cautionTitle}}</h3><ul style="margin:0;padding-left:20px;font-size:16px;line-height:24px;display:flex;flex-direction:column;gap:6px"><sc-for list="{{caution}}" as="c" hint-placeholder-count="2"><li>{{c.text}}</li></sc-for></ul></div></sc-if>
+</section>
+<section id="cut" aria-labelledby="cutb-h" style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px"><h2 id="cutb-h" style="{{L.bigH}}">Cut list</h2><span aria-live="polite" style="{{st.mono}};font-size:15px;color:#55575b">{{cutCount}}</span></div>
+<p style="margin:0;font-size:16px;line-height:24px;max-width:620px">Write the part letter on each piece as you cut it. Tick a row once every piece in it is cut.</p>
+<div style="{{st.card}};gap:0">
+<div aria-hidden="true" style="{{L.cutHead}}"><span></span><span>Part</span><span>Name and stock</span><span style="text-align:right">Size</span><span style="text-align:right">Qty</span></div>
+<ul style="list-style:none;margin:0;padding:0"><sc-for list="{{cutRows}}" as="c" hint-placeholder-count="8"><li class="c1x-keep" style="border-top:1px solid #d9d7d0"><label for="{{c.id}}" style="{{c.rowS}}"><input id="{{c.id}}" type="checkbox" checked="{{c.checked}}" onChange="{{c.toggle}}" style="width:22px;height:22px;margin:0;accent-color:#f47a3c"><b style="{{c.pill}}">{{c.letter}}</b><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="{{c.nameS}}">{{c.name}}</span><span style="{{st.help}}">{{c.stock}}</span></span><span style="{{c.sizeS}}">{{c.size}}</span><span style="{{c.qtyS}}">{{c.qty}}</span></label></li></sc-for></ul>
+</div>
+</section>
+<section id="steps" aria-labelledby="stepsb-h" style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px"><h2 id="stepsb-h" style="{{L.bigH}}">Build steps</h2><span aria-live="polite" style="{{st.mono}};font-size:15px;color:#55575b">{{doneCount}}</span></div>
+<p style="margin:0;font-size:16px;line-height:24px;max-width:620px">Follow them in order. Show it in 3D plays the step in the model at the top, and Mark done keeps your place.</p>
+</div>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:24px"><sc-for list="{{buildSteps}}" as="s" hint-placeholder-count="6"><li id="{{s.anchor}}" class="c1x-keep" style="{{s.cardS}}">
+<div style="{{s.stillS}}"><canvas ref="{{s.ref}}" role="img" aria-label="{{s.alt}}" style="display:block;width:100%;aspect-ratio:4/3"></canvas></div>
+<div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+<span style="{{s.mono}}">{{s.num}}</span>
+<h3 style="{{L.stepH}}">{{s.title}}</h3>
+<p style="margin:0;font-size:17px;line-height:28px;max-width:620px">{{s.full}}</p>
+<sc-if value="{{s.hasAdds}}" hint-placeholder-val="{{true}}"><ul aria-label="Parts in this step" style="margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{s.adds}}" as="a" hint-placeholder-count="2"><li style="display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px 0 4px;border-radius:999px;background:#ece8df;font-size:14px"><b style="{{a.pill}}">{{a.letter}}</b>{{a.text}}</li></sc-for></ul></sc-if>
+<div class="c1x-noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button onClick="{{s.show}}" aria-label="{{s.aria}}" style="{{st.btnSm}}">Show it in 3D</button><button aria-pressed="{{s.donePressed}}" onClick="{{s.toggleDone}}" style="{{s.doneStyle}}">{{s.doneLabel}}</button></div>
+</div>
+</li></sc-for></ol>
+</section>
+<section id="finish" aria-labelledby="finish-h" style="display:flex;flex-direction:column;gap:20px">
+<h2 id="finish-h" style="{{L.bigH}}">Finish line</h2>
+<div style="{{L.stillBox}}"><canvas ref="{{finRef}}" role="img" aria-label="{{finAlt}}" style="{{L.finCv}}"></canvas></div>
+<p style="margin:0;font-size:20px;line-height:30px;max-width:620px">{{finishLead}}</p>
+<div style="{{L.finGrid}}">
+<section aria-labelledby="finb-h" style="{{st.card}}">
+<h3 id="finb-h" style="{{st.h3}}">Finishing</h3>
+<ul style="margin:0;padding-left:20px;font-size:16px;line-height:24px;display:flex;flex-direction:column;gap:6px"><sc-for list="{{finishing}}" as="f" hint-placeholder-count="3"><li>{{f.text}}</li></sc-for></ul>
+</section>
+<div class="c1x-noprint" style="{{st.card}};align-items:flex-start">
+<h3 style="{{st.h3}}">Your next build</h3>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">Every plan is paid once and drawn to your numbers.</p>
+<a href="Plans.dc.html" style="{{st.btnO}}">See the plans</a>
+</div>
+</div>
+<p class="c1x-noprint" style="margin:0;padding:20px 24px;border-radius:24px;background:#ece8df;font-size:17px;line-height:26px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px">{{tipLine}} <a href="About.dc.html#coffee" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">Buy me a coffee</a></p>
+</section>
+</sc-if>
+<sc-if value="{{showMore}}" hint-placeholder-val="{{true}}"><section aria-labelledby="faq-h" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="faq-h" style="{{st.h2}}">Questions</h2>
+<div style="{{L.faq}}"><sc-for list="{{faqs}}" as="f" hint-placeholder-count="5"><details class="c1x-faq" style="border-top:1px solid #d9d7d0"><summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:8px 0;cursor:pointer;font-weight:600;font-size:17px;line-height:24px">{{f.q}}<span class="c1x-plus" aria-hidden="true" style="flex:0 0 auto;width:32px;height:32px;border-radius:999px;background:#ece8df;display:inline-flex;align-items:center;justify-content:center;font-size:20px;transition:transform 200ms">+</span></summary><p style="margin:0 0 16px;max-width:720px;font-size:16px;line-height:24px;color:#000">{{f.a}}</p></details></sc-for></div>
+</section>
+<section aria-labelledby="rel-h" style="display:flex;flex-direction:column;gap:16px">
+<h2 id="rel-h" style="{{st.h2}}">More plans</h2>
+<ul style="{{L.relGrid}}"><sc-for list="{{related}}" as="r" hint-placeholder-count="2"><li style="display:flex;flex-direction:column;gap:10px;padding:20px;border:1px solid #d9d7d0;border-radius:24px;background:#fff">
+<span style="display:inline-flex;align-self:flex-start;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:#ece8df;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase">{{r.tag}}</span>
+<h3 style="{{r.h3}}">{{r.name}}</h3>
+<p style="margin:0;font-size:15px;line-height:22px;color:#55575b">{{r.blurb}}</p>
+<a href="{{r.href}}" style="{{r.btn}};align-self:flex-start">{{r.cta}}<span aria-hidden="true">→</span></a>
+</li></sc-for></ul>
+</section></sc-if>
+</main>
+<div class="c1x-noprint"><dc-import name="Footer" hint-size="100%,580px"></dc-import></div>
+<sc-if value="{{planNarrow}}" hint-placeholder-val="{{false}}"><div class="c1x-noprint" style="position:sticky;bottom:0;z-index:20;background:#232325;color:#fbfbf8;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:24px 24px 0 0">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#d9d7d0">Your estimate</span><span style="{{barEstStyle}}">{{barEstimate}}</span></div>
+<a href="{{buildHref}}" style="display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:#f47a3c;color:#000;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap">Start building →</a>
+</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5310}}'>
+// Plan page (paid; every plan shown is live, Robert Dec 14). Three views of one page: the product page before buying (model, sizes, what's in the plan, the buy card); after buying, the planning page (same as the free tote wall's: dimensions, how it goes together, shopping list with store prices, the PDF, tools, steps) with Start building; and the build guide (page='build': cut list, check-offs, every step). Prop bought ('true') opens the planning page, page ('build') the build guide; ?size= carries the size between them. Copy lives in CFG; every number comes live from the concept model (window.C1XConcept).
+const CFG = {"model": "power-wall", "label": "Paid plan · Garage storage", "h1": "Power Tool and Battery Wall Plans", "lead": "Drills hang by the handle, with chargers and spare batteries on a shelf above. Built for the drills you own.", "price": "$10", "gearOn": "Hide the tools", "gearOff": "Show the tools", "glanceKeys": ["Size", "Holds", "Material", "Hangs on"], "unlock": ["Built for your wall and the drills you own", "Every build step in 3D, at your size", "Cut list, shopping list and story stick for your size", "The PDF to print and take to the shop"], "hardware": [["Wood glue", "For every joint in the rack"], ["1 1/4 in wood screws", "Rack joints, plywood into plywood"], ["3 in screws", "The wall cleat, into the studs"]], "tools": [{"name": "Circular saw and a straight guide", "use": "Breaks the sheet down and rips the strips. Bevel it to 45 degrees for the cleat.", "alt": "Have the store make the long rips when you buy the sheet."}, {"name": "Jigsaw", "use": "Cuts the straight sides of each U-slot and the clipped corners on the sides.", "alt": "A handsaw for the slot sides, then a file to clean up."}, {"name": "Drill and a hole saw or Forstner bit", "use": "Drills the round end of each slot and the cord hole.", "alt": "A hole saw is cheaper than a Forstner bit and does the same job here. The size is in the plan."}, {"name": "Stud finder and level", "use": "Finds the studs and keeps the wall cleat level.", "alt": "A magnet finds the drywall screws in a stud."}, {"name": "Clamps and a square", "use": "Holds the dividers square while the glue sets.", "alt": "Two clamps are enough if you glue one divider at a time."}], "finishing": ["Ease the edges of the slots so they don't catch a drill's grip.", "A coat of clear finish keeps the plywood from soaking up grime from greasy hands.", "Leave the charger shelf bare under the chargers, and keep the cord hole clear so they can breathe."], "faqs": [["Which drills and batteries fit?", "The plan asks for the size of your drills' grips and sizes the slots to them. Chargers and spare batteries sit on a plain shelf, so any brand fits. The sample shows a generic red 18V kit."], ["How much does it hold?", "{holds}. The other sizes are under Common sizes."], ["How does it hang on the wall?", "On a French cleat screwed into the studs. The rack lifts off the cleat, so it comes down without a screwdriver."], ["What wood does it need?", "One sheet of 3/4 in plywood covers every part at this size. The shopping list has the rest."], ["Do I need a table saw?", "No. A circular saw with a straight guide makes every cut, and its bevel cuts the 45 degree cleat. A table saw only makes the rips quicker."]], "related": [{"name": "Tote storage wall", "tag": "Free plan", "blurb": "Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.", "href": "Plan.dc.html", "cta": "See the free plan"}, {"name": "File cabinet workbench", "tag": "Paid plan · $15", "blurb": "Old desk cabinets become a shop counter, with a miter saw station if you want one.", "href": "Workbench.dc.html", "cta": "See the plan"}], "shortName": "power tool wall", "sizeIdx": null, "caution": null, "cautionTitle": null, "file": "PowerToolWall"};
+// US spelling for the shared concept model's words (centre, colour and the like), plus its "shelfves" plural. Display text only; ids and stock keys stay as the model has them. The models task owns the source file.
+const USW = { centre: 'center', centres: 'centers', centred: 'centered', colour: 'color', colours: 'colors', coloured: 'colored', grey: 'gray', modelled: 'modeled', neighbour: 'neighbor', neighbours: 'neighbors', neighbouring: 'neighboring', tyre: 'tire', tyres: 'tires', shelfves: 'shelves' };
+const USRE = new RegExp('\\b(' + Object.keys(USW).join('|') + ')\\b', 'gi');
+const US = (t) => (typeof t === 'string' ? t.replace(USRE, (w) => { const u = USW[w.toLowerCase()]; return w[0] === w[0].toUpperCase() ? u[0].toUpperCase() + u.slice(1) : u; }) : t);
+const USKEEP = new Set(['id', 'ids', 'stock', 'mat', 'material', 'role', 'kind', 'type', 'group', 'view', 'axis', 'model']);
+const usFix = (o, d = 0) => {
+  if (typeof o === 'string') return US(o);
+  if (!o || typeof o !== 'object' || d > 8) return o;
+  if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { try { o[i] = usFix(o[i], d + 1); } catch (e) { /* frozen */ } } return o; }
+  if (Object.getPrototypeOf(o) !== Object.prototype) return o;
+  for (const k of Object.keys(o)) { if (USKEEP.has(k)) continue; const v = o[k]; if (typeof v === 'string' || (v && typeof v === 'object')) { try { o[k] = usFix(v, d + 1); } catch (e) { /* frozen */ } } }
+  return o;
+};
+const api = () => {
+  const A = window.THREE && window.C1XConcept ? window.C1XConcept(window.THREE) : null;
+  if (A && !A.__us) {
+    A.__us = true;
+    Object.values(A.MODELS).forEach((m) => {
+      const g = m.generate;
+      m.generate = function (q) { return usFix(g.call(this, q)); };
+      (m.sizes || []).forEach((z) => { z.label = US(z.label); });
+      ['blurb', 'name', 'title'].forEach((k) => { if (typeof m[k] === 'string') m[k] = US(m[k]); });
+    });
+    const b = A.buildModelScene, c = A.cutList, s = A.shoppingList;
+    A.buildModelScene = function (...a) { const r = b.apply(this, a); if (r && r.steps) usFix(r.steps); if (r && r.dimLabels) r.dimLabels.forEach((x) => { if (typeof x.text === 'string') x.text = US(x.text); }); return r; };
+    A.cutList = function (...a) { return usFix(c.apply(this, a)); };
+    A.shoppingList = function (...a) { return usFix(s.apply(this, a)); };
+  }
+  return A;
+};
+let SAMPLE = 2; // the one step the preview plays: the model's step marked sample (no measurement in its text), with any measurement still hidden (paid-plan-preview-spec.md)
+const sampleOf = (steps) => { const k = (steps || []).findIndex((s) => s.sample); return k < 0 ? 2 : k + 1; };
+// The sample step's text without its measurements: a clause that holds one is left out, and one line says where the sizes are.
+const MEAS = /\d+(?: \d+\/\d+)? in\b|\d+\/\d+ in\b/;
+const MASK = (t) => {
+  t = t.replace(/(\d)"/g, '$1 in'); let cut = false;
+  const kept = t.split(/(?<=\.)\s+/).map((sen) => {
+    const cl = sen.replace(/\.$/, '').split(/, |: /), seps = (sen.match(/, |: /g) || []);
+    if (MEAS.test(cl[0])) { cut = true; return ''; }
+    let o = cl[0]; for (let k = 1; k < cl.length; k++) { if (MEAS.test(cl[k])) cut = true; else o += seps[k - 1] + cl[k]; }
+    return o + '.';
+  }).filter(Boolean).join(' ');
+  return cut ? (kept ? kept + ' ' : '') + 'Your sizes are in the plan.' : kept;
+};
+// shortcut: C1X's own ballpark prices per board or sheet (not store prices), so the cost range scales with size; Robert sets the real ones.
+const BALLPARK = { '2x4': 4.8, '2x2': 3.5, '2x3': 4, '2x6': 8, '2x8': 11, '2x10': 15, '2x12': 20, '1x2': 2.5, '1x3': 3.5, '1x4': 4.5, '1x6': 9, '1x8': 13, '1x10': 17, '1x12': 21, picket: 4, '4x4': 10, hardboard: 15, 'ply-3/4': 60, 'ply-1/2': 45, 'ply-1/4': 30, 'mdf-3/4': 45, pegboard: 20, polycarb: 95, hardwareLine: 6, label: 'C1X estimate, Dec 2026' };
+const STOCKS = { '4x4': '4x4', hardboard: '1/4 in tempered hardboard', 'ply-1/4': '1/4 in plywood', 'ply-3/4': '3/4 in plywood', 'ply-1/2': '1/2 in plywood', 'mdf-3/4': '3/4 in MDF', pegboard: '1/4 in pegboard', picket: 'Cedar fence picket', polycarb: '8 mm twin-wall polycarbonate' };
+const stockName = (s) => STOCKS[s] || s;
+const inch = (A, v) => A.inches(v).replace(/"/g, ' in');
+
+const STORES = [
+  { id: 'homedepot', name: 'Home Depot', url: (q) => 'https://www.homedepot.com/s/' + encodeURIComponent(q) },
+  { id: 'lowes', name: "Lowe's", url: (q) => 'https://www.lowes.com/search?searchTerm=' + encodeURIComponent(q) }
+];
+const and = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const A = api(), m = A && A.MODELS[CFG.model];
+    let q = ''; try { q = new URLSearchParams(window.location.search).get('size') || ''; } catch (e) { q = ''; }
+    this.qSize = q;
+    const page = props && props.page === 'build' ? 'build' : 'plan';
+    const owned = !!props && (props.bought === true || props.bought === 'true' || page === 'build');
+    this.state = { wide: true, size: m ? this.pickSize(m) : '', mode: page === 'build' ? 'steps' : 'built', step: 1, owned, page, gear: true, motion: 0, noGL: false, noStill: false, ready: !!A, playing: false, watchText: '',
+      store: 'homedepot', prices: {}, email: '', emailMsg: '', emailOk: false, actMsg: '', have: {}, cut: {}, done: {} };
+  }
+  pickSize(m) { return (m.sizes.find((s) => s.id === this.qSize) || m.sizes.find((s) => s.default) || m.sizes[0]).id; }
+  model() { const A = api(); return A ? A.MODELS[CFG.model] : null; }
+  sizeOf(id) { const m = this.model(); return m ? m.sizes.find((s) => s.id === id) || m.sizes[0] : null; }
+  calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentDidMount() {
+    this.alive = true;
+    const boot = () => {
+      if (!this.alive) return;
+      const A = api();
+      if (!A || !this.cv) { this.bt = setTimeout(boot, 50); return; }
+      if (!this.state.ready || !this.state.size) { const m = A.MODELS[CFG.model]; this.setState({ ready: true, size: this.state.size || this.pickSize(m) }); }
+      this.start3d();
+      this.drawStills();
+    };
+    boot();
+  }
+  componentDidUpdate() { if (this.view) this.view.sync(this.state); this.drawStills(); }
+  componentWillUnmount() {
+    this.alive = false; clearTimeout(this.bt); if (this.mro) this.mro.disconnect(); if (this.view) this.view.stop();
+    if (this.sio) this.sio.disconnect(); cancelAnimationFrame(this.sRaf);
+    if (this.sB) this.sB.built.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    if (this.sR) this.sR.dispose();
+  }
+
+  // Still pictures (the front view with its sizes, the exploded view, one picture per step): one shared renderer, each drawn when it scrolls into view and again when the size changes.
+  stillRef(id) {
+    this.stillFns = this.stillFns || {};
+    if (!this.stillFns[id]) this.stillFns[id] = (el) => {
+      this.stillEls = this.stillEls || {};
+      if (!el || this.stillEls[id] === el) return;
+      this.stillEls[id] = el; el.__k = ''; el.__seen = false;
+      if (!this.sio) this.sio = new IntersectionObserver((ens) => { ens.forEach((en) => { if (en.isIntersecting) en.target.__seen = true; }); this.drawStills(); }, { rootMargin: '400px 0px' });
+      this.sio.observe(el);
+    };
+    return this.stillFns[id];
+  }
+  drawStills() {
+    if (this.sRaf || !this.stillEls || this.state.noStill) return;
+    this.sRaf = requestAnimationFrame(() => {
+      this.sRaf = 0;
+      if (!this.alive || !api() || !window.THREE) return;
+      Object.keys(this.stillEls).forEach((id) => {
+        const el = this.stillEls[id];
+        if (!el.isConnected) { if (this.sio) this.sio.unobserve(el); delete this.stillEls[id]; return; }
+        if (!el.__seen) return;
+        const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+        const key = this.state.size + '|' + w + 'x' + h;
+        if (el.__k !== key && this.paintStill(el, id, w, h)) el.__k = key;
+      });
+    });
+  }
+  paintStill(el, id, w, h) {
+    const A = api(), T = window.THREE;
+    if (!this.sR) {
+      try { this.sR = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { this.setState({ noStill: true }); return false; }
+      const R = this.sR; R.setClearColor(0xffffff, 0);
+      if ('physicallyCorrectLights' in R) R.physicallyCorrectLights = true;
+      if (T.SRGBColorSpace !== undefined) R.outputColorSpace = T.SRGBColorSpace; else R.outputEncoding = T.sRGBEncoding;
+      this.sMats = A.createMaterials();
+    }
+    const s = this.sizeOf(this.state.size); if (!s) return false;
+    if (!this.sB || this.sB.size !== s.id) {
+      if (this.sB) { this.sB.scene.remove(this.sB.built.root); this.sB.built.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+      const scene = new T.Scene(), built = A.buildModelScene(this.model(), s.params, this.sMats); scene.add(built.root);
+      const lights = A.addLights(scene, built.bounds, { shadowSize: 512, keyDir: built.gen.keyDir }); lights.key.castShadow = false;
+      this.sB = { size: s.id, scene, built };
+      if (this.state.dimsFor !== s.id) setTimeout(() => { if (this.sB && this.sB.size === s.id) this.setState({ dimsFor: s.id }); }, 0); // the overall sizes come from this scene
+    }
+    const { scene, built } = this.sB, R = this.sR, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const [kind, nTxt] = id.split(':'), n = Number(nTxt || 0);
+    let cam, b, over = null;
+    const persp = (bounds, dir) => { const c = new T.PerspectiveCamera(30, w / h, 1, 5000); A.frameCamera(c, bounds, dir, 1.08); return c; };
+    if (kind === 'dim') {
+      built.setPose({ explode: 0, step: null, gear: false, context: false, dims: false });
+      b = built.liveBounds();
+      const c = b.getCenter(new T.Vector3()), sz = b.getSize(new T.Vector3()), asp = w / h;
+      let hw = sz.x / 2 / 0.74, hh = sz.y / 2 / 0.76;
+      if (hw / hh > asp) hh = hw / asp; else hw = hh * asp;
+      cam = new T.OrthographicCamera(-hw, hw, hh, -hh, 1, 100000);
+      cam.position.set(c.x - hw * 0.06, c.y - hh * 0.06, b.max.z + 2000); cam.lookAt(c.x - hw * 0.06, c.y - hh * 0.06, c.z); cam.updateMatrixWorld();
+      over = 'dim';
+    } else if (kind === 'asm') {
+      built.setPose({ explode: 1, gear: false }); b = built.liveBounds(); cam = persp(b, built.gen.view || [0.6, 0.4, 1]); over = 'asm';
+    } else if (kind === 'step') {
+      built.setPose({ step: n, stepK: 1, gear: true, dims: false }); b = built.bounds;
+      const sv = (built.steps.find((x) => x.n === n) || {}).view; cam = persp(b, sv || built.gen.view || [0.6, 0.4, 1]);
+    } else {
+      built.setPose({ gear: true, dims: false }); b = built.bounds; cam = persp(b, built.gen.view || [0.6, 0.4, 1]);
+    }
+    built.root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    R.setPixelRatio(dpr); R.setSize(w, h, false); R.render(scene, cam);
+    el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+    const ctx = el.getContext('2d'); if (!ctx) return false;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, el.width, el.height); ctx.drawImage(R.domElement, 0, 0, el.width, el.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const P = (x, y, z) => { const v = new T.Vector3(x, y, z).project(cam); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]; };
+    const tag = (text, x, y) => { ctx.font = "500 13px 'IBM Plex Mono', monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const bw = ctx.measureText(text).width + 16; ctx.fillStyle = '#fbfbf8'; ctx.strokeStyle = '#f47a3c'; ctx.lineWidth = 1; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - bw / 2, y - 12, bw, 24, 12); else ctx.rect(x - bw / 2, y - 12, bw, 24); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#000'; ctx.fillText(text, x, y + 1); };
+    if (over === 'dim') {
+      const sz = b.getSize(new T.Vector3()), [x1, y1] = P(b.min.x, b.min.y, b.max.z), [x2] = P(b.max.x, b.min.y, b.max.z), [, y2] = P(b.min.x, b.max.y, b.max.z);
+      ctx.strokeStyle = '#f47a3c'; ctx.lineWidth = 1.5;
+      const yb = Math.min(h - 18, y1 + 26), xl = Math.max(18, x1 - 26);
+      ctx.beginPath(); ctx.moveTo(x1, yb); ctx.lineTo(x2, yb); ctx.moveTo(x1, yb - 7); ctx.lineTo(x1, yb + 7); ctx.moveTo(x2, yb - 7); ctx.lineTo(x2, yb + 7);
+      ctx.moveTo(xl, y1); ctx.lineTo(xl, y2); ctx.moveTo(xl - 7, y1); ctx.lineTo(xl + 7, y1); ctx.moveTo(xl - 7, y2); ctx.lineTo(xl + 7, y2); ctx.stroke();
+      tag(inch(A, sz.x), (x1 + x2) / 2, yb); tag(inch(A, sz.y), xl, (y1 + y2) / 2);
+    } else if (over === 'asm') {
+      const seen = new Set(); ctx.font = "500 13px 'IBM Plex Mono', monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      built.items.forEach((it) => {
+        if (!it.letter || !it.holder.visible || seen.has(it.letter)) return; seen.add(it.letter);
+        it.mesh.geometry.computeBoundingBox(); const c = it.mesh.geometry.boundingBox.getCenter(new T.Vector3());
+        it.holder.updateWorldMatrix(true, false); c.applyMatrix4(it.holder.matrixWorld);
+        const [x, y] = P(c.x, c.y, c.z); ctx.fillStyle = '#232325'; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fbfbf8'; ctx.fillText(it.letter, x, y + 1);
+      });
+    }
+    return true;
+  }
+
+  // The live 3D view: the concept model's own scene code, drawn without shadows, turned by drag or arrow keys.
+  start3d() {
+    const T = window.THREE, A = api(), cv = this.cv, lab = this.lab, box = this.box, me = this;
+    let R;
+    try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { this.setState({ noGL: true }); return; }
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.setState({ noGL: true, glLost: true }); }); // the browser dropped the 3D: say so instead of a blank box
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.setClearColor(0xffffff, 0);
+    if ('physicallyCorrectLights' in R) R.physicallyCorrectLights = true;
+    if (T.SRGBColorSpace !== undefined) R.outputColorSpace = T.SRGBColorSpace; else R.outputEncoding = T.sRGBEncoding;
+    const model = A.MODELS[CFG.model], mats = A.createMaterials(), scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 5000);
+    const wall = model.mount === 'wall' || model.mount === 'ceiling', calm = this.calm();
+    let play = null, built = null, lights = null, key = {}, raf = 0, last = 0, seen = false, idle = !calm, idleT = 0, drag = false, px = 0, py = 0;
+    const cam3 = { center: new T.Vector3(), dist: 100, az: 0, el: 0.3, homeAz: 0, tAz: 0, tEl: 0.3, tDist: 100, tCenter: new T.Vector3() };
+    const anim = { explode: 0, explodeT: 0, stepK: 1 };
+    const disposeBuilt = () => {
+      if (!built) return; scene.remove(built.root); built.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+      if (lights) Object.values(lights).forEach((l) => { scene.remove(l); if (l.target) scene.remove(l.target); if (l.dispose) l.dispose(); });
+    };
+    const shown = () => built.steps[Math.min(me.state.owned ? me.state.step : SAMPLE, built.steps.length) - 1];
+    const stepN = () => shown().n;
+    const pose = () => {
+      if (!built) return;
+      const st = me.state, steps = st.mode === 'steps';
+      if (play) built.setPose({ explode: anim.explode, step: built.steps[play.i].n, stepK: anim.stepK, motion: st.motion, gear: st.gear });
+      else built.setPose({ explode: anim.explode, step: steps ? stepN() : null, stepK: steps ? anim.stepK : 1, motion: st.motion, gear: st.gear });
+      built.root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    };
+    const fit = (tween) => {
+      let b = built.bounds.clone();
+      if (me.state.mode === 'exploded' && !play) { const save = built.pose; built.setPose({ ...save, explode: 1 }); b = built.liveBounds(); built.setPose(save); }
+      const sv = play ? built.steps[play.i].view || null : me.state.mode === 'steps' && shown() ? shown().view : null; // a step that needs another angle names its own view
+      const dir = sv || (tween ? new T.Vector3(Math.sin(cam3.az) * Math.cos(cam3.el), Math.sin(cam3.el), Math.cos(cam3.az) * Math.cos(cam3.el)).toArray() : (built.gen.view || [0.6, 0.4, 1]));
+      const tmp = cam.clone(); const f = A.frameCamera(tmp, b, dir, me.state.wide ? 1.1 : 1.06);
+      const d = new T.Vector3(...dir).normalize();
+      cam3.tCenter.copy(f.center); cam3.tDist = f.dist; cam3.tAz = Math.atan2(d.x, d.z); cam3.tEl = Math.asin(d.y);
+      if (!tween || calm) { cam3.center.copy(f.center); cam3.dist = f.dist; cam3.az = cam3.tAz; cam3.el = cam3.tEl; }
+      cam3.homeAz = cam3.tAz;
+    };
+    const rebuild = () => {
+      disposeBuilt();
+      const s = me.sizeOf(me.state.size); if (!s) return;
+      built = A.buildModelScene(model, s.params, mats); scene.add(built.root);
+      lights = A.addLights(scene, built.bounds, { shadowSize: 512, keyDir: built.gen.keyDir }); lights.key.castShadow = false;
+      pose(); fit(false); kick();
+    };
+    const place = () => {
+      const w = cv.clientWidth || 1, h = cv.clientHeight || 1;
+      cam.aspect = w / h; cam.updateProjectionMatrix();
+      const c = cam3.center, r = cam3.dist;
+      cam.position.set(c.x + r * Math.sin(cam3.az) * Math.cos(cam3.el), c.y + r * Math.sin(cam3.el), c.z + r * Math.cos(cam3.az) * Math.cos(cam3.el));
+      cam.near = Math.max(0.5, r / 100); cam.far = r * 20; cam.updateProjectionMatrix(); cam.lookAt(c);
+    };
+    const v = new T.Vector3();
+    const labels = () => {
+      const ctx = lab.getContext('2d'); if (!ctx) return;
+      const w = lab.clientWidth, h = lab.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (lab.width !== Math.round(w * dpr) || lab.height !== Math.round(h * dpr)) { lab.width = Math.round(w * dpr); lab.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      const want = [], st = me.state;
+      if (st.mode === 'built' && built.dimGroup.visible) built.dimLabels.forEach((d) => want.push({ dim: true, text: d.text.replace(/"/g, ' in'), at: d.at }));
+      if (st.mode === 'exploded' && anim.explode > 0.6) {
+        const seen = new Set();
+        built.items.forEach((it) => {
+          if (!it.letter || !it.holder.visible || seen.has(it.letter)) return; seen.add(it.letter);
+          it.mesh.geometry.computeBoundingBox(); const c = it.mesh.geometry.boundingBox.getCenter(new T.Vector3());
+          it.holder.updateWorldMatrix(true, false); c.applyMatrix4(it.holder.matrixWorld); want.push({ dim: false, text: it.letter, at: c.toArray() });
+        });
+      }
+      ctx.font = "500 13px 'IBM Plex Mono', monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      want.forEach((L) => {
+        v.set(L.at[0], L.at[1], L.at[2]).project(cam); if (v.z > 1) return;
+        const x = ((v.x + 1) / 2) * w, y = ((1 - v.y) / 2) * h, tw = ctx.measureText(L.text).width;
+        if (L.dim) { const bw = tw + 16; ctx.fillStyle = '#fbfbf8'; ctx.strokeStyle = '#f47a3c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - bw / 2, y - 12, bw, 24, 12) : ctx.rect(x - bw / 2, y - 12, bw, 24); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#000'; }
+        else { ctx.fillStyle = '#232325'; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fbfbf8'; }
+        ctx.fillText(L.text, x, y + 1);
+      });
+    };
+    const busy = () => !!play || drag || (idle && !calm) || Math.abs(anim.explode - anim.explodeT) > 1e-3 || anim.stepK < 1 || Math.abs(cam3.az - cam3.tAz) > 1e-3 || Math.abs(cam3.el - cam3.tEl) > 1e-3 || Math.abs(cam3.dist - cam3.tDist) > 0.01 || cam3.center.distanceTo(cam3.tCenter) > 0.01;
+    const tick = (now) => {
+      raf = 0; const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      if (!built) return;
+      let posed = false;
+      if (Math.abs(anim.explode - anim.explodeT) > 1e-3) { anim.explode += (anim.explodeT - anim.explode) * (calm ? 1 : Math.min(1, dt * 5)); if (Math.abs(anim.explode - anim.explodeT) < 1e-3) anim.explode = anim.explodeT; posed = true; }
+      if (anim.stepK < 1) { anim.stepK = calm ? 1 : Math.min(1, anim.stepK + dt / 0.5); posed = true; }
+      else if (play) { play.hold += dt; if (play.hold > 1.1) { if (play.i + 1 >= built.steps.length) { me.view.endWatch('Done: all ' + built.steps.length + ' steps.'); return; } play.i += 1; play.hold = 0; anim.stepK = 0; posed = true; me.setState({ watchText: cap() }); if (built.steps[play.i].view || built.steps[play.i - 1].view) fit(true); } }
+      if (posed) pose();
+      if (idle && !calm && !drag) { idleT += dt; cam3.tAz = wall ? cam3.homeAz + Math.sin(idleT * 0.35) * 0.32 : cam3.tAz + dt * 0.18; }
+      const k = calm ? 1 : Math.min(1, dt * 8);
+      cam3.az += (cam3.tAz - cam3.az) * k; cam3.el += (cam3.tEl - cam3.el) * k; cam3.dist += (cam3.tDist - cam3.dist) * k; cam3.center.lerp(cam3.tCenter, k);
+      place(); R.render(scene, cam); labels();
+      if (seen && !document.hidden && busy()) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const size = () => { const w = cv.clientWidth || 1, h = cv.clientHeight || 1; R.setSize(w, h, false); if (built) { fit(false); place(); R.render(scene, cam); labels(); } kick(); };
+    const cap = () => 'Step ' + (play.i + 1) + ' of ' + built.steps.length + ': ' + built.steps[play.i].title;
+    const clampEl = (e) => Math.max(-0.1, Math.min(1.2, e));
+    const down = (e) => { drag = true; idle = false; px = e.clientX; py = e.clientY; cv.style.cursor = 'grabbing'; if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); kick(); };
+    const move = (e) => { if (!drag) return; cam3.tAz -= (e.clientX - px) * 0.008; cam3.tEl = clampEl(cam3.tEl + (e.clientY - py) * 0.006); px = e.clientX; py = e.clientY; kick(); };
+    const up = () => { drag = false; cv.style.cursor = 'grab'; };
+    cv.style.cursor = 'grab'; cv.style.touchAction = 'pan-y';
+    cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const vis = () => kick(); document.addEventListener('visibilitychange', vis);
+    const io = new IntersectionObserver(([en]) => { seen = en.isIntersecting; kick(); }); io.observe(cv);
+    const ro = new ResizeObserver(size); ro.observe(cv);
+    this.view = {
+      sync(st) {
+        const k = { size: st.size, mode: st.mode, step: st.owned ? st.step : SAMPLE, gear: st.gear, motion: st.motion, wide: st.wide };
+        if (play && (k.size !== key.size || k.mode !== key.mode)) { play = null; me.setState({ playing: false, watchText: '' }); }
+        if (k.size !== key.size) { key = k; rebuild(); anim.explode = anim.explodeT = st.mode === 'exploded' ? 1 : 0; pose(); fit(false); kick(); return; }
+        if (k.mode !== key.mode) { anim.explodeT = st.mode === 'exploded' ? 1 : 0; if (st.mode === 'steps') anim.stepK = 0; idle = false; fit(true); }
+        else if (k.step !== key.step && st.mode === 'steps') { anim.stepK = 0; idle = false; fit(true); }
+        if (k.wide !== key.wide) fit(false);
+        key = k; pose(); kick();
+      },
+      turn(d) { idle = false; cam3.tAz += d; kick(); },
+      reset() { idle = false; fit(true); kick(); },
+      watch() {
+        if (!built) return;
+        if (calm) { me.setState({ watchText: 'Reduced motion is on, so this shows the finished build.' }); return; }
+        play = { i: 0, hold: 0 }; anim.explodeT = 0; anim.stepK = 0; pose(); fit(true);
+        me.setState({ playing: true, watchText: cap() }); kick();
+      },
+      endWatch(text) {
+        play = null; anim.explodeT = me.state.mode === 'exploded' ? 1 : 0; if (me.state.mode === 'steps') anim.stepK = 0; pose(); fit(true);
+        me.setState({ playing: false, watchText: text }); kick();
+      },
+      stop() {
+        play = null; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', vis);
+        cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up);
+        disposeBuilt(); R.dispose(); me.view = null;
+      },
+    };
+    this.view.sync(this.state); size();
+  }
+  renderVals() {
+    const p = this.state, wide = p.wide, A = api(), m = this.model(), sz = this.sizeOf(p.size);
+    const own = !!p.owned, isBuild = own && p.page === 'build', isPlan = own && !isBuild;
+    const mono = "font-family:'IBM Plex Mono',monospace;font-weight:500;font-variant-numeric:tabular-nums";
+    const pill = 'display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;line-height:20px;text-decoration:none;white-space:nowrap;cursor:pointer;box-sizing:border-box;';
+    const grid = 'background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px';
+    const st = {
+      mono,
+      label: 'margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b',
+      help: 'font-size:14px;line-height:20px;color:#55575b',
+      h2: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:32px;text-transform:uppercase",
+      h3: 'margin:0;font-size:18px;line-height:24px;font-weight:600',
+      card: 'background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:' + (wide ? '24px' : '20px 16px') + ';display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0',
+      btn: pill + 'border:1px solid #000;background:transparent;color:#000',
+      btnO: pill + 'border:0;background:#f47a3c;color:#000',
+      btnSm: pill + 'border:1px solid #000;background:transparent;color:#000;font-size:14px;padding:0 14px',
+      sr: 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0',
+    };
+    const letterPill = mono + ';flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:#232325;color:#fbfbf8;font-size:13px';
+    const box = wide ? 'max-width:1320px;margin:0 auto;padding:0 32px' : 'padding:0 16px';
+    const chip = 'display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 10px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;';
+    const chipN = "display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12px;";
+    const L = {
+      sub: wide ? 'max-width:1320px;margin:0 auto;padding:8px 32px 20px' : 'padding:16px 16px 12px',
+      subOwn: wide ? 'max-width:1320px;margin:0 auto;padding:8px 32px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap' : 'padding:16px 16px 12px;display:flex;flex-direction:column;align-items:stretch;gap:12px',
+      phase: wide ? 'flex:1;display:flex;justify-content:center;min-width:240px' : 'display:flex;justify-content:center',
+      acts: wide ? 'display:flex;gap:8px;flex-wrap:wrap' : 'display:grid;grid-template-columns:1fr 1fr;gap:8px',
+      phOn: chip + 'background:#232325;color:#fbfbf8', phOnN: chipN + 'background:#f47a3c;color:#000',
+      phOff: chip + 'background:#ece8df;color:#000', phOffN: chipN + 'background:#fbfbf8;color:#000',
+      main: box + ';display:flex;flex-direction:column;gap:' + (wide ? '64px' : '40px') + ';padding-bottom:' + (wide ? '80px' : '40px') + ';outline:none',
+      h1: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;" + (wide ? 'font-size:72px;line-height:.95' : 'font-size:44px;line-height:1'),
+      bigH: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;" + (wide ? 'font-size:44px;line-height:1' : 'font-size:36px;line-height:1'),
+      stepH: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;line-height:1.05;" + (wide ? 'font-size:30px' : 'font-size:26px'),
+      lead: 'margin:0;font-size:20px;line-height:30px;color:#55575b;max-width:720px',
+      glance: 'margin:0;display:grid;border:1px solid #d9d7d0;border-radius:24px;background:#fff;overflow:hidden;' + (wide ? 'grid-template-columns:repeat(3,minmax(0,1fr))' : 'grid-template-columns:minmax(0,1fr)'),
+      cfg: wide ? 'display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start' : 'display:flex;flex-direction:column;gap:16px',
+      modelBox: 'position:relative;width:100%;overflow:hidden;border:1px solid #d9d7d0;' + grid + ';' + (wide ? 'aspect-ratio:16/10;border-radius:32px' : 'aspect-ratio:1/1;border-radius:24px'),
+      stillBox: 'border:1px solid #d9d7d0;border-radius:16px;overflow:hidden;' + grid + (p.noStill ? ';display:none' : ''),
+      drag: 'position:absolute;font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b;pointer-events:none;' + (wide ? 'left:24px;top:20px' : 'left:16px;top:16px'),
+      sum: "position:absolute;pointer-events:none;font-family:'IBM Plex Mono',monospace;font-weight:500;background:#fbfbf8;border:1px solid #d9d7d0;border-radius:999px;padding:6px 14px;" + (wide ? 'right:24px;top:18px;font-size:14px' : 'left:16px;bottom:16px;font-size:13px'),
+      ctrls: 'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap',
+      side: 'display:flex;flex-direction:column;gap:16px;min-width:0',
+      buy: 'background:#232325;color:#fbfbf8;border-radius:24px;padding:' + (wide ? '24px' : '20px 16px') + ';display:flex;flex-direction:column;gap:14px',
+      buyBtn: pill + 'border:0;background:#f47a3c;color:#000;min-height:52px;font-size:17px;width:100%',
+      pair: wide ? 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start' : 'display:flex;flex-direction:column;gap:24px',
+      toolGrid: 'margin:0;padding:0;list-style:none;display:grid;gap:16px;grid-template-columns:' + (wide ? 'repeat(3,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      toolList: 'margin:0;padding:0;list-style:none;display:grid;gap:10px 24px;grid-template-columns:' + (wide ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      stepGrid: 'margin:0;padding:0;list-style:none;display:grid;gap:16px;grid-template-columns:' + (wide ? 'repeat(3,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      faq: 'display:flex;flex-direction:column;border-bottom:1px solid #d9d7d0;max-width:880px',
+      caution: 'margin:0;padding:20px 24px;border-left:4px solid #f47a3c;background:#fff;display:flex;flex-direction:column;gap:8px;max-width:880px;box-sizing:border-box',
+      bigLine: "margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:18px;line-height:26px",
+      relGrid: 'margin:0;padding:0;list-style:none;display:grid;gap:16px;grid-template-columns:' + (wide ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      owned: 'background:#232325;border-radius:24px;padding:' + (wide ? '16px 24px' : '16px') + ';display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px',
+      ownedGhost: pill + 'border:1px solid #fbfbf8;background:transparent;color:#fbfbf8',
+      statGrid: 'margin:0;padding:0;list-style:none;display:grid;gap:16px;grid-template-columns:' + (wide ? 'repeat(4,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'),
+      stat: 'display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #d9d7d0;border-radius:24px;background:#fff;min-width:0',
+      statBig: mono + ';font-size:' + (wide ? '28px' : '22px') + ';line-height:1.15;color:#000;overflow-wrap:anywhere',
+      shopHead: "display:grid;grid-template-columns:72px minmax(0,1fr) 124px 100px 160px;gap:16px;padding:0 0 4px;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b" + (wide ? '' : ';display:none'),
+      shopRow: 'display:grid;gap:' + (wide ? '16px' : '8px 12px') + ';align-items:center;padding:12px 0;border-top:1px solid #d9d7d0;' + (wide ? "grid-template-columns:72px minmax(0,1fr) 124px 100px 160px;grid-template-areas:'qty item price total store'" : "grid-template-columns:auto 1fr auto;grid-template-areas:'item item item' 'qty price total' 'store store store'"),
+      price: mono + ';font-size:14px;width:96px;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;text-align:right',
+      band: 'display:flex;flex-wrap:wrap;gap:24px 40px;padding:' + (wide ? '40px' : '24px 16px') + ';border-radius:32px;background:#ece8df',
+      facts: 'margin:0;display:grid;gap:0 24px;grid-template-columns:' + (wide ? 'repeat(3,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'),
+      cutHead: "display:grid;grid-template-columns:22px 28px minmax(0,1fr) 220px 48px;gap:12px;padding:0 0 8px;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b" + (wide ? '' : ';display:none'),
+      finCv: 'display:block;width:100%;aspect-ratio:' + (wide ? '16/7' : '4/3'),
+      finGrid: 'display:grid;gap:16px;grid-template-columns:' + (wide ? 'minmax(0,3fr) minmax(0,2fr)' : 'minmax(0,1fr)'),
+    };
+    const out = { st, L, label: CFG.label, h1: CFG.h1, lead: CFG.lead, price: CFG.price, noGL: !!p.noGL, glWhy: p.glLost ? 'The 3D view stopped working in this browser. Reload the page to bring it back.' : "This browser has 3D turned off." };
+    const gen = m && sz ? m.generate(sz.params) : null;
+    SAMPLE = sampleOf(gen ? gen.steps : []);
+    const facts = gen ? gen.facts : [];
+    const buyList = A && gen ? A.shoppingList(gen.parts) : [];
+    const sheets = buyList.filter((x) => /sheet/.test(x.each)).reduce((a, x) => a + x.qty, 0), boards = buyList.filter((x) => !/sheet/.test(x.each)).reduce((a, x) => a + x.qty, 0);
+    const est = buyList.reduce((a, x) => a + (BALLPARK[x.stock] || 0) * x.qty, 0) + BALLPARK.hardwareLine * CFG.hardware.length, r5 = (x) => Math.max(5, Math.round(x / 5) * 5);
+    const costLine = buyList.length ? 'About $' + r5(est * 0.85) + ' to $' + r5(est * 1.2) : '';
+    const count = [boards ? boards + (boards === 1 ? ' board' : ' boards') : '', sheets ? sheets + (sheets === 1 ? ' sheet' : ' sheets') : ''].filter(Boolean).join(' and ');
+    const nice = (t) => t.replace(/"/g, ' in').replace(/(\d+)' (\d+(?: \d+\/\d+)?) in\b/g, '$1 ft $2 in').replace(/(\d+)'(?=[\s,;]|$)/g, '$1 ft').replace(/ x /g, ' × ').replace(/\b([2-9]|\d\d+) × ([^,]*?\bcart)\b(?!s)/, '$1 × $2s');
+    const fv = (i) => (facts[i] ? nice(facts[i].v) : '');
+    const gfv = (i) => fv(i).replace(/, ripped to [^,]*/, '').replace(/, each box [^,]*/, '').replace(/\b\d+ in strips\b/, 'plywood strips').replace(/^(\d+) × [\d \/]+ in wide,/, '$1 lids,');
+    const cell = (i) => 'padding:16px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;border-color:#d9d7d0;border-style:solid;border-width:0;' + (wide ? (i % 3 ? 'border-left-width:1px;' : '') + (i >= 3 ? 'border-top-width:1px' : '') : (i ? 'border-top-width:1px' : ''));
+    const gl = CFG.glanceKeys.map((k, i) => ({ k, v: gfv(i), big: i === 0 })).concat([{ k: 'Skill', v: 'Beginner+' }, { k: 'Time', v: 'One day' }, { k: 'People', v: '2 to hang it' }, { k: 'Cost', v: costLine, big: true }, { k: 'New skill', v: m ? m.skill : '' }]);
+    const glv = (k) => (gl.find((g) => g.k === k) || {}).v || '';
+    const SI = CFG.sizeIdx || 0;
+    out.sizeLine = fv(SI);
+    out.canvasKey = (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); if (this.view) this.view.turn(e.key === 'ArrowLeft' ? 0.3 : -0.3); } };
+    const setMode = (mode) => this.setState({ mode, step: mode === 'steps' ? (own ? p.step : SAMPLE) : p.step });
+    const mlist = isBuild ? [['built', 'Built'], ['exploded', 'Exploded'], ['steps', 'Steps']] : [['built', 'Built'], ['exploded', 'Exploded']];
+    out.modes = mlist.map(([id, label]) => ({ label, pressed: String(p.mode === id), pick: () => setMode(id), style: pill + (p.mode === id ? 'border:1px solid #232325;background:#232325;color:#fbfbf8' : 'border:1px solid #8a8c90;background:#fff;color:#000') }));
+    out.gearPressed = String(!p.gear);
+    out.gearLabel = (p.gear ? CFG.gearOn : CFG.gearOff) || '';
+    out.toggleGear = () => this.setState({ gear: !p.gear });
+    out.hasGear = !!CFG.gearOn;
+    out.resetView = () => { if (this.view) this.view.reset(); };
+    out.canWatch = !p.noGL;
+    out.notPlaying = !p.playing;
+    out.watchLabel = p.playing ? 'Skip to the end' : 'Watch it build';
+    out.watchText = p.watchText || ''; out.hasWatchText = !!p.watchText;
+    out.toggleWatch = () => { if (!this.view) return; if (this.state.playing) this.view.endWatch(''); else this.view.watch(); };
+    out.hasMotion = !!(gen && gen.motion);
+    out.motionLabel = gen && gen.motion ? gen.motion.label : '';
+    out.motionVal = String(Math.round(p.motion * 100));
+    out.setMotion = (e) => this.setState({ motion: Number(e.target.value) / 100 });
+    const steps = gen ? gen.steps : [];
+    const sIdx = Math.min(own ? p.step : SAMPLE, Math.max(1, steps.length)) - 1, cur = steps[sIdx];
+    out.stepMode = isBuild && p.mode === 'steps';
+    out.stepCount = 'Step ' + (sIdx + 1) + ' of ' + steps.length;
+    out.stepTitle = cur ? cur.title : '';
+    out.stepText = cur ? cur.text.replace(/(\d)"/g, '$1 in') : '';
+    let rows = [];
+    if (A && gen) rows = A.cutList(gen.parts).rows;
+    const addsOf = (s) => (s && gen ? rows.map((r) => ({ r, n: r.ids.filter((id) => (gen.parts.find((q) => q.id === id) || {}).step === s.n).length })).filter((x) => x.n > 0) : []).map((x) => ({ letter: x.r.letter, text: x.r.name + ' × ' + x.n, pill: letterPill }));
+    out.stepAdds = addsOf(cur);
+    out.showAdds = out.stepAdds.length > 0;
+    const go = (n) => this.setState({ step: Math.max(1, Math.min(steps.length, n)) });
+    out.prevOff = sIdx <= 0; out.nextOff = sIdx >= steps.length - 1;
+    out.prevStyle = st.btnSm + (out.prevOff ? ';opacity:.4;cursor:default' : '');
+    out.nextStyle = st.btnSm + (out.nextOff ? ';opacity:.4;cursor:default' : '');
+    out.prevStep = () => go(sIdx);
+    out.nextStep = () => go(sIdx + 2);
+    out.canvasLabel = CFG.h1 + ', ' + (sz ? sz.label : '') + ', ' + (out.stepMode ? 'step ' + (sIdx + 1) : p.mode) + ' view. Drag or use the arrow keys to turn it.';
+    out.sizes = (m ? m.sizes : []).map((z) => {
+      const on = z.id === p.size, f = m.generate(z.params).facts;
+      return { name: nice(z.label), dims: f[SI] ? nice(f[SI].v) : '', pressed: String(on), pick: () => this.setState({ size: z.id }), mono: mono + ';font-size:13px;white-space:normal;text-align:right',
+        style: pill + 'width:100%;justify-content:space-between;padding:8px 18px;min-height:52px;white-space:normal;text-align:left;' + (on ? 'border:2px solid #000;background:#fbfbf8;color:#000' : 'border:1px solid #8a8c90;background:#fff;color:#000') };
+    });
+    const short = CFG.shortName || CFG.h1.replace(/ Plans$/, '').toLowerCase();
+    out.sizesTitle = own ? 'Size your ' + short : 'Common sizes';
+    out.sizesTitleS = own ? st.h2 : st.h3;
+    out.sizesHelp = own ? 'Pick the one that fits your space. Every list on this page follows.' : 'Tap one to see it in 3D. The plan sizes it to your space.';
+    const nParts = rows.reduce((a, r) => a + r.qty, 0);
+    const cutSize = (r) => { const [t, w, l] = r.dims, sheet = A.STOCK[r.stock] && A.STOCK[r.stock].kind === 'sheet'; return sheet ? inch(A, w) + ' × ' + inch(A, l) : inch(A, l) + (A.STOCK[r.stock] && Math.abs(w - A.STOCK[r.stock].w) > 0.01 && !/slope/i.test(r.name) ? ', ripped to ' + inch(A, w) : ''); };
+    out.tools = CFG.tools.map((t) => ({ ...t, h3: st.h3 }));
+    out.finishing = CFG.finishing.map((text) => ({ text }));
+    const holds = fv(1);
+    out.faqs = CFG.faqs.map(([q, a]) => ({ q, a: a.replace('{holds}', 'The size shown holds ' + holds.replace(/, ([^,]+)$/, ' and $1')).replace(/\{f(\d)\}/g, (x, n) => fv(Number(n))) }));
+    out.hasCaution = !!(CFG.caution && CFG.caution.length);
+    out.cautionTitle = CFG.cautionTitle || 'Check first';
+    out.caution = (CFG.caution || []).map((text) => ({ text }));
+    out.related = CFG.related.map((r) => ({ ...r, h3: st.h3, btn: st.btn }));
+
+    // ---- Three views: the product page before buying; after buying, the planning page and the build guide (Robert, Dec 14: the paid plan gets everything the free tote wall's planning page has, and a way into its build page) ----
+    out.isProduct = !own; out.owned = own; out.isPlan = isPlan; out.isBuild = isBuild; out.notBuild = !isBuild;
+    out.before = !isBuild; out.aBefore = !own; out.buyBefore = !own; out.showMore = !isBuild;
+    out.cautionTop = out.hasCaution && !isBuild;
+    const sizeQ = '?size=' + encodeURIComponent(p.size || '');
+    out.planHref = CFG.file + 'Plan.dc.html' + sizeQ;
+    out.buildHref = CFG.file + 'Build.dc.html' + sizeQ;
+    out.shopHref = out.planHref + '#shop';
+    out.planWide = isPlan && wide; out.planNarrow = isPlan && !wide;
+    out.backHref = isBuild ? out.planHref : 'Plans.dc.html';
+    out.backLabel = isBuild ? 'Edit plan' : 'See all plans';
+    const area = CFG.label.replace(/^Paid plan · /, '');
+    out.topLabel = isBuild ? 'Build guide · ' + area : own ? 'Your plan · ' + area : CFG.label;
+    out.topLabelS = st.label;
+    out.topH1 = isBuild ? 'Build guide: ' + cap(short) : CFG.h1;
+    out.topLead = isBuild ? 'Every number here is for the size you picked. Check off each part and step as you go.' : own ? 'Everything below is worked out for the size you pick. Change the size any time and every list follows.' : CFG.lead;
+    out.ownedLine = 'Your plan, at your size. Your link to it is in your email, so it opens on any phone or computer.';
+    out.undoLabel = 'Back to the product page'; // design stand-in only, so both pages can be seen here
+    out.undoBuy = () => this.setState({ owned: false, mode: 'built', step: 1 });
+    // Design stand-in: the real button opens Stripe checkout; paid content comes from the server only after the purchase.
+    out.buy = () => { this.setState({ owned: true, page: 'plan', mode: 'built', step: 1 }); if (this.rootEl && this.rootEl.scrollIntoView) this.rootEl.scrollIntoView({ behavior: this.calm() ? 'auto' : 'smooth', block: 'start' }); };
+    out.buyLabel = 'Buy the plan · ' + CFG.price;
+    out.actMsg = p.actMsg || '';
+    out.actMsgS = p.actMsg ? 'margin:0;flex-basis:100%;font-size:14px;line-height:20px;text-align:' + (wide ? 'right' : 'left') : 'display:none';
+    out.shareLink = () => { const url = String(window.location.href); try { if (navigator.clipboard) navigator.clipboard.writeText(url); } catch (e) { /* the message still shows */ } this.setState({ actMsg: '✓ Link copied. It opens this plan at this size.' }); };
+    out.saveDesign = () => { const el = this.emailEl; if (!el) return; if (el.scrollIntoView) el.scrollIntoView({ behavior: this.calm() ? 'auto' : 'smooth', block: 'center' }); el.focus({ preventScroll: true }); };
+    out.doPrint = () => { try { window.print(); } catch (e) { /* nothing to do */ } };
+
+    // Product page: what the buyer gets
+    out.getList = [
+      CFG.unlock[0],
+      'Shopping list for your size, with Home Depot or Lowe\'s prices',
+      'Cut list for all ' + nParts + ' parts, lettered to the 3D model',
+      steps.length + ' build steps, each one played in 3D',
+      'The PDF to print and take to the shop',
+    ].map((text) => ({ text }));
+    out.stats = [
+      { big: String(nParts), text: 'parts in ' + rows.length + ' kinds, lettered to the exploded view' },
+      { big: String(steps.length), text: 'build steps, each one played in the 3D model' },
+      { big: count, text: 'to buy, plus glue and screws' },
+      { big: costLine.replace(/^About /, ''), text: 'for the wood and hardware at this size' },
+    ];
+
+    // Planning page: dimensions and how it goes together
+    out.dimRef = this.stillRef('dim'); out.asmRef = this.stillRef('asm'); out.finRef = this.stillRef('fin');
+    let W = 0, H = 0, D = 0;
+    if (this.sB && this.sB.size === p.size) { const sb = this.sB.built; sb.setPose({ explode: 0, step: null, gear: false, context: false, dims: false }); const v = sb.liveBounds().getSize(new window.THREE.Vector3()); W = v.x; H = v.y; D = v.z; }
+    const dimsTop = A && W && !/ W × .* H/.test(fv(SI)) ? [{ k: 'Overall width', v: inch(A, W) }, { k: 'Overall height', v: inch(A, H) }, { k: 'Overall depth', v: inch(A, D) }] : [];
+    out.dims = dimsTop.concat(facts.map((f) => ({ k: cap(nice(f.k)), v: nice(f.v) })));
+    out.dimAlt = 'Front view drawing of the ' + short + (W ? ', ' + inch(A, W) + ' wide and ' + inch(A, H) + ' tall' : '') + '.';
+    out.asm = rows.map((r) => ({ letter: r.letter, name: r.name, qty: '× ' + r.qty, pill: letterPill }));
+    out.asmAlt = '3D exploded view of the ' + short + ', with each part lettered to match the list below.';
+
+    // Planning page: shopping list with store links and editable prices
+    const store = STORES.find((s) => s.id === p.store) || STORES[0];
+    out.stores = STORES.map((s) => ({ name: s.name, pressed: String(s.id === store.id), pick: () => this.setState({ store: s.id }), style: 'min-height:44px;padding:0 14px;border:0;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;' + (s.id === store.id ? 'background:#fbfbf8;color:#a84a1a' : 'background:transparent;color:#000') }));
+    const prices = p.prices || {};
+    let sum = 0;
+    const line = (key, qty, qtyText, item, use, guess, query) => {
+      const raw = prices[key] != null ? prices[key] : guess > 0 ? guess.toFixed(2) : '', v = parseFloat(String(raw).replace(/[$,\s]/g, '')), ok = raw !== '' && isFinite(v) && v >= 0;
+      if (ok) sum += v * qty;
+      return { qty: qtyText, item, use, price: raw, priceLabel: 'Price each for ' + item + ', estimated, edit to your store price', total: ok ? '$' + (v * qty).toFixed(2) : '—',
+        setPrice: (e) => this.setState({ prices: { ...(this.state.prices || {}), [key]: e.target.value } }), rowS: L.shopRow, store: store.name, href: store.url(query) };
+    };
+    out.shopWood = buyList.map((x) => {
+      const names = [...new Set(rows.filter((r) => r.stock === x.stock).map((r) => r.name.toLowerCase().replace(/, (left|right|front|back|top|bottom|long|short)$/, '')))];
+      const what = x.kind === 'sheet' ? stockName(x.stock) + ', 4 × 8 ft sheet' : stockName(x.stock) + ' × ' + x.each;
+      return line('w-' + x.stock, x.qty, String(x.qty), what, names.length ? 'For the ' + and(names.slice(0, 4)) + (names.length > 4 ? ' and more' : '') + '.' : '', BALLPARK[x.stock] || 0, stockName(x.stock) + ' ' + (x.kind === 'sheet' ? '4 x 8' : x.each));
+    });
+    out.shopHw = CFG.hardware.map(([item, use], i) => line('h-' + i, 1, '1', item, use, BALLPARK.hardwareLine, item));
+    out.woodHead = out.shopWood.some((x) => /polycarbonate/.test(x.item)) ? 'Wood and glazing' : 'Wood';
+    out.estimate = sum > 0 ? 'About $' + Math.round(sum) : 'Add prices to see it';
+    out.estStyle = sum > 0 ? mono + ';font-size:22px' : 'font-size:15px;color:#55575b';
+    out.barEstimate = sum > 0 ? '$' + Math.round(sum) : 'Add prices to see your estimate';
+    out.barEstStyle = sum > 0 ? mono + ';font-size:20px' : 'font-size:14px;line-height:20px';
+    out.glance = gl.map((g, i) => {
+      const live = isPlan && g.k === 'Cost' && sum > 0;
+      return { k: g.k, v: live ? 'About $' + Math.round(sum) : g.v, note: live ? 'Wood and hardware, from the prices below' : '', noteS: live ? 'margin:0;font-size:13px;line-height:18px;color:#55575b' : 'display:none', cell: cell(i), vs: 'margin:0;' + (g.big ? mono + ';font-size:18px;line-height:26px' : 'font-size:16px;line-height:24px') };
+    });
+
+    // Planning page: the PDF (design stand-in: in 1.0 the server builds it for this exact build)
+    const emailOk = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim());
+    const sendEmail = () => { if (!emailOk(p.email)) { this.setState({ emailMsg: 'Enter an email address like name@example.com.', emailOk: false }); return; } this.setState({ emailMsg: 'On its way to ' + p.email.trim() + ': the PDF and the link to this build.', emailOk: true }); };
+    out.emailId = 'pe-' + CFG.model;
+    out.email = p.email; out.setEmail = (e) => this.setState({ email: e.target.value, emailMsg: '' });
+    out.emailKey = (e) => { if (e.key === 'Enter') sendEmail(); };
+    out.sendEmail = sendEmail;
+    out.downloadPdf = () => this.setState({ emailMsg: 'In the real site the server builds this PDF for your size and it downloads here.', emailOk: true });
+    out.emailBad = String(!!p.emailMsg && !p.emailOk);
+    out.emailMsg = p.emailMsg ? (p.emailOk ? '✓ ' : '× ') + p.emailMsg : '';
+    out.emailMsgStyle = 'margin:0;font-size:14px;line-height:20px;min-height:20px;color:' + (p.emailOk ? '#000' : '#b3121f');
+    out.setEmailEl = (el) => { if (el) this.emailEl = el; };
+
+    // Planning page: build steps with a picture each
+    const scrollToModel = () => { if (this.box && this.box.scrollIntoView) this.box.scrollIntoView({ behavior: this.calm() ? 'auto' : 'smooth', block: 'center' }); };
+    const stillS = p.noStill ? 'display:none' : 'border-bottom:1px solid #d9d7d0;' + grid;
+    out.planSteps = steps.map((s, i) => ({ num: 'Step ' + (i + 1), title: s.title, full: s.text.replace(/(\d)"/g, '$1 in'), mono: mono + ';font-size:13px;color:#a84a1a',
+      ref: this.stillRef('step:' + s.n), alt: 'Step ' + (i + 1) + ' in 3D: ' + s.title, stillS,
+      aria: 'Step ' + (i + 1) + ', ' + s.title + ': show it in 3D', show: () => { this.setState({ mode: 'steps', step: i + 1 }); scrollToModel(); } }));
+
+    // Build guide
+    const timeV = glv('Time'), peopleV = glv('People'), skillV = glv('Skill');
+    out.chips = [sz ? nice(sz.label) : '', nParts + ' parts', steps.length + ' steps', timeV, peopleV ? peopleV + (/^\d+$/.test(peopleV) ? (peopleV === '1' ? ' person' : ' people') : '') : ''].filter(Boolean).map((text) => ({ text, st: mono + ';font-size:14px;line-height:20px;padding:6px 12px;border-radius:999px;background:#ece8df' }));
+    out.facts = [
+      { k: 'Size', v: out.sizeLine },
+      { k: 'Parts', v: nParts === rows.length ? String(nParts) : nParts + ' in ' + rows.length + ' kinds' },
+      { k: 'Steps', v: String(steps.length) },
+      { k: 'Time', v: timeV },
+      { k: 'People', v: peopleV },
+      { k: 'Skill', v: skillV },
+    ].filter((f) => f.v);
+    const have = p.have || {}, cutDone = p.cut || {}, done = p.done || {};
+    const haveItems = buyList.map((x) => ({ key: 'w-' + x.stock, item: x.kind === 'sheet' ? stockName(x.stock) + ', 4 × 8 ft sheet' : stockName(x.stock) + ' × ' + x.each, detail: 'Wood', qty: '× ' + x.qty }))
+      .concat(CFG.hardware.map(([item, use], i) => ({ key: 'h-' + i, item, detail: use, qty: '' })));
+    out.have = haveItems.map((x) => { const on = !!have[x.key]; return { ...x, id: 'have-' + CFG.model + '-' + x.key.replace(/[^a-z0-9-]/gi, ''), checked: on, itemStyle: 'font-size:17px;line-height:24px;' + (on ? 'color:#55575b;text-decoration:line-through' : ''), toggle: (e) => this.setState({ have: { ...(this.state.have || {}), [x.key]: !!e.target.checked } }) }; });
+    const nHave = haveItems.filter((x) => have[x.key]).length;
+    out.haveCount = nHave + ' of ' + haveItems.length + ' in hand';
+    out.cutRows = rows.map((r) => { const on = !!cutDone[r.letter]; return { id: 'cut-' + CFG.model + '-' + r.letter, letter: r.letter, name: r.name, stock: stockName(r.stock), size: cutSize(r), qty: '× ' + r.qty, checked: on, pill: letterPill,
+      nameS: 'font-weight:600;font-size:16px;line-height:22px;' + (on ? 'color:#55575b;text-decoration:line-through' : ''),
+      rowS: 'display:grid;align-items:center;gap:' + (wide ? '12px' : '6px 12px') + ';padding:12px 0;cursor:pointer;' + (wide ? 'grid-template-columns:22px 28px minmax(0,1fr) 220px 48px' : "grid-template-columns:22px 28px minmax(0,1fr) auto;grid-template-areas:'c l n q' '. . s s'"),
+      sizeS: mono + ';font-size:14px;color:#000;' + (wide ? 'text-align:right' : 'grid-area:s'), qtyS: mono + ';font-size:15px;text-align:right;color:#55575b' + (wide ? '' : ';grid-area:q'),
+      toggle: (e) => this.setState({ cut: { ...(this.state.cut || {}), [r.letter]: !!e.target.checked } }) }; });
+    const nCut = rows.filter((r) => cutDone[r.letter]).length;
+    out.cutCount = nCut + ' of ' + rows.length + ' rows cut';
+    const nDone = steps.filter((s) => done[s.n]).length;
+    out.doneCount = nDone + ' of ' + steps.length + ' steps done';
+    const toggleDone = (n) => this.setState({ done: { ...(this.state.done || {}), [n]: !(this.state.done || {})[n] } });
+    out.buildSteps = steps.map((s, i) => {
+      const on = !!done[s.n], adds = addsOf(s);
+      return { anchor: 'step-' + (i + 1), num: 'Step ' + (i + 1) + ' of ' + steps.length, title: s.title, full: s.text.replace(/(\d)"/g, '$1 in'), mono: mono + ';font-size:13px;color:#a84a1a',
+        ref: this.stillRef('step:' + s.n), alt: 'Step ' + (i + 1) + ' in 3D: ' + s.title,
+        stillS: p.noStill ? 'display:none' : 'border:1px solid #d9d7d0;border-radius:24px;overflow:hidden;' + grid,
+        cardS: 'display:grid;gap:' + (wide ? '32px' : '16px') + ';align-items:start;padding:' + (wide ? '24px' : '16px') + ';border:1px solid #d9d7d0;border-radius:32px;background:' + (on ? '#fbfbf8' : '#fff') + ';grid-template-columns:' + (wide ? 'minmax(0,5fr) minmax(0,6fr)' : 'minmax(0,1fr)'),
+        hasAdds: adds.length > 0, adds, aria: 'Step ' + (i + 1) + ', ' + s.title + ': show it in 3D',
+        show: () => { this.setState({ mode: 'steps', step: i + 1 }); scrollToModel(); },
+        donePressed: String(on), doneLabel: on ? '✓ Done' : 'Mark done', toggleDone: () => toggleDone(s.n),
+        doneStyle: pill + 'font-size:14px;padding:0 14px;' + (on ? 'border:1px solid #232325;background:#232325;color:#fbfbf8' : 'border:0;background:#f47a3c;color:#000') };
+    });
+    const curOn = !!(cur && done[cur.n]);
+    out.curDonePressed = String(curOn); out.curDoneLabel = curOn ? '✓ Done' : 'Mark done';
+    out.toggleCurDone = () => { if (cur) toggleDone(cur.n); };
+    out.curDoneStyle = pill + 'font-size:14px;padding:0 14px;' + (curOn ? 'border:1px solid #232325;background:#232325;color:#fbfbf8' : 'border:0;background:#f47a3c;color:#000');
+    const bar = (a, b) => 'height:100%;border-radius:999px;background:#f47a3c;width:' + (b ? Math.round((a / b) * 100) : 0) + '%';
+    out.progress = [
+      { label: 'Cut list', href: '#cut', count: nCut + ' of ' + rows.length, bar: bar(nCut, rows.length) },
+      { label: 'Build steps', href: '#steps', count: nDone + ' of ' + steps.length, bar: bar(nDone, steps.length) },
+    ];
+    out.finAlt = 'The finished ' + short + ' in 3D, at the size you picked.';
+    out.finishLead = nDone === steps.length && steps.length ? 'Every step is done. That is one ' + short + ', built to your numbers.' : 'When the last step is done, finish it off and put it to work.';
+    out.tipLine = 'If the ' + short + ' worked out, a tip helps me draw the next plan.';
+
+    out.setRoot = (el) => { if (el && el !== this.rootEl) { this.rootEl = el; if (this.mro) this.mro.disconnect(); this.mro = new ResizeObserver(() => { const w = el.clientWidth >= 900; if (w !== this.state.wide) this.setState({ wide: w }); else this.drawStills(); }); this.mro.observe(el); } };
+    out.setCanvas = (el) => { if (el) this.cv = el; };
+    out.setLabels = (el) => { if (el) this.lab = el; };
+    out.setBox = (el) => { if (el) this.box = el; };
+    return out;
+  }
+}
+</script>
+</body>
+</html>

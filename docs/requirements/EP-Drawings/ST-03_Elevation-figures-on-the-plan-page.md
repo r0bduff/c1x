@@ -42,7 +42,7 @@ This story is complete when `/tote-wall` shows its front elevation in a figure f
 1. **ST-03.AC1** Given the default fixture (DR-GC-01, DR-GC-04), when `/tote-wall` opens, then one figure shows: `FIG_01 · Front elevation`, with its overall sizes and five rail heights from ST-02.
 2. **ST-03.AC2** Given a made-up plan fixture with no views, then no figure and no empty place shows; given a made-up plan with one view, then it shows `FIG_01` and its title with no change to the page code, which contains no tote-wall words or keys.
 3. **ST-03.AC3** Given the page switches from the TW-GC-01 fixture to the TW-GC-03 fixture the way EP-Model-Viewer ST-07's browser tests do, then the model, the summary and the figure show the new build in the same frame, with no old label left over.
-4. **ST-03.AC4** Given an invalid answer after a good one (TW-GC-04's inputs), then the figure stay, dimmed like the model; given an invalid first load, then no figure shows.
+4. **ST-03.AC4** Given an invalid answer after a good one (TW-GC-10's inputs; TW-GC-04 now builds with a warning), then the figures stay, dimmed like the model; given an invalid first load, then no figure shows.
 5. **ST-03.AC5** Given a failed configure call after a good one, then the figures stay as they were.
 6. **ST-03.AC6** Given the figure frame, then it has the `hairline` border, the grid, the vertical orange-ink `FIG_nn` tag and a graphite 12 px mono caption, all from brand tokens (no hard-coded hex).
 7. **ST-03.AC7** Given the page's requests, then opening it and changing the design make no request that exists only for the figures.
@@ -53,4 +53,12 @@ This story is complete when `/tote-wall` shows its front elevation in a figure f
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `FigureFrame` (`web/src/app/drawing/figure-frame.ts`): grid, vertical `FIG_nn` tag, caption, and it measures the room for the drawing (`width()`, read through a template reference). `PlanFigures` (`plan-figures.ts`): one frame and drawing per declared view, in order, numbered by position. The plan page puts `<app-plan-figures class="figures">` in its figures place (left column under the model on desktop; order 4 on a phone) and passes it the plan's `views` and the build it already holds. No new request, no plan words in the code.
+
+**Decisions the story left open.**
+- The frame takes a `dimmed` input (half opacity) for AC4's "dimmed like the model". The page never sets it yet: the page has no "last working design" state until EP-Plan-Page ST-03 (live configure) lands, and until then an invalid or failed answer simply shows no model and no figures (the story's first-load case). ST-03's build passes its dim state to `PlanFigures`.
+- `/drawing-test` stays: ST-01 and ST-02's browser tests still use it.
+
+**Not done.** AC3 and AC4's "after a good one" cases can't be driven through the page in a browser yet (nothing on the page changes the build); they are proved on `PlanFigures` by changing its inputs. AC9 is Robert's check in UAT.
+
+**Tests.** Unit: `plan-figures.spec.ts` (ST03_AC1, AC2, AC3, AC4, Req8) and `plan.spec.ts` (ST03_AC1/AC7, AC2, AC4, AC5). Browser (`e2e/figures.spec.ts`, phone and desktop): ST03_AC1, AC6, AC8 (phone order, no sideways scroll at 375 and 360, swipe scrolls; desktop under the model; screenshots `test-results/shots/<size>-figures.png`); the fixtures fail on any console error or unrecorded request (AC7).

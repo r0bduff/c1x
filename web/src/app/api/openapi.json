@@ -242,6 +242,97 @@
           }
         }
       },
+      "CheckDto": {
+        "required": [
+          "code",
+          "status",
+          "title",
+          "detail",
+          "inputKey",
+          "view",
+          "limit",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inputKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "view": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "limit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CheckLimitDto"
+              }
+            ]
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        }
+      },
+      "CheckLimitDto": {
+        "required": [
+          "axis",
+          "value",
+          "valueText",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "axis": {
+            "$ref": "#/components/schemas/Axis"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "valueText": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckStatus": {
+        "enum": [
+          "ok",
+          "warn",
+          "fail"
+        ],
+        "type": "string"
+      },
       "ChoiceOptionDto": {
         "required": [
           "value",
@@ -314,8 +405,10 @@
           "plan",
           "outcome",
           "inputs",
+          "inputText",
           "notices",
           "validation",
+          "checks",
           "reference",
           "parts",
           "hardware",
@@ -337,6 +430,12 @@
               "type": "string"
             }
           },
+          "inputText": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "notices": {
             "type": "array",
             "items": {
@@ -347,6 +446,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ValidationMessageDto"
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckDto"
             }
           },
           "reference": {
@@ -993,6 +1098,21 @@
           }
         }
       },
+      "InputGroupDto": {
+        "required": [
+          "name",
+          "collapsed"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "collapsed": {
+            "type": "boolean"
+          }
+        }
+      },
       "InputNoticeDto": {
         "required": [
           "inputKey",
@@ -1202,6 +1322,14 @@
         ],
         "type": "string"
       },
+      "PlanArea": {
+        "enum": [
+          "garage-and-home",
+          "workshop",
+          "garden-and-yard"
+        ],
+        "type": "string"
+      },
       "PlanDetailDto": {
         "required": [
           "id",
@@ -1210,9 +1338,17 @@
           "status",
           "access",
           "category",
+          "summary",
+          "area",
+          "price",
+          "skill",
+          "skillText",
+          "time",
           "inputs",
+          "groups",
           "catalogs",
-          "showcase"
+          "showcase",
+          "views"
         ],
         "type": "object",
         "properties": {
@@ -1235,10 +1371,38 @@
           "category": {
             "type": "string"
           },
+          "summary": {
+            "type": "string"
+          },
+          "area": {
+            "$ref": "#/components/schemas/PlanArea"
+          },
+          "price": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/PlanSkill"
+          },
+          "skillText": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
           "inputs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InputDto"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputGroupDto"
             }
           },
           "catalogs": {
@@ -1248,6 +1412,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ShowcasePresetDto"
+            }
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanViewDto"
             }
           }
         }
@@ -1268,6 +1438,14 @@
           }
         }
       },
+      "PlanSkill": {
+        "enum": [
+          "beginner",
+          "beginner-plus",
+          "intermediate"
+        ],
+        "type": "string"
+      },
       "PlanStatus": {
         "enum": [
           "live",
@@ -1282,7 +1460,13 @@
           "name",
           "status",
           "access",
-          "category"
+          "category",
+          "summary",
+          "area",
+          "price",
+          "skill",
+          "skillText",
+          "time"
         ],
         "type": "object",
         "properties": {
@@ -1304,6 +1488,62 @@
           },
           "category": {
             "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "area": {
+            "$ref": "#/components/schemas/PlanArea"
+          },
+          "price": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/PlanSkill"
+          },
+          "skillText": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        }
+      },
+      "PlanViewDto": {
+        "required": [
+          "id",
+          "title",
+          "direction",
+          "showReference",
+          "heightMarks"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/ViewDirection"
+          },
+          "showReference": {
+            "type": "boolean"
+          },
+          "heightMarks": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ViewHeightMarksDto"
+              }
+            ]
           }
         }
       },
@@ -1488,7 +1728,8 @@
             "$ref": "#/components/schemas/SummaryUnit"
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft)."
           }
         }
       },
@@ -1564,7 +1805,8 @@
             "$ref": "#/components/schemas/SummaryUnit"
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft)."
           },
           "key": {
             "type": "string"
@@ -1832,6 +2074,30 @@
           "z": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "ViewDirection": {
+        "enum": [
+          "front",
+          "back",
+          "left",
+          "right"
+        ],
+        "type": "string"
+      },
+      "ViewHeightMarksDto": {
+        "required": [
+          "table",
+          "column"
+        ],
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "column": {
+            "type": "string"
           }
         }
       },

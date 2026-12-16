@@ -187,6 +187,17 @@ public class ConfigureTests
     }
 
     [Fact]
+    public async Task PlanPageST03_AC3_InchInputsComeBackAsATapeMeasureReadsThemToo()
+    {
+        var result = await Configure("""{ "inputs": { "width": "30.3", "shelves": "2" } }""");
+
+        Assert.Equal("30.5", result.GetProperty("inputs").Str("width"));   // still the value that is sent back
+        var text = result.GetProperty("inputText");
+        Assert.Equal("30 1/2", text.Str("width"));
+        Assert.False(text.TryGetProperty("shelves", out _));   // a count has no inch text
+    }
+
+    [Fact]
     public async Task ST08_Req3_JsonNumbersAreAcceptedLikeStrings()
     {
         var result = await Configure("""{ "inputs": { "width": 30.3, "shelves": 2 } }""");
@@ -283,7 +294,8 @@ public class ConfigureTests
         public Plans.Core.Engine.PlanIdentity Identity { get; } = new()
         {
             Id = "failing-plan", Version = 1, Name = "Failing plan", Status = Plans.Core.Engine.PlanStatus.Live,
-            Access = Plans.Core.Engine.PlanAccess.Free, Category = "Test",
+            Access = Plans.Core.Engine.PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+            Area = Plans.Core.Engine.PlanArea.Workshop, Skill = Plans.Core.Engine.PlanSkill.Beginner, Time = "One day",
         };
 
         public Plans.Core.Inputs.InputSchema Schema { get; } = new([]);

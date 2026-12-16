@@ -46,4 +46,10 @@ This story is complete when any address the site does not know shows the designe
 (none — build agents add questions here and set the story to Blocked)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** a reusable `NotFound` component (`web/src/app/pages/not-found/`, no inputs, no API call). The `**` route in `app.routes.ts` renders it with the title "Page not found · C1X" and the old redirect to Home is gone. The drawing is an inline SVG (`role="img"` with the required label): orange dimension line with end ticks and arrowheads, "404" in Barlow Condensed 800 at its centre. The frame uses the home opener's grid (120 px strong lines, 24 px fine lines) with the existing `--grid-fine` token, so no new token was needed. Buttons reuse the shared `.btn` classes at the 52 px "big" size (at least 48 px).
+
+**Left open by the story, my call:** the heading and the line of text sit on a paper-coloured patch so grid lines don't cross the letters. The heading uses the shared `.display-lg` size (72 px on desktop, 44 px on a phone). In the browser tests web fonts are not loaded, so the heading wraps onto three lines at phone size; with Barlow Condensed it is narrower and should wrap onto two. Check the real font in UAT.
+
+**Not done:** EP-Plan-Page's unknown-plan case (that epic consumes the component). `/plans` has no page yet, so "See the plans" shows this page until it exists (the story's assumption).
+
+**Tests:** unit `not-found.spec.ts` (`ST08_AC1_…` from the catch-all and from another route, `ST08_AC2_`, `ST08_AC3_`, `ST08_AC4_`, `ST08_AC6_`); browser `e2e/not-found.spec.ts` at phone and desktop (`ST08_AC1_AC2_`, `ST08_AC3_`, `ST08_AC5_` at 360 px: no sideways scroll, drawing inside frame, buttons at least 48 px; screenshots in `test-results/shots/<size>-not-found.png`).

@@ -29,8 +29,8 @@ public class ToteWallValidationTests
     public void ST01_AC3_TheGoldenCasesWereLoaded()
     {
         // Guards against the file silently failing to copy (an empty theory passes).
-        Assert.Equal(19, ToteWallTestKit.CaseCount);
-        Assert.Equal(19, ToteWallTestKit.Cases().Count());
+        Assert.Equal(24, ToteWallTestKit.CaseCount);
+        Assert.Equal(24, ToteWallTestKit.Cases().Count());
     }
 
     [Theory]
@@ -64,9 +64,10 @@ public class ToteWallValidationTests
     }
 
     [Fact]
-    public void ST01_AC3_TheThreeInvalidCasesAreBlocked()
+    public void ST01_AC3_TheTwoInvalidCasesAreBlocked()
     {
-        foreach (var id in new[] { "TW-GC-04", "TW-GC-08", "TW-GC-10" })
+        // TW-GC-04 used to be here: since CR-07 a rack over the ceiling builds, with a warning.
+        foreach (var id in new[] { "TW-GC-08", "TW-GC-10" })
         {
             var result = ToteWallTestKit.Configure(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(id)));
 
@@ -148,7 +149,7 @@ public class ToteWallValidationTests
         var identity = new ToteWallV1().Identity;
 
         Assert.Equal("tote-wall@1", identity.ToString());
-        Assert.Equal("Tote Wall", identity.Name);
+        Assert.Equal("Tote storage wall", identity.Name);
         Assert.Equal(PlanStatus.Live, identity.Status);
         Assert.Equal(PlanAccess.Free, identity.Access);
         Assert.Equal("Storage", identity.Category);
@@ -162,7 +163,7 @@ public class ToteWallValidationTests
 
         Assert.Equal(
             ["bays", "rows", "gap", "tote", "customRimWidth", "customDepth", "customHeight", "customLipHeight",
-                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight"],
+                "customRimOverhang", "ripRails", "treatedBottom", "mounting", "ceilingHeight", "maxWidth"],
             inputs.Select(i => i.Key));
 
         // (group, label, min, max, step, default) for each number: TW-D12, TW-D13.
@@ -178,6 +179,11 @@ public class ToteWallValidationTests
         Assert.True(ceiling.Optional);
         Assert.Null(ceiling.Default);
         Assert.Equal((48m, 144m, 0.5m), (ceiling.Min, ceiling.Max, ceiling.Step));
+
+        var maxWidth = Assert.IsType<NumberInput>(inputs.Single(i => i.Key == "maxWidth"));
+        Assert.True(maxWidth.Optional);
+        Assert.Null(maxWidth.Default);
+        Assert.Equal(("Room", 24m, 240m, 0.5m), (maxWidth.Group, maxWidth.Min, maxWidth.Max, maxWidth.Step));
 
         // Only the four custom measurements and the rim overhang wait for tote = custom.
         Assert.Equal(["customRimWidth", "customDepth", "customHeight", "customLipHeight", "customRimOverhang"],
@@ -211,7 +217,8 @@ public class ToteWallValidationTests
         Assert.Equal("Mounting", inputs["mounting"].Label);
         Assert.Equal("Free-standing racks get a diagonal brace across the back. Screw the rack to the wall instead if it's tall, or you'd rather not brace it.",
             inputs["mounting"].Help);
-        Assert.Equal("Ceiling height", inputs["ceilingHeight"].Label);
+        Assert.Equal("Max height", inputs["ceilingHeight"].Label);
+        Assert.Equal("Max width", inputs["maxWidth"].Label);
         Assert.All(["customRimWidth", "customDepth", "customHeight", "customLipHeight"],
             key => Assert.Equal("Measure your own tote.", inputs[key].Help));
     }
@@ -255,8 +262,9 @@ public class ToteWallValidationTests
 
         var result = ToteWallTestKit.Configure(raw);
 
-        Assert.Equal(["STRINGER_TOO_LONG", "CEILING_EXCEEDED", "REACH_HIGH", "TIP_RISK"], result.Validation.Select(m => m.Code));
-        Assert.Equal(["bays", "ceilingHeight", "rows", "rows"], result.Validation.Select(m => m.InputKey));
+        // The ceiling is a warning now (CR-07), so it follows the order of the checks: reach, tip, ceiling.
+        Assert.Equal(["STRINGER_TOO_LONG", "REACH_HIGH", "TIP_RISK", "CEILING_EXCEEDED"], result.Validation.Select(m => m.Code));
+        Assert.Equal(["bays", "rows", "rows", "ceilingHeight"], result.Validation.Select(m => m.InputKey));
     }
 
     [Fact]
@@ -272,7 +280,7 @@ public class ToteWallValidationTests
 
         var error = Assert.Single(treated.Validation, m => m.Code == "STRINGER_TOO_LONG");
         Assert.Equal(96m, error.Values["longestBoard"]);
-        Assert.Contains("8 ft", error.Message, StringComparison.Ordinal);
+        Assert.Contains("longest board (8')", error.Message, StringComparison.Ordinal); // DF003_AC3
         Assert.DoesNotContain(untreated.Validation, m => m.Code == "STRINGER_TOO_LONG");
     }
 

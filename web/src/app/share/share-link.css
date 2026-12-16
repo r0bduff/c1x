@@ -1,0 +1,77 @@
+.open {
+  min-height: 44px;
+}
+
+/* Desktop: a centred card, 480 px wide. The dialog is the backdrop's hit area; the card inside holds everything. */
+.panel {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 2 * var(--space-16)));
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.panel::backdrop {
+  background: color-mix(in srgb, var(--blade) 50%, transparent);
+}
+
+.card {
+  position: relative;
+  padding: var(--space-24);
+}
+
+h2 {
+  margin: 0 var(--space-40) var(--space-8) 0;
+}
+
+p {
+  margin: 0 0 var(--space-16);
+}
+
+.address {
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.close {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Phone: a sheet from the bottom, rounded on top. */
+@media (max-width: 899px) {
+  .panel {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    border-bottom: 0;
+  }
+}

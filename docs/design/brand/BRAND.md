@@ -1,6 +1,6 @@
 # C1X
 
-**C1X** is the short name used on the site, in copy, the tab title, the favicon and the URL (c1x.duffhome.net). **Cut Once** is the long form, and the saw-blade logo is the brand mark. The name is the old shop rule, measure twice, cut once, and a nod to the M2X, the boat C1X is the tender to.
+**C1X** is the short name used on the site, in copy, the tab title, the favicon and the URL (www.cutonce.build). **Cut Once** is the long form, and the saw-blade logo is the brand mark. The name is the old shop rule, measure twice, cut once, and a nod to the M2X, the boat C1X is the tender to.
 
 ## What the site does
 
