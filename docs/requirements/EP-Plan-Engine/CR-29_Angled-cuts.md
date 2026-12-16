@@ -8,7 +8,7 @@
 | Size | M |
 | Release | 0.6.0 |
 | Depends on | none |
-| Design refs | Release plan items 28 and 60 (merged here, MAP-to-1.0 "Angled cuts"); Robert, 2026-12-15: "should be capable of many common woodworking angles not just a 45 degree"; PE-D20 (slopes in geometry, degrees to 0.1° on screen); concept models `power-wall.js` (45 degree French cleat), `cold-frame.js` (20 and 30 degree raked sides, beveled top course), `firewood-rack.js` (3 in 12 roof), `arch-trellis.js` (30 degree rafters), `birdhouse.js` (roof slope); plan writing guide §3 (cut list notes) |
+| Design refs | Release plan items 28 and 60 (merged here, MAP-to-1.0 "Angled cuts"); 0.6.0 dev review (2026-12-16: taper note, no `Mirrored` flag); Robert, 2026-12-15: "should be capable of many common woodworking angles not just a 45 degree"; PE-D20 (slopes in geometry, degrees to 0.1° on screen); concept models `power-wall.js` (45 degree French cleat), `cold-frame.js` (20 and 30 degree raked sides, beveled top course), `firewood-rack.js` (3 in 12 roof), `arch-trellis.js` (30 degree rafters), `birdhouse.js` (roof slope); plan writing guide §3 (cut list notes) |
 
 ## Intent
 To let a plan cut a board at any angle a woodworker sets a saw to, with the blade tilted (a bevel) or the board turned on the miter saw (a miter), and to tell the builder that angle in the cut list, so the power tool wall's 45 degree cleat, the cold frame's 20 or 30 degree slopes, a 3 in 12 roof, a 22.5 degree octagon or a 30 degree rafter all use one cut model, because today the engine can only cut square through the thickness and every angled plan would otherwise need its own workaround (Robert, 2026-12-15).
@@ -16,19 +16,22 @@ To let a plan cut a board at any angle a woodworker sets a saw to, with the blad
 ## What changes
 - **ST-03** gave cuts three kinds: `Hole`, `Slot` and `Clip`. A fourth kind, **`Bevel`**, removes a wedge through the thickness along one whole edge of the face: the blade tilted, not turned.
 - **CR-A**'s `Clip` already cuts any square-blade angle: a full-width clip is a miter or plumb cut on an end, a partial one a taper or a clipped corner. Its geometry doesn't change. What's new is that the cut list names its angle (PE-D20's second half, which no card had written yet).
+- **New:** a full-length clip along a long edge (a taper, such as a cold frame's sloped side board) gets its own cut list note with the width at each end, instead of "Clip one corner".
+- **Changed:** the part number rule. Two parts share a number when their cuts match after a half turn about any of the blank's three axes, so a beveled strip flipped over to face the other way is the same part with no flag.
 - **New:** one `Slope` value used for every angle a plan gives, made from a rise and run (exact, as `InPlaneRotation` already is), a roof pitch ("3 in 12") or a saw angle in degrees.
 
 ## Already built, kept as is
 `Cut`, `Hole`, `Slot`, `Clip`, `InPlaneRotation`, the face frame (u, v) on the blank before any turn, and the cut checks in `PlanResultChecker`. `Bevel` is added beside them in `src/Plans.Core/Results/Cut.cs`; it doesn't change how the other kinds are placed or checked. PE-D20 stands: sizes and positions stay exact `decimal`; degrees exist only in display text.
 
 ## Definition of done
-This change is complete when a plan can put a bevel at any angle from 1/2 to 45 degrees on any edge, can give a clip or a turn by saw angle or roof pitch as well as by rise and run, the cut list names every bevel and miter angle the way a saw's scale reads it, and the checker refuses a cut that can't be made.
+This change is complete when a plan can put a bevel at any angle from 1/2 to 45 degrees on any edge, can give a clip or a turn by saw angle or roof pitch as well as by rise and run, the cut list names every bevel and miter angle the way a saw's scale reads it and every taper by its end widths, parts that match after a half turn share a number, and the checker refuses a cut that can't be made.
 
 ## Verified when
 1. A test plan with a 3/4 in plywood strip beveled 45 degrees along one long edge returns that bevel and the cut list note "Rip one edge at 45°".
 2. The same test plan with bevels at 15, 22.5 and 30 degrees lists "Rip one edge at 15°", "… 22.5°" and "… 30°".
 3. A 1x4 with both ends mitered at 22.5 degrees lists "Miter both ends at 22.5°" with each end's mark, and a 2x6 with a 3 in 12 plumb cut lists "Miter one end at 14° (3 in 12)".
-4. A bevel steeper than 45 degrees, two bevels on one edge, or a bevel that would leave less than 1/8 in of the face fails the result check with a message naming the part.
+4. A 1x6 side board 48 in long with one long edge tapered from full width to 2 in lists "Taper one edge: 5 1/2" wide at one end, 2" at the other".
+5. A bevel steeper than 45 degrees, two bevels on one edge, or a bevel that would leave less than 1/8 in of the face fails the result check with a message naming the part.
 
 ## Requirements
 1. **Slope.** `Slope(Rise, Run)`, both `decimal`, Run > 0, the same ratio `InPlaneRotation` uses (tan θ = Rise / Run). Three ways to make one:
@@ -45,13 +48,15 @@ This change is complete when a plan can put a bevel at any angle from 1/2 to 45 
    - Bevel across an end: "Bevel one end at {angle}", "both ends" when two match.
    - Full-width clip on an end, up to 60 degrees off square: "Miter one end at {angle}, mark {DU} back from the long point", "Miter both ends at {angle}" when both ends match (each end's mark once).
    - Full-width clip steeper than 60 degrees: "Mark and cut one end: {DU} along, {DV} across".
-   - Partial clip (a taper or clipped corner): "Clip one corner: {DU} by {DV}", as CR-A's marks already are; no angle.
-7. **Part numbers.** Two parts that are the same blank with the same cuts (same edges, same slopes, same long faces) are the same part number. A part with its bevel's long point on the other face is a mirror of it; it shares the part number when the plan says the builder can flip it over (`Mirrored: true` on the part), otherwise it gets its own (the power tool wall's two cleats are one part flipped, so they share a letter).
+   - Full-length clip along a long edge (`DU` equals the blank's length): "Taper one edge: {W} wide at one end, {W − DV} at the other", widths in the Cut style; when `DV` equals the width, "Rip corner to corner". No angle (a taper is marked and cut along a line, or on a taper jig).
+   - Any other partial clip (a clipped corner): "Clip one corner: {DU} by {DV}", as CR-A's marks already are; no angle.
+7. **Part numbers.** Two parts share a number when they are the same blank (stock, role, length, width, thickness) and their cuts match as given or after a half turn of the blank about any one of its three axes: about the thickness axis (`UMin` ↔ `UMax`, `VMin` ↔ `VMax`, clip corners turned the same way, long face unchanged), about the length axis (`VMin` ↔ `VMax`, long face `Front` ↔ `Back`) or about the width axis (`UMin` ↔ `UMax`, long face `Front` ↔ `Back`). Hole and slot positions move the same way. The checker's two identity rules (parts sharing a number are identical; parts with different numbers differ) both use this match. There is no `Mirrored` flag: the power tool wall's two cleats, one placed flipped, match after a half turn and share a letter. The tote wall's part numbers don't change (its braces already share numbers by length and end cut).
 8. **API.** Cuts in the configure response gain kind `bevel` with `edge`, `rise`, `run` and `longFace`, and every bevel and clip gains `angleText` (Req 5) so the front end and the PDF show the same words. The OpenAPI document and the generated client follow.
 9. **Golden cases.**
    - PE-GC-58: the test plan's 3/4 in × 3 1/2 in × 48 in strip with a 45 degree bevel along `VMax`, long point on the front: note "Rip one edge at 45°", blank unchanged.
    - PE-GC-59: a 3/4 in × 3 1/2 in × 24 in board with both ends mitered at 22.5 degrees (`FromDegrees(22.5)`), long points on the same edge: note "Miter both ends at 22.5°, mark 1 7/16" back from the long point", blank 24 in long point to long point.
    - PE-GC-60: a 1 1/2 in × 5 1/2 in × 48 in rafter with a 3 in 12 plumb cut on one end (`FromPitch(3, 12)`): note "Miter one end at 14° (3 in 12), mark 1 3/8" back from the long point".
+   - PE-GC-61: a 3/4 in × 5 1/2 in × 48 in board with a full-length clip, `DV` 3 1/2: note "Taper one edge: 5 1/2" wide at one end, 2" at the other".
 10. Not in this change: drawing the bevel (EP-Model-Viewer CR-18), compound cuts (a bevel and a miter in one pass at the same end; none of the 14 launch plans' concept models uses one, so it waits for the first plan that does), curved cuts (0.9) and recessed cuts such as dados and half laps (one 0.8 change, MAP-to-1.0).
 
 ## Assumptions
@@ -69,10 +74,11 @@ This change is complete when a plan can put a bevel at any angle from 1/2 to 45 
 7. **CR-29.AC7** Given PE-GC-60, then the note is "Miter one end at 14° (3 in 12), mark 1 3/8" back from the long point".
 8. **CR-29.AC8** Given a slope from `FromRiseRun(5, 16)` (a cold frame side), then the angle text is "17.4°" and all sizes and positions are exact decimals with no rounding from the angle.
 9. **CR-29.AC9** Given a full-width clip at 70 degrees off square, then the note is "Mark and cut one end: {DU} along, {DV} across" and the check passes.
-10. **CR-29.AC10** Given two strips with the same bevel, one with its long point on the back and `Mirrored: true`, then both get one part number; without `Mirrored`, two.
+10. **CR-29.AC10** Given the power tool wall's two cleats (each a strip with a 45 degree bevel, one placed with its bevel on the other edge and its long point on the other face), then they match after a half turn and the checker accepts one part number; given two strips whose bevels differ in slope, then one part number fails the identity check.
 11. **CR-29.AC11** Given an `InPlaneRotation` made from `Slope.FromPitch(3, 12)`, then the part is placed exactly as one made from run 12, rise 3.
 12. **CR-29.AC12** Given the tote wall, then its configure response and golden cases are unchanged, apart from `angleText` on clips if any of its parts has one.
 13. **CR-29.AC13** Given the committed OpenAPI document, then it describes the `bevel` cut and `angleText`, and the generated client compiles.
+14. **CR-29.AC14** Given a 3/4 in × 5 1/2 in × 48 in board with a clip `DU` 48, `DV` 3 1/2 along `VMax` (PE-GC-61), then its note is "Taper one edge: 5 1/2" wide at one end, 2" at the other"; given `DV` 5 1/2, then "Rip corner to corner"; given `DU` 12, then "Clip one corner: 12" by 3 1/2"".
 
 ## Questions
 (none)

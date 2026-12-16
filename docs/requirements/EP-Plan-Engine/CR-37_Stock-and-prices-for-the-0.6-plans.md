@@ -1,0 +1,73 @@
+# CR-37: Stock and price rows for the 0.6 plans
+
+| Field | Value |
+|---|---|
+| Epic | EP-Plan-Engine |
+| Type | Change request (→ ST-07 reference data, CR-23 sheet stock, CR-25 prices) |
+| Agent | Back end |
+| Size | S |
+| Release | 0.6.0 |
+| Depends on | CR-25 (price rows and store links) |
+| Design refs | 0.6.0 dev review (2026-12-16, B: "new materials have no price rows", one seed card for all three plans; A: the cold frame's outdoor materials move from 0.9); FC-D25 (`4x4` and `1x2` in 8 ft lengths, #8 wood screws, saw bolts); PW-D26, PW-D27 (glue, #8 × 1 5/8 in box screws, stud screws); concept model `cold-frame.js` (cedar 1x6 and 2x2, 8 mm twin-wall polycarbonate, strap hinges, washer-head screws); `Plans.Data/Reference/ReferenceSeed.cs` |
+
+## Intent
+To seed, in one migration, every board, sheet and bought item the power tool wall, the file cabinet workbench and the cold frame list, with a price guess and store links, so their shopping lists and cutting diagrams work the day their generators merge, because today the catalogue holds only 2x4s, five sheets and three screws.
+
+## What changes
+- **ST-07**'s reference tables gain new stock rows (boards and one glazing sheet) and their lengths; **CR-25**'s hardware table gains new items. All additive, in one migration (PE-D12: released rows are never edited).
+- Stock rows gain **`Glazing`** (bool, default false). It marks a clear sheet the viewer draws see-through (CR-30's `Clear` look) and the sheet layout lays out like any sheet.
+
+## Already built, kept as is
+The `2x4`, `2x4-treated` and sheet rows, their prices, the `screw-3in`, `screw-2-5in` and `wall-screw` items, the store-search links and the price-guess dates. The power wall's `stud-screw` line is the same item as `wall-screw` (PW-D27, TW-D18): the plan uses the code `wall-screw`, and no second row is added.
+
+## Definition of done
+This change is complete when every stock id and hardware code the three plans' ST-01 and ST-02 name has a seeded row with a price, the migration applies on an empty database and on the 0.5.0 database, and nothing already seeded changes.
+
+## Verified when
+1. On UAT, the reference data endpoint lists `4x4`, `1x2`, `cedar-1x6`, `cedar-2x2`, `cedar-1x2` and `polycarbonate-8mm` with prices, and the polycarbonate row says it is glazing.
+2. The tote wall's shopping list and prices are unchanged.
+
+## Requirements
+1. **Board stock** (kind `board`, each with 8 ft lengths; real sizes are the trade's dressed sizes):
+   | Id | Display name | Actual | Treated | For |
+   |---|---|---|---|---|
+   | `4x4` | 4x4 (kiln-dried) | 3 1/2 × 3 1/2 | no | workbench feet (FC-D25) |
+   | `1x2` | 1x2 (common board) | 3/4 × 1 1/2 | no | workbench bands (FC-D25) |
+   | `cedar-1x6` | 1x6 cedar | 3/4 × 5 1/2 | no | cold frame sides, front and back |
+   | `cedar-2x2` | 2x2 cedar | 1 1/2 × 1 1/2 | no | cold frame posts and lid frames |
+   | `cedar-1x2` | 1x2 cedar | 3/4 × 1 1/2 | no | cold frame lid pulls |
+   Cedar is rot-resistant untreated wood, so `Treated` stays false; a plan that needs outdoor stock asks for it by id. The cold frame's own story settles which ids it uses; if it names a size not in this table, the coordinator passes the row here before this card is Ready.
+2. **Glazing sheet.** `polycarbonate-8mm`, "8 mm twin-wall polycarbonate", kind `sheet`, actual thickness 0.3125 in (8 mm is 0.315; the trade calls it 5/16), 48 × 96 in, `Glazing` true. Its flutes run along its 96 in length, so a plan that keeps flutes down the slope lays panels with their length down the slope.
+3. **Hardware items** (CR-25 shape: code, box size or none, price guess, Home Depot and Lowe's search links):
+   | Code | What | Sold as | For |
+   |---|---|---|---|
+   | `wood-glue` | Wood glue, 8 fl oz | bottle | power wall, workbench |
+   | `box-screw` | #8 × 1 5/8 in wood screws | box of 100 | power wall (PW-D26) |
+   | `screw-8-1-1-4` | #8 × 1 1/4 in wood screws | box of 100 | workbench (FC-D25) |
+   | `hardboard-screw` | #6 × 1 in flat-head wood screws | box of 100 | workbench top (FC-D23) |
+   | `saw-bolt` | 5/16 × 3 in carriage bolts with washers and nuts | piece | workbench miter saw (FC-D25) |
+   | `exterior-screw` | #8 × 1 5/8 in exterior deck screws | box of 100 | cold frame box |
+   | `glazing-screw` | #10 × 1 in washer-head polycarbonate screws | box of 50 | cold frame glazing |
+   | `strap-hinge` | 6 in galvanized strap hinge | piece | cold frame lids |
+   | `glazing-tape` | Polycarbonate end tape, vented and solid | roll pair | cold frame glazing edges |
+   The screw sizes for the workbench and the cold frame are placeholders until each plan's ST-02 names its fasteners; a different size there replaces the row before this card is Ready (the coordinator passes it), so no row is seeded that no plan uses.
+4. **Prices.** Every new row has a price guess in cents and the date checked, like CR-25: guesses linked to the stores' searches, never quotes. Cedar and polycarbonate are priced per piece at 8 ft and per 4 × 8 sheet.
+5. **One migration.** All rows go in one migration, `ZeroSixStock`, after 0.5.0's. Nothing seeded before changes (a correction is a new row and a retired old row, as ReferenceSeed says).
+6. **API.** Stock rows in the reference data gain `glazing`. The OpenAPI document and the generated client follow.
+7. Not in this change: pressure-treated sizes other than the 2x4, metal or composite stock, the 0.8 and 0.9 plans' materials, and any plan's quantities.
+
+## Assumptions
+- The three plans' ST-02 cards list their hardware by these codes. Where a plan card still names a different code, that plan's thread changes the card, not this one.
+
+## Acceptance criteria
+1. **CR-37.AC1** Given a fresh database, when migrations run, then every row in Req 1 to 3 exists with a price and both store links.
+2. **CR-37.AC2** Given a database at 0.5.0, when the migration runs, then every earlier row is unchanged and the new rows are added.
+3. **CR-37.AC3** Given `polycarbonate-8mm`, then its kind is `sheet` and `glazing` is true; every other stock row has `glazing` false.
+4. **CR-37.AC4** Given the tote wall's default build, then its shopping list and total are unchanged.
+5. **CR-37.AC5** Given the committed OpenAPI document, then it describes `glazing` and the generated client compiles.
+
+## Questions
+(none)
+
+## Implementation notes
+(filled in by the build agent)

@@ -5,7 +5,7 @@
 | Epic | EP-Fold-Down-Bench |
 | Type | Story |
 | Agent | Back end |
-| Release | 0.6.0 |
+| Release | 0.8.0 |
 | Status | Tracked on the board |
 | Depends on | Gate FB-G1; EP-Plan-Engine CR-21, CR-22, CR-23 (0.5); EP-Plan-Engine CR-31, CR-32, CR-30, EP-Builds-and-Guide ST-06 (0.6) |
 | Design refs | [decisions.md](decisions.md) FB-D1 to FB-D17, FB-D20, FB-D21; [golden-cases.json](golden-cases.json); concept model `fold-down-bench.js` |
