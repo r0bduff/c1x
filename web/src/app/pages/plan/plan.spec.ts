@@ -824,7 +824,7 @@ describe('PlanPage', () => {
       expect(localStorage.getItem('c1x-store')).toBe('lowes');
 
       await reload();
-      expect(clean(el.querySelector('.segmented [aria-pressed="true"]')!)).toBe("Lowe's");
+      expect(clean(el.querySelector('app-shopping-list .segmented [aria-pressed="true"]')!)).toBe("Lowe's");
       expect(links()[0]).toBe(shop.groups[0].lines[0].links.find((k) => k.store === 'lowes')!.url);
     });
 
@@ -897,7 +897,7 @@ describe('PlanPage', () => {
       http.expectOne(configure).flush(invalid);
       harness.detectChanges();
 
-      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Settings to see this list.');
+      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Size your build to see this list.');
       expect(tables()).toHaveLength(0);
       expect(bar()).toBeNull();
       expect(clean(el.querySelector('app-shopping-list h2')!)).toBe('Shopping list');

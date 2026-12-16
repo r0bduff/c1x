@@ -86,7 +86,12 @@ test("ST05_AC7 the site footer names no plan, and no plan's name or id", () => {
 test("PP_ST02_AC2 the plan settings name none of the tote wall's input keys, labels, help, options or groups", () => {
   const read = (path) => readFileSync(join(web, 'src', path), 'utf8');
   const plan = JSON.parse(read('testing/fixtures/tote-wall-plan.json'));
-  const code = ['ts', 'html', 'css'].map((ext) => read(`app/settings/plan-settings.${ext}`)).join('\n');
+  // The whole settings folder (CR-11.AC8: catalog-facts.ts is gone, and nothing replaced it with plan knowledge). The
+  // panel's own heading says "Size", which is also a tote wall group, so it is taken out before the words are matched.
+  const dir = join(web, 'src', 'app', 'settings');
+  const files = readdirSync(dir).filter((f) => /\.(ts|html|css)$/.test(f) && !f.endsWith('.spec.ts'));
+  assert.ok(files.includes('plan-settings.ts') && !files.includes('catalog-facts.ts'), 'found the folder');
+  const code = files.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n').replace("'Size your build'", '');
   const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Keys and option values as quoted strings (CSS has its own `gap`); words people read as whole words, case as
   // written ("Size", a group, is not "Custom size").
