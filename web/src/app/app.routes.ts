@@ -60,6 +60,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),
   },
   {
+    // A plan's build page (EP-Builds-and-Guide/ST-01). It decides for itself whether it is live: a 404 in production until the plan's answer has step captions and a board layout.
+    path: ':planId/build',
+    loadComponent: () => import('./pages/build/build').then((m) => m.BuildPage),
+  },
+  {
     // Any one-word address: a live plan's page, or the 404 when it isn't one (EP-Plan-Page/ST-01). Pages with
     // their own word go above this: `legal`, `about`, `plans`, `support`, `privacy`, `resend`, `corrections`, and no plan may use one as its id. No `title`: the page sets its own from the plan's name.
     path: ':planId',
