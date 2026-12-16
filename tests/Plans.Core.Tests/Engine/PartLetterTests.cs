@@ -18,8 +18,9 @@ public class PartLetterTests
     }
 
     // A plan with whichever cut part numbers it is given, plus one reference part (a tote).
+    // ownLetter: a letter Generate puts on every part itself, which the engine must overwrite.
     private sealed class LetterPlan(IReadOnlyDictionary<string, string> letters, string[] cutNumbers,
-        IReadOnlyList<ExclusivePartPair>? exclusive = null) : IPlanGenerator
+        IReadOnlyList<ExclusivePartPair>? exclusive = null, string? ownLetter = null) : IPlanGenerator
     {
         public PlanIdentity Identity { get; } = new()
         {
@@ -40,9 +41,9 @@ public class PartLetterTests
             Parts = [.. cutNumbers.Select(n => Part(n, PartRole.Cut)), Part("T-01", PartRole.Reference)],
         };
 
-        private static Part Part(string number, PartRole role) => new()
+        private Part Part(string number, PartRole role) => new()
         {
-            Id = $"part-{number}", PartNumber = number, Name = number, Role = role, Stock = "2x4",
+            Id = $"part-{number}", PartNumber = number, Name = number, Letter = ownLetter, Role = role, Stock = "2x4",
             Length = 10, Width = 3.5m, Thickness = 1.5m, Min = new Vec3(0, 0, 0),
             Orientation = new Orientation(PartDimension.Length, PartDimension.Thickness, PartDimension.Width),
             Appearance = Appearance.Lumber, Assemble = AssembleStyle.Grow, Step = 1,
@@ -71,6 +72,19 @@ public class PartLetterTests
 
         Assert.All(result.Parts, p => Assert.Null(p.Letter));
         Assert.Empty(LetterCheck.Problems(plan, [result]));
+    }
+
+    [Fact]
+    public void CR22_Req3_ALetterThePlanSetsItselfIsReplacedByTheDeclaredOneOrNone()
+    {
+        var undeclared = new LetterPlan(new Dictionary<string, string>(), ["U-01"], ownLetter: "Z");
+        Assert.All(Build(undeclared).Parts, p => Assert.Null(p.Letter));
+
+        var declared = new LetterPlan(new Dictionary<string, string> { ["U-01"] = "A" }, ["U-01", "R-01"], ownLetter: "Z");
+        var parts = Build(declared).Parts;
+        Assert.Equal("A", parts.Single(p => p.PartNumber == "U-01").Letter);
+        Assert.Null(parts.Single(p => p.PartNumber == "R-01").Letter);
+        Assert.Null(parts.Single(p => p.Role == PartRole.Reference).Letter);
     }
 
     [Fact]

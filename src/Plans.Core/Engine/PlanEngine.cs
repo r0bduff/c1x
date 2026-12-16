@@ -84,18 +84,17 @@ public sealed class PlanEngine
         return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with { InputText = inputText };
     }
 
-    /// <summary>Gives every cut part the letter its plan declared for its part number (CR-22); reference parts get none.</summary>
+    /// <summary>
+    /// Gives every cut part the letter its plan declared for its part number (CR-22); every other
+    /// part gets none, overwriting any letter the plan set itself.
+    /// </summary>
     private static PlanResult WithLetters(IPlanGenerator plan, PlanResult result)
     {
         var letters = plan.PartLetters;
-        if (letters.Count == 0)
-            return result;
-        return result with
-        {
-            Parts = [.. result.Parts.Select(p => p.Role == PartRole.Cut && letters.TryGetValue(p.PartNumber, out var letter)
-                ? p with { Letter = letter }
-                : p)],
-        };
+        string? LetterOf(Part p) => p.Role == PartRole.Cut && letters.TryGetValue(p.PartNumber, out var letter) ? letter : null;
+        if (result.Parts.All(p => p.Letter == LetterOf(p)))
+            return result;   // nothing to change: hand back the plan's own result
+        return result with { Parts = [.. result.Parts.Select(p => p with { Letter = LetterOf(p) })] };
     }
 
     /// <summary>
