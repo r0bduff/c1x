@@ -2881,7 +2881,7 @@
         "note": null,
         "lines": [
           {
-            "id": "2x4",
+            "id": "2x4@96",
             "item": "8 ft board",
             "use": "Uprights, rails and braces",
             "quantity": 13,
@@ -2899,7 +2899,7 @@
             ]
           },
           {
-            "id": "2x4-treated",
+            "id": "2x4-treated@96",
             "item": "8 ft board",
             "use": "Bottom stringers",
             "quantity": 2,

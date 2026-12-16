@@ -49,4 +49,8 @@ This change is complete when `/about` shows the four paragraphs and the "Thanks,
 (none — build agents add questions here and comment on the card)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `web/src/app/pages/about/about.html` now holds Robert's four paragraphs word for word (the first is `story lead`, the rest `story`) and the sign-off "Thanks," / "Robert" on two lines. `robert@cutonce.build` is a mono `mailto:` link; "share your build form" is plain text. In `about.css` the lead paragraph is 22/32 from 900 px up (the other three stay 18/28), and the inline address can wrap, so there is no sideways scroll. Nothing else on the page changed.
+
+**Left open by the story, my call.** ST-02 asked for 22/32 on desktop but the page only had 18/28, so I added 22/32 for the first paragraph only.
+
+**Tests.** `about.spec.ts`: `ST02_AC1_…` now checks "Thanks,Robert" and no "— Robert"; new `CR10_AC1_AC2_…` checks four paragraphs, the new first-paragraph wording, one link and its mailto. `e2e/about.spec.ts` `ST02_AC1` checks the sign-off and the mail link at phone and desktop; `ST02_AC6` (order, photo beside story, no sideways scroll, 44 px) covers CR-10.AC4. ST-02 AC2 to AC6 are untouched.

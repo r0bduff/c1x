@@ -6,7 +6,7 @@
 | Severity | Major |
 | Found in | EP-Plan-Engine/CR-25 (shopping line ids), seen through EP-Plan-Page/CR-12 (prices kept by line id) |
 | Found in build | PR #356 (CR-12), before merge into `release/0.5.0` |
-| Fixed in build | |
+| Fixed in build | pending UAT |
 | Found by | Review of PR #356, 2026-12-16 (read from the code) |
 | Golden case that should have caught it | none: no golden case has two builds whose lumber differs only in board length. Add one (see Fix notes) |
 | Card fields | Back end · Sonnet · Size S · Release 0.5.0 · Depends on: EP-Plan-Page/CR-12 |
@@ -28,3 +28,5 @@ CR-12 keeps typed prices by line `id` (req 4). CR-25 makes a lumber line's `id` 
 - `ShoppingListBuilder.Build`: give each lumber line an id unique to its stock and length, for example `2x4@96` (stock and length in inches). Hardware and tote ids stay as they are. The `use` text keeps looking up the plain stock id.
 - Update the shopping golden case's lumber line ids in `EP-Tote-Wall/golden-cases.json` to the new form (ids only; no price, quantity or estimate changes), and the web test fixtures regenerated from it.
 - Tests: `DF006_AC1`: two configures of the tote wall that differ only in board length give lumber lines with different ids. `DF006_AC2`: within one list, every line id is unique. A typed price saved under an old `2x4` id simply no longer matches any line, so the visitor sees the server's price again (no migration needed).
+
+Built: lumber line ids are now stock and length in inches (`2x4@96`, `2x4-treated@96`) via `ShoppingListBuilder.LumberId`; hardware and tote ids unchanged. TW-GC-25's lumber ids updated in the golden file (ids only). Tests: `DF006_AC1` (TW-GC-01 gives `2x4@96`, TW-GC-05 gives `2x4@192`), `DF006_AC2` (ids unique in each list); `CR25_AC1` now expects the new ids. No web change: the page keys prices by the server's id and no web fixture used a bare `2x4` line id.
