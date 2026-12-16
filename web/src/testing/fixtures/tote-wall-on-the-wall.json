@@ -3426,7 +3426,8 @@
             {
               "partNumber": "S-01",
               "length": 91.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "C"
             }
           ],
           "leftover": 4.500
@@ -3436,7 +3437,8 @@
             {
               "partNumber": "S-01",
               "length": 91.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "C"
             }
           ],
           "leftover": 4.500
@@ -3446,7 +3448,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3456,7 +3459,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3466,7 +3470,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3476,7 +3481,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3486,7 +3492,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3496,7 +3503,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3506,7 +3514,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3516,7 +3525,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3526,7 +3536,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3536,7 +3547,8 @@
             {
               "partNumber": "U-01",
               "length": 81.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "A"
             }
           ],
           "leftover": 14.500
@@ -3546,17 +3558,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3566,17 +3581,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3586,17 +3604,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3606,17 +3627,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3626,17 +3650,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3646,17 +3673,20 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 5.750
@@ -3666,12 +3696,14 @@
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             },
             {
               "partNumber": "R-01",
               "length": 30,
-              "parts": 2
+              "parts": 2,
+              "letter": "B"
             }
           ],
           "leftover": 35.875
@@ -3688,7 +3720,8 @@
             {
               "partNumber": "S-02",
               "length": 91.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "D"
             }
           ],
           "leftover": 4.500
@@ -3698,7 +3731,8 @@
             {
               "partNumber": "S-02",
               "length": 91.500,
-              "parts": 1
+              "parts": 1,
+              "letter": "D"
             }
           ],
           "leftover": 4.500
