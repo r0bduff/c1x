@@ -6,7 +6,10 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, forkJoin, map, of, startWith, switchMap, takeUntil, tap } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
+import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
+import { DraftSection } from '../../drafts/draft-section';
+import { areaName } from '../../plans/areas';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
@@ -16,6 +19,7 @@ import { ShoppingState } from '../../shopping/shopping-state';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { WatchBuild } from '../../viewer/watch-build';
 import { NotFound } from '../not-found/not-found';
+import { assembly, buildLive, glanceCells } from './plan-top';
 
 type Values = Record<string, string>;
 /** What the latest change is doing: waiting for the engine, answered, or the call failed. */
@@ -34,7 +38,7 @@ export const SETTLE_MS = 300;
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, ShoppingList, NotFound],
+  imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, ShoppingList, NotFound, DraftSection],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })
@@ -43,6 +47,7 @@ export class PlanPage {
   private readonly plans = inject(PlansService);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
+  protected readonly health = inject(HealthService);
   // A new query (a link to the same plan, DF-005) starts the page afresh too; its own address updates skip the router.
   private readonly planId$ = combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
     map(([params, query]) => ({ id: params.get('planId')!, query: query.keys.map((k) => `${k}=${query.get(k)}`).join('&') })),
@@ -132,6 +137,32 @@ export class PlanPage {
   protected readonly limits = computed(() =>
     (this.result()?.checks ?? []).flatMap((c) => (c.limit ? [{ ...c.limit, failed: c.status === 'fail' }] : [])),
   );
+  /** This plan's row in the shared plans list: the kicker and lead line read it (CR-10 req 2). */
+  private readonly card = toSignal(
+    this.planId$.pipe(switchMap((id) => this.plans.plans$.pipe(map((list) => list.find((p) => p.id === id))))),
+  );
+  protected readonly kicker = computed(() => {
+    const c = this.card();
+    return c ? `${c.access === 'free' ? 'Free plan' : `$${c.price}`} · ${areaName(c.area)}` : '';
+  });
+  protected readonly lead = computed(() => this.card()?.summary ?? '');
+  /** The address's query for the design on screen: defaults left out, unknown keys dropped (ST-04). The build link carries it. */
+  protected readonly queryParams = computed(() => {
+    const answer = this.answer();
+    const detail = this.detail();
+    if (!answer || !detail) return {};
+    return Object.fromEntries(
+      Object.entries(answer.inputs).filter(([key, value]) => {
+        const input = detail.inputs.find((i) => i.key === key);
+        return input && value !== defaultText(input);
+      }),
+    );
+  });
+  /** The Build step and "Start building" show in UAT always, and in production once the build page can draw this plan (CR-10 req 1). */
+  protected readonly showBuild = computed(() => !!this.answer() && (this.health.showDrafts() || buildLive(this.result())));
+  protected readonly planId = computed(() => this.answer()?.plan.id);
+  protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
+  protected readonly assembly = computed(() => assembly(this.result(), this.health.showDrafts()));
   /** The API's single summary values, shown as one line. */
   protected readonly summary = computed(() => (this.result()?.summary ?? []).filter((v) => v.kind === 'single'));
   /** The summary line as plain text, for the share panel. */
@@ -157,13 +188,13 @@ export class PlanPage {
 
     effect((onCleanup) => {
       const box = this.modelBox()?.nativeElement;
-      if (!box || typeof IntersectionObserver === 'undefined') return;
-      const seen = new IntersectionObserver((entries) => {
-        const e = entries[entries.length - 1];
-        this.pastModel.set(!e.isIntersecting && e.boundingClientRect.bottom < 0);
-      });
-      seen.observe(box);
-      onCleanup(() => seen.disconnect());
+      if (!box) return;
+      // A scroll listener, not an IntersectionObserver: with the model below the screen, a jump past it never
+      // intersects, so the observer would not fire.
+      const check = () => this.pastModel.set(box.getBoundingClientRect().bottom < 0);
+      check();
+      addEventListener('scroll', check, { passive: true });
+      onCleanup(() => removeEventListener('scroll', check));
     });
 
     // ST-04 req 1-4: the address always holds the design on screen, defaults left out and unknown keys dropped. It
@@ -172,12 +203,7 @@ export class PlanPage {
       const answer = this.answer();
       const detail = this.detail();
       if (!answer || !detail) return;
-      const queryParams = Object.fromEntries(
-        Object.entries(answer.inputs).filter(([key, value]) => {
-          const input = detail.inputs.find((i) => i.key === key);
-          return input && value !== defaultText(input);
-        }),
-      );
+      const queryParams = this.queryParams();
       // Not the router: its scroll restoration would send the page to the top after every change.
       untracked(() =>
         this.location.replaceState(this.location.path().split('?')[0], new URLSearchParams(queryParams).toString()),
