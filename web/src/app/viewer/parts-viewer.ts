@@ -214,6 +214,14 @@ export class PartsViewer {
   readonly limits = input<ViewerLimit[]>([]);
   /** The build's steps, from the same response as the parts. With them the page can offer Watch it build (CR-16). */
   readonly steps = input<AssemblyStep[]>([]);
+  /** Draw as soon as the page is up instead of when the canvas nears the screen (the build page's stills, so they print). */
+  readonly eager = input(false);
+  /** The page has a build guide to point to: with reduced motion the caption says where every step is (ST-02 req 5). */
+  readonly guide = input(false);
+  /** Watch it build plays only this many steps, then says to buy the plan for the rest (CR-14); null plays them all. */
+  readonly watchLimit = input<number | null>(null);
+  /** The last play stopped short at `watchLimit`, so the line after it says why. */
+  private limited = false;
 
   /** A build is playing by its steps. */
   readonly watching = signal(false);
@@ -258,6 +266,8 @@ export class PartsViewer {
 
     // afterNextRender: runs once, in the browser only, after the canvas exists in the page.
     afterNextRender(() => {
+      // An eager viewer draws at once: a page that prints its stills can't wait for them to scroll into view.
+      if (this.eager()) this.near.set(true);
       const nearScreen = new IntersectionObserver(
         ([entry]) => {
           if (!entry.isIntersecting) return;
@@ -321,6 +331,7 @@ export class PartsViewer {
       untracked(() => {
         this.close();
         this.watching.set(false); // a new build ends play: the scene has already put every part in place
+        this.limited = false; // a build changed mid-play isn't "stopped short"
         this.caption.set('');
       });
     });
@@ -358,7 +369,7 @@ export class PartsViewer {
           },
           caption: (text) => {
             this.watching.set(text !== null);
-            this.caption.set(text ?? '');
+            this.caption.set(text ?? (this.limited ? 'Buy the plan to see every step.' : ''));
           },
           lost: () => this.noDrawing.set(true),
         },
@@ -420,12 +431,14 @@ export class PartsViewer {
     if (this.watching()) return this.scene?.endWatch();
     if (!this.canWatch()) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.caption.set('Reduced motion is on, so this shows the finished build.');
+      this.caption.set(`Reduced motion is on, so this shows the finished build.${this.guide() ? ' Every step is in the build guide.' : ''}`);
       return;
     }
     this.close();
     this.caption.set('');
-    this.scene?.watch(this.steps());
+    const limit = this.watchLimit();
+    this.limited = limit !== null && limit < this.steps().length;
+    this.scene?.watch(this.limited ? this.steps().slice(0, limit!) : this.steps(), this.steps().length);
   }
 
   /** Closes the pop-up and slides what was pulled out back in. */

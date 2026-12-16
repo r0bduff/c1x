@@ -1,0 +1,68 @@
+// EP-Builds-and-Guide/ST-01: the build page in a real browser at phone (375 x 812, touch) and desktop (1280 x 800).
+// The fixtures answer as UAT (health.json), so the draft sections show here. Screenshots: test-results/shots/<size>-build.png.
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+async function open(page: Page, path = '/tote-wall/build') {
+  await page.goto(path);
+  await expect(page.locator('app-env-banner')).toBeVisible();
+  await expect(page.locator('.cut tbody tr').first()).toBeVisible();
+}
+const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!;
+
+test('ST01_AC8 the sections follow the board order, nothing is wider than the screen and targets are 44 px', async ({ page, isMobile }, info) => {
+  await open(page);
+  const width = isMobile ? 375 : 1280;
+  // Top to bottom: the top row, the title, the model, Before you start, the cut list, the cutting diagram sample.
+  const order = ['.top', 'h1', '.model', '.before', '.cut', '.diagram'];
+  const ys = (await Promise.all(order.map((s) => box(page, s)))).map((b) => b.y);
+  expect(ys).toEqual([...ys].sort((a, b) => a - b));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+  await expect(page.getByRole('heading', { name: 'Before you start' })).toBeVisible();
+  await expect(page.getByText('Do you have everything?')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cut list' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cutting diagram' })).toBeVisible();
+  await expect(page.locator('.draft:has(#diagram) [role="note"]')).toHaveText('Sample');
+
+  for (const target of ['.build .top a', '.build .top button', '.buy label', '.shop-note a']) {
+    const heights = await page.locator(target).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(heights.length, target).toBeGreaterThan(0);
+    for (const h of heights) expect(h, target).toBeGreaterThanOrEqual(44);
+  }
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-build.png`, fullPage: true }); // for the PR
+});
+
+test('ST01_AC8 phone: each part is a stacked row, no table scrolling', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only');
+  await open(page);
+  const wrap = page.locator('.table-wrap');
+  expect(await wrap.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  const first = await box(page, '.cut tbody tr:nth-child(1)');
+  const second = await box(page, '.cut tbody tr:nth-child(2)');
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+  expect(first.height).toBeGreaterThan(100);
+});
+
+test('ST01_AC2 the build page carries the plan page\'s size, and Edit plan goes back to it', async ({ page }) => {
+  await open(page, '/tote-wall/build?bays=3');
+  await page.getByRole('link', { name: '← Edit plan' }).click();
+  await expect(page).toHaveURL(/\/tote-wall\?(.*&)?bays=3/);
+});
+
+test('ST01_AC5 ticks survive a reload', async ({ page }) => {
+  await open(page);
+  const boxes = page.locator('.buy input');
+  for (let i = 0; i < 3; i++) await boxes.nth(i).check();
+  const total = await boxes.count();
+  await expect(page.locator('.count')).toHaveText(`3 of ${total} ready`);
+  await page.reload();
+  await expect(page.locator('.cut tbody tr').first()).toBeVisible();
+  await expect(page.locator('.buy input:checked')).toHaveCount(3);
+  await expect(page.locator('.count')).toHaveText(`3 of ${total} ready`);
+});
+
+test('ST01_AC6 an unknown plan id shows the 404 page', async ({ page }) => {
+  await page.goto('/not-a-plan/build');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Measured twice. Still not here.');
+});

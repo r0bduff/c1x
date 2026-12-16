@@ -34,7 +34,8 @@ h2 {
   gap: var(--space-8);
 }
 
-.label {
+.label,
+.sizes-label {
   font-weight: 600;
 }
 
@@ -133,6 +134,147 @@ h2 {
 
 .more[aria-expanded='true']::after {
   content: '−' / '';
+}
+
+.facts {
+  margin: 0;
+  color: var(--graphite);
+}
+
+/* Common sizes: two to a row on a phone, the chosen one in a 2 px ink border (design system, "Common-size button"). */
+.sizes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.size {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-item);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.size[aria-pressed='true'] {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.size-name {
+  font-weight: 600;
+}
+
+.size-label {
+  font-size: 12px;
+}
+
+/* Segmented (design system): a tint track, the chosen segment on paper in orange-ink. */
+.segmented {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/18px var(--font-sans);
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--orange-ink);
+}
+
+/* Warnings at the bottom of the panel: the board's check rows, only those that aren't passed. */
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.warning {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: var(--space-12);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+.badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--orange);
+  color: var(--on-orange);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.badge.fail {
+  background: var(--cut-red);
+  color: var(--surface-raised); /* white on paper; no raw colours in components */
+}
+
+.warning-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.warning-title {
+  font-weight: 600;
+}
+
+.fix-text {
+  color: var(--orange-ink);
+}
+
+.small {
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/18px var(--font-sans);
+  cursor: pointer;
 }
 
 /* Choice: pills, the chosen one black with paper text. The radio stays in the page for keyboard arrows. */

@@ -1,5 +1,7 @@
 // What the top half of the plan page draws, worked out from the answers (EP-Plan-Page/CR-10). Nothing here names a plan.
-import type { ConfigureResponse, PlanDetail } from '../../api/models';
+import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
+import { areaName } from '../../plans/areas';
+import { defaultText } from '../../settings/plan-settings';
 import { ASSEMBLY_SAMPLE, type AssemblyNote, LETTERS_SAMPLE, type LetterRow } from '../../drafts/samples/assembly';
 import { GLANCE_SAMPLE, type GlanceFact } from '../../drafts/samples/glance';
 
@@ -71,7 +73,23 @@ export function assembly(result: Answer | null, drafts: boolean) {
   return { rows, sample: !live.length && rows.length > 0, noteSample: !result?.assembly && drafts };
 }
 
-/** The build page is live for this answer: its steps have captions and it has a board layout (EP-Builds-and-Guide ST-01 req 1). */
+/** The address's query for the design an answer built: defaults left out, unknown keys dropped (ST-04). The plan and build pages share it. */
+export function designQuery(answer: ConfigureResponse | null, detail: PlanDetail | null): Record<string, string> {
+  if (!answer || !detail) return {};
+  return Object.fromEntries(
+    Object.entries(answer.inputs).filter(([key, value]) => {
+      const input = detail.inputs.find((i) => i.key === key);
+      return input && value !== defaultText(input);
+    }),
+  );
+}
+
+/** The kicker over a plan's name: what it costs and where it belongs. */
+export function kickerText(card: PlanSummary | undefined): string {
+  return card ? `${card.access === 'free' ? 'Free plan' : `$${card.price}`} · ${areaName(card.area)}` : '';
+}
+
+/** The build page is live for this answer: it has captioned steps (uncaptioned ones aren't drawn, ST-02.AC8) and a board layout (EP-Builds-and-Guide ST-01 req 1). */
 export function buildLive(result: ConfigureResponse | null): boolean {
-  return !!result && result.steps.length > 0 && result.steps.every((s) => !!s.caption) && result.boardLayout.length > 0;
+  return !!result && result.steps.some((s) => !!s.caption) && result.boardLayout.length > 0;
 }

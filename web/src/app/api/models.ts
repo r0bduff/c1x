@@ -41,3 +41,5 @@ export type SummaryValue = Schemas['SummaryValueDto'];
 /** The build's shopping list: groups of lines with prices in cents and store links, and the estimate (EP-Plan-Engine CR-25). */
 export type Shopping = Schemas['ShoppingDto'];
 export type ShoppingLine = Schemas['ShoppingLineDto'];
+/** One start-from size a plan offers: its name, a label, and the inputs it sets (EP-Plan-Engine CR-26). */
+export type CommonSize = Schemas['CommonSizeDto'];
