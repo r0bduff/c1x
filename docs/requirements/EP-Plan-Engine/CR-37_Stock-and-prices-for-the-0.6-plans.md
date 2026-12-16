@@ -8,7 +8,7 @@
 | Size | S |
 | Release | 0.6.0 |
 | Depends on | CR-25 (price rows and store links) |
-| Design refs | 0.6.0 dev review (2026-12-16, B: "new materials have no price rows", one seed card for all three plans; A: the cold frame's outdoor materials move from 0.9); FC-D25 (`4x4` and `1x2` in 8 ft lengths, #8 wood screws, saw bolts); PW-D26, PW-D27 (glue, #8 × 1 5/8 in box screws, stud screws); concept model `cold-frame.js` (cedar 1x6 and 2x2, 8 mm twin-wall polycarbonate, strap hinges, washer-head screws); `Plans.Data/Reference/ReferenceSeed.cs` |
+| Design refs | 0.6.0 dev review (2026-12-16, B: "new materials have no price rows", one seed card for all three plans; A: the cold frame's outdoor materials move from 0.9); FC-D25 (`4x4` and `1x2` in 8 ft lengths, #8 wood screws, saw bolts); PW-D26, PW-D27 (glue, #8 × 1 5/8 and 1 1/4 in wood screws, stud screws; codes from the power wall's own card, 2026-12-16); concept model `cold-frame.js` (cedar 1x6 and 2x2, 8 mm twin-wall polycarbonate, strap hinges, washer-head screws); `Plans.Data/Reference/ReferenceSeed.cs` |
 
 ## Intent
 To seed, in one migration, every board, sheet and bought item the power tool wall, the file cabinet workbench and the cold frame list, with a price guess and store links, so their shopping lists and cutting diagrams work the day their generators merge, because today the catalogue holds only 2x4s, five sheets and three screws.
@@ -18,7 +18,7 @@ To seed, in one migration, every board, sheet and bought item the power tool wal
 - Stock rows gain **`Glazing`** (bool, default false). It marks a clear sheet the viewer draws see-through (CR-30's `Clear` look) and the sheet layout lays out like any sheet.
 
 ## Already built, kept as is
-The `2x4`, `2x4-treated` and sheet rows, their prices, the `screw-3in`, `screw-2-5in` and `wall-screw` items, the store-search links and the price-guess dates. The power wall's `stud-screw` line is the same item as `wall-screw` (PW-D27, TW-D18): the plan uses the code `wall-screw`, and no second row is added.
+The `2x4`, `2x4-treated` and sheet rows, their prices, the `screw-3in`, `screw-2-5in` and `wall-screw` items, the store-search links and the price-guess dates. The power wall's stud screw is the same item as `wall-screw` (PW-D27, TW-D18): the plan uses the code `wall-screw`, and no second row is added.
 
 ## Definition of done
 This change is complete when every stock id and hardware code the three plans' ST-01 and ST-02 name has a seeded row with a price, the migration applies on an empty database and on the 0.5.0 database, and nothing already seeded changes.
@@ -42,8 +42,8 @@ This change is complete when every stock id and hardware code the three plans' S
    | Code | What | Sold as | For |
    |---|---|---|---|
    | `wood-glue` | Wood glue, 8 fl oz | bottle | power wall, workbench |
-   | `box-screw` | #8 × 1 5/8 in wood screws | box of 100 | power wall (PW-D26) |
-   | `screw-8-1-1-4` | #8 × 1 1/4 in wood screws | box of 100 | workbench (FC-D25) |
+   | `wood-screw-1-5-8in` | #8 × 1 5/8 in wood screws | box of 100 | power wall (PW-D26) |
+   | `wood-screw-1-1-4in` | #8 × 1 1/4 in wood screws | box of 100 | power wall, workbench (FC-D25) |
    | `hardboard-screw` | #6 × 1 in flat-head wood screws | box of 100 | workbench top (FC-D23) |
    | `saw-bolt` | 5/16 × 3 in carriage bolts with washers and nuts | piece | workbench miter saw (FC-D25) |
    | `exterior-screw` | #8 × 1 5/8 in exterior deck screws | box of 100 | cold frame box |
@@ -51,10 +51,11 @@ This change is complete when every stock id and hardware code the three plans' S
    | `strap-hinge` | 6 in galvanized strap hinge | piece | cold frame lids |
    | `glazing-tape` | Polycarbonate end tape, vented and solid | roll pair | cold frame glazing edges |
    The screw sizes for the workbench and the cold frame are placeholders until each plan's ST-02 names its fasteners; a different size there replaces the row before this card is Ready (the coordinator passes it), so no row is seeded that no plan uses.
-4. **Prices.** Every new row has a price guess in cents and the date checked, like CR-25: guesses linked to the stores' searches, never quotes. Cedar and polycarbonate are priced per piece at 8 ft and per 4 × 8 sheet.
-5. **One migration.** All rows go in one migration, `ZeroSixStock`, after 0.5.0's. Nothing seeded before changes (a correction is a new row and a retired old row, as ReferenceSeed says).
-6. **API.** Stock rows in the reference data gain `glazing`. The OpenAPI document and the generated client follow.
-7. Not in this change: pressure-treated sizes other than the 2x4, metal or composite stock, the 0.8 and 0.9 plans' materials, and any plan's quantities.
+4. **Wall screw searches.** `wall-screw`'s Home Depot and Lowe's searches become "1/4 x 3 1/2 in flat head structural screws", since the power wall needs flat heads and they suit the tote wall too. This is a new price guess in the same migration, as CR-25 allows; its id, box size and price stay.
+5. **Prices.** Every new row has a price guess in cents and the date checked, like CR-25: guesses linked to the stores' searches, never quotes. Cedar and polycarbonate are priced per piece at 8 ft and per 4 × 8 sheet.
+6. **One migration.** All rows go in one migration, `ZeroSixStock`, after 0.5.0's. Nothing seeded before changes (a correction is a new row and a retired old row, as ReferenceSeed says).
+7. **API.** Stock rows in the reference data gain `glazing`. The OpenAPI document and the generated client follow.
+8. Not in this change: pressure-treated sizes other than the 2x4, metal or composite stock, the 0.8 and 0.9 plans' materials, and any plan's quantities.
 
 ## Assumptions
 - The three plans' ST-02 cards list their hardware by these codes. Where a plan card still names a different code, that plan's thread changes the card, not this one.
