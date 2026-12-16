@@ -11,13 +11,13 @@ const panel = (page: Page) => page.locator('app-plan-settings');
 const shot = (page: Page, name: string, info: { project: { name: string } }) =>
   panel(page).screenshot({ path: `test-results/shots/${info.project.name}-size-panel${name}.png` });
 
-async function open(page: Page) {
-  await page.goto('/tote-wall');
+async function open(page: Page, query = '') {
+  await page.goto('/tote-wall' + query);
   await expect(panel(page).locator('.control').first()).toBeVisible();
 }
 
 test('CR11_AC2 CR11_AC9 common sizes: two to a row on a phone, 44 px tall, and Closet sets only bays and rows', async ({ page, isMobile }, info) => {
-  await open(page);
+  await open(page, '?gap=2'); // a non-default gap, so the address shows whether it was kept
   await expect(panel(page).getByRole('heading', { name: 'Size your build' })).toBeVisible();
   const sizes = panel(page).locator('.size');
   await expect(sizes).toHaveCount(detail.commonSizes.length);
@@ -31,13 +31,14 @@ test('CR11_AC2 CR11_AC9 common sizes: two to a row on a phone, 44 px tall, and C
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
   await shot(page, '-common-sizes', info);
 
-  const before = new URL(page.url()).searchParams.get('gap');
   await panel(page).getByRole('button', { name: 'Closet, 3 x 4, 12 totes' }).click();
   await expect(panel(page).locator('#value-bays')).toHaveValue('3');
   await expect(panel(page).locator('#value-rows')).toHaveValue('4');
   await expect(panel(page).getByRole('button', { name: /^Closet/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(panel(page).locator('#value-gap')).not.toHaveValue('');
-  expect(new URL(page.url()).searchParams.get('gap')).toBe(before); // nothing else moved
+  await expect(panel(page).locator('#value-gap')).toHaveValue('2'); // nothing else moved
+  await expect(page).toHaveURL(/[?&]bays=3(&|$)/);
+  const address = new URL(page.url()).searchParams;
+  expect([address.get('rows'), address.get('gap')]).toEqual(['4', '2']);
 });
 
 test('CR11_AC1 UAT with no commonSizes draws the sample with its tag; production draws no row', async ({ page }, info) => {
