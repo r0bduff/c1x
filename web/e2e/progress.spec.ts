@@ -43,7 +43,7 @@ test('ST04_AC5 garage mode makes the pages dark, survives a reload, and print dr
   await page.getByRole('button', { name: 'Garage mode' }).click();
   expect(await theme()).toBe('dark');
   await page.reload();
-  expect(await theme()).toBe('dark');
+  await expect.poll(theme).toBe('dark'); // the app sets it as it starts, a moment after the page has loaded
   await page.screenshot({ path: `test-results/shots/${info.project.name}-progress-garage-build.png` });
   await page.goto('/tote-wall/build/steps');
   await expect(page.locator('.player')).toBeVisible();

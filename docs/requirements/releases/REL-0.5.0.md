@@ -34,7 +34,7 @@ The homelab agent owns the live compose files, so these are theirs to do:
 ## Defects found
 | Defect | Severity | Found in build | Status |
 |---|---|---|---|
-| [DF-006](../defects/DF-006_Typed-lumber-price-follows-other-board-lengths.md) | Minor | review of EP-Plan-Page/CR-12 | Fixed in rc.25 |
+| [DF-006](../defects/DF-006_Typed-lumber-price-follows-other-board-lengths.md) | Major | review of EP-Plan-Page/CR-12 | Fixed in rc.25 |
 | [DF-007](../defects/DF-007_Next-covers-a-caution-on-phones.md) | Major | rc.26 (whole-release review) | Fixed in rc.28 |
 
 ## Sign-off
