@@ -75,6 +75,12 @@ public sealed record PlanIdentity
 
     public const int MaxTimeLength = 40;
 
+    /// <summary>
+    /// CR-20 Req 1: released means live and free. A paid plan never is, even when live, until the 0.7
+    /// checkout work replaces this rule. Only released plans are served on the live site.
+    /// </summary>
+    public bool IsReleased => Status == PlanStatus.Live && Access == PlanAccess.Free;
+
     /// <summary>Where the plan sits in the plans list, live and announced together; lowest first (CR-17).</summary>
     public required int Position { get; init; }
 

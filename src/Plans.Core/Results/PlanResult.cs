@@ -13,11 +13,12 @@ public enum HardwareUnit
 /// <summary>A purchased item (screws, lag bolts, casters) with its quantity (ST-03 Req 1).</summary>
 public sealed record HardwareItem(string Code, string Name, int Quantity, HardwareUnit Unit, string? Note = null);
 
-/// <summary>One assembly step: the part numbers and hardware it uses (ST-03 Req 1).</summary>
+/// <summary>One assembly step: the part numbers and hardware it uses (ST-03 Req 1), and from CR-21 its phase and words.</summary>
 public sealed record AssemblyStep
 {
     private readonly IReadOnlyList<string> _partNumbers = [];
     private readonly IReadOnlyList<string> _hardwareCodes = [];
+    private readonly IReadOnlyList<string> _worksOn = [];
 
     /// <summary>1-based; steps are numbered 1…n without gaps.</summary>
     public required int Number { get; init; }
@@ -39,6 +40,28 @@ public sealed record AssemblyStep
     {
         get => _hardwareCodes;
         init => _hardwareCodes = Immutable.Copy(value);
+    }
+
+    /// <summary>Phase title, 1 to 3 words ("Cut", "Frames"); steps of one phase are consecutive (CR-21). Null until the plan declares phases.</summary>
+    public string? Phase { get; init; }
+
+    /// <summary>1 to 3 sentences of plain ASCII, up to 300 characters, in the Cut style (CR-21). Null until the plan declares captions.</summary>
+    public string? Caption { get; init; }
+
+    /// <summary>An optional quick test the builder can do now, with what passing looks like; up to 200 characters (CR-21).</summary>
+    public string? Check { get; init; }
+
+    /// <summary>An optional safety line; up to 200 characters (CR-21).</summary>
+    public string? Caution { get; init; }
+
+    /// <summary>How many people the step needs, 1 or 2 (CR-21).</summary>
+    public int People { get; init; } = 1;
+
+    /// <summary>Ids of parts the step works on without installing them (a cut, a mark, a test fit) (CR-21).</summary>
+    public IReadOnlyList<string> WorksOn
+    {
+        get => _worksOn;
+        init => _worksOn = Immutable.Copy(value);
     }
 }
 

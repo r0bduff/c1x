@@ -214,6 +214,40 @@
             "items": {
               "type": "string"
             }
+          },
+          "phase": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "caption": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "check": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "caution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "people": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "worksOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -1225,6 +1259,12 @@
           "name": {
             "type": "string"
           },
+          "letter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "role": {
             "$ref": "#/components/schemas/PartRole"
           },
@@ -1344,6 +1384,7 @@
           "skill",
           "skillText",
           "time",
+          "released",
           "inputs",
           "groups",
           "catalogs",
@@ -1392,6 +1433,9 @@
           },
           "time": {
             "type": "string"
+          },
+          "released": {
+            "type": "boolean"
           },
           "inputs": {
             "type": "array",
@@ -1466,7 +1510,8 @@
           "price",
           "skill",
           "skillText",
-          "time"
+          "time",
+          "released"
         ],
         "type": "object",
         "properties": {
@@ -1510,6 +1555,9 @@
           },
           "time": {
             "type": "string"
+          },
+          "released": {
+            "type": "boolean"
           }
         }
       },

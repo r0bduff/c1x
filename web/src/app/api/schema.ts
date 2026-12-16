@@ -208,6 +208,13 @@ export interface components {
             title: string;
             partNumbers: string[];
             hardwareCodes: string[];
+            phase?: null | string;
+            caption?: null | string;
+            check?: null | string;
+            caution?: null | string;
+            /** Format: int32 */
+            people?: number;
+            worksOn?: string[];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
@@ -454,6 +461,7 @@ export interface components {
             id: string;
             partNumber: string;
             name: string;
+            letter?: null | string;
             role: components["schemas"]["PartRole"];
             stock: string;
             /** Format: double */
@@ -499,6 +507,7 @@ export interface components {
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
+            released: boolean;
             inputs: components["schemas"]["InputDto"][];
             groups: components["schemas"]["InputGroupDto"][];
             catalogs: components["schemas"]["CatalogsDto"];
@@ -529,6 +538,7 @@ export interface components {
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
+            released: boolean;
         };
         PlanViewDto: {
             id: string;

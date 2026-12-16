@@ -11,9 +11,9 @@ namespace Plans.Core.Tests.Engine;
 /// being a real plan. A bookshelf sized for totes: two sides (the left one with a cord hole),
 /// <c>shelves</c> shelves spaced one tote height plus 1" apart, screws, two steps, a headline
 /// width and a table of shelf heights. Warns over 36" wide, refuses over 44".
-/// Public so the API tests (ST-08) can register it too.
+/// <c>paid</c> makes it a live paid plan (CR-20). Public so the API tests (ST-08) can register it too.
 /// </summary>
-public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
+public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGenerator
 {
     public const string Id = "test-shelf";
     public const string Stock = "1x12";
@@ -65,7 +65,7 @@ public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
     public PlanIdentity Identity { get; } = new()
     {
         Id = Id, Version = version, Name = "Test shelf", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+        Access = paid ? PlanAccess.Paid : PlanAccess.Free, Price = paid ? 10 : null, Category = "Test", Summary = "Test plan.", Position = 1,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };
 
@@ -76,8 +76,17 @@ public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
     /// <summary>None unless a showcase test (CR-10) supplies some.</summary>
     public IReadOnlyList<ShowcasePreset> Showcase { get; init; } = [];
 
+    /// <summary>False unless a step-text test (CR-21) wants steps in three phases ("Cut", "Frames", "Rails") with words.</summary>
+    public bool StepText { get; init; }
+
     /// <summary>None unless a view test (CR-15) supplies some.</summary>
     public IReadOnlyList<PlanView> Views { get; init; } = [];
+
+    /// <summary>None unless a letter test (CR-22) supplies some.</summary>
+    public IReadOnlyDictionary<string, string> PartLetters { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>None unless a letter test (CR-22) supplies some.</summary>
+    public IReadOnlyList<ExclusivePartPair> ExclusivePartNumbers { get; init; } = [];
 
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
@@ -145,15 +154,30 @@ public sealed class TestShelfPlan(int version = 1) : IPlanGenerator
 
         var finish = Finish.Options.First(o => o.Value == inputs.GetChoice(Finish.Key)).Label;
 
+        var steps = new List<AssemblyStep>
+        {
+            new AssemblyStep { Number = 1, TitleKey = "cut-sides", Title = "Cut the sides and drill the cord hole", PartNumbers = ["S-01", "S-02"] },
+            new AssemblyStep { Number = 2, TitleKey = "fit-shelves", Title = $"Fit the shelves ({finish})", PartNumbers = ["H-01"], HardwareCodes = ["SCR-158"] },
+        };
+        if (StepText)
+        {
+            steps =
+            [
+                steps[0] with
+                {
+                    Phase = "Cut", Caption = "Cut both sides to the same length. Drill the cord hole in the left one.",
+                    Check = "Stand the sides together: the tops should line up.", People = 1, WorksOn = ["side-left", "side-right"],
+                },
+                steps[1] with { Phase = "Frames", Caption = "Screw each shelf between the sides.", Caution = "Clamp before driving screws.", People = 2 },
+                new AssemblyStep { Number = 3, TitleKey = "check-rails", Title = "Check the shelves", Phase = "Rails", Caption = "Slide a tote onto each shelf." },
+            ];
+        }
+
         return new PlanResult
         {
             Parts = parts,
             Hardware = [new HardwareItem("SCR-158", "1 5/8\" wood screw", shelves * 4, HardwareUnit.Each)],
-            Steps =
-            [
-                new AssemblyStep { Number = 1, TitleKey = "cut-sides", Title = "Cut the sides and drill the cord hole", PartNumbers = ["S-01", "S-02"] },
-                new AssemblyStep { Number = 2, TitleKey = "fit-shelves", Title = $"Fit the shelves ({finish})", PartNumbers = ["H-01"], HardwareCodes = ["SCR-158"] },
-            ],
+            Steps = steps,
             Summary =
             [
                 new SingleSummaryValue("width", "Wide", isHeadline: true, width, SummaryUnit.Inches),

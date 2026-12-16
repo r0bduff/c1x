@@ -62,4 +62,31 @@ This change is complete when a plan can describe its build as steps in named pha
 - Field name: a step's `check` sits beside the result's `checks` list (CR-16), which is a different thing. Proposed: keep `check`, as the writing guide calls it; the alternative is `verify`.
 
 ## Implementation notes
-(filled in by the build agent)
+Built on `story/EP-Plan-Engine/CR-21`.
+
+**What was built**
+- `AssemblyStep` (`src/Plans.Core/Results/PlanResult.cs`) gains `Phase`, `Caption`, `Check`, `Caution` (all nullable), `People` (default 1) and `WorksOn` (copied list, default empty). No new step type. `Part.Step` is unchanged.
+- The shared step check is a new rule `CheckRule.StepText` inside `PlanResultChecker` (`CheckStepText`), so every plan test that already calls the checker runs it. It is opt-in (Req 10): it does nothing until some step has a phase or caption; after that every step needs both. It checks: phase 1 to 3 words; a phase that returns after another started; title not empty; caption present, at most 300 characters, ASCII, at most 3 sentences; check and caution (when given) at most 200 characters, ASCII, at most 2 sentences; people 1 or 2; worked-on ids exist. Each message starts `Step <n>:` and names the field or id.
+- `AssemblyStepDto` (`src/Plans.Api/Contracts/ConfigureResponseDto.cs`) carries `phase`, `caption`, `check`, `caution` (left out of the JSON when null, so the generated client types them optional), `people` and `worksOn`. `openapi.json` and `schema.ts` regenerated.
+- Test plan: `TestShelfPlan.StepText = true` gives three steps in phases Cut, Frames, Rails with words.
+- The six tote wall response fixtures in `web/src/testing/fixtures/` gain `"people": 1, "worksOn": []` on each step (the only change; the fixture tests prove they match the endpoint). They were patched by script rather than re-recorded, because the record variable could not be set in this session.
+
+**Decisions left open by the story**
+- The check runs inside `PlanResultChecker` rather than a second class, so "at registration for the fixed parts" is not wired: the checker is not run in production (ST-03), and nothing fixed needs it yet. Say if you want a registration check.
+- Sentences are counted as `.`, `!` or `?` followed by a space or the end, so "0.75" does not count. A step with more than 3 (check/caution: 2) fails; a caption with none is allowed.
+- "Sentence case" for a phase and "verb first, 2 to 5 words" for a title are not checked (the title rule is "as today").
+- `people` is always on the wire (default 1); the other new fields are absent when empty. `worksOn` is an empty list when none.
+- Questions section: kept the proposed limits (300/200) and the field name `check`.
+
+**Acceptance criteria to tests**
+
+| AC | Test(s) |
+|---|---|
+| CR-21.AC1 | `StepTextTests.CR21_AC1_ATestPlanInThreePhasesReturnsEveryFieldInOrderAndPassesTheCheck`; `StepTextApiTests.CR21_AC1_EachStepHasItsPhaseCaptionPeopleAndWorksOnInOrder` |
+| CR-21.AC2 | `StepTextTests.CR21_AC2_AStepKeepsTheIdsOfTenWorkedOnParts`; `StepTextApiTests.CR21_AC2_TenWorkedOnPartsAreListed` |
+| CR-21.AC3 | `StepTextTests.CR21_AC3_APhaseThatComesBackFailsNamingTheStep`, `_ConsecutiveStepsMayShareAPhase` |
+| CR-21.AC4 | `StepTextTests.CR21_AC4_AnEmptyCaptionFailsNamingTheStepAndField`, `_ACaptionOver300CharactersFails`, `_ACheckOrCautionOver200CharactersFails` (plus Req 1, 2, 4 tests) |
+| CR-21.AC5 | `ToteWallGeneratorTests.CR21_AC5_TheToteWallStepsDeclareNoPhasesOrWordsYet`; the existing `ST02_AC4_TheResultPassesThePlanResultChecker`; `StepTextTests.CR21_AC5_...`; `StepTextApiTests.CR21_AC5_...` |
+| CR-21.AC6 | `StepTextTests.CR21_AC6_AWorkedOnIdThatIsNotInTheResultFailsNamingTheId` |
+| CR-21.AC7 | `StepTextApiTests.CR21_AC7_AnInvalidConfigureHasNoSteps` |
+| CR-21.AC8 | `StepTextApiTests.CR21_AC8_TheOpenApiDocumentDescribesTheNewStepFields`; the `api client` check (regenerated client has no diff) |
