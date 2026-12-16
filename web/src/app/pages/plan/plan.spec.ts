@@ -994,7 +994,7 @@ describe('PlanPage', () => {
       expect(clean(el.querySelector('[aria-labelledby="fin-h"] p')!)).toBe('Sand it. Edges first.');
       expect(clean(el.querySelector('.faq button span')!)).toBe('Why?');
       // Only the PDF box is still a draft, so it is the one Sample tag in UAT.
-      expect(el.querySelectorAll('.sample-tag')).toHaveLength(drafts ? 1 : 0);
+      expect(el.querySelectorAll('app-plan-tail .sample-tag')).toHaveLength(drafts ? 1 : 0);
       expect(el.querySelector('.pdf')?.parentElement?.querySelector('.sample-tag') != null).toBe(drafts);
     }
     it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (production)', () => showsPlanContent(false));
