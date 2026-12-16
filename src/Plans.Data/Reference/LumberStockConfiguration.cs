@@ -45,6 +45,12 @@ internal sealed class LumberStockLengthConfiguration : IEntityTypeConfiguration<
         length.Property(l => l.StockId).HasColumnName("stock_id");
         length.Property(l => l.Length).HasColumnName("length").HasColumnType(Columns.Inches);
 
+        length.Property(l => l.ShopName).HasColumnName("shop_name");
+        length.Property(l => l.PriceCents).HasColumnName("price_cents");
+        length.Property(l => l.HomeDepotUrl).HasColumnName("home_depot_url");
+        length.Property(l => l.LowesUrl).HasColumnName("lowes_url");
+        length.Property(l => l.PriceCheckedOn).HasColumnName("price_checked_on");
+
         length.HasData(ReferenceSeed.StockLengths);
     }
 }

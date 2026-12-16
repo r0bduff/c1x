@@ -10,7 +10,7 @@
     "boardLengthFeet: the 'Boards' summary value: shortest stock length (8, 10, 12, 16 ft) that every cut part fits (TW-D19).",
     "braces (free-standing only): one entry per section, left to right: id, partNumber, bays spanned, blank length (long point to long point, rounded down to 1/16), endCut (the plumb end cut's mark back from the long point, nearest 1/16), angleDegrees (display only, 0.1 deg). TW-D23-TW-D27.",
     "validation: every message expected, matched on severity + code + inputKey; an empty list means none. outcome 'invalid' means no parts are generated.",
-    "hardware: per TW-D18, unit 'each'; a code absent from the object means that hardware is not in the result. steps: titles in order, per TW-D16."
+    "hardware: per TW-D18, unit 'each'; a code absent from the object means that hardware is not in the result. steps: titles in order, per TW-D16 as changed by CR-09. stepDetails (TW-GC-01 only): each step's phase, caption, check, caution and people (1 when absent), in step order."
   ],
   "cases": [
     {
@@ -100,10 +100,91 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
+        ],
+        "stepDetails": [
+          {
+            "phase": "Cut",
+            "caption": "Measure one tote: 20 1/4\" across the lip, lip 12 7/8\" up from the floor. Same numbers? Carry on.",
+            "check": "Different numbers: switch to Custom tote on the plan before you cut."
+          },
+          {
+            "phase": "Cut",
+            "caption": "Rip each rail board in half lengthwise, to two strips 1 11/16\" wide.",
+            "caution": "Table saw rip: use the fence and a push stick, and keep hands clear of the blade line."
+          },
+          {
+            "phase": "Cut",
+            "caption": "Set a stop block at 81 1/2\" and cut all 10 uprights (A) to match."
+          },
+          {
+            "phase": "Cut",
+            "caption": "Cut 2 stringers (C) and 2 treated stringers (D) at 91 1/2\", then 40 rails (B) at 30\" on a stop block."
+          },
+          {
+            "phase": "Cut",
+            "caption": "Mark each rail top on one upright (A), measured from its bottom end: 14 3/8\", 30 3/8\", 46 3/8\", 62 3/8\", 78 3/8\". Gang the uprights and transfer the marks.",
+            "check": "Every mark is measured from the bottom end, never the top."
+          },
+          {
+            "phase": "Frames",
+            "caption": "Lay the back stringers flat on the floor, the treated one (D) at the bottom and the other (C) at the top, 81 1/2\" apart."
+          },
+          {
+            "phase": "Frames",
+            "caption": "Set each upright (A) between the stringers, 21\" apart, and drive two 3\" screws through each stringer into it.",
+            "check": "Measure both diagonals. They should match within 1/16\"."
+          },
+          {
+            "phase": "Frames",
+            "caption": "Build the front frame the same way, on top of the back one so the uprights line up."
+          },
+          {
+            "phase": "Rails",
+            "caption": "Stand both frames up, 30\" apart, back to front. This takes two people.",
+            "people": 2
+          },
+          {
+            "phase": "Rails",
+            "caption": "Screw a rail (B) to the inside face of each upright in bay 1, its top on your mark. Factory edge up: the tote lip rides on it."
+          },
+          {
+            "phase": "Rails",
+            "caption": "Slide one tote in on the first rails before you go further.",
+            "check": "It should slide with about 3/8\" of play each side. If it is tight, check the rail height."
+          },
+          {
+            "phase": "Rails",
+            "caption": "Work row by row from the bottom, four 2 1/2\" screws per rail."
+          },
+          {
+            "phase": "Brace",
+            "caption": "Cut each brace (E) at 93 3/4\", both ends plumb, then screw it to every upright it crosses.",
+            "caution": "Brace it before you load it. An unbraced rack racks sideways under weight."
+          },
+          {
+            "phase": "Totes",
+            "caption": "Check the rack is level side to side and front to back. Shim under the bottom stringers if it rocks."
+          },
+          {
+            "phase": "Totes",
+            "caption": "Slide the totes in. Heavy ones go low.",
+            "caution": "The top row is above easy reach. Keep light things up there and use a step stool."
+          }
         ],
         "validation": [
           {
@@ -208,10 +289,19 @@
           "screw-2-5in": 8
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level"
         ],
         "validation": [],
         "notices": [],
@@ -305,10 +395,21 @@
           "screw-2-5in": 96
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [],
         "notices": [],
@@ -412,10 +513,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -529,10 +641,21 @@
           "screw-2-5in": 320
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -643,10 +766,21 @@
           "screw-2-5in": 96
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [],
         "notices": [],
@@ -815,10 +949,21 @@
           "screw-2-5in": 240
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -960,10 +1105,20 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Install the rails",
+          "Check your tote",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -1065,10 +1220,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -1179,10 +1345,21 @@
           "wall-screw": 6
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Attach the rack to the wall",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -1268,10 +1445,21 @@
           "wall-screw": 8
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Attach the rack to the wall",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -1366,10 +1554,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -1488,10 +1687,21 @@
           "screw-2-5in": 288
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -1613,10 +1823,21 @@
           "screw-2-5in": 200
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -1758,10 +1979,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -1879,10 +2111,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -2005,10 +2248,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -2126,10 +2380,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -2252,10 +2517,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -2373,10 +2649,21 @@
           "screw-2-5in": 160
         },
         "steps": [
-          "Build the back and front frames",
-          "Rip and install the rails",
+          "Check your tote",
+          "Rip the rail stock",
+          "Cut the uprights",
+          "Cut stringers and rails",
+          "Mark the rail heights",
+          "Lay out the back frame",
+          "Screw in the uprights",
+          "Build the front frame",
+          "Stand the frames",
+          "Fit the first pair of rails",
+          "Test-fit one tote",
+          "Fit the rest of the rails",
           "Brace the back",
-          "Slide in the totes"
+          "Square and level",
+          "Load the totes"
         ],
         "validation": [
           {
@@ -2409,6 +2696,53 @@
             "angleDegrees": 58.2
           }
         ]
+      }
+    },
+    {
+      "id": "TW-GC-25",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "The default rack's shopping list (CR-25): boards from the buy list, screws in whole boxes of 100, and the 20 totes in their own group. Ids and quantities are exact; prices are the reference data's guesses, so the case only checks each is above zero.",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5"
+      },
+      "expected": {
+        "outcome": "ok",
+        "sameOutputAs": "TW-GC-01",
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "shopping": {
+          "affiliate": false,
+          "groups": [
+            {
+              "key": "materials",
+              "title": "Lumber and hardware",
+              "lines": [
+                { "id": "2x4", "quantity": 21, "unit": "each" },
+                { "id": "2x4-treated", "quantity": 2, "unit": "each" },
+                { "id": "screw-3in", "quantity": 1, "unit": "box" },
+                { "id": "screw-2-5in", "quantity": 2, "unit": "box" }
+              ]
+            },
+            {
+              "key": "reference",
+              "title": "Totes",
+              "note": "Skip if you have totes",
+              "lines": [
+                { "id": "greenmade-27", "quantity": 20, "unit": "each" }
+              ]
+            }
+          ]
+        }
       }
     }
   ]

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json.Serialization;
+using Plans.Api.Configuration;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Layout;
@@ -77,8 +78,11 @@ public sealed record ConfigureResponseDto
     /// <summary>One line per stock and length for the whole build (EP-Cut-Optimizer/ST-01 Req 5). Empty when <c>invalid</c>.</summary>
     public required IReadOnlyList<BuyLineDto> BuyList { get; init; }
 
+    /// <summary>What to buy, with price guesses in cents and store links (CR-25). Null when <c>invalid</c>.</summary>
+    public required ShoppingDto? Shopping { get; init; }
+
     /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
-    public static ConfigureResponseDto From(ConfigureResult result)
+    public static ConfigureResponseDto From(ConfigureResult result, StoresOptions stores)
     {
         if (result.Outcome == ConfigureOutcome.NotFound || result.Plan is null || result.Reference is null)
             throw new ArgumentException("A NotFound result has no response body; return 404 instead.", nameof(result));
@@ -101,6 +105,7 @@ public sealed record ConfigureResponseDto
             Extent = model?.Extent is { } extent ? ExtentDto.From(extent) : null,
             BoardLayout = result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
             BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
+            Shopping = result.Shopping is { } shopping ? ShoppingDto.From(shopping, stores) : null,
         };
     }
 }

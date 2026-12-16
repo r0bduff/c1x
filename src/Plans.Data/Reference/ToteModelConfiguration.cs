@@ -28,7 +28,31 @@ internal sealed class ToteModelConfiguration : IEntityTypeConfiguration<ToteMode
         tote.Property(t => t.Retired).HasColumnName("retired").HasDefaultValue(false);
         tote.Property(t => t.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
 
+        tote.Property(t => t.PriceCents).HasColumnName("price_cents");
+        tote.Property(t => t.ProductUrl).HasColumnName("product_url");
+        tote.Property(t => t.PriceCheckedOn).HasColumnName("price_checked_on");
+
         tote.HasData(ReferenceSeed.Totes);
+    }
+}
+
+/// <summary>Maps <see cref="HardwareProduct"/> to <c>hardware_products</c> (CR-25) and seeds it.</summary>
+internal sealed class HardwareProductConfiguration : IEntityTypeConfiguration<HardwareProduct>
+{
+    public void Configure(EntityTypeBuilder<HardwareProduct> hardware)
+    {
+        hardware.ToTable("hardware_products");
+        hardware.HasKey(h => h.Id).HasName("pk_hardware_products");
+
+        hardware.Property(h => h.Id).HasColumnName("id");
+        hardware.Property(h => h.BoxSize).HasColumnName("box_size");
+        hardware.Property(h => h.PriceCents).HasColumnName("price_cents");
+        hardware.Property(h => h.HomeDepotUrl).HasColumnName("home_depot_url");
+        hardware.Property(h => h.LowesUrl).HasColumnName("lowes_url");
+        hardware.Property(h => h.PriceCheckedOn).HasColumnName("price_checked_on");
+        hardware.Property(h => h.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+
+        hardware.HasData(ReferenceSeed.Hardware);
     }
 }
 

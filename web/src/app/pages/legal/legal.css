@@ -3,3 +3,9 @@
 .text-page-section {
   scroll-margin-top: var(--env-banner-height, 0px);
 }
+
+.intro {
+  margin: 0;
+  font-size: 20px;
+  line-height: 30px;
+}

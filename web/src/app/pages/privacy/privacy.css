@@ -1,0 +1,17 @@
+/* A section reached by a pill stops below the sticky UAT banner (see legal.css). */
+.text-page-section {
+  scroll-margin-top: var(--env-banner-height, 0px);
+}
+
+.intro {
+  margin: 0;
+  font-size: 20px;
+  line-height: 30px;
+}
+
+/* A heading and its paragraph inside a draft section keep the section's spacing. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

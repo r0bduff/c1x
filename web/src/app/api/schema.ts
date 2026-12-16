@@ -305,6 +305,7 @@ export interface components {
             extent: null | components["schemas"]["ExtentDto"];
             boardLayout: components["schemas"]["StockBoardsDto"][];
             buyList: components["schemas"]["BuyLineDto"][];
+            shopping: null | components["schemas"]["ShoppingDto"];
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -594,6 +595,31 @@ export interface components {
             /** Format: double */
             rise: number;
         };
+        ShoppingDto: {
+            groups: components["schemas"]["ShoppingGroupDto"][];
+            /** Format: int32 */
+            estimate: number;
+            affiliate: boolean;
+        };
+        ShoppingGroupDto: {
+            key: string;
+            title: string;
+            note: null | string;
+            lines: components["schemas"]["ShoppingLineDto"][];
+        };
+        ShoppingLineDto: {
+            id: string;
+            item: string;
+            use: null | string;
+            /** Format: int32 */
+            quantity: number;
+            unit: components["schemas"]["ShoppingUnitDto"];
+            /** Format: int32 */
+            priceEach: number;
+            links: components["schemas"]["StoreLinkDto"][];
+        };
+        /** @enum {string} */
+        ShoppingUnitDto: "each" | "box";
         ShowcasePresetDto: {
             name: string;
             inputs: {
@@ -622,6 +648,10 @@ export interface components {
             treated: boolean;
             lengthsAvailable: number[];
             kind: components["schemas"]["StockKind"];
+        };
+        StoreLinkDto: {
+            store: string;
+            url: string;
         };
         SummaryCellDto: components["schemas"]["SummaryCellDtoTextCellDto"] | components["schemas"]["SummaryCellDtoNumberCellDto"];
         SummaryCellDtoNumberCellDto: {
