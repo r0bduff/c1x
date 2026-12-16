@@ -22,7 +22,11 @@ export class SiteFooter {
   protected readonly plans = toSignal(this.plansService.plans$, { initialValue: [] as PlanSummary[] });
 
   /** `v<version>` in production only (EP-Release-Pipeline/ST-04); the app shell starts the health call. */
-  protected readonly build = inject(HealthService).build;
+  private readonly health = inject(HealthService);
+  protected readonly build = this.health.build;
+
+  /** The draft pages' links (Resend, Corrections) show outside production only (CR-14, SS-D18). */
+  protected readonly drafts = this.health.showDrafts;
 
   protected pagePath(plan: PlanSummary): string {
     return this.plansService.pagePath(plan);

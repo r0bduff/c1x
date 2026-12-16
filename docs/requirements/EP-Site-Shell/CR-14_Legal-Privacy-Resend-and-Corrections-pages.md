@@ -57,4 +57,28 @@ This change is complete when Legal and Privacy are two pages laid out as the rev
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** Legal (`/legal`), Privacy (`/privacy`), Resend (`/resend`) and Corrections (`/corrections`) in `web/src/app/pages/`, laid out as the revised boards. The three new routes sit above the plan route; Resend and Corrections use `draftRoute` (404 in production). Paid plans, Store links and Email on Legal, and the email, saved-build, store-link, payment and retention paragraphs on Privacy, are `app-draft-section`s (UAT only, "Sample" tag); their pills on Legal also show in UAT only. Legal and Privacy share `pages/fine-print/fine-print.ts` (the Contact section, the three addresses, the one `LAST_UPDATED` date); Support reads the same address list. The footer's Legal column links Privacy to `/privacy` and adds Resend and Corrections in UAT only. `/legal#privacy` and `/legal#privacy-h` redirect to `/privacy` (`old-privacy-link.ts`, a route guard).
+
+**Decisions the story left open.**
+- Production Privacy keeps the built page's true sentences (no accounts, share links, hosting and logs, Google Fonts, Do Not Track, other sites, children) spread over the board's nine sections. CR-12's Analytics and cookies paragraph moved word for word, under Services > Analytics; the Cookies section says "C1X uses no advertising cookies" and points to it. The board's Cloudflare-cookie sentence is left out: nothing in the requirements says it is true.
+- Legal has no Privacy section or pill: the line under the title is the pointer (Requirement 1, AC3).
+- Contact descriptions use Support's wording (SS-D7, SS-D15), not the board's, whose lines mention saved builds and purchases.
+- The Resend button reads "Send it again" as Requirement 4 and AC6 say; the board's button says "Resend my unlock link".
+- "Effective <date>" became "Last updated: <date>" as on the board. **`LAST_UPDATED` is December 15, 2026 and must be set to the day 0.5.0 goes live** (Requirement 2).
+- The Corrections sample is the board's three plans, each with no entries; the shape (`PlanCorrections`, `Correction`) is hand-made in `drafts/samples/corrections.ts` for the 0.7.0 money epic to replace. A plan's name links to its page only when the sample gives a path.
+- A link inside a sentence gets an invisible 44 px touch area (`.text-page p a::after`).
+- Requirement 7's page-word list is written beside the `:planId` route in `app.routes.ts`; there is no back-end check to change.
+
+**Changed existing tests.** `e2e/legal.spec.ts` (ST06): sections and pills follow the new page, the date line is "Last updated", the pill test uses Contact, and the Privacy wording checks (including CR-12's) moved to `e2e/fine-print.spec.ts`. `site-footer.spec.ts` (unit): Privacy goes to `/privacy`.
+
+**Not done.** Sending the resend email, the corrections data, final wording for paid plans and store links (Requirement 9).
+
+**Tests.**
+- CR14.AC1: e2e "CR14_AC1" (production sections, CR-12 wording, nothing about email or saved builds).
+- CR14.AC2: e2e "CR14_AC2" (UAT paragraphs with the Sample tag; screenshot `<size>-privacy.png`).
+- CR14.AC3: e2e "CR14_AC3".
+- CR14.AC4: e2e "CR14_AC4" (both anchors, both environments) and unit "CR14_AC4" in `fine-print.spec.ts`.
+- CR14.AC5: e2e "CR14_AC5" (production 404s and footer; UAT footer links) and unit "CR14_AC5" in `site-footer.spec.ts`.
+- CR14.AC6: e2e "CR14_AC6" (confirmation, no request, bad address not sent; screenshots `<size>-resend.png`, `-resend-sent.png`) and unit "CR14_AC6".
+- CR14.AC7: e2e "CR14_AC7" (screenshot `<size>-corrections.png`) and unit "CR14_AC7" (newest first).
+- CR14.AC8: e2e "CR14_AC8" on all four pages at 360 px wide (no sideways scroll; every link and button 44 px) at phone and desktop, plus the full-width field and button on a phone.
