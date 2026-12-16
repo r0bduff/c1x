@@ -248,18 +248,20 @@ export class ModelStage {
   /**
    * Plays the build by its steps (CR-16): the parts a step adds wait in a pile on the floor, then each step lifts its
    * parts into place with its caption, the parts it adds or works on glowing. False (nothing started) when no step adds
-   * a part, or with reduced motion. `now` is in milliseconds.
+   * or works on a part, or with reduced motion. `now` is in milliseconds.
    */
-  watch(steps: AssemblyStep[], now: number): boolean {
+  watch(steps: AssemblyStep[], now: number, total = steps.length): boolean {
     const extent = this.extent;
     const movers = this.parts.filter((p) => steps.some((s) => s.number === p.part.step));
-    if (this.reduced || this.show || !extent || !this.framing || movers.length === 0) return false;
+    // A step that only works on parts still plays (its first two steps may all be cutting, CR-14), so nothing starts only when no step does either.
+    const nothing = movers.length === 0 && !steps.some((s) => (s.worksOn ?? []).length > 0);
+    if (this.reduced || this.show || !extent || !this.framing || nothing) return false;
     const t = now / 1000;
     this.unhover();
     this.pull(null, now); // a pulled-out container slides back while the pile forms
     const moving = movers.map((p) => p.part);
     const pile = pileFor(moving, extent);
-    const plan = watchSteps(steps, moving);
+    const plan = watchSteps(steps, moving, total); // `total`: the captions name the whole build when only its first steps play (CR-14)
     const leaves = new Map<string, number>();
     plan.forEach((s) => s.added.forEach((a) => leaves.set(a.id, s.start + a.delay)));
     movers.forEach((p) => (p.pile = pile.places.get(p.id)));

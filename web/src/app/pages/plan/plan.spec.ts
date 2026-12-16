@@ -940,6 +940,145 @@ describe('PlanPage', () => {
     });
   });
 
+  describe('CR-14 a paid plan: the buy panel, the preview limits and the after-buying page', () => {
+    const paid = { ...detail, access: 'paid', price: 10 } as unknown as PlanDetail;
+    const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, access: 'paid', price: 10 } : p)) as PlanSummary[];
+    const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
+    const buttons = () => texts('button');
+    const paidPage = async (extras: object = {}) => {
+      env.drafts = true;
+      await open('/tote-wall', paidList);
+      answer('tote-wall', { ...paid, ...extras } as PlanDetail);
+    };
+    const press = (label: string) => {
+      [...el.querySelectorAll('button')].find((b) => clean(b) === label)!.click();
+      harness.detectChanges();
+    };
+
+    it('CR14_AC1 a plan with no price draws no paid state, and the page is the free plan\'s', async () => {
+      env.drafts = true;
+      await open('/tote-wall');
+      answer('tote-wall');
+
+      for (const selector of ['.buy', '.caution', '.includes', '.corrections', '.owned-toggle']) expect(el.querySelector(selector), selector).toBeNull();
+      expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Garage and home');
+      expect(el.querySelector('app-plan-settings')!.textContent).toContain('More options');
+      expect(el.querySelector('a.start')).not.toBeNull();
+      expect(viewer()!.watchLimit()).toBeNull();
+    });
+
+    it('CR14_AC2 The plan shows the price with cents, the buy button, the Stripe and refund text and the resend link', async () => {
+      await paidPage();
+
+      const buy = el.querySelector('.buy')!;
+      expect(clean(buy.querySelector('h2')!)).toBe('The plan');
+      expect(clean(buy.querySelector('.price')!)).toBe('$10.00');
+      expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $10.00');
+      expect(buy.textContent).toContain(
+        "Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.",
+      );
+      const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Resend my link')!;
+      expect(resend.getAttribute('href')).toBe('/resend');
+      expect(buy.textContent).toContain('Bought it already?');
+      expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done'); // the sample, tagged
+      expect(clean(el.querySelector('.kicker')!)).toBe('$10 · Garage and home');
+      expect(clean(el.querySelector('.corrections a')!)).toBe('Corrections');
+      expect(el.querySelector('.corrections a')!.getAttribute('href')).toBe('/corrections#tote-wall');
+      expect(clean(el.querySelector('.includes h2')!)).toBe("What's in the plan");
+      expect(clean(el.querySelector('.caution h2')!)).toBe('Check first');
+    });
+
+    it('CR14_Req5 the plan detail sends price notes, a caution and includes: they replace the samples', async () => {
+      await paidPage({
+        priceNotes: ['Launch price'],
+        caution: { title: 'Before you buy', items: ['A stud wall.'] },
+        includes: [{ big: '9', text: 'parts' }],
+      });
+
+      expect(texts('.price-notes li')).toEqual(['Launch price']);
+      expect(clean(el.querySelector('.caution h2')!)).toBe('Before you buy');
+      expect(texts('.caution li')).toEqual(['A stud wall.']);
+      expect(texts('.includes li span')).toEqual(['9', 'parts']);
+      expect(el.querySelector('.buy [role="note"], .caution [role="note"], .includes [role="note"]')).toBeNull();
+    });
+
+    it('CR14_AC3 before buying the size panel has the common sizes only, no Start building and no cut list or part sizes', async () => {
+      await paidPage();
+
+      const settings = el.querySelector('app-plan-settings')!;
+      expect(settings.querySelector('.size-grid')).not.toBeNull();
+      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan to size it to your space.');
+      expect(settings.querySelector('.stepper, .more, fieldset')).toBeNull();
+      expect(el.querySelector('a.start, .steps a')).toBeNull();
+      expect(el.querySelector('[href$="/build"]')).toBeNull();
+      expect(el.querySelector('#cut, .cut-list, [aria-labelledby="cutb-h"]')).toBeNull(); // the cut list lives on the build page
+      expect(el.querySelector('#go-h')).toBeNull(); // no "Ready to build" card either
+      // The model and shopping list are still the plan's (the same page as the free plan's, req 2).
+      expect(viewer()!.parts()).toEqual(build.parts);
+      expect(el.querySelector('app-shopping-list')).not.toBeNull();
+      expect(el.querySelector('.dimensions')).not.toBeNull();
+      expect(el.querySelector('.assembly')).not.toBeNull();
+    });
+
+    it('CR14_AC3 a paid plan whose description fails to load still previews, from the plans list price', async () => {
+      env.drafts = true;
+      await open('/tote-wall', paidList);
+      http.expectOne('/api/v1/plans/tote-wall').flush('down', { status: 502, statusText: 'Bad Gateway' });
+      http.expectOne('/api/v1/plans/tote-wall/configure').flush(build);
+      harness.detectChanges();
+
+      expect(el.querySelector('a.start, [href$="/build"]')).toBeNull();
+      expect(viewer()!.watchLimit()).toBe(2);
+    });
+
+    it('CR14_AC4 before buying Watch it build plays two steps; after buying, all of them', async () => {
+      await paidPage();
+      expect(viewer()!.watchLimit()).toBe(2);
+
+      press('Sample owned');
+      expect(viewer()!.watchLimit()).toBeNull();
+    });
+
+    it('CR14_AC5 the buy button sends nothing and says Coming in a later release', async () => {
+      await paidPage();
+
+      press('Buy the plan · $10.00');
+
+      expect(clean(el.querySelector('.buy-message')!)).toBe('Coming in a later release');
+      http.expectNone((r) => r.method !== 'GET' || /buy|checkout|stripe/i.test(r.url)); // afterEach verifies nothing else is out
+    });
+
+    it('CR14_AC6 UAT: Sample owned shows the owned line, drops the buy panel and opens the page; production has no switch', async () => {
+      await paidPage();
+      expect(el.querySelector('.owned-toggle')!.getAttribute('aria-pressed')).toBe('false');
+
+      press('Sample owned');
+
+      expect(el.querySelector('.owned-toggle')!.getAttribute('aria-pressed')).toBe('true');
+      expect(clean(el.querySelector('.buy')!)).toBe('You own this plan.');
+      expect(el.querySelector('.buy-button')).toBeNull();
+      expect(el.querySelector('.includes')).toBeNull();
+      expect(el.querySelector('app-plan-settings .stepper')).not.toBeNull();
+      expect(el.querySelector('app-plan-settings .preview-note')).toBeNull();
+      expect(clean(el.querySelector('a.start')!)).toBe('Start building →');
+      expect(el.querySelector('.steps a')).not.toBeNull();
+      expect(buttons()).not.toContain('Buy the plan · $10.00');
+
+      press('Sample owned'); // and back
+      expect(el.querySelector('.buy-button')).not.toBeNull();
+    });
+
+    it('CR14_AC6 production: no switch, and a paid plan draws no buy panel (an action draft), corrections link or samples', async () => {
+      await open('/tote-wall', paidList);
+      answer('tote-wall', paid);
+
+      expect(el.querySelector('.owned-toggle')).toBeNull();
+      for (const selector of ['.buy', '.corrections', '.caution', '.includes']) expect(el.querySelector(selector), selector).toBeNull();
+      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview: no sizing, no Build
+      expect(el.querySelector('a.start, .steps a')).toBeNull();
+    });
+  });
+
   describe('CR-13 tools, ready to build, finishing, questions, more plans, share and the PDF box', () => {
     const headings = () => [...el.querySelectorAll('main h2')].map(clean);
     const tag = (section: string) => el.querySelector(`${section} [role="note"]`);
