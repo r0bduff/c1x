@@ -15,7 +15,7 @@ for (const [name, path] of [
     await page.locator('app-parts-viewer canvas').first().waitFor();
     // The model only loads once it's near the screen: scroll to it, let it draw, scroll back.
     for (const canvas of await page.locator('app-parts-viewer canvas').all()) {
-      await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
+      await canvas.scrollIntoViewIfNeeded();
       await page.waitForTimeout(1000);
       await page.evaluate(() => scrollTo(0, 0));
     }
