@@ -2,18 +2,20 @@
   "epic": "EP-File-Cabinet-Workbench",
   "plan": "file-cabinet-workbench@1",
   "notes": [
-    "All lengths in decimal inches. Every case is proposed: computed by running the concept model (c1x-research/concept-models/src/models/file-cabinet-bench.js, generate()) with node on 2026-12-15, then renamed to this plan's letters, part numbers and stock ids (FC-D15, FC-D16, FC-D17). Nothing here is confirmed by Robert.",
-    "The concept model takes 3/4 plywood as exactly 0.75 in thick. EP-Plan-Engine CR-23 proposes 23/32 (0.71875) as its real thickness. If Robert confirms 23/32, every case is recomputed before it is confirmed (FC-D4, Questions).",
-    "Not yet in any case, each waiting on Robert: validation messages (input ranges, FC-D7), hardware counts and step titles (ST-02) and sheet and board counts to buy (computed by EP-Cut-Optimizer once part sizes are confirmed). No load limit: no C1X plan states one (PRODUCT-RULES 21).",
+    "All lengths in decimal inches. Every case is proposed: recomputed on 2026-12-16 at the stocks' real thicknesses (3/4 plywood 23/32 = 0.71875, hardboard 1/4) with the rounding rule in FC-D26, from the formulas in decisions.md, then checked by hand against the 2026-12-15 concept model run. Robert confirms at review.",
+    "Sizes the builder cuts sit on the 1/16 grid (FC-D26): the box width and side height round up, the strip rounds down, so a cut part is never smaller than the room it needs and never proud. counterHeight and sawShelfSurface are exact sums of real thicknesses and can land between sixteenths (36 15/32 at the default); the page shows them to the nearest 1/16 (PE-D5).",
     "Inputs not listed take their defaults (ST-01 Req 4). cutList: one entry per part number, role cut; length, width and thickness are the blank's own sizes, longest first (for a sheet part, length is the longer face side). reference: role reference parts, counted by group (one cabinet, one saw, one vac).",
-    "overallDepth includes the 1x2 front band in front of the box (cabinet depth + band thickness). counterHeight is floor to the top of the hardboard. sawShelfSurface is floor to the top of the saw shelf hardboard."
+    "overallDepth includes the 1x2 front band in front of the box (cabinet depth + band thickness). counterHeight is floor to the top of the hardboard. sawShelfSurface is floor to the top of the saw shelf hardboard.",
+    "steps: titles in order (ST-02 Req 1). hardware: the build's totals by code, each the sum of its steps' counts (ST-02 Req 4, FC-D29, FC-D30); wood glue counts once per build (FC-D37). stepDetails (FC-GC-01 only): phase, caption, check, caution, people (only when 2) and the step's own hardware, in step order.",
+    "validation: no error can fire inside the input ranges (FC-D36), so no case expects one; each error is proven by a unit test on its check. notices: inputs the engine changed (kind clamped or snapped) with the value it used.",
+    "Sheet and board counts to buy are not here: EP-Cut-Optimizer computes them from these parts. No load limit: no C1X plan states one (PRODUCT-RULES 21)."
   ],
   "cases": [
     {
       "id": "FC-GC-01",
       "status": "proposed",
       "tier": "common",
-      "source": "concept model generate(), file-cabinet-bench.js, run 2026-12-15",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-16 (FC-D26)",
       "description": "Default build: two units of three cabinets with the miter saw station between them. Sample pedestal 14 3/4 x 24 x 27 1/2 in, station 30 in wide, saw drop 3 3/4 in.",
       "inputs": {
         "cabinetWidth": "14.75",
@@ -26,12 +28,12 @@
       },
       "expected": {
         "outcome": "ok",
-        "unitWidth": 47.625,
-        "overallLength": 125.25,
+        "unitWidth": 47.5,
+        "overallLength": 125,
         "overallDepth": 24.75,
-        "counterHeight": 36.5,
+        "counterHeight": 36.46875,
         "cabinetCount": 6,
-        "sawShelfSurface": 32.75,
+        "sawShelfSurface": 32.71875,
         "cutList": [
           {
             "letter": "A",
@@ -41,7 +43,7 @@
             "qty": 4,
             "length": 28.5,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "B",
@@ -49,9 +51,9 @@
             "name": "Box bottom",
             "stock": "plywood-3-4",
             "qty": 2,
-            "length": 46.125,
+            "length": 46.0625,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "C",
@@ -59,19 +61,19 @@
             "name": "Box top",
             "stock": "plywood-3-4",
             "qty": 2,
-            "length": 47.625,
+            "length": 47.5,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "D",
             "partNumber": "P-01",
             "name": "Strip between cabinets",
             "stock": "plywood-3-4",
-            "qty": 4,
+            "qty": 8,
             "length": 27.75,
             "width": 4,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "E",
@@ -81,7 +83,7 @@
             "qty": 1,
             "length": 30,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "F",
@@ -89,7 +91,7 @@
             "name": "Hardboard top",
             "stock": "hardboard-1-4",
             "qty": 2,
-            "length": 47.625,
+            "length": 47.5,
             "width": 24,
             "thickness": 0.25
           },
@@ -109,14 +111,14 @@
             "name": "Base rail",
             "stock": "2x4",
             "qty": 4,
-            "length": 47.625,
+            "length": 47.5,
             "width": 3.5,
             "thickness": 1.5
           },
           {
             "letter": "J",
             "partNumber": "X-01",
-            "name": "Base cross piece",
+            "name": "Cross piece",
             "stock": "2x4",
             "qty": 8,
             "length": 21,
@@ -149,7 +151,7 @@
             "name": "Front band",
             "stock": "1x2",
             "qty": 2,
-            "length": 47.625,
+            "length": 47.5,
             "width": 1.5,
             "thickness": 0.75
           },
@@ -183,15 +185,233 @@
             "stock": "shop-vac",
             "qty": 1
           }
-        ]
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Measure your saw",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the hardboard",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the front bands",
+          "Build the base frame",
+          "Screw on the feet",
+          "Mark the strip lines",
+          "Join the sides to the bottom",
+          "Set in the strips",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Slide in the cabinets",
+          "Fix the hardboard",
+          "Nail on the front band",
+          "Build the second unit",
+          "Set the units apart",
+          "Screw on the shelf cleats",
+          "Fit the saw shelf",
+          "Fix the shelf hardboard",
+          "Nail on the shelf band",
+          "Bolt down the saw",
+          "Park the shop vac"
+        ],
+        "hardware": {
+          "bolt-5-16x3in": 4,
+          "brad-1-25in": 19,
+          "nut-5-16-lock": 4,
+          "screw-1-5-8in": 82,
+          "screw-1in": 50,
+          "screw-2in": 34,
+          "screw-3in": 32,
+          "structural-screw-5in": 24,
+          "washer-5-16": 8,
+          "wood-glue": 1
+        },
+        "stepDetails": [
+          {
+            "phase": "Prepare",
+            "caption": "Measure every cabinet and use the largest: 14 3/4\" wide, 24\" deep and 27 1/2\" tall. Same numbers? Carry on.",
+            "check": "Different numbers: change the cabinet sizes on the plan before you cut."
+          },
+          {
+            "phase": "Prepare",
+            "caption": "Measure your miter saw from the bottom of its base to the top of its table: 3 3/4\". Same number? Carry on.",
+            "check": "Different number: change the saw drop on the plan before you cut."
+          },
+          {
+            "phase": "Cut",
+            "caption": "Rip the plywood into strips 24\" and 4\" wide, as the sheet layout shows.",
+            "caution": "Long rips: support both sides of the cut and run the saw against a straight guide."
+          },
+          {
+            "phase": "Cut",
+            "caption": "Crosscut 4 sides (A) at 28 1/2\", 2 bottoms (B) at 46 1/16\", 2 tops (C) at 47 1/2\", 8 strips (D) at 27 3/4\" and the saw shelf (E) at 30\"."
+          },
+          {
+            "phase": "Cut",
+            "caption": "Cut 2 hardboard tops (F) 47 1/2\" by 24\", and the shelf hardboard (G) 30\" by 24\"."
+          },
+          {
+            "phase": "Cut",
+            "caption": "From 2x4, cut 4 base rails (H) at 47 1/2\" and 8 cross pieces (J) at 21\", and 2 shelf cleats (K) at 24\"."
+          },
+          {
+            "phase": "Cut",
+            "caption": "From 4x4, cut 12 feet (L), each 3 1/2\" long.",
+            "caution": "Short blocks: clamp the 4x4 to the saw's fence and keep your hands clear of the blade."
+          },
+          {
+            "phase": "Cut",
+            "caption": "From 1x2, cut 2 front bands (M) at 47 1/2\", and the shelf band (N) at 30\"."
+          },
+          {
+            "phase": "Base",
+            "caption": "Set two base rails (H) on edge and fit a cross piece (J) between them at each end and one centered at 15 15/16\" and 31 9/16\" from the left end. Drive two 3\" screws through the rail into each end of each cross piece.",
+            "check": "Measure both diagonals. They should match within 1/16\".",
+            "hardware": {
+              "screw-3in": 16
+            }
+          },
+          {
+            "phase": "Base",
+            "caption": "Turn the frame upside down and set a foot (L) on each corner, flush with the outside faces, and one at the middle of each rail. Drive two 5\" structural screws through each foot into the frame.",
+            "check": "Turn it over where the bench will go. It should sit flat without rocking.",
+            "hardware": {
+              "structural-screw-5in": 12
+            }
+          },
+          {
+            "phase": "Box",
+            "caption": "Square a line across the inside face of the bottom (B) at 14 7/8\" and 30 1/2\" from its left end, and of the top (C) at 15 5/8\" and 31 3/16\". Each line is a strip's left face."
+          },
+          {
+            "phase": "Box",
+            "caption": "Work with the box lying on its back. Glue and screw a side (A) over each end of the bottom (B), flush at the bottom, front and back, with 5 screws 1 5/8\" long per side.",
+            "check": "Hold a framing square in each corner. Each side should be square to the bottom.",
+            "hardware": {
+              "screw-1-5-8in": 10,
+              "wood-glue": 1
+            }
+          },
+          {
+            "phase": "Box",
+            "caption": "Glue a strip (D) on edge at each line, one flush with the front and one flush with the back. Drive two 1 5/8\" screws through the bottom into each strip, heads countersunk flush.",
+            "check": "Hold a square against each strip. It should stand square to the bottom.",
+            "hardware": {
+              "screw-1-5-8in": 8
+            }
+          },
+          {
+            "phase": "Box",
+            "caption": "Glue the top edges of the sides and strips and set the top (C) on them, flush all round. Screw through the top into each side and strip, spaced as on the bottom.",
+            "check": "Measure both diagonals of the front. They should match within 1/16\".",
+            "hardware": {
+              "screw-1-5-8in": 18
+            }
+          },
+          {
+            "phase": "Box",
+            "caption": "With a helper, stand the box up and set it on the base, flush at the back and both ends. Drive two 2\" screws down through the bottom into each rail in every bay.",
+            "people": 2,
+            "hardware": {
+              "screw-2in": 12
+            }
+          },
+          {
+            "phase": "Cabinets",
+            "caption": "With a helper, slide a cabinet into each bay, its front flush with the front of the box.",
+            "check": "Each drawer should open without touching the strips.",
+            "people": 2
+          },
+          {
+            "phase": "Top",
+            "caption": "Lay the hardboard top (F) on the top (C), smooth face up and flush all round. Fix it with 18 screws 1\" long, 1/2\" in from the edges and no more than 8\" apart, so it can be lifted off and replaced.",
+            "hardware": {
+              "screw-1in": 18
+            }
+          },
+          {
+            "phase": "Top",
+            "caption": "Glue the front edge of the top (C) only, then nail the front band (M) across the front with 7 brad nails 1 1/4\" long, its top flush with the hardboard (F).",
+            "check": "Open the top drawer of each cabinet. It should clear the band.",
+            "hardware": {
+              "brad-1-25in": 7
+            }
+          },
+          {
+            "phase": "Second unit",
+            "caption": "Build the second unit the same way, steps 9 to 18, with another 3 cabinets.",
+            "people": 2,
+            "hardware": {
+              "brad-1-25in": 7,
+              "screw-1-5-8in": 36,
+              "screw-1in": 18,
+              "screw-2in": 12,
+              "screw-3in": 16,
+              "structural-screw-5in": 12
+            }
+          },
+          {
+            "phase": "Saw station",
+            "caption": "With a helper, stand the second unit 30\" from the first, fronts in line. Lay the saw shelf (E) flat on the floor between them as a spacer, then lift it out.",
+            "check": "Lay a level across both counters. Shim under the feet until it reads level.",
+            "people": 2
+          },
+          {
+            "phase": "Saw station",
+            "caption": "Mark a line 24 3/4\" up from the bottom edge of each side (A) facing the station. Glue and screw a cleat (K) on edge with its top on the line, flush front and back, with 5 screws 2\" long.",
+            "caution": "Use 2\" screws here. Longer ones come through the side into the cabinet bay.",
+            "hardware": {
+              "screw-2in": 10
+            }
+          },
+          {
+            "phase": "Saw station",
+            "caption": "Set the saw shelf (E) on the cleats (K), flush front and back, and drive 5 screws 1 5/8\" long down into each cleat.",
+            "check": "Lay a level on the shelf. It should read level both ways.",
+            "hardware": {
+              "screw-1-5-8in": 10
+            }
+          },
+          {
+            "phase": "Saw station",
+            "caption": "Lay the shelf hardboard (G) on the saw shelf (E), smooth face up, and fix it with 14 screws 1\" long round the edges, as on the top.",
+            "hardware": {
+              "screw-1in": 14
+            }
+          },
+          {
+            "phase": "Saw station",
+            "caption": "Glue the shelf's front edge and nail the shelf band (N) across it with 5 brad nails 1 1/4\" long, its top flush with the hardboard (G).",
+            "hardware": {
+              "brad-1-25in": 5
+            }
+          },
+          {
+            "phase": "Saw station",
+            "caption": "Center the saw on the shelf and mark through the 4 holes in its base. Drill a 3/8\" hole at each mark and bolt the saw down with 5/16\" by 3\" bolts, a washer each side and a lock nut under the shelf.",
+            "check": "Lay a straightedge from one counter across the saw table to the other. It should touch all three.",
+            "caution": "Unplug the saw before you drill or bolt it down.",
+            "hardware": {
+              "bolt-5-16x3in": 4,
+              "nut-5-16-lock": 4,
+              "washer-5-16": 8
+            }
+          },
+          {
+            "phase": "Saw station",
+            "caption": "Park the shop vac in the open bay under the saw shelf."
+          }
+        ],
+        "validation": [],
+        "notices": []
       }
     },
     {
       "id": "FC-GC-02",
       "status": "proposed",
       "tier": "common",
-      "source": "concept model generate(), file-cabinet-bench.js, run 2026-12-15",
-      "description": "One unit of three cabinets, no saw station.",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-16 (FC-D26)",
+      "description": "One unit of three cabinets, no saw station. The box is 47 1/2 in wide, so it gets the middle pair of feet.",
       "inputs": {
         "cabinetWidth": "14.75",
         "cabinetDepth": "24",
@@ -201,10 +421,10 @@
       },
       "expected": {
         "outcome": "ok",
-        "unitWidth": 47.625,
-        "overallLength": 47.625,
+        "unitWidth": 47.5,
+        "overallLength": 47.5,
         "overallDepth": 24.75,
-        "counterHeight": 36.5,
+        "counterHeight": 36.46875,
         "cabinetCount": 3,
         "cutList": [
           {
@@ -215,7 +435,7 @@
             "qty": 2,
             "length": 28.5,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "B",
@@ -223,9 +443,9 @@
             "name": "Box bottom",
             "stock": "plywood-3-4",
             "qty": 1,
-            "length": 46.125,
+            "length": 46.0625,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "C",
@@ -233,19 +453,19 @@
             "name": "Box top",
             "stock": "plywood-3-4",
             "qty": 1,
-            "length": 47.625,
+            "length": 47.5,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "D",
             "partNumber": "P-01",
             "name": "Strip between cabinets",
             "stock": "plywood-3-4",
-            "qty": 2,
+            "qty": 4,
             "length": 27.75,
             "width": 4,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "F",
@@ -253,7 +473,7 @@
             "name": "Hardboard top",
             "stock": "hardboard-1-4",
             "qty": 1,
-            "length": 47.625,
+            "length": 47.5,
             "width": 24,
             "thickness": 0.25
           },
@@ -263,14 +483,14 @@
             "name": "Base rail",
             "stock": "2x4",
             "qty": 2,
-            "length": 47.625,
+            "length": 47.5,
             "width": 3.5,
             "thickness": 1.5
           },
           {
             "letter": "J",
             "partNumber": "X-01",
-            "name": "Base cross piece",
+            "name": "Cross piece",
             "stock": "2x4",
             "qty": 4,
             "length": 21,
@@ -293,7 +513,7 @@
             "name": "Front band",
             "stock": "1x2",
             "qty": 1,
-            "length": 47.625,
+            "length": 47.5,
             "width": 1.5,
             "thickness": 0.75
           }
@@ -305,15 +525,45 @@
             "stock": "file-cabinet",
             "qty": 3
           }
-        ]
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the hardboard",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the front bands",
+          "Build the base frame",
+          "Screw on the feet",
+          "Mark the strip lines",
+          "Join the sides to the bottom",
+          "Set in the strips",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Slide in the cabinets",
+          "Fix the hardboard",
+          "Nail on the front band"
+        ],
+        "hardware": {
+          "brad-1-25in": 7,
+          "screw-1-5-8in": 36,
+          "screw-1in": 18,
+          "screw-2in": 12,
+          "screw-3in": 16,
+          "structural-screw-5in": 12,
+          "wood-glue": 1
+        },
+        "validation": [],
+        "notices": []
       }
     },
     {
       "id": "FC-GC-03",
       "status": "proposed",
       "tier": "edge",
-      "source": "concept model generate(), file-cabinet-bench.js, run 2026-12-15",
-      "description": "Smallest build in the concept: one unit of two cabinets.",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-16 (FC-D26)",
+      "description": "One unit of two cabinets. Four cabinet slots of 23/32 plywood land off the 1/16 grid, so the box rounds up to 31 15/16 in; it is under 36 in, so four feet.",
       "inputs": {
         "cabinetWidth": "14.75",
         "cabinetDepth": "24",
@@ -323,10 +573,10 @@
       },
       "expected": {
         "outcome": "ok",
-        "unitWidth": 32,
-        "overallLength": 32,
+        "unitWidth": 31.9375,
+        "overallLength": 31.9375,
         "overallDepth": 24.75,
-        "counterHeight": 36.5,
+        "counterHeight": 36.46875,
         "cabinetCount": 2,
         "cutList": [
           {
@@ -337,7 +587,7 @@
             "qty": 2,
             "length": 28.5,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "B",
@@ -347,7 +597,7 @@
             "qty": 1,
             "length": 30.5,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "C",
@@ -355,19 +605,19 @@
             "name": "Box top",
             "stock": "plywood-3-4",
             "qty": 1,
-            "length": 32,
+            "length": 31.9375,
             "width": 24,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "D",
             "partNumber": "P-01",
             "name": "Strip between cabinets",
             "stock": "plywood-3-4",
-            "qty": 1,
+            "qty": 2,
             "length": 27.75,
             "width": 4,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "F",
@@ -375,7 +625,7 @@
             "name": "Hardboard top",
             "stock": "hardboard-1-4",
             "qty": 1,
-            "length": 32,
+            "length": 31.9375,
             "width": 24,
             "thickness": 0.25
           },
@@ -385,14 +635,14 @@
             "name": "Base rail",
             "stock": "2x4",
             "qty": 2,
-            "length": 32,
+            "length": 31.9375,
             "width": 3.5,
             "thickness": 1.5
           },
           {
             "letter": "J",
             "partNumber": "X-01",
-            "name": "Base cross piece",
+            "name": "Cross piece",
             "stock": "2x4",
             "qty": 3,
             "length": 21,
@@ -415,7 +665,7 @@
             "name": "Front band",
             "stock": "1x2",
             "qty": 1,
-            "length": 32,
+            "length": 31.9375,
             "width": 1.5,
             "thickness": 0.75
           }
@@ -427,15 +677,45 @@
             "stock": "file-cabinet",
             "qty": 2
           }
-        ]
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the hardboard",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the front bands",
+          "Build the base frame",
+          "Screw on the feet",
+          "Mark the strip lines",
+          "Join the sides to the bottom",
+          "Set in the strips",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Slide in the cabinets",
+          "Fix the hardboard",
+          "Nail on the front band"
+        ],
+        "hardware": {
+          "brad-1-25in": 5,
+          "screw-1-5-8in": 28,
+          "screw-1in": 14,
+          "screw-2in": 8,
+          "screw-3in": 12,
+          "structural-screw-5in": 8,
+          "wood-glue": 1
+        },
+        "validation": [],
+        "notices": []
       }
     },
     {
       "id": "FC-GC-04",
       "status": "proposed",
       "tier": "edge",
-      "source": "concept model generate(), file-cabinet-bench.js, run 2026-12-15",
-      "description": "Two units of three larger cabinets (15 1/2 x 26 1/2 x 28 1/2 in), no saw station. Each box is 49 7/8 in wide, wider than a 4 ft sheet, so the top and hardboard are cut with their length along the sheet's 8 ft side.",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-16 (FC-D26)",
+      "description": "Two units of three larger cabinets (15 1/2 x 26 1/2 x 28 1/2 in), no saw station. Each box is 49 3/4 in wide, wider than a 4 ft sheet, so the top and hardboard are cut with their length along the sheet's 8 ft side.",
       "inputs": {
         "cabinetWidth": "15.5",
         "cabinetDepth": "26.5",
@@ -445,10 +725,10 @@
       },
       "expected": {
         "outcome": "ok",
-        "unitWidth": 49.875,
-        "overallLength": 99.75,
+        "unitWidth": 49.75,
+        "overallLength": 99.5,
         "overallDepth": 27.25,
-        "counterHeight": 37.5,
+        "counterHeight": 37.46875,
         "cabinetCount": 6,
         "cutList": [
           {
@@ -459,7 +739,7 @@
             "qty": 4,
             "length": 29.5,
             "width": 26.5,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "B",
@@ -467,9 +747,9 @@
             "name": "Box bottom",
             "stock": "plywood-3-4",
             "qty": 2,
-            "length": 48.375,
+            "length": 48.3125,
             "width": 26.5,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "C",
@@ -477,19 +757,19 @@
             "name": "Box top",
             "stock": "plywood-3-4",
             "qty": 2,
-            "length": 49.875,
+            "length": 49.75,
             "width": 26.5,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "D",
             "partNumber": "P-01",
             "name": "Strip between cabinets",
             "stock": "plywood-3-4",
-            "qty": 4,
+            "qty": 8,
             "length": 28.75,
             "width": 4,
-            "thickness": 0.75
+            "thickness": 0.71875
           },
           {
             "letter": "F",
@@ -497,7 +777,7 @@
             "name": "Hardboard top",
             "stock": "hardboard-1-4",
             "qty": 2,
-            "length": 49.875,
+            "length": 49.75,
             "width": 26.5,
             "thickness": 0.25
           },
@@ -507,14 +787,14 @@
             "name": "Base rail",
             "stock": "2x4",
             "qty": 4,
-            "length": 49.875,
+            "length": 49.75,
             "width": 3.5,
             "thickness": 1.5
           },
           {
             "letter": "J",
             "partNumber": "X-01",
-            "name": "Base cross piece",
+            "name": "Cross piece",
             "stock": "2x4",
             "qty": 8,
             "length": 23.5,
@@ -537,7 +817,7 @@
             "name": "Front band",
             "stock": "1x2",
             "qty": 2,
-            "length": 49.875,
+            "length": 49.75,
             "width": 1.5,
             "thickness": 0.75
           }
@@ -549,7 +829,834 @@
             "stock": "file-cabinet",
             "qty": 6
           }
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the hardboard",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the front bands",
+          "Build the base frame",
+          "Screw on the feet",
+          "Mark the strip lines",
+          "Join the sides to the bottom",
+          "Set in the strips",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Slide in the cabinets",
+          "Fix the hardboard",
+          "Nail on the front band",
+          "Build the second unit"
+        ],
+        "hardware": {
+          "brad-1-25in": 14,
+          "screw-1-5-8in": 72,
+          "screw-1in": 36,
+          "screw-2in": 24,
+          "screw-3in": 32,
+          "structural-screw-5in": 24,
+          "wood-glue": 1
+        },
+        "validation": [],
+        "notices": []
+      }
+    },
+    {
+      "id": "FC-GC-05",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-16 (FC-D26)",
+      "description": "Every input at its minimum: two units of one 12 x 18 x 24 in cabinet, a 24 in station and a 2 in saw drop. No strips, so no strip steps; every part still fits a sheet and a board.",
+      "inputs": {
+        "cabinetWidth": "12",
+        "cabinetDepth": "18",
+        "cabinetHeight": "24",
+        "cabinetsPerUnit": "1",
+        "layout": "two-units-saw",
+        "stationWidth": "24",
+        "sawDrop": "2"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 13.5625,
+        "overallLength": 51.125,
+        "overallDepth": 18.75,
+        "counterHeight": 32.96875,
+        "cabinetCount": 2,
+        "sawShelfSurface": 30.96875,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "plywood-3-4",
+            "qty": 4,
+            "length": 25,
+            "width": 18,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 18,
+            "width": 12.125,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 18,
+            "width": 13.5625,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "E",
+            "partNumber": "L-01",
+            "name": "Saw shelf",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 24,
+            "width": 18,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "F",
+            "partNumber": "H-01",
+            "name": "Hardboard top",
+            "stock": "hardboard-1-4",
+            "qty": 2,
+            "length": 18,
+            "width": 13.5625,
+            "thickness": 0.25
+          },
+          {
+            "letter": "G",
+            "partNumber": "H-02",
+            "name": "Saw shelf hardboard",
+            "stock": "hardboard-1-4",
+            "qty": 1,
+            "length": 24,
+            "width": 18,
+            "thickness": 0.25
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 13.5625,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Cross piece",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 15,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "K",
+            "partNumber": "C-01",
+            "name": "Saw shelf cleat",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 18,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 8,
+            "length": 3.5,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front band",
+            "stock": "1x2",
+            "qty": 2,
+            "length": 13.5625,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "N",
+            "partNumber": "N-02",
+            "name": "Saw shelf band",
+            "stock": "1x2",
+            "qty": 1,
+            "length": 24,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 2
+          },
+          {
+            "partNumber": "M-01",
+            "name": "Miter saw",
+            "stock": "miter-saw",
+            "qty": 1
+          },
+          {
+            "partNumber": "V-01",
+            "name": "Shop vac",
+            "stock": "shop-vac",
+            "qty": 1
+          }
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Measure your saw",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the hardboard",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the front bands",
+          "Build the base frame",
+          "Screw on the feet",
+          "Join the sides to the bottom",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Slide in the cabinets",
+          "Fix the hardboard",
+          "Nail on the front band",
+          "Build the second unit",
+          "Set the units apart",
+          "Screw on the shelf cleats",
+          "Fit the saw shelf",
+          "Fix the shelf hardboard",
+          "Nail on the shelf band",
+          "Bolt down the saw",
+          "Park the shop vac"
+        ],
+        "hardware": {
+          "bolt-5-16x3in": 4,
+          "brad-1-25in": 10,
+          "nut-5-16-lock": 4,
+          "screw-1-5-8in": 40,
+          "screw-1in": 26,
+          "screw-2in": 16,
+          "screw-3in": 16,
+          "structural-screw-5in": 16,
+          "washer-5-16": 8,
+          "wood-glue": 1
+        },
+        "validation": [],
+        "notices": []
+      }
+    },
+    {
+      "id": "FC-GC-06",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-16 (FC-D26)",
+      "description": "Every input at its maximum: two units of four 18 x 30 x 30 in cabinets, a 36 in station and a 6 in saw drop. The 76 1/8 in top still fits a sheet the long way and the band fits an 8 ft 1x2, so no error can fire inside the ranges (FC-D36).",
+      "inputs": {
+        "cabinetWidth": "18",
+        "cabinetDepth": "30",
+        "cabinetHeight": "30",
+        "cabinetsPerUnit": "4",
+        "layout": "two-units-saw",
+        "stationWidth": "36",
+        "sawDrop": "6"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 76.125,
+        "overallLength": 188.25,
+        "overallDepth": 30.75,
+        "counterHeight": 38.96875,
+        "cabinetCount": 8,
+        "sawShelfSurface": 32.96875,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "plywood-3-4",
+            "qty": 4,
+            "length": 31,
+            "width": 30,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 74.6875,
+            "width": 30,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 76.125,
+            "width": 30,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "D",
+            "partNumber": "P-01",
+            "name": "Strip between cabinets",
+            "stock": "plywood-3-4",
+            "qty": 12,
+            "length": 30.25,
+            "width": 4,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "E",
+            "partNumber": "L-01",
+            "name": "Saw shelf",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 36,
+            "width": 30,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "F",
+            "partNumber": "H-01",
+            "name": "Hardboard top",
+            "stock": "hardboard-1-4",
+            "qty": 2,
+            "length": 76.125,
+            "width": 30,
+            "thickness": 0.25
+          },
+          {
+            "letter": "G",
+            "partNumber": "H-02",
+            "name": "Saw shelf hardboard",
+            "stock": "hardboard-1-4",
+            "qty": 1,
+            "length": 36,
+            "width": 30,
+            "thickness": 0.25
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 76.125,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Cross piece",
+            "stock": "2x4",
+            "qty": 10,
+            "length": 27,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "K",
+            "partNumber": "C-01",
+            "name": "Saw shelf cleat",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 30,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 12,
+            "length": 3.5,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front band",
+            "stock": "1x2",
+            "qty": 2,
+            "length": 76.125,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "N",
+            "partNumber": "N-02",
+            "name": "Saw shelf band",
+            "stock": "1x2",
+            "qty": 1,
+            "length": 36,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 8
+          },
+          {
+            "partNumber": "M-01",
+            "name": "Miter saw",
+            "stock": "miter-saw",
+            "qty": 1
+          },
+          {
+            "partNumber": "V-01",
+            "name": "Shop vac",
+            "stock": "shop-vac",
+            "qty": 1
+          }
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Measure your saw",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the hardboard",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the front bands",
+          "Build the base frame",
+          "Screw on the feet",
+          "Mark the strip lines",
+          "Join the sides to the bottom",
+          "Set in the strips",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Slide in the cabinets",
+          "Fix the hardboard",
+          "Nail on the front band",
+          "Build the second unit",
+          "Set the units apart",
+          "Screw on the shelf cleats",
+          "Fit the saw shelf",
+          "Fix the shelf hardboard",
+          "Nail on the shelf band",
+          "Bolt down the saw",
+          "Park the shop vac"
+        ],
+        "hardware": {
+          "bolt-5-16x3in": 4,
+          "brad-1-25in": 27,
+          "nut-5-16-lock": 4,
+          "screw-1-5-8in": 108,
+          "screw-1in": 72,
+          "screw-2in": 44,
+          "screw-3in": 40,
+          "structural-screw-5in": 24,
+          "washer-5-16": 8,
+          "wood-glue": 1
+        },
+        "validation": [],
+        "notices": []
+      }
+    },
+    {
+      "id": "FC-GC-07",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-16 (FC-D26)",
+      "description": "Out of range inputs are pulled to the nearest limit with a notice, not refused: a 20 in cabinet width becomes 18 and a 1 in saw drop becomes 2.",
+      "inputs": {
+        "cabinetWidth": "20",
+        "cabinetDepth": "24",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "3",
+        "layout": "two-units-saw",
+        "stationWidth": "30",
+        "sawDrop": "1"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 57.25,
+        "overallLength": 144.5,
+        "overallDepth": 24.75,
+        "counterHeight": 36.46875,
+        "cabinetCount": 6,
+        "sawShelfSurface": 34.46875,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "plywood-3-4",
+            "qty": 4,
+            "length": 28.5,
+            "width": 24,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 55.8125,
+            "width": 24,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 57.25,
+            "width": 24,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "D",
+            "partNumber": "P-01",
+            "name": "Strip between cabinets",
+            "stock": "plywood-3-4",
+            "qty": 8,
+            "length": 27.75,
+            "width": 4,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "E",
+            "partNumber": "L-01",
+            "name": "Saw shelf",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 30,
+            "width": 24,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "F",
+            "partNumber": "H-01",
+            "name": "Hardboard top",
+            "stock": "hardboard-1-4",
+            "qty": 2,
+            "length": 57.25,
+            "width": 24,
+            "thickness": 0.25
+          },
+          {
+            "letter": "G",
+            "partNumber": "H-02",
+            "name": "Saw shelf hardboard",
+            "stock": "hardboard-1-4",
+            "qty": 1,
+            "length": 30,
+            "width": 24,
+            "thickness": 0.25
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 4,
+            "length": 57.25,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Cross piece",
+            "stock": "2x4",
+            "qty": 8,
+            "length": 21,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "K",
+            "partNumber": "C-01",
+            "name": "Saw shelf cleat",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 24,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 12,
+            "length": 3.5,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front band",
+            "stock": "1x2",
+            "qty": 2,
+            "length": 57.25,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "N",
+            "partNumber": "N-02",
+            "name": "Saw shelf band",
+            "stock": "1x2",
+            "qty": 1,
+            "length": 30,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 6
+          },
+          {
+            "partNumber": "M-01",
+            "name": "Miter saw",
+            "stock": "miter-saw",
+            "qty": 1
+          },
+          {
+            "partNumber": "V-01",
+            "name": "Shop vac",
+            "stock": "shop-vac",
+            "qty": 1
+          }
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Measure your saw",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the hardboard",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the front bands",
+          "Build the base frame",
+          "Screw on the feet",
+          "Mark the strip lines",
+          "Join the sides to the bottom",
+          "Set in the strips",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Slide in the cabinets",
+          "Fix the hardboard",
+          "Nail on the front band",
+          "Build the second unit",
+          "Set the units apart",
+          "Screw on the shelf cleats",
+          "Fit the saw shelf",
+          "Fix the shelf hardboard",
+          "Nail on the shelf band",
+          "Bolt down the saw",
+          "Park the shop vac"
+        ],
+        "hardware": {
+          "bolt-5-16x3in": 4,
+          "brad-1-25in": 21,
+          "nut-5-16-lock": 4,
+          "screw-1-5-8in": 82,
+          "screw-1in": 54,
+          "screw-2in": 34,
+          "screw-3in": 32,
+          "structural-screw-5in": 24,
+          "washer-5-16": 8,
+          "wood-glue": 1
+        },
+        "validation": [],
+        "notices": [
+          {
+            "inputKey": "cabinetWidth",
+            "kind": "clamped",
+            "usedValue": 18
+          },
+          {
+            "inputKey": "sawDrop",
+            "kind": "clamped",
+            "usedValue": 2
+          }
         ]
+      }
+    },
+    {
+      "id": "FC-GC-08",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-16 (FC-D26)",
+      "description": "One unit of one cabinet: no strips, so no strip lines, no strip steps and no middle cross pieces.",
+      "inputs": {
+        "cabinetWidth": "14.75",
+        "cabinetDepth": "24",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "1",
+        "layout": "one-unit"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 16.3125,
+        "overallLength": 16.3125,
+        "overallDepth": 24.75,
+        "counterHeight": 36.46875,
+        "cabinetCount": 1,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "plywood-3-4",
+            "qty": 2,
+            "length": 28.5,
+            "width": 24,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 24,
+            "width": 14.875,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "plywood-3-4",
+            "qty": 1,
+            "length": 24,
+            "width": 16.3125,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "F",
+            "partNumber": "H-01",
+            "name": "Hardboard top",
+            "stock": "hardboard-1-4",
+            "qty": 1,
+            "length": 24,
+            "width": 16.3125,
+            "thickness": 0.25
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 16.3125,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Cross piece",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 21,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 4,
+            "length": 3.5,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front band",
+            "stock": "1x2",
+            "qty": 1,
+            "length": 16.3125,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 1
+          }
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the hardboard",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the front bands",
+          "Build the base frame",
+          "Screw on the feet",
+          "Join the sides to the bottom",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Slide in the cabinets",
+          "Fix the hardboard",
+          "Nail on the front band"
+        ],
+        "hardware": {
+          "brad-1-25in": 3,
+          "screw-1-5-8in": 20,
+          "screw-1in": 10,
+          "screw-2in": 4,
+          "screw-3in": 8,
+          "structural-screw-5in": 8,
+          "wood-glue": 1
+        },
+        "validation": [],
+        "notices": []
       }
     }
   ]
