@@ -35,7 +35,8 @@ test('CR14_AC2 AC3 AC7 the paid preview: the buy panel, common sizes only, no St
   await expect(page.locator('app-plan-settings .stepper')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /More options/ })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Start building/ })).toHaveCount(0);
-  expect(await page.locator('body').innerText()).not.toMatch(/cut list|coming soon/i);
+  expect(await page.locator('body').innerText()).not.toMatch(/coming soon/i);
+  await expect(page.getByRole('heading', { name: /cut list|ready to build/i })).toHaveCount(0); // the cut list lives on the build page
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
   if (isMobile) {
