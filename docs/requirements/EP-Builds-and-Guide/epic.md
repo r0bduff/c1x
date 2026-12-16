@@ -64,7 +64,7 @@ Notes:
 ## 0.6.0 and 0.7.0 work in other epics (written 2026-12-15)
 - Angled cuts, hardware and round parts, moving parts, wall inputs with the anchoring step and the wall-hung notice: EP-Plan-Engine CR-29 to CR-32. Prices with cents and the buy panel's facts: CR-33 (0.7.0).
 - Moving parts, bevels, round parts, hardware and context parts in the viewer: EP-Model-Viewer CR-17 and CR-18.
-- Plans: EP-Power-Wall, EP-Fold-Down-Bench, EP-File-Cabinet-Workbench (0.6.0, hidden until 1.0). Both wall-hung plans carry anchoring steps and one generic notice, never a load rating (Robert, 2026-12-15).
+- Plans: EP-Power-Wall, EP-File-Cabinet-Workbench and EP-Cold-Frame (0.6.0, hidden until 1.0); EP-Fold-Down-Bench (0.8.0). Wall-hung plans carry anchoring steps and one generic notice, never a load rating (Robert, 2026-12-15).
 - Money: EP-Paid-Plans (0.7.0) wires the PDF download, the buy panel, resend and corrections that 0.5.0 drew.
 
 ## Withdrawn from the 2026-12-06 outline

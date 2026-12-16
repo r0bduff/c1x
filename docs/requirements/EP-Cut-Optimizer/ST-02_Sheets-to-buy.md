@@ -7,11 +7,11 @@
 | Agent | Back end |
 | Status | Tracked on the board |
 | Release | 0.6.0 (Robert, 2026-12-15: the cutting diagram moves to 0.6; the workbench, the first sheet plan, is 0.6) |
-| Depends on | EP-Plan-Engine/CR-23 (sheets as stock); ST-01 (the layout shape and kerf rules) |
+| Depends on | EP-Plan-Engine/CR-23 (sheets as stock), CR-37 (the `Glazing` mark); ST-01 (the layout shape and kerf rules) |
 | Design refs | Release plan, Risks 4 (plywood diagram waits for 0.8); C1X plan writing guide §3 |
 
 ## Intent
-To tell the builder how many plywood, hardboard or pegboard sheets to buy for their size, from a layout they could actually cut, so the file cabinet workbench's shopping list is right, because counting by area alone under-buys, and the full plywood cutting diagram doesn't come until the cabinet plans in 0.8.
+To tell the builder how many plywood, hardboard or pegboard sheets to buy for their size, from a layout they could actually cut, so the power tool wall's and the file cabinet workbench's shopping lists are right and the cutting diagram (EP-Builds-and-Guide ST-11) can draw each sheet, because counting by area alone under-buys.
 
 ## Already built, kept as is
 Uses ST-01's layout step in `Plans.Core` and its kerf rule; it adds sheets beside the board layout rather than a second layout step.
@@ -26,14 +26,14 @@ This story is complete when every configure response that has sheet parts includ
 
 ## Requirements
 1. **Strips.** Each sheet is cut the way most people cut plywood with a circular or table saw: rip full-length strips along the 96" length first, then crosscut parts from each strip. A strip is as wide as the widest part placed in it.
-2. **Placement.** Parts sorted by width, widest first (then longest). Each part goes, long side along the strip, in the first strip with room along its length and width; else a new strip on the first sheet with room across its 48"; else a new sheet. A part longer than 96" in both directions can't happen (EP-Plan-Engine CR-23 refuses it). A part may be turned so its short side runs along the strip when that's the only way it fits (grain isn't tracked yet, CR-23 Req 6).
+2. **Placement.** Parts sorted by width, widest first (then longest). Each part goes, long side along the strip, in the first strip with room along its length and width; else a new strip on the first sheet with room across its 48"; else a new sheet. A part longer than 96" in both directions can't happen (EP-Plan-Engine CR-23 refuses it). A part may be turned so its short side runs along the strip (grain isn't tracked yet, CR-23 Req 6), in this order: for each existing strip in turn, try the part as given, then turned; only when no existing strip takes it either way, start a new strip, as given if its width fits across the sheet's remaining width, else turned; only then a new sheet. So a part is turned into an existing strip before a new strip is started. A part on a stock marked `Glazing` (EP-Plan-Engine CR-37) is never turned, so twin-wall flutes keep running along the panel's length.
 3. **Kerf.** 1/8" between strips and between parts in a strip, as ST-01. No kerf at the sheet's edges.
 4. **Same every time.** No randomness: the same parts give the same layout.
 5. **Result.** The configure response gains a `sheetLayout`: for each sheet stock, the sheet size, the sheet count, and each sheet's strips with their width and parts (part number, letter when declared, width, length, turned or not). Its buy lines (stock id, kind `sheet`, sheet size, count) go in ST-01's single `buyList`. Reference parts and board parts are not in the sheet layout.
 6. **Partial sheets.** A last sheet that is mostly unused still counts as one whole sheet; no half sheets yet.
 7. **Locked plans.** As ST-01 Req 7.
-8. **Golden cases.** No released plan uses sheets yet. This story's tests use test plans only; the file cabinet workbench's own golden cases will carry its sheet count.
-9. Not in this story: the drawing of a sheet (release 0.8), mixing sheet sizes, offcut reuse across stocks, grain direction, and prices.
+8. **Golden cases.** No released plan uses sheets yet. This story's tests use test plans only; the power tool wall's and the workbench's own golden cases carry their sheet counts.
+9. Not in this story: the drawing of a sheet (EP-Builds-and-Guide ST-11, also 0.6.0), mixing sheet sizes, offcut reuse across stocks, grain direction, and prices.
 
 ## Assumptions
 - EP-Plan-Engine CR-23 is merged: sheets exist as stock with kind `sheet`, 48 × 96 in.
@@ -48,6 +48,7 @@ This story is complete when every configure response that has sheet parts includ
 6. **ST-02.AC6** Given the same inputs twice, then the layout is identical.
 7. **ST-02.AC7** Given the committed OpenAPI document, then it describes `sheetLayout` and the sheet lines of `buyList`, and the generated client compiles.
 8. **ST-02.AC8** Given AC1's six parts, then `buyList` has one line `plywood-3-4`, kind `sheet`, 48 × 96, count 2.
+9. **ST-02.AC9** Given a 24 × 75 7/8 in part and then a 10 × 22 in part of one sheet stock, then the second part goes turned into the first strip (10" along it, using the 20" left) and no second strip is started; given the same two parts on `polycarbonate-8mm`, then the second part starts a new 10" strip, unturned.
 
 ## Questions
 - None yet. The workbench's sheet count becomes a golden case in its own story.

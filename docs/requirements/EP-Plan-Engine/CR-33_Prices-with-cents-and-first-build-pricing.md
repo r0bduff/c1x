@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Size | M |
 | Release | 0.7.0 |
-| Depends on | CR-32 (the wall-hung flag); the three paid plan epics (EP-Power-Wall, EP-Fold-Down-Bench, EP-File-Cabinet-Workbench) |
+| Depends on | CR-32 (the wall-hung flag); the three 0.6 paid plan epics (EP-Power-Wall, EP-File-Cabinet-Workbench, EP-Cold-Frame) |
 | Design refs | EP-Plan-Page CR-14 (the buy panel drawn in 0.5 reads these fields), EP-Site-Shell CR-14 (the corrections page); Robert, 2026-12-15: plans he hasn't built sell at half off, with cents (e.g. $7.50); a plan goes to full price after his own build or 5 customer builds, whichever comes first; "Built and tested" and "First build" badges. Release plan items 72 and 75 (moved into 0.7 by MAP-to-1.0) |
 
 ## Intent
@@ -31,7 +31,7 @@ This change is complete when every paid plan carries its full price in cents and
 3. The tote wall lists no price and build `builtAndTested`.
 
 ## Requirements
-1. **Price.** `PriceCents`: whole cents, 100 to 99,900, required for a paid plan and absent for a free one (the startup check refuses anything else, as CR-24's did). The catalog's paid plans: power tool and battery wall 1000, fold-down bench 1000, file cabinet workbench 1500 (Robert's prices); later plans set theirs in their own epics.
+1. **Price.** `PriceCents`: whole cents, 100 to 99,900, required for a paid plan and absent for a free one (the startup check refuses anything else, as CR-24's did). The catalog's paid plans: power tool and battery wall 1000, file cabinet workbench 1500 (Robert's prices), and the cold frame at the price EP-Cold-Frame sets; later plans (the fold-down bench in 0.8) set theirs in their own epics.
 2. **Build state.** `Build` is `FirstBuild` (Robert hasn't built it and fewer than 5 customers have) or `BuiltAndTested`. Required on every plan. The tote wall is `BuiltAndTested`. Changing it is a reviewed code change in the plan's identity; Robert counts customer builds himself until a share page exists (after 1.0).
 3. **Price now.** `PriceNowCents` = `PriceCents` for `BuiltAndTested`; for `FirstBuild`, half of it, rounded to the nearest cent with half a cent rounded up ($15.00 → $7.50, $10.00 → $5.00, $5.00 → $2.50, $9.99 → $5.00). Computed in Plans.Core in one place; nothing else halves a price.
 4. **API.** List items and plan detail replace `price` with `priceCents`, `priceNowCents` (both absent for a free plan) and `build` (`firstBuild` or `builtAndTested`). The OpenAPI document and the generated client follow. Every place the web app reads `price` (`web/src/app/plans/plan-card.ts` and the paid plan page from EP-Plan-Page CR-14) switches to `priceNowCents` shown as dollars and cents, so the build stays green; the badge, the struck full price and the shared money formatter come with the plan cards (EP-Home-and-About CR-09).
@@ -40,7 +40,7 @@ This change is complete when every paid plan carries its full price in cents and
 7. **Check first.** A plan may declare `Caution`: `{ title, items }`, up to five short items, for what a builder must check before buying ("Your wall needs studs 16 or 24 in apart"). Every wall-hung plan (CR-32) must declare one; the startup check refuses one without.
 8. **Corrections.** A plan may declare `Corrections`: a list of `{ version, date, text }`, newest first, kept in its identity next to its version. The plan detail sends its own; `GET /api/v1/corrections` returns every released plan's, grouped by plan, newest first, in the shape EP-Site-Shell CR-14's page already reads. Unreleased plans' corrections are left out (CR-20).
 9. **One source.** Checkout (EP-Paid-Plans) charges `PriceNowCents` read from the catalog on the server, never a price sent by the browser.
-10. **The three paid plans.** This change writes `Includes` and `Caution` for the power tool and battery wall, the fold-down bench and the file cabinet workbench from their epics' decisions, and sets their price and build state: 1000, 1000 and 1500, all `FirstBuild` (Robert hasn't built them).
+10. **The three paid plans.** This change writes `Includes` and `Caution` for the power tool and battery wall, the file cabinet workbench and the cold frame from their epics' decisions, and sets their price and build state: 1000, 1500 and the cold frame's epic price, all `FirstBuild` (Robert hasn't built them).
 11. Not in this change: "Built N times" counts and the share page (after 1.0), sale prices other than first-build, bundles (after 1.0), currencies other than US dollars, and the cards that show the badge (EP-Home-and-About CR-09).
 
 ## Assumptions
