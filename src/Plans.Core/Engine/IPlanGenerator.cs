@@ -1,6 +1,7 @@
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
 using Plans.Core.Results;
+using Plans.Core.Shopping;
 
 namespace Plans.Core.Engine;
 
@@ -54,6 +55,13 @@ public interface IPlanGenerator
     /// whole-board rail, picked by an option). Only these may share a letter (CR-22 Req 4).
     /// </summary>
     IReadOnlyList<ExclusivePartPair> ExclusivePartNumbers => [];
+
+    /// <summary>
+    /// What the shopping list says about this plan (CR-25): its reference group's title and note, and what each
+    /// stock or hardware code is for. The default is generic wording and no uses.
+    /// </summary>
+    /// <remarks>Declare it on the class that lists <see cref="IPlanGenerator"/>, as for <see cref="Showcase"/>.</remarks>
+    ShoppingText Shopping => ShoppingText.Default;
 
     /// <summary>
     /// The plan's own checks, as data (PE-D14): never throw for bad input. Every check, in the

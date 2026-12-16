@@ -36,5 +36,8 @@ internal static class TestRows
                 // The seed keeps lengths in their own list, as the database does in its own table.
                 Lengths = [.. ReferenceSeed.StockLengths.Where(length => length.StockId == stock.Id)],
             }),
-        ]));
+        ])
+    {
+        Hardware = ReferenceSeed.Hardware,
+    });
 }

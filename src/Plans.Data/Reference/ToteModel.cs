@@ -51,4 +51,12 @@ public sealed class ToteModel : IReferenceRow
     public bool Retired { get; init; }
 
     public DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>Price guess for one tote, in cents (CR-25); null until someone sets one.</summary>
+    public int? PriceCents { get; init; }
+
+    /// <summary>Product link at <see cref="Store"/> (CR-25).</summary>
+    public string? ProductUrl { get; init; }
+
+    public DateOnly? PriceCheckedOn { get; init; }
 }

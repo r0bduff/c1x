@@ -2410,6 +2410,53 @@
           }
         ]
       }
+    },
+    {
+      "id": "TW-GC-25",
+      "status": "confirmed",
+      "tier": "common",
+      "description": "The default rack's shopping list (CR-25): boards from the buy list, screws in whole boxes of 100, and the 20 totes in their own group. Ids and quantities are exact; prices are the reference data's guesses, so the case only checks each is above zero.",
+      "inputs": {
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "bays": "4",
+        "rows": "5"
+      },
+      "expected": {
+        "outcome": "ok",
+        "sameOutputAs": "TW-GC-01",
+        "validation": [
+          {
+            "severity": "warning",
+            "code": "REACH_HIGH",
+            "inputKey": "rows"
+          }
+        ],
+        "notices": [],
+        "shopping": {
+          "affiliate": false,
+          "groups": [
+            {
+              "key": "materials",
+              "title": "Lumber and hardware",
+              "lines": [
+                { "id": "2x4", "quantity": 21, "unit": "each" },
+                { "id": "2x4-treated", "quantity": 2, "unit": "each" },
+                { "id": "screw-3in", "quantity": 1, "unit": "box" },
+                { "id": "screw-2-5in", "quantity": 2, "unit": "box" }
+              ]
+            },
+            {
+              "key": "reference",
+              "title": "Totes",
+              "note": "Skip if you have totes",
+              "lines": [
+                { "id": "greenmade-27", "quantity": 20, "unit": "each" }
+              ]
+            }
+          ]
+        }
+      }
     }
   ]
 }

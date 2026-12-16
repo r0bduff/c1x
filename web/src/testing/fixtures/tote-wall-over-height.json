@@ -3900,5 +3900,111 @@
       "length": 96,
       "count": 2
     }
-  ]
+  ],
+  "shopping": {
+    "groups": [
+      {
+        "key": "materials",
+        "title": "Lumber and hardware",
+        "note": null,
+        "lines": [
+          {
+            "id": "2x4",
+            "item": "8 ft board",
+            "use": "Uprights, rails and braces",
+            "quantity": 21,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "2x4-treated",
+            "item": "8 ft board",
+            "use": "Bottom stringers",
+            "quantity": 2,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "screw-3in",
+            "item": "3 in construction screws, box of 100",
+            "use": "Frames and braces",
+            "quantity": 1,
+            "unit": "box",
+            "priceEach": 1198,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "screw-2-5in",
+            "item": "2 1/2 in construction screws, box of 100",
+            "use": "Rails",
+            "quantity": 2,
+            "unit": "box",
+            "priceEach": 998,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "reference",
+        "title": "Totes",
+        "note": "Skip if you have totes",
+        "lines": [
+          {
+            "id": "greenmade-27",
+            "item": "Greenmade 27 gal (Costco)",
+            "use": null,
+            "quantity": 20,
+            "unit": "each",
+            "priceEach": 799,
+            "links": [
+              {
+                "store": "costco",
+                "url": "https://costco.test/tote"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "estimate": 14234,
+    "affiliate": false
+  }
 }

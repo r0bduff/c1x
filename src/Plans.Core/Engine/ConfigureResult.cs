@@ -3,6 +3,7 @@ using Plans.Core.Inputs;
 using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Plans.Core.Results;
+using Plans.Core.Shopping;
 
 namespace Plans.Core.Engine;
 
@@ -82,6 +83,9 @@ public sealed record ConfigureResult
 
     /// <summary>The boards to buy and how to cut each (EP-Cut-Optimizer/ST-01); present only when <see cref="Outcome"/> is <see cref="ConfigureOutcome.Ok"/>.</summary>
     public BoardLayout? Layout { get; init; }
+
+    /// <summary>What to buy, with prices and store links (CR-25); present only when <see cref="Outcome"/> is <see cref="ConfigureOutcome.Ok"/>.</summary>
+    public ShoppingList? Shopping { get; init; }
 
     /// <summary>No such plan or version.</summary>
     public static ConfigureResult NotFound() =>
