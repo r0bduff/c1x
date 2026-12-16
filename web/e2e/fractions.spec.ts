@@ -12,7 +12,7 @@ async function open(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/tote-wall');
   const canvas = page.locator('app-parts-viewer canvas[data-ready]');
-  await canvas.scrollIntoViewIfNeeded();
+  await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(canvas).toBeVisible();
   await showView(page, '3D');
   await page.waitForTimeout(300);

@@ -80,7 +80,8 @@ This change is complete when the plan page shows the board's top row, kicker, At
 
 **Not done / notes**
 - `/:planId/build` has no route yet (EP-Builds-and-Guide ST-01), so in UAT the links open the 404 page until that card merges.
-- The recorded fixtures have letters but no step captions, so the unit tests add captions to make the build page live.
+- Tote wall steps now carry captions (EP-Tote-Wall/CR-09), so the recorded answer counts as build-ready: `ST01_AC1` expects the steps, and `CR10_AC5` removes the captions itself.
+- On a phone the new top pushes the model more than 200px below the screen, and the viewer only loads three.js when it is that near. Browser tests that waited for a drawn model before scrolling (`fractions`, `screenshots`, `tote-pull`, `parts-viewer` CR12_AC7) now scroll the canvas into view first. No app code changed.
 - Existing browser tests changed because the figure now sits in the Dimensions card: `figures.spec.ts` ST03_AC8 (position, not exact width) and `plan.spec.ts` ST01_AC1 (the steps list is back). Nothing else changed.
 
 **Tests that prove each AC**

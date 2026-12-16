@@ -15,7 +15,7 @@ for (const [name, path] of [
     await page.locator('app-parts-viewer canvas').first().waitFor();
     // The model only loads once it's near the screen: scroll to it, let it draw, scroll back.
     for (const canvas of await page.locator('app-parts-viewer canvas').all()) {
-      await canvas.scrollIntoViewIfNeeded();
+      await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
       await page.waitForTimeout(1000);
       await page.evaluate(() => scrollTo(0, 0));
     }
@@ -31,7 +31,7 @@ test('screenshot tote-wall change', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, not mid-animation
   await page.goto('/tote-wall');
   const canvas = page.locator('app-parts-viewer canvas[data-ready]');
-  await canvas.scrollIntoViewIfNeeded();
+  await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(canvas).toBeVisible();
   await page.waitForTimeout(1000);
   const shot = (when: string) =>
@@ -49,7 +49,7 @@ for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']
     await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, still
     await page.goto('/tote-wall');
     const canvas = page.locator('app-parts-viewer canvas[data-ready]');
-    await canvas.scrollIntoViewIfNeeded();
+    await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
     await expect(canvas).toBeVisible();
     await showView(page, button);
     await page.waitForTimeout(1000);
@@ -63,7 +63,7 @@ for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']
 test('ST10_AC6 screenshot tote-wall tote out', async ({ page, isMobile }, info) => {
   await page.goto('/tote-wall');
   const canvas = page.locator('app-parts-viewer canvas[data-ready]');
-  await canvas.scrollIntoViewIfNeeded();
+  await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(canvas).toBeVisible();
   await showView(page, 'Front'); // stops the spin
   await page.waitForTimeout(2500);
