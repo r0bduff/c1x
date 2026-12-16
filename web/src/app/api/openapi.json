@@ -225,6 +225,77 @@
         ],
         "type": "string"
       },
+      "BoardDto": {
+        "required": [
+          "pieces",
+          "leftover"
+        ],
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardPieceDto"
+            }
+          },
+          "leftover": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "BoardPieceDto": {
+        "required": [
+          "partNumber",
+          "length",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "partNumber": {
+            "type": "string"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "parts": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BuyKindDto": {
+        "enum": [
+          "board"
+        ],
+        "type": "string"
+      },
+      "BuyLineDto": {
+        "required": [
+          "stock",
+          "kind",
+          "length",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BuyKindDto"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "CatalogsDto": {
         "required": [
           "totes"
@@ -414,7 +485,9 @@
           "hardware",
           "steps",
           "summary",
-          "extent"
+          "extent",
+          "boardLayout",
+          "buyList"
         ],
         "type": "object",
         "properties": {
@@ -490,6 +563,18 @@
                 "$ref": "#/components/schemas/ExtentDto"
               }
             ]
+          },
+          "boardLayout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockBoardsDto"
+            }
+          },
+          "buyList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuyLineDto"
+            }
           }
         }
       },
@@ -1647,6 +1732,34 @@
           "v-max"
         ],
         "type": "string"
+      },
+      "StockBoardsDto": {
+        "required": [
+          "stock",
+          "boardLength",
+          "boardCount",
+          "boards"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "string"
+          },
+          "boardLength": {
+            "type": "number",
+            "format": "double"
+          },
+          "boardCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "boards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardDto"
+            }
+          }
+        }
       },
       "StockSpecDto": {
         "required": [

@@ -211,6 +211,28 @@ export interface components {
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
+        BoardDto: {
+            pieces: components["schemas"]["BoardPieceDto"][];
+            /** Format: double */
+            leftover: number;
+        };
+        BoardPieceDto: {
+            partNumber: string;
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            parts: number;
+        };
+        /** @enum {string} */
+        BuyKindDto: "board";
+        BuyLineDto: {
+            stock: string;
+            kind: components["schemas"]["BuyKindDto"];
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            count: number;
+        };
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
@@ -273,6 +295,8 @@ export interface components {
             steps: components["schemas"]["AssemblyStepDto"][];
             summary: components["schemas"]["SummaryValueDto"][];
             extent: null | components["schemas"]["ExtentDto"];
+            boardLayout: components["schemas"]["StockBoardsDto"][];
+            buyList: components["schemas"]["BuyLineDto"][];
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -567,6 +591,14 @@ export interface components {
         };
         /** @enum {string} */
         SlotEdge: "u-min" | "u-max" | "v-min" | "v-max";
+        StockBoardsDto: {
+            stock: string;
+            /** Format: double */
+            boardLength: number;
+            /** Format: int32 */
+            boardCount: number;
+            boards: components["schemas"]["BoardDto"][];
+        };
         StockSpecDto: {
             id: string;
             displayName: string;

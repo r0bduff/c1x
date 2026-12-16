@@ -1,4 +1,5 @@
 using Plans.Core.Inputs;
+using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Plans.Core.Results;
 
@@ -80,7 +81,8 @@ public sealed class PlanEngine
         // 6. Generate.
         var result = plan.Generate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
-        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with { InputText = inputText };
+        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result)
+            with { InputText = inputText, Layout = BoardLayouter.Build(result.Parts, reference) };
     }
 
     /// <summary>
