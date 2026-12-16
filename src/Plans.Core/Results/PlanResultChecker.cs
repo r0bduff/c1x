@@ -414,12 +414,13 @@ public static class PlanResultChecker
     private const int MaxCheckOrCaution = 200;
 
     /// <summary>
-    /// Opt-in: runs only once some step has a phase or caption, so a plan that hasn't declared
-    /// them (the tote wall before its CR-09) is untouched. Then every step needs both.
+    /// Opt-in: runs only once some step sets any CR-21 field, so a plan that hasn't declared
+    /// them (the tote wall before its CR-09) is untouched. Then every step needs a phase and caption.
     /// </summary>
     private static void CheckStepText(PlanResult result, List<ResultProblem> problems)
     {
-        if (result.Steps.All(s => s.Phase is null && s.Caption is null))
+        if (result.Steps.All(s => s.Phase is null && s.Caption is null && s.Check is null && s.Caution is null
+                                  && s.People == 1 && s.WorksOn.Count == 0))
         {
             return;
         }
@@ -455,9 +456,13 @@ public static class PlanResultChecker
         foreach (var step in result.Steps)
         {
             var phase = step.Phase?.Trim();
-            if (string.IsNullOrEmpty(phase) || phase.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 3)
+            if (string.IsNullOrEmpty(phase) || phase.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 3)
             {
                 Add(step, "phase must be 1 to 3 words");
+            }
+            else if (phase.Any(c => c is < ' ' or > '~'))
+            {
+                Add(step, "phase must be plain ASCII text");
             }
             else if (phase != current)
             {

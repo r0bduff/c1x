@@ -100,6 +100,21 @@ public class StepTextTests
         AssertOnlyProblem(Phased(phase1: phase), "Step 1", "phase");
     }
 
+    [Fact]
+    public void CR21_Req1_APhaseIsPlainAscii()
+    {
+        AssertOnlyProblem(Phased(phase1: "Cut it"), "Step 1", "phase", "ASCII");
+        AssertOnlyProblem(Phased(phase1: "Rails and totes too"), "Step 1", "phase");
+    }
+
+    [Fact]
+    public void CR21_AC6_AWorkedOnIdIsCheckedEvenBeforeThePlanDeclaresPhases()
+    {
+        var problems = PlanResultChecker.Check(Valid().WithStep(1, s => s with { WorksOn = ["no-such-part"] }));
+
+        Assert.Contains(problems, p => p.Rule == CheckRule.StepText && p.Message.Contains("'no-such-part'"));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(3)]
