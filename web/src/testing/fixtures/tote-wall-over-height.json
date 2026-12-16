@@ -114,7 +114,7 @@
     {
       "code": "WIDTH_EXCEEDED",
       "status": "ok",
-      "title": "Fits your width",
+      "title": "No max width set",
       "detail": "No max width set",
       "inputKey": "maxWidth",
       "view": null,
