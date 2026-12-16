@@ -6,7 +6,7 @@
 | Type | Change request (→ CR-14) |
 | Agent | Front end |
 | Status | Tracked on the board |
-| Release | 0.5.0 |
+| Release | 0.6.0 (Robert, 2026-12-16: moved from 0.5.0; no paid plan is live yet) |
 | Size | S |
 | Depends on | CR-14 (merged), CR-11 |
 | Design refs | CR-14's preview boards (`docs/design/revised/PowerToolWall.dc.html`, `PowerToolWallPhone.dc.html`); PP-D16; Robert, 2026-12-16 |
