@@ -91,5 +91,7 @@
   "hardware": [],
   "steps": [],
   "summary": [],
-  "extent": null
+  "extent": null,
+  "boardLayout": [],
+  "buyList": []
 }

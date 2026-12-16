@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Plans.Core.Inputs;
+using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Plans.Core.Results;
 
@@ -78,6 +79,9 @@ public sealed record ConfigureResult
 
     /// <summary>The generated result; present only when <see cref="Outcome"/> is <see cref="ConfigureOutcome.Ok"/>.</summary>
     public PlanResult? Result { get; }
+
+    /// <summary>The boards to buy and how to cut each (EP-Cut-Optimizer/ST-01); present only when <see cref="Outcome"/> is <see cref="ConfigureOutcome.Ok"/>.</summary>
+    public BoardLayout? Layout { get; init; }
 
     /// <summary>No such plan or version.</summary>
     public static ConfigureResult NotFound() =>

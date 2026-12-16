@@ -791,5 +791,100 @@
     "widthText": "24\u0022",
     "heightText": "20 1/2\u0022",
     "depthText": "31 1/2\u0022"
-  }
+  },
+  "boardLayout": [
+    {
+      "stock": "2x4",
+      "boardLength": 96,
+      "boardCount": 2,
+      "boards": [
+        {
+          "pieces": [
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2
+            },
+            {
+              "partNumber": "X-01",
+              "length": 29.4375,
+              "parts": 1
+            },
+            {
+              "partNumber": "S-01",
+              "length": 24.000,
+              "parts": 1
+            }
+          ],
+          "leftover": 12.3125
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "S-01",
+              "length": 24.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "U-01",
+              "length": 17.500,
+              "parts": 1
+            },
+            {
+              "partNumber": "U-01",
+              "length": 17.500,
+              "parts": 1
+            },
+            {
+              "partNumber": "U-01",
+              "length": 17.500,
+              "parts": 1
+            },
+            {
+              "partNumber": "U-01",
+              "length": 17.500,
+              "parts": 1
+            }
+          ],
+          "leftover": 1.500
+        }
+      ]
+    },
+    {
+      "stock": "2x4-treated",
+      "boardLength": 96,
+      "boardCount": 1,
+      "boards": [
+        {
+          "pieces": [
+            {
+              "partNumber": "S-02",
+              "length": 24.000,
+              "parts": 1
+            },
+            {
+              "partNumber": "S-02",
+              "length": 24.000,
+              "parts": 1
+            }
+          ],
+          "leftover": 47.875
+        }
+      ]
+    }
+  ],
+  "buyList": [
+    {
+      "stock": "2x4",
+      "kind": "board",
+      "length": 96,
+      "count": 2
+    },
+    {
+      "stock": "2x4-treated",
+      "kind": "board",
+      "length": 96,
+      "count": 1
+    }
+  ]
 }
