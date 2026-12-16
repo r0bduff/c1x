@@ -44,13 +44,11 @@ This change is complete when every stock id and hardware code the three plans' S
    | `wood-glue` | Wood glue, 8 fl oz | bottle | power wall, workbench |
    | `wood-screw-1-5-8in` | #8 × 1 5/8 in wood screws | box of 100 | power wall, workbench |
    | `wood-screw-1-1-4in` | #8 × 1 1/4 in wood screws | box of 100 | power wall |
-   | `wood-screw-2in` | #8 × 2 in wood screws | box of 100 | workbench |
-   | `wood-screw-1in` | #6 × 1 in flat-head wood screws | box of 100 | workbench (hardboard top, FC-D23) |
-   | `structural-screw-1-4x5in` | 1/4 × 5 in structural wood screws | box of 25 | workbench |
-   | `brad-18ga-1-1-4in` | 18 ga × 1 1/4 in brad nails | box of 1,000 | workbench |
-   | `bolt-5-16x3in` | 5/16 × 3 in hex bolts | piece | workbench miter saw |
-   | `washer-5-16in` | 5/16 in flat washers | piece | workbench miter saw |
-   | `locknut-5-16in` | 5/16 in nylon lock nuts | piece | workbench miter saw |
+   | `wood-screw-2in` | #8 × 2 in flat-head wood screws | box of 100 | workbench |
+   | `hardboard-screw` | #6 × 1 in flat-head wood screws | box of 100 | workbench (hardboard top, FC-D23) |
+   | `structural-screw-5in` | 1/4 × 5 in structural wood screws | box of 25 | workbench |
+   | `brad-1-1-4in` | 18 ga × 1 1/4 in brads | box of 1,000 | workbench |
+   | `saw-bolt` | 5/16 × 3 in hex bolt with two flat washers and a nylon lock nut | piece (priced as the set) | workbench miter saw |
    | `exterior-wood-glue` | Exterior wood glue, 8 fl oz | bottle | cold frame |
    | `ext-screw-1-1-4in` | 1 1/4 in exterior wood screws | box of 100 | cold frame |
    | `ext-screw-1-5-8in` | 1 5/8 in exterior wood screws | box of 100 | cold frame |
