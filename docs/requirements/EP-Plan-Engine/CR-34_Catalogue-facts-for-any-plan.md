@@ -47,4 +47,6 @@ This change is complete when configuring any plan with a catalogue input returns
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- **Where.** `Plans.Core/Reference/CatalogChoice.cs` writes a tote's facts (Rim width, Depth, Height with lid via `InchFormatter.Format`, the Cut style; note only when `Verified`). `ReferenceValues.Choices` is derived from `Totes`, so it has the same keys and a custom or hidden tote has no entry; no constructor or plan changes. The API maps it as `reference.choices` (`CatalogChoiceDto`, `CatalogFactDto`), and the OpenAPI document and `web/src/app/api/schema.ts` are regenerated.
+- **Web.** Only two spec fixtures gained `choices: {}` so the new required field compiles. `catalog-facts.ts` is untouched: showing the facts from `choices` is EP-Plan-Page CR-11.
+- **Tests.** `CatalogChoiceTests` (Core): CR34_AC1 to AC4; AC1 and AC3 configure through the engine (TW-GC-01 loaded from golden-cases.json). AC4 checks `ReferenceValues.Empty` (no catalogue input means nothing resolved). CR34_AC5 in `OpenApiTests`.

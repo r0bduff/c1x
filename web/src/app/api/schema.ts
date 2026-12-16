@@ -241,6 +241,16 @@ export interface components {
             /** Format: int32 */
             count: number;
         };
+        CatalogChoiceDto: {
+            id: string;
+            name: string;
+            facts: components["schemas"]["CatalogFactDto"][];
+            note: null | string;
+        };
+        CatalogFactDto: {
+            label: string;
+            text: string;
+        };
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
@@ -603,6 +613,9 @@ export interface components {
             };
             stock: {
                 [key: string]: components["schemas"]["StockSpecDto"];
+            };
+            choices: {
+                [key: string]: components["schemas"]["CatalogChoiceDto"];
             };
         };
         RotationDto: {
