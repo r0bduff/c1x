@@ -20,7 +20,10 @@
     </div>
   </ng-template>
 </app-draft-section>
-@for (g of groups(); track g.group.name) {
+@if (preview()) {
+  <p class="hint preview-note">Buy the plan to size it to your space.</p>
+}
+@for (g of preview() ? [] : groups(); track g.group.name) {
   @let open = isOpen(g.group);
   @if (g.group.collapsed) {
     <button

@@ -223,6 +223,109 @@ h1 {
   order: 3;
 }
 
+/* A paid plan (CR-14): the corrections line follows the size panel; the buy panel, Check first box and What's in the plan follow it. */
+.corrections {
+  order: 2;
+  margin: 0;
+  color: var(--graphite);
+}
+
+.buy,
+.caution,
+.includes {
+  order: 3;
+}
+
+.buy-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.price {
+  font: 500 24px/32px var(--font-mono);
+}
+
+.price-notes {
+  margin: 0 0 var(--space-16);
+  padding-left: var(--space-24);
+  color: var(--graphite);
+}
+
+.buy-button {
+  width: 100%;
+}
+
+.buy .buy-message {
+  min-height: 1lh; /* held, so the words appearing move nothing */
+  margin: var(--space-8) 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.buy .fine {
+  margin: 0 0 var(--space-8);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.buy .owned-line {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* A link in a line of text: padding makes its touch area 44 px tall without moving the lines. */
+.corrections a,
+.buy .fine a {
+  padding-block: 12px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.owned-toggle[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.caution {
+  box-sizing: border-box;
+  padding: var(--space-16) var(--space-24);
+  border-left: 4px solid var(--orange);
+  background: var(--surface-raised);
+}
+
+.caution h2,
+.includes h2 {
+  margin: 0 0 var(--space-8);
+}
+
+.caution ul {
+  margin: 0;
+  padding-left: var(--space-24);
+}
+
+.includes ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.includes li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-16);
+}
+
+.includes .big {
+  flex: 0 0 5ch;
+  font: 500 24px/32px var(--font-mono);
+}
+
 .pair {
   display: contents;
 }
@@ -525,7 +628,15 @@ h1 {
     aspect-ratio: 16 / 9;
   }
 
-  /* A five-column table needs the width, so the list runs under both columns. */
+  /* What's in the plan and a five-column table need the width, so they run under both columns. */
+  .includes {
+    grid-column: 1 / -1;
+  }
+
+  .includes ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .shopping {
     grid-column: 1 / -1;
   }
