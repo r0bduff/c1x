@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | Open (drafted by the 0.4.0 continuity review, 2026-12-15; filed on Robert's yes) |
+| Status | Fixed |
 | Severity | Minor |
 | Found in | EP-Plan-Engine/CR-16 (the shared size-limit check) and EP-Tote-Wall/CR-07 (the tote wall's checks); the board-length wording since EP-Plan-Engine/CR-13 |
 | Found in build | `release/0.4.0` at `4d24204` (no rc deployed with the checks yet) |
-| Fixed in build | pending UAT |
+| Fixed in build | 0.4.0-rc.46 |
 | Found by | Build reviews of #190, #194 and #242 (follow-up cards #191, #198, #241) |
 | Golden case that should have caught it | TW-GC-20 and TW-GC-24 (they pinned the wrong wording; corrected in this fix) |
 | Card fields | Back end · Sonnet · Size S · Release 0.4.0 · Depends on: none |
