@@ -31,14 +31,14 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
 
             // The app's own provider serves the seeded rows.
             var provider = app.Services.GetRequiredService<IReferenceDataProvider>();
-            Assert.Equal(["greenmade-27"], provider.ActiveTotes().Select(t => t.Id));
+            Assert.Equal(["greenmade-27", "hdx-27", "commander-27", "members-mark-27"], provider.ActiveTotes().Select(t => t.Id));
             Assert.Equal(["2x4", "2x4-treated", "hardboard-1-4", "pegboard-1-4", "plywood-1-2", "plywood-1-4", "plywood-3-4"], provider.ActiveStock().Select(s => s.Id));
         }
 
         await using var db = Context(connectionString);
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.Equal(db.Database.GetMigrations(), await db.Database.GetAppliedMigrationsAsync());
-        Assert.Equal(1, await Count(connectionString, "tote_models"));
+        Assert.Equal(4, await Count(connectionString, "tote_models"));
         Assert.Equal(7, await Count(connectionString, "lumber_stock"));
         Assert.Equal(13, await Count(connectionString, "lumber_stock_lengths"));
         Assert.Equal(3, await Count(connectionString, "hardware_products"));
@@ -54,16 +54,16 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
             Assert.Equal(HttpStatusCode.OK, (await app.CreateClient().GetAsync("/api/v1/health")).StatusCode);
         }
 
-        Assert.Equal(1, await Count(connectionString, "tote_models"));
+        Assert.Equal(4, await Count(connectionString, "tote_models"));
         Assert.Equal(13, await Count(connectionString, "lumber_stock_lengths"));
     }
 
     [DockerFact]
-    public async Task ST07_AC2_ActiveTotesAreExactlyTheSeededGreenmade27()
+    public async Task ST07_AC2_ActiveTotesStartWithTheSeededGreenmade27()
     {
         var connectionString = await MigratedDatabaseAsync();
 
-        var tote = Assert.Single(Provider(connectionString).ActiveTotes());
+        var tote = Provider(connectionString).ActiveTotes()[0];
 
         Assert.Equal(new ToteSpec
         {
@@ -81,12 +81,36 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
     }
 
     [DockerFact]
+    public async Task CR11_TheThreePresetsAreSeededUnverifiedWithTheListingNote()
+    {
+        var connectionString = await MigratedDatabaseAsync();
+        await using var db = Context(connectionString);
+
+        var rows = await db.ToteModels.AsNoTracking().Where(t => t.Id != "greenmade-27").OrderBy(t => t.CreatedAt).ToListAsync();
+
+        Assert.Equal(
+            [("hdx-27", 19.625m, 28.5m, 15.25m, 13.625m), ("commander-27", 20.625m, 30.625m, 14.5m, 12.875m),
+                ("members-mark-27", 20.625m, 30.625m, 14.5m, 12.875m)],
+            rows.Select(r => (r.Id, r.RimWidth, r.Depth, r.HeightWithLid, r.LipHeight)));
+        Assert.All(rows, r =>
+        {
+            Assert.False(r.Verified);
+            Assert.False(r.Retired);
+            Assert.Null(r.VerifiedBy);
+            Assert.Null(r.VerifiedOn);
+            Assert.Equal(1.25m, r.RimThickness);
+            Assert.Equal(27m, r.NominalGallons);
+            Assert.Equal("Store listing size. Lip height and rim thickness are estimates; measure your own tote if it's a tight fit.", r.SourceNote);
+        });
+    }
+
+    [DockerFact]
     public async Task ST07_AC2_SeededToteRowCarriesItsProvenance()
     {
         var connectionString = await MigratedDatabaseAsync();
         await using var db = Context(connectionString);
 
-        var row = await db.ToteModels.AsNoTracking().SingleAsync();
+        var row = await db.ToteModels.AsNoTracking().SingleAsync(t => t.Id == "greenmade-27");
 
         Assert.Equal("greenmade-27", row.Id);
         Assert.True(row.Verified);
@@ -109,7 +133,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
 
         var provider = Provider(connectionString);
 
-        Assert.Equal(["greenmade-27"], provider.ActiveTotes().Select(t => t.Id));
+        Assert.Equal(["greenmade-27", "hdx-27", "commander-27", "members-mark-27"], provider.ActiveTotes().Select(t => t.Id));
         var retired = provider.ToteById("old-tote");
         Assert.NotNull(retired);
         Assert.Equal(11.25m, retired.LipHeight);
@@ -166,12 +190,12 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
 
         await using (var db = Context(connectionString))
         {
-            var tote = await db.ToteModels.SingleAsync();
+            var tote = await db.ToteModels.FirstAsync();
             db.Remove(tote);
             await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
         }
 
-        Assert.Equal(1, await Count(connectionString, "tote_models"));
+        Assert.Equal(4, await Count(connectionString, "tote_models"));
     }
 
     [DockerFact]

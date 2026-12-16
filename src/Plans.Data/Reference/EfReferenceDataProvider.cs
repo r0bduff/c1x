@@ -75,8 +75,9 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
 
         public static Snapshot From(ReferenceRows rows)
         {
-            // Ordinal id order, so lists come out the same on every machine and database collation.
-            var totes = rows.Totes.OrderBy(t => t.Id, StringComparer.Ordinal).ToList();
+            // Catalog order: the order rows were added (CR-11 keeps Greenmade first), then ordinal id,
+            // so lists come out the same on every machine and database collation.
+            var totes = rows.Totes.OrderBy(t => t.CreatedAt).ThenBy(t => t.Id, StringComparer.Ordinal).ToList();
             var stock = rows.Stock.OrderBy(s => s.Id, StringComparer.Ordinal).ToList();
 
             return new Snapshot
@@ -111,7 +112,7 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
     };
 
     // "Costco" -> "costco", "Home Depot" -> "home-depot": the store id a link carries.
-    private static string StoreId(string store) => store.Trim().ToLowerInvariant().Replace(' ', '-');
+    private static string StoreId(string store) => store.Trim().ToLowerInvariant().Replace("'", "").Replace(' ', '-');
 
     // A hardware row with no price is still served (priced at 0), so the shopping list names it as unpriced.
     private static HardwareSpec ToSpec(HardwareProduct row) =>
