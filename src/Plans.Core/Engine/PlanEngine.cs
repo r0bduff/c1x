@@ -2,6 +2,7 @@ using Plans.Core.Inputs;
 using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Plans.Core.Results;
+using Plans.Core.Shopping;
 
 namespace Plans.Core.Engine;
 
@@ -82,8 +83,13 @@ public sealed class PlanEngine
         var result = plan.Generate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
         result = WithLetters(plan, result);
-        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result)
-            with { InputText = inputText, Layout = BoardLayouter.Build(result.Parts, reference) };
+        var layout = BoardLayouter.Build(result.Parts, reference);
+        return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with
+        {
+            InputText = inputText,
+            Layout = layout,
+            Shopping = ShoppingListBuilder.Build(plan.Identity.Id, plan.Shopping, layout, result, reference, _referenceData),
+        };
     }
 
     /// <summary>

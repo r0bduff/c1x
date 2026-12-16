@@ -36,6 +36,8 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
 
     public StockSpec? StockById(string id) => Current.StockById.GetValueOrDefault(id);
 
+    public HardwareSpec? HardwareById(string code) => Current.HardwareByCode.GetValueOrDefault(code);
+
     private Snapshot Current
     {
         get
@@ -58,7 +60,8 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
         using var db = contextFactory.CreateDbContext();
         var totes = db.ToteModels.AsNoTracking().ToList();
         var stock = db.LumberStock.AsNoTracking().Include(s => s.Lengths).ToList();
-        return new ReferenceRows(totes, stock);
+        var hardware = db.HardwareProducts.AsNoTracking().ToList();
+        return new ReferenceRows(totes, stock) { Hardware = hardware };
     }
 
     /// <summary>Everything the provider serves, built once from the rows.</summary>
@@ -68,6 +71,7 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
         public required Dictionary<string, ToteSpec> TotesById { get; init; }
         public required IReadOnlyList<StockSpec> ActiveStock { get; init; }
         public required Dictionary<string, StockSpec> StockById { get; init; }
+        public required Dictionary<string, HardwareSpec> HardwareByCode { get; init; }
 
         public static Snapshot From(ReferenceRows rows)
         {
@@ -81,6 +85,7 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
                 TotesById = totes.ToDictionary(t => t.Id, ToSpec, StringComparer.Ordinal),
                 ActiveStock = [.. stock.Where(s => !s.Retired).Select(ToSpec)],
                 StockById = stock.ToDictionary(s => s.Id, ToSpec, StringComparer.Ordinal),
+                HardwareByCode = rows.Hardware.ToDictionary(h => h.Id, ToSpec, StringComparer.Ordinal),
             };
         }
     }
@@ -100,7 +105,23 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
         LipHeight = Trim(row.LipHeight),
         RimThickness = Trim(row.RimThickness),
         Verified = row.Verified,
+        Offer = row is { PriceCents: { } cents, ProductUrl: { Length: > 0 } url }
+            ? new Offer(cents, [new StoreLink(StoreId(row.Store), url)])
+            : null,
     };
+
+    // "Costco" -> "costco", "Home Depot" -> "home-depot": the store id a link carries.
+    private static string StoreId(string store) => store.Trim().ToLowerInvariant().Replace(' ', '-');
+
+    // A hardware row with no price is still served (priced at 0), so the shopping list names it as unpriced.
+    private static HardwareSpec ToSpec(HardwareProduct row) =>
+        new(row.Id, row.BoxSize, new Offer(row.PriceCents, StoreLinks(row.HomeDepotUrl, row.LowesUrl)));
+
+    // Both stores or none: a line with one store would break the Home Depot / Lowe's toggle.
+    private static IReadOnlyList<StoreLink> StoreLinks(string? homeDepot, string? lowes) =>
+        string.IsNullOrWhiteSpace(homeDepot) || string.IsNullOrWhiteSpace(lowes)
+            ? []
+            : [new StoreLink("home-depot", homeDepot), new StoreLink("lowes", lowes)];
 
     private static StockSpec ToSpec(LumberStock row) => new()
     {
@@ -111,6 +132,9 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
         Treated = row.Treated,
         Kind = row.Kind,
         LengthsAvailable = [.. row.Lengths.Select(l => Trim(l.Length)).Order()],
+        Offers = row.Lengths
+            .Where(l => l.PriceCents is > 0 && StoreLinks(l.HomeDepotUrl, l.LowesUrl).Count > 0)
+            .ToDictionary(l => Trim(l.Length), l => new Offer(l.PriceCents!.Value, StoreLinks(l.HomeDepotUrl, l.LowesUrl), l.ShopName)),
     };
 
     // PostgreSQL numeric(8,4) returns 20.2500 for 20.25. The value is equal, but it prints and
@@ -120,4 +144,7 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
 }
 
 /// <summary>The raw rows <see cref="EfReferenceDataProvider"/> builds its specs from.</summary>
-internal sealed record ReferenceRows(IReadOnlyList<ToteModel> Totes, IReadOnlyList<LumberStock> Stock);
+internal sealed record ReferenceRows(IReadOnlyList<ToteModel> Totes, IReadOnlyList<LumberStock> Stock)
+{
+    public IReadOnlyList<HardwareProduct> Hardware { get; init; } = [];
+}
