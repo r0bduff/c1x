@@ -9,18 +9,17 @@ import { PlansApi } from '../../api/plans-api';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
 import { DraftSection } from '../../drafts/draft-section';
-import { areaName } from '../../plans/areas';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
-import { PlanSettings, SETTINGS_HEADING, defaultText } from '../../settings/plan-settings';
+import { PlanSettings, SETTINGS_HEADING } from '../../settings/plan-settings';
 import { ShoppingList } from '../../shopping/shopping-list';
 import { ShoppingState } from '../../shopping/shopping-state';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { WatchBuild } from '../../viewer/watch-build';
 import { NotFound } from '../not-found/not-found';
 import { PlanTail } from './plan-tail';
-import { assembly, buildLive, glanceCells } from './plan-top';
+import { assembly, buildLive, designQuery, glanceCells, kickerText } from './plan-top';
 
 type Values = Record<string, string>;
 /** What the latest change is doing: waiting for the engine, answered, or the call failed. */
@@ -142,23 +141,10 @@ export class PlanPage {
   private readonly card = toSignal(
     this.planId$.pipe(switchMap((id) => this.plans.plans$.pipe(map((list) => list.find((p) => p.id === id))))),
   );
-  protected readonly kicker = computed(() => {
-    const c = this.card();
-    return c ? `${c.access === 'free' ? 'Free plan' : `$${c.price}`} · ${areaName(c.area)}` : '';
-  });
+  protected readonly kicker = computed(() => kickerText(this.card()));
   protected readonly lead = computed(() => this.card()?.summary ?? '');
   /** The address's query for the design on screen: defaults left out, unknown keys dropped (ST-04). The build link carries it. */
-  protected readonly queryParams = computed(() => {
-    const answer = this.answer();
-    const detail = this.detail();
-    if (!answer || !detail) return {};
-    return Object.fromEntries(
-      Object.entries(answer.inputs).filter(([key, value]) => {
-        const input = detail.inputs.find((i) => i.key === key);
-        return input && value !== defaultText(input);
-      }),
-    );
-  });
+  protected readonly queryParams = computed(() => designQuery(this.answer(), this.detail()));
   /** The Build step and "Start building" show in UAT always, and in production once the build page can draw this plan (CR-10 req 1). */
   protected readonly showBuild = computed(() => !!this.answer() && (this.health.showDrafts() || buildLive(this.result())));
   protected readonly planId = computed(() => this.answer()?.plan.id);
