@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Version | 0.5.0 |
-| Status | Approved |
+| Status | Released |
 | Branch | `release/0.5.0` |
 | Previous release | 0.4.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.4.0`) |
-| Released | – |
+| Released | 2026-12-16, `4e838dd` |
 
 ## Scope
 The wireframed website as working pages, and the back-end data that fills them (Robert, 2026-12-15; order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 15a to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
@@ -29,7 +29,7 @@ The homelab agent owns the live compose files, so these are theirs to do:
 | Build | Commit | Deployed | Tested by | Result | Notes |
 |---|---|---|---|---|---|
 | 0.5.0-rc.26 | 8535d19 | 2026-12-16 | Claude (whole-release review) | Pass, two fixes made | Every page at phone and desktop size, also viewed as production: no samples show and unfinished pages answer 404. Found DF-007. |
-| 0.5.0-rc.29 | this commit | 2026-12-16 | Claude (smoke check, before the release PR merges) | – | The build that ships. |
+| 0.5.0-rc.29 | 2928d78 | 2026-12-16 | Claude (smoke check) | Pass | The build that ships. |
 
 ## Defects found
 | Defect | Severity | Found in build | Status |
