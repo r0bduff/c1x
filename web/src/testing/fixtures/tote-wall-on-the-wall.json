@@ -135,7 +135,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -148,7 +149,8 @@
           120,
           144,
           192
-        ]
+        ],
+        "kind": "board"
       }
     }
   },
@@ -3175,7 +3177,9 @@
       ],
       "hardwareCodes": [
         "screw-3in"
-      ]
+      ],
+      "people": 1,
+      "worksOn": []
     },
     {
       "number": 2,
@@ -3186,7 +3190,9 @@
       ],
       "hardwareCodes": [
         "screw-2-5in"
-      ]
+      ],
+      "people": 1,
+      "worksOn": []
     },
     {
       "number": 3,
@@ -3195,7 +3201,9 @@
       "partNumbers": [],
       "hardwareCodes": [
         "wall-screw"
-      ]
+      ],
+      "people": 1,
+      "worksOn": []
     },
     {
       "number": 4,
@@ -3204,7 +3212,9 @@
       "partNumbers": [
         "B-01"
       ],
-      "hardwareCodes": []
+      "hardwareCodes": [],
+      "people": 1,
+      "worksOn": []
     }
   ],
   "summary": [

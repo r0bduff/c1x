@@ -143,4 +143,30 @@ public class BoardLayoutTests
 
         Assert.Equal(["P-00"], Layout(parts).Stocks.Single().Boards.SelectMany(b => b.Pieces).Select(p => p.PartNumber));
     }
+
+    [Fact]
+    public void ST01_Req6_SheetsAreNotInTheLayout()
+    {
+        // A sheet (CR-23) is sold in a 96" length too, so only its kind keeps it out.
+        var plywood = InMemoryReferenceDataProvider.TwoByFour with { Id = "plywood", ActualWidth = 48m, Kind = StockKind.Sheet };
+        var parts = Parts(50m);
+        parts.Add(parts[0] with { Id = "panel", PartNumber = "S-01", Stock = "plywood" });
+
+        var layout = BoardLayouter.Build(parts, new ReferenceValues([],
+            [KeyValuePair.Create("2x4", InMemoryReferenceDataProvider.TwoByFour), KeyValuePair.Create("plywood", plywood)]));
+
+        Assert.Equal(["2x4"], layout.Stocks.Select(s => s.Stock));
+        Assert.Equal(["2x4"], layout.BuyList.Select(l => l.Stock));
+    }
+
+    [Fact]
+    public void ST01_Req5_EachPieceCarriesItsPartsLetter()
+    {
+        var parts = Parts(50m, 40m);
+        parts[0] = parts[0] with { Letter = "A" };
+
+        var pieces = Layout(parts).Stocks.Single().Boards.SelectMany(b => b.Pieces).ToList();
+
+        Assert.Equal([("P-00", "A"), ("P-01", null)], pieces.Select(p => (p.PartNumber, p.Letter)));
+    }
 }

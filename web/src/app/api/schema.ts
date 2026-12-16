@@ -208,6 +208,13 @@ export interface components {
             title: string;
             partNumbers: string[];
             hardwareCodes: string[];
+            phase?: null | string;
+            caption?: null | string;
+            check?: null | string;
+            caution?: null | string;
+            /** Format: int32 */
+            people?: number;
+            worksOn?: string[];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
@@ -222,6 +229,7 @@ export interface components {
             length: number;
             /** Format: int32 */
             parts: number;
+            letter?: null | string;
         };
         /** @enum {string} */
         BuyKindDto: "board";
@@ -478,6 +486,7 @@ export interface components {
             id: string;
             partNumber: string;
             name: string;
+            letter?: null | string;
             role: components["schemas"]["PartRole"];
             stock: string;
             /** Format: double */
@@ -601,6 +610,8 @@ export interface components {
             boardCount: number;
             boards: components["schemas"]["BoardDto"][];
         };
+        /** @enum {string} */
+        StockKind: "board" | "sheet";
         StockSpecDto: {
             id: string;
             displayName: string;
@@ -610,6 +621,7 @@ export interface components {
             actualWidth: number;
             treated: boolean;
             lengthsAvailable: number[];
+            kind: components["schemas"]["StockKind"];
         };
         SummaryCellDto: components["schemas"]["SummaryCellDtoTextCellDto"] | components["schemas"]["SummaryCellDtoNumberCellDto"];
         SummaryCellDtoNumberCellDto: {

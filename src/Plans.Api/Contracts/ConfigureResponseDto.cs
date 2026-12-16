@@ -132,10 +132,13 @@ public sealed record BoardDto(IReadOnlyList<BoardPieceDto> Pieces, decimal Lefto
     public static BoardDto From(Board board) => new([.. board.Pieces.Select(BoardPieceDto.From)], board.Leftover);
 }
 
-/// <summary>A piece on a board: the part it makes and how many parts it yields once ripped.</summary>
+/// <summary>A piece on a board: the part it makes, its letter (left out when the plan has none) and how many parts it yields once ripped.</summary>
 public sealed record BoardPieceDto(string PartNumber, decimal Length, int Parts)
 {
-    public static BoardPieceDto From(BoardPiece piece) => new(piece.PartNumber, piece.Length, piece.Parts);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Letter { get; init; }
+
+    public static BoardPieceDto From(BoardPiece piece) => new(piece.PartNumber, piece.Length, piece.Parts) { Letter = piece.Letter };
 }
 
 /// <summary>What a buy-list line is bought as.</summary>
@@ -261,10 +264,11 @@ public sealed record StockSpecDto(
     decimal ActualThickness,
     decimal ActualWidth,
     bool Treated,
-    IReadOnlyList<decimal> LengthsAvailable)
+    IReadOnlyList<decimal> LengthsAvailable,
+    StockKind Kind)
 {
     public static StockSpecDto From(StockSpec stock) => new(
-        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable);
+        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable, stock.Kind);
 }
 
 /// <summary>A purchased item and how many.</summary>
@@ -273,12 +277,36 @@ public sealed record HardwareItemDto(string Code, string Name, int Quantity, Har
     public static HardwareItemDto From(HardwareItem item) => new(item.Code, item.Name, item.Quantity, item.Unit, item.Note);
 }
 
-/// <summary>One assembly step and the part numbers and hardware it uses.</summary>
+/// <summary>
+/// One assembly step: the part numbers and hardware it uses, and (CR-21) its phase and words.
+/// <c>phase</c>, <c>caption</c>, <c>check</c> and <c>caution</c> are left out when the plan gave none;
+/// <c>people</c> is 1 or 2; <c>worksOn</c> lists part ids the step works on without installing them.
+/// </summary>
 public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, IReadOnlyList<string> PartNumbers,
     IReadOnlyList<string> HardwareCodes)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Phase { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Caption { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Check { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Caution { get; init; }
+
+    public int People { get; init; } = 1;
+
+    public IReadOnlyList<string> WorksOn { get; init; } = [];
+
     public static AssemblyStepDto From(AssemblyStep step) =>
-        new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes);
+        new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
+        {
+            Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
+            People = step.People, WorksOn = step.WorksOn,
+        };
 }
 
 /// <summary>

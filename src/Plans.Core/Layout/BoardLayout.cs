@@ -9,8 +9,14 @@ public enum BuyKind
     Board,
 }
 
-/// <summary>One piece cut from a board: the part it makes and how many parts it yields once ripped (ST-01 Req 3, 5).</summary>
-public sealed record BoardPiece(string PartNumber, decimal Length, int Parts);
+/// <summary>
+/// One piece cut from a board: the part it makes, its letter when the plan declares one (CR-22),
+/// and how many parts it yields once ripped (ST-01 Req 3, 5).
+/// </summary>
+public sealed record BoardPiece(string PartNumber, decimal Length, int Parts)
+{
+    public string? Letter { get; init; }
+}
 
 /// <summary>One board to buy: its pieces in cutting order and the length left over (kerfs counted).</summary>
 public sealed record Board(IReadOnlyList<BoardPiece> Pieces, decimal Leftover);
@@ -40,8 +46,8 @@ public static class BoardLayouter
 
         foreach (var byStock in parts.Where(p => p.Role == PartRole.Cut).GroupBy(p => p.Stock).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
-            // shortcut: a stock sold in lengths is a board; sheets (no lengths) are ST-02's.
-            if (!reference.Stock.TryGetValue(byStock.Key, out var spec) || spec.LengthsAvailable.Count == 0)
+            // Sheets (CR-23) are laid out by ST-02.
+            if (!reference.Stock.TryGetValue(byStock.Key, out var spec) || spec.Kind != StockKind.Board || spec.LengthsAvailable.Count == 0)
                 continue;
 
             var longest = byStock.Max(p => p.Length);
@@ -51,10 +57,11 @@ public static class BoardLayouter
 
             // Identical parts share a size, so they are cut together; ties go by part number, then part id (Req 4).
             var pieces = byStock
-                .GroupBy(p => (p.PartNumber, p.Length, p.Width))
-                .Select(g => (g.Key.PartNumber, g.Key.Length, g.Key.Width, FirstId: g.Min(p => p.Id)!, Count: g.Count()))
+                .GroupBy(p => (p.PartNumber, p.Letter, p.Length, p.Width))
+                .Select(g => (g.Key.PartNumber, g.Key.Letter, g.Key.Length, g.Key.Width, FirstId: g.Min(p => p.Id)!, Count: g.Count()))
                 .OrderByDescending(g => g.Length).ThenBy(g => g.PartNumber, StringComparer.Ordinal).ThenBy(g => g.FirstId, StringComparer.Ordinal)
-                .SelectMany(g => PiecesFor(g.PartNumber, g.Length, g.Width, g.Count, spec.ActualWidth));
+                .SelectMany(g => PiecesFor(g.PartNumber, g.Length, g.Width, g.Count, spec.ActualWidth)
+                    .Select(piece => piece with { Letter = g.Letter }));
 
             var boards = new List<(List<BoardPiece> Pieces, decimal Used)>();
             foreach (var piece in pieces)

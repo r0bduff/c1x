@@ -189,7 +189,23 @@ public class ToteWallGeneratorTests
     [MemberData(nameof(OkCases))]
     public void ST02_AC4_TheResultPassesThePlanResultChecker(string caseId)
     {
-        Assert.Empty(PlanResultChecker.Check(Build(caseId)));
+        // With the reference data, so every rule runs, sheet fit (CR-23) included.
+        var configured = ToteWallTestKit.Configure(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(caseId)));
+        Assert.Empty(PlanResultChecker.Check(NotNull(configured.Result), configured.Reference));
+    }
+
+    [Theory]
+    [MemberData(nameof(OkCases))]
+    public void CR21_AC5_TheToteWallStepsDeclareNoPhasesOrWordsYet(string caseId)
+    {
+        // EP-Tote-Wall CR-09 declares them; until then the shared step check stays out of the way (checked above).
+        Assert.All(Build(caseId).Steps, s =>
+        {
+            Assert.Null(s.Phase);
+            Assert.Null(s.Caption);
+            Assert.Equal(1, s.People);
+            Assert.Empty(s.WorksOn);
+        });
     }
 
     // ---- ST-02.AC5 --------------------------------------------------------------------------------

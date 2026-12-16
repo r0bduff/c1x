@@ -29,7 +29,7 @@ namespace Plans.Data.Migrations
                         .HasColumnName("id");
 
                     b.Property<decimal>("ActualThickness")
-                        .HasColumnType("numeric(8,4)")
+                        .HasColumnType("numeric(9,5)")
                         .HasColumnName("actual_thickness");
 
                     b.Property<decimal>("ActualWidth")
@@ -46,6 +46,13 @@ namespace Plans.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("display_name");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("board")
+                        .HasColumnName("kind");
 
                     b.Property<bool>("Retired")
                         .ValueGeneratedOnAdd()
@@ -70,6 +77,7 @@ namespace Plans.Data.Migrations
                             ActualWidth = 3.5m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "2x4 (kiln-dried stud)",
+                            Kind = "board",
                             Retired = false,
                             Treated = false
                         },
@@ -80,8 +88,64 @@ namespace Plans.Data.Migrations
                             ActualWidth = 3.5m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "2x4 pressure-treated",
+                            Kind = "board",
                             Retired = false,
                             Treated = true
+                        },
+                        new
+                        {
+                            Id = "plywood-3-4",
+                            ActualThickness = 0.71875m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "3/4 plywood",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "plywood-1-2",
+                            ActualThickness = 0.46875m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1/2 plywood",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "plywood-1-4",
+                            ActualThickness = 0.21875m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1/4 plywood",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "hardboard-1-4",
+                            ActualThickness = 0.25m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1/4 hardboard",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "pegboard-1-4",
+                            ActualThickness = 0.25m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1/4 pegboard",
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
                         });
                 });
 
@@ -140,6 +204,31 @@ namespace Plans.Data.Migrations
                         {
                             StockId = "2x4-treated",
                             Length = 192m
+                        },
+                        new
+                        {
+                            StockId = "plywood-3-4",
+                            Length = 96m
+                        },
+                        new
+                        {
+                            StockId = "plywood-1-2",
+                            Length = 96m
+                        },
+                        new
+                        {
+                            StockId = "plywood-1-4",
+                            Length = 96m
+                        },
+                        new
+                        {
+                            StockId = "hardboard-1-4",
+                            Length = 96m
+                        },
+                        new
+                        {
+                            StockId = "pegboard-1-4",
+                            Length = 96m
                         });
                 });
 
