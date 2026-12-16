@@ -1020,6 +1020,17 @@ describe('PlanPage', () => {
       expect(el.querySelector('.assembly')).not.toBeNull();
     });
 
+    it('CR14_AC3 a paid plan whose description fails to load still previews, from the plans list price', async () => {
+      env.drafts = true;
+      await open('/tote-wall', paidList);
+      http.expectOne('/api/v1/plans/tote-wall').flush('down', { status: 502, statusText: 'Bad Gateway' });
+      http.expectOne('/api/v1/plans/tote-wall/configure').flush(build);
+      harness.detectChanges();
+
+      expect(el.querySelector('a.start, [href$="/build"]')).toBeNull();
+      expect(viewer()!.watchLimit()).toBe(2);
+    });
+
     it('CR14_AC4 before buying Watch it build plays two steps; after buying, all of them', async () => {
       await paidPage();
       expect(viewer()!.watchLimit()).toBe(2);

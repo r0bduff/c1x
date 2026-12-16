@@ -156,7 +156,7 @@ export class PlanPage {
     return kickerText(c && this.sample ? { ...c, access: 'paid', price: PAID_SAMPLE_PRICE } : c);
   });
   /** The price from the plan's description (whole dollars today; the sample page gives its own); a plan with none is free (CR-14 req 1). */
-  protected readonly price = computed(() => (this.sample ? PAID_SAMPLE_PRICE : (this.detail()?.price ?? 0)));
+  protected readonly price = computed(() => (this.sample ? PAID_SAMPLE_PRICE : (this.detail()?.price ?? this.card()?.price ?? 0)));
   protected readonly paid = computed(() => this.price() > 0);
   /** UAT's "Sample owned" switch: the only way to see the after-buying page until 0.7.0 knows who owns what (req 9). */
   protected readonly owned = signal(false);
