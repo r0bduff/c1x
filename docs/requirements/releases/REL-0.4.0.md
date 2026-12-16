@@ -25,7 +25,8 @@ Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each in
 |---|---|---|---|---|---|
 | 0.4.0-rc.1 | c8bf9c5 | 2026-12-12 | – | – | Version set only; no app changes yet. |
 | 0.4.0-rc.48 | 90b7a8d | 2026-12-15 | Claude (smoke check) | Pass | All 45 UAT tests; every page loaded at phone and desktop size with no console errors, screenshots looked at. |
-| 0.4.0-rc.50 | this commit | 2026-12-15 | Claude (smoke check, before the release PR merges) | – | The build that ships: rc.48 plus DF-005, the Legal page's date and these notes. |
+| 0.4.0-rc.50 | 2f7d532 | 2026-12-15 | Claude (smoke check) | Pass | rc.48 plus DF-005, the Legal page's date and the release notes. 45 UAT tests, every page, and changing, sharing and resetting a design at both sizes. |
+| 0.4.0-rc.51 | this commit | 2026-12-15 | Claude (smoke check, before the release PR merges) | – | The build that ships: the same app as rc.50, with `main` merged in (one tooling doc, #179). |
 
 ## Notes
 - The Legal page's effective date is December 15, 2026, the day 0.4.0 goes live (EP-Site-Shell/ST-06 requirement 2).
@@ -39,7 +40,7 @@ Plan page and site structure (Robert's release plan, 2026-12-12). Epics, each in
 | [DF-005](../defects/DF-005_Same-plan-link-keeps-the-old-design.md) | Major | rc.44 (whole-release review) | Fixed in rc.49 |
 
 ## Sign-off
-Robert approved shipping 0.4.0 on 2026-12-15, ahead of the final build: "We're going to complete the 0.4 release. When done you may push it to prod and cut the 0.5 release." Build `0.4.0-rc.50` ships on that approval; Claude checked it, Robert did not test that build himself.
+Robert approved shipping 0.4.0 on 2026-12-15, ahead of the final build: "We're going to complete the 0.4 release. When done you may push it to prod and cut the 0.5 release." Build `0.4.0-rc.51` ships on that approval; Claude checked it, Robert did not test that build himself.
 
 ## Release notes
 - **Make the tote wall yours.** Change the bays, rows, gap, tote, mounting and more, and the 3D model and sizes follow as you go. Type fractions like 1 1/2 if you want to.
