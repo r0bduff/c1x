@@ -51,7 +51,8 @@
       "values": {
         "lipHeight": 14.0000,
         "heightWithLid": 14.0000
-      }
+      },
+      "fix": null
     }
   ],
   "reference": {
@@ -85,7 +86,8 @@
         ],
         "kind": "board"
       }
-    }
+    },
+    "choices": {}
   },
   "parts": [],
   "hardware": [],

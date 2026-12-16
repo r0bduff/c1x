@@ -463,6 +463,7 @@ describe('PlanPage', () => {
         view: null,
         limit: limitOf,
         values: {},
+        fix: null,
       });
       /** The default build with these made-up checks. */
       const withChecks = (...checks: Check[]): ConfigureResponse => ({ ...build, checks });

@@ -26,7 +26,8 @@ public sealed record PlanDetailDto(
     IReadOnlyList<InputGroupDto> Groups,
     CatalogsDto Catalogs,
     IReadOnlyList<ShowcasePresetDto> Showcase,
-    IReadOnlyList<PlanViewDto> Views)
+    IReadOnlyList<PlanViewDto> Views,
+    IReadOnlyList<CommonSizeDto> CommonSizes)
 {
     public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData)
     {
@@ -37,8 +38,18 @@ public sealed record PlanDetailDto(
             [.. plan.Schema.Groups.Select(g => new InputGroupDto(g.Name, g.Collapsed))],
             CatalogsDto.For(plan.Schema, referenceData),
             [.. plan.Showcase.Select(ShowcasePresetDto.From)],
-            [.. plan.Views.Select(PlanViewDto.From)]);
+            [.. plan.Views.Select(PlanViewDto.From)],
+            [.. plan.CommonSizes.Select(CommonSizeDto.From)]);
     }
+}
+
+/// <summary>
+/// A size to start from on the plan page (CR-26): <c>label</c> is the pill's text, <c>inputs</c> only
+/// the inputs that make the size (the page keeps every other value), in the form <c>configure</c> takes.
+/// </summary>
+public sealed record CommonSizeDto(string Name, string Label, IReadOnlyDictionary<string, string> Inputs)
+{
+    public static CommonSizeDto From(CommonSize size) => new(size.Name, size.Label, size.Inputs);
 }
 
 /// <summary>A form section, in form order; a collapsed one starts tucked under "More options" (CR-19).</summary>

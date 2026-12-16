@@ -218,13 +218,21 @@ public sealed record CheckDto(
     string? InputKey,
     string? View,
     CheckLimitDto? Limit,
-    IReadOnlyDictionary<string, decimal> Values)
+    IReadOnlyDictionary<string, decimal> Values,
+    CheckFixDto? Fix)
 {
     public static CheckDto From(ValidationMessage check) => new(
         check.Code, check.Status, check.Title ?? check.Message, check.Detail, check.InputKey, check.View,
         check.Limit is { } limit ? new CheckLimitDto(limit.Axis, limit.Value, limit.ValueText, limit.Label) : null,
-        check.Values);
+        check.Values,
+        check.Fix is { } fix ? new CheckFixDto(fix.Text, fix.Label, fix.Inputs) : null);
 }
+
+/// <summary>
+/// A one-tap fix (CR-26): <c>text</c> says what changes, <c>label</c> is the pill's words, <c>inputs</c>
+/// the values to set; configuring with them clears the check. Absent when the check has none.
+/// </summary>
+public sealed record CheckFixDto(string Text, string Label, IReadOnlyDictionary<string, string> Inputs);
 
 /// <summary>
 /// The limit a size check measured against: <c>axis</c> <c>y</c> for a height, <c>x</c> for a width;
@@ -232,15 +240,30 @@ public sealed record CheckDto(
 /// </summary>
 public sealed record CheckLimitDto(Axis Axis, decimal Value, string ValueText, string Label);
 
-/// <summary>The specs a configure call used: totes by input key, stock by id.</summary>
+/// <summary>
+/// The specs a configure call used: totes by input key, stock by id; and <c>choices</c>, the chosen row of each
+/// catalog input by input key with its facts written out (CR-34). A custom value has no entry.
+/// </summary>
 public sealed record ReferenceSnapshotDto(
     IReadOnlyDictionary<string, ToteSpecDto> Totes,
-    IReadOnlyDictionary<string, StockSpecDto> Stock)
+    IReadOnlyDictionary<string, StockSpecDto> Stock,
+    IReadOnlyDictionary<string, CatalogChoiceDto> Choices)
 {
     public static ReferenceSnapshotDto From(ReferenceValues reference) => new(
         reference.Totes.ToDictionary(pair => pair.Key, pair => ToteSpecDto.From(pair.Value), StringComparer.Ordinal),
-        reference.Stock.ToDictionary(pair => pair.Key, pair => StockSpecDto.From(pair.Value), StringComparer.Ordinal));
+        reference.Stock.ToDictionary(pair => pair.Key, pair => StockSpecDto.From(pair.Value), StringComparer.Ordinal),
+        reference.Choices.ToDictionary(pair => pair.Key, pair => CatalogChoiceDto.From(pair.Value), StringComparer.Ordinal));
 }
+
+/// <summary>A chosen catalog row: its name and facts in display order, plus an optional note.</summary>
+public sealed record CatalogChoiceDto(string Id, string Name, IReadOnlyList<CatalogFactDto> Facts, string? Note)
+{
+    public static CatalogChoiceDto From(CatalogChoice choice) => new(
+        choice.Id, choice.Name, [.. choice.Facts.Select(f => new CatalogFactDto(f.Label, f.Text))], choice.Note);
+}
+
+/// <summary>One fact, e.g. label <c>Rim width</c>, text <c>20 1/4"</c>.</summary>
+public sealed record CatalogFactDto(string Label, string Text);
 
 /// <summary>A tote model's full spec, as the plan received it. Lengths in decimal inches.</summary>
 public sealed record ToteSpecDto(
