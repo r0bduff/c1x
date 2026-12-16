@@ -68,8 +68,10 @@ test('ST03_AC8 phone: model, then the figure, one column, full width, no sideway
     const model = await box(page, '.model');
     const figure = await box(page, 'app-figure-frame');
     expect(figure.y, 'figure below the model').toBeGreaterThanOrEqual(model.y + model.height);
-    expect(figure.x, 'same column').toBeCloseTo(model.x, 0);
-    expect(figure.width, 'full content width').toBeCloseTo(model.width, 0);
+    // It sits in the Dimensions card now (EP-Plan-Page/CR-10): inside the model's column, a card's padding in.
+    expect(figure.x, 'inside the column').toBeGreaterThanOrEqual(model.x);
+    expect(figure.x + figure.width, 'inside the column').toBeLessThanOrEqual(model.x + model.width);
+    expect(figure.width, 'most of the content width').toBeGreaterThan(model.width - 80);
     const svg = await box(page, 'app-figure-frame svg');
     expect(svg.x + svg.width, 'drawing inside the frame').toBeLessThanOrEqual(figure.x + figure.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `sideways scroll at ${width}`).toBe(width);
@@ -96,8 +98,9 @@ test('ST03_AC8 desktop: the figure sits under the model in the left column', asy
   const side = await box(page, '.layout > .column:last-child');
 
   expect(figure.y).toBeGreaterThanOrEqual(model.y + model.height);
-  expect(figure.x).toBeCloseTo(model.x, 0);
-  expect(figure.width).toBeCloseTo(model.width, 0);
+  // In the Dimensions card (EP-Plan-Page/CR-10), beside How it goes together, so about half the model's width.
+  expect(figure.x).toBeGreaterThanOrEqual(model.x);
+  expect(figure.width).toBeLessThan(model.width);
   expect(side.x).toBeGreaterThanOrEqual(figure.x + figure.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });

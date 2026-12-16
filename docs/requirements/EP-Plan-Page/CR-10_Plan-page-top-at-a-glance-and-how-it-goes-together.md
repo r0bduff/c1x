@@ -62,4 +62,33 @@ This change is complete when the plan page shows the board's top row, kicker, At
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end, `web/`)
+- `pages/plan/plan.html`, `plan.css`, `plan.ts` gain the top row (back link, "1 Plan · 2 Build" steps, Share link, "Start building →"), the title block (kicker, `h1`, lead), At a glance, a Dimensions card (the existing figures plus a key/value list of every summary item) and a How it goes together card. The pure logic is in `pages/plan/plan-top.ts` (`glanceCells`, `letterRows`/`assembly`, `buildLive`); it names no plan.
+- Kicker and lead read the plans list row (price label as the plan cards show it, area name, `summary`). The build link is `/<id>/build` with the same query the address holds (`queryParams`, now shared with the address effect).
+- Draft content uses `DraftSection` and sample files in `drafts/samples/`: `glance.ts` (People, Cost; shape `{ key, value, note? }`) and `assembly.ts` (letters and `{ letters, text }` notes; the exploded still is a placeholder box). `glance` and `assembly` on the response are read through a local type (`Answer`) until the generated client has them (CR-27).
+- Layout: Dimensions and How it goes together sit side by side under the model from 1200 px, stacked from 900 px; on a phone the order is model, settings, Dimensions, How it goes together.
+
+**Decisions the story left open**
+- Kicker area: the area name from the list (`Free plan · Garage and home`), not the board's category word "Storage" (PP-D3: the engine's words win; Req 2 says "area").
+- Holds cell: until a plan marks its glance items (CR-27), the first summary item with unit `count` ("20 Totes"), else the first single. The literal "first item" would repeat Size's width.
+- The build page is "live" when the response has steps and every step has a `caption`, plus a non-empty `boardLayout`.
+- A table summary item (rail heights) shows as a small table in Dimensions.
+- A part's name in How it goes together is the first part's name for that letter, and the count is how many parts carry it (the engine gives identical parts one letter, CR-22 Req 4).
+- Letters are listed A to Z, then AA.. (single letters before double).
+- Sample sentences for letters show only in UAT, each tagged "Sample"; with no letters in the response the sample rows show instead.
+- "Start building →" is drawn twice (top row on desktop, under the title block on a phone); CSS shows one. The Sample note for a changed Skill (needs inputs) is not drafted.
+
+**Not done / notes**
+- `/:planId/build` has no route yet (EP-Builds-and-Guide ST-01), so in UAT the links open the 404 page until that card merges.
+- The recorded fixtures have no `letter` or step `caption`, so the unit tests add them to the recorded answer.
+- Existing browser tests changed because the figure now sits in the Dimensions card: `figures.spec.ts` ST03_AC8 (position, not exact width) and `plan.spec.ts` ST01_AC1 (the steps list is back). Nothing else changed.
+
+**Tests that prove each AC**
+- AC1: `plan.spec.ts` `CR10_AC1…` and `e2e/plan-top.spec.ts` `CR10_AC1…` (phone and desktop, screenshots `test-results/shots/*-plan-top.png`).
+- AC2: `plan.spec.ts` `CR10_AC2…`; `CR10_Req3…` for the `glance` merge.
+- AC3: `plan.spec.ts` `CR10_AC3…` (two tests).
+- AC4: `plan.spec.ts` `CR10_AC4…` and `e2e/plan-top.spec.ts` `CR10_AC4…`.
+- AC5: `plan.spec.ts` `CR10_AC5…` (three tests).
+- AC6: `plan.spec.ts` `CR10_AC6…`.
+- AC7: `plan.spec.ts` `CR10_AC7…`.
+- Req 6: `plan.spec.ts` `CR10_Req6…` and `scripts/viewer-generic.test.mjs`.

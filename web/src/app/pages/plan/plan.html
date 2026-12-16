@@ -4,12 +4,60 @@
   <main class="page-wide plan">
     <div class="top">
       <a class="back" routerLink="/plans">← See all plans</a>
-      <div class="actions"><app-share-link [summary]="summaryText()" /></div>
-
+      @if (showBuild()) {
+        <nav class="steps" aria-label="Project phase">
+          <ol>
+            <li class="step current" aria-current="step"><span class="num">1</span>Plan</li>
+            <li class="bar" aria-hidden="true"></li>
+            <li><a class="step" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()"><span class="num">2</span>Build</a></li>
+          </ol>
+        </nav>
+      }
+      <div class="actions">
+        <app-share-link [summary]="summaryText()" />
+        @if (showBuild()) {
+          <a class="btn btn-orange start start-top" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building →</a>
+        }
+      </div>
     </div>
 
-    @if (name()) {
-      <h1 class="display display-lg">{{ name() }}</h1>
+    <header class="title">
+      @if (kicker()) {
+        <span class="type-label kicker">{{ kicker() }}</span>
+      }
+      @if (name()) {
+        <h1 class="display display-lg">{{ name() }}</h1>
+      }
+      @if (lead()) {
+        <p class="lead">{{ lead() }}</p>
+      }
+      @if (showBuild()) {
+        <a class="btn btn-orange start start-lead" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building →</a>
+      }
+    </header>
+
+    @if (glance().length) {
+      <section class="glance" aria-labelledby="glance-h" [class.stale]="stale()">
+        <h2 id="glance-h" class="type-label">At a glance</h2>
+        <dl>
+          @for (cell of glance(); track cell.key) {
+            <div class="cell" [class.wide]="$first">
+              <dt class="type-label">{{ cell.key }}</dt>
+              <dd class="value">
+                @for (t of cell.value.split(' × '); track $index) {
+                  @if (!$first) { × }<app-length [text]="t" />
+                }
+              </dd>
+              @if (cell.note) {
+                <dd class="note">{{ cell.note }}</dd>
+              }
+              @if (cell.sample) {
+                <dd class="sample"><span class="chip chip-shop" role="note" aria-label="Sample data">Sample</span></dd>
+              }
+            </div>
+          }
+        </dl>
+      </section>
     }
 
     <div class="layout">
@@ -53,7 +101,75 @@
           }
         </section>
         @if (result(); as r) {
-          <app-plan-figures class="figures" [class.stale]="stale()" [views]="views()" [build]="r" />
+          <div class="pair">
+            <section class="dimensions card" aria-labelledby="dim-h">
+              <h2 id="dim-h" class="display">Dimensions</h2>
+              <app-plan-figures class="figures" [class.stale]="stale()" [views]="views()" [build]="r" />
+              @if (r.summary.length) {
+                <dl class="dims type-dimension" [class.stale]="stale()">
+                  @for (v of r.summary; track v.key) {
+                    <div>
+                      <dt>{{ v.label }}</dt>
+                      <dd>
+                        @if (v.kind === 'single') {
+                          <app-length [text]="v.text" />
+                        } @else {
+                          <table>
+                            <thead>
+                              <tr>
+                                @for (c of v.columns; track $index) {
+                                  <th scope="col">{{ c }}</th>
+                                }
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (row of v.rows; track $index) {
+                                <tr>
+                                  @for (c of row; track $index) {
+                                    <td><app-length [text]="c.text" /></td>
+                                  }
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        }
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              }
+            </section>
+            @if (assembly().rows.length || health.showDrafts()) {
+              <section class="assembly card" aria-labelledby="asm-h">
+                <h2 id="asm-h" class="display">How it goes together</h2>
+                <app-draft-section [sample]="true">
+                  <ng-template>
+                    <div class="exploded" role="img" aria-label="Exploded view of the parts (a sample)">Exploded view</div>
+                  </ng-template>
+                </app-draft-section>
+                @if (assembly().sample) {
+                  <span class="chip chip-shop sample-tag" role="note" aria-label="Sample data">Sample</span>
+                }
+                <ul class="letters">
+                  @for (row of assembly().rows; track row.letter) {
+                    <li>
+                      <span class="letter type-dimension">{{ row.letter }}</span>
+                      <span class="what">
+                        {{ row.name }} × {{ row.count }}
+                        @if (row.text) {
+                          <span class="sentence">{{ row.text }}
+                            @if (assembly().noteSample) {
+                              <span class="chip chip-shop" role="note" aria-label="Sample data">Sample</span>
+                            }
+                          </span>
+                        }
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
         }
       </div>
       <div class="column">

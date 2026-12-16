@@ -14,6 +14,7 @@ import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
 import snappedJson from '../../../testing/fixtures/tote-wall-gap-snapped.json';
 import invalidJson from '../../../testing/fixtures/tote-wall-lip-invalid.json';
 import overHeightJson from '../../../testing/fixtures/tote-wall-over-height.json';
+import { HealthService } from '../../core/health.service';
 import { PlanSettings } from '../../settings/plan-settings';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { PlanPage, SETTLE_MS } from './plan';
@@ -24,11 +25,14 @@ const plans = plansJson as unknown as PlanSummary[];
 const message = 'The model is taking a break. Try again in a moment.';
 
 describe('PlanPage', () => {
+  /** CR-10: UAT (drafts show) or production. Production unless a test says otherwise. */
+  const env = { drafts: false };
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
   let el: HTMLElement;
 
   beforeEach(() => {
+    env.drafts = false;
     // jsdom has none. The viewer never counts as on screen, so nothing is drawn here.
     vi.stubGlobal(
       'IntersectionObserver',
@@ -49,6 +53,7 @@ describe('PlanPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: ':planId', component: PlanPage }]),
+        { provide: HealthService, useValue: { showDrafts: () => env.drafts } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -362,6 +367,32 @@ describe('PlanPage', () => {
       expect(el.querySelector('app-plan-figures')!.classList).toContain('stale'); // its sizes are the old build's too
     });
 
+    it('CR10_AC7 an invalid answer keeps At a glance and Dimensions showing the last working design, faded', () => {
+      const before = clean(el.querySelector('.glance')!);
+      const sizes = clean(el.querySelector('.dims')!);
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), invalid);
+
+      expect(clean(el.querySelector('.glance')!)).toBe(before);
+      expect(clean(el.querySelector('.dims')!)).toBe(sizes);
+      for (const part of ['.glance dl', '.dims', 'app-plan-figures']) expect(el.querySelector(part)!.closest('.stale, .glance.stale, .dims.stale') ?? el.querySelector(part + '.stale')).not.toBeNull();
+    });
+
+    it('CR10_AC7 an invalid answer keeps At a glance and Dimensions on the last working design, faded', () => {
+      const glance = clean(el.querySelector('.glance')!);
+      const dims = clean(el.querySelector('.dims')!);
+      expect(el.querySelector('.glance.stale, .dims.stale')).toBeNull();
+      type(gap, '1');
+      wait(SETTLE_MS);
+      reply(http.expectOne(configure), invalid);
+
+      expect(clean(el.querySelector('.glance')!)).toBe(glance);
+      expect(clean(el.querySelector('.dims')!)).toBe(dims);
+      expect(el.querySelector('.glance')!.classList).toContain('stale');
+      expect(el.querySelector('.dims')!.classList).toContain('stale');
+    });
+
     it('ST03_Req5 an ok answer with no parts is no model either: the last one stays, dimmed', () => {
       type(gap, '1');
       wait(SETTLE_MS);
@@ -585,6 +616,146 @@ describe('PlanPage', () => {
       }
       expect(url()).toBe('/tote-wall?bays=2');
       expect(history.length).toBe(entries);
+    });
+  });
+
+  describe('CR-10 the top of the page: steps, at a glance, dimensions, how it goes together', () => {
+    // The 0.5.0 engine's fields, added to the recorded answer: a letter per kind of cut part, step captions and a board layout.
+    const letterOf = new Map<string, string>();
+    for (const p of build.parts) if (p.role === 'cut' && !letterOf.has(p.partNumber)) letterOf.set(p.partNumber, 'ABCDEFGH'[letterOf.size]);
+    const lettered: ConfigureResponse = {
+      ...build,
+      parts: build.parts.map((p) => (p.role === 'cut' ? { ...p, letter: letterOf.get(p.partNumber) } : p)),
+      steps: build.steps.map((s) => ({ ...s, caption: 'Words.' })),
+    };
+    const drawable = lettered; // captions on every step, and the recorded answer already has a board layout
+    const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
+    const cellsOf = () => texts('.glance .cell dt');
+    const cell = (key: string) => [...el.querySelectorAll('.glance .cell')].find((c) => clean(c.querySelector('dt')!).toLowerCase() === key);
+
+    it('CR10_AC1 UAT: the top row, kicker, lead, At a glance, Dimensions and How it goes together show in the board order, samples tagged', async () => {
+      env.drafts = true;
+      await open('/tote-wall');
+      answer('tote-wall', detail, build);
+
+      expect(texts('.steps li').map((t) => t.replace(/^\d/, ''))).toEqual(['Plan', '', 'Build']);
+      expect(el.querySelector('.steps [aria-current="step"]')).not.toBeNull();
+      expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Garage and home'); // PP-D3: the list's own words
+      expect(clean(el.querySelector('.lead')!)).toBe(plans[0].summary);
+      expect([...el.querySelectorAll('button')].map(clean)).not.toContain('Save');
+      const order = ['a.back', '.steps', '.kicker', 'h1', '.glance', '.dimensions', '.assembly'].map((s) => el.querySelector(s)!);
+      order.slice(1).forEach((next, i) => {
+        expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
+      });
+      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people', 'cost']);
+      expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(2); // People and Cost are samples
+      expect(cell('time')!.querySelector('[role="note"]')).toBeNull();
+      expect(el.querySelector('.assembly [role="note"]')).not.toBeNull(); // the exploded still and the letters are drafts
+      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D']); // no letters in the answer yet: the sample's
+    });
+
+    it('CR10_AC2 production: Size is the extent, Time and Skill the plan their own, and no People or Cost cell', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+
+      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill']);
+      const e = build.extent!;
+      expect(clean(cell('size')!.querySelector('.value')!)).toBe(`${e.widthText} × ${e.heightText} × ${e.depthText}`);
+      expect(clean(cell('time')!.querySelector('.value')!)).toBe(detail.time);
+      expect(clean(cell('skill')!.querySelector('.value')!)).toBe(detail.skillText);
+      expect(clean(cell('holds')!.querySelector('.value')!)).toBe('20 Totes');
+      expect(el.querySelector('.glance [role="note"], .exploded')).toBeNull();
+    });
+
+    it('CR10_Req3 a glance fact from the server replaces the plan-detail cell with its key and adds the others', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, {
+        ...build,
+        glance: [{ key: 'skill', value: 'Beginner+', note: 'A note.' }, { key: 'people', value: '2' }],
+      } as ConfigureResponse);
+
+      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people']);
+      expect(texts('.glance .cell').map((t) => t.replace(/\s/g, ''))).toContain('skillBeginner+Anote.');
+      expect(el.querySelector('.glance [role="note"]')).toBeNull();
+    });
+
+    it('CR10_AC3 with letters, How it goes together lists each cut letter once, in order, with name and count, and no reference part', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, lettered);
+
+      const counts = new Map<string, number>();
+      for (const p of lettered.parts) if (p.letter) counts.set(p.letter, (counts.get(p.letter) ?? 0) + 1);
+      const first = (letter: string) => lettered.parts.find((p) => p.letter === letter)!.name;
+      expect(texts('.assembly .letter')).toEqual([...counts.keys()].sort());
+      expect(texts('.assembly .what')).toEqual([...counts.keys()].sort().map((l) => `${first(l)} × ${counts.get(l)}`));
+      expect(el.querySelector('.assembly')!.textContent).not.toContain('Greenmade'); // the tote is a reference part
+    });
+
+    it('CR10_AC3 two-letter names sort after single letters', async () => {
+      await open('/tote-wall');
+      let n = 0;
+      answer('tote-wall', detail, { ...lettered, parts: lettered.parts.map((p) => (p.letter ? { ...p, letter: n++ ? p.letter : 'AA' } : p)) });
+
+      expect(texts('.assembly .letter').at(-1)).toBe('AA');
+    });
+
+    it('CR10_AC4 UAT: Start building opens the build guide with the plan page\'s own query', async () => {
+      env.drafts = true;
+      await open('/tote-wall?bays=3');
+      http.expectOne('/api/v1/plans/tote-wall').flush(detail);
+      http.expectOne('/api/v1/plans/tote-wall/configure').flush({ ...build, inputs: { ...build.inputs, bays: '3' } });
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+
+      const hrefs = [...el.querySelectorAll('a.start, .steps a')].map((a) => a.getAttribute('href'));
+      expect(hrefs).toEqual(['/tote-wall/build?bays=3', '/tote-wall/build?bays=3', '/tote-wall/build?bays=3']);
+      expect(TestBed.inject(Location).path()).toBe('/tote-wall?bays=3');
+    });
+
+    it('CR10_AC5 production: no Build link and no Start building until the answer has step captions and a board layout', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, build); // no step captions
+      expect(el.querySelector('.steps, a.start')).toBeNull();
+    });
+
+    it('CR10_AC5 production: with captions and a board layout the Build step and Start building show, and nothing needs a draft', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, drawable);
+      expect(el.querySelector('.steps a')!.getAttribute('href')).toBe('/tote-wall/build');
+      expect(el.querySelector('a.start')!.textContent).toContain('Start building');
+    });
+
+    it('CR10_AC5 production: a board layout alone is not enough', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, { ...drawable, boardLayout: [] });
+      expect(el.querySelector('.steps, a.start')).toBeNull();
+    });
+
+    it('CR10_AC6 Dimensions lists every summary item in the response order, with the summary line\'s text', async () => {
+      await open('/tote-wall');
+      answer('tote-wall');
+
+      const items = [...el.querySelectorAll('.dims > div')];
+      expect(items.map((i) => clean(i.querySelector('dt')!))).toEqual(build.summary.map((v) => v.label));
+      build.summary.forEach((v, i) => {
+        if (v.kind === 'single') expect(clean(items[i].querySelector('dd')!)).toBe(v.text);
+        else expect(items[i].querySelectorAll('tbody tr')).toHaveLength(v.rows.length);
+      });
+      // The summary line's own text, for the same singles.
+      const line = clean(el.querySelector('.summary')!);
+      for (const v of build.summary.filter((x) => x.kind === 'single')) expect(line).toContain(v.text);
+    });
+
+    it('CR10_Req6 a made-up plan gets every section with no front-end change', async () => {
+      const madeUp: PlanSummary = { ...plans[0], id: 'made-up', name: 'Made-up Shelf', category: 'Storage', summary: 'A shelf.', area: 'workshop' };
+      await open('/made-up', [madeUp]);
+      answer('made-up', { ...detail, ...madeUp, inputs: [detail.inputs[0]], showcase: [] }, lettered);
+
+      expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Workshop');
+      expect(el.querySelector('.glance')).not.toBeNull();
+      expect(el.querySelector('.dimensions')).not.toBeNull();
+      expect(el.querySelector('.assembly')).not.toBeNull();
     });
   });
 });
