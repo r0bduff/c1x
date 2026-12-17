@@ -51,6 +51,7 @@ export default {
   ],
   visualQA: [
     'Draft 2 after Robert\'s review: tilted charger shelf, no lower shelf, 1 1/2" tool slots, new tool models.',
+    'Steps 3 to 5 show the plywood flat: the sheet cut across into strips, the strips cut to length, the cleat strip ripped at 45 degrees.',
     'Cuts made simpler: plain rectangular sides, shelf lines from two measured marks, both cleats from one bevel rip, the lip from a 1x2; slot and side marks drawn on their steps.',
     'Overlap, floating-part and stock checks pass in every size; all 17 steps and both views rendered and looked at.',
     'Ran the page with every control pressed in desktop and phone layouts: no script errors, every label inside the frame.',
@@ -96,8 +97,26 @@ export function plan(input) {
     ['D', 'SD-01', 'Side, left', 1, H, D], ['E', 'SD-02', 'Side, right', 1, H, D], ['F', 'CS-01', 'Charger shelf', 1, iw, s],
     ['G', 'CL-01', 'Cleat', 2, dn(W), cw], ['H', 'SP-01', 'Bottom spacer', 1, dn(W), cw], ['J', 'LP-01', 'Charger lip (1x2)', 1, iw, LIP],
   ];
+  // Sheet layout (4 x 8, 1/8" kerf): cut the sheet across into strips, then each strip to length.
+  // Each piece is [letter, name, along the 48" width, across (the strip it sits in)]; first fit, biggest first.
+  const pieces = [
+    ['C', 'Backer', iw, H], ['A', 'Slotted bottom', iw, dv], ['B', 'Top shelf', iw, dv], ['F', 'Charger shelf', iw, s],
+    ['D', 'Side, left', D, H], ['E', 'Side, right', D, H], ['G', 'Cleat strip (both cleats)', dn(W), 6.5], ['H', 'Bottom spacer', dn(W), cw],
+  ];
+  const KERF = 0.125, strips = [];
+  for (const [letter, name, a, b] of pieces) {
+      // a piece joins an open strip only if it is exactly that strip's width, so a strip needs only crosscuts
+    let home = null;
+    for (const st of strips) for (const [len, wid] of [[a, b], [b, a]]) {
+      if (!home && Math.abs(wid - st.w) < 1 / 32 && st.used + len + KERF <= 48 + 1e-9) home = [st, len, wid];
+    }
+    if (home) { const [st, len, wid] = home; st.pieces.push({ letter, name, len, wid }); st.used += len + KERF; continue; }
+    const [len, wid] = a >= b ? [a, b] : [b, a];
+    strips.push({ w: wid, used: len + KERF, pieces: [{ letter, name, len, wid }] });
+  }
+  const sheetUsed = strips.reduce((x, st) => x + st.w + KERF, 0);
   const area = Math.ceil((cutRows.filter((r) => r[0] !== 'J').reduce((a, r) => a + r[3] * r[4] * r[5], 0) / 144) * 10 - 1e-9) / 10;
-  return { S, P, D, C, G, kit, pL, pW, pH, t, W, iw, dv, s, ybk, yt, H, top, studs, spacing, chargers, spare, room, val, per, hardware, cutRows, area };
+  return { S, P, D, C, G, kit, pL, pW, pH, t, W, iw, dv, s, ybk, yt, H, top, studs, spacing, chargers, spare, room, val, per, hardware, cutRows, area, strips, sheetUsed };
 }
 
 // a rounded rectangle as a polygon (a, b are the profile plane's two axes)
@@ -125,7 +144,7 @@ export function generate(input) {
     pts.push([cx - r, zf]);
   }
   pts.push([t, zf]);
-  parts.push(part({ id: 'bottom', name: 'Slotted bottom', ...ply('A', 'BT-01', 'Slotted bottom', [iw, dv]), min: [t, y0, zb], size: [iw, t, dv], shape: 'profile', profile: { plane: 'xz', points: pts }, step: 8, explode: [0, -6, 10], cutNote: `${S} slots, ${cut(SLOT_W)} wide, ${cut(SLOT_D)} deep` }));
+  parts.push(part({ id: 'bottom', name: 'Slotted bottom', ...ply('A', 'BT-01', 'Slotted bottom', [iw, dv]), min: [t, y0, zb], size: [iw, t, dv], shape: 'profile', profile: { plane: 'xz', points: pts }, step: 8, explode: [0, -6, 10], cutNote: `Cut as a rectangle, then ${S} slots ${cut(SLOT_W)} wide and ${cut(SLOT_D)} deep (step 6)` }));
 
   // D, E: plain rectangular sides; cord hole in the left side behind the charger shelf
   const holeY = ybk + t * cos + 1.75, holeZ = t + 2.25;
@@ -313,7 +332,7 @@ function tool(parts, kind, k, cx, zc, yr) {
 /* ---------- steps, facts, notes ---------- */
 
 function steps(q, parts) {
-  const { S, P, D, C, G, t, W, iw, dv, s, ybk, yt, H, top, studs, spacing, per, pL, pH } = q;
+  const { S, P, D, C, G, t, W, iw, dv, s, ybk, yt, H, top, studs, spacing, per, pL, pH, strips, sheetUsed } = q;
   const ids = (re) => parts.filter((p) => re.test(p.id)).map((p) => p.id);
   const rack = ids(/^(bottom|charger-shelf|lip|top-shelf|side-(left|right)|backer|unit-cleat|spacer)$/);
   const gear = parts.filter((p) => p.kind === 'gear').map((p) => p.id);
@@ -321,6 +340,46 @@ function steps(q, parts) {
   const front = [0.55, 0.32, 1], back = [0.8, 0.45, -0.75];
   const F = (code, qty) => ({ code, qty });
   const box = (k) => [F('wood-glue', null), F('wood-screw-1-5-8in', per[k])];
+  // steps 3 to 5: the plywood laid flat on the floor, apart from the build (x along the sheet's 8 ft, z across its 4 ft)
+  const z0 = 40, gx = 0.6, gz = 0.6, lay = (o) => part({ kind: 'context', mat: 'ply', ...o });
+  const sheetLay = [], partLay = [], stripDims = [], partLabels = [];
+  let x = 0;
+  strips.forEach((st, i) => {
+    sheetLay.push(lay({ id: `lay-strip-${i}`, name: 'Strip', min: [x, 0, z0], size: [st.w, t, 48] }));
+    stripDims.push({ a: [x, t, z0 + 48], b: [x + st.w, t, z0 + 48], off: [0, 0, 3 + (i % 2) * 3.5] });
+    let z = z0;
+    st.pieces.forEach((pc, j) => {
+      partLay.push(lay({ id: `lay-part-${i}-${j}`, name: pc.name, min: [x, 0, z], size: [st.w, t, pc.len] }));
+      partLabels.push({ text: pc.letter, at: [x + st.w / 2, t + 0.1, z + pc.len / 2] });
+      z += pc.len;
+      z += gz;
+    });
+    if (z - z0 < 48) partLay.push(lay({ id: `lay-waste-${i}`, name: 'Offcut', mat: 'ghostWood', min: [x, 0, z], size: [st.w, t, Math.max(0.1, z0 + 48 + gz * (st.pieces.length - 1) - z)] }));
+    x += st.w + gx;
+  });
+  if (sheetUsed < 96) sheetLay.push(lay({ id: 'lay-offcut', name: 'Offcut', mat: 'ghostWood', min: [x, 0, z0], size: [96 - sheetUsed, t, 48] }));
+  // step 5: the cleat strip seen end-on with its 45 degree rip, and the 1x2 for the lip
+  const Lc = dn(W), cz = z0, half = 3.5, gap = 0.8;
+  const cleatLay = [
+    lay({ id: 'lay-cleat-1', name: 'Cleat', min: [0, 0, cz], size: [Lc, t, half], shape: 'profile', profile: { plane: 'zy', points: [[cz, 0], [cz + half - t, 0], [cz + half, t], [cz, t]] } }),
+    lay({ id: 'lay-cleat-2', name: 'Cleat', min: [0, 0, cz + half - t + gap], size: [Lc, t, 6.5 - half + t], shape: 'profile', profile: { plane: 'zy', points: [[cz + half - t + gap, 0], [cz + 6.5 + gap, 0], [cz + 6.5 + gap, t], [cz + half + gap, t]] } }),
+    lay({ id: 'lay-lip', name: 'Charger lip', mat: 'pine', min: [0, 0, cz + 6.5 + gap + 3], size: [iw, 0.75, LIP] }),
+  ];
+  const cleatDims = [{ a: [0, t, cz], b: [0, t, cz + half], off: [-2.5, 0, 0], label: '3 1/2"' }, { a: [0, 0.75, cz + 9.5 + gap + LIP], b: [iw, 0.75, cz + 9.5 + gap + LIP], off: [0, 0, 2.5] }];
+  const cleatLabels = [{ text: 'G', at: [Lc / 2, t + 0.1, cz + 1.6] }, { text: 'G', at: [Lc / 2, t + 0.1, cz + half + gap + 1.4] }, { text: 'J (1x2)', at: [iw * 0.2, 0.85, cz + 9.5 + gap + LIP / 2] }];
+  const stripList = strips.map((st) => cut(st.w)).join(', ');
+  const stripWords = strips.map((st) => {
+    const by = new Map();
+    for (const pc of st.pieces) { const k = cut(pc.len); by.set(k, [...(by.get(k) ?? []), pc]); }
+    const NOUN = { A: 'bottom', B: 'top shelf', C: 'backer', D: 'side', E: 'side', F: 'charger shelf', G: 'cleat strip', H: 'spacer' };
+    const parts2 = [...by].map(([len, list]) => {
+      const L = list.map((pc) => pc.letter);
+      const both = L.includes('D') && L.includes('E');
+      const named = both ? [`both sides (D, E)`, ...list.filter((pc) => pc.letter !== 'D' && pc.letter !== 'E').map((pc) => `the ${NOUN[pc.letter]} (${pc.letter})`)] : list.map((pc) => `the ${NOUN[pc.letter]} (${pc.letter})`);
+      return `${named.join(' and ')} at ${len}`;
+    });
+    return `the ${cut(st.w)} strip into ${parts2.join(', ')}`;
+  });
   const tan = Math.tan((TILT * Math.PI) / 180);
   const backUp = ybk - y0 + t * tan, frontUp = ybk - y0 - (D - t) * tan, topUp = yt - y0;
   const holeUp = ybk + t * cos + 1.75 - y0;
@@ -346,9 +405,9 @@ function steps(q, parts) {
   const st = [
     { n: 1, phase: 'Prepare', title: 'Check your tools', works: ids(/^tool-0-/), text: `Each tool hangs through a ${cut(SLOT_W)} slot: the handle drops in and the head or battery foot rests on the bottom. Check every handle is under ${cut(SLOT_W - 0.25)} across and the foot at least ${cut(2.5)} wide.`, check: `Is one battery pack taller than ${cut(pH)} or longer than ${cut(pL)}? Pick the closest kit on the plan before you cut.` },
     { n: 2, phase: 'Prepare', title: 'Find the studs', works: ids(/^stud-/), text: `Find each stud where the rack will hang and mark its centre. The plan expects them ${cut(spacing)} apart, the first ${cut(studs[0])} in from the rack's left end. Leave about 13" of clear wall below the rack for the hanging tools.`, check: `Do your marks match the plan's ${sc} studs? If not, change the first stud distance on the plan before you cut.` },
-    { n: 3, phase: 'Cut', title: 'Cut the panels', works: ['bottom', 'top-shelf', 'charger-shelf', 'backer'], text: `Cut the slotted bottom (A) and top shelf (B) at ${cut(iw)} by ${cut(dv)}, the charger shelf (F) at ${cut(iw)} by ${cut(s)}, and the backer (C) at ${cut(iw)} by ${cut(H)}.`, caution: 'A full sheet is heavy. Break it down on the floor with a circular saw and a straight edge first.' },
-    { n: 4, phase: 'Cut', title: 'Cut the sides', works: ['side-left', 'side-right'], text: `Cut both sides (D, E) at ${cut(H)} by ${cut(D)}.` },
-    { n: 5, phase: 'Cut', title: 'Rip the strips', works: ['unit-cleat', 'wall-cleat', 'spacer', 'lip'], view: back, text: `Rip one strip 6 1/2" wide and ${cut(dn(W))} long for the two cleats (G). Mark ${cut(cw)} in from one edge, tilt the saw blade to 45 degrees and rip along the mark: the two halves are both cleats, each with one sloped edge. Rip the spacer (H) ${cut(cw)} wide and the same length. Cut the lip (J) from a 1x2, ${cut(iw)} long.`, check: 'Lay the two cleats sloped edge to sloped edge: they should fit back together into the flat strip.', caution: 'Bevel rip: use the fence and a push stick, or a circular saw with a rip guide. Keep hands clear of the blade line.' },
+    { n: 3, phase: 'Cut', title: 'Cut the sheet into strips', works: [], solo: true, view: [0.05, 1, 0.55], layout: sheetLay, dims: stripDims, text: `Lay the plywood on the floor across a few 2x4s, good face down so the saw's splinters land on the back. Starting at one end, cut the sheet across its 4 ft width into ${strips.length} strips: ${stripList}. Measure each one from the fresh edge and saw on the waste side of your line.${sheetUsed <= 48 + 1e-9 ? ' Everything fits on a 4 x 4 half sheet.' : ''}`, check: 'Each strip measures the same at both ends.', caution: 'Use a straight edge clamped to the sheet as a saw guide. Many stores will make these cuts for you if you bring the list.' },
+    { n: 4, phase: 'Cut', title: 'Cut the strips into parts', works: [], solo: true, view: [0.05, 1, 0.55], layout: partLay, labels: partLabels, text: `Cut each strip square to length: ${stripWords.join('; ')}. Pencil each part's letter on it. The bottom (A) stays a plain rectangle for now: its slots come in step 6.`, check: 'Parts cut from the same strip are exactly the same width.' },
+    { n: 5, phase: 'Cut', title: 'Rip the cleats, cut the lip', works: [], solo: true, view: [-0.75, 0.55, 0.6], layout: cleatLay, dims: cleatDims, labels: cleatLabels, text: `On the 6 1/2" cleat strip (G), mark 3 1/2" in from one edge. Tilt the saw blade to 45 degrees and rip along the mark: the two halves are both cleats, each with one sloped edge. Cut the lip (J) from a 1x2, ${cut(iw)} long.`, check: 'Lay the two cleats sloped edge to sloped edge: they should fit back together into the flat strip.', caution: 'Bevel rip: use the fence and a push stick, or a circular saw with a rip guide. Keep hands clear of the blade line.' },
     { n: 6, phase: 'Shape', title: 'Cut the tool slots', works: ['bottom'], solo: true, view: [0.12, 1, 0.75], dims: slotDims, lines: slotLines, text: `Draw each slot's centre line square in from the front edge of the bottom (A): the first ${cut(P / 2)} from the left end, then every ${cut(P)}. Mark each line ${cut(SLOT_D - SLOT_W / 2)} in from the front edge and drill a 1 1/2" hole centred on that mark, with scrap clamped underneath so the bit doesn't splinter the back face. Draw two lines from the front edge to the sides of each hole, ${cut(SLOT_W / 2)} either side of the centre line, and cut along them with a jigsaw. The waste drops out.`, check: `Each slot is ${cut(SLOT_W)} wide and ${cut(SLOT_D)} deep from the front edge, with a round end.` },
     { n: 7, phase: 'Shape', title: 'Mark the sides', works: ['side-left', 'side-right'], solo: true, view: [-0.95, 0.4, 0.75], dims: sideDims, lines: sideLines, text: `The sides (D, E) are mirror images, so lay them inside face up with their back edges together before you mark. On each, measure up from the bottom edge: ${cut(backUp)} at the back edge and ${cut(frontUp)} at the front edge. Join the two marks with a straight edge: the charger shelf's underside sits on this line. Draw the top shelf line straight across, ${cut(topUp)} up. Drill a 1 1/2" cord hole through the left side (D), centred ${cut(holeUp)} up from the bottom and ${cut(2.25)} from the back edge.`, check: 'Hold the sides face to face: the lines should match exactly.' },
     { n: 8, phase: 'Box', title: 'Fix the bottom', fasteners: box(8), text: `Stand the sides on their back edges. Glue the slotted bottom (A) between them, flush at the bottom and front, ${cut(t)} in from the back for the backer, and screw through each side with ${n(dv)} screws (${per[8]} in all).` },
