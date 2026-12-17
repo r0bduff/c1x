@@ -5,10 +5,12 @@
 import { part } from '../lib/c1x-core.js';
 
 // Pack sizes (PW-D8): L front to back, W across, H tall.
+// Every tool on the wall wears C1X orange (#F47A3C, brand token), whatever the kit (Robert, 2026-12-17).
+const C1X_ORANGE = 0xf47a3c;
 export const KITS = {
-  red: { label: 'Red 18V kit', body: 0xb3262b, pack: { L: 4.8, W: 3.1, H: 3.0 } },
-  yellow: { label: 'Yellow 20V kit', body: 0xe8b21a, pack: { L: 4.5, W: 3.0, H: 2.9 } },
-  teal: { label: 'Teal 18V kit', body: 0x14857f, pack: { L: 5.0, W: 3.0, H: 3.0 } },
+  red: { label: 'Red 18V kit', body: C1X_ORANGE, pack: { L: 4.8, W: 3.1, H: 3.0 } },
+  yellow: { label: 'Yellow 20V kit', body: C1X_ORANGE, pack: { L: 4.5, W: 3.0, H: 2.9 } },
+  teal: { label: 'Teal 18V kit', body: C1X_ORANGE, pack: { L: 5.0, W: 3.0, H: 3.0 } },
 };
 
 const T = 23 / 32;
