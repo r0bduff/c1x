@@ -3,11 +3,11 @@
   "plan": "file-cabinet-workbench@1",
   "notes": [
     "All lengths in decimal inches. Every case is proposed: recomputed on 2026-12-17 at the stocks' thicknesses (3/4 plywood 23/32 = 0.71875, 3/4 MDF 0.75, laminate 1/16 nominal) with the rounding rule in FC-D26, from the formulas in decisions.md, then checked by hand against the 2026-12-15 concept model run. Robert confirms at review.",
-    "Sizes the builder cuts sit on the 1/16 grid (FC-D26): the box width and side height round up, the strip rounds down, so a cut part is never smaller than the room it needs and never proud. counterHeight and sawShelfSurface are exact sums of real thicknesses and can land between sixteenths (37 1/32 at the default); the page shows them to the nearest 1/16 (PE-D5).",
+    "Sizes the builder cuts sit on the 1/16 grid (FC-D26): the box width and side height round up, the strip rounds down, so a cut part is never smaller than the room it needs and never proud. counterHeight and sawShelfSurface are the exact sums of real thicknesses rounded up to the next 1/16 (37 1/32 becomes 37 1/16 at the default, FC-D51); the model's positions stay exact.",
     "Inputs not listed take their defaults (ST-01 Req 4). cutList: one entry per part number, role cut; length, width and thickness are the blank's own sizes, longest first (for a sheet part, length is the longer face side). reference: role reference parts, counted by group (one cabinet, one saw, one vac).",
     "overallDepth includes the 1x2 front trim in front of the box (cabinet depth + trim thickness); overallLength includes each unit's two end trims. counterHeight is floor to the top of the laminate. sawShelfSurface is floor to the top of the saw shelf laminate.",
     "steps: titles in order (ST-02 Req 1). hardware: the build's totals by code, each the sum of its steps' counts (ST-02 Req 4, FC-D29, FC-D30); wood glue counts once per build (FC-D37). stepDetails (FC-GC-01 only): phase, caption, check, caution, people (only when 2) and the step's own hardware, in step order.",
-    "validation: one message per code and input key, with the letters of the parts it names (ST-01 Req 5). Cabinets per unit runs to 7, so too many cabinets for an 8 ft sheet or 8 ft lumber is refused (FC-D47, FC-GC-10); SAW_SHELF_TOO_LOW still cannot fire inside the ranges and is proven by a unit test on its check (FC-D36). An invalid case lists no parts. notices: inputs the engine changed (kind clamped or snapped) with the value it used.",
+    "validation: one message per code and input key, with the letters of the parts it names (ST-01 Req 5). Cabinets per unit runs to 7, so a box longer than an 8 ft sheet or 8 ft lumber is refused (FC-D47, FC-GC-11); a laminate top or front trim past 8 ft comes in two halves instead (FC-D49, FC-GC-10); SAW_SHELF_TOO_LOW still cannot fire inside the ranges and is proven by a unit test on its check (FC-D36). An invalid case lists no parts. notices: inputs the engine changed (kind clamped or snapped) with the value it used.",
     "Sheet and board counts to buy are not here: EP-Cut-Optimizer computes them from these parts. No load limit: no C1X plan states one (PRODUCT-RULES 21)."
   ],
   "cases": [
@@ -31,7 +31,7 @@
         "unitWidth": 48.25,
         "overallLength": 128,
         "overallDepth": 24.6875,
-        "counterHeight": 37.03125,
+        "counterHeight": 37.0625,
         "cabinetCount": 6,
         "sawShelfSurface": 33.25,
         "cutList": [
@@ -218,6 +218,7 @@
           "Cut the trim",
           "Build the base frame",
           "Screw in the feet",
+          "Drill the pocket holes",
           "Mark the strip lines",
           "Join the sides to the bottom",
           "Set in the strips",
@@ -240,11 +241,12 @@
         "hardware": {
           "brad-1-1-4in": 35,
           "contact-cement": 1,
+          "pocket-screw-1-1-4in": 72,
           "saw-bolt": 4,
           "wall-screw": 64,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 36,
-          "wood-screw-1-5-8in": 82,
+          "wood-screw-1-5-8in": 10,
           "wood-screw-2in": 34
         },
         "stepDetails": [
@@ -307,31 +309,36 @@
           },
           {
             "phase": "Box",
+            "caption": "Set the pocket hole jig for 3/4\" stock and drill 5 along each end of the bottom (B) on its underside, 5 along the top edge of each side (A) on its inside face and two at each end of every strip (D) on one face.",
+            "check": "Lay the parts out. Every hole should be on a face the base, the top or a cabinet will hide."
+          },
+          {
+            "phase": "Box",
             "caption": "Square a line across the inside face of the bottom (B) at 15 1/8\" and 31\" from its left end, and of the top (C) at 15 7/8\" and 31 11/16\". Each line is a strip's left face."
           },
           {
             "phase": "Box",
-            "caption": "Work with the box lying on its back. Glue and screw a side (A) over each end of the bottom (B), flush at the bottom, front and back, with 5 screws 1 5/8\" long per side.",
+            "caption": "Work with the box lying on its back. Glue each end of the bottom (B) to the inside face of a side (A), flush at the bottom, front and back, and drive 5 pocket screws 1 1/4\" long into each side.",
             "check": "Hold a framing square in each corner. Each side should be square to the bottom.",
             "hardware": {
-              "wood-glue": 1,
-              "wood-screw-1-5-8in": 10
+              "pocket-screw-1-1-4in": 10,
+              "wood-glue": 1
             }
           },
           {
             "phase": "Box",
-            "caption": "Glue a strip (D) on edge at each line, one flush with the front and one flush with the back. Drive two 1 5/8\" screws through the bottom into each strip, heads countersunk flush.",
+            "caption": "Glue a strip (D) on edge at each line, one flush with the front and one flush with the back, its pocket holes facing the same way. Drive two pocket screws 1 1/4\" long through each strip into the bottom.",
             "check": "Hold a square against each strip. It should stand square to the bottom.",
             "hardware": {
-              "wood-screw-1-5-8in": 8
+              "pocket-screw-1-1-4in": 8
             }
           },
           {
             "phase": "Box",
-            "caption": "Glue the top edges of the sides and strips and set the top (C) on them, flush all round. Screw through the top into each side and strip, spaced as on the bottom.",
+            "caption": "Glue the top edges of the sides and strips and set the top (C) on them, flush all round. Drive pocket screws through every hole in the sides and strips into the top.",
             "check": "Measure both diagonals of the front. They should match within 1/16\".",
             "hardware": {
-              "wood-screw-1-5-8in": 18
+              "pocket-screw-1-1-4in": 18
             }
           },
           {
@@ -380,13 +387,13 @@
           },
           {
             "phase": "Second unit",
-            "caption": "Build the second unit the same way, steps 10 to 21, with another 3 cabinets.",
+            "caption": "Build the second unit the same way, steps 10 to 22, with another 3 cabinets.",
             "people": 2,
             "hardware": {
               "brad-1-1-4in": 15,
+              "pocket-screw-1-1-4in": 36,
               "wall-screw": 32,
               "wood-screw-1-1-4in": 18,
-              "wood-screw-1-5-8in": 36,
               "wood-screw-2in": 12
             }
           },
@@ -459,7 +466,7 @@
         "unitWidth": 48.25,
         "overallLength": 49.75,
         "overallDepth": 24.6875,
-        "counterHeight": 37.03125,
+        "counterHeight": 37.0625,
         "cabinetCount": 3,
         "cutList": [
           {
@@ -592,6 +599,7 @@
           "Cut the trim",
           "Build the base frame",
           "Screw in the feet",
+          "Drill the pocket holes",
           "Mark the strip lines",
           "Join the sides to the bottom",
           "Set in the strips",
@@ -606,10 +614,10 @@
         "hardware": {
           "brad-1-1-4in": 15,
           "contact-cement": 1,
+          "pocket-screw-1-1-4in": 36,
           "wall-screw": 32,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 18,
-          "wood-screw-1-5-8in": 36,
           "wood-screw-2in": 12
         },
         "validation": [],
@@ -634,7 +642,7 @@
         "unitWidth": 32.4375,
         "overallLength": 33.9375,
         "overallDepth": 24.6875,
-        "counterHeight": 37.03125,
+        "counterHeight": 37.0625,
         "cabinetCount": 2,
         "cutList": [
           {
@@ -767,6 +775,7 @@
           "Cut the trim",
           "Build the base frame",
           "Screw in the feet",
+          "Drill the pocket holes",
           "Mark the strip lines",
           "Join the sides to the bottom",
           "Set in the strips",
@@ -781,10 +790,10 @@
         "hardware": {
           "brad-1-1-4in": 13,
           "contact-cement": 1,
+          "pocket-screw-1-1-4in": 28,
           "wall-screw": 28,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 14,
-          "wood-screw-1-5-8in": 28,
           "wood-screw-2in": 8
         },
         "validation": [],
@@ -796,28 +805,28 @@
       "status": "proposed",
       "tier": "edge",
       "source": "fcw.py recompute at 23/32 plywood, 2026-12-17 (FC-D26)",
-      "description": "Two units of three larger cabinets (15 1/2 x 26 1/2 x 28 1/2 in), no miter saw station. Each box is 49 3/4 in wide, wider than a 4 ft sheet, so the top, the MDF top and the laminate are cut with their length along the sheet's 8 ft side.",
+      "description": "One box of three larger cabinets (15 1/2 x 26 1/2 x 28 1/2 in). The box is 49 3/4 in wide, wider than a 4 ft sheet, so the top, the MDF top and the laminate are cut with their length along the sheet's 8 ft side.",
       "inputs": {
         "cabinetWidth": "15.5",
         "cabinetDepth": "26.5",
         "cabinetHeight": "28.5",
         "cabinetsPerUnit": "3",
-        "layout": "two-units"
+        "layout": "one-unit"
       },
       "expected": {
         "outcome": "ok",
         "unitWidth": 49.75,
-        "overallLength": 102.5,
+        "overallLength": 51.25,
         "overallDepth": 27.25,
-        "counterHeight": 38.03125,
-        "cabinetCount": 6,
+        "counterHeight": 38.0625,
+        "cabinetCount": 3,
         "cutList": [
           {
             "letter": "A",
             "partNumber": "S-01",
             "name": "Box side",
             "stock": "birch-plywood-3-4",
-            "qty": 4,
+            "qty": 2,
             "length": 29.5,
             "width": 26.5,
             "thickness": 0.71875
@@ -827,7 +836,7 @@
             "partNumber": "B-01",
             "name": "Box bottom",
             "stock": "birch-plywood-3-4",
-            "qty": 2,
+            "qty": 1,
             "length": 48.3125,
             "width": 26.5,
             "thickness": 0.71875
@@ -837,7 +846,7 @@
             "partNumber": "T-01",
             "name": "Box top",
             "stock": "birch-plywood-3-4",
-            "qty": 2,
+            "qty": 1,
             "length": 49.75,
             "width": 26.5,
             "thickness": 0.71875
@@ -847,7 +856,7 @@
             "partNumber": "P-01",
             "name": "Strip between cabinets",
             "stock": "birch-plywood-3-4",
-            "qty": 8,
+            "qty": 4,
             "length": 28.75,
             "width": 4,
             "thickness": 0.71875
@@ -857,7 +866,7 @@
             "partNumber": "LA-01",
             "name": "Laminate top",
             "stock": "laminate",
-            "qty": 2,
+            "qty": 1,
             "length": 51.25,
             "width": 27.25,
             "thickness": 0.0625
@@ -867,7 +876,7 @@
             "partNumber": "R-01",
             "name": "Base rail",
             "stock": "2x4",
-            "qty": 4,
+            "qty": 2,
             "length": 49.75,
             "width": 3.5,
             "thickness": 1.5
@@ -877,7 +886,7 @@
             "partNumber": "X-01",
             "name": "Cross piece",
             "stock": "2x4",
-            "qty": 8,
+            "qty": 4,
             "length": 20.5,
             "width": 3.5,
             "thickness": 1.5
@@ -887,7 +896,7 @@
             "partNumber": "F-01",
             "name": "Foot",
             "stock": "4x4",
-            "qty": 8,
+            "qty": 4,
             "length": 7,
             "width": 3.5,
             "thickness": 3.5
@@ -897,7 +906,7 @@
             "partNumber": "N-01",
             "name": "Front trim",
             "stock": "1x2",
-            "qty": 2,
+            "qty": 1,
             "length": 51.25,
             "width": 1.5,
             "thickness": 0.75
@@ -907,7 +916,7 @@
             "partNumber": "MD-01",
             "name": "MDF top",
             "stock": "mdf-3-4",
-            "qty": 2,
+            "qty": 1,
             "length": 49.75,
             "width": 26.5,
             "thickness": 0.75
@@ -917,7 +926,7 @@
             "partNumber": "N-03",
             "name": "End trim",
             "stock": "1x2",
-            "qty": 4,
+            "qty": 2,
             "length": 27.25,
             "width": 1.5,
             "thickness": 0.75
@@ -928,7 +937,7 @@
             "partNumber": "Q-01",
             "name": "File cabinet",
             "stock": "file-cabinet",
-            "qty": 6
+            "qty": 3
           }
         ],
         "steps": [
@@ -942,6 +951,7 @@
           "Cut the trim",
           "Build the base frame",
           "Screw in the feet",
+          "Drill the pocket holes",
           "Mark the strip lines",
           "Join the sides to the bottom",
           "Set in the strips",
@@ -951,17 +961,16 @@
           "Nail on the trim",
           "Glue down the laminate",
           "Trim the laminate flush",
-          "Slide in the cabinets",
-          "Build the second unit"
+          "Slide in the cabinets"
         ],
         "hardware": {
-          "brad-1-1-4in": 30,
+          "brad-1-1-4in": 15,
           "contact-cement": 1,
-          "wall-screw": 64,
+          "pocket-screw-1-1-4in": 36,
+          "wall-screw": 32,
           "wood-glue": 1,
-          "wood-screw-1-1-4in": 36,
-          "wood-screw-1-5-8in": 72,
-          "wood-screw-2in": 24
+          "wood-screw-1-1-4in": 18,
+          "wood-screw-2in": 12
         },
         "validation": [],
         "notices": []
@@ -987,7 +996,7 @@
         "unitWidth": 13.5625,
         "overallLength": 52.625,
         "overallDepth": 24.6875,
-        "counterHeight": 33.53125,
+        "counterHeight": 33.5625,
         "cabinetCount": 2,
         "sawShelfSurface": 31.5,
         "cutList": [
@@ -1164,6 +1173,7 @@
           "Cut the trim",
           "Build the base frame",
           "Screw in the feet",
+          "Drill the pocket holes",
           "Join the sides to the bottom",
           "Screw on the top",
           "Fix the box to the base",
@@ -1184,11 +1194,12 @@
         "hardware": {
           "brad-1-1-4in": 26,
           "contact-cement": 1,
+          "pocket-screw-1-1-4in": 40,
           "saw-bolt": 4,
           "wall-screw": 48,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 20,
-          "wood-screw-1-5-8in": 50,
+          "wood-screw-1-5-8in": 10,
           "wood-screw-2in": 18
         },
         "validation": [],
@@ -1216,7 +1227,7 @@
         "unitWidth": 90.625,
         "overallLength": 218.75,
         "overallDepth": 30.75,
-        "counterHeight": 42.53125,
+        "counterHeight": 42.5625,
         "cabinetCount": 14,
         "sawShelfSurface": 36.5,
         "cutList": [
@@ -1403,6 +1414,7 @@
           "Cut the trim",
           "Build the base frame",
           "Screw in the feet",
+          "Drill the pocket holes",
           "Mark the strip lines",
           "Join the sides to the bottom",
           "Set in the strips",
@@ -1425,11 +1437,12 @@
         "hardware": {
           "brad-1-1-4in": 51,
           "contact-cement": 1,
+          "pocket-screw-1-1-4in": 144,
           "saw-bolt": 4,
           "wall-screw": 96,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 60,
-          "wood-screw-1-5-8in": 156,
+          "wood-screw-1-5-8in": 12,
           "wood-screw-2in": 68
         },
         "validation": [],
@@ -1456,7 +1469,7 @@
         "unitWidth": 57.25,
         "overallLength": 146,
         "overallDepth": 24.6875,
-        "counterHeight": 37.03125,
+        "counterHeight": 37.0625,
         "cabinetCount": 6,
         "sawShelfSurface": 35,
         "cutList": [
@@ -1643,6 +1656,7 @@
           "Cut the trim",
           "Build the base frame",
           "Screw in the feet",
+          "Drill the pocket holes",
           "Mark the strip lines",
           "Join the sides to the bottom",
           "Set in the strips",
@@ -1665,11 +1679,12 @@
         "hardware": {
           "brad-1-1-4in": 37,
           "contact-cement": 1,
+          "pocket-screw-1-1-4in": 72,
           "saw-bolt": 4,
           "wall-screw": 64,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 40,
-          "wood-screw-1-5-8in": 82,
+          "wood-screw-1-5-8in": 10,
           "wood-screw-2in": 34
         },
         "validation": [],
@@ -1705,7 +1720,7 @@
         "unitWidth": 16.5625,
         "overallLength": 18.0625,
         "overallDepth": 24.6875,
-        "counterHeight": 37.03125,
+        "counterHeight": 37.0625,
         "cabinetCount": 1,
         "cutList": [
           {
@@ -1828,6 +1843,7 @@
           "Cut the trim",
           "Build the base frame",
           "Screw in the feet",
+          "Drill the pocket holes",
           "Join the sides to the bottom",
           "Screw on the top",
           "Fix the box to the base",
@@ -1840,10 +1856,10 @@
         "hardware": {
           "brad-1-1-4in": 11,
           "contact-cement": 1,
+          "pocket-screw-1-1-4in": 20,
           "wall-screw": 24,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 10,
-          "wood-screw-1-5-8in": 20,
           "wood-screw-2in": 4
         },
         "validation": [],
@@ -1869,7 +1885,7 @@
         "unitWidth": 48.25,
         "overallLength": 49.75,
         "overallDepth": 24.6875,
-        "counterHeight": 33.53125,
+        "counterHeight": 33.5625,
         "cabinetCount": 3,
         "cutList": [
           {
@@ -1990,6 +2006,7 @@
           "Cut the 2x4 base parts",
           "Cut the trim",
           "Build the base frame",
+          "Drill the pocket holes",
           "Mark the strip lines",
           "Join the sides to the bottom",
           "Set in the strips",
@@ -2004,10 +2021,10 @@
         "hardware": {
           "brad-1-1-4in": 15,
           "contact-cement": 1,
+          "pocket-screw-1-1-4in": 36,
           "wall-screw": 16,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 18,
-          "wood-screw-1-5-8in": 36,
           "wood-screw-2in": 12
         },
         "validation": [],
@@ -2017,14 +2034,190 @@
     {
       "id": "FC-GC-10",
       "status": "proposed",
-      "tier": "edge",
+      "tier": "common",
       "source": "fcw.py recompute at 23/32 plywood, 2026-12-17 (FC-D26)",
-      "description": "Too many cabinets for 8 ft: six of the default 15 in cabinets in one unit. The 95 13/16 in box still fits a sheet, but the laminate top and the front trim are 97 5/16 in, longer than a 96 in sheet and an 8 ft 1x2, so the plan is refused and names both parts (FC-D47).",
+      "description": "Six cabinets in one continuous box, no miter saw station (FC-D49): six of the default 15 in cabinets. The 95 13/16 in box, top, MDF top and base rails fit an 8 ft sheet and 8 ft 2x4, but the laminate top and the front trim run 97 5/16 in, so each comes in two halves meeting over the middle strip.",
       "inputs": {
         "cabinetWidth": "15",
         "cabinetDepth": "19",
         "cabinetHeight": "27.5",
         "cabinetsPerUnit": "6",
+        "layout": "one-unit"
+      },
+      "expected": {
+        "outcome": "ok",
+        "unitWidth": 95.8125,
+        "overallLength": 97.3125,
+        "overallDepth": 24.6875,
+        "counterHeight": 37.0625,
+        "cabinetCount": 6,
+        "cutList": [
+          {
+            "letter": "A",
+            "partNumber": "S-01",
+            "name": "Box side",
+            "stock": "birch-plywood-3-4",
+            "qty": 2,
+            "length": 28.5,
+            "width": 23.9375,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "B",
+            "partNumber": "B-01",
+            "name": "Box bottom",
+            "stock": "birch-plywood-3-4",
+            "qty": 1,
+            "length": 94.375,
+            "width": 23.9375,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "C",
+            "partNumber": "T-01",
+            "name": "Box top",
+            "stock": "birch-plywood-3-4",
+            "qty": 1,
+            "length": 95.8125,
+            "width": 23.9375,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "D",
+            "partNumber": "P-01",
+            "name": "Strip between cabinets",
+            "stock": "birch-plywood-3-4",
+            "qty": 10,
+            "length": 27.75,
+            "width": 4,
+            "thickness": 0.71875
+          },
+          {
+            "letter": "F",
+            "partNumber": "LA-01",
+            "name": "Laminate top, half",
+            "stock": "laminate",
+            "qty": 2,
+            "length": 48.6875,
+            "width": 24.6875,
+            "thickness": 0.0625
+          },
+          {
+            "letter": "H",
+            "partNumber": "R-01",
+            "name": "Base rail",
+            "stock": "2x4",
+            "qty": 2,
+            "length": 95.8125,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "J",
+            "partNumber": "X-01",
+            "name": "Cross piece",
+            "stock": "2x4",
+            "qty": 7,
+            "length": 17.9375,
+            "width": 3.5,
+            "thickness": 1.5
+          },
+          {
+            "letter": "L",
+            "partNumber": "F-01",
+            "name": "Foot",
+            "stock": "4x4",
+            "qty": 4,
+            "length": 7,
+            "width": 3.5,
+            "thickness": 3.5
+          },
+          {
+            "letter": "M",
+            "partNumber": "N-01",
+            "name": "Front trim, half",
+            "stock": "1x2",
+            "qty": 2,
+            "length": 48.6875,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "Q",
+            "partNumber": "MD-01",
+            "name": "MDF top",
+            "stock": "mdf-3-4",
+            "qty": 1,
+            "length": 95.8125,
+            "width": 23.9375,
+            "thickness": 0.75
+          },
+          {
+            "letter": "T",
+            "partNumber": "N-03",
+            "name": "End trim",
+            "stock": "1x2",
+            "qty": 2,
+            "length": 24.6875,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "reference": [
+          {
+            "partNumber": "Q-01",
+            "name": "File cabinet",
+            "stock": "file-cabinet",
+            "qty": 6
+          }
+        ],
+        "steps": [
+          "Measure your cabinets",
+          "Rip the plywood",
+          "Crosscut the box parts",
+          "Cut the MDF tops",
+          "Cut the laminate",
+          "Cut the 2x4 base parts",
+          "Cut the feet",
+          "Cut the trim",
+          "Build the base frame",
+          "Screw in the feet",
+          "Drill the pocket holes",
+          "Mark the strip lines",
+          "Join the sides to the bottom",
+          "Set in the strips",
+          "Screw on the top",
+          "Fix the box to the base",
+          "Glue down the MDF top",
+          "Nail on the trim",
+          "Glue down the laminate",
+          "Trim the laminate flush",
+          "Slide in the cabinets"
+        ],
+        "hardware": {
+          "brad-1-1-4in": 22,
+          "contact-cement": 1,
+          "pocket-screw-1-1-4in": 60,
+          "wall-screw": 44,
+          "wood-glue": 1,
+          "wood-screw-1-1-4in": 30,
+          "wood-screw-2in": 24
+        },
+        "validation": [],
+        "notices": []
+      }
+    },
+    {
+      "id": "FC-GC-11",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-17 (FC-D26)",
+      "description": "Too many cabinets for one box: seven of the default 15 in cabinets. The 111 5/8 in box top, bottom and MDF top are longer than a 96 in sheet and the base rails longer than an 8 ft 2x4, so the plan is refused and names the parts (FC-D47).",
+      "inputs": {
+        "cabinetWidth": "15",
+        "cabinetDepth": "19",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "7",
         "layout": "one-unit"
       },
       "expected": {
@@ -2035,7 +2228,9 @@
             "code": "SHEET_PART_TOO_BIG",
             "inputKey": "cabinetsPerUnit",
             "parts": [
-              "F"
+              "B",
+              "C",
+              "Q"
             ]
           },
           {
@@ -2043,7 +2238,7 @@
             "code": "BOARD_TOO_LONG",
             "inputKey": "cabinetsPerUnit",
             "parts": [
-              "M"
+              "H"
             ]
           }
         ],

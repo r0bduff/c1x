@@ -5,19 +5,19 @@
 | Type | Plan epic |
 | Plan | `file-cabinet-workbench@1` · Paid, $15 · Area "Workshop" · Skill beginner plus · "One to two weekends" (EP-Plan-Engine CR-24) |
 | Release | 0.6.0, built hidden: not served on the live site until 1.0 (EP-Plan-Engine CR-20). Moved from 0.5.0 because it waits on Robert's spec ([MAP-to-1.0](../releases/MAP-to-1.0.md), item 18) |
-| Status | Backlog. Every question is answered (FC-D25) and the 0.6.0 dev review is answered (FC-D26 to FC-D37), and Robert's notes on the 3D draft are in (FC-D38 to FC-D48); both stories can go to Ready once EP-Plan-Engine CR-37 carries the workbench's hardware rows (FC-D29) |
+| Status | Backlog. Every question is answered (FC-D25) and the 0.6.0 dev review is answered (FC-D26 to FC-D37), and Robert's notes on the 3D draft are in (FC-D38 to FC-D51); both stories can go to Ready once EP-Plan-Engine CR-37 carries the workbench's hardware rows (FC-D29) |
 | Agents | Back end |
 | Key | `FC` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json); concept model `c1x-research/concept-models/src/models/file-cabinet-bench.js` (project files, the reference for this generator); C1X plan writing guide v1.1 |
 
 ## Why
-The file cabinet workbench is one of the first three paid plans and one of the first cut mostly from sheet goods. Old steel desk cabinets (pedestals) become a run of shop counter: each set of cabinets gets a birch plywood box with strips between the cabinets, a 2x4 base set back for a toe kick, with 4x4 feet up inside its corners, and an MDF top wrapped in 1x2 trim and faced with plastic laminate. The cabinets are bought, often cheaply secondhand: no drawers to build, made to last, and they slide in and out (FC-D46). Two units can stand either side of a lowered miter saw shelf (the miter saw station), open below for a shop vac. The box is sized from the builder's own cabinets, which is the whole point: no store plan fits the cabinets you already own.
+The file cabinet workbench is one of the first three paid plans and one of the first cut mostly from sheet goods. Old steel desk cabinets (pedestals) become a run of shop counter: each set of cabinets gets a birch plywood box with strips between the cabinets, a 2x4 base set back for a toe kick, with 4x4 feet up inside its corners, and an MDF top wrapped in 1x2 trim and faced with plastic laminate. The cabinets are bought, often cheaply secondhand: no drawers to build, made to last, and they slide in and out (FC-D46). The cabinets go in one continuous box, or in two boxes either side of a lowered miter saw shelf (the miter saw station), open below for a shop vac. The box is sized from the builder's own cabinets, which is the whole point: no store plan fits the cabinets you already own.
 
 It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet layout (EP-Cut-Optimizer ST-02), reference shapes and moving parts (0.6). If the plan needs anything workbench specific outside its own folder, the platform is wrong.
 
 ## Goals
 - `file-cabinet-workbench@1` registered in the plan catalog, replacing its announced identity, served on UAT with `Plans:ShowUnreleased` and on nothing live.
-- Inputs: the builder's cabinet size (width, depth, height), cabinets per unit, the base height, and the layout (one unit, two units, or two units with the miter saw station), plus the station width and the saw's drop when the station is on.
+- Inputs: the builder's cabinet size (width, depth, height), cabinets per unit, the base height, and the layout (one box, or two boxes with the miter saw station), plus the station width and the saw's drop when the station is on.
 - Parts with letters (A, B, C), roles, stock, positions and explode offsets: birch plywood box parts, MDF tops, laminate faces, a 2x4 base, 4x4 feet, 1x2 trim, the miter saw station parts, and the cabinets, saw and vac as reference parts.
 - The build as one action steps in phases, with captions, checks, cautions, people and fastener specs, and a camera view per step.
 - Common sizes and showcase builds that keep the builder's cabinet size (FC-D34).
@@ -33,7 +33,7 @@ It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet 
 ## Anti-goals
 - A box the builder's cabinets won't slide into, or a top that sits on the cabinets instead of the box.
 - A part that can't be cut from a 4 by 8 sheet or the longest board the store sells.
-- Any guessed spec: fastener sizes, counts and clearances come from the concept, the design page, FC-D25 the dev review answers (FC-D26 to FC-D37) or Robert's notes on the draft (FC-D38 to FC-D48).
+- Any guessed spec: fastener sizes, counts and clearances come from the concept, the design page, FC-D25 the dev review answers (FC-D26 to FC-D37) or Robert's notes on the draft (FC-D38 to FC-D51).
 - A screw that comes through into a cabinet bay, or a cut size off the 1/16 grid.
 
 ## What it builds on
