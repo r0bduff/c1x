@@ -9,7 +9,7 @@
 | Release | 0.6.0 |
 | Size | L |
 | Depends on | EP-Plan-Engine CR-10, CR-20, CR-22, CR-23, CR-24, CR-26, CR-30, CR-31, EP-Builds-and-Guide ST-06; EP-Cut-Optimizer ST-02; EP-Plan-Engine CR-37 (the `4x4` and `1x2` rows and the hardware rows with prices); the epic's calls of 2026-12-15 (FC-D25) and the dev review answers (FC-D26 to FC-D37) |
-| Design refs | [decisions.md](decisions.md) FC-D1 to FC-D19, FC-D26 to FC-D28, FC-D33, FC-D34, FC-D36, FC-D38 to FC-D46; [golden-cases.json](golden-cases.json); EP-Tote-Wall ST-01 and ST-02 (the shape this follows) |
+| Design refs | [decisions.md](decisions.md) FC-D1 to FC-D19, FC-D26 to FC-D28, FC-D33, FC-D34, FC-D36, FC-D38 to FC-D48; [golden-cases.json](golden-cases.json); EP-Tote-Wall ST-01 and ST-02 (the shape this follows) |
 
 ## Intent
 To put the file cabinet workbench on the engine with its inputs, checks and every part, so the user can size a plywood box around the desk cabinets they already own and see the whole bench, because the cut list, sheet count, 3D model and build steps (ST-02) are all derived from these parts.
@@ -33,13 +33,13 @@ This story is complete when the system registers `file-cabinet-workbench` v1, de
    | `cabinetWidth` | Your cabinets | number, in | Cabinet width | 15 | 12 to 18, 1/16 | always | Measure one cabinet at its widest point. |
    | `cabinetDepth` | Your cabinets | number, in | Cabinet depth | 19 | 18 to 30, 1/16 | always | Back to front, without the drawer pulls. |
    | `cabinetHeight` | Your cabinets | number, in | Cabinet height | 27.5 | 24 to 30, 1/16 | always | Floor to the top of the cabinet. |
-   | `cabinetsPerUnit` | Your cabinets | count | Cabinets per unit | 3 | 1 to 4, 1 | always | |
+   | `cabinetsPerUnit` | Your cabinets | count | Cabinets per unit | 3 | 1 to 7, 1 | always | As many as fit an 8 ft sheet: the plan tells you when yours are too many (FC-D47). |
    | `layout` | Layout | choice | Layout | `two-units-saw` | `one-unit` "One unit", `two-units` "Two units side by side", `two-units-saw` "Two units with a miter saw station" | always | |
    | `baseHeight` | Base | number, in | Base height | 7 | 3.5 to 10, 1/4 | always | How high the base lifts the boxes. At 3 1/2 the 2x4 frame sits on the floor and needs no feet. |
    | `stationWidth` | Miter saw station | number, in | Station width | 30 | 24 to 36, 1/16 | `layout=two-units-saw` | Clear space between the units for the saw, with the shop vac below. |
    | `sawDrop` | Miter saw station | number, in | Saw drop | 3.75 | 2 to 6, 1/16 | `layout=two-units-saw` | Measure your saw from the bottom of its base to the top of its table. |
 
-5. **Validation** returns, in this order, every message that applies, as data (PE-D14), sizes from the formulas in FC-D7, FC-D10, FC-D43 and FC-D44:
+5. **Validation** returns, in this order, every message that applies, as data (PE-D14), one message per code and input key naming every part it covers by letter and name (the golden cases list the letters as `parts`), sizes from the formulas in FC-D7, FC-D10, FC-D43 and FC-D44:
    1. `SHEET_PART_TOO_BIG` error when any sheet part's face doesn't fit its sheet either way round (FC-D9, CR-23 Req 5). The message names the part by its letter and name. Input key: `cabinetDepth` when the part's depth is what doesn't fit; otherwise `stationWidth` for the saw shelf and its laminate, `cabinetHeight` for a side or strip, `cabinetsPerUnit` for a bottom, top, MDF top or laminate top.
    2. `BOARD_TOO_LONG` error when a board part is longer than the longest length of its stock. Input key: `stationWidth` for the saw shelf band, `cabinetDepth` for a cross piece, cleat or end trim, otherwise `cabinetsPerUnit`.
    3. `SAW_SHELF_TOO_LOW` error, `two-units-saw` only, when a cleat's bottom (`shelf Y − R`) would be below the side's bottom (`bT`). Input key `sawDrop`.
@@ -60,7 +60,7 @@ This story is complete when the system registers `file-cabinet-workbench` v1, de
    | H | Base rail `R-01` | 2x4 | unit × 2 | `W` along X × `R` along Y × `t2` along Z | back `(x0, bT − R, 0)`, front `(x0, bT − R, Bd − t2)`: the frame stops `K` short of the box front (FC-D44) | back (0, −3, −8), front (0, −3, 8) |
    | J | Cross piece `X-01` | 2x4 | unit × (n + 1) | `Bd − 2·t2` along Z × `R` along Y × `t2` along X | left `(x0, bT − R, t2)`; under strip k `(strip k X + P/2 − t2/2, bT − R, t2)`; right `(x0 + W − t2, bT − R, t2)` | (0, −3, 0) |
    | K | Saw shelf cleat `C-01` | 2x4 | station × 2 | `D` along Z × `R` along Y × `t2` along X | left `(xa, shY − R, 0)`, right `(xb − t2, shY − R, 0)` | left (−4, 0, 0), right (4, 0, 0) |
-   | L | Foot `F-01` | 4x4 | unit × 4, or × 6 when `W` > 36; none when `bT = R` (FC-D44) | `bT` along Y × `F` × `F` (FC-D40) | in the frame's inside corners: X at `x0 + t2` and `x0 + W − t2 − F`, and for the middle pair the right face of cross piece `k = floor(n/2)`, `strip k X + P/2 + t2/2`; Z at `t2` and `Bd − t2 − F`; Y 0 | (0, −6, 0) |
+   | L | Foot `F-01` | 4x4 | unit × 4; none when `bT = R` (FC-D44) | `bT` along Y × `F` × `F` (FC-D40) | in the frame's four inside corners: X at `x0 + t2` and `x0 + W − t2 − F`; Z at `t2` and `Bd − t2 − F`; Y 0 | (0, −6, 0) |
    | M | Front trim `N-01` | 1x2 | unit | `W + 2·bt` along X × `bw` along Y × `bt` along Z, both ends mitered 45 degrees (full-width clip across `bt`, CR-29), long points at the outer face | `(x0 − bt, tY − bw, D)` | (0, 13, 8) |
    | N | Saw shelf band `N-02` | 1x2 | station | `G` along X × `bw` along Y × `bt` along Z, square ends | `(xa, shY + Tm − bw, D)` | (0, 10, 8) |
    | Q | MDF top `MD-01` | mdf-3-4 | unit | face `W` along X by `D` along Z, `Tm` along Y | `(x0, sT + P, 0)` | (0, 15, 0) |
@@ -100,12 +100,12 @@ This story is complete when the system registers `file-cabinet-workbench` v1, de
 6. **ST-01.AC6** Given FC-GC-01, then no two cut parts overlap; no cut part overlaps a reference part; each cabinet's body is 1/16 in from its bay's left edge and at least 1/16 from its right edge, at most 1/8 in the last bay (a bay runs between the faces of the sides and strips), and at least 1/4 and under 5/16 below the box top; every strip's top is at most 1/32 below the box top; every foot stands on Y 0 with its top level with the frame's top, inside the frame; the frame's front face is 3 in behind the box's front; every cabinet's front is flush with the box front; the trims' tops are level with the MDF's top, and the laminate covers the MDF and the trims exactly; and the saw table's top is at `counterHeight` within 1/16.
 7. **ST-01.AC7** Given FC-GC-01 with `sawDrop` changed to 5, then the saw table's top is still at `counterHeight` within 1/16 and the cleats move down by 1 1/4; the saw's fence rests on both counters.
 8. **ST-01.AC8** Given FC-GC-02 (one unit), then there are no `u2-`, `station-`, `saw-` or `vac-` parts, and every part id is also in FC-GC-01; given FC-GC-03 (two cabinets), then every part id is also in FC-GC-02.
-9. **ST-01.AC9** Given FC-GC-03 (box 32 7/16 wide), then each unit has 4 feet; given FC-GC-02 (box 48 1/4 wide), then 6; given FC-GC-09 (base height 3 1/2), then none, and the rails stand on Y 0.
+9. **ST-01.AC9** Given FC-GC-03 (box 32 7/16 wide), then each unit has 4 feet; given FC-GC-02 (box 48 1/4 wide), then 4 (FC-D8); given FC-GC-09 (base height 3 1/2), then none, and the rails stand on Y 0.
 10. **ST-01.AC10** Given FC-GC-04 (box 49 3/4 wide), then the outcome is `ok` with no validation messages, and the box top passes the sheet check with its length along the sheet's 96 side.
 11. **ST-01.AC11** Given every cut part in every golden case, then its explode offset equals requirement 7's row; given every reference part, then requirement 8's.
 12. **ST-01.AC12** Given FC-GC-01, then every cabinet has a `-drawer` box and all six share part number `Q-01`, exactly the first unit's first cabinet's file drawer front, pull and box name the slide `drawer`, axis Z, open distance `0.62 × cabinetDepth`, and the lock's top is 1/2 below its cabinet's top; given every golden case, then no other part names a slide or pivot and no reference part has a Z below 0.
 13. **ST-01.AC13** Given a layout other than `two-units-saw`, when configured with `stationWidth` and `sawDrop` sent, then neither appears in the normalized inputs.
-14. **ST-01.AC14** Given each validation check called directly with sizes outside the input ranges (a box top too big for a sheet, a 1x2 trim longer than the longest `1x2`, a cleat below the side's bottom), then it returns `SHEET_PART_TOO_BIG`, `BOARD_TOO_LONG` or `SAW_SHELF_TOO_LOW` with requirement 5's input key, in requirement 5's order, and no parts; given FC-GC-05 and FC-GC-06 (every input at its minimum and maximum), then the outcome is `ok` with no validation messages (FC-D36).
+14. **ST-01.AC14** Given FC-GC-10 (six 15 in cabinets in one unit), then the outcome is `invalid` with exactly its `expected.validation` (`SHEET_PART_TOO_BIG` for the laminate top F and `BOARD_TOO_LONG` for the front trim M, both keyed `cabinetsPerUnit`) and no parts; given FC-GC-05 and FC-GC-06 (every input at its minimum, and the largest build of seven 12 in cabinets per unit), then the outcome is `ok` with no validation messages; given the saw shelf check called directly with a cleat below the side's bottom, then it returns `SAW_SHELF_TOO_LOW` keyed `sawDrop` (FC-D36).
 15. **ST-01.AC15** Given the feet, the trims and the bands, then their size and longest length come from the `4x4` and `1x2` stock rows, never a constant (FC-D4).
 16. **ST-01.AC16** Given FC-GC-01, then the steps are requirement 12's seven titles in order and every part's step exists; given FC-GC-02, the first five.
 17. **ST-01.AC17** Given every golden case, then every cut part's length and width is a whole number of sixteenths.

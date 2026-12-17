@@ -9,7 +9,7 @@
 | Release | 0.6.0 |
 | Size | M |
 | Depends on | ST-01; EP-Plan-Engine CR-21, CR-27, EP-Builds-and-Guide ST-06; EP-Plan-Engine CR-37 (a price row for every hardware code below); FC-D25 |
-| Design refs | [decisions.md](decisions.md) FC-D15, FC-D20 to FC-D24, FC-D27 to FC-D31, FC-D35, FC-D37 to FC-D46; [golden-cases.json](golden-cases.json); C1X plan writing guide §3 to §5; the revised design's Workbench page (hardware, tools, finishing and FAQ lists); EP-Tote-Wall CR-09 (the same kind of change for the tote wall) |
+| Design refs | [decisions.md](decisions.md) FC-D15, FC-D20 to FC-D24, FC-D27 to FC-D31, FC-D35, FC-D37 to FC-D48; [golden-cases.json](golden-cases.json); C1X plan writing guide §3 to §5; the revised design's Workbench page (hardware, tools, finishing and FAQ lists); EP-Tote-Wall CR-09 (the same kind of change for the tote wall) |
 
 ## Intent
 To describe the workbench build as short, one action steps in phases, each with the words, fasteners and camera view a builder needs, so the step player can walk someone through it in the garage, because ST-01 leaves the plan with the concept's seven broad steps and no hardware.
@@ -76,10 +76,10 @@ This story is complete when the default build returns its 29 steps in eight phas
    5. Cut the MDF tops: "Rip the MDF in half, 23 15/16" wide, and cut 2 MDF tops (Q) 48 1/4" by 23 15/16", and the saw shelf (E) at 30" from what's left."
    6. Cut the laminate: "Cut 2 laminate tops (F) 50 1/4" by 25 3/16", and the shelf laminate (G) 30 1/2" by 25 3/16". Each is 1/2" bigger than its top both ways, so you can trim it flush later." Caution: "Laminate chips and splinters: cut it with a fine-tooth blade, face down under a circular saw, and wear eye protection."
    7. Cut the 2x4 base parts: "From 2x4, cut 4 base rails (H) at 48 1/4" and 8 cross pieces (J) at 17 15/16", and 2 shelf cleats (K) at 23 15/16"."
-   8. Cut the feet: "From 4x4, cut 12 feet (L), each 7" long." Caution: "Short blocks: clamp the 4x4 to the saw's fence and keep your hands clear of the blade."
+   8. Cut the feet: "From 4x4, cut 8 feet (L), each 7" long." Caution: "Short blocks: clamp the 4x4 to the saw's fence and keep your hands clear of the blade."
    9. Cut the trim: "From 1x2, cut 2 front trims (M) at 49 3/4" and 4 end trims (T) at 24 11/16", mitered 45 degrees where they meet at the front corners, lengths to the long point. Cut the shelf band (N) square at 30"."
    10. Build the base frame: "Set two base rails (H) on edge and fit a cross piece (J) between them at each end and one centered at 16 3/16" and 32 1/16" from the left end, so the frame is 20 15/16" deep. Drive two 3 1/2" screws through the rail into each end of each cross piece." Check: "Measure both diagonals. They should match within 1/16"."
-   11. Screw in the feet: "Turn the frame upside down on a flat floor. Stand a foot (L) in each inside corner, and one on each rail just right of the cross piece at 16 3/16", flat on the floor. Drive two 3 1/2" screws through the rail and two through the cross piece into each foot." Check: "Turn it over where the bench will go. It should sit flat without rocking."
+   11. Screw in the feet: "Turn the frame upside down on a flat floor. Stand a foot (L) in each inside corner, flat on the floor. Drive two 3 1/2" screws through the rail and two through the cross piece into each foot." Check: "Turn it over where the bench will go. It should sit flat without rocking."
    12. Mark the strip lines: "Square a line across the inside face of the bottom (B) at 15 1/8" and 31" from its left end, and of the top (C) at 15 7/8" and 31 11/16". Each line is a strip's left face."
    13. Join the sides to the bottom: "Work with the box lying on its back. Glue and screw a side (A) over each end of the bottom (B), flush at the bottom, front and back, with 5 screws 1 5/8" long per side." Check: "Hold a framing square in each corner. Each side should be square to the bottom."
    14. Set in the strips: "Glue a strip (D) on edge at each line, one flush with the front and one flush with the back. Drive two 1 5/8" screws through the bottom into each strip, heads countersunk flush." Check: "Hold a square against each strip. It should stand square to the bottom."
@@ -111,7 +111,7 @@ This story is complete when the default build returns its 29 steps in eight phas
    | `wood-glue` | Wood glue | 13 only (FC-D37) | 1 |
    | `saw-bolt` | 5/16 x 3 in hex bolt with two flat washers and a nylon lock nut | 28 | 4 |
 
-   "Build the second unit" carries the sum of steps 10 to 18's hardware for unit 2, without glue or contact cement. Default totals (FC-GC-01): 80 `wall-screw`, 82 `wood-screw-1-5-8in`, 34 `wood-screw-2in`, 36 `wood-screw-1-1-4in`, 35 `brad-1-1-4in`, 4 `saw-bolt`, 1 contact cement, 1 glue.
+   "Build the second unit" carries the sum of steps 10 to 18's hardware for unit 2, without glue or contact cement. Default totals (FC-GC-01): 64 `wall-screw`, 82 `wood-screw-1-5-8in`, 34 `wood-screw-2in`, 36 `wood-screw-1-1-4in`, 35 `brad-1-1-4in`, 4 `saw-bolt`, 1 contact cement, 1 glue.
 5. **Step views.** Every step carries the camera view `(0.7, 0.45, 1)`, which is also the plan's default view (FC-D24; EP-Builds-and-Guide ST-06).
 6. **Part steps.** Each part's step number moves to the step that adds it in requirement 1. Parts, sizes, positions, letters and explode offsets don't change from ST-01. Step 16 adds no part: the box parts already stand where the model draws them.
 7. **Sample step (note only).** The expected sample is "Screw on the top" (FC-D21): it shows an assembly action with no measurement in its words. The 0.7 money epic adds the flag; this story adds nothing for it.
@@ -170,7 +170,7 @@ This story is complete when the default build returns its 29 steps in eight phas
 4. **ST-02.AC4** Given FC-GC-02 (one unit), then there is no "Measure your saw", "Build the second unit" or miter saw station step, and the steps run 1 … 20 with no gap.
 5. **ST-02.AC5** Given FC-GC-04 (two units, no station), then there are 21 steps and the last is "Build the second unit", whose caption names steps 9 to 20.
 6. **ST-02.AC6** Given FC-GC-08 (one cabinet), then "Mark the strip lines" and "Set in the strips" are left out, there are 18 steps, and step 9's caption ("Build the base frame") has no marks.
-7. **ST-02.AC7** Given FC-GC-02 (box 48 1/4 wide), then "Screw in the feet" names the middle feet; given FC-GC-03 (box 32 7/16 wide), it doesn't; given FC-GC-09 (base height 3 1/2), there is no "Cut the feet" or "Screw in the feet" step and no `wall-screw` for feet.
+7. **ST-02.AC7** Given FC-GC-02 (box 48 1/4 wide), then "Screw in the feet" puts a foot in each of the four inside corners and no others (FC-D8); given FC-GC-09 (base height 3 1/2), there is no "Cut the feet" or "Screw in the feet" step and no `wall-screw` for feet.
 8. **ST-02.AC8** Given every golden case, then each step's hardware codes are those in requirement 4, and the build's hardware totals equal `expected.hardware` and the sum of the steps' counts.
 9. **ST-02.AC9** Given every golden case, then every step and the plan carry the view `(0.7, 0.45, 1)`.
 10. **ST-02.AC10** Given every golden case, then each part's step is the step that adds it, and parts, sizes, positions, letters and explode offsets equal ST-01's.

@@ -7,7 +7,7 @@
     "Inputs not listed take their defaults (ST-01 Req 4). cutList: one entry per part number, role cut; length, width and thickness are the blank's own sizes, longest first (for a sheet part, length is the longer face side). reference: role reference parts, counted by group (one cabinet, one saw, one vac).",
     "overallDepth includes the 1x2 front trim in front of the box (cabinet depth + trim thickness); overallLength includes each unit's two end trims. counterHeight is floor to the top of the laminate. sawShelfSurface is floor to the top of the saw shelf laminate.",
     "steps: titles in order (ST-02 Req 1). hardware: the build's totals by code, each the sum of its steps' counts (ST-02 Req 4, FC-D29, FC-D30); wood glue counts once per build (FC-D37). stepDetails (FC-GC-01 only): phase, caption, check, caution, people (only when 2) and the step's own hardware, in step order.",
-    "validation: no error can fire inside the input ranges (FC-D36), so no case expects one; each error is proven by a unit test on its check. notices: inputs the engine changed (kind clamped or snapped) with the value it used.",
+    "validation: one message per code and input key, with the letters of the parts it names (ST-01 Req 5). Cabinets per unit runs to 7, so too many cabinets for an 8 ft sheet or 8 ft lumber is refused (FC-D47, FC-GC-10); SAW_SHELF_TOO_LOW still cannot fire inside the ranges and is proven by a unit test on its check (FC-D36). An invalid case lists no parts. notices: inputs the engine changed (kind clamped or snapped) with the value it used.",
     "Sheet and board counts to buy are not here: EP-Cut-Optimizer computes them from these parts. No load limit: no C1X plan states one (PRODUCT-RULES 21)."
   ],
   "cases": [
@@ -140,7 +140,7 @@
             "partNumber": "F-01",
             "name": "Foot",
             "stock": "4x4",
-            "qty": 12,
+            "qty": 8,
             "length": 7,
             "width": 3.5,
             "thickness": 3.5
@@ -241,7 +241,7 @@
           "brad-1-1-4in": 35,
           "contact-cement": 1,
           "saw-bolt": 4,
-          "wall-screw": 80,
+          "wall-screw": 64,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 36,
           "wood-screw-1-5-8in": 82,
@@ -282,7 +282,7 @@
           },
           {
             "phase": "Cut",
-            "caption": "From 4x4, cut 12 feet (L), each 7\" long.",
+            "caption": "From 4x4, cut 8 feet (L), each 7\" long.",
             "caution": "Short blocks: clamp the 4x4 to the saw's fence and keep your hands clear of the blade."
           },
           {
@@ -299,10 +299,10 @@
           },
           {
             "phase": "Base",
-            "caption": "Turn the frame upside down on a flat floor. Stand a foot (L) in each inside corner, and one on each rail just right of the cross piece at 16 3/16\", flat on the floor. Drive two 3 1/2\" screws through the rail and two through the cross piece into each foot.",
+            "caption": "Turn the frame upside down on a flat floor. Stand a foot (L) in each inside corner, flat on the floor. Drive two 3 1/2\" screws through the rail and two through the cross piece into each foot.",
             "check": "Turn it over where the bench will go. It should sit flat without rocking.",
             "hardware": {
-              "wall-screw": 24
+              "wall-screw": 16
             }
           },
           {
@@ -384,7 +384,7 @@
             "people": 2,
             "hardware": {
               "brad-1-1-4in": 15,
-              "wall-screw": 40,
+              "wall-screw": 32,
               "wood-screw-1-1-4in": 18,
               "wood-screw-1-5-8in": 36,
               "wood-screw-2in": 12
@@ -446,7 +446,7 @@
       "status": "proposed",
       "tier": "common",
       "source": "fcw.py recompute at 23/32 plywood, 2026-12-17 (FC-D26)",
-      "description": "One unit of three cabinets, no miter saw station. The box is 48 1/4 in wide, so it gets the middle pair of feet.",
+      "description": "One unit of three cabinets, no miter saw station. The box is 48 1/4 in wide and stands on four corner feet.",
       "inputs": {
         "cabinetWidth": "15",
         "cabinetDepth": "19",
@@ -537,7 +537,7 @@
             "partNumber": "F-01",
             "name": "Foot",
             "stock": "4x4",
-            "qty": 6,
+            "qty": 4,
             "length": 7,
             "width": 3.5,
             "thickness": 3.5
@@ -606,7 +606,7 @@
         "hardware": {
           "brad-1-1-4in": 15,
           "contact-cement": 1,
-          "wall-screw": 40,
+          "wall-screw": 32,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 18,
           "wood-screw-1-5-8in": 36,
@@ -887,7 +887,7 @@
             "partNumber": "F-01",
             "name": "Foot",
             "stock": "4x4",
-            "qty": 12,
+            "qty": 8,
             "length": 7,
             "width": 3.5,
             "thickness": 3.5
@@ -957,7 +957,7 @@
         "hardware": {
           "brad-1-1-4in": 30,
           "contact-cement": 1,
-          "wall-screw": 80,
+          "wall-screw": 64,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 36,
           "wood-screw-1-5-8in": 72,
@@ -1200,24 +1200,25 @@
       "status": "proposed",
       "tier": "edge",
       "source": "fcw.py recompute at 23/32 plywood, 2026-12-17 (FC-D26)",
-      "description": "Every input at its maximum: two units of four 18 x 30 x 30 in cabinets, a 36 in station and a 6 in saw drop. The 76 1/8 in top and MDF and the 77 5/8 in laminate still fit a sheet the long way, and the 77 5/8 in front trim fits an 8 ft 1x2, so no error can fire inside the ranges (FC-D36).",
+      "description": "The largest build: as many cabinets as fit an 8 ft sheet and 8 ft lumber (FC-D47). Seven 12 x 30 x 30 in cabinets per unit, two units, a 36 in station, a 6 in saw drop and a 10 in base. The 90 5/8 in box top and MDF top and the 92 1/8 in laminate fit a sheet the long way, and the 92 1/8 in front trim fits an 8 ft 1x2.",
       "inputs": {
-        "cabinetWidth": "18",
+        "cabinetWidth": "12",
         "cabinetDepth": "30",
         "cabinetHeight": "30",
-        "cabinetsPerUnit": "4",
+        "cabinetsPerUnit": "7",
         "layout": "two-units-saw",
         "stationWidth": "36",
-        "sawDrop": "6"
+        "sawDrop": "6",
+        "baseHeight": "10"
       },
       "expected": {
         "outcome": "ok",
-        "unitWidth": 76.125,
-        "overallLength": 189.75,
+        "unitWidth": 90.625,
+        "overallLength": 218.75,
         "overallDepth": 30.75,
-        "counterHeight": 39.53125,
-        "cabinetCount": 8,
-        "sawShelfSurface": 33.5,
+        "counterHeight": 42.53125,
+        "cabinetCount": 14,
+        "sawShelfSurface": 36.5,
         "cutList": [
           {
             "letter": "A",
@@ -1235,7 +1236,7 @@
             "name": "Box bottom",
             "stock": "birch-plywood-3-4",
             "qty": 2,
-            "length": 74.6875,
+            "length": 89.1875,
             "width": 30,
             "thickness": 0.71875
           },
@@ -1245,7 +1246,7 @@
             "name": "Box top",
             "stock": "birch-plywood-3-4",
             "qty": 2,
-            "length": 76.125,
+            "length": 90.625,
             "width": 30,
             "thickness": 0.71875
           },
@@ -1254,7 +1255,7 @@
             "partNumber": "P-01",
             "name": "Strip between cabinets",
             "stock": "birch-plywood-3-4",
-            "qty": 12,
+            "qty": 24,
             "length": 30.25,
             "width": 4,
             "thickness": 0.71875
@@ -1275,7 +1276,7 @@
             "name": "Laminate top",
             "stock": "laminate",
             "qty": 2,
-            "length": 77.625,
+            "length": 92.125,
             "width": 30.75,
             "thickness": 0.0625
           },
@@ -1295,7 +1296,7 @@
             "name": "Base rail",
             "stock": "2x4",
             "qty": 4,
-            "length": 76.125,
+            "length": 90.625,
             "width": 3.5,
             "thickness": 1.5
           },
@@ -1304,7 +1305,7 @@
             "partNumber": "X-01",
             "name": "Cross piece",
             "stock": "2x4",
-            "qty": 10,
+            "qty": 16,
             "length": 24,
             "width": 3.5,
             "thickness": 1.5
@@ -1324,8 +1325,8 @@
             "partNumber": "F-01",
             "name": "Foot",
             "stock": "4x4",
-            "qty": 12,
-            "length": 7,
+            "qty": 8,
+            "length": 10,
             "width": 3.5,
             "thickness": 3.5
           },
@@ -1335,7 +1336,7 @@
             "name": "Front trim",
             "stock": "1x2",
             "qty": 2,
-            "length": 77.625,
+            "length": 92.125,
             "width": 1.5,
             "thickness": 0.75
           },
@@ -1355,7 +1356,7 @@
             "name": "MDF top",
             "stock": "mdf-3-4",
             "qty": 2,
-            "length": 76.125,
+            "length": 90.625,
             "width": 30,
             "thickness": 0.75
           },
@@ -1375,7 +1376,7 @@
             "partNumber": "Q-01",
             "name": "File cabinet",
             "stock": "file-cabinet",
-            "qty": 8
+            "qty": 14
           },
           {
             "partNumber": "M-01",
@@ -1422,14 +1423,14 @@
           "Park the shop vac"
         ],
         "hardware": {
-          "brad-1-1-4in": 47,
+          "brad-1-1-4in": 51,
           "contact-cement": 1,
           "saw-bolt": 4,
-          "wall-screw": 88,
+          "wall-screw": 96,
           "wood-glue": 1,
-          "wood-screw-1-1-4in": 56,
-          "wood-screw-1-5-8in": 108,
-          "wood-screw-2in": 44
+          "wood-screw-1-1-4in": 60,
+          "wood-screw-1-5-8in": 156,
+          "wood-screw-2in": 68
         },
         "validation": [],
         "notices": []
@@ -1564,7 +1565,7 @@
             "partNumber": "F-01",
             "name": "Foot",
             "stock": "4x4",
-            "qty": 12,
+            "qty": 8,
             "length": 7,
             "width": 3.5,
             "thickness": 3.5
@@ -1665,7 +1666,7 @@
           "brad-1-1-4in": 37,
           "contact-cement": 1,
           "saw-bolt": 4,
-          "wall-screw": 80,
+          "wall-screw": 64,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 40,
           "wood-screw-1-5-8in": 82,
@@ -2010,6 +2011,42 @@
           "wood-screw-2in": 12
         },
         "validation": [],
+        "notices": []
+      }
+    },
+    {
+      "id": "FC-GC-10",
+      "status": "proposed",
+      "tier": "edge",
+      "source": "fcw.py recompute at 23/32 plywood, 2026-12-17 (FC-D26)",
+      "description": "Too many cabinets for 8 ft: six of the default 15 in cabinets in one unit. The 95 13/16 in box still fits a sheet, but the laminate top and the front trim are 97 5/16 in, longer than a 96 in sheet and an 8 ft 1x2, so the plan is refused and names both parts (FC-D47).",
+      "inputs": {
+        "cabinetWidth": "15",
+        "cabinetDepth": "19",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "6",
+        "layout": "one-unit"
+      },
+      "expected": {
+        "outcome": "invalid",
+        "validation": [
+          {
+            "severity": "error",
+            "code": "SHEET_PART_TOO_BIG",
+            "inputKey": "cabinetsPerUnit",
+            "parts": [
+              "F"
+            ]
+          },
+          {
+            "severity": "error",
+            "code": "BOARD_TOO_LONG",
+            "inputKey": "cabinetsPerUnit",
+            "parts": [
+              "M"
+            ]
+          }
+        ],
         "notices": []
       }
     }
