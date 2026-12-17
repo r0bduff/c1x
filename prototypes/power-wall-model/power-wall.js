@@ -183,13 +183,23 @@ export function generate(input) {
   const stripL = Math.min(iw - 1, 12);
   parts.push(part({ id: 'power-strip', name: 'Power strip', kind: 'gear', shape: 'rounded', radius: 0.3, color: 0xf3f2ee, min: [t + 0.5, ybk + t * cos + 0.4, 2 * t], size: [stripL, 2.25, 1.5], step: 17, explode: [0, 3, 18], qa: { item: 'strip' } }));
   parts.push(part({ id: 'power-strip-switch', name: 'Power strip', kind: 'gear', shape: 'rounded', radius: 0.12, color: C1X_ORANGE, min: [t + 0.5 + stripL - 1.4, ybk + t * cos + 0.9, 2 * t + 1.5], size: [0.9, 1.25, 0.2], step: 17, explode: [0, 3, 18], qa: { item: 'strip' } }));
-  // bit cases on the top shelf
+  // bit cases on the top shelf: C1X orange base, clear lid, black latch, bits showing through
   const cwid = Math.min(8, (iw - 1.5) / 2);
+  const clear = { transparent: true, opacity: 0.28, depthWrite: false, roughness: 0.08, metalness: 0 };
   for (let i = 0; i < 2; i++) {
-    const x = t + 0.5 + i * (cwid + 0.5), y = yt + t, z = t + D - 7;
-    const g = { kind: 'gear', step: 17, explode: [0, 6, 18], qa: { item: `case-${i}` } };
-    parts.push(part({ ...g, id: `case-${i}`, name: 'Bit case', shape: 'rounded', radius: 0.4, color: CHAR, min: [x, y, z], size: [cwid, 2.25, 6.25] }));
-    parts.push(part({ ...g, id: `case-${i}-latch`, name: 'Bit case', shape: 'rounded', radius: 0.1, color: C1X_ORANGE, min: [x + cwid / 2 - 0.9, y + 0.9, z + 6.25], size: [1.8, 0.8, 0.25] }));
+    const x = t + 0.5 + i * (cwid + 0.5), y = yt + t, z = t + D - 7, cd = 6.25;
+    const g = { kind: 'gear', step: 17, explode: [0, 6, 18], qa: { item: `case-${i}` }, name: 'Bit case' };
+    parts.push(part({ ...g, id: `case-${i}`, shape: 'rounded', radius: 0.35, color: C1X_ORANGE, min: [x, y, z], size: [cwid, 1.1, cd] }));
+    parts.push(part({ ...g, id: `case-${i}-lid`, shape: 'rounded', radius: 0.4, color: 0xe8eef0, matOpts: clear, min: [x + 0.05, y + 1.1, z + 0.05], size: [cwid - 0.1, 1.15, cd - 0.1] }));
+    // black bit holders and gold bits inside
+    const rows = 3, rw = (cwid - 1.2) / rows;
+    for (let r = 0; r < rows; r++) {
+      const rx = x + 0.6 + r * rw;
+      parts.push(part({ ...g, id: `case-${i}-holder-${r}`, color: 0x1d1e21, min: [rx + 0.1, y + 0.6, z + 0.6], size: [rw - 0.2, 0.9, cd - 1.6] }));
+      const nb = Math.max(2, Math.floor((rw - 0.4) / 0.45));
+      for (let b = 0; b < nb; b++) parts.push(part({ ...g, id: `case-${i}-bit-${r}-${b}`, shape: 'cylinder', axis: 'z', color: r === 1 ? 0xc9a24a : 0xb3b6ba, matOpts: { metalness: 0.6, roughness: 0.35 }, min: [rx + 0.25 + b * 0.45, y + 1.5, z + 0.8], size: [0.3, 0.3, cd - 2.4] }));
+    }
+    parts.push(part({ ...g, id: `case-${i}-latch`, shape: 'rounded', radius: 0.12, color: 0x1d1e21, min: [x + cwid / 2 - 1.1, y + 0.7, z + cd], size: [2.2, 1.3, 0.3] }));
   }
 
   const dims = [
