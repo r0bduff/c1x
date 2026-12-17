@@ -88,7 +88,7 @@ This story is complete when configuring any valid cold frame returns every part 
 5. **ST-01.AC5** Given every `ok` case, then each shaped side board's finished outline equals its `outline` within 0.001, and each part's cut note equals its `cutNote`.
 6. **ST-01.AC6** Given every `ok` case, then the back courses, the shared-top flag, the hinge height, the lid slope length, the drip past the front and the joint centres equal `expected.checks`.
 7. **ST-01.AC7** Given every `ok` case closed, then every lid's underside lies on the slope line within 0.01, its front bottom edge is at `checks.lidFrontBottomEdge`, and each lid edge that meets a joint lies over its rafter by 5/8.
-8. **ST-01.AC8** Given every `ok` case turned to the open pose, then no lid part is below the slope line or behind Z −0.1, and each lid stands at 60 degrees above level (plan tests, FR-D10).
+8. **ST-01.AC8** Given every `ok` case turned to the open pose, then no lid part is below the slope line, any lid part behind Z −0.1 is at or above the hinge line, and each lid stands at 60 degrees above level (plan tests, FR-D10).
 9. **ST-01.AC9** Given every `ok` case, then the summary values equal `expected.summary` and `boardLength` is 8.
 10. **ST-01.AC10** Given every `ok` case, then the result passes `PlanResultChecker`, the shared letter check (CR-22) and the sheet-fit check (CR-23); every glazing part fits a 48 x 96 sheet with its length along the flutes.
 11. **ST-01.AC11** Given FR-GC-01, then every part's exploded offset equals FR-D17.
