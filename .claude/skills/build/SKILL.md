@@ -4,7 +4,6 @@ description: "Workflow: take the next Ready card in the open release (or a sent-
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
-Adapted from DevStride's Build workflow (MIT): start → build → hand to review.
 
 Arguments: $ARGUMENTS — a card number, or nothing for the next one in the open release. The loop may
 pass up to 3 numbers: a **batch** (see below).

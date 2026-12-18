@@ -13,7 +13,8 @@
 C1X is a parametric woodworking plan configurator. You pick a plan, adjust it within safe limits
 (how wide, how tall, how many bays), watch a 3D model update as you go, and take away a cut list,
 a shopping list and step-by-step build instructions. The first plan is a free-standing 2x4 storage
-wall for 27-gallon totes.
+wall for 27-gallon totes, free at any size. Paid plans (a power tool and battery wall, a file cabinet
+workbench, a cold frame raised bed and more) are being built now and stay hidden until 1.0.
 
 ## Where it stands
 
@@ -45,7 +46,7 @@ split into [ADRs](docs/adr/)) and the [plan engine design](docs/superpowers/spec
 | API | ASP.NET Core Web API on .NET 10, controller-based, with an OpenAPI document |
 | Data | EF Core + PostgreSQL |
 | Front end | Angular, TypeScript, three.js for 3D |
-| Tests | xUnit (engine, API, data, UAT smoke checks), Angular unit tests |
+| Tests | xUnit (engine, API, data, UAT smoke checks), Angular unit tests, Playwright browser tests at phone and desktop size |
 | Hosting | One Docker image on a homelab Proxmox VM, reached only through a Cloudflare Tunnel |
 | CI/CD | GitHub Actions builds, tests and publishes the image to GHCR; the server pulls updates |
 
@@ -65,6 +66,8 @@ web/                 Angular app
 deploy/              Dockerfile and Compose files (local, UAT, production reference)
 docs/                Requirements, ADRs, design system, deployment, QA, agent workflow
 prototypes/          Design prototypes used to work out a plan before it is specified
+.claude/             Story Stick: the agents' skills, the build/review loop and its settings
+.github/             CI, the release gate, Deploy to UAT and Publish workflows
 ```
 
 Dependencies point one way: `Api → Core`, `Api → Data`, `Data → Core`. `Plans.Core` depends on nothing.
@@ -108,21 +111,57 @@ Health check: `GET /api/v1/health`.
 
 ## How work gets done
 
-Requirements drive the code. The product owner, works out each feature with a
-requirements agent into an **epic** of **stories**, each with numbered acceptance criteria and
-**golden cases** (exact inputs and expected outputs that the tests load directly). Each story
-becomes a card on a GitHub Project board, and The product owner approves it by moving it to Ready.
+Requirements drive the code. The product owner works out each feature with a requirements agent
+into an **epic** of **stories**, each with numbered acceptance criteria and **golden cases** (exact
+inputs and expected outputs that the tests load directly). Each story becomes a card on a GitHub
+Project board, and the product owner approves it by moving it to Ready.
 
-From there an agent loop called **Story Stick** takes over:
+From there an agent workflow called **Story Stick** takes over. It's built here first and kept as
+a kit for future projects:
 
+```mermaid
+flowchart LR
+  subgraph Owner
+    idea([Feature, bug or<br/>requirements folder])
+    yes([Approve: card to Ready])
+    test([Test the rc in UAT])
+    ship([Approve an rc,<br/>merge the release PR])
+  end
+  subgraph Agents["Claude Code agents"]
+    plan[plan · create-story · defect]
+    build[build<br/><i>2 builders in parallel</i>]
+    review[review<br/><i>ACs, code, security</i>]
+    rel[ship-release]
+  end
+  subgraph GitHub
+    board[(Project board)]
+    pr[PR into<br/>release/x.y.z]
+    uat[Deploy to UAT<br/>next rc]
+    pub[Publish<br/>tag vX.Y.Z]
+  end
+  idea --> plan --> board
+  yes --> board
+  board -- Ready --> build --> pr --> review
+  review -- sent back --> build
+  review -- PASS + green CI: merge --> uat --> test
+  test -- problem: defect card --> board
+  test --> ship --> rel --> pub --> live([www.cutonce.build])
+  classDef you fill:#e1f5ee,stroke:#0f6e56
+  classDef agent fill:#eeedfe,stroke:#534ab7
+  classDef gh fill:#fff8c5,stroke:#9a6700
+  class idea,yes,test,ship you
+  class plan,build,review,rel agent
+  class board,pr,uat,pub gh
 ```
-Ready card → build agent (branch + PR) → fresh review agent (checks the ACs, merges)
-          → UAT build → Owner tests → release PR → live site
-```
 
-Stories merge into a `release/<version>` branch, and each merge goes to UAT as the next
-release candidate. When the product owner is happy with a release, it merges to `main`, which deploys the live site.
-Defects get their own IDs and a golden case that would have caught them.
+Every merge into the open `release/<version>` branch deploys to UAT as the next release candidate,
+so each story can be tested as soon as it lands. A QA agent can check a candidate against its
+stories and golden cases. When the product owner is happy with a release, it merges to `main`,
+which deploys the live site. Defects get their own IDs and a golden case that would have caught them.
+
+**The full picture**, with every step, where each thing lands and what each skill, script and
+workflow does: [docs/story-stick/workflow.html](docs/story-stick/workflow.html) (open it in a browser;
+GitHub shows its source).
 
 ## Docs
 
@@ -131,7 +170,8 @@ Defects get their own IDs and a golden case that would have caught them.
 | [docs/requirements/](docs/requirements/README.md) | Epics, stories, IDs, statuses, templates and agent rules |
 | [BUILD-ORDER.md](docs/requirements/BUILD-ORDER.md) | What gets built next |
 | [docs/requirements/releases/](docs/requirements/releases/README.md) | How releases work, and one record per release |
-| [docs/story-stick/workflow.md](docs/story-stick/workflow.md) | The build/review agent loop and the board |
+| [docs/story-stick/workflow.html](docs/story-stick/workflow.html) | The agent workflow as a picture: lanes, the loop, the skills |
+| [docs/story-stick/workflow.md](docs/story-stick/workflow.md) | The build/review agent loop and the board, in words, with setup |
 | [docs/adr/](docs/adr/) | Architecture decision records |
 | [docs/design/](docs/design/README.md) | Brand, design spec, tokens and mockups |
 | [docs/deployment.md](docs/deployment.md) | Image, environments, CI/CD and the homelab contract |
