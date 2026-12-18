@@ -4,7 +4,6 @@ description: "Step: run the configured build and test commands once on the curre
 ---
 
 Step skill. If not already read this run, read `docs/story-stick/rules.md` and `docs/story-stick/plain-language.md`.
-Receipt idea adapted from DevStride's `verification-receipts.md` (MIT).
 
 Arguments: $ARGUMENTS — none, or `all` to run every check whatever changed.
 
