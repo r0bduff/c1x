@@ -7,7 +7,6 @@ description: "Write one story or change request as a C1X requirement file (EP-<N
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run and
 apply them to every message and to the file itself.
-Adapted from DevStride's `create-story` and its spec-writing bar (MIT).
 
 Arguments: $ARGUMENTS — free text describing the work. Optional: `--epic EP-<Name>`,
 `--cr ST-NN` (a change request to that story), `--ready` (Robert already approved it),

@@ -6,7 +6,6 @@ description: "Workflow: turn a feature or an epic folder in docs/requirements/ i
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
-Adapted from DevStride's `plan` workflow (MIT): orient → discover → draft → sign off → create and wire → hand off.
 
 Arguments: $ARGUMENTS — an epic folder (`docs/requirements/EP-<Name>/`), a requirements file, or a
 plain description of a new feature.

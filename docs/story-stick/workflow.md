@@ -2,8 +2,7 @@
 
 How C1X work moves from an idea to production, who does what, and which skill runs each part.
 It carries out C1X's own process (`docs/requirements/README.md`, `docs/requirements/releases/README.md`)
-on GitHub Issues, a GitHub Project board and release branches, with ideas borrowed from DevStride's
-delivery loop.
+on GitHub Issues, a GitHub Project board and release branches.
 
 **The short version:** you plan and approve. Every Ready card is built, reviewed and merged into the
 open release branch by agents, and lands in UAT on its own. You test as the release builds up, approve

@@ -4,7 +4,6 @@ description: "Workflow: in a fresh session, review the next In review PR against
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
-Adapted from DevStride's review gate (MIT): review first, merge once, people keep their decisions.
 
 Arguments: $ARGUMENTS — a card number or a PR number (GitHub numbers issues and PRs in one sequence, so
 `gh issue view <n>` tells which), then optionally the tier (`light`, `standard`, `full`; default `full`),
