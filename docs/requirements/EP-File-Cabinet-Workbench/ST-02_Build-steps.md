@@ -9,7 +9,7 @@
 | Release | 0.6.0 |
 | Size | M |
 | Depends on | ST-01; EP-Plan-Engine CR-21, CR-27, EP-Builds-and-Guide ST-06; EP-Plan-Engine CR-37 (a price row for every hardware code below); FC-D25 |
-| Design refs | [decisions.md](decisions.md) FC-D15, FC-D20 to FC-D24, FC-D27 to FC-D31, FC-D35, FC-D37 to FC-D51; [golden-cases.json](golden-cases.json); C1X plan writing guide §3 to §5; the revised design's Workbench page (hardware, tools, finishing and FAQ lists); EP-Tote-Wall CR-09 (the same kind of change for the tote wall) |
+| Design refs | [decisions.md](decisions.md) FC-D15, FC-D20 to FC-D24, FC-D27 to FC-D31, FC-D35, FC-D37 to FC-D52; [golden-cases.json](golden-cases.json); C1X plan writing guide §3 to §5; the revised design's Workbench page (hardware, tools, finishing and FAQ lists); EP-Tote-Wall CR-09 (the same kind of change for the tote wall) |
 
 ## Intent
 To describe the workbench build as short, one action steps in phases, each with the words, fasteners and camera view a builder needs, so the step player can walk someone through it in the garage, because ST-01 leaves the plan with the concept's seven broad steps and no hardware.
@@ -64,6 +64,7 @@ This story is complete when the default build returns its 30 steps in eight phas
    - Step 5: without the miter saw station there is no saw shelf: "Rip the MDF in half, … and cut the MDF top (Q) … by …." Step 6 likewise drops the shelf laminate (G). Each laminate is 1/2 in over its top both ways.
    - Steps 6, 9, 19 and 20: when the counter runs past 8 ft (`split`, FC-D49), the laminate and the front trim come in halves: step 6 "Cut 2 laminate halves (F) {half + 1/4} by {D + bt + 1/2}, square and clean on the end where they meet", "at its outside edges" after "both ways"; step 9 "cut 2 front trim halves (M) at {half}, square where they meet in the middle,"; step 19 "Glue and nail the front trim halves (M) across the front, butted tight at the middle, and an end trim …"; step 20 "Brush contact cement on the MDF and trim and on the back of both laminate halves (F), and let it dry. Over dowels, lay the first half with its clean end on the middle, then the second butted tight to it, pulling the dowels out as you go. Roll both down hard with a J-roller, middle out." The brads in step 19 count each half: `2·S(half, 8) + 2·S(D + bt, 8)`. FC-GC-10 is the case.
    - Step 10: the marks are each strip's center from the unit's left end; "and one centered at … from the left end" is left out with one cabinet. The frame's depth is `Bd`.
+   - Step 11: on a box over 6 ft wide (`W > 72`, FC-D52) the feet sentence reads "Stand a foot (L) in each inside corner and two more against the right side of the {ordinal of n div 2 + 1} cross piece (J) from the left, one at each rail, all flat on the floor." ("fourth" at six cabinets).
    - Step 12: `S(D, 6)` holes along each end of the bottom and along the top edge of each side; "two at each end of every strip (D) on one face" is left out with one cabinet.
    - Step 13: bottom mark k is `k·sw + (k − 1)·P`; top mark k is the bottom mark plus `P`.
    - Steps 16 and 22 with one cabinet: "sides" for "sides and strips", "touching the sides or the trim" for "touching the strips or the trim". Step 16 carries no digit (FC-D21).
@@ -126,7 +127,7 @@ This story is complete when the default build returns its 30 steps in eight phas
     - `glance`: `people` "2 for lifting" with note "One person for most steps; a helper to stand the box and slide cabinets in"; `time` "One to two weekends"; `skill` "Beginner plus" with note "New skill: ripping plywood against a straight guide". No `holds` fact: no C1X plan states a load (PRODUCT-RULES 21).
     - `assembly`, in build order; a letter not in the build is dropped from its entry, and an entry left with none is dropped:
       - H, J: "The base frame lifts the box off the floor, with a cross piece under each strip to carry it, and stops 3 in short of the front so your toes fit under the counter."
-      - L: "The 4x4 feet stand in the frame's inside corners, so the frame and the box both bear on them, and you can shim under them on an uneven floor."
+      - L: "The 4x4 feet stand in the frame's inside corners, so the frame and the box both bear on them, and you can shim under them on an uneven floor. A bench over 6 ft long gets a pair in the middle too."
       - A, B: "The sides sit outside the bottom, so the bottom carries the cabinets and the sides carry the top. Pocket screws from hidden faces join them."
       - D: "A strip stands at the front and the back of every gap, so the top is held at the corners of every bay."
       - C: "The top covers the sides and strips, and sits clear of the cabinets."
@@ -175,7 +176,7 @@ This story is complete when the default build returns its 30 steps in eight phas
 4. **ST-02.AC4** Given FC-GC-02 (one unit), then there is no "Measure your saw", "Build the second unit" or miter saw station step, and the steps run 1 … 21 with no gap.
 5. **ST-02.AC5** Given FC-GC-10 (six cabinets in one box), then there are 21 steps and no "Build the second unit"; "Cut the laminate", "Cut the trim", "Nail on the trim" and "Glue down the laminate" name the halves (requirement 3); "Nail on the trim" adds `u1-trim-front-1` and `-2` and "Glue down the laminate" adds `u1-laminate-1` and `-2`; and its `hardware` has `brad-1-1-4in` 22.
 6. **ST-02.AC6** Given FC-GC-08 (one cabinet), then "Mark the strip lines" and "Set in the strips" are left out, there are 19 steps, and step 9's caption ("Build the base frame") has no marks.
-7. **ST-02.AC7** Given FC-GC-02 (box 48 1/4 wide), then "Screw in the feet" puts a foot in each of the four inside corners and no others (FC-D8); given FC-GC-09 (base height 3 1/2), there is no "Cut the feet" or "Screw in the feet" step and no `wall-screw` for feet.
+7. **ST-02.AC7** Given FC-GC-02 (box 48 1/4 wide), then "Screw in the feet" puts a foot in each of the four inside corners and no others (FC-D8); given FC-GC-10 (box 95 13/16 wide), it adds two against the right side of the fourth cross piece, one at each rail, and its `wall-screw` count is 24 (FC-D52); given FC-GC-09 (base height 3 1/2), there is no "Cut the feet" or "Screw in the feet" step and no `wall-screw` for feet.
 8. **ST-02.AC8** Given every golden case, then each step's hardware codes are those in requirement 4, and the build's hardware totals equal `expected.hardware` and the sum of the steps' counts.
 9. **ST-02.AC9** Given every golden case, then every step and the plan carry the view `(0.7, 0.45, 1)`.
 10. **ST-02.AC10** Given every golden case, then each part's step is the step that adds it, and parts, sizes, positions, letters and explode offsets equal ST-01's.

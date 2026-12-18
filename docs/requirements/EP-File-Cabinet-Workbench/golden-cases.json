@@ -1211,7 +1211,7 @@
       "status": "proposed",
       "tier": "edge",
       "source": "fcw.py recompute at 23/32 plywood, 2026-12-17 (FC-D26)",
-      "description": "The largest build: as many cabinets as fit an 8 ft sheet and 8 ft lumber (FC-D47). Seven 12 x 30 x 30 in cabinets per unit, two units, a 36 in station, a 6 in saw drop and a 10 in base. The 90 5/8 in box top and MDF top and the 92 1/8 in laminate fit a sheet the long way, and the 92 1/8 in front trim fits an 8 ft 1x2.",
+      "description": "The largest build: as many cabinets as fit an 8 ft sheet and 8 ft lumber (FC-D47). Seven 12 x 30 x 30 in cabinets per unit, two units, a 36 in station, a 6 in saw drop and a 10 in base. The 90 5/8 in box top and MDF top and the 92 1/8 in laminate fit a sheet the long way, and the 92 1/8 in front trim fits an 8 ft 1x2. Each box is over 6 ft wide, so it gets a middle pair of feet as well as the corner four (FC-D52).",
       "inputs": {
         "cabinetWidth": "12",
         "cabinetDepth": "30",
@@ -1336,7 +1336,7 @@
             "partNumber": "F-01",
             "name": "Foot",
             "stock": "4x4",
-            "qty": 8,
+            "qty": 12,
             "length": 10,
             "width": 3.5,
             "thickness": 3.5
@@ -1439,7 +1439,7 @@
           "contact-cement": 1,
           "pocket-screw-1-1-4in": 144,
           "saw-bolt": 4,
-          "wall-screw": 96,
+          "wall-screw": 112,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 60,
           "wood-screw-1-5-8in": 12,
@@ -2036,7 +2036,7 @@
       "status": "proposed",
       "tier": "common",
       "source": "fcw.py recompute at 23/32 plywood, 2026-12-17 (FC-D26)",
-      "description": "Six cabinets in one continuous box, no miter saw station (FC-D49): six of the default 15 in cabinets. The 95 13/16 in box, top, MDF top and base rails fit an 8 ft sheet and 8 ft 2x4, but the laminate top and the front trim run 97 5/16 in, so each comes in two halves meeting over the middle strip.",
+      "description": "Six cabinets in one continuous box, no miter saw station (FC-D49): six of the default 15 in cabinets. The 95 13/16 in box, top, MDF top and base rails fit an 8 ft sheet and 8 ft 2x4, but the laminate top and the front trim run 97 5/16 in, so each comes in two halves meeting over the middle strip. The box is over 6 ft wide, so a middle pair of feet joins the corner four (FC-D52).",
       "inputs": {
         "cabinetWidth": "15",
         "cabinetDepth": "19",
@@ -2127,7 +2127,7 @@
             "partNumber": "F-01",
             "name": "Foot",
             "stock": "4x4",
-            "qty": 4,
+            "qty": 6,
             "length": 7,
             "width": 3.5,
             "thickness": 3.5
@@ -2198,7 +2198,7 @@
           "brad-1-1-4in": 22,
           "contact-cement": 1,
           "pocket-screw-1-1-4in": 60,
-          "wall-screw": 44,
+          "wall-screw": 52,
           "wood-glue": 1,
           "wood-screw-1-1-4in": 30,
           "wood-screw-2in": 24

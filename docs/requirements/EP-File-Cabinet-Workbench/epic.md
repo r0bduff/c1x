@@ -5,7 +5,7 @@
 | Type | Plan epic |
 | Plan | `file-cabinet-workbench@1` · Paid, $15 · Area "Workshop" · Skill beginner plus · "One to two weekends" (EP-Plan-Engine CR-24) |
 | Release | 0.6.0, built hidden: not served on the live site until 1.0 (EP-Plan-Engine CR-20). Moved from 0.5.0 because it waits on Robert's spec ([MAP-to-1.0](../releases/MAP-to-1.0.md), item 18) |
-| Status | Backlog. Every question is answered (FC-D25) and the 0.6.0 dev review is answered (FC-D26 to FC-D37), and Robert's notes on the 3D draft are in (FC-D38 to FC-D51); both stories can go to Ready once EP-Plan-Engine CR-37 carries the workbench's hardware rows (FC-D29) |
+| Status | Backlog. Every question is answered (FC-D25) and the 0.6.0 dev review is answered (FC-D26 to FC-D37), and Robert's notes on the 3D draft are in (FC-D38 to FC-D52); both stories can go to Ready once EP-Plan-Engine CR-37 carries the workbench's hardware rows (FC-D29) |
 | Agents | Back end |
 | Key | `FC` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json); concept model `c1x-research/concept-models/src/models/file-cabinet-bench.js` (project files, the reference for this generator); C1X plan writing guide v1.1 |
@@ -33,7 +33,7 @@ It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet 
 ## Anti-goals
 - A box the builder's cabinets won't slide into, or a top that sits on the cabinets instead of the box.
 - A part that can't be cut from a 4 by 8 sheet or the longest board the store sells.
-- Any guessed spec: fastener sizes, counts and clearances come from the concept, the design page, FC-D25 the dev review answers (FC-D26 to FC-D37) or Robert's notes on the draft (FC-D38 to FC-D51).
+- Any guessed spec: fastener sizes, counts and clearances come from the concept, the design page, FC-D25 the dev review answers (FC-D26 to FC-D37) or Robert's notes on the draft (FC-D38 to FC-D52).
 - A screw that comes through into a cabinet bay, or a cut size off the 1/16 grid.
 
 ## What it builds on
