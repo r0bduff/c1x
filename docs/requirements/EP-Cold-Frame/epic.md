@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Plan epic |
-| Plan | `cold-frame@1` · Paid ($10) · hidden on the live site until 1.0 (EP-Plan-Engine CR-20) |
+| Plan | `cold-frame@1` · Paid ($10) · on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12) |
 | Release | 0.6.0 |
 | Agents | Back end |
 | Key | `FR` |
@@ -13,7 +13,7 @@
 The cold frame raised bed is a cedar bed with a cold frame built on top: hinged lids of corrugated polycarbonate roof panel on a gentle slope, so cool-weather crops start earlier and last later. Bought cold frames come in a few fixed sizes and sit on a bed bought separately; this one is one build, sized in whole 8 ft boards and whole roof panels so nothing is ripped and the panels are never trimmed narrower. It is C1X's first outdoor plan and the first with sloped parts and glazing, so it proves the engine's turn about any axis, angled cuts and the clear look on a real build. Robert chose it for 0.6 in place of the fold-down bench (2026-12-16) and approved draft 2 on 2026-12-17.
 
 ## Goals
-- `cold-frame@1` registered as a paid $10 plan, "Cold frame raised bed", shown in UAT and hidden on the live site until 1.0.
+- `cold-frame@1` registered as a paid $10 plan, "Cold frame raised bed", on sale on the live site with 0.6.0 behind the paid-plan lock (EP-Paid-Plans PA-D12, ST-01).
 - Inputs: number of lids (1 to 3, each 4 ft), roof panel length (6 or 8 ft) and back height (1 to 3 boards above the front). The depth and slope follow from them, so the builder never types a size or an angle.
 - Parts for the corner and joint posts, front, back and side boards (the bed's two lowest courses included), rafters, lid frames, closure strips, roof panels, hinges, pulls and prop sticks, with letters, stock, finished shapes and positions; the lids generated closed on the slope, each on its own hinge pivot; the soil as context; exploded offsets for every part.
 - Checks: a slope flatter than the panel maker's 7.1 degrees, or steeper than 25, blocks the build.
@@ -35,7 +35,7 @@ The cold frame raised bed is a cedar bed with a cold frame built on top: hinged 
 - Any snow, wind or load rating.
 
 ## What it builds on
-- **EP-Plan-Engine 0.5:** CR-21 (steps in phases with words), CR-22 (part letters), CR-23 (sheet goods), CR-25 (shopping list), CR-20 (paid plans stay unreleased), CR-24 (card facts), CR-10 (showcase presets).
+- **EP-Plan-Engine 0.5:** CR-21 (steps in phases with words), CR-22 (part letters), CR-23 (sheet goods), CR-25 (shopping list), CR-20 (the released check), CR-24 (card facts), CR-10 (showcase presets).
 - **EP-Plan-Engine 0.6:** CR-29 (angled cuts: the bevels on the joint posts and rafters, the marked clip and the "Taper one edge" note), CR-30 (context and hardware parts, the Clear look), CR-31 (one pivot per moving part, generated in its rest pose), CR-36 (one turn about any of a part's three axes), CR-37 (stock and price rows for the 0.6 plans: this plan's rows are listed in ST-01 requirement 3), CR-27 (plan content), EP-Builds-and-Guide ST-06 (exploded offsets and step views), EP-Cut-Optimizer ST-02 (sheet layout that never turns a roof panel; two lid pieces from each panel).
 - **The fold-down bench and tote wall** as the pattern for a plan epic.
 
@@ -50,7 +50,7 @@ Robert can change any row in [decisions.md](decisions.md) or any `proposed` case
 | [ST-02](ST-02_Build-steps.md) | Cold frame build steps and plan content | Back end | M | Backlog (after ST-01) |
 
 ## Release
-Ships in **0.6.0** (Robert, 2026-12-16, in place of the fold-down bench) with the engine's turn about any axis, angled cuts and Clear look. As a paid plan it stays unreleased on the live site until 1.0; UAT shows it with `Plans:ShowUnreleased`. It sells at half price until Robert's own build or 5 customer builds.
+Ships in **0.6.0** (Robert, 2026-12-16, in place of the fold-down bench) with the engine's turn about any axis, angled cuts and Clear look. It goes on sale on the live site with 0.6.0, with the power tool wall and the workbench (EP-Paid-Plans PA-D12, Robert 2026-12-18); EP-Paid-Plans ST-01's lock serves it to buyers only. It sells at half price until Robert's own build or 5 customer builds.
 
 ## Questions for Robert
 None open. Every design call in decisions.md was made by Claude under Robert's high-level-only rule (2026-12-15); he can change any of them.

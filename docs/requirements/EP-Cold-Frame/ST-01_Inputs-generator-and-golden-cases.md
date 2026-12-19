@@ -17,13 +17,13 @@ To put the cold frame raised bed on the engine with its inputs, checks and every
 This story is complete when configuring any valid cold frame returns every part with its letter, stock, size, finished shape, position, turn, pivot and exploded offset, the summary and the plain step titles, the blocked builds return their messages, and every golden case passes.
 
 ## Verified when
-1. With unreleased plans shown (UAT), `GET /api/v1/plans/cold-frame` lists lids, roof panels and back height.
+1. In UAT, `GET /api/v1/plans/cold-frame` lists lids, roof panels and back height.
 2. The default build draws a 96 x 45 9/16 cedar box from the ground, 22 in tall at the front and 33 in at the back, with two lids meeting over a flat 2x4 rafter.
 3. Opening the lids in the viewer swings each one up from the back wall to 60 degrees above level.
 
 ## Requirements
 1. **Folder.** The plan lives in `Plans.Core/Plans/ColdFrame/`. No cold frame code anywhere else except its registration line and its tests (its stock and hardware rows are CR-37's).
-2. **Identity** per FR-D20: id `cold-frame`, version 1, name "Cold frame raised bed", status Live, access Paid, price 10, area `garden-and-yard`, skill `beginner-plus`, category "Garden", time "One weekend", summary as FR-D20. EP-Plan-Engine CR-20 keeps it unreleased: not listed and a 404 on the live site, shown only with `Plans:ShowUnreleased`.
+2. **Identity** per FR-D20: id `cold-frame`, version 1, name "Cold frame raised bed", status Live, access Paid, price 10, area `garden-and-yard`, skill `beginner-plus`, category "Garden", time "One weekend", summary as FR-D20. As a live paid plan it is released in production with 0.6.0 (EP-Paid-Plans PA-D12); EP-Paid-Plans ST-01's lock decides what an unpaid visitor sees. Nothing in this story hides it.
 3. **Stock.** The plan uses the rows EP-Plan-Engine CR-37 seeds: `cedar-1x6` (0.75 x 5.5, board, 8 ft), `cedar-2x2` (1.5 x 1.5, board, 8 ft), `cedar-2x4` (1.5 x 3.5, board, 8 ft), `cedar-1x2` (0.75 x 1.5, board, 8 ft), `poly-corrugated-6ft` and `poly-corrugated-8ft` (corrugated polycarbonate roof panel, sheet, 26 x 72 or 26 x 96, 0.5 thick over the ribs, glazing, ribs along the length), and the hardware codes in ST-02 requirement 3. Read every size from the stock specs, never hard-coded.
 4. **Schema** per FR-D12. Labels and help:
 
@@ -84,7 +84,7 @@ This story is complete when configuring any valid cold frame returns every part 
 - Gate FR-G1 has passed.
 
 ## Acceptance criteria
-1. **ST-01.AC1** Given `Plans:ShowUnreleased` on, when the plans are listed, then `cold-frame` v1 appears as Paid, $10, `garden-and-yard`, `beginner-plus`, `released: false`; given it off, then it is not listed and `GET /api/v1/plans/cold-frame` is a 404.
+1. **ST-01.AC1** Given the plans list, then `cold-frame` v1 appears with status Live, Paid, $10, `garden-and-yard` and `beginner-plus`, the same way as the other live paid plans (released once EP-Paid-Plans ST-01 is in, PA-D12).
 2. **ST-01.AC2** Given the plan detail, then the schema matches FR-D12 (keys, groups, types, ranges, options, defaults) and the labels and help in requirement 4, and it passes the EP-Plan-Engine ST-04 self-check.
 3. **ST-01.AC3** Given every golden case, when configured, then `outcome` and the validation messages (severity, code, input key) equal `expected`; FR-GC-07 and FR-GC-08 return no parts.
 4. **ST-01.AC4** Given every `ok` case, when the `cut` parts are grouped by part number, then each group's letter, stock, quantity, length, width and thickness equal `expected.cutList` within 0.001.
