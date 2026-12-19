@@ -1,49 +1,50 @@
-# ST-05: Resend, email the PDF, corrections, legal and footer go live
+# ST-05: Support form, Legal and privacy, and the footer go live
 
 | Field | Value |
 |---|---|
 | Epic | EP-Paid-Plans |
-| Type | Story (→ EP-Site-Shell CR-14, ST-05; EP-Plan-Page CR-13, CR-14) |
+| Type | Story (→ EP-Site-Shell ST-05, ST-07, CR-14) |
 | Agent | Front end |
 | Size | S |
-| Release | 0.7.0 |
-| Depends on | ST-03, ST-04; EP-Plan-Engine CR-33 (corrections) |
-| Design refs | `Resend.dc.html`, `Corrections.dc.html`, `Legal.dc.html` and their Phone boards; PA-D10; SS-D18; BUILD-ORDER money notes (the footer's "Free.") |
+| Release | 0.6.0 |
+| Depends on | ST-11; ST-08 (Get my plans back exists) |
+| Design refs | boards `Support`, `SupportPhone`, `Legal`, `LegalPhone`, `Footer`; PA-D10, PA-D21, PA-D23, PA-D24 |
 
 ## Intent
-To turn on the last money drafts from 0.5.0, the resend page, "Or email it to me", the corrections page and links, and the Legal page's paid-plans section, and to stop the footer calling the site free once paid plans are on sale, so every page tells the truth the day plans can be bought.
+To turn on the Support form, merge Privacy into Legal with the truth about the data the site now keeps, and make the footer match the trimmed design, so every page tells the truth the day paid plans go on sale.
 
 ## What changes
-- **EP-Site-Shell CR-14**'s Resend and Corrections pages were drafts; they now call the server and lose their draft flags. The Legal page's "Paid plans" section and the footer's "Resend my unlock link" and "Corrections" links follow PA-D10.
-- **EP-Plan-Page CR-13**'s "Or email it to me" and **CR-14**'s corrections link are wired.
-- **EP-Site-Shell ST-05**'s footer tagline drops "Free." when any paid plan is released (PA-D10).
+- **EP-Site-Shell ST-07**'s Support page gains the board's form (topic, email, plan for a refund, message, Turnstile, Send).
+- **EP-Site-Shell CR-14**'s separate Privacy page merges into Legal as its Privacy section (`/legal#privacy`); `/privacy` redirects there. The Corrections draft page and route are removed (PA-D24).
+- **EP-Site-Shell ST-05**'s footer follows the `Footer` board: All plans (no single plans), Home, About, Get my plans back, Support, Legal and privacy; the tagline drops "Free." (PA-D10).
 
 ## Already built, kept as is
-The page layouts and wording from 0.5.0. Only data, actions and draft flags change.
+The page frames and the rest of the Legal page's wording from 0.5.0, the AI-help line (EP-Site-Shell CR-15).
 
 ## Definition of done
-This change is complete when the resend page sends its request and shows the board's confirmation, "Email it" sends the PDF, the corrections page lists the server's corrections, and the Legal paid-plans section, footer links and the tagline change appear wherever a paid plan is released, on UAT now and in production from 1.0.
+This change is complete when the Support form sends through ST-11 with the spam check, Legal and privacy is one page whose Privacy section says what is stored and how to have it deleted, and the footer matches the board.
 
 ## Verified when
-1. On UAT, entering a buyer's email on `/resend` shows the confirmation and an email arrives.
-2. On production, the footer still reads "Free." and no paid-plans section shows until 1.0.
+1. On UAT, sending a Question on `/support` shows the board's "Sent" line, and the email is in Mailpit.
+2. `/privacy` lands on the Privacy section of `/legal`, and `/corrections` is the Page not found.
+3. The footer reads as the board, with no "Free." in the tagline.
 
 ## Requirements
-1. **Resend page.** "Send it again" posts to ST-04's resend; it always shows the board's confirmation (the server answers the same either way); a network error shows "That didn't send. Try again." The draft flag is removed.
-2. **Email the PDF.** "Email it" on the plan page posts the page's build and the address to ST-04's PDF email (with the token for an owned paid plan), then shows "Sent. Check your inbox in a minute." It isn't drawn for a locked paid plan.
-3. **Corrections.** `/corrections` reads `GET /api/v1/corrections` and lists them by plan, newest first, with the board's layout; with none, it says "No corrections yet." The plan page's corrections link (CR-14 Req 8) links to `/corrections#{plan id}`. Both lose their draft flags.
-4. **Paid plans released.** One rule from the plans list: any plan with `priceCents` served where the page runs (PA-D10). When true: the Legal page's "Paid plans" section shows with the board's text, the footer shows "Resend my unlock link" and "Corrections", and the tagline reads "Woodworking plans, sized to you. No account." When false, all stay as they are today.
-5. **Phones first.** Checked at 375 × 812 with touch and 1280 × 800; fields and buttons full width on phones.
-6. Not in this change: the final legal wording for paid plans (release plan item 73), accounts.
+1. **Support form** (board `Support`): topic select (Question default, Request a refund); email (with the board's helper line for a refund); for a refund, a select of the released paid plans from the plans list and the 30-day line; message; Cloudflare Turnstile widget in the board's spam-check slot, using the site key from the build's settings; Send. It posts to ST-11 and shows the board's done line; a 400 shows the server's message, a network error "That didn't send. Try again." Turnstile's script loads only on this page.
+2. **Privacy section** in Legal, the board's text plus: the site stores your email, what you bought and your saved builds (size and progress) when you buy or save a build; they're kept until you ask for them to be deleted on the Support page; deleting removes your builds and links, and keeps the order with your email taken off (PA-D21); giving an email to save a build doesn't join a mailing list. Server logs kept 60 days (unchanged).
+3. **Paid plans section** in Legal (board text) shows when any paid plan is in the plans list (PA-D10).
+4. **Footer** per the board; "Get my plans back" to `/resend`.
+5. **Phones first.** Checked at 375 × 812 with touch and 1280 × 800.
+6. Not in this change: final legal wording review (release plan item 73).
 
 ## Assumptions
-- The board's Paid plans text on the Legal page stands until item 73 rewrites it.
+- The `Support`, `Legal` and `Footer` boards are copied into `docs/design/revised/` before this card is Ready (as ST-08).
 
 ## Acceptance criteria
-1. **ST-05.AC1** Given `/resend`, when an address is sent, then the resend endpoint is called once and the confirmation shows.
-2. **ST-05.AC2** Given the tote wall plan page, when "Email it" is pressed with an address, then the PDF email endpoint is called with the page's build.
-3. **ST-05.AC3** Given corrections from the server, then `/corrections` lists them by plan, newest first, with no Sample tag.
-4. **ST-05.AC4** Given a plans list with a paid plan, then the footer tagline has no "Free." and the Legal paid-plans section shows; given only free plans, both are as before.
+1. **ST-05.AC1** Given the Support form filled and Turnstile's test key passing, when Send is pressed, then ST-11 is called once with the token and the done line shows.
+2. **ST-05.AC2** Given Request a refund, then the plan select and 30-day line show, listing only paid plans.
+3. **ST-05.AC3** Given `/privacy`, then the browser is on `/legal#privacy`; given `/corrections`, the 404 page.
+4. **ST-05.AC4** Given a plans list with a paid plan, then the footer tagline has no "Free." and the Legal paid-plans section shows.
 
 ## Questions
 (none)

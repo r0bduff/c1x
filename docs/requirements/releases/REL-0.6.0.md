@@ -9,8 +9,10 @@
 | Released | – (date, commit) |
 
 ## Scope
-Fill in the guide, and build the first three paid plans hidden until 1.0: the power tool and battery wall, the file cabinet workbench and the cold frame (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 16 to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
-- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-27, CR-29, CR-30, CR-31, CR-32, CR-36, CR-37.
+Fill in the guide, and put the first three paid plans on sale with working checkout: the power tool and battery wall, the file cabinet workbench and the cold frame (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 16 to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
+- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-27, CR-29, CR-30, CR-31, CR-32, CR-33, CR-36, CR-37.
+- [EP-Paid-Plans](../EP-Paid-Plans/epic.md): ST-01 to ST-11.
+- [EP-Home-and-About](../EP-Home-and-About/epic.md): CR-09.
 - [EP-Cut-Optimizer](../EP-Cut-Optimizer/epic.md): ST-02.
 - [EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md): ST-06, ST-07, ST-10, ST-11.
 - [EP-Model-Viewer](../EP-Model-Viewer/epic.md): CR-17, CR-18.
@@ -19,6 +21,7 @@ Fill in the guide, and build the first three paid plans hidden until 1.0: the po
 
 ### Scope changes
 - 2026-12-16, 0.6.0 dev review and Robert ("Cold frame in 0.6"): the cold frame replaces the fold-down bench. EP-Fold-Down-Bench moves to 0.8.0, because it needs parent pivots and a plan generated open, which CR-31 no longer has. The cold frame's engine work joins 0.6: CR-36 (tilted lids), the `Clear` glazing look (CR-30, CR-18), its outdoor stock and hardware (CR-37, moved from 0.9) and the taper note (CR-29). CR-31 shrinks to single pivots and slides with no collision checks, which more than covers the bench's removed engine work. Nothing else leaves 0.6.
+- 2026-12-19, Robert ("0.6 is a big release and that is okay", "Next release has working paid plans"): 0.6.0 sells the three paid plans. EP-Paid-Plans moves in from 0.7.0, rewritten for the Dec 18 site map (confirm your email, Get my plans back, My plans row, the free plan's email step, saved builds, Support form), with EP-Plan-Engine CR-33 and EP-Home-and-About CR-09. No stopgap without Stripe: 0.6.0 stays open until a test purchase passes (EP-Paid-Plans ST-06). The PDF and its email gate stay in 0.7.0. Nothing leaves 0.6. See PA-D12 to PA-D24.
 
 ## Build order
 1. Start any time, nothing blocks them: EP-Plan-Engine CR-27, EP-Builds-and-Guide ST-06, EP-Plan-Page CR-15.
@@ -26,8 +29,13 @@ Fill in the guide, and build the first three paid plans hidden until 1.0: the po
 3. The sheet layout: EP-Cut-Optimizer ST-02.
 4. Viewer and guide: EP-Builds-and-Guide ST-07 before EP-Model-Viewer CR-17 (the exploded view first, so the open and close control returns to it correctly), then CR-18, EP-Builds-and-Guide ST-10 and ST-11.
 5. Plans, each ST-01 then ST-02: the power tool wall, then the workbench, then the cold frame.
+6. Paid plans, alongside 2 to 5: EP-Plan-Engine CR-33, then EP-Paid-Plans in its epic's order, with EP-Home-and-About CR-09. EP-Paid-Plans ST-06 (the test purchase) is the last card of the release.
 
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
+
+## Homelab and account steps
+- Homelab agent: Mailpit on the UAT stack (web inbox behind Cloudflare Access) and a Cloudflare Access bypass for `POST /api/v1/stripe/webhook` on UAT (EP-Paid-Plans ST-02, ST-04).
+- Robert: Stripe (Managed Payments, test and live keys, two webhook endpoints), Resend (free account, DNS records for `cutonce.build`), Cloudflare Turnstile (one widget, both hostnames). See the [epic](../EP-Paid-Plans/epic.md).
 
 ## UAT builds
 | Build | Commit | Deployed | Tested by | Result | Notes |
