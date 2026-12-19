@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Draft, rewritten 2026-12-19 for the Dec 18 site map and moved to 0.6.0 (PA-D12). Robert reviews before Ready |
+| Status | Approved 2026-12-19 (Robert: "create and merge that PR"); waiting on Gate PA-G1 (accounts) before Ready |
 | Release | 0.6.0 |
 | Branch | none: stories use their release branch (RP-D22) |
 | Agents | Back end, Front end |
@@ -51,7 +51,9 @@ Rows are in build order. ST-01 first; ST-07, ST-04, ST-09 and ST-11 then in any 
 
 **Issue numbers stay** (#302 to #308). #378 ("ST-07: My plans", spec on an unmerged Dec 16 branch) is retitled to ST-07 above; its My plans page is dropped (PA-D24).
 
-## Needs from Robert before ST-02, ST-04 and ST-11 can be tested (account set-up, not decisions)
+**Gate PA-G1 (Robert, 2026-12-18): no card in this epic goes Ready until the accounts below exist.** "I want to have those accounts built before we develop."
+
+## Needs from Robert before any card is Ready (account set-up, not decisions)
 - **Stripe:** Managed Payments on, test and live API keys, a webhook endpoint for UAT and one for production; keys into each environment (`docs/deployment.md`).
 - **Resend:** a free account, `cutonce.build` verified as a sending domain (its SPF, DKIM and DMARC records added on Cloudflare), and an SMTP key for production.
 - **Turnstile:** a free Cloudflare Turnstile widget for `www.cutonce.build` and `c1x-uat.duffhome.net`; its site key and secret into each environment.
