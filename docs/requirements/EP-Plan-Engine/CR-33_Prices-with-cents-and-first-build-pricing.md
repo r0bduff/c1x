@@ -6,9 +6,9 @@
 | Type | Change request (→ CR-24) |
 | Agent | Back end |
 | Size | M |
-| Release | 0.7.0 |
+| Release | 0.6.0 (moved from 0.7.0 with EP-Paid-Plans, PA-D12) |
 | Depends on | CR-32 (the wall-hung flag); the three 0.6 paid plan epics (EP-Power-Wall, EP-File-Cabinet-Workbench, EP-Cold-Frame) |
-| Design refs | EP-Plan-Page CR-14 (the buy panel drawn in 0.5 reads these fields), EP-Site-Shell CR-14 (the corrections page); Robert, 2026-12-15: plans he hasn't built sell at half off, with cents (e.g. $7.50); a plan goes to full price after his own build or 5 customer builds, whichever comes first; "Built and tested" and "First build" badges. Release plan items 72 and 75 (moved into 0.7 by MAP-to-1.0) |
+| Design refs | EP-Plan-Page CR-14 (the buy panel drawn in 0.5 reads these fields); Robert, 2026-12-15: plans he hasn't built sell at half off, with cents (e.g. $7.50); a plan goes to full price after his own build or 5 customer builds, whichever comes first; "Built and tested" and "First build" badges. Release plan items 72 and 75 (moved into 0.7 by MAP-to-1.0) |
 
 ## Intent
 To store each plan's price in cents and say whether it has been built and tested, so the site can sell an untested plan at half price with a "First build" badge and checkout can charge exactly what the card shows, because $7.50 can't be stored in whole dollars and the price must come from one place on the server.
@@ -17,7 +17,7 @@ To store each plan's price in cents and say whether it has been built and tested
 - **CR-24** stored `Price` as whole US dollars (1 to 999). It becomes **`PriceCents`**: the full price in cents, 100 to 99,900.
 - **New:** `Build`: `FirstBuild` or `BuiltAndTested`. A first-build plan sells at half its full price, rounded to the cent (half a cent rounds up).
 - The plans list and plan detail return the full price, the price now charged and the build state, so every page and checkout read the same numbers.
-- **New, plan detail:** `priceNotes`, `includes`, `caution` and the plan's `corrections`, the fields EP-Plan-Page CR-14 and EP-Site-Shell CR-14 already draw as samples, plus a site-wide `GET /api/v1/corrections`.
+- **New, plan detail:** `priceNotes`, `includes` and `caution`, the fields EP-Plan-Page CR-14 already draws as samples. (Corrections were dropped with the Corrections page, Robert 2026-12-18; PA-D24.)
 
 ## Already built, kept as is
 `PlanIdentity`, its startup checks, the plans list and detail responses, and the free tote wall's `null` price. Only the price field and the new build state change.
@@ -38,10 +38,9 @@ This change is complete when every paid plan carries its full price in cents and
 5. **Price notes.** The plan detail sends `priceNotes`, a list of short lines worked out here, never typed per plan: a first-build plan gets "Half off until the first build is done"; a built and tested plan gets none.
 6. **What's in the plan.** A plan may declare `Includes`: a list of `{ figure, text }` ("21", "steps with a picture each"). Figures that depend on the plan's data (step count, part count) are filled from the default build, so they can't go stale. Free plans may leave it empty.
 7. **Check first.** A plan may declare `Caution`: `{ title, items }`, up to five short items, for what a builder must check before buying ("Your wall needs studs 16 or 24 in apart"). Every wall-hung plan (CR-32) must declare one; the startup check refuses one without.
-8. **Corrections.** A plan may declare `Corrections`: a list of `{ version, date, text }`, newest first, kept in its identity next to its version. The plan detail sends its own; `GET /api/v1/corrections` returns every released plan's, grouped by plan, newest first, in the shape EP-Site-Shell CR-14's page already reads. Unreleased plans' corrections are left out (CR-20).
-9. **One source.** Checkout (EP-Paid-Plans) charges `PriceNowCents` read from the catalog on the server, never a price sent by the browser.
-10. **The three paid plans.** This change writes `Includes` and `Caution` for the power tool and battery wall, the file cabinet workbench and the cold frame from their epics' decisions, and sets their price and build state: 1000, 1500 and the cold frame's epic price, all `FirstBuild` (Robert hasn't built them).
-11. Not in this change: "Built N times" counts and the share page (after 1.0), sale prices other than first-build, bundles (after 1.0), currencies other than US dollars, and the cards that show the badge (EP-Home-and-About CR-09).
+8. **One source.** Checkout (EP-Paid-Plans) charges `PriceNowCents` read from the catalog on the server, never a price sent by the browser.
+9. **The three paid plans.** This change writes `Includes` and `Caution` for the power tool and battery wall, the file cabinet workbench and the cold frame from their epics' decisions, and sets their price and build state: 1000, 1500 and the cold frame's epic price, all `FirstBuild` (Robert hasn't built them).
+10. Not in this change: "Built N times" counts and the share page (after 1.0), sale prices other than first-build, bundles (after 1.0), currencies other than US dollars, and the cards that show the badge (EP-Home-and-About CR-09).
 
 ## Assumptions
 - Each paid plan epic writes its own `Includes` and `Caution` wording; this change adds the fields and the tote wall's empty values.
@@ -57,7 +56,6 @@ This change is complete when every paid plan carries its full price in cents and
 7. **CR-33.AC7** Given a first-build test plan, then `priceNotes` is ["Half off until the first build is done"]; given built and tested, it is empty.
 8. **CR-33.AC8** Given a test plan whose `Includes` names the step count, then the figure equals its default build's step count.
 9. **CR-33.AC9** Given a wall-hung test plan with no `Caution`, then startup fails naming the plan.
-10. **CR-33.AC10** Given two released test plans with corrections and one unreleased, when `GET /api/v1/corrections` is read in production, then it lists the two, newest first, and not the third.
 
 ## Questions
 (none)
