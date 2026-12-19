@@ -8,7 +8,7 @@
 | Status | Tracked on the board |
 | Release | 0.6.0 |
 | Size | L |
-| Depends on | EP-Plan-Engine CR-10, CR-20, CR-22, CR-23, CR-24, CR-26, CR-30, CR-31, EP-Builds-and-Guide ST-06; EP-Cut-Optimizer ST-02; EP-Plan-Engine CR-37 (the `4x4` and `1x2` rows and the hardware rows with prices); the epic's calls of 2026-12-15 (FC-D25) and the dev review answers (FC-D26 to FC-D37) |
+| Depends on | EP-Plan-Engine CR-10, CR-20, CR-22, CR-23, CR-24, CR-26, CR-30, CR-31, EP-Builds-and-Guide ST-06; EP-Cut-Optimizer ST-02; EP-Plan-Engine CR-37 (the `4x4` and `1x2` rows and the hardware rows with prices); EP-Paid-Plans ST-01 (the paid lock, so the plan can be released live, PA-D12); the epic's calls of 2026-12-15 (FC-D25) and the dev review answers (FC-D26 to FC-D37) |
 | Design refs | [decisions.md](decisions.md) FC-D1 to FC-D19, FC-D26 to FC-D28, FC-D33, FC-D34, FC-D36, FC-D38 to FC-D52; [golden-cases.json](golden-cases.json); EP-Tote-Wall ST-01 and ST-02 (the shape this follows) |
 
 ## Intent
@@ -18,7 +18,7 @@ To put the file cabinet workbench on the engine with its inputs, checks and ever
 This story is complete when the system registers `file-cabinet-workbench` v1, describes its inputs, blocks builds that can't be cut, and returns every part with its letter, stock, position and explode offset, matching every golden case exactly.
 
 ## Verified when
-1. On UAT (`Plans:ShowUnreleased` on), the plans list shows "File cabinet workbench" with `released: false`; on the live settings it answers 404 like an unknown plan.
+1. The plan is live and paid, so it is released in production with 0.6.0 (EP-Paid-Plans PA-D12): with `Plans:ShowUnreleased` off or on, the plans list shows "File cabinet workbench" with `released: true`, and the paid lock (EP-Paid-Plans ST-01) shapes what an unpaid device gets.
 2. Configuring with no inputs returns two units of three 15 × 19 × 27 1/2 cabinets with the miter saw station: a counter 128 long, 24 11/16 deep and 37 1/16 high (37 1/32 exactly, rounded up to the 1/16 per FC-D51; golden case FC-GC-01, at 23/32 plywood).
 3. In the 3D model, each cabinet sits in its own bay with a little room each side and above, strips stand at the front and the back of each gap, the base stands 3 in back from the box front, and the miter saw's table lands level with the counter.
 
@@ -92,7 +92,7 @@ This story is complete when the system registers `file-cabinet-workbench` v1, de
 - The default build is Robert's own bench: his cabinets, 15 × 19 × 27 1/2 in (FC-D43).
 
 ## Acceptance criteria
-1. **ST-01.AC1** Given `Plans:ShowUnreleased` on, when the plans list is read, then `file-cabinet-workbench` v1 is listed, paid at $15, area workshop, with `released: false`; given it off, then list, detail and configure answer as for an unknown id, and no announced identity for it remains.
+1. **ST-01.AC1** Given `Plans:ShowUnreleased` off, when the plans list is read, then `file-cabinet-workbench` v1 is listed, paid at $15, area workshop, with `released: true` (PA-D12), and no announced identity for it remains.
 2. **ST-01.AC2** Given the plan detail, then its inputs are exactly requirement 4's keys, groups, types, labels, defaults, ranges, steps and visibility, and the schema passes the EP-Plan-Engine ST-04 self-check at startup.
 3. **ST-01.AC3** Given each golden case, when configured, then `outcome`, `unitWidth`, `overallLength`, `overallDepth`, `counterHeight`, `cabinetCount` and (when present) `sawShelfSurface` equal the expected values exactly (`counterHeight` and `sawShelfSurface` rounded up to the 1/16, FC-D51).
 4. **ST-01.AC4** Given each golden case, then grouping `cut` parts by part number gives exactly `expected.cutList` (letter, part number, name, stock, quantity, length, width, thickness), and grouping `reference` parts by group gives `expected.reference`.

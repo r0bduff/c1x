@@ -4,7 +4,7 @@
 |---|---|
 | Type | Plan epic |
 | Plan | `file-cabinet-workbench@1` · Paid, $15 · Area "Workshop" · Skill beginner plus · "One to two weekends" (EP-Plan-Engine CR-24) |
-| Release | 0.6.0, built hidden: not served on the live site until 1.0 (EP-Plan-Engine CR-20). Moved from 0.5.0 because it waits on Robert's spec ([MAP-to-1.0](../releases/MAP-to-1.0.md), item 18) |
+| Release | 0.6.0, on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12). Moved from 0.5.0 because it waits on Robert's spec ([MAP-to-1.0](../releases/MAP-to-1.0.md), item 18) |
 | Status | Backlog. Every question is answered (FC-D25) and the 0.6.0 dev review is answered (FC-D26 to FC-D37), and Robert's notes on the 3D draft are in (FC-D38 to FC-D52); both stories can go to Ready once EP-Plan-Engine CR-37 carries the workbench's hardware rows (FC-D29) |
 | Agents | Back end |
 | Key | `FC` |
@@ -16,7 +16,7 @@ The file cabinet workbench is one of the first three paid plans and one of the f
 It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet layout (EP-Cut-Optimizer ST-02), reference shapes and moving parts (0.6). If the plan needs anything workbench specific outside its own folder, the platform is wrong.
 
 ## Goals
-- `file-cabinet-workbench@1` registered in the plan catalog, replacing its announced identity, served on UAT with `Plans:ShowUnreleased` and on nothing live.
+- `file-cabinet-workbench@1` registered in the plan catalog, replacing its announced identity, released in production with 0.6.0 as a live paid plan, behind the paid lock (EP-Paid-Plans PA-D12, ST-01).
 - Inputs: the builder's cabinet size (width, depth, height), cabinets per unit, the base height, and the layout (one box, or two boxes with the miter saw station), plus the station width and the saw's drop when the station is on.
 - Parts with letters (A, B, C), roles, stock, positions and explode offsets: birch plywood box parts, MDF tops, laminate faces, a 2x4 base, 4x4 feet, 1x2 trim, the miter saw station parts, and the cabinets, saw and vac as reference parts.
 - The build as one action steps in phases, with captions, checks, cautions, people and fastener specs, and a camera view per step.
@@ -59,7 +59,7 @@ It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet 
 | [ST-02](ST-02_Build-steps.md) | File cabinet workbench build steps | Back end | M | Backlog (after ST-01) |
 
 ## Questions for Robert
-Settled 2026-12-15 (FC-D25): Robert pointed to his Dec 14 pedestal size and left the rest to Claude. The 23/32 recompute and the 0.6.0 dev review's section D are answered in FC-D26 to FC-D37 (2026-12-16), each a Claude's call he can overturn at review. His notes on the 3D draft (2026-12-17) are in FC-D38 to FC-D46: his own cabinets are the default, and the top, feet, toe kick and base height follow his bench. Nothing waits on him.
+Settled 2026-12-15 (FC-D25): Robert pointed to his Dec 14 pedestal size and left the rest to Claude. The 23/32 recompute and the 0.6.0 dev review's section D are answered in FC-D26 to FC-D37 (2026-12-16), each a Claude's call he can overturn at review. His notes on the 3D draft (2026-12-17 and 2026-12-18) are in FC-D38 to FC-D52: his own cabinets are the default, and the top, feet, toe kick and base height follow his bench. Nothing waits on him.
 
 ## Release
-Built in 0.6.0, hidden: registered and configurable in UAT only. It goes on sale with every paid plan at 1.0. 
+Built in 0.6.0, checked in UAT, and on sale on the live site when 0.6.0 ships, with the power tool and battery wall and the cold frame (EP-Paid-Plans PA-D12, Robert 2026-12-18). 

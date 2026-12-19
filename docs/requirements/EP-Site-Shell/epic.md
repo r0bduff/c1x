@@ -61,6 +61,7 @@ Every page of the 0.4.0 site sits inside the same frame: a header with the Plans
 | [CR-12](CR-12_Privacy-names-the-traffic-stats.md) | The Privacy section names the traffic stats (→ ST-06). Draft, filed on Robert's yes; blocks shipping 0.4.0 | Front end | XS | none |
 | [CR-13](CR-13_Groundwork-for-the-new-pages.md) | Groundwork for the new pages: design system tokens, garage mode theme, UAT-only drafts (→ ST-02) | Front end | S | ST-02 |
 | [CR-14](CR-14_Legal-Privacy-Resend-and-Corrections-pages.md) | Legal and Privacy pages to the revised design; Resend and Corrections pages as drafts (→ ST-05, ST-06, CR-12) | Front end | M | CR-12, CR-13 |
+| [CR-15](CR-15_AI-help-in-the-footer-and-Legal-page.md) | The footer and Legal page say the site is made with AI help (→ ST-05, CR-14). 0.6.0 | Front end | XS | none |
 
 No golden cases: the epic has no computed values.
 

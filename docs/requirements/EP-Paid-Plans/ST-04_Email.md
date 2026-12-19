@@ -1,4 +1,4 @@
-# ST-04: Email: unlock links, resends and the PDF
+# ST-04: Email: the sender and every email the site sends
 
 | Field | Value |
 |---|---|
@@ -6,44 +6,46 @@
 | Type | Story |
 | Agent | Back end |
 | Size | S |
-| Release | 0.7.0 |
-| Depends on | ST-01, ST-02; EP-Builds-and-Guide ST-08; Robert's sending service set-up (epic) |
-| Design refs | PA-D8 (`donotreply@cutonce.build`, Robert 2026-12-15); `Resend.dc.html`; release plan item 46; SS-D7 (support@ for questions) |
+| Release | 0.6.0 |
+| Depends on | ST-01; Robert's Resend set-up and the homelab's Mailpit (epic) for the live and UAT checks |
+| Design refs | PA-D8, PA-D22; board `UnlockEmail` (after checkout, and several plans); board `EmailGate` (what the saved-build email promises); SS-D7 (support@ for questions) |
 
 ## Intent
-To email a buyer their unlock link, send it again when they ask, and email anyone the PDF of their build, so a buyer never loses a plan they paid for, because there are no accounts and the link is the purchase.
+To send the site's three emails, the purchase link, the saved-build link and the plans-back list, from `donotreply@cutonce.build` through any SMTP service, so a buyer or builder always has their link, because with no accounts the email is how anyone gets back in.
 
 ## What changes
-- **New:** a mail sender in Plans.Api using SMTP settings from the environment; `POST /api/v1/purchases/resend`; `POST /api/v1/plans/{id}/pdf/email`.
+- **New:** a mail sender in Plans.Api with SMTP settings from the environment, and three email templates. The Dec 15 "email the PDF" endpoint moves to 0.7.0 with the PDF (PA-D19).
 
 ## Already built, kept as is
-Purchases, tokens and the lock (ST-01), the webhook (ST-02), the PDF builder (ST-08).
+Links (ST-07), people and purchases (ST-01). Callers: ST-02 (purchase), ST-07 (plans back), ST-09 (saved build), ST-11 (support).
 
 ## Definition of done
-This change is complete when a purchase sends its unlock email, a resend request sends a fresh link for every purchase on that address while always answering the same, and a PDF can be emailed, all from `donotreply@cutonce.build`, with limits that stop the endpoints being used to send spam.
+This change is complete when each of the three emails goes out with working links, from `MAIL_FROM`, after the request has answered, and UAT's emails land in Mailpit and nowhere else.
 
 ## Verified when
-1. A test purchase on UAT sends an email with the order number and a working unlock link.
-2. Asking to resend for an address with no purchase answers exactly as for one with a purchase.
+1. A test purchase on UAT shows the purchase email in Mailpit with a link that opens Confirm your email.
+2. Asking for plans back for an address with two plans shows one email with two rows.
+3. With no SMTP settings the site still works and logs that it skipped sending.
 
 ## Requirements
-1. **Sender.** Settings `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (`donotreply@cutonce.build`), in `docs/deployment.md`. Plain text with a simple HTML copy. Every email ends: "Questions? Write to support@cutonce.build. Replies to this address aren't read." With no SMTP settings, sending is skipped and logged (UAT can run without it).
-2. **Purchase email.** Sent after the webhook records a purchase: subject "Your {plan name} plan from Cut Once"; body: order number, the unlock link with a new token, "Open it on any device to build", and the plan address at the size bought.
-3. **Resend.** `POST /api/v1/purchases/resend` with `{ email }` always answers 202 with "If we have a purchase for that address, we've sent the link." For each purchase on that address that isn't refunded, it issues a new token; one email lists them all. Limits: 3 a minute per address of the requester, 3 an hour per email address.
-4. **Email the PDF.** `POST /api/v1/plans/{id}/pdf/email` with configure's body plus `email`: sends the PDF as an attachment, subject "Your {plan name} plan, sized". A paid plan needs a valid unlock token (ST-01). Limits: 3 an hour per email address and 10 an hour per requester.
-5. **Privacy.** Email addresses are stored only on purchases; resend and PDF addresses aren't stored. No address or token is logged.
-6. **Mail set-up note.** `docs/deployment.md` names the DNS records the sending service needs on Cloudflare (SPF, DKIM, DMARC) for the homelab agent or Robert to add.
-7. Not in this change: the pages (ST-05), marketing email of any kind.
+1. **Sender.** Settings `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (`Cut Once <donotreply@cutonce.build>`), listed in `docs/deployment.md`. Sending happens after the HTTP answer, from an in-process queue; a failed send is retried 3 times over 10 minutes, then logged by person id. With no `SMTP_HOST`, sending is skipped and logged once at start-up. Use .NET's or an installed SMTP library; no provider SDK, so the service can change (PA-D22).
+2. **Every email** has a plain-text part and a simple HTML part in the board's look (no images, no tracking pixels), and ends: "Questions? Use the Support page at cutonce.build/support. Replies to this address aren't read."
+3. **Purchase email** (board `UnlockEmail`, "after checkout"): subject "Your {plan name} plan from Cut Once"; heading "Your plan is ready"; the board's lead with the plan name and order number; "Open my plan" button and the pasteable link (ST-07 link for this purchase); the keep-this-email line; the receipt and 30-day refund line.
+4. **Saved-build email:** subject "Your {plan name} build is saved"; one line with the build's size summary (the board's mono line, e.g. "4 bays × 5 rows · 91½ in wide × 84½ in tall · free-standing", from configure's summary); "Pick up my build" button and link (ST-07 link for this build); "Open it on any phone or computer. You'll confirm your email once." No refund line.
+5. **Plans-back email** (board, "resend (several plans)"): subject "Your plan links from Cut Once"; heading "Your plan links"; one row per purchase (plan name, order number, Open) and per saved build (plan name, size summary, Open); the board's lead ("Older links keep working too").
+6. **Privacy.** Emails go only to the person's own address. No address, token or key is logged.
+7. **Handoffs in `docs/deployment.md`:** the homelab agent adds Mailpit (`axllent/mailpit`) to the UAT stack, sets UAT's `SMTP_HOST` to it, and puts Mailpit's web inbox behind Cloudflare Access. Robert adds Resend's DNS records (SPF, DKIM, DMARC) on Cloudflare and puts its SMTP key in the live environment.
+8. Not in this change: the PDF email (0.7.0), the support email (ST-11 sends it through this sender), marketing email.
 
 ## Assumptions
-- Robert picks the sending service; the code only needs SMTP.
+- Resend's free plan (3,000 a month, 100 a day) covers launch volume. If a day's limit is hit, sends fail and are retried as in Req 1; nothing else breaks.
 
 ## Acceptance criteria
-1. **ST-04.AC1** Given a recorded purchase, then one email goes to the buyer from `MAIL_FROM` with the order number and a link whose token unlocks the plan.
-2. **ST-04.AC2** Given resend for an address with two purchases, then one email with two links goes out; given an address with none, nothing is sent; both answer the same 202 body.
-3. **ST-04.AC3** Given a fourth resend for the same email within an hour, then nothing more is sent and the answer is unchanged.
-4. **ST-04.AC4** Given email the PDF for a locked paid plan, then 403 `PLAN_LOCKED`; for the tote wall, an email with the PDF attached.
-5. **ST-04.AC5** Given no SMTP settings, then the endpoints answer as normal and nothing is sent.
+1. **ST-04.AC1** Given a recorded purchase, then one purchase email goes to the buyer from `MAIL_FROM` with the order number and a link that ST-07 confirms (tested with a fake SMTP server).
+2. **ST-04.AC2** Given a saved build, then one saved-build email with its size summary and a working link.
+3. **ST-04.AC3** Given plans back for a person with two purchases and one build, then one email with three rows.
+4. **ST-04.AC4** Given an SMTP server that refuses, then the request that caused the email has already answered, and the send is retried 3 times.
+5. **ST-04.AC5** Given no SMTP settings, then every endpoint answers as normal and nothing is sent.
 
 ## Questions
 (none)

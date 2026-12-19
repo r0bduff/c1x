@@ -12,7 +12,7 @@ Symbols. Stock: `P` = 3/4 birch plywood real thickness (stock `birch-plywood-3-4
 
 | ID | Decision | Why | Status |
 |---|---|---|---|
-| FC-D1 | Plan id `file-cabinet-workbench`, version 1, name "File cabinet workbench", status live, access paid, price $15, area workshop, skill beginner plus, time "One to two weekends", position 3, summary "Old desk cabinets become a shop counter, with a miter saw station if you want one." Registering the generator removes its announced identity. | CR-17, CR-24 and the contracts file. Paid plans are never released before 0.7 (CR-20), so it is served on UAT only until 1.0. | Decided (Robert) |
+| FC-D1 | Plan id `file-cabinet-workbench`, version 1, name "File cabinet workbench", status live, access paid, price $15, area workshop, skill beginner plus, time "One to two weekends", position 3, summary "Old desk cabinets become a shop counter, with a miter saw station if you want one." Registering the generator removes its announced identity. | CR-17, CR-24 and the contracts file. It is released in production with 0.6.0, as every 0.6 paid plan is (EP-Paid-Plans PA-D12, Robert 2026-12-18, replacing "served on UAT only until 1.0"). | Decided (Robert) |
 | FC-D2 | Built in release 0.6.0, not 0.5.0. | It waits on Robert's spec (MAP-to-1.0, item 18). | Decided (Robert) |
 
 ## What it is
