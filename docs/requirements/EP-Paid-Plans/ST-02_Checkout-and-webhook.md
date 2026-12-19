@@ -15,7 +15,7 @@ To start a Stripe checkout at the price the server sets, record the purchase whe
 
 ## What changes
 - **New:** `POST /api/v1/plans/{id}/checkout`, `POST /api/v1/stripe/webhook`, `POST /api/v1/purchases/claim`.
-- **New settings:** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL`, in `docs/deployment.md`.
+- **New settings:** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL` (names as Robert set them in both VM `.env` files, epic), in `docs/deployment.md` and `deploy/docker-compose.yml`.
 - The Dec 15 version returned to an `/unlocked` page and claimed an unlock token; it now returns to the plan page and the claim joins the device to the buyer (PA-D17, PA-D24).
 
 ## Already built, kept as is
@@ -30,11 +30,11 @@ This change is complete when a paid plan's checkout returns a Stripe hosted chec
 3. A full refund in the Stripe test dashboard makes the plan locked again on that browser.
 
 ## Requirements
-1. **Managed Payments check first.** Before building, the agent reads Stripe's current Managed Payments documentation and confirms how sessions are created there (inline prices or preset products, tax codes) and that promotion codes are allowed. If either differs from Req 2, it stops and reports rather than changing the approach.
+1. **Managed Payments check first.** Before building, the agent reads Stripe's current Managed Payments documentation and confirms how sessions are created there and that promotion codes are allowed. Robert's set-up (2026-12-19) found Managed Payments needs **products with an eligible tax code**, not inline prices: the agent confirms that, and if so creates or looks up one Stripe product per paid plan id (tax code from Stripe's list for digital goods) and sets the session's price from the catalog's `PriceNowCents` against it. If either differs from Req 2, it stops and reports rather than changing the approach.
 2. **Checkout.** `POST /api/v1/plans/{id}/checkout` with `{ query }` (the plan page's address query) and the device key if any. For a released paid plan it creates a Checkout Session through Managed Payments: one line item "{plan name}" at the catalog's `PriceNowCents` in USD (never a price from the request, PA-D6), promotion codes allowed, email collected by Stripe, metadata `planId` and `query`, success address `{SITE_URL}/{id}?{query}&session_id={CHECKOUT_SESSION_ID}` (the plan page's route is `/:planId`), cancel address the plan page with the query. Answers `{ url }`. Free, unreleased or already-owned plans answer 404 or 409 (owned). Limit 10 a minute per network address.
 3. **Webhook.** `POST /api/v1/stripe/webhook` verifies Stripe's signature and answers 400 when it fails. On `checkout.session.completed` with payment status `paid`: find or create the person for Stripe's customer email (ST-01), record a purchase keyed by the session id (a repeated event changes nothing), issue a link (ST-07) and queue the purchase email (ST-04). On `charge.refunded` for the whole amount: mark the purchase refunded and revoke its links (PA-D9); a partial refund changes nothing. Other events answer 200 and do nothing. Answers within 2 s.
 4. **Claim.** `POST /api/v1/purchases/claim` with `{ sessionId }` and the device key if any: when a purchase with that session id exists and is under 24 hours old, the device (new if none) is joined to the purchase's person and the answer is `{ planId, orderNumber, deviceKey? }`. A session Stripe hasn't confirmed yet answers 202 so the page can retry; anything else 404. Limit 30 a minute per network address. The webhook may arrive after the buyer is back; 202 covers that.
-5. **Environments.** UAT uses Stripe test keys, production live keys, both from the environment; with no key set, checkout answers 503 and the health check still passes.
+5. **Environments.** UAT uses Stripe test keys, production live keys, both from the environment; with no key set, checkout answers 503 and the health check still passes. With no `STRIPE_WEBHOOK_SECRET`, the webhook answers 503 and records nothing. (On 2026-12-19 the live secret key and both webhook secrets are still empty; the webhook secrets come once the endpoints exist.)
 6. **Homelab handoff** in `docs/deployment.md`: Cloudflare Access on UAT needs a bypass for `POST /api/v1/stripe/webhook` only.
 7. **Logging.** No email, key, token or Stripe secret logged; purchases logged by order number.
 8. Not in this change: the buttons and the plan page's return (ST-03).

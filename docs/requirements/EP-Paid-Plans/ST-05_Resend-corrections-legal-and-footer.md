@@ -30,7 +30,7 @@ This change is complete when the Support form sends through ST-11 with the spam 
 3. The footer reads as the board, with no "Free." in the tagline.
 
 ## Requirements
-1. **Support form** (board `Support`): topic select (Question default, Request a refund); email (with the board's helper line for a refund); for a refund, a select of the released paid plans from the plans list and the 30-day line; message; Cloudflare Turnstile widget in the board's spam-check slot, using the site key from the build's settings; Send. It posts to ST-11 and shows the board's done line; a 400 shows the server's message, a network error "That didn't send. Try again." Turnstile's script loads only on this page.
+1. **Support form** (board `Support`): topic select (Question default, Request a refund); email (with the board's helper line for a refund); for a refund, a select of the released paid plans from the plans list and the 30-day line; message; Cloudflare Turnstile widget in the board's spam-check slot, using the site key from `GET /api/v1/support/config` (ST-11); Send. It posts to ST-11 and shows the board's done line; a 400 shows the server's message, a network error "That didn't send. Try again." Turnstile's script loads only on this page.
 2. **Privacy section** in Legal, the board's text plus: the site stores your email, what you bought and your saved builds (size and progress) when you buy or save a build; they're kept until you ask for them to be deleted on the Support page; deleting removes your builds and links, and keeps the order with your email taken off (PA-D21); giving an email to save a build doesn't join a mailing list. Server logs kept 60 days (unchanged).
 3. **Paid plans section** in Legal (board text) shows when any paid plan is in the plans list (PA-D10).
 4. **Footer** per the board; "Get my plans back" to `/resend`.
@@ -38,7 +38,7 @@ This change is complete when the Support form sends through ST-11 with the spam 
 6. Not in this change: final legal wording review (release plan item 73).
 
 ## Assumptions
-- The `Support`, `Legal` and `Footer` boards are copied into `docs/design/revised/` before this card is Ready (as ST-08).
+- The `Support`, `Legal` and `Footer` boards are in `docs/design/revised/` (copied 2026-12-19 from the "C1X site, revised" artifact).
 
 ## Acceptance criteria
 1. **ST-05.AC1** Given the Support form filled and Turnstile's test key passing, when Send is pressed, then ST-11 is called once with the token and the done line shows.
