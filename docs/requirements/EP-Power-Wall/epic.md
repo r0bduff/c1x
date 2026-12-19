@@ -4,7 +4,7 @@
 |---|---|
 | Type | Plan epic |
 | Plan | `drill-battery-wall@1` · Paid · $10 · Category "Storage" · area Garage and home |
-| Release | 0.6.0, hidden on the live site until 1.0 (EP-Plan-Engine CR-20, CR-24) |
+| Release | 0.6.0, on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12) |
 | Status | Draft, waiting on Gate PW-G1 |
 | Agents | Back end |
 | Key | `PW` |

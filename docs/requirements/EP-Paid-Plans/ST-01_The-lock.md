@@ -1,4 +1,4 @@
-# ST-01: The lock: purchases, unlock tokens and the locked preview
+# ST-01: People, purchases, devices and the lock
 
 | Field | Value |
 |---|---|
@@ -6,54 +6,63 @@
 | Type | Story (→ EP-Plan-Engine CR-20) |
 | Agent | Back end |
 | Size | M |
-| Release | 0.7.0 |
-| Depends on | EP-Plan-Engine CR-20, CR-26 (common sizes), CR-33; EP-Builds-and-Guide ST-08 |
-| Design refs | PA-D1 to PA-D4, PA-D11; `docs/design/revised/PowerToolWall.dc.html` (what a visitor sees before buying); Robert, 2026-12-14: no cut list dimensions before unlock |
+| Release | 0.6.0 |
+| Depends on | EP-Plan-Engine CR-20, CR-26 (common sizes), CR-33 (prices with cents) |
+| Design refs | PA-D1 to PA-D4, PA-D11 to PA-D18; boards `PowerToolWall`, `Workbench`, `ColdFrame` (what a visitor sees before buying); PRODUCT-RULES 20 (the lock is on the server) |
 
 ## Intent
-To keep a paid plan's cut sizes, step text, layouts and PDF on the server until someone has bought it, and to record purchases and unlock tokens, so the preview the 0.5 page draws is all an unpaid visitor can get, because a lock in the browser is no lock at all.
+To record people, purchases and devices, and keep a paid plan's cut sizes and step text on the server until the device asking has bought it, so the locked preview the 0.5 page draws is all an unpaid visitor can get, because a lock in the browser is no lock at all.
 
 ## What changes
-- **EP-Plan-Engine CR-20** put a released check in the catalog. Next to it, a **paid check** decides, for a paid plan, whether the request carries a valid unlock token, and shapes the answer.
-- **New in Plans.Data:** `purchases` and `unlock_tokens` tables with a migration.
-- **New:** `GET /api/v1/unlock` tells the browser which plan a token opens.
+- **EP-Plan-Engine CR-20** made "released" mean live and free, so no paid plan is ever served on the live site. It now means **live**: a live paid plan is released and served in production (PA-D12). Plans still marked `Coming` stay unserved, and UAT's `Plans__ShowUnreleased` is unchanged.
+- **Next to the released check,** a **paid check** decides whether the request's device owns the plan, and shapes the answer.
+- **New in Plans.Data:** `people`, `devices`, `purchases`, `links` tables with one additive migration. Later stories add `builds` (ST-09).
+- **New:** `GET /api/v1/me`: what this device holds.
+- The Dec 15 version of this story carried an unlock token per request (`X-Unlock-Token`); that is replaced by the device key (PA-D17).
 
 ## Already built, kept as is
-The configure pipeline and its responses for free plans, CR-20's 404 rule, the plan detail, the PDF endpoint. A free plan's answers don't change by one byte.
+The configure pipeline and its responses for free plans, the plan detail, the plans list, CR-20's 404 rule for unserved plans. A free plan's answers don't change by one byte.
 
 ## Definition of done
-This change is complete when, for a paid plan, a request without a valid token gets only the locked preview (any valid size, rounded parts, no layouts, no step text, no PDF), a request with a valid token gets everything, and a revoked token works like none.
+This change is complete when, for a paid plan, a request from a device that doesn't own it gets only the locked preview at any valid size, a device joined to a person who bought it gets everything, a refunded purchase works like none, and the three paid plans are served in production.
 
 ## Verified when
-1. Configuring a paid test plan at a size that isn't a common size, without a token, returns `locked: true`, parts rounded to 1/2 in, no board layout and steps with titles only.
-2. The same request with a valid token returns the full response and `locked: false`.
-3. The PDF for that plan without a token answers 403.
+1. Configuring a paid plan at an uncommon size with no device key returns `locked: true`, parts rounded to 1/2 in and steps with titles only.
+2. The same request with the key of a device joined to the buyer returns the full response and `locked: false`.
+3. With `Plans__ShowUnreleased` off, the plans list holds the tote wall and every live paid plan.
 
 ## Requirements
-1. **Tables.** `purchases`: id, order number (PA-D11, unique), plan id, email, amount in cents, currency, Stripe checkout session id (unique), created, refunded (nullable time). `unlock_tokens`: id, purchase id, token hash (SHA-256, unique), created, revoked (nullable time). Snake case like the other tables; the migration is additive.
-2. **Tokens.** A shared service issues a token for a purchase (32 random bytes, base64url, PA-D3), stores only its hash and returns the token once. It validates a token by hash, for a plan id: valid when the token isn't revoked, its purchase isn't refunded and the purchase's plan id is the requested plan id, whatever the version (PA-D2).
-3. **Carrying it.** The browser sends the token in the header `X-Unlock-Token`. Tokens are never logged, never put in an address the server builds, and never returned by any endpoint after they are issued.
-4. **The paid check** runs after CR-20's released check for every endpoint that answers for a plan. Free plans skip it. For a paid plan:
-   - **Plan detail** gains `owned` (true only with a valid token) and is otherwise the same for everyone.
-   - **Configure without a valid token:** any inputs that pass the plan's validation get the locked preview (PA-D4, amended 2026-12-16: any size, not only common sizes; EP-Plan-Page CR-15); invalid inputs get the plan's validation errors as a free plan does. The locked preview: `locked: true`; parts' sizes, positions and cut numbers rounded to the nearest 1/2 in; `extent` and summary exact; letters, shopping list, glance and assembly notes kept; `boardLayout`, `sheets` and `storyStick` absent; each step keeps number, phase, title, people, adds and works-on, and has no caption, check or caution.
-   - **Configure with a valid token:** the full response with `locked: false`.
-   - **PDF without a valid token:** 403 `PLAN_LOCKED`. With one: the PDF, its cover showing the order number (ST-08 Req 2).
-5. **Who owns what.** `GET /api/v1/unlock` with the header answers `{ planId, orderNumber }` for a valid token, else 404. Rate-limited per address (30 a minute).
-6. **API.** `locked`, `owned`, `PLAN_LOCKED` and the unlock endpoint are in the OpenAPI document; the generated client follows.
-7. Not in this change: issuing tokens on purchase (ST-02), email (ST-04), the browser (ST-03).
+1. **Tables.** Snake case like the other tables.
+   - `people`: id, email (normalized, unique, PA-D13), created.
+   - `devices`: id, key hash (SHA-256, unique), person id (nullable: a device that saved a build but never confirmed), created, last seen.
+   - `purchases`: id, order number (PA-D11, unique), person id, plan id, email as typed at checkout, amount in cents, currency, Stripe checkout session id (unique), created, refunded (nullable time).
+   - `links`: id, token hash (SHA-256, unique), person id, purchase id (nullable), created, revoked (nullable time), wrong tries, locked until (nullable time). Used by ST-07; ST-09 adds a nullable build id.
+   - Deleting a person deletes their devices, links and builds; their purchases keep the order with the email and person removed (PA-D21).
+2. **People.** A shared service finds or creates the person for an email: trimmed and lowercased, nothing else. Rejects anything that isn't one `@` with text on both sides and a dot after it, at most 254 characters.
+3. **Device keys.** A shared service issues a key (32 random bytes, base64url) for a new device, stores only its hash and returns the key once. It resolves the `X-Device-Key` header to a device and updates last seen at most once an hour. An unknown key is treated as no key, never an error. Keys are never logged, never in an address and never returned again.
+4. **Owns.** A device owns a plan when it is joined to a person who has a purchase of that plan id, any version (PA-D2), that isn't refunded (PA-D18).
+5. **The paid check** runs after the released check for every endpoint that answers for a plan. Free plans skip it. For a paid plan:
+   - **Plan detail** gains `owned` (true only when the device owns it) and is otherwise the same for everyone.
+   - **Configure, not owned:** inputs that pass validation get the locked preview (PA-D4 as amended 2026-12-16): `locked: true`; parts' sizes, positions and cut numbers rounded to the nearest 1/2 in; `extent` and summary exact; letters, shopping list, glance and assembly notes kept; `boardLayout`, `sheets` and `storyStick` absent; each step keeps number, phase, title, people, adds and works-on, with no caption, check or caution. Invalid inputs get the validation errors as a free plan does.
+   - **Configure, owned:** the full response with `locked: false`.
+6. **What this device holds.** `GET /api/v1/me` answers `{ plans: [{ planId, orderNumber }] }` for the device's person's purchases that aren't refunded, newest first; ST-09 adds `builds`. No key, or a device with no person, answers empty lists, never 401. Never returns an email. Rate-limited per network address (60 a minute).
+7. **API.** `locked`, `owned`, `X-Device-Key` and `/me` are in the OpenAPI document; the generated client follows.
+8. Not in this change: issuing device keys to browsers (ST-02, ST-07, ST-09), links and confirm (ST-07), the browser (ST-03).
 
 ## Assumptions
-- At least one paid plan is registered (EP-Power-Wall); tests use a paid test plan so they don't depend on it.
+- CR-33's `PriceCents` and `Build` fields exist.
+- Tests use a paid test plan and seed people, devices and purchases directly, so they don't depend on Stripe or a real plan.
 
 ## Acceptance criteria
-1. **ST-01.AC1** Given a paid test plan at a common size and no token, then the response has `locked: true`, every part size and position is a multiple of 1/2 in, there is no `boardLayout`, `sheets` or `storyStick`, and no step has a caption, check or caution.
-2. **ST-01.AC2** Given the same plan at a size that isn't a common size and no token, then it answers the locked preview as in AC1, not `PLAN_LOCKED` (PA-D4 as amended 2026-12-16).
-3. **ST-01.AC3** Given a valid token for that plan, then the full response comes back with `locked: false` and plan detail `owned: true`.
-4. **ST-01.AC4** Given a valid token for another plan, a revoked token, or a token of a refunded purchase, then the answer is the same as with no token.
-5. **ST-01.AC5** Given a token bought for version 1, when the plan is at version 2, then it still unlocks.
-6. **ST-01.AC6** Given the PDF without a token, then 403; with a valid token, a PDF whose cover shows the order number.
-7. **ST-01.AC7** Given the tote wall, then every response is byte for byte what it was before this change.
-8. **ST-01.AC8** Given the database, then no table holds a token itself, and the logs of a test run hold no token.
+1. **ST-01.AC1** Given a paid test plan at an uncommon size and no key, then `locked: true`, every part size and position is a multiple of 1/2 in, there is no `boardLayout`, `sheets` or `storyStick`, and no step has a caption, check or caution.
+2. **ST-01.AC2** Given a device joined to a person with a purchase of that plan, then the full response comes back with `locked: false` and plan detail `owned: true`.
+3. **ST-01.AC3** Given a device with no person, a device whose person bought another plan, a refunded purchase, or an unknown key, then the answer is the same as with no key.
+4. **ST-01.AC4** Given a purchase of version 1, when the plan is at version 2, then it still owns it.
+5. **ST-01.AC5** Given the tote wall, then every response is byte for byte what it was before this change, with or without a key.
+6. **ST-01.AC6** Given `Plans__ShowUnreleased` off, then the plans list holds live paid plans, and a `Coming` plan still answers 404.
+7. **ST-01.AC7** Given ` Alex@Example.com` and `alex@example.com`, then one person.
+8. **ST-01.AC8** Given the database and the logs of a test run, then no table holds a device key or email-link token itself, and no log holds a key, token or email address.
+9. **ST-01.AC9** Given a person deleted, then their devices and links are gone and their purchases keep the order number with no email.
 
 ## Questions
 (none)

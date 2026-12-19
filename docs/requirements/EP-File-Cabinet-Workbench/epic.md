@@ -4,7 +4,7 @@
 |---|---|
 | Type | Plan epic |
 | Plan | `file-cabinet-workbench@1` · Paid, $15 · Area "Workshop" · Skill beginner plus · "One to two weekends" (EP-Plan-Engine CR-24) |
-| Release | 0.6.0, built hidden: not served on the live site until 1.0 (EP-Plan-Engine CR-20). Moved from 0.5.0 because it waits on Robert's spec ([MAP-to-1.0](../releases/MAP-to-1.0.md), item 18) |
+| Release | 0.6.0, on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12). Moved from 0.5.0 because it waits on Robert's spec ([MAP-to-1.0](../releases/MAP-to-1.0.md), item 18) |
 | Status | Draft, Backlog. ST-01 can't be Ready until the blocking questions below are answered |
 | Agents | Back end |
 | Key | `FC` |
