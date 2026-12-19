@@ -23,7 +23,7 @@ This story is complete when configuring any valid power tool wall returns every 
 
 ## Requirements
 1. **Folder.** All code in `Plans.Core/Plans/PowerWall/` (e.g. `PowerWallV1`, `PowerWallInputs`, `PowerWallGeometry`, `PowerWallGenerator`), plus one registration line in `AddPlans()` and the tests. One geometry helper holds every formula in PW-D4, PW-D6, PW-D7, PW-D10, PW-D13 and PW-D14, so validation and generation never disagree.
-2. **Identity** (PW-D23): id `drill-battery-wall`, version 1, name "Power tool and battery wall", status `Live`, access `Paid`, price $10, category "Storage", area `GarageAndHome`, skill `BeginnerPlus`, time "One day", position 2, summary "Drills hang by the handle, with chargers on a shelf above and spare batteries on a shelf below." (PW-D26; it replaces CR-24's announced wording), `WallHung: true` (EP-Plan-Engine CR-32, so the site's one wall-hung notice shows with it). It replaces the announced entry for the same id. It stays hidden on the live site by CR-20 and CR-24.
+2. **Identity** (PW-D23): id `drill-battery-wall`, version 1, name "Power tool and battery wall", status `Live`, access `Paid`, price $10, category "Storage", area `GarageAndHome`, skill `BeginnerPlus`, time "One day", position 2, summary "Drills hang by the handle, with chargers on a shelf above and spare batteries on a shelf below." (PW-D26; it replaces CR-24's announced wording), `WallHung: true` (EP-Plan-Engine CR-32, so the site's one wall-hung notice shows with it). It replaces the announced entry for the same id. It is released on the live site with 0.6.0 (EP-Paid-Plans PA-D12).
 3. **Stock:** `plywood-3-4`. Read its real thickness `t` and its sheet length from the stock spec, never hard-coded (PW-D5).
 4. **Inputs** (PW-D12). Plan inputs:
 

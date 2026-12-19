@@ -4,8 +4,8 @@
 |---|---|
 | Type | Plan epic |
 | Plan | `drill-battery-wall@1` · Paid · $10 · Category "Storage" · area Garage and home |
-| Release | 0.6.0, hidden on the live site until 1.0 (EP-Plan-Engine CR-20, CR-24) |
-| Status | Specs settled 2026-12-16; ST-01 and ST-02 ready to build once their 0.6 engine cards are merged |
+| Release | 0.6.0, on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12) |
+| Status | Being rewritten to match draft 2 of the concept model (`prototypes/power-wall-model/`): tilted charger shelf, tool slots, sheet cut steps. ST-01 and ST-02 aren't ready until that rewrite lands |
 | Agents | Back end |
 | Key | `PW` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model `power-wall.js` (to be copied to `prototypes/power-wall-model/`), approved prototype `prototypes/cordless-tool-model/` |
@@ -16,7 +16,7 @@ The plan id `drill-battery-wall` is the one already announced in the catalog and
 The power tool and battery wall is the second plan and the first paid one. Drills hang by the handle through U-slots, chargers sit on a shelf with their cords out the side, and spare packs stand on a plain shelf below. It teaches two new skills: laying out repeated slots and hanging a loaded rack on studs with a French cleat. It is also the first wall-hung plan, so it is the first to carry the wall-hung notice and an anchoring step the builder can't skip.
 
 ## Goals
-- `drill-battery-wall@1` registered as a paid plan, served by the existing endpoints, hidden live and shown in UAT.
+- `drill-battery-wall@1` registered as a paid plan, served by the existing endpoints and on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12).
 - Inputs: number of tools, slot spacing, depth, cubby height, charger gap, battery kit, chargers, and the shared wall inputs (stud spacing, first stud, free wall length).
 - Every part with its letter, size, position, cuts (slots, clipped corners, cord hole, 45 degree bevels) and explode offset; the gear (drills, chargers, packs, power strip, bit cases) as reference parts; screw heads as hardware parts.
 - 21 build steps in seven phases with captions, checks, cautions, exact fasteners, two anchoring steps and step views.
@@ -28,7 +28,7 @@ The power tool and battery wall is the second plan and the first paid one. Drill
 - Cutting diagrams and sheet counts for the plywood (EP-Cut-Optimizer; the full plywood diagram is 0.8).
 - Masonry walls (wood studs only in 1.0, CR-32), brand-fitted battery holders or a battery rail (Robert, 2026-12-14), the yard tool module (a later idea in the garage plan list).
 - Drywall drawn as a part (only the used studs are drawn, as context, PW-D26).
-- Prices and payment (0.7).
+- Prices and payment (EP-Paid-Plans, also in 0.6.0).
 
 ## Anti-goals
 - A rack that can be hung without landing on at least two studs.
@@ -55,4 +55,4 @@ Robert settled the high-level calls on 2026-12-15 and delegated the rest (PW-D26
 None open. The stud screws are the stocked 1/4 × 3 1/2 in structural screws, two per stud (PW-D27, PW-D31). No load rating is stated (Robert, 2026-12-15).
 
 ## Release
-Built in 0.6.0 and checked in UAT with unreleased plans shown. Goes on sale with every plan at 1.0. Robert hasn't built it, so it sells at half price ($5.00) until his own build or 5 customer builds, whichever comes first (prices with cents from 0.7).
+Built in 0.6.0, checked in UAT and on sale on the live site when 0.6.0 ships (EP-Paid-Plans PA-D12). Robert hasn't built it, so it sells at half price ($5.00) until his own build or 5 customer builds, whichever comes first.

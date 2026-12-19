@@ -6,8 +6,7 @@ effort: high
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
-C1X's own rules: `docs/requirements/releases/README.md` ("Branch flow" steps 5–7). Release recap
-adapted from DevStride (MIT).
+C1X's own rules: `docs/requirements/releases/README.md` ("Branch flow" steps 5–7).
 
 Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after Robert merged it.
 

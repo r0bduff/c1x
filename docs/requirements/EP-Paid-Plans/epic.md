@@ -3,43 +3,61 @@
 | Field | Value |
 |---|---|
 | Type | Platform epic |
-| Status | Stories written 2026-12-15 (Robert: analysts may write missing cards without approval) |
-| Release | 0.7.0 |
+| Status | Approved 2026-12-19 (Robert: "create and merge that PR"); waiting on Gate PA-G1 (accounts) before Ready |
+| Release | 0.6.0 |
 | Branch | none: stories use their release branch (RP-D22) |
 | Agents | Back end, Front end |
 | Key | `PA` |
-| Design | `docs/design/revised/PowerToolWall*.dc.html` (preview and buy panel), `PowerToolWallPlan*.dc.html` (after buying), `Resend.dc.html`, `Corrections.dc.html`, `Legal.dc.html`; release plan items 39 to 46 |
-| Builds on | The paid plan page, resend and corrections pages drawn as drafts in 0.5.0 (EP-Plan-Page CR-14, EP-Site-Shell CR-14); prices with cents and the buy panel's facts (EP-Plan-Engine CR-33); the PDF (EP-Builds-and-Guide ST-08, ST-09) |
+| Design | "C1X site, revised" boards `PowerToolWall`, `Workbench`, `ColdFrame` (preview and buy panel) and their `…Plan` and `…Build` boards (owned), `Confirm`, `EmailGate`, `Resend` ("Get my plans back"), `Support`, `UnlockEmail`, `Plans` (My plans row), `Legal`, `Footer`; the site map's "Technical requirements: email and saving" |
+| Builds on | The paid plan page drawn in 0.5.0 (EP-Plan-Page CR-14, CR-15), prices with cents (EP-Plan-Engine CR-33, moved to 0.6.0), the build guide and step player with progress on the device (EP-Builds-and-Guide ST-01 to ST-04), the released check (EP-Plan-Engine CR-20) |
 
 ## Why
-Every plan but the tote wall is paid ($5, $10, $15, half off until first built; Robert, 2026-12-13 and 2026-12-15). This epic makes buying work: the server keeps a paid plan's cut sizes, step text, layouts and PDF from anyone who hasn't bought it, Stripe takes the money, and the buyer gets a link that opens the plan on any device, with no account. Everything a visitor sees was drawn in 0.5.0; this epic sends the data and wires the buttons, so it adds no page of its own.
+Every plan but the tote wall is paid, and 0.6.0 puts the first three on sale: the power tool and battery wall, the file cabinet workbench and the cold frame (Robert, 2026-12-18). Buying has to work with no accounts and no passwords: Stripe takes the money, the server keeps a paid plan's cut sizes and steps from anyone who hasn't bought it, and an emailed link plus the buyer's own email opens the plan on any device. The free plan uses the same machinery: starting its build asks for an email, so the size and progress follow the builder to another phone. Robert chose to ship it whole in one big release rather than engineer around a week without Stripe (PA-D12).
 
 ## Goals
-- One lock, on the server, in the same catalog check that hides unreleased plans (EP-Plan-Engine CR-20).
-- Stripe Managed Payments hosted checkout at the price the server sets; promotion codes accepted (credit for first builders).
-- A purchase recorded once from Stripe's webhook, with an order number and unlock links that open every version of the plan.
-- Email from `donotreply@cutonce.build` (Robert, 2026-12-15): the unlock link, resends and the PDF.
-- A full test purchase on UAT in Stripe test mode before 0.7.0 ships.
+- One lock, on the server, next to the released check (PA-D1).
+- People, purchases, saved builds, links and devices in the database; one person per email, no passwords (PA-D13 to PA-D18).
+- Stripe Managed Payments hosted checkout at the server's price; paying lands straight in the plan, owned (PA-D6, PA-D7, PA-D24).
+- Emailed links that open on Confirm your email, with the 5-try device lock and a server limit, the same reply for any email (PA-D15, PA-D16).
+- Get my plans back and a My plans row on All plans.
+- The free plan's build needs an email; sizing and progress are saved on the server for every build (PA-D19, PA-D20).
+- A Support form with a spam check that emails support@ (PA-D23).
+- Email from `donotreply@cutonce.build`: Resend live, Mailpit on UAT (PA-D22).
+- A full test purchase on UAT in Stripe test mode, then one live purchase by Robert, before 0.6.0 ships.
 
 ## Non-goals
-- Accounts, saved builds, bundles (after 1.0).
-- Selling paid plans on the live site before 1.0: the money code ships in 0.7.0, but paid plans stay unreleased in production until the 1.0 launch (CR-20), so nothing can be bought there until then.
-- Refund pages: refunds are done by Robert in Stripe; the webhook revokes access.
-- Any card data on our servers.
+- The PDF and the free PDF's email gate (0.7.0, EP-Builds-and-Guide ST-08, ST-09; Robert, 2026-12-18).
+- Accounts, passwords, bundles, the mailing list (the list stays a separate opt-in after a build).
+- A free or hand-granted unlock while Stripe is missing (PA-D12).
+- Card data on our servers. A refund page: refunds are requested on the Support form and done by Robert in Stripe; the webhook revokes.
+- Corrections page, story stick sheet, "plan unlocked" page, My plans page (dropped, PA-D24).
 
 ## Stories
 | # | Story | Agent | Size | Release |
 |---|---|---|---|---|
-| ST-01 | [The lock: purchases, unlock tokens and the locked preview](ST-01_The-lock.md) | Back end | M | 0.7.0 |
-| ST-02 | [Checkout and the Stripe webhook](ST-02_Checkout-and-webhook.md) | Back end | M | 0.7.0 |
-| ST-03 | [Buy, unlock and download: wire the paid plan page](ST-03_Wire-buy-unlock-and-download.md) | Front end | M | 0.7.0 |
-| ST-04 | [Email: unlock links, resends and the PDF](ST-04_Email.md) | Back end | S | 0.7.0 |
-| ST-05 | [Resend, email the PDF, corrections, legal and footer go live](ST-05_Resend-corrections-legal-and-footer.md) | Front end | S | 0.7.0 |
-| ST-06 | [Payment review rules and a test purchase on UAT](ST-06_Payment-rules-and-test-purchase.md) | Back end | S | 0.7.0 |
+| ST-01 | [People, purchases, devices and the lock](ST-01_The-lock.md) | Back end | M | 0.6.0 |
+| ST-07 | [Emailed links, Confirm your email and Get my plans back](ST-07_Links-confirm-and-get-my-plans-back.md) | Back end | M | 0.6.0 |
+| ST-04 | [Email: the sender and every email the site sends](ST-04_Email.md) | Back end | S | 0.6.0 |
+| ST-09 | [Saved builds: sizing and progress on the server](ST-09_Saved-builds.md) | Back end | M | 0.6.0 |
+| ST-11 | [Support form endpoint with a spam check](ST-11_Support-form-endpoint.md) | Back end | S | 0.6.0 |
+| ST-02 | [Checkout and the Stripe webhook](ST-02_Checkout-and-webhook.md) | Back end | M | 0.6.0 |
+| ST-03 | [Buy and own a plan on the plan page](ST-03_Wire-buy-unlock-and-download.md) | Front end | M | 0.6.0 |
+| ST-08 | [Confirm your email, Get my plans back and the My plans row](ST-08_Confirm-get-my-plans-back-and-my-plans-row.md) | Front end | M | 0.6.0 |
+| ST-10 | [The free plan's email step and progress that follows you](ST-10_Email-step-and-saved-progress.md) | Front end | M | 0.6.0 |
+| ST-05 | [Support form, Legal and privacy, and the footer go live](ST-05_Resend-corrections-legal-and-footer.md) | Front end | S | 0.6.0 |
+| ST-06 | [Money rules and a test purchase](ST-06_Payment-rules-and-test-purchase.md) | Back end | S | 0.6.0 |
 
-Order: EP-Plan-Engine CR-33 → ST-01 → ST-02 → ST-04 → ST-03, ST-05 → ST-06 last. EP-Home-and-About CR-09 (plan cards with prices) and EP-Builds-and-Guide ST-08, ST-09 (the PDF) land in the same release.
+Rows are in build order. ST-01 first; ST-07, ST-04, ST-09 and ST-11 then in any order; ST-02 after ST-01 and ST-04. Each front-end story needs its back-end stories: ST-03 needs ST-02; ST-08 needs ST-07; ST-10 needs ST-09; ST-05 needs ST-11. ST-06 last. EP-Plan-Engine CR-33 (prices with cents) comes before ST-02; EP-Home-and-About CR-09 (plan cards with prices and the Owned state) lands in the same release.
 
-## Needs from Robert before ST-02 and ST-04 can be tested (account set-up, not decisions)
-- Stripe: Managed Payments switched on, test and live API keys, a webhook endpoint for UAT and one for production; the keys go into the UAT and production environment (docs/deployment.md).
-- Email: an account with a sending service for `donotreply@cutonce.build` and its DNS records on Cloudflare (SPF, DKIM); the SMTP settings go into the environment. Cloudflare Email Routing only receives, so it can't send.
-- Homelab: Cloudflare Access must let Stripe reach `POST /api/v1/stripe/webhook` on UAT (a bypass for that one path); the homelab agent does it from ST-02's handoff note.
+**Issue numbers stay** (#302 to #308). #378 ("ST-07: My plans", spec on an unmerged Dec 16 branch) is retitled to ST-07 above; its My plans page is dropped (PA-D24).
+
+**Gate PA-G1 (Robert, 2026-12-18): no card in this epic goes Ready until the accounts below exist.** "I want to have those accounts built before we develop."
+
+## Needs from Robert before any card is Ready (account set-up, not decisions)
+- **Stripe:** Managed Payments on, test and live API keys, a webhook endpoint for UAT and one for production; keys into each environment (`docs/deployment.md`).
+- **Resend:** a free account, `cutonce.build` verified as a sending domain (its SPF, DKIM and DMARC records added on Cloudflare), and an SMTP key for production.
+- **Turnstile:** a free Cloudflare Turnstile widget for `www.cutonce.build` and `c1x-uat.duffhome.net`; its site key and secret into each environment.
+- **Homelab:** a Mailpit container on the UAT stack, with its web inbox behind Cloudflare Access; a Cloudflare Access bypass on UAT for `POST /api/v1/stripe/webhook` only. The homelab agent does both from the handoff notes in ST-02 and ST-04.
+
+## Release
+Ships in 0.6.0, live in production when that release merges to `main`. 0.6.0 doesn't merge until ST-06's test purchase passes on UAT.

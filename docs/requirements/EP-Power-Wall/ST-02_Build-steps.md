@@ -82,9 +82,9 @@ This story is complete when every valid power tool wall returns its 21 steps in 
 5. **People:** step 20 needs 2; every other step 1.
 6. **Step views** (PW-D21, EP-Builds-and-Guide ST-06): the plan's default view is (0.55, 0.32, 1). Steps 14, 15 and 16 use (0.8, 0.45, −0.75); steps 17, 18 and 19 use (0.55, −0.12, 1). Every other step uses the default.
 7. **No load rating** (Robert, 2026-12-15): no step, caution or summary states a weight. The plan is wall-hung, so the site's one wall-hung notice shows with it (EP-Plan-Engine CR-32).
-8. **Sample step (0.7, note only, not a requirement):** step 13, "Glue in the backer" (PW-D22). Its check names a 1/16" tolerance, which is not a build size; Robert decides if that counts as a measurement.
+8. **Sample step (EP-Paid-Plans, 0.6.0; note only, not a requirement):** step 13, "Glue in the backer" (PW-D22). Its check names a 1/16" tolerance, which is not a build size; Robert decides if that counts as a measurement.
 9. **Plan content** (EP-Plan-Engine CR-27): `shortName`, glance facts, one assembly note per letter, tools (required or helpful, with a cheaper way where there is one), finishing and up to eight questions, written from this epic's decisions and the concept model's notes. No family or personal story, no invented specs (`[TBD]` until known), plain words.
-10. Not in this story: tools per step, right and wrong panels, dimension labels drawn in a step, the step player and its gate on the anchoring check (front end), and withholding step text from an unpaid visitor (0.7).
+10. Not in this story: tools per step, right and wrong panels, dimension labels drawn in a step, the step player and its gate on the anchoring check (front end), and withholding step text from an unpaid visitor (EP-Paid-Plans, 0.6.0).
 
 ## Assumptions
 - ST-01 is done: every part exists with its id, letter and step number.
