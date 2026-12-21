@@ -53,7 +53,7 @@ This change is complete when a plan can declare single hinges and slides, put pa
 ## Implementation notes
 Core results carry immutable pivot and slide lists. Each part can name one movement id. The checker uses one case-sensitive id namespace for both lists, so a part's reference is unambiguous. The engine measures the parts in their generated closed pose and passes through the plan's summary values.
 
-The configure endpoint always sends both lists, including for invalid input. Fixed parts omit `movesWith`. The generated client accepts older responses that lack the lists. The tote wall fixture tests supply empty lists when comparing older recordings and still compare the entire response.
+The configure endpoint always sends both lists, including for invalid input. Fixed parts omit `movesWith`. The generated client accepts older responses that lack the lists. The tote wall tests check that both lists are empty and compare the entire response with the fresh API recordings required by EP-Tote-Wall ST-02 Req 7.
 
 | Acceptance criterion | Proof |
 |---|---|
