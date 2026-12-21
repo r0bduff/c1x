@@ -17,6 +17,23 @@ public class ToteWallApiTests
     };
 
     [Fact]
+    public async Task CR32_AC9_TheFloorStandingToteWallHasNoWallHungNoticeOrAnchorSteps()
+    {
+        using var app = App();
+        var client = app.CreateClient();
+        var detail = await client.GetJson("/api/v1/plans/tote-wall");
+        Assert.False(detail.GetProperty("wallHung").GetBoolean());
+        Assert.False(detail.TryGetProperty("wallHungNotice", out _));
+
+        var inputs = JsonSerializer.Serialize(ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-13")));
+        var result = await client.PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{inputs}} }""");
+        Assert.Equal("ok", result.Str("outcome"));
+        var steps = result.Items("steps");
+        Assert.NotEmpty(steps);
+        Assert.All(steps, step => Assert.False(step.GetProperty("anchor").GetBoolean()));
+    }
+
+    [Fact]
     public async Task ST01_AC1_ThePlanListShowsToteWallAsALiveFreeStoragePlan()
     {
         using var app = App();

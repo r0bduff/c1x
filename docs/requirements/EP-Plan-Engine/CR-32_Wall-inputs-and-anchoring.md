@@ -61,4 +61,29 @@ This change is complete when a wall-hung plan can declare the shared stud inputs
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Plans can add the three wall inputs with one call to the shared schema helper. The stud helper uses the
+normalized wall measurements to find centres in both directions from the selected stud, including
+centres exactly 3/4 in from either end. Plan validation calls the two shared checks with its computed
+width. The stud error stops generation through the existing configure pipeline. Free wall uses the
+tote wall's width range and warning behavior, including a warning at the limit. The stud offset uses
+1/16 in increments, like other measured inputs.
+
+The shared result checker takes the plan identity for wall-hung checks. It checks for an anchoring
+caption with a screw count and a mention of studs. It also scans the plan summary, result summary
+labels and table text, step captions and cautions for weights. The actual screw specification belongs
+to each plan. The API returns the shared notice only for wall-hung plans and sends a boolean on every
+step. The OpenAPI document and client were regenerated, and the tote-wall API recordings were
+regenerated using the existing fixture recorder.
+
+| AC | Proven by |
+|---|---|
+| CR-32.AC1 | CR32_AC1_ThreeStudsAllowTheBuildAndTheAnchorPassesTheSharedCheck |
+| CR-32.AC2 | CR32_AC2_TooFewStudsReturnsAnErrorWithNoPartsOrSteps |
+| CR-32.AC3 | CR32_AC3_TheStudAtTheEdgeIsExcludedAndTheBuildIsBlocked |
+| CR-32.AC4 | CR32_AC4_StudsAreCountedInBothDirectionsFromTheOffset |
+| CR-32.AC5 | CR32_AC5_FreeWallWarnsAndThePartsAndMarkedStepsAreReturned |
+| CR-32.AC6 | CR32_AC6_TheSharedCheckNamesTheMissingAnchorDetails |
+| CR-32.AC7 | CR32_AC7_AFloorStandingPlanNeedsNoAnchoringStep |
+| CR-32.AC8 | CR32_AC8_WallHungPlanDetailCarriesTheExactNotice and CR32_AC8_TheSharedCheckNamesEachFieldThatStatesAWeight |
+| CR-32.AC9 | CR32_AC9_TheFloorStandingToteWallHasNoWallHungNoticeOrAnchorSteps, ToteWallFixtureTests and existing tote-wall golden-case tests |
+| CR-32.AC10 | CR32_AC10_OpenApiDescribesTheWallHungFields, API client regeneration and web build |

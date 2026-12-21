@@ -385,5 +385,6 @@
         "rows": "5"
       }
     }
-  ]
+  ],
+  "wallHung": false
 }

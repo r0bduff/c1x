@@ -329,11 +329,14 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
 
     public IReadOnlyList<string> WorksOn { get; init; } = [];
 
+    /// <summary>Whether this step fastens a wall-hung build to the wall. Defaults to false.</summary>
+    public bool Anchor { get; init; }
+
     public static AssemblyStepDto From(AssemblyStep step) =>
         new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
         {
             Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
-            People = step.People, WorksOn = step.WorksOn,
+            People = step.People, WorksOn = step.WorksOn, Anchor = step.Anchor,
         };
 }
 

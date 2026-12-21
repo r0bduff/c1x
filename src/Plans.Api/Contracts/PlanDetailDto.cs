@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
@@ -29,6 +30,13 @@ public sealed record PlanDetailDto(
     IReadOnlyList<PlanViewDto> Views,
     IReadOnlyList<CommonSizeDto> CommonSizes)
 {
+    /// <summary>Whether the build hangs from the wall. Defaults to false.</summary>
+    public bool WallHung { get; init; }
+
+    /// <summary>The shared notice included when the build hangs from the wall.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WallHungNotice { get; init; }
+
     public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData)
     {
         var identity = plan.Identity;
@@ -39,7 +47,11 @@ public sealed record PlanDetailDto(
             CatalogsDto.For(plan.Schema, referenceData),
             [.. plan.Showcase.Select(ShowcasePresetDto.From)],
             [.. plan.Views.Select(PlanViewDto.From)],
-            [.. plan.CommonSizes.Select(CommonSizeDto.From)]);
+            [.. plan.CommonSizes.Select(CommonSizeDto.From)])
+        {
+            WallHung = identity.WallHung,
+            WallHungNotice = identity.WallHung ? PlanIdentity.WallHungNotice : null,
+        };
     }
 }
 

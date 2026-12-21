@@ -15,6 +15,22 @@ namespace Plans.Core.Rules;
 /// </remarks>
 public static class SharedRules
 {
+    /// <summary>Requires two or more stud centres, as counted by the shared wall inputs (CR-32).</summary>
+    public static ValidationMessage CheckStudsHit(int count)
+    {
+        var tooFew = count < 2;
+        return new ValidationMessage
+        {
+            Severity = tooFew ? ValidationSeverity.Error : ValidationSeverity.Pass,
+            Code = RuleCodes.StudsTooFew,
+            Title = tooFew ? "Too few studs" : "Crosses at least two studs",
+            Message = tooFew
+                ? $"This lands on {count} stud. Make it wider or move it so it crosses at least two."
+                : $"This lands on {count} studs.",
+            Values = new Dictionary<string, decimal> { ["studsHit"] = count },
+        };
+    }
+
     /// <summary>
     /// The size-within-limit check, for a max height (<see cref="Axis.Y"/>) or a max width
     /// (<see cref="Axis.X"/>). A size that reaches or passes the limit is a <see cref="ValidationSeverity.Warning"/>
