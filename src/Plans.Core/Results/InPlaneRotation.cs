@@ -23,6 +23,12 @@ public sealed record InPlaneRotation
         Rise = rise;
     }
 
+    /// <summary>A turn given by saw angle, roof pitch or rise and run (CR-29).</summary>
+    public InPlaneRotation(Slope slope)
+        : this(slope.Run, slope.Rise)
+    {
+    }
+
     /// <summary>
     /// cos θ and sin θ of the turn (sin keeps the sign of <see cref="Rise"/>), from
     /// h = √(Run² + Rise²). Run and Rise are scaled to the larger of the two first, so huge
