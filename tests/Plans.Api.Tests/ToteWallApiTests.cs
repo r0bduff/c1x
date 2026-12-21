@@ -17,6 +17,67 @@ public class ToteWallApiTests
     };
 
     [Fact]
+    public async Task CR27_AC1_ToteWallDetailSuppliesItsOwnContent()
+    {
+        using var app = App();
+        var detail = await app.CreateClient().GetJson("/api/v1/plans/tote-wall");
+
+        Assert.Equal("tote wall", detail.Str("shortName"));
+        var tools = detail.Items("tools");
+        Assert.NotEmpty(tools);
+        Assert.All(tools, tool =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(tool.Str("use")));
+            Assert.Contains(tool.Str("needed"), new[] { "required", "helpful" });
+        });
+        Assert.Contains(tools, tool => tool.TryGetProperty("cheaper", out var cheaper) && !string.IsNullOrWhiteSpace(cheaper.GetString()));
+        Assert.NotEmpty(detail.Items("finishing"));
+        Assert.InRange(detail.Items("questions").Length, 1, 8);
+    }
+
+    [Theory]
+    [InlineData("TW-GC-01", false)]
+    [InlineData("TW-GC-13", true)]
+    [InlineData("TW-GC-17", false)]
+    public async Task CR27_AC2_AssemblyCoversEachPartLetterOnceAndPeopleMatchesMounting(string caseId, bool wall)
+    {
+        using var app = App();
+        var inputs = ToteWallTestKit.InputsOf(ToteWallTestKit.Case(caseId));
+        var result = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure",
+            JsonSerializer.Serialize(new { inputs }));
+
+        var people = Assert.Single(result.Items("glance"), fact => fact.Str("key") == "people");
+        Assert.Equal("2 to stand it up", people.Str("value"));
+        Assert.Equal(wall, people.Str("note").Contains("screw the rack to the wall", StringComparison.Ordinal));
+
+        var partLetters = result.Items("parts").Where(part => part.TryGetProperty("letter", out _))
+            .Select(part => part.Str("letter")).Distinct().Order().ToList();
+        Assert.NotEmpty(partLetters);
+        var notes = result.Items("assembly");
+        Assert.All(notes, note => Assert.False(string.IsNullOrWhiteSpace(note.Str("text"))));
+        Assert.Equal(partLetters, notes.SelectMany(note => note.Items("letters")).Select(letter => letter.GetString()!).Order());
+
+        var marked = Assert.Single(result.Items("summary"), item => item.TryGetProperty("showInHolds", out var mark) && mark.GetBoolean());
+        Assert.Equal("toteCount", marked.Str("key"));
+    }
+
+    [Fact]
+    public async Task CR27_AC3_APlanWithoutContentOmitsTheFields()
+    {
+        using var app = new ApiFactory();
+        var client = app.CreateClient();
+        var detail = await client.GetJson("/api/v1/plans/test-shelf");
+        foreach (var name in new[] { "shortName", "tools", "finishing", "questions" })
+            Assert.False(detail.TryGetProperty(name, out _), name);
+
+        var result = await client.PostJson("/api/v1/plans/test-shelf/configure", "{}");
+        Assert.Equal("ok", result.Str("outcome"));
+        foreach (var name in new[] { "glance", "assembly" })
+            Assert.False(result.TryGetProperty(name, out _), name);
+        Assert.All(result.Items("summary"), item => Assert.False(item.TryGetProperty("showInHolds", out _)));
+    }
+
+    [Fact]
     public async Task ST01_AC1_ThePlanListShowsToteWallAsALiveFreeStoragePlan()
     {
         using var app = App();

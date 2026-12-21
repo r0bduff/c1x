@@ -56,6 +56,9 @@ public sealed record SingleSummaryValue : SummaryValue
 
     public SummaryUnit Unit { get; }
 
+    /// <summary>Include this number in the plan page's Holds cell.</summary>
+    public bool ShowInHolds { get; init; }
+
     internal override string Kind => "single";
 }
 

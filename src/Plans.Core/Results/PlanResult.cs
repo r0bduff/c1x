@@ -83,6 +83,8 @@ public sealed record PlanResult
     private readonly IReadOnlyList<SummaryValue> _summary = [];
     private readonly IReadOnlyList<Pivot> _pivots = [];
     private readonly IReadOnlyList<Slide> _slides = [];
+    private readonly IReadOnlyList<GlanceFact> _glance = [];
+    private readonly IReadOnlyList<AssemblyNote> _assembly = [];
 
     public IReadOnlyList<Part> Parts
     {
@@ -118,6 +120,18 @@ public sealed record PlanResult
     {
         get => _slides;
         init => _slides = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<GlanceFact> Glance
+    {
+        get => _glance;
+        init => _glance = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<AssemblyNote> Assembly
+    {
+        get => _assembly;
+        init => _assembly = Immutable.Copy(value);
     }
 
     /// <summary>

@@ -2,13 +2,12 @@
 import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
 import { areaName } from '../../plans/areas';
 import { defaultText } from '../../settings/plan-settings';
-import { ASSEMBLY_SAMPLE, type AssemblyNote, LETTERS_SAMPLE, type LetterRow } from '../../drafts/samples/assembly';
-import { GLANCE_SAMPLE, type GlanceFact } from '../../drafts/samples/glance';
+import { ASSEMBLY_SAMPLE, LETTERS_SAMPLE, type LetterRow } from '../../drafts/samples/assembly';
+import { GLANCE_SAMPLE } from '../../drafts/samples/glance';
 
-/** The configure response, plus the fields EP-Plan-Engine/CR-27 adds before the generated client has them. */
-export type Answer = ConfigureResponse & { glance?: GlanceFact[]; assembly?: AssemblyNote[] };
+type GlanceCellFact = NonNullable<ConfigureResponse['glance']>[number];
 
-export interface GlanceCell extends GlanceFact {
+export interface GlanceCell extends GlanceCellFact {
   /** From a sample file, so it carries the "Sample" tag (SS-D18). */
   sample?: boolean;
 }
@@ -17,14 +16,15 @@ export interface GlanceCell extends GlanceFact {
  * The glance strip in the board's order: Size, Holds, Time, Skill, then what the server sends as `glance` (a fact with a
  * key already here replaces it), then, outside production, the sample cells for the keys still missing.
  */
-export function glanceCells(detail: PlanDetail | null, result: Answer | null, drafts: boolean): GlanceCell[] {
+export function glanceCells(detail: PlanDetail | null, result: ConfigureResponse | null, drafts: boolean): GlanceCell[] {
   const cells: GlanceCell[] = [];
   const e = result?.extent;
   if (e) cells.push({ key: 'size', value: `${e.widthText} × ${e.heightText} × ${e.depthText}` });
-  // The plan's own marks for this cell come with CR-27; until then, a count (Size already shows the lengths) or the first single.
   const singles = (result?.summary ?? []).flatMap((v) => (v.kind === 'single' ? [v] : []));
-  const holds = singles.find((v) => v.unit === 'count') ?? singles[0];
-  if (holds) cells.push({ key: 'holds', value: `${holds.text} ${holds.label}` });
+  const marked = singles.filter((v) => v.showInHolds);
+  const fallback = singles.find((v) => v.unit === 'count') ?? singles[0];
+  const holds = marked.length ? marked : fallback ? [fallback] : [];
+  if (holds.length) cells.push({ key: 'holds', value: holds.map((v) => v.text + ' ' + v.label).join(' · ') });
   if (detail) cells.push({ key: 'time', value: detail.time }, { key: 'skill', value: detail.skillText });
   for (const fact of result?.glance ?? []) {
     const at = cells.findIndex((c) => c.key === fact.key);
@@ -53,7 +53,7 @@ export function commonName(names: string[]): string {
 }
 
 /** The letters of the cut parts in letter order (A to Z, then AA), each once, with the count; reference parts have none. */
-export function letterRows(result: Answer | null): LetterRow[] {
+export function letterRows(result: ConfigureResponse | null): LetterRow[] {
   const names = new Map<string, string[]>();
   for (const p of result?.parts ?? []) if (p.role === 'cut' && p.letter) names.set(p.letter, [...(names.get(p.letter) ?? []), p.name]);
   return [...names]
@@ -65,7 +65,7 @@ export function letterRows(result: Answer | null): LetterRow[] {
  * The rows to draw and whether they are a sample. Live letters win. The plan's sentences are the response's `assembly`;
  * without it, outside production, the sample sentences (flagged by `noteSample`).
  */
-export function assembly(result: Answer | null, drafts: boolean) {
+export function assembly(result: ConfigureResponse | null, drafts: boolean) {
   const live = letterRows(result);
   const notes = result?.assembly ?? (drafts ? ASSEMBLY_SAMPLE : []);
   const base = live.length ? live : drafts ? LETTERS_SAMPLE : [];

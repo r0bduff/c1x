@@ -260,7 +260,7 @@ describe('PlanSettings', () => {
   });
 
   describe('CR-11 size panel', () => {
-    const noSizes: PlanDetail = { ...toteWall, commonSizes: [] };
+    const noSizes: PlanDetail = { ...toteWall, commonSizes: [], shortName: undefined };
     const sizes = () => [...el.querySelectorAll<HTMLButtonElement>('.size')];
     const withChecks = (checks: Check[]) => {
       fixture.componentRef.setInput('checks', checks);

@@ -75,3 +75,14 @@ test('DF007_AC2 the cutting diagram print tip shows only where the sample diagra
   await expect(page.getByRole('button', { name: 'Print this page' })).toBeVisible();
   await expect(page.locator('.print-tip')).toHaveCount(0);
 });
+
+test('CR27_AC1 Before you start shows the plan tools and People fact without Sample tags', async ({ page }) => {
+  await open(page, '/tote-wall/build?mounting=wall');
+  const people = page.locator('.before .fact').filter({ has: page.locator('dt', { hasText: /^people$/i }) });
+  await expect(people).toContainText('before you screw the rack to the wall.');
+  await expect(people.locator('[role="note"]')).toHaveCount(0);
+  const tools = page.locator('.before .tools');
+  await expect(tools).toContainText('Saw for crosscuts');
+  await expect(tools).toContainText('A circular saw and a speed square will do the same job.');
+  await expect(page.locator('.before .draft:has(.tools) [role="note"]')).toHaveCount(0);
+});
