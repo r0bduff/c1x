@@ -58,6 +58,10 @@ public class WallHungPlanTests
     [InlineData(true, "Drive #10 x 3 in. structural screws into studs.", "Step 2: anchoring caption is missing a screw count")]
     [InlineData(true, "Drive #10 x 3 in. structural screws into 2 studs.", "Step 2: anchoring caption is missing a screw count")]
     [InlineData(true, "Drive #10 x 3-inch screws into studs.", "Step 2: anchoring caption is missing a screw count")]
+    [InlineData(true, "Mark the studs (2 in all). Drive structural screws into them.", "Step 2: anchoring caption is missing a screw count")]
+    [InlineData(true, "Drive structural screws into 2 total studs.", "Step 2: anchoring caption is missing a screw count")]
+    [InlineData(true, "Drill pilot holes, two per stud.", "Step 2: anchoring caption is missing a screw count")]
+    [InlineData(true, "Drill 2 pilot holes for screws into studs.", "Step 2: anchoring caption is missing a screw count")]
     [InlineData(true, "Drive 1/4 x 3 1/2\" flat-head structural screws into each of the 3 studs.", "Step 2: anchoring caption is missing a screw count")]
     [InlineData(true, "Drive 4 structural screws into the wall.", "Step 2: anchoring caption must say the screws go into studs")]
     public void CR32_AC6_TheSharedCheckNamesTheMissingAnchorDetails(bool anchor, string caption, string expected)
@@ -74,6 +78,9 @@ public class WallHungPlanTests
     [InlineData("Drive two 1/4 x 3 1/2\" flat-head structural screws into each stud.")]
     [InlineData("Drive 4 1/4 x 3 1/2\" flat-head structural screws into studs.")]
     [InlineData("Drive structural screws into studs, 2 per stud.")]
+    [InlineData("Drive structural screws into each stud (two per stud).")]
+    [InlineData("Drive structural screws into each of the 3 studs, two per stud.")]
+    [InlineData("Drive structural screws (4 total) into studs.")]
     public void CR32_AC6_RecognizesScrewCountsWithSizesAndPerStudCounts(string caption)
     {
         var (configured, _) = Configure();

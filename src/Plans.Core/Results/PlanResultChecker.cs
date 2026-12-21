@@ -494,17 +494,18 @@ public static class PlanResultChecker
 
     // Match a quantity attached to the screws, not the number of studs or a screw dimension.
     // The count can precede a size ("two 1/4 x 3 1/2" ...") or follow the screws ("2 per stud").
+    private const string Quantity = @"(?<![\w#./-])(?:[1-9]\d*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+";
     private static readonly Regex ScrewCount = new(
-        """
-        (?<![\w#./-])(?:[1-9]\d*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+
-        (?:
-            (?:per\s+stud|in\s+all|total)\b
-          |
-            (?:\#\d+\s+|\d+/\d+"?\s*x\s*)?       # gauge or diameter
-            (?:x\s*)?
-            (?:\d+(?:[ -]\d+/\d+|\.\d+)?[ -]*(?:"|in(?:ch(?:es)?)?\.?)\s+)?  # length
-            (?!studs?\b|in(?:ch(?:es)?)?\b)(?:[a-z-]+\s+){0,3}screws?\b
-        )
+        $$"""
+        {{Quantity}}
+        (?:\#\d+\s+|\d+/\d+"?\s*x\s*)?       # gauge or diameter
+        (?:x\s*)?
+        (?:\d+(?:[ -]\d+/\d+|\.\d+)?[ -]*(?:"|in(?:ch(?:es)?)?\.?)\s+)?  # length
+        (?:(?!(?:studs?|holes?|in(?:ch(?:es)?)?)\b)[a-z-]+\s+){0,3}screws?\b
+        |
+        \bscrews?\b
+        (?:\s+into\s+(?:each\s+of\s+)?(?:(?:the|each)\s+)?(?:{{Quantity}})?studs?(?=\s*[,(-]))?
+        [\s,:(-]+{{Quantity}}(?:per\s+stud|in\s+all|total)\b
         """,
         RegexOptions.IgnorePatternWhitespace | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex StudWord = new(@"\bstuds?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
