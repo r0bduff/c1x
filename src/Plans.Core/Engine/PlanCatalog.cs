@@ -131,6 +131,9 @@ public sealed class PlanCatalog : IPlanCatalog
                 yield return $"StockIds lists \"{repeated.Key}\" more than once.";
         }
 
+        if (plan.Questions.Count > PlanQuestion.MaxPerPlan)
+            yield return $"Questions has {plan.Questions.Count} entries; the most is {PlanQuestion.MaxPerPlan}.";
+
         foreach (var problem in ShowcaseProblems(plan))
             yield return problem;
 

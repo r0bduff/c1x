@@ -1,12 +1,11 @@
 import { Component, computed, inject, linkedSignal, effect, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import type { PlanDetail } from '../../api/models';
 import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
 import { DIAGRAM_SAMPLE, type DiagramBoard } from '../../drafts/samples/diagram';
 import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
-import { TOOLS_SAMPLE, type Tool } from '../../drafts/samples/tools';
+import { TOOLS_SAMPLE } from '../../drafts/samples/tools';
 import { Length } from '../../length/length';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
@@ -14,9 +13,6 @@ import { glanceCells, kickerText } from '../plan/plan-top';
 import { injectBuildSource } from './build-source';
 import { injectGarage, readStored, updateStored } from './progress';
 import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from './build-data';
-
-/** The plan detail, plus the `tools` field EP-Plan-Engine/CR-27 adds before the generated client has it. */
-type Detail = PlanDetail & { tools?: Tool[] };
 
 /** What the board draws of a sample board: each piece's place along the 600-wide board (x from 20), cuts between them. */
 function drawBoard(b: DiagramBoard) {
@@ -66,7 +62,7 @@ export class BuildPage {
   protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
   protected readonly buy = computed(() => buyRows(this.result()));
   protected readonly cut = computed(() => cutRows(this.result()));
-  protected readonly tools = computed(() => (this.detail() as Detail | null)?.tools);
+  protected readonly tools = computed(() => this.detail()?.tools);
   /** The steps the response captions, in phases; null when it has none, so UAT shows the sample (req 8). */
   protected readonly guide = computed(() => {
     const guide = stepCards(this.result());

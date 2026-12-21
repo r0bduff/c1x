@@ -13,7 +13,7 @@ import { CAUTION_SAMPLE, INCLUDES_SAMPLE, PAID_SAMPLE_PRICE, PRICE_NOTES_SAMPLE,
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
-import { PlanSettings, SETTINGS_HEADING } from '../../settings/plan-settings';
+import { PlanSettings, settingsHeading } from '../../settings/plan-settings';
 import { ShoppingList } from '../../shopping/shopping-list';
 import { ShoppingState } from '../../shopping/shopping-state';
 import { PartsViewer } from '../../viewer/parts-viewer';
@@ -188,7 +188,7 @@ export class PlanPage {
   // The shopping list (CR-12): the last good answer's list. It stays while the latest answer fails, but as the "fix" line.
   protected readonly shopping = computed(() => this.result()?.shopping ?? null);
   protected readonly shoppingState = inject(ShoppingState);
-  protected readonly settingsHeading = SETTINGS_HEADING;
+  protected readonly settingsHeading = computed(() => settingsHeading(this.detail()));
   private readonly modelBox = viewChild<ElementRef<HTMLElement>>('model');
   /** The phone's estimate bar shows once the model has scrolled off the top, and not while a size input has focus (req 7). */
   protected readonly pastModel = signal(false);

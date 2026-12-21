@@ -46,4 +46,17 @@ This change is complete when the tote wall supplies all of this content, the pla
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+The plan detail sends the short name, tool list, finishing notes and questions. Successful configurations send the glance facts and the assembly notes for the parts in that build. The API omits unused content. Plan registration limits questions to eight.
+
+The tote wall keeps two people for standing the frames in either mounting mode, as the build steps specify. The People note points to that step and mentions fastening on the wall-mounted build. Assembly uses the same part-number-to-letter map as the engine. It groups stringers and brace lengths, and omits groups whose parts are absent. The tote count is marked for Holds. Pages use marked values first and fall back to the existing count selection for older responses.
+
+Robert approved wiring the size heading and Holds selection and refreshing the browser fixtures in #285. Existing sections consume the generated types. The separate Cost and exploded-view samples remain under their existing draft rules. The tote wall copy follows the revised board, with wording adjusted where rail fit, mounting or stock options affect the build.
+
+| AC | Proof |
+| --- | --- |
+| CR-27.AC1 | CR27_AC1_ToteWallDetailSuppliesItsOwnContent and the Playwright plan and build content checks |
+| CR-27.AC2 | CR27_AC2_AssemblyCoversEachPartLetterOnceAndPeopleMatchesMounting, using TW-GC-01, TW-GC-13 and TW-GC-17 |
+| CR-27.AC3 | CR27_AC3_APlanWithoutContentOmitsTheFields, using the test shelf |
+| CR-27.AC4 | CR27_AC4_OpenApiDescribesOptionalPlanContent, API client regeneration and the Angular build |
+
+The deployed UAT check follows the release merge.

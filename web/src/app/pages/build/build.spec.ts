@@ -201,9 +201,11 @@ describe('BuildPage', () => {
     expect(clean(el)).toContain('← Edit plan');
   });
 
-  it('ST01 the tools list is a draft: nothing in production, the sample on UAT', async () => {
+  it('CR27_AC1 the plan tools appear in production without a Sample tag', async () => {
     await open('/tote-wall/build');
-    expect(el.querySelector('.tools')).toBeNull();
+    const tools = el.querySelector('.tools')!;
+    expect(clean(tools)).toContain('Saw for crosscuts');
+    expect(tools.parentElement?.querySelector('[role="note"]')).toBeNull();
   });
 
   it('ST01 the buy list is the boards then the hardware, each with a quantity', () => {

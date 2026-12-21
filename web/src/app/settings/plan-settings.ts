@@ -7,8 +7,10 @@ import { Length } from '../length/length';
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
 type Values = Record<string, string>;
 
-/** The panel's heading (CR-11 req 1; the plan gives no short name yet); the shopping list's "Fix the problem under …" line names it. */
-export const SETTINGS_HEADING = 'Size your build';
+/** The shopping list's "Fix the problem under …" line names this panel too. */
+export function settingsHeading(plan: PlanDetail | null): string {
+  return 'Size your ' + (plan?.shortName || 'build');
+}
 
 /** The board's marks for a check that isn't passed: the icon and what a screen reader hears first (a failure is also a warning). */
 const MARKS = { warn: { icon: '!', say: 'Warning: ' }, fail: { icon: '×', say: 'Warning: ' } } as const;
@@ -31,8 +33,8 @@ const DRAWN = new Set<PlanInput['type']>(['number', 'choice', 'bool', 'catalog-r
   styleUrl: './plan-settings.css',
 })
 export class PlanSettings {
-  protected readonly heading = SETTINGS_HEADING;
   readonly plan = input.required<PlanDetail>();
+  protected readonly heading = computed(() => settingsHeading(this.plan()));
   readonly values = model<Values>({});
   /** The engine's text for a value, shown in its box in place of the value (`1 1/2` for `1.5`); + and − use the value. */
   readonly inputText = input<Values>({});

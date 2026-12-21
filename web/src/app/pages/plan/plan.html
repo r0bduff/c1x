@@ -282,7 +282,7 @@
         </section>
       }
       @if (shopping(); as shop) {
-        <app-shopping-list class="shopping" [shopping]="shop" [failed]="stale()" [heading]="settingsHeading" />
+        <app-shopping-list class="shopping" [shopping]="shop" [failed]="stale()" [heading]="settingsHeading()" />
       }
     </div>
     @if (result()) {

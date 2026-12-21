@@ -91,7 +91,7 @@ test("PP_ST02_AC2 the plan settings name none of the tote wall's input keys, lab
   const dir = join(web, 'src', 'app', 'settings');
   const files = readdirSync(dir).filter((f) => /\.(ts|html|css)$/.test(f) && !f.endsWith('.spec.ts'));
   assert.ok(files.includes('plan-settings.ts') && !files.includes('catalog-facts.ts'), 'found the folder');
-  const code = files.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n').replace("'Size your build'", '');
+  const code = files.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n').replace("'Size your '", '');
   const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Keys and option values as quoted strings (CSS has its own `gap`); words people read as whole words, case as
   // written ("Size", a group, is not "Custom size").

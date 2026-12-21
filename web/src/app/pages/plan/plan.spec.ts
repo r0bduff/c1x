@@ -119,6 +119,7 @@ describe('PlanPage', () => {
       '×',
       'Home Depot', // the shopping list's store switch (CR-12)
       "Lowe's",
+      ...(detail.questions ?? []).map((question) => question.question + '+'),
       'Copy link', // Share this build, in the page (CR-13)
     ]);
   });
@@ -646,15 +647,15 @@ describe('PlanPage', () => {
         expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
       });
       expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people', 'cost']);
-      expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(2); // People and Cost are samples
+      expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(1); // Cost is still a sample
       expect(cell('time')!.querySelector('[role="note"]')).toBeNull();
-      expect(el.querySelector('.assembly [role="note"]')).not.toBeNull(); // the exploded still and the letters are drafts
-      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']); // the answer's own letters, with sample sentences
+      expect(el.querySelector('.assembly .letters [role="note"]')).toBeNull();
+      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']);
     });
 
     it('CR10_AC2 production: Size is the extent, Time and Skill the plan their own, and no People or Cost cell', async () => {
       await open('/tote-wall');
-      answer('tote-wall');
+      answer('tote-wall', detail, { ...build, glance: undefined });
 
       expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill']);
       const e = build.extent!;
@@ -663,6 +664,18 @@ describe('PlanPage', () => {
       expect(clean(cell('skill')!.querySelector('.value')!)).toBe(detail.skillText);
       expect(clean(cell('holds')!.querySelector('.value')!)).toBe('20 Totes');
       expect(el.querySelector('.glance [role="note"], .exploded')).toBeNull();
+    });
+
+    it('CR27_AC2 Holds uses the summary values marked by the plan', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, {
+        ...build,
+        summary: build.summary.map((value) =>
+          value.kind === 'single' ? { ...value, showInHolds: value.key === 'boardLength' } : value,
+        ),
+      });
+
+      expect(clean(cell('holds')!.querySelector('.value')!)).toBe("8' Boards");
     });
 
     it('CR10_Req3 a glance fact from the server replaces the plan-detail cell with its key and adds the others', async () => {
@@ -679,12 +692,24 @@ describe('PlanPage', () => {
 
     it('CR10_AC3 with letters, How it goes together lists each cut letter once, in order, with name and count, and no reference part', async () => {
       await open('/tote-wall');
-      answer('tote-wall', detail, lettered);
+      answer('tote-wall', detail, { ...lettered, assembly: undefined });
 
       // One name for the parts of a letter, whatever their numbers and sides (the recorded part names are per part).
       expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']);
       expect(texts('.assembly .what')).toEqual(['Upright × 10', 'Rail × 40', 'Top stringer × 2', 'Bottom stringer × 2', 'Back brace × 2']);
       expect(el.querySelector('.assembly')!.textContent).not.toContain('Greenmade'); // the tote is a reference part
+    });
+
+    it('CR27_AC2 a shared cut names both jobs beside the combined quantity', async () => {
+      await open('/tote-wall');
+      const parts = lettered.parts.filter((p) => p.letter === 'C' || p.letter === 'B' && p.id.startsWith('rail-b1-r1-'));
+      answer('tote-wall', detail, {
+        ...lettered,
+        parts: parts.map((p) => ({ ...p, partNumber: 'S-01', letter: 'C' })),
+        assembly: undefined,
+      });
+
+      expect(texts('.assembly .what')).toEqual(['Top stringer / Left rail / Right rail × 4']);
     });
 
     it('CR10_AC3 two-letter names sort after single letters', async () => {
@@ -897,7 +922,7 @@ describe('PlanPage', () => {
       http.expectOne(configure).flush(invalid);
       harness.detectChanges();
 
-      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Size your build to see this list.');
+      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Size your tote wall to see this list.');
       expect(tables()).toHaveLength(0);
       expect(bar()).toBeNull();
       expect(clean(el.querySelector('app-shopping-list h2')!)).toBe('Shopping list');
@@ -1087,20 +1112,21 @@ describe('PlanPage', () => {
     const tag = (section: string) => el.querySelector(`${section} [role="note"]`);
     const other = (id: string, name: string, price: number | null): PlanSummary =>
       ({ ...plans[0], id, name, summary: `About ${name}.`, access: price === null ? 'free' : 'paid', price }) as PlanSummary;
-    const withContent = {
+    const withoutContent = { ...detail, tools: undefined, finishing: undefined, questions: undefined };
+    const withContent: PlanDetail = {
       ...detail,
       tools: [
         { name: 'Hand saw', needed: 'required', use: 'Cuts the boards.', cheaper: 'A borrowed saw.' },
-        { name: 'Pencil', needed: 'helpful' },
+        { name: 'Pencil', needed: 'helpful', use: 'Marks the boards.' },
       ],
       finishing: [{ title: 'Sand it.', text: 'Edges first.' }],
       questions: [{ question: 'Why?', answer: 'Because.' }],
-    } as PlanDetail;
+    };
 
     it('CR13_AC1 UAT: with no tools, finishing or questions the sections show their samples tagged; production draws none of them or the PDF box', async () => {
       env.drafts = true;
       await open('/tote-wall');
-      answer('tote-wall');
+      answer('tote-wall', withoutContent);
       expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Tools', 'Ready to build', 'Finishing', 'Questions', 'Share this build']));
       for (const s of ['.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
         expect(el.querySelector(s)?.parentElement?.querySelector('.sample-tag'), s).not.toBeNull();
@@ -1117,7 +1143,7 @@ describe('PlanPage', () => {
 
     it('CR13_AC1 production: Tools, Finishing, Questions and the PDF box are not drawn; Share this build is', async () => {
       await open('/tote-wall');
-      answer('tote-wall');
+      answer('tote-wall', withoutContent);
       for (const h of ['Get this sized plan as a PDF', 'Tools', 'Finishing', 'Questions']) expect(headings(), h).not.toContain(h);
       expect(headings()).toContain('Share this build');
       expect(el.querySelector('.sample-tag')).toBeNull();
@@ -1132,7 +1158,7 @@ describe('PlanPage', () => {
       expect(rows.map((r) => clean(r.querySelector('h3')!))).toEqual(['Hand saw', 'Pencil']);
       const parts = (row: Element) => [...row.querySelectorAll('h3, .need, p')].map(clean);
       expect(parts(rows[0])).toEqual(['Hand saw', 'Required', 'Cuts the boards.', 'Cheaper: A borrowed saw.']);
-      expect(parts(rows[1])).toEqual(['Pencil', 'Helpful']); // no "Cheaper:" without one
+      expect(parts(rows[1])).toEqual(['Pencil', 'Helpful', 'Marks the boards.']); // no "Cheaper:" without one
       expect(clean(el.querySelector('[aria-labelledby="fin-h"] p')!)).toBe('Sand it. Edges first.');
       expect(clean(el.querySelector('.faq button span')!)).toBe('Why?');
       // Only the PDF box is still a draft, so it is the one Sample tag in UAT.
