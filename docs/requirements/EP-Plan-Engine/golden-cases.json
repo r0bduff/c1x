@@ -50,5 +50,31 @@
     { "id": "PE-GC-55", "status": "proposed", "value": 10.5, "expected": "10' 6\"", "description": "was 10.5 ft (CR-09)" },
     { "id": "PE-GC-56", "status": "proposed", "value": 10.25, "expected": "10' 3\"", "description": "was 10.3 ft (CR-09)" },
     { "id": "PE-GC-57", "status": "proposed", "value": 16, "expected": "16'", "description": "longest board (TW-D28)" }
+  ],
+  "angledCuts": [
+    {
+      "id": "PE-GC-58", "status": "confirmed",
+      "blank": { "thickness": 0.75, "width": 3.5, "length": 48 },
+      "cut": { "kind": "bevel", "edge": "VMax", "degrees": 45, "longFace": "Front" },
+      "expected": { "note": "Rip one edge at 45°", "blankUnchanged": true, "rise": 1, "run": 1, "angleText": "45°" }
+    },
+    {
+      "id": "PE-GC-59", "status": "confirmed",
+      "blank": { "thickness": 0.75, "width": 3.5, "length": 24 },
+      "cut": { "kind": "clip", "ends": 2, "degrees": 22.5, "longPointsOnSameEdge": true },
+      "expected": { "note": "Miter both ends at 22.5°, mark 1 7/16\" back from the long point", "blankLength": 24 }
+    },
+    {
+      "id": "PE-GC-60", "status": "confirmed",
+      "blank": { "thickness": 1.5, "width": 5.5, "length": 48 },
+      "cut": { "kind": "clip", "ends": 1, "pitch": { "rise": 3, "run": 12 } },
+      "expected": { "note": "Miter one end at 14° (3 in 12), mark 1 3/8\" back from the long point" }
+    },
+    {
+      "id": "PE-GC-61", "status": "confirmed",
+      "blank": { "thickness": 0.75, "width": 5.5, "length": 48 },
+      "cut": { "kind": "clip", "edge": "VMax", "du": 48, "dv": 3.5 },
+      "expected": { "note": "Taper one edge from 5 1/2\" to 2\"" }
+    }
   ]
 }
