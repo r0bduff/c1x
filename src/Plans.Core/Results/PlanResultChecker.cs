@@ -42,6 +42,9 @@ public enum CheckRule
 
     /// <summary>(CR-23) A cut part from a sheet stock has the sheet's real thickness and fits on one sheet, either way round.</summary>
     SheetFit,
+
+    /// <summary>(CR-31) Movement ids are unique, pivots and slides are valid, and parts reference declared movement ids.</summary>
+    Movement,
 }
 
 /// <summary>One thing wrong with a <see cref="PlanResult"/>.</summary>
@@ -81,7 +84,41 @@ public static class PlanResultChecker
         if (identity is { WallHung: true })
             CheckWallHungText(result, identity, problems);                // CR-32
         CheckSheetFit(result, reference, problems);                       // CR-23
+        CheckMovement(result, problems);                                  // CR-31
         return problems.AsReadOnly();
+    }
+
+    private static void CheckMovement(PlanResult result, List<ResultProblem> problems)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var pivot in result.Pivots)
+        {
+            CheckDeclaration("Pivot", pivot.Id, pivot.Axis);
+            if (pivot.OpenAngle is < -180 or 0 or > 180)
+                problems.Add(new(CheckRule.Movement, $"Pivot '{pivot.Id}' must have a nonzero open angle between -180 and 180 degrees."));
+        }
+
+        foreach (var slide in result.Slides)
+        {
+            CheckDeclaration("Slide", slide.Id, slide.Axis);
+            if (slide.OpenDistance == 0)
+                problems.Add(new(CheckRule.Movement, $"Slide '{slide.Id}' must have a nonzero open distance."));
+        }
+
+        foreach (var part in result.Parts)
+        {
+            if (part.MovesWith is { } id && !ids.Contains(id))
+                problems.Add(new(CheckRule.Movement, $"Part '{part.Id}' moves with '{id}', which is not a declared pivot or slide."));
+        }
+
+        void CheckDeclaration(string kind, string id, Axis axis)
+        {
+            if (!ids.Add(id))
+                problems.Add(new(CheckRule.Movement, $"{kind} '{id}' reuses a movement id."));
+            if (!Enum.IsDefined(axis))
+                problems.Add(new(CheckRule.Movement, $"{kind} '{id}' must use the x, y or z axis."));
+        }
     }
 
     // ---- 2.1 ----------------------------------------------------------------------------------

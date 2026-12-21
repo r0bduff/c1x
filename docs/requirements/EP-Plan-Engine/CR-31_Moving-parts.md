@@ -51,4 +51,16 @@ This change is complete when a plan can declare single hinges and slides, put pa
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Core results carry immutable pivot and slide lists. Each part can name one movement id. The checker uses one case-sensitive id namespace for both lists, so a part's reference is unambiguous. The engine measures the parts in their generated closed pose and passes through the plan's summary values.
+
+The configure endpoint always sends both lists, including for invalid input. Fixed parts omit `movesWith`. The generated client accepts older responses that lack the lists. The tote wall tests check that both lists are empty and compare the entire response with the fresh API recordings required by EP-Tote-Wall ST-02 Req 7.
+
+| Acceptance criterion | Proof |
+|---|---|
+| CR-31.AC1 | `MovingPartsTests.CR31_AC1_ConfigureReturnsTheHingeSlideAndMovingParts` checks the configure response and runs the result checker on the test plan. |
+| CR-31.AC2 | `MovingPartsTests.CR31_AC2_*` covers invalid angles, axes and distances, duplicate ids in either list and across lists, and missing references. It also checks the valid signed limits. |
+| CR-31.AC3 | `MovingPartsTests.CR31_AC3_ConfigureMeasuresTheClosedPose` checks the response extent and summary. |
+| CR-31.AC4 | `ToteWallFixtureTests.CR31_AC4_ST02_Req7_TheDefaultBuildAddsOnlyEmptyMotionLists`, the other recorded responses, and the existing tote wall golden-case suite. |
+| CR-31.AC5 | `OpenApiTests.CR31_AC5_TheConfigureSchemaDescribesMotion`, the client regeneration check, and the web build. |
+
+Viewer controls and animation are part of EP-Model-Viewer CR-17.

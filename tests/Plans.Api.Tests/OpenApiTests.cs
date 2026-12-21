@@ -142,6 +142,35 @@ public class OpenApiTests
     }
 
     [Fact]
+    public async Task CR31_AC5_TheConfigureSchemaDescribesMotion()
+    {
+        var document = await Document();
+        var properties = Schema(document, "ConfigureResponseDto").GetProperty("properties");
+        var pivots = properties.GetProperty("pivots");
+        var slides = properties.GetProperty("slides");
+        Assert.Equal("array", pivots.Str("type"));
+        Assert.Equal("array", slides.Str("type"));
+
+        var pivot = Schema(document, RefName(pivots.GetProperty("items")));
+        var slide = Schema(document, RefName(slides.GetProperty("items")));
+        Assert.Equal(["id", "axis", "origin", "openAngle"], Required(pivot));
+        Assert.Equal(["id", "axis", "openDistance"], Required(slide));
+        var pivotFields = pivot.GetProperty("properties");
+        var slideFields = slide.GetProperty("properties");
+        Assert.Equal("Vec3Dto", RefName(pivotFields.GetProperty("origin")));
+        Assert.Equal("number", pivotFields.GetProperty("openAngle").Str("type"));
+        Assert.Equal("number", slideFields.GetProperty("openDistance").Str("type"));
+        Assert.Equal("Axis", RefName(pivotFields.GetProperty("axis")));
+        Assert.Equal("Axis", RefName(slideFields.GetProperty("axis")));
+        Assert.Equal(["x", "y", "z"], Schema(document, "Axis").Items("enum").Select(e => e.GetString()));
+
+        var part = Schema(document, "PartDto");
+        Assert.DoesNotContain("movesWith", Required(part));
+        var movesWith = part.GetProperty("properties").GetProperty("movesWith");
+        Assert.Equal(["null", "string"], movesWith.Items("type").Select(t => t.GetString()).Order());
+    }
+
+    [Fact]
     public async Task CR11_AC3_TheConfigureResponseSchemaHasExtent()
     {
         var document = await Document();

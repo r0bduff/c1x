@@ -728,6 +728,18 @@
                 "$ref": "#/components/schemas/ShoppingDto"
               }
             ]
+          },
+          "pivots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PivotDto"
+            }
+          },
+          "slides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlideDto"
+            }
           }
         }
       },
@@ -1535,6 +1547,12 @@
               }
             ]
           },
+          "movesWith": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "size": {
             "$ref": "#/components/schemas/Vec3Dto"
           },
@@ -1558,6 +1576,31 @@
           "reference"
         ],
         "type": "string"
+      },
+      "PivotDto": {
+        "required": [
+          "id",
+          "axis",
+          "origin",
+          "openAngle"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "axis": {
+            "$ref": "#/components/schemas/Axis"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "openAngle": {
+            "type": "number",
+            "description": "Signed opening angle in degrees by the right-hand rule, from -180 to 180, excluding zero.",
+            "format": "double"
+          }
+        }
       },
       "PlanAccess": {
         "enum": [
@@ -2013,6 +2056,27 @@
             "additionalProperties": {
               "type": "string"
             }
+          }
+        }
+      },
+      "SlideDto": {
+        "required": [
+          "id",
+          "axis",
+          "openDistance"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "axis": {
+            "$ref": "#/components/schemas/Axis"
+          },
+          "openDistance": {
+            "type": "number",
+            "description": "Signed nonzero opening distance in inches.",
+            "format": "double"
           }
         }
       },

@@ -21,7 +21,7 @@ public class ToteWallFixtureTests
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     [Fact]
-    public async Task ST02_Req7_TheDefaultBuildFixtureIsWhatTheEndpointReturnsForNoInputs()
+    public async Task CR31_AC4_ST02_Req7_TheDefaultBuildAddsOnlyEmptyMotionLists()
     {
         // The default build is TW-GC-01: no inputs at all.
         await AssertFixture("tote-wall-default.json", "{}", expectedBays: 4, expectedRows: 5);
@@ -118,6 +118,12 @@ public class ToteWallFixtureTests
 
     private static async Task CheckOrRecord(string fileName, JsonElement response)
     {
+        if (response.TryGetProperty("parts", out _))
+        {
+            Assert.Empty(response.Items("pivots"));
+            Assert.Empty(response.Items("slides"));
+        }
+
         var path = Path.Combine(RepositoryRoot(), "web", "src", "testing", "fixtures", fileName);
         // Always LF, so the files read the same on Windows and in CI (indented JSON uses the machine's newline).
         var recorded = JsonSerializer.Serialize(response, Indented).Replace("\r\n", "\n") + "\n";

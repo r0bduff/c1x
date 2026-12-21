@@ -332,6 +332,8 @@ export interface components {
             boardLayout: components["schemas"]["StockBoardsDto"][];
             buyList: components["schemas"]["BuyLineDto"][];
             shopping: null | components["schemas"]["ShoppingDto"];
+            pivots?: components["schemas"]["PivotDto"][];
+            slides?: components["schemas"]["SlideDto"][];
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -532,6 +534,7 @@ export interface components {
             step: number;
             group: null | string;
             containerHints: null | components["schemas"]["ContainerHintsDto"];
+            movesWith?: null | string;
             size: components["schemas"]["Vec3Dto"];
             faceAxes: components["schemas"]["FaceAxesDto"];
             lengthText: string;
@@ -540,6 +543,16 @@ export interface components {
         };
         /** @enum {string} */
         PartRole: "cut" | "reference";
+        PivotDto: {
+            id: string;
+            axis: components["schemas"]["Axis"];
+            origin: components["schemas"]["Vec3Dto"];
+            /**
+             * Format: double
+             * @description Signed opening angle in degrees by the right-hand rule, from -180 to 180, excluding zero.
+             */
+            openAngle: number;
+        };
         /** @enum {string} */
         PlanAccess: "free" | "paid";
         /** @enum {string} */
@@ -657,6 +670,15 @@ export interface components {
             inputs: {
                 [key: string]: string;
             };
+        };
+        SlideDto: {
+            id: string;
+            axis: components["schemas"]["Axis"];
+            /**
+             * Format: double
+             * @description Signed nonzero opening distance in inches.
+             */
+            openDistance: number;
         };
         /** @enum {string} */
         SlotEdge: "u-min" | "u-max" | "v-min" | "v-max";
