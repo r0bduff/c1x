@@ -955,12 +955,12 @@ describe('PlanPage', () => {
       harness.detectChanges();
     };
 
-    it('CR14_AC1 a plan with no price draws no paid state, and the page is the free plan\'s', async () => {
+    it('CR15_AC4 CR14_AC1 a free plan draws no paid state, and the page is the free plan\'s', async () => {
       env.drafts = true;
       await open('/tote-wall');
       answer('tote-wall');
 
-      for (const selector of ['.buy', '.caution', '.includes', '.corrections', '.owned-toggle']) expect(el.querySelector(selector), selector).toBeNull();
+      for (const selector of ['.buy', '.caution', '.includes', '.corrections', '.owned-toggle', '.preview-note']) expect(el.querySelector(selector), selector).toBeNull();
       expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Garage and home');
       expect(el.querySelector('app-plan-settings')!.textContent).toContain('More options');
       expect(el.querySelector('a.start')).not.toBeNull();
@@ -1002,13 +1002,16 @@ describe('PlanPage', () => {
       expect(el.querySelector('.buy [role="note"], .caution [role="note"], .includes [role="note"]')).toBeNull();
     });
 
-    it('CR14_AC3 before buying the size panel has the common sizes only, no Start building and no cut list or part sizes', async () => {
+    it('CR15_AC1 CR15_AC3 before buying the full size panel shows and build details stay hidden', async () => {
       await paidPage();
 
       const settings = el.querySelector('app-plan-settings')!;
       expect(settings.querySelector('.size-grid')).not.toBeNull();
-      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan to size it to your space.');
-      expect(settings.querySelector('.stepper, .more, fieldset')).toBeNull();
+      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan for the cut list and build steps at this size.');
+      expect(settings.querySelector('.stepper')).not.toBeNull();
+      expect(settings.querySelector('.more')).not.toBeNull();
+      expect(texts('.dimensions dt')).toEqual(['Wide', 'Tall', 'Deep']);
+      expect(viewer()!.showPartDimensions()).toBe(false);
       expect(el.querySelector('a.start, .steps a')).toBeNull();
       expect(el.querySelector('[href$="/build"]')).toBeNull();
       expect(el.querySelector('#cut, .cut-list, [aria-labelledby="cutb-h"]')).toBeNull(); // the cut list lives on the build page
@@ -1074,7 +1077,7 @@ describe('PlanPage', () => {
 
       expect(el.querySelector('.owned-toggle')).toBeNull();
       for (const selector of ['.buy', '.corrections', '.caution', '.includes']) expect(el.querySelector(selector), selector).toBeNull();
-      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview: no sizing, no Build
+      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview
       expect(el.querySelector('a.start, .steps a')).toBeNull();
     });
   });

@@ -44,7 +44,7 @@ export class PlanSettings {
   readonly reference = input<ReferenceSnapshot | null>(null);
   /** The latest answer's checks; the ones that aren't passed show at the bottom of the panel (CR-11 req 3). */
   readonly checks = input<Check[]>([]);
-  /** A paid plan before buying: the common sizes only, no steppers and no More options (CR-14 req 3). */
+  /** Show the purchase note for a paid preview (CR-15 req 2). */
   readonly preview = input(false);
   protected readonly sample = commonSizesSample;
 

@@ -76,6 +76,7 @@
                 [steps]="result()?.steps ?? []"
                 [guide]="showBuild()"
                 [watchLimit]="preview() ? 2 : null"
+                [showPartDimensions]="!preview()"
                 mode="drag"
                 label="3D model of the plan. Drag to turn it."
               />
@@ -115,8 +116,16 @@
           <div class="pair">
             <section class="dimensions card" aria-labelledby="dim-h">
               <h2 id="dim-h" class="display">Dimensions</h2>
-              <app-plan-figures class="figures" [class.stale]="stale()" [views]="views()" [build]="r" />
-              @if (r.summary.length) {
+              <app-plan-figures class="figures" [class.stale]="stale()" [views]="views()" [build]="r" [overallOnly]="preview()" />
+              @if (preview()) {
+                @if (r.extent; as extent) {
+                  <dl class="dims type-dimension" [class.stale]="stale()">
+                    <div><dt>Wide</dt><dd><app-length [text]="extent.widthText" /></dd></div>
+                    <div><dt>Tall</dt><dd><app-length [text]="extent.heightText" /></dd></div>
+                    <div><dt>Deep</dt><dd><app-length [text]="extent.depthText" /></dd></div>
+                  </dl>
+                }
+              } @else if (r.summary.length) {
                 <dl class="dims type-dimension" [class.stale]="stale()">
                   @for (v of r.summary; track v.key) {
                     <div>
