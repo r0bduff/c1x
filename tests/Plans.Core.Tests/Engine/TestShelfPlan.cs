@@ -79,6 +79,8 @@ public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGen
     /// <summary>False unless a step-text test (CR-21) wants steps in three phases ("Cut", "Frames", "Rails") with words.</summary>
     public bool StepText { get; init; }
 
+    public Vec3? StepTwoView { get; init; }
+
     /// <summary>None unless a view test (CR-15) supplies some.</summary>
     public IReadOnlyList<PlanView> Views { get; init; } = [];
 
@@ -157,7 +159,7 @@ public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGen
         var steps = new List<AssemblyStep>
         {
             new AssemblyStep { Number = 1, TitleKey = "cut-sides", Title = "Cut the sides and drill the cord hole", PartNumbers = ["S-01", "S-02"] },
-            new AssemblyStep { Number = 2, TitleKey = "fit-shelves", Title = $"Fit the shelves ({finish})", PartNumbers = ["H-01"], HardwareCodes = ["SCR-158"] },
+            new AssemblyStep { Number = 2, TitleKey = "fit-shelves", Title = $"Fit the shelves ({finish})", View = StepTwoView, PartNumbers = ["H-01"], HardwareCodes = ["SCR-158"] },
         };
         if (StepText)
         {

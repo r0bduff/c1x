@@ -58,6 +58,10 @@ public sealed record PartDto
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? MovesWith { get; init; }
 
+    /// <summary>World offset in inches used only in the exploded view.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Vec3Dto? Explode { get; init; }
+
     /// <summary>World extent along X, Y and Z (computed).</summary>
     public required Vec3Dto Size { get; init; }
 
@@ -77,6 +81,7 @@ public sealed record PartDto
         Name = part.Name,
         Letter = part.Letter,
         MovesWith = part.MovesWith,
+        Explode = part.Explode is { } explode ? Vec3Dto.From(explode) : null,
         Role = part.Role,
         Stock = part.Stock,
         Length = part.Length,
@@ -101,7 +106,7 @@ public sealed record PartDto
     };
 }
 
-/// <summary>A point or extent in world inches.</summary>
+/// <summary>Three components in world coordinates.</summary>
 public sealed record Vec3Dto(decimal X, decimal Y, decimal Z)
 {
     public static Vec3Dto From(Vec3 vec) => new(vec.X, vec.Y, vec.Z);

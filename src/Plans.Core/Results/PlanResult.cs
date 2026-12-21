@@ -28,6 +28,9 @@ public sealed record AssemblyStep
 
     public required string Title { get; init; }
 
+    /// <summary>Camera direction for this step. Null uses the plan's default view.</summary>
+    public Vec3? View { get; init; }
+
     /// <summary>Part numbers installed in this step; may be empty (e.g. "attach to the wall").</summary>
     public IReadOnlyList<string> PartNumbers
     {

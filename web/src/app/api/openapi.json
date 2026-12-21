@@ -239,6 +239,16 @@
               "string"
             ]
           },
+          "view": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vec3Dto"
+              }
+            ]
+          },
           "caption": {
             "type": [
               "null",
@@ -635,6 +645,7 @@
         "required": [
           "plan",
           "outcome",
+          "defaultView",
           "inputs",
           "inputText",
           "notices",
@@ -657,6 +668,9 @@
           },
           "outcome": {
             "$ref": "#/components/schemas/ConfigureOutcomeDto"
+          },
+          "defaultView": {
+            "$ref": "#/components/schemas/Vec3Dto"
           },
           "inputs": {
             "type": "object",
@@ -1623,6 +1637,16 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "explode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vec3Dto"
+              }
             ]
           },
           "size": {

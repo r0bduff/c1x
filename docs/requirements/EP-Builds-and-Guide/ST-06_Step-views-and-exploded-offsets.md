@@ -51,4 +51,11 @@ This change is complete when a plan can declare a default camera view, a view pe
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+The configure response now carries the plan's default camera direction, optional step overrides and optional part offsets. The tote wall declares offsets on rails, braces and totes. The viewer work is in ST-07.
+
+The default lives on the versioned plan identity, so configure includes it even when validation prevents the model from being generated. The shared result checker takes that identity for its default-view check and checks step directions even when captions are absent. Directions and offsets reuse the engine's decimal vector.
+
+- AC1 through AC3 are covered by the `ST06_AC1` through `ST06_AC3` tests in `StepViewsApiTests`.
+- AC4 is covered by `ST06_AC4_AZeroViewFailsTheSharedStepCheck` for both a plan and a step.
+- AC5 is covered by the existing tote wall golden and geometry tests, `ST06_AC5_ExplodeOffsetsDoNotChangeTheExtent`, and the exact-match response tests. Removing the added fields reproduces the eight previous configure fixtures.
+- AC6 is covered by `ST06_AC6_OpenApiDescribesTheCameraDirectionsAndExplodeOffset`, the API client generation check and the web build.

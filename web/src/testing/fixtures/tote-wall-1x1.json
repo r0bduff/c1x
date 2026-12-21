@@ -4,6 +4,11 @@
     "version": 1
   },
   "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
   "inputs": {
     "bays": "1",
     "gap": "1.5",
@@ -518,6 +523,11 @@
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -558,6 +568,11 @@
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -601,6 +616,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -658,6 +678,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -8
+      },
       "size": {
         "x": 27.380833840384805674605942633,
         "y": 17.465913024603442836041799560,

@@ -106,6 +106,9 @@ public sealed record Part
     /// <summary>Id of the pivot or slide this part rides on. Its placement is the closed pose.</summary>
     public string? MovesWith { get; init; }
 
+    /// <summary>World offset in inches used only in the exploded view.</summary>
+    public Vec3? Explode { get; init; }
+
     /// <summary>The world axes of the part's face (its u and v), from <see cref="Orientation"/>.</summary>
     public FaceAxes FaceAxes => Orientation.FaceAxes;
 

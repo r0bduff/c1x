@@ -47,6 +47,7 @@ const detail: PlanDetail = {
 const configured: ConfigureResponse = {
   plan: { id: 'test-shelf', version: 1 },
   outcome: 'ok',
+  defaultView: { x: 0.6, y: 0.35, z: 1 },
   inputs: { width: '30' },
   inputText: { width: '30' },
   notices: [],

@@ -64,7 +64,7 @@ public static class PlanResultChecker
     /// </summary>
     public const decimal FloorTolerance = 1e-20m;
 
-    /// <summary>Checks the generated result. Supply its plan identity to check wall-hung wording (CR-32).</summary>
+    /// <summary>Checks the generated result. Supply its plan identity to check the default view and wall-hung wording.</summary>
     public static IReadOnlyList<ResultProblem> Check(
         PlanResult result, ReferenceValues? reference = null, PlanIdentity? identity = null)
     {
@@ -80,7 +80,7 @@ public static class PlanResultChecker
         CheckFloor(result, problems);                                     // 2.6
         CheckCrossReferences(result, problems);                           // 2.7
         CheckContainerHints(result, problems);                            // CR-C
-        CheckStepText(result, problems);                                  // CR-21
+        CheckStepText(result, identity, problems);                                  // CR-21
         if (identity is { WallHung: true })
             CheckWallHungText(result, identity, problems);                // CR-32
         CheckSheetFit(result, reference, problems);                       // CR-23
@@ -561,11 +561,18 @@ public static class PlanResultChecker
     private const int MaxCheckOrCaution = 200;
 
     /// <summary>
-    /// Opt-in: runs only once some step sets any CR-21 field, so a plan that hasn't declared
-    /// them (the tote wall before its CR-09) is untouched. Then every step needs a phase and caption.
+    /// Checks camera directions even when the plan has no step text. Once a step sets any CR-21
+    /// text field, every step needs a phase and caption.
     /// </summary>
-    private static void CheckStepText(PlanResult result, List<ResultProblem> problems)
+    private static void CheckStepText(PlanResult result, PlanIdentity? identity, List<ResultProblem> problems)
     {
+        if (identity is not null && identity.DefaultView == default)
+            problems.Add(new(CheckRule.StepText, $"Plan {identity}: default view must be nonzero."));
+
+        foreach (var step in result.Steps)
+            if (step.View == new Vec3())
+                problems.Add(new(CheckRule.StepText, $"Step {step.Number}: view must be nonzero."));
+
         if (result.Steps.All(s => s.Phase is null && s.Caption is null && s.Check is null && s.Caution is null
                                   && s.People == 1 && s.WorksOn.Count == 0))
         {
