@@ -1,7 +1,7 @@
 ---
 name: plan
 model: opus
-effort: high
+effort: medium
 description: "Workflow: turn a feature or an epic folder in docs/requirements/ into an epic with ordered stories (C1X requirement files), review the breakdown with Robert, land the files through one requirements PR, file the cards, and open the release if none is open."
 ---
 

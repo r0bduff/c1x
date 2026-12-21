@@ -40,7 +40,7 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
 
 3. **Code review, by tier.** `light`: no subagent; read `gh pr diff <pr>` yourself against
    the base's `REVIEW.md` and go on to step 4. `standard` and `full`: the ponytail review below (its fallback is
-   `/code-review medium <pr>` for `standard`, `high` for `full`).
+   `/code-review medium <pr>`).
 
    **Ponytail review, in a subagent.** Start one subagent (the `Agent` tool) and have it run the
    ponytail plugin's review on the PR branch and return the report. Run inside this session, the review's own
@@ -51,7 +51,7 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
    tests, speed and code that shouldn't exist; `REVIEW.md` holds C1X's own rules, which it doesn't
    know otherwise. Wait for its findings. Report only: don't let it edit, since findings are sorted
    in step 5 and posted once in step 7. **Plugin not installed** (no `ponytail-review` skill) → run
-   Claude Code's `/code-review high <pr>` instead (it reads `REVIEW.md` itself) and say so in step 7.
+   Claude Code's `/code-review medium <pr>` instead (it reads `REVIEW.md` itself) and say so in step 7.
    Its report ("Looks good. Ship." or a findings list) is one input to this review, not its end: go
    on to step 4.
 

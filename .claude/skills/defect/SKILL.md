@@ -1,7 +1,7 @@
 ---
 name: defect
 model: opus
-effort: high
+effort: medium
 description: "Workflow: capture a bug as a C1X defect file (docs/requirements/defects/DF-NNN) with repro steps and the build it was found in, show it to Robert, land it through a requirements PR, and file its card in the open release (UAT) or a patch release (live) so the build/review loop fixes it."
 ---
 

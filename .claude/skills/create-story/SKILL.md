@@ -1,7 +1,7 @@
 ---
 name: create-story
 model: opus
-effort: high
+effort: medium
 description: "Write one story or change request as a C1X requirement file (EP-<Name>/ST-NN or CR-NN) in plain language with numbered acceptance criteria, show it to Robert, and after his yes land it through a requirements PR and file its card. Also used by plan and defect."
 ---
 

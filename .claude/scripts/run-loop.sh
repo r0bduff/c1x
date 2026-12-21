@@ -21,17 +21,29 @@
 # Usage:
 #   Prefix any command with --provider codex to use Codex (default claude).
 #   Example: bash .claude/scripts/run-loop.sh --provider codex start
+#   --provider dual start runs both providers in separate worktrees.
 #   run-loop.sh start            start every worker not already running, in the background (log: .uat/loop/loop.log)
 #   run-loop.sh run [<worker>]   run one worker in the foreground (default: review)
 #   run-loop.sh stop             ask every worker to stop after its current step
 #   run-loop.sh status           which workers run, on which card, and the last lines of the log
 set -euo pipefail
 if [ "${1:-}" = --provider ]; then
-  export STORY_STICK_PROVIDER="${2:?expected claude or codex}"
+  export STORY_STICK_PROVIDER="${2:?expected claude, codex or dual}"
   shift 2
 fi
 PROVIDER="${STORY_STICK_PROVIDER:-claude}"
-case "$PROVIDER" in claude|codex) ;; *) echo "Unknown provider: $PROVIDER" >&2; exit 2 ;; esac
+MODE="$PROVIDER"
+case "$MODE" in
+  claude|codex) ;;
+  dual)
+    case "${1:-}" in
+      worker|run)
+        [[ ${2:-} =~ ^(claude|codex)-(build-[1-9][0-9]*|review)$ ]] ||
+          { echo "Specify a dual worker, e.g. codex-review" >&2; exit 2; }
+        PROVIDER="${2%%-*}" ;;
+    esac ;;
+  *) echo "Unknown provider: $PROVIDER" >&2; exit 2 ;;
+esac
 CODEX="${STORY_STICK_CODEX:-codex}"
 # Bash reads a script while it runs, so a pull mid-run garbles a running worker ("d: command not
 # found", 2026-12-15). Every run executes a private copy instead (workers copy the copy).
@@ -50,6 +62,7 @@ if [ -n "${STORY_STICK_BOARD:-}" ]; then read -ra BOARD <<< "$STORY_STICK_BOARD"
 # The installer puts claude in ~/.local/bin; a shell started before that was on PATH won't see it.
 [[ -z "${STORY_STICK_CLAUDE:-}" ]] && ! command -v claude >/dev/null 2>&1 && [[ -x "$HOME/.local/bin/claude" || -x "$HOME/.local/bin/claude.exe" ]]   && PATH="$HOME/.local/bin:$PATH"
 read -ra CLAUDE <<< "${STORY_STICK_CLAUDE:-claude}"
+CLAUDE_MIN=2.1.354   # first version that supports the models in select_model
 # Keep the folder, OS and git status out of the system prompt so sessions share one cached prefix.
 # Older CLIs don't know the flag, so it is only passed when `claude --help` lists it.
 CACHE_FLAGS=(); [ "$PROVIDER" = claude ] && "${CLAUDE[@]}" --help 2>/dev/null | grep -q -- --exclude-dynamic-system-prompt-sections && CACHE_FLAGS=(--exclude-dynamic-system-prompt-sections)
@@ -72,7 +85,7 @@ PY
 
 MAX="${STORY_STICK_MAX_STEPS:-$(cfg loop.maxSteps 30)}"
 BUILDERS="${STORY_STICK_BUILDERS:-$(cfg loop.builders 2)}"
-# Diffs touching these always get the full review (opus, high). Security-check triggers are still
+# Diffs touching these always get the full review. Security-check triggers are still
 # judged by review-code on every tier; this only picks the model, effort and review depth.
 FULL_PATHS='^src/Plans\.Api/|Program\.cs$|appsettings|^\.github/|^deploy/|^\.claude/|Dockerfile|docker-compose'
 IN_PROGRESS="$(cfg statuses.inProgress "In progress")"
@@ -85,7 +98,58 @@ mapfile -t TOOLS < <(printf '%s\n' "${STORY_STICK_TOOLS:-$(cfg loop.allowedTools
 alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
 
 worker_pid() { cat "$STATE/$1/lock/pid" 2>/dev/null || true; }
-builders_alive() { local d; for d in "$STATE"/build-*/; do [ -d "$d" ] && alive "$(worker_pid "$(basename "$d")")" && return 0; done; return 1; }
+builders_alive() { local d; for d in "$STATE"/{build-,*-build-}*/; do [ -d "$d" ] && alive "$(worker_pid "$(basename "$d")")" && return 0; done; return 1; }
+
+workers() {
+  local i count
+  if [ "$MODE" = dual ]; then
+    count="$(cfg loop.dualBuildersPerProvider 1)"
+    [[ $count =~ ^[1-9][0-9]*$ ]] || { echo "Invalid dual builder count" >&2; return 2; }
+    for ((i=1; i<=count; i++)); do echo "claude-build-$i"; echo "codex-build-$i"; done
+    echo claude-review; echo codex-review
+  else
+    seq -f "build-%g" 1 "$BUILDERS"; echo review
+  fi
+}
+
+# Separate deadlines let simultaneous limits extend but never shorten a provider pause.
+cooling() {
+  local file deadline now
+  [ "$MODE" = dual ] || return 1
+  now="$(date +%s)"
+  for file in "$STATE/$1-"*/cooldown; do
+    [ -f "$file" ] || continue
+    read -r deadline < "$file" || continue
+    [ "$deadline" -le "$now" ] || return 0
+  done
+  return 1
+}
+
+pause_provider() {
+  local deadline
+  deadline=$(( $(date +%s) + $(reset_in "$1") ))
+  echo "$deadline" > "$STATE/$WORKER/cooldown.tmp"
+  mv "$STATE/$WORKER/cooldown.tmp" "$STATE/$WORKER/cooldown"
+  say "$PROVIDER limit until $(date -d "@$deadline"); releasing work to the other provider"
+}
+
+# Wake a sleeping peer on handoff without polling GitHub more often when nothing changes.
+wait_for_work() {
+  if [ "$MODE" != dual ]; then sleep "$TICK"; return; fi
+  local i
+  for ((i=0; i<TICK; i++)); do
+    [ ! -f "$STATE/stop" ] && [ ! -f "$STATE/$WORKER/wake" ] || break
+    sleep 1
+  done
+}
+
+wake_peers() {
+  local d
+  for d in "$STATE"/{claude,codex}-*/; do
+    [ -d "$d/lock" ] && [ "$d" != "$STATE/$WORKER/" ] || continue
+    touch "$d/wake"
+  done
+}
 
 lock() {
   mkdir -p "$STATE/$WORKER"
@@ -126,7 +190,10 @@ select_model() {
     codex:opus)   MODEL_ID=gpt-6.3-astra; MODEL_LABEL=Astra ;;
     codex:sonnet) MODEL_ID=gpt-6.2-sol; MODEL_LABEL=Sol ;;
     codex:haiku)  MODEL_ID=gpt-6-luna; MODEL_LABEL=Luna ;;
-    claude:*) MODEL_ID="$1"; MODEL_LABEL="${1^}" ;;
+    # Full ids, not the opus/sonnet aliases: an older CLI resolves those to an older model without a word.
+    claude:opus)   MODEL_ID=claude-opus-5-6; MODEL_LABEL=Opus ;;
+    claude:sonnet) MODEL_ID=claude-sonnet-5-6; MODEL_LABEL=Sonnet ;;
+    claude:haiku)  MODEL_ID=claude-haiku-5-5; MODEL_LABEL=Haiku ;;
   esac
 }
 
@@ -149,17 +216,14 @@ review_tier() {  # review_tier <card> <pr>
   esac
 }
 
-# Review effort by size (Robert, 2026-12-15): XS/S low, M medium, L/XL and cards built on Opus high.
-# A diff touching FULL_PATHS (API, config, deploy, .claude) goes one step up: low->medium, medium->high.
+# Review effort (Robert, 2026-12-21): Opus never runs at high. XS/S is low; M and up, cards built on the
+# strong model and diffs touching FULL_PATHS (API, config, deploy, .claude) are medium.
+# Every Codex review runs Astra at low.
 review_effort() {  # review_effort <card> <pr>
-  local size e
-  size="$("${BOARD[@]}" get "$1" Size | tr '[:lower:]' '[:upper:]')"
-  case "$size" in XS|S) e=low ;; M) e=medium ;; *) e=high ;; esac
-  [ "$(model_for "$1")" = opus ] && e=high
-  if [ -n "$2" ] && gh pr diff "$2" --name-only | grep -qE "$FULL_PATHS"; then
-    case "$e" in low) e=medium ;; medium) e=high ;; esac
-  fi
-  echo "$e"
+  if [ "$PROVIDER" = codex ]; then echo low; return; fi
+  [ "$(model_for "$1")" = opus ] && { echo medium; return; }
+  if [ -n "$2" ] && gh pr diff "$2" --name-only | grep -qE "$FULL_PATHS"; then echo medium; return; fi
+  case "$("${BOARD[@]}" get "$1" Size | tr '[:lower:]' '[:upper:]')" in XS|S) echo low ;; *) echo medium ;; esac
 }
 
 sent_back() {  # sent_back <version> <questions> <held>: In progress, unclaimed or claimed by the loop
@@ -200,10 +264,34 @@ next_step() {
   local version="$1" questions busy n
   questions="$("${BOARD[@]}" questions)"
   busy="$(held)"
-  if [ "$WORKER" = review ]; then
+  if [[ "$WORKER" = *review ]]; then
+    local fallback="" author other=claude candidate="" batch
+    [ "$PROVIDER" = claude ] && other=codex
     for n in $("${BOARD[@]}" list inReview "$version"); do
-      in_list "$n" "$questions" || { echo "review $n"; return; }
+      in_list "$n" "$questions" && continue
+      in_list "$n" "$busy" && continue
+      if [ "$MODE" != dual ]; then echo "review $n"; return; fi
+      # Model records the last implementation provider, regardless of who owns the claim.
+      case "$("${BOARD[@]}" get "$n" Model)" in
+        Sol|Astra|Luna) author=codex ;;
+        Sonnet|Opus|Haiku) author=claude ;;
+        *) author=unknown ;;
+      esac
+      if [ "$author" = "$other" ]; then candidate="$n"; break; fi
+      if [ -z "$fallback" ]; then fallback="$n"; fi
     done
+    if [ -n "$candidate$fallback" ]; then
+      # Give the opposite reviewer one poll to take an otherwise unopposed PR.
+      if [ -z "$candidate" ] && [ "${deferred:-}" != "$fallback" ] &&
+         ! cooling "$other" && [ ! -s "$STATE/$other-review/card" ]; then
+        if [ -d "$STATE/$other-review/lock" ]; then touch "$STATE/$other-review/wake"; fi
+        echo "defer $fallback"; return
+      fi
+      n="${candidate:-$fallback}"
+      batch="$(pr_cards "$n" "$version")" || return 1
+      echo "review ${batch:-$n}"; return
+    fi
+    if [ "$MODE" = dual ] && [ -n "$busy" ]; then echo wait; return; fi
     if builders_alive; then echo wait; return; fi
     n="$(sent_back "$version" "$questions" "$busy")"; [ -n "$n" ] && { echo "build $(pr_cards "$n" "$version")"; return; }
     echo idle; return
@@ -214,6 +302,15 @@ next_step() {
   # get the same list, so the one that wrote its card file first wins and the rest move on.
   for n in $ready; do in_list "$n" "$questions" || in_list "$n" "$(held)" || free="$free $n"; done
   for n in $free; do echo "build $(batch_of "$n" "$free")"; return; done
+  if [ "$MODE" = dual ]; then
+    if [ -n "$busy" ]; then echo wait; return; fi
+    # A review can send its card back, so wait for it, but only while a reviewer is left to do it.
+    if alive "$(worker_pid claude-review)" || alive "$(worker_pid codex-review)"; then
+      for n in $("${BOARD[@]}" list inReview "$version"); do
+        in_list "$n" "$questions" || { echo wait; return; }
+      done
+    fi
+  fi
   echo idle
 }
 
@@ -239,10 +336,11 @@ hit_limit() { tail -n 5 "$1" 2>/dev/null | grep -qiE "^(error: )?(claude ai usag
 reset_in() {  # reset_in <log>: seconds to wait before trying again
   local text now t
   text="$(tail -n 5 "$1" 2>/dev/null || true)"; now="$(date +%s)"
-  # "Claude AI usage limit reached|<epoch>", or "... resets 12:50pm (America/Chicago)" (local time).
+  # "Claude AI usage limit reached|<epoch>", "... resets 12:50pm (America/Chicago)", or Codex's
+  # "... try again at 5:39 PM" / "... try again at Dec 24th, 2026 5:39 PM" (local time).
   t="$(grep -oE '\|[0-9]{10}' <<< "$text" | tail -n 1 | tr -d '|' || true)"
   if [ -z "$t" ]; then
-    t="$(grep -oiE 'resets? (at )?[0-9]{1,2}(:[0-9]{2})? ?[ap]m' <<< "$text" | tail -n 1 | sed -E 's/^[Rr]esets? (at )?//' || true)"
+    t="$(grep -oiE '(resets?|try again) (at )?([a-z]{3} [0-9]{1,2}[a-z]{2}, [0-9]{4} )?[0-9]{1,2}(:[0-9]{2})? ?[ap]m' <<< "$text" | tail -n 1 | sed -E 's/^([Rr]esets?|[Tt]ry again) (at )?//; s/([0-9])[a-z]{2},/\1,/' || true)"
     [ -n "$t" ] && t="$(date -d "$t" +%s 2>/dev/null || true)"
     # "resets 3am" said at 11pm means tomorrow's 3am, not this morning's.
     [ -n "$t" ] && [ "$t" -le "$now" ] && [ $(( now - t )) -gt 300 ] && t=$(( t + 86400 ))
@@ -375,6 +473,24 @@ failed_checks() {  # failed_checks <sha>: names of the failed check runs, for th
   gh api "repos/$REPO/commits/$1/check-runs?per_page=100" --jq '[.check_runs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name] | unique | join(", ")'
 }
 
+# Keep the lock out of CI waits. A competing merge can make our PR stale while we wait.
+merge_checked() (
+  local pr="$1" sha="$2" current
+  if [ "$MODE" = dual ]; then
+    local attempts=0
+    until mkdir "$STATE/merge.lock" 2>/dev/null; do
+      [ ! -f "$STATE/stop" ] || return 1
+      attempts=$((attempts+1))
+      if [ "$attempts" -gt 60 ]; then say "Timed out waiting for merge.lock"; return 1; fi
+      sleep 1
+    done
+    trap 'rmdir "$STATE/merge.lock"' EXIT
+    current="$(pr_state "$pr")" || return 1
+    [ "${current%% *}" = "$sha" ] && [ "${current#* }" = clean ] || return 1
+  fi
+  gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=squash -f sha="$sha" >/dev/null 2>&1
+)
+
 merge_pr() {  # merge_pr "<cards>" <pr>: wait for CI, merge (squash), move the cards to In UAT
   local cards="$1" pr="$2" sha r head try
   for try in 1 2 3; do
@@ -386,7 +502,7 @@ merge_pr() {  # merge_pr "<cards>" <pr>: wait for CI, merge (squash), move the c
       none|timeout) say "#${cards%% *}: \`$CI_CHECK\` gave no result on $sha within $((CI_WAIT / 60)) min; leaving PR #$pr In review"; return ;;
     esac
     head="$(gh api "repos/$REPO/pulls/$pr" --jq .head.ref)"
-    if gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=squash -f sha="$sha" >/dev/null 2>&1; then
+    if merge_checked "$pr" "$sha"; then
       gh api -X DELETE "repos/$REPO/git/refs/heads/$head" >/dev/null 2>&1 || true
       local c; for c in $cards; do "${BOARD[@]}" status "$c" uat >/dev/null || true; done
       rm -f "$STATE/sent-back-${cards%% *}"
@@ -447,6 +563,7 @@ PY
       done) return "$rc" ;;
       limit)
         LIMIT_LOG="$log"; tries=$((tries+1))
+        if [ "$MODE" = dual ]; then pause_provider "$log"; return 0; fi
         [ "$tries" -le 12 ] || return 1
         sid="${thread:-$sid}"
         wait_for_reset "$(reset_in "$log")"
@@ -466,6 +583,7 @@ run_session() {
     fi
     return 0
   fi
+  select_model "$3"
   # The 5-hour limit stops a session mid-task. The loop keeps the card, the worktree and the session
   # as they are, waits for the reset, and resumes that same session (claude --resume) so it carries
   # on where it stopped instead of a new session starting over. LIMIT_LOG stays set only when `stop`
@@ -474,17 +592,18 @@ run_session() {
   local extra=(); [ -n "${6:-}" ] && extra=(--append-system-prompt "$6")
   while :; do
     stamp="$(date +%Y%m%d-%H%M%S)"; log="$STATE/$stamp-$1-$2.log"; agent="loop-$stamp-$1-$2"; LIMIT_LOG=""
-    say "$1 #$2 on $3, effort $4${sid:+, resuming session $sid} (log: $log)"
+    say "$1 #$2 on $MODEL_ID, effort $4${sid:+, resuming session $sid} (log: $log)"
     local resume=(); [ -n "$sid" ] && resume=(--resume "$sid")
     # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
     # reaches claude.exe. Only the /review-code prompt starts with a slash; "*" would also reach every
     # command the session runs (git, node, dotnet) and stop Git Bash converting their /c/... paths.
     ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/review-code" \
-        "${CLAUDE[@]}" -p "$prompt" ${resume[@]+"${resume[@]}"} ${extra[@]+"${extra[@]}"} --model "$3" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
+        "${CLAUDE[@]}" -p "$prompt" ${resume[@]+"${resume[@]}"} ${extra[@]+"${extra[@]}"} --model "$MODEL_ID" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
         ${CACHE_FLAGS[@]+"${CACHE_FLAGS[@]}"} --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$1 #$2: session ended with exit $? (see its log)"
     log_usage "$log" "$1" "$2" "$3/$4"
     hit_limit "$log" || return 0
     LIMIT_LOG="$log"; tries=$((tries + 1))
+    if [ "$MODE" = dual ]; then pause_provider "$log"; return 0; fi
     [ "$tries" -gt 12 ] && { say "$1 #$2: hit the usage limit $tries times in a row; giving the card back"; return 0; }
     sid="$(sed -nE 's/.*"session_id"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$log.json" | head -n 1)"
     [ -z "$sid" ] && sid="$(grep -ohE '"session_id"[[:space:]]*:[[:space:]]*"[^"]+"' "$log.json" | head -n 1 | sed -E 's/.*"([^"]+)"$/\1/')"
@@ -511,6 +630,7 @@ run_build() {  # run_build "<cards>" <version>
     case "$requested:$model" in opus:*|sonnet:haiku) model="$requested" ;; esac
     case "$("${BOARD[@]}" get "$c" Size | tr '[:lower:]' '[:upper:]')" in XS|S) ;; *) effort=high ;; esac
   done
+  [ "$model" = opus ] && effort=medium   # the strong model never runs at high (Robert, 2026-12-21)
   select_model "$model"
   for c in $cards; do
     "${BOARD[@]}" set "$c" "Claimed by" "loop-$WORKER" >/dev/null || { unclaim "$claimed"; return 1; }
@@ -592,7 +712,7 @@ run_review() {  # run_review <n> <version>
     start="$(gh api "repos/$REPO/issues/$pr/comments?per_page=100" --jq 'map(.id) | max // 0')"
     run_session review "$n" opus "$effort" "/review-code $pr $tier" \
       "You are the review step of C1X's loop. Run review-code on PR #$pr. If it conflicts with origin/release/$v, merge that into the PR branch, resolve and push first. Post your one REVIEW comment (step 7) and stop there: do NOT wait for CI, merge, or move cards; the loop does those after reading your verdict. Bugs: fix them on the branch when small; a bigger one gets a defect file on this branch and a card filed in Backlog with Release $v, and its number goes on a line 'Defects: #<n>' in your comment (the loop makes it Ready once this merges)."
-    [ -n "$LIMIT_LOG" ] && return
+    [ -n "$LIMIT_LOG" ] && return 0
     verdict="$(gh api "repos/$REPO/issues/$pr/comments?per_page=100" --jq "[.[] | select(.id > $start) | select(.body | startswith(\"REVIEW:\"))] | last | .body // \"\"")"
     case "$verdict" in "REVIEW: PASS"*|"REVIEW: FIXED"*)
       { gh api "repos/$REPO/pulls/$pr" --jq .head.sha; printf '%s\n' "$verdict"; } > "$ok" ;; esac
@@ -636,6 +756,9 @@ wait_for_github() {
 
 loop() {  # loop <worker>
   WORKER="$1"
+  if [ "$MODE" = dual ] && [ -n "${STORY_STICK_WORKTREE:-}" ]; then
+    say "Dual workers need separate worktrees. Unset STORY_STICK_WORKTREE."; return 1
+  fi
   WORK="${STORY_STICK_WORKTREE:-$STATE/$WORKER/worktree}"
   if [ "$PROVIDER" = codex ]; then
     command -v "$CODEX" >/dev/null || { say "Cannot find $CODEX"; return 1; }
@@ -643,18 +766,29 @@ loop() {  # loop <worker>
   elif ! command -v "${CLAUDE[0]}" >/dev/null 2>&1; then
     say "can't find the Claude Code CLI ('${CLAUDE[0]}'). Install it (see docs/story-stick/workflow.md, One-time setup), open a new terminal, and start the loop again."
     return 1
+  elif ! printf '%s\n' "$CLAUDE_MIN" "$("${CLAUDE[@]}" --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+){2}' | head -n 1)" | sort -VC; then
+    # An older CLI fails every session, and the loop would park every card for it.
+    say "Claude Code is older than $CLAUDE_MIN, which the 5.6 models need. Run 'claude update', then start the loop again."
+    return 1
   fi
   lock
-  local steps=0 last="" repeats=0 version step first taken c
+  local steps=0 last="" repeats=0 version step first taken c deferred="" current busy
   while :; do
+    if [ "$steps" -ge "$MAX" ]; then say "reached $MAX steps; stopping (run it again to continue)"; return 0; fi
+    if cooling "$PROVIDER"; then
+      [ ! -f "$STATE/stop" ] || return 0
+      sleep "$TICK"; continue
+    fi
     wait_for_github
     if [ -f "$STATE/stop" ]; then say "stopped on request"; return 0; fi  # left for the other workers; start clears it
     version="$("${BOARD[@]}" release)"
     if [ -z "$version" ]; then say "no open release; nothing to build"; return 0; fi
+    if [ "$MODE" = dual ]; then rm -f "$STATE/$WORKER/wake"; fi
     step="$(next_step "$version")"
+    if [[ "$step" = defer\ * ]]; then deferred="${step#* }"; sleep 5; continue; fi
+    deferred=""
     if [ "$step" = idle ]; then say "nothing to do in $version; worker finished"; return 0; fi
-    if [ "$step" = wait ]; then sleep "$TICK"; continue; fi
-    if [ "$steps" -ge "$MAX" ]; then say "reached $MAX steps; stopping (run it again to continue)"; return 0; fi
+    if [ "$step" = wait ]; then wait_for_work; continue; fi
     if [ "$step" = "$last" ]; then
       repeats=$((repeats + 1))
       if [ "$repeats" -ge 2 ]; then   # stuck: set this card aside for Robert and build what else we can
@@ -666,17 +800,42 @@ loop() {  # loop <worker>
       repeats=0
     fi
     # Pick under a lock: two builders can choose the same card in the same second (sent-back or Ready).
-    # shortcut: a worker killed while holding pick.lock leaves it behind; delete $STATE/pick.lock by hand.
-    until mkdir "$STATE/pick.lock" 2>/dev/null; do sleep 1; done
-    taken=""; for c in ${step#* }; do in_list "$c" "$(held)" && taken=1; done
+    # shortcut: a worker killed while holding pick.lock leaves it behind; `start` clears it once no worker runs.
+    until mkdir "$STATE/pick.lock" 2>/dev/null; do
+      [ ! -f "$STATE/stop" ] || return 0
+      sleep 1
+    done
+    taken=""; busy="$(held)"
+    for c in ${step#* }; do in_list "$c" "$busy" && taken=1; done
     if [ -n "$taken" ]; then rmdir "$STATE/pick.lock"; sleep 5; continue; fi
     tr ' ' '\n' <<< "${step#* }" > "$STATE/$WORKER/card"   # before the fetch, so other builders skip them sooner
     rmdir "$STATE/pick.lock"
+    if [ "$MODE" = dual ]; then
+      # Revalidate after reservation. A slow board read can outlive the previous owner's step.
+      for c in ${step#* }; do
+        current="$("${BOARD[@]}" get "$c" Status)"
+        if [[ $step = review\ * ]]; then
+          [ "$current" = "$(cfg statuses.inReview 'In review')" ] || taken=1
+        elif [ "$current" != "$(cfg statuses.ready Ready)" ] && [ "$current" != "$IN_PROGRESS" ]; then
+          taken=1
+        else
+          case "$("${BOARD[@]}" get "$c" "Claimed by")" in ""|loop-*) ;; *) taken=1 ;; esac
+        fi
+      done
+      if [ -n "$taken" ] || cooling "$PROVIDER"; then
+        rm -f "$STATE/$WORKER/card"; sleep "$TICK"; continue
+      fi
+    fi
     prepare_worktree "$version"
     run_step "${step%% *}" "${step#* }" "$version"
+    if [ "$MODE" = dual ] && [ -n "$LIMIT_LOG" ] && [ -n "$(git -C "$WORK" status --porcelain)" ]; then
+      git -C "$WORK" stash push -u -q -m "loop: interrupted $WORKER $step"
+      say "Saved unfinished edits for $step in git stash. The next worker starts from commits."
+    fi
     # Let go of the branch (uncommitted changes stay), so another worker's switch or gh pr checkout can take it.
     git -C "$WORK" switch -q --detach 2>/dev/null || true
     rm -f "$STATE/$WORKER/card"
+    if [ "$MODE" = dual ]; then wake_peers; fi
     if [ -n "$LIMIT_LOG" ]; then continue; fi   # a limit wait that `stop` cut short: not a step
     last="$step"; steps=$((steps + 1))
   done
@@ -686,8 +845,16 @@ case "${1:-}" in
   run) rm -f "$STATE/stop"; loop "${2:-review}" ;;
   worker) loop "$2" ;;   # what start launches; unlike run, it doesn't clear a pending stop
   start)
+    roster="$(workers)" running=""
+    for d in "$STATE"/*/; do
+      w="$(basename "$d")"; alive "$(worker_pid "$w")" || continue
+      running=1
+      in_list "$w" "$roster" || { echo "Stop $w before switching worker configurations." >&2; exit 1; }
+    done
+    # Nobody runs, so a lock left here belongs to a killed worker and would block every pick or merge.
+    [ -n "$running" ] || rmdir "$STATE/pick.lock" "$STATE/merge.lock" 2>/dev/null || true
     rm -f "$STATE/stop"
-    for w in $(seq -f "build-%g" 1 "$BUILDERS") review; do   # builders first, so review sees them and waits
+    for w in $roster; do
       alive "$(worker_pid "$w")" && { echo "$w already running"; continue; }
       nohup bash "$0" worker "$w" >> "$STATE/loop.log" 2>&1 < /dev/null &
       disown || true
@@ -703,6 +870,9 @@ case "${1:-}" in
     for d in "$STATE"/*/; do
       w="$(basename "$d")"; alive "$(worker_pid "$w")" || continue
       any=1; echo "$w: running$([ -f "$d/card" ] && echo " on #$(cat "$d/card")")"
+      if [ -f "$d/cooldown" ] && [ "$(cat "$d/cooldown")" -gt "$(date +%s)" ]; then
+        echo "${w%%-*} paused until $(date -d "@$(cat "$d/cooldown")")"
+      fi
     done
     [ -n "$any" ] || echo "not running"
     [ -f "$STATE/loop.log" ] && tail -n 8 "$STATE/loop.log" || true ;;

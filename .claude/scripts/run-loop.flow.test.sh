@@ -16,6 +16,7 @@ git config user.email t@t; git config user.name t
 mkdir -p .claude/scripts docs/requirements/EP-Demo
 cp "$SRC/.claude/story-stick.json" .claude/
 echo "# ST-01" > docs/requirements/EP-Demo/ST-01_Demo.md
+echo "# ST-02" > docs/requirements/EP-Demo/ST-02_Demo.md
 echo ".uat/" > .gitignore
 git add -A; git commit -qm base; git push -q origin HEAD:refs/heads/release/0.4.0 HEAD:refs/heads/main
 cp "$SRC/.claude/scripts/run-loop.sh" .claude/scripts/
@@ -59,11 +60,17 @@ if [ "$1" = api ]; then
        id=$(( $(cat "$S/comment-id" 2>/dev/null || echo 0) + 1 )); echo "$id" > "$S/comment-id"
        jq -n --arg b "$(farg body "$@")" --argjson id "$id" '{id:$id, body:$b}' >> "$S/comments/$n" ;;
     "GET issues/"*) n="${p#issues/}"; jq -n --arg n "$n" --argjson l "$(cat "$S/labels-$n" 2>/dev/null | jq -Rn '[inputs]')" \
-       '{parent_issue_url:"parent", title:("EP-Demo/ST-01: Demo #"+$n), body:("Text\n\nSpec: [docs/requirements/EP-Demo/ST-01_Demo.md](https://x)\n"), labels:[$l[]|{name:.}]}' | jq -r "$q" ;;
+       '{parent_issue_url:"parent", title:("EP-Demo/ST-01: Demo #"+$n), body:("Text\n\nSpec: [docs/requirements/EP-Demo/ST-01_Demo.md](https://x)\n"), labels:[$l[]|{name:.}]}' |
+       { if [ "${STORY_STICK_PROVIDER:-}" = dual ] && [ "$n" = 2 ]; then sed s/ST-01/ST-02/g; else cat; fi; } | jq -r "$q" ;;
     "POST pulls") n=$(( $(ls "$S/pr" | wc -l) + 100 )); mkdir -p "$S/pr/$n"; farg head "$@" > "$S/pr/$n/head"; farg body "$@" > "$S/pr/$n/body"; echo open > "$S/pr/$n/state"; jq -n --argjson n "$n" '{number:$n}' | jq -r "$q" ;;
     "PATCH pulls/"*) n="${p#pulls/}"; farg body "$@" > "$S/pr/$n/body" ;;
     "PUT pulls/"*"/update-branch") : ;;
-    "PUT pulls/"*"/merge") n="${p#pulls/}"; n="${n%%/*}"; [ "${FAKE_MERGE:-ok}" = ok ] || exit 1; echo merged > "$S/pr/$n/state" ;;
+    "PUT pulls/"*"/merge") n="${p#pulls/}"; n="${n%%/*}"; [ "${FAKE_MERGE:-ok}" = ok ] || exit 1
+       if [ "${STORY_STICK_PROVIDER:-}" = dual ]; then
+         mkdir "$S/merging" || touch "$S/collision"
+         sleep 2; rmdir "$S/merging"
+       fi
+       echo merged > "$S/pr/$n/state" ;;
     "GET pulls/"*) prjson "${p#pulls/}" | jq -r "$q" ;;
     "GET commits/"*"/check-runs"*) jq -n --arg c "${FAKE_CI:-success}" '{check_runs:[{id:1, name:"CI passed", status:"completed", conclusion:$c}]}' | jq -r "$q" ;;
     "DELETE git/refs/heads/"*) : ;;
@@ -83,6 +90,7 @@ EOF
 cat > "$S/claude" <<'EOF'
 #!/usr/bin/env bash
 [ "$1" = --help ] && exit 0   # the loop asks which flags this CLI knows; not a session
+[ "$1" = --version ] && { echo "${FAKE_CLI:-2.1.354} (Claude Code)"; exit 0; }
 prompt="$2"; echo "$*" >> "$FAKE_S/claude-calls"
 if [ -n "${FAKE_LIMIT_ONCE:-}" ] && [ ! -f "$FAKE_S/limited" ]; then   # stop mid-task, work half done
   touch "$FAKE_S/limited"; echo "half done" > half.txt
@@ -91,6 +99,14 @@ fi
 case "$*" in *"--resume sess-42"*) git add half.txt; git commit -qm "Finish after the limit. Card: #4"; echo '{"result":"done","modelUsage":{}}'; exit 0 ;; esac
 case "$prompt" in
   /review-code*) pr="${prompt#/review-code }"; pr="${pr%% *}"
+     if [ "${FAKE_BARRIER:-}" = 1 ]; then
+       echo "${FAKE_PROVIDER:-claude}" >> "$FAKE_S/reviewer-$pr"
+       for i in {1..40}; do
+         [ -f "$FAKE_S/reviewer-100" ] && [ -f "$FAKE_S/reviewer-101" ] && break
+         sleep 1
+       done
+       [ "$i" -lt 40 ] || touch "$FAKE_S/serial"
+     fi
      gh api "repos/r0bduff/c1x/issues/$pr/comments" -f body="REVIEW: ${FAKE_VERDICT:-PASS}" >/dev/null ;;
   *) if [ "${FAKE_BUILD:-commit}" = commit ]; then
        echo "built $(date +%s%N)" >> built.txt; git add built.txt; git commit -qm "Build. Card: #1"
@@ -108,7 +124,7 @@ prompt="$(cat)"; prompt="${prompt##*$'\n'}"
 echo '{"type":"thread.started","thread_id":"sess-42"}'
 args=()
 [[ "$*" == *"resume sess-42"* ]] && args=(--resume sess-42)
-if "$FAKE_S/claude" -p "$prompt" "${args[@]}" >/dev/null; then
+if FAKE_PROVIDER=codex "$FAKE_S/claude" -p "$prompt" "${args[@]}" >/dev/null; then
   echo '{"type":"turn.completed","usage":{}}'
 else
   echo '{"type":"turn.failed","error":{"message":"Usage limit reached"}}'
@@ -124,6 +140,62 @@ export FAKE_S="$S" FAKE_ORIGIN="$T/origin.git" PATH="$S/bin:$PATH" STORY_STICK_B
 B() { bash "$S/board.sh" "$@"; }
 loop() { bash .claude/scripts/run-loop.sh worker "$1" >> "$S/out" 2>&1; }
 state() { cat "$S/pr/$1/state"; }
+
+if [ "${STORY_STICK_PROVIDER:-}" = dual ]; then
+  export STORY_STICK_MAX_STEPS=1 STORY_STICK_TICK=1
+  STORY_STICK_MAX_STEPS=0 bash .claude/scripts/run-loop.sh --provider dual start > "$S/start" || fail "dual start"
+  for w in claude-build-1 codex-build-1 claude-review codex-review; do
+    grep -qx "started $w" "$S/start" || fail "missing $w"
+  done
+  for i in {1..30}; do
+    [ "$(grep -c 'reached 0 steps' .uat/loop/loop.log)" = 4 ] && break
+    sleep 1
+  done
+  [ "$(grep -c 'reached 0 steps' .uat/loop/loop.log)" = 4 ] || fail "dual workers failed to launch"
+  ok "dual start launches one builder and reviewer per provider"
+  for n in 1 2; do B set "$n" Size S; B status "$n" ready; done
+  loop claude-build-1 & a=$!
+  loop codex-build-1 & b=$!
+  wait "$a" && wait "$b" || fail "dual builders"
+  [ "$(B get 1 Model)" != "$(B get 2 Model)" ] && [ "$(state 101)" = open ] || fail "two distinct builds"
+  ok "builders claimed different cards"
+  FAKE_BARRIER=1 loop claude-review & a=$!
+  FAKE_BARRIER=1 loop codex-review & b=$!
+  wait "$a" && wait "$b" || fail "dual review workers"
+  for pr in 100 101; do
+    n="$(sed -n 's/^Card: #//p' "$S/pr/$pr/body")"
+    case "$(B get "$n" Model):$(cat "$S/reviewer-$pr")" in Sonnet:codex|Sol:claude) ;; *) fail "wrong reviewer for $pr";; esac
+    [ "$(state "$pr")" = merged ] && [ "$(B get "$n" Status)" = 'In UAT' ] || fail "merge $pr"
+  done
+  [ ! -f "$S/collision" ] && [ ! -f "$S/serial" ] || fail "review or merge concurrency"
+  ok "parallel opposite-provider reviews and serialized merges"
+  B set 1 Model Sonnet; B status 1 inReview
+  echo "Card: #1" > "$S/pr/100/body"; echo open > "$S/pr/100/state"
+  FAKE_LIMIT_ONCE=1 STORY_STICK_LIMIT_WAIT=120 loop codex-review & a=$!
+  for i in {1..60}; do [ -f .uat/loop/codex-review/cooldown ] && break; sleep 1; done
+  [ -f .uat/loop/codex-review/cooldown ] || fail "missing provider cooldown"
+  B status 3 ready
+  loop codex-build-1 & b=$!
+  loop claude-review || fail "fallback review"
+  touch .uat/loop/stop; wait "$a" && wait "$b" || fail "cooldown stop"
+  [ "$(B get 3 Status)" = Ready ] || fail "builder ignored reviewer cooldown"
+  [ "$(state 100)" = merged ] && [ "$(B get 1 Model)" = Sonnet ] || fail "fallback failed"
+  ok "review limit releases PR for same-provider fallback without rewriting Model"
+  echo 1 > .uat/loop/codex-review/cooldown
+  rm -f .uat/loop/stop
+  loop codex-build-1 || fail "expired pause"
+  [ "$(B get 3 Model)" = Sol ] && [ "$(B get 3 Status)" = "In review" ] || fail "cooldown did not expire"
+  ok "provider-wide cooldown expires and new work resumes"
+  # Nobody runs: start clears a killed worker's locks. Both reviewers are gone, so a builder with only
+  # an In review card left finishes instead of waiting for them forever.
+  mkdir .uat/loop/pick.lock .uat/loop/merge.lock
+  STORY_STICK_MAX_STEPS=0 bash .claude/scripts/run-loop.sh --provider dual start >/dev/null
+  [ ! -e .uat/loop/pick.lock ] && [ ! -e .uat/loop/merge.lock ] || fail "stale locks survived start"
+  for i in {1..30}; do [ "$(grep -c 'reached 0 steps' .uat/loop/loop.log)" = 8 ] && break; sleep 1; done
+  timeout 60 bash .claude/scripts/run-loop.sh worker claude-build-1 >> "$S/out" 2>&1 || fail "builder waits with no reviewer left"
+  ok "start clears stale locks; a builder doesn't wait for reviewers that are gone"
+  exit 0
+fi
 
 # 1. Ready card: the loop claims, builds, pushes, opens the PR and moves it to In review.
 B set 1 Size S; B status 1 ready
@@ -221,4 +293,11 @@ before="$(wc -l < "$S/claude-calls")"
 FAKE_STALE_MODEL=8 STORY_STICK_MAX_STEPS=1 loop build-1 && fail "stale model did not stop worker"
 [ -z "$(B get 8 'Claimed by')" ] && [ "$before" = "$(wc -l < "$S/claude-calls")" ] || fail "unverified build started or held claim"
 ok "unverified Model releases the claim before invoking the builder"
+if [ "$normal" = Sonnet ]; then
+  FAKE_CLI=2.1.200 loop build-1 && fail "an old CLI was allowed to run"
+  grep -q "older than 2.1.354" "$S/out" || fail "no message about the old CLI"
+  grep -q -- '--model claude-sonnet-5-6' "$S/claude-calls" && grep -q -- '--model claude-opus-5-6' "$S/claude-calls" || fail "expected the 5.6 models"
+  grep -- '--model claude-opus' "$S/claude-calls" | grep -qE -- '--effort (high|xhigh|max)' && fail "Opus ran above medium"
+  ok "sessions run on the 5.6 models, Opus never above medium, and an old CLI is refused"
+fi
 echo "all flow checks passed"
