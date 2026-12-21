@@ -158,6 +158,7 @@
       "Bash(wc:*)",
       "Bash(sleep:*)"
     ],
-    "builders": 2
+    "builders": 2,
+    "dualBuildersPerProvider": 1
   }
 }
