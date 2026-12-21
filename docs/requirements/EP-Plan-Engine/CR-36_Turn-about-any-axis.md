@@ -55,4 +55,15 @@ This change is complete when a part can carry one turn about any of its three ax
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Retained `InPlaneRotation` and reused `PartDimension` for `About`. The engine maps the ordered turn plane through the part's orientation. The floor check uses the clipped face for thickness turns and the blank cross-section for length and width turns. The checker restricts those tilts to clips and requires containers with hints to stand upright without a turn.
+
+The configure response sends the selected axis. The generated client accepts older responses with no `about` field, which the viewer reads as a thickness turn. The mesh and Watch it build share the same rotation. Flat drawings show each tilt's bounding rectangle and list its signed rise and run below the drawing.
+
+| Acceptance criterion | Proof |
+|---|---|
+| CR-36.AC1 | `CR36_AC1_TurnedSizeMatchesTheGoldenCase` loads PE-GC-62 and PE-GC-63 by ID. |
+| CR-36.AC2 | `CR36_AC2_FloorCheckMatchesTheGoldenCase` loads PE-GC-64 and checks the named floor failure. |
+| CR-36.AC3 | `CR36_AC3_AWidthTurnAllowsClipsAndRejectsHolesAndSlots` exercises the checker. |
+| CR-36.AC4 | `CR36_AC4_CR31_AC4_ST02_Req7_TheDefaultBuildMatchesTheRecording`, the other exact-match fixture tests and the golden-case suite. The tote wall fixture diff only adds `about: "thickness"` to its turns. |
+| CR-36.AC5 | `CR36_AC5_OpenApiDescribesTheOptionalTurnAxis`, client generation and the web build. |
+| CR-36.AC6 | `CR36_AC6_RecordTheGoldenTurnsForTheViewer` records the two golden parts through the configure endpoint. `part-shapes.spec.ts` checks world bounds to 1e-6 in, signed direction and the flat pose. `turned-parts.spec.ts` checks the model, Watch it build, drawing and slope notes at 375 × 812 and 1280 × 800. |

@@ -2,13 +2,16 @@
 import * as THREE from 'three';
 import defaultWall from '../../testing/fixtures/tote-wall-default.json';
 import fixtureJson from '../../testing/fixtures/viewer-parts.json';
+import turned from '../../testing/fixtures/turned-parts.json';
 import type { Axis, ConfigureResponse, Part } from '../api/models';
+import { pileFor } from './build-watch';
 import { partOutline } from './part-outline';
 import { bodyMaterial, buildPart, createLook, motionFor } from './part-shapes';
 
 const EPS = 0.001;
 const fixture = (fixtureJson as unknown as ConfigureResponse).parts;
 const wall = (defaultWall as unknown as ConfigureResponse).parts;
+const turns = (turned as unknown as ConfigureResponse).parts;
 const part = (id: string) => fixture.find((p) => p.id === id)!;
 
 const look = createLook();
@@ -73,6 +76,38 @@ function expectSameCorners(actual: THREE.Vector3[], expected: THREE.Vector3[]): 
     ).toBe(true);
   }
 }
+
+describe('CR-36 tilted parts', () => {
+  it.each(turns)('CR36_AC6 $id matches the recorded box and lies flat along X in the pile', (p) => {
+    const holder = draw(p);
+    const box = boxOf(holder);
+    const size = box.getSize(new THREE.Vector3());
+    for (const axis of ['x', 'y', 'z'] as const) {
+      expect(Math.abs(box.min[axis] - p.min[axis])).toBeLessThanOrEqual(1e-6);
+      expect(Math.abs(size[axis] - p.size[axis])).toBeLessThanOrEqual(1e-6);
+    }
+
+    const place = pileFor([p], p).places.get(p.id)!;
+    holder.position.copy(place.position);
+    holder.quaternion.copy(place.quaternion);
+    const flat = boxOf(holder);
+    expect(flat.min.y).toBeCloseTo(0, 6);
+    expect(flat.max.y).toBeCloseTo(p.thickness, 6);
+    expect(flat.max.x - flat.min.x).toBeCloseTo(p.length, 6);
+    expect(flat.max.z - flat.min.z).toBeCloseTo(p.width, 6);
+  });
+
+  it.each(turns)('CR36_AC6 $id turns toward the second part axis with the signed rise', (p) => {
+    const aboutLength = p.rotation!.about === 'length';
+    const from = aboutLength ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+    const toward = aboutLength ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+    for (const sign of [1, -1]) {
+      const holder = draw({ ...p, rotation: { ...p.rotation!, rise: sign * p.rotation!.rise } });
+      const direction = from.clone().applyQuaternion(holder.children[0].quaternion);
+      expect(Math.sign(direction.dot(toward))).toBe(sign);
+    }
+  });
+});
 
 describe('ST-02 generic parts viewer: placement', () => {
   it('ST02_AC1 an unclipped part is drawn exactly in its min and size', () => {

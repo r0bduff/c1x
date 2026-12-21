@@ -29,7 +29,7 @@ public enum AssembleStyle
 /// <summary>
 /// Visual-only shape hints for a <see cref="Appearance.Container"/> part, in world axes. They
 /// apply only to a container standing upright (its thickness, i.e. height, along Y); the checker
-/// flags any other orientation (CR-C).
+/// flags a sideways or turned container.
 /// </summary>
 public sealed record ContainerHints(decimal LipHeight, decimal Rim, decimal BottomInsetX, decimal BottomInsetZ);
 
@@ -78,9 +78,8 @@ public sealed record Part
     public required Orientation Orientation { get; init; }
 
     /// <summary>
-    /// Optional turn within the face plane (CR-A, proposed). <c>null</c> = not turned: the part
-    /// behaves exactly as an axis-aligned blank. Placement only, like <see cref="Min"/>: not part of
-    /// the part's identity for numbering.
+    /// Optional turn about one of the part's own axes. Like <see cref="Min"/>, the turn is
+    /// placement and does not affect part numbering.
     /// </summary>
     public InPlaneRotation? Rotation { get; init; }
 
@@ -110,35 +109,29 @@ public sealed record Part
     public FaceAxes FaceAxes => Orientation.FaceAxes;
 
     /// <summary>
-    /// World extent: the blank's, or for a turned part (CR-A) its bounding box. With a, b = the
-    /// dimensions on the face axes, h = √(Run² + Rise²), c = Run / h, s = |Rise| / h: size along u =
-    /// a·c + b·s, along v = a·s + b·c, along the thickness axis = thickness. A turned size isn't an
-    /// exact decimal in general (it needs a square root); it is correct to about 1e-20".
+    /// World extent of the blank after placement. With a, b the dimensions in the turn plane,
+    /// c = Run / h, s = |Rise| / h, h = √(Run² + Rise²), the two extents are a·c + b·s and
+    /// a·s + b·c. The third extent stays fixed.
     /// </summary>
     public Vec3 Size
     {
         get
         {
-            var sizeX = DimensionValue(Orientation.X);
-            var sizeY = DimensionValue(Orientation.Y);
-            var sizeZ = DimensionValue(Orientation.Z);
+            var blank = new Vec3(DimensionValue(Orientation.X), DimensionValue(Orientation.Y), DimensionValue(Orientation.Z));
             if (Rotation is null)
             {
-                return new Vec3(sizeX, sizeY, sizeZ);
+                return blank;
             }
 
-            var (a, b) = FaceSize;
+            var (u, v) = Rotation.Plane(Orientation);
+            var (a, b) = (blank.Along(u), blank.Along(v));
             var (c, sin) = Rotation.CosSin();
             var s = Math.Abs(sin);
             var alongU = a * c + b * s;
             var alongV = a * s + b * c;
 
-            return Orientation.ThicknessAxis switch
-            {
-                Axis.X => new Vec3(sizeX, alongU, alongV),
-                Axis.Y => new Vec3(alongU, sizeY, alongV),
-                _ => new Vec3(alongU, alongV, sizeZ),
-            };
+            decimal Extent(Axis axis) => axis == u ? alongU : axis == v ? alongV : blank.Along(axis);
+            return new Vec3(Extent(Axis.X), Extent(Axis.Y), Extent(Axis.Z));
         }
     }
 
