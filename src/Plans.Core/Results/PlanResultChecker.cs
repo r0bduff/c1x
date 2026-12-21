@@ -492,12 +492,23 @@ public static class PlanResultChecker
 
     // ---- CR-21: step phases and words ---------------------------------------------------------
 
-    // A count is a positive whole number. Skip screw gauges, fractional sizes and lengths.
+    // Match a quantity attached to the screws, not the number of studs or a screw dimension.
+    // The count can precede a size ("two 1/4 x 3 1/2" ...") or follow the screws ("2 per stud").
     private static readonly Regex ScrewCount = new(
-        """(?<![\w#./-])[1-9]\d*\b(?![/.-]\d|\s+\d+/\d+|\s*(?:"|in\b|inch(?:es)?\b))""",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        """
+        (?<![\w#./-])(?:[1-9]\d*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+
+        (?:
+            (?:per\s+stud|in\s+all|total)\b
+          |
+            (?:\#\d+\s+|\d+/\d+"?\s*x\s*)?       # gauge or diameter
+            (?:x\s*)?
+            (?:\d+(?:[ -]\d+/\d+|\.\d+)?[ -]*(?:"|in(?:ch(?:es)?)?\.?)\s+)?  # length
+            (?!studs?\b|in(?:ch(?:es)?)?\b)(?:[a-z-]+\s+){0,3}screws?\b
+        )
+        """,
+        RegexOptions.IgnorePatternWhitespace | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex StudWord = new(@"\bstuds?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    private static readonly Regex Weight = new(@"\d\s*(?:lbs?|pounds?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex Weight = new(@"\d[\s-]*(?:lbs?|pounds?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static void CheckWallHungText(PlanResult result, PlanIdentity identity, List<ResultProblem> problems)
     {

@@ -56,6 +56,9 @@ public class WallHungPlanTests
     [Theory]
     [InlineData(false, "Drive 4 screws into studs.", "anchoring step")]
     [InlineData(true, "Drive #10 x 3 in. structural screws into studs.", "Step 2: anchoring caption is missing a screw count")]
+    [InlineData(true, "Drive #10 x 3 in. structural screws into 2 studs.", "Step 2: anchoring caption is missing a screw count")]
+    [InlineData(true, "Drive #10 x 3-inch screws into studs.", "Step 2: anchoring caption is missing a screw count")]
+    [InlineData(true, "Drive 1/4 x 3 1/2\" flat-head structural screws into each of the 3 studs.", "Step 2: anchoring caption is missing a screw count")]
     [InlineData(true, "Drive 4 structural screws into the wall.", "Step 2: anchoring caption must say the screws go into studs")]
     public void CR32_AC6_TheSharedCheckNamesTheMissingAnchorDetails(bool anchor, string caption, string expected)
     {
@@ -65,6 +68,19 @@ public class WallHungPlanTests
 
         var problem = Assert.Single(PlanResultChecker.Check(changed, configured.Reference, configured.Plan));
         Assert.Contains(expected, problem.Message);
+    }
+
+    [Theory]
+    [InlineData("Drive two 1/4 x 3 1/2\" flat-head structural screws into each stud.")]
+    [InlineData("Drive 4 1/4 x 3 1/2\" flat-head structural screws into studs.")]
+    [InlineData("Drive structural screws into studs, 2 per stud.")]
+    public void CR32_AC6_RecognizesScrewCountsWithSizesAndPerStudCounts(string caption)
+    {
+        var (configured, _) = Configure();
+        var result = configured.Result!;
+        var changed = result with { Steps = [result.Steps[0], result.Steps[1] with { Caption = caption }] };
+
+        Assert.Empty(PlanResultChecker.Check(changed, configured.Reference, configured.Plan));
     }
 
     [Fact]
@@ -85,14 +101,14 @@ public class WallHungPlanTests
         var result = configured.Result!;
         var changed = result with
         {
-            Steps = [result.Steps[0] with { Caption = "Holds 150 lb.", Caution = "Holds 150 lbs." }, result.Steps[1]],
+            Steps = [result.Steps[0] with { Caption = "Holds 150 lb.", Caution = "Holds a 150-pound load." }, result.Steps[1]],
             Summary =
             [
                 new SingleSummaryValue("capacity", "Holds 150 lb", true, 1m, SummaryUnit.Count),
                 new TableSummaryValue("loads", "Loads", false, ["Value"], [[new TextCell("Holds 150 pounds")]]),
             ],
         };
-        var identity = configured.Plan! with { Summary = "Holds 150 lb." };
+        var identity = configured.Plan! with { Summary = "Holds 150 lbs." };
 
         var problems = PlanResultChecker.Check(changed, configured.Reference, identity);
         Assert.Equal(5, problems.Count);
