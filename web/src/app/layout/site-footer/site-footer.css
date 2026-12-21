@@ -117,7 +117,7 @@ ul {
   margin-left: var(--space-8);
 }
 
-.safety .link {
+.bottom .link {
   display: inline;
   min-height: 0;
   font-size: inherit;
@@ -126,7 +126,7 @@ ul {
   text-decoration: underline;
 }
 
-.safety .link:is(:hover, :focus-visible) {
+.bottom .link:is(:hover, :focus-visible) {
   color: var(--ink);
 }
 
@@ -139,7 +139,7 @@ ul {
   }
 
   /* On its own line, so the 44px box does not stretch the sentence around it. */
-  .safety .link {
+  .bottom .link {
     display: flex;
     width: fit-content;
     align-items: center;
@@ -169,7 +169,7 @@ ul {
     min-width: 44px; /* short words like "Home" are still a 44 × 44 target */
   }
 
-  .safety .link {
+  .bottom .link {
     min-width: 44px;
   }
 
