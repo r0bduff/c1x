@@ -29,6 +29,24 @@
     { "id": "PE-GC-29", "status": "confirmed", "input": { "min": 0.25, "max": 4, "step": 0.25 }, "raw": 4.2, "expected": 4, "notice": "clamped", "description": "snaps to 4.25 first, then clamps" },
     { "id": "PE-GC-30", "status": "confirmed", "input": { "min": 1, "max": 8, "step": 1 }, "raw": 2.5, "expected": 3, "notice": "snapped", "description": "count midpoint away from zero" }
   ],
+  "turns": [
+    {
+      "id": "PE-GC-62", "status": "confirmed",
+      "part": { "thickness": 0.75, "width": 3.5, "length": 48, "lengthAxis": "X", "widthAxis": "Z", "thicknessAxis": "Y" },
+      "turn": { "about": "length", "run": 4, "rise": 3 },
+      "expected": { "size": { "x": 48, "y": 2.7, "z": 3.25 } }
+    },
+    {
+      "id": "PE-GC-63", "status": "confirmed",
+      "part": { "thickness": 1.5, "width": 1.5, "length": 30, "lengthAxis": "Z", "widthAxis": "X", "thicknessAxis": "Y" },
+      "turn": { "about": "width", "run": 4, "rise": 3 },
+      "expected": { "size": { "x": 1.5, "y": 19.2, "z": 24.9 } }
+    },
+    {
+      "id": "PE-GC-64", "status": "confirmed", "sameTurnedPartAs": "PE-GC-63",
+      "expected": { "floorCheck": [ { "minY": 0, "passes": true }, { "minY": -0.01, "passes": false, "namesPart": true } ] }
+    }
+  ],
   "formatSize": [
     { "id": "PE-GC-40", "status": "proposed", "value": 96, "expected": "8'", "description": "whole feet: feet only, no 0 inches" },
     { "id": "PE-GC-41", "status": "proposed", "value": 126.25, "expected": "10' 6 1/4\"", "description": "Robert's example (2026-12-08)" },

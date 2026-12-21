@@ -33,7 +33,7 @@ This change is complete when a plan can declare a default camera view, a view pe
 3. **Explode offset.** A part may carry `Explode`, a vector in inches added to its position in the exploded view only. It changes nothing else: not the extent, not the cut list, not a check. Reference and context parts may carry one too. A part without one stays put.
 4. **Check.** The shared step check (CR-21) also fails, naming the step or the plan, when a view is (0, 0, 0). Offsets need no check.
 5. **Tote wall.** The tote wall declares default view (0.6, 0.35, 1); explode (0, 0, 8) on every rail, (0, 0, −8) on every brace, (0, 0, 20) on every tote; uprights and every other part stay put. Its steps carry no views of their own. Robert may change these numbers in review; they are display hints, not golden values.
-6. **API.** The configure response gains `defaultView` `{ x, y, z }`; parts gain optional `explode` `{ x, y, z }`; steps gain optional `view`. The OpenAPI document and the generated client follow.
+6. **API.** The configure response gains `defaultView` `{ x, y, z }`; parts gain optional `explode` `{ x, y, z }`; steps gain optional `view`. The OpenAPI document and the generated client follow. The build may also re-record the tote wall responses in `web/src/testing/fixtures/` in this card, so the exact-match tests stay in place (Robert, 2026-12-21); only the new fields may differ.
 7. Not in this change: drawing the exploded view or moving the camera (ST-07), animations between views, per-step zoom.
 
 ## Assumptions

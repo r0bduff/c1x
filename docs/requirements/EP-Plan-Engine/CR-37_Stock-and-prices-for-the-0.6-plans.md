@@ -21,10 +21,10 @@ To seed, in one migration, every board, sheet and bought item the power tool wal
 The `2x4`, `2x4-treated` and sheet rows, their prices, the `screw-3in`, `screw-2-5in` and `wall-screw` items, the store-search links and the price-guess dates. The power wall's stud screw and the workbench's 3 1/2 in frame and foot screws are the same item as `wall-screw` (PW-D27, TW-D18, FC-D40): both plans use the code `wall-screw`, and no second row is added. `hardboard-1-4` and `screw-3in` stay seeded for the plans that use them; the workbench no longer does (FC-D38, FC-D40).
 
 ## Definition of done
-This change is complete when every stock id and hardware code the three plans' ST-01 and ST-02 name has a seeded row with a price, the migration applies on an empty database and on the 0.5.0 database, and nothing already seeded changes.
+This change is complete when every stock id and hardware code the three plans' ST-01 and ST-02 name has a seeded row with a price (the weatherstrip has none, Req 3), the migration applies on an empty database and on the 0.5.0 database, and nothing already seeded changes except `wall-screw`'s store searches and checked date (Req 4).
 
 ## Verified when
-1. On UAT, the reference data endpoint lists `4x4`, `1x2`, `cedar-1x6`, `cedar-2x2`, `cedar-2x4`, `cedar-1x2`, `birch-plywood-3-4`, `mdf-3-4`, `laminate`, `poly-corrugated-6ft` and `poly-corrugated-8ft` with prices, and only the two roof panel rows say they are glazing.
+1. The migration tests list every row in Req 1 to 3 with its price, and only the two roof panel rows say they are glazing. On UAT, each 0.6 plan's shopping list shows its own materials with prices once that plan is there. No endpoint lists the whole catalogue (Robert, 2026-12-21).
 2. The tote wall's shopping list and prices are unchanged.
 
 ## Requirements
@@ -53,6 +53,7 @@ This change is complete when every stock id and hardware code the three plans' S
    | `wood-glue` | Waterproof wood glue, 8 fl oz | bottle | power wall, workbench, cold frame (one glue suits indoors and out) |
    | `wood-screw-1-5-8in` | #8 × 1 5/8 in wood screws | box of 100 | power wall, workbench |
    | `wood-screw-1-1-4in` | #8 × 1 1/4 in wood screws | box of 100 | power wall, workbench (MDF top, FC-D29) |
+   | `pocket-screw-1-1-4in` | #8 × 1 1/4 in coarse-thread pocket screws | box of 100 | workbench box joints (FC-D50; added Robert, 2026-12-21) |
    | `wood-screw-2in` | #8 × 2 in flat-head wood screws | box of 100 | workbench |
    | `brad-1-1-4in` | 18 ga × 1 1/4 in brads | box of 1,000 | workbench |
    | `contact-cement` | Contact cement, 1 gallon can | can | workbench laminate (FC-D29: one can per build; a gallon covers both faces of the largest build's two tops and saw shelf) |
@@ -62,24 +63,25 @@ This change is complete when every stock id and hardware code the three plans' S
    | `roofing-screw` | #10 × 1 1/2 in washered roofing screws (for polycarbonate panels) | box of 100 | cold frame roof panels (FR-D8) |
    | `strap-hinge` | 4 in galvanized T-hinge, with screws | piece | cold frame lids (FR-D24) |
    | `closure-strip` | Foam closure strip to match corrugated polycarbonate panel, 36 in | piece | cold frame lids, under the panels (FR-D8) |
-   | `foam-weatherstrip` | Closed-cell foam weatherstrip, 3/8 in wide | roll | cold frame lid seal (FR-D11, FR-D17) |
-   A row sold by the roll has its box size in feet, the length of the roll priced (for example 17 for a 17 ft roll of weatherstrip); a plan lists it in whole feet (unit `ft`), and the shopping list's box rounding turns those feet into rolls the same way it turns screws into boxes. The cold frame's codes and sizes are confirmed by its ST-02 (EP-Cold-Frame, draft 2, approved 2026-12-17). Draft 1's `exterior-screw-3-4in`, `glazing-screw`, `tie-plate` and the two glazing tapes are not seeded: draft 2 has no tie plates and no twin-wall glazing.
+   | `foam-weatherstrip` | Closed-cell foam weatherstrip, 3/8 in wide | feet needed, no price | cold frame lid seal (FR-D11, FR-D17) |
+   **The weatherstrip shows the feet needed, with no price** (Robert, 2026-12-21): the plan lists it in whole feet (unit `ft`), and its shopping line shows that same number of feet, its store links and no price. It has no box size, is not rounded to rolls, and is left out of the estimate. It is the only item allowed no price; any other item without one still fails the plan's tests (CR-25 Req 6). The cold frame's codes and sizes are confirmed by its ST-02 (EP-Cold-Frame, draft 2, approved 2026-12-17). Draft 1's `exterior-screw-3-4in`, `glazing-screw`, `tie-plate` and the two glazing tapes are not seeded: draft 2 has no tie plates and no twin-wall glazing.
    The 3 in construction screws (`screw-3in`) and the 3 1/2 in structural screw (`wall-screw`) already exist and aren't added again. The workbench's earlier `hardboard-screw` and `structural-screw-5in` are dropped: no 0.6 plan uses them (FC-D38, FC-D40).
-4. **Wall screw searches.** `wall-screw`'s Home Depot and Lowe's searches become "1/4 x 3 1/2 in flat head structural screws", since the power wall needs flat heads and they suit the tote wall too. This is a new price guess in the same migration, as CR-25 allows; its id, box size and price stay.
-5. **Prices.** Every new row has a price guess in cents and the date checked, like CR-25: guesses linked to the stores' searches, never quotes. Boards are priced per 8 ft piece and sheets (birch plywood, MDF, laminate) per 4 × 8 sheet; roof panels per panel.
-6. **One migration.** All rows go in one migration, `ZeroSixStock`, after 0.5.0's. Nothing seeded before changes (a correction is a new row and a retired old row, as ReferenceSeed says).
-7. **API.** Stock rows in the reference data gain `glazing`, and shopping list lines gain the unit `ft` for items sold by the roll (Req 3). The OpenAPI document and the generated client follow.
+4. **Wall screw searches.** `wall-screw`'s Home Depot and Lowe's searches become "1/4 x 3 1/2 in flat head structural screws", since the power wall needs flat heads and they suit the tote wall too. The migration updates the existing row's two searches and its checked date; its id, box size and price stay. This row is the one exception to Req 6 (Robert, 2026-12-21).
+5. **Prices.** Every new row except the weatherstrip has a price guess in cents and the date checked, like CR-25: guesses linked to the stores' searches, never quotes. Boards are priced per 8 ft piece and sheets (birch plywood, MDF, laminate) per 4 × 8 sheet; roof panels per panel.
+6. **One migration.** All rows go in one migration, `ZeroSixStock`, after 0.5.0's. Nothing seeded before changes, except `wall-screw` as Req 4 says (a correction is a new row and a retired old row, as ReferenceSeed says).
+7. **API.** Stock rows in the reference data gain `glazing`, and shopping list lines gain the unit `ft`; `priceEach` is null on a line with no price (Req 3). The OpenAPI document and the generated client follow. The build may make the small change this needs in `web/src/app/shopping/` and the plan page's shopping list: a line with no price shows its feet and links, no price box and no line total, and adds nothing to the estimate.
 8. Not in this change: pressure-treated sizes other than the 2x4, metal or composite stock, the 0.8 and 0.9 plans' materials, and any plan's quantities.
 
 ## Assumptions
 - The three plans' ST-02 cards list their hardware by these codes (Req 3).
 
 ## Acceptance criteria
-1. **CR-37.AC1** Given a fresh database, when migrations run, then every row in Req 1 to 3 exists with a price and both store links.
-2. **CR-37.AC2** Given a database at 0.5.0, when the migration runs, then every earlier row is unchanged and the new rows are added.
+1. **CR-37.AC1** Given a fresh database, when migrations run, then every row in Req 1 to 3 exists with both store links and a price, and `foam-weatherstrip` has both links and no price.
+2. **CR-37.AC2** Given a database at 0.5.0, when the migration runs, then every earlier row is unchanged except `wall-screw`'s two searches and checked date, and the new rows are added.
 3. **CR-37.AC3** Given `poly-corrugated-6ft` and `poly-corrugated-8ft`, then each is a `sheet` 26 wide and 0.5 thick, 72 and 96 long, with `glazing` true; `birch-plywood-3-4` is a sheet 0.71875 thick, `mdf-3-4` 0.75 and `laminate` 0.0625; every other stock row has `glazing` false.
 4. **CR-37.AC4** Given the tote wall's default build, then its shopping list and total are unchanged.
-5. **CR-37.AC5** Given the committed OpenAPI document, then it describes `glazing` and the generated client compiles.
+5. **CR-37.AC5** Given the committed OpenAPI document, then it describes `glazing`, the unit `ft` and a `priceEach` that can be null, and the generated client compiles.
+6. **CR-37.AC6** Given a test plan that needs 18 ft of `foam-weatherstrip`, then its shopping line says 18, unit `ft`, with store links and no price, the estimate leaves it out, and the page shows the line with no price box. A test plan with any other unpriced item still fails, naming it.
 
 ## Questions
 (none)
