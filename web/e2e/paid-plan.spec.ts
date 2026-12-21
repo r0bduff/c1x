@@ -1,7 +1,7 @@
 // EP-Plan-Page/CR-14: a paid plan's page (the buy panel, the preview limits, the owned state) in a real browser at phone
 // (375 x 812, touch) and desktop (1280 x 800). No paid plan is served yet, so these open the draft page /drafts/paid-plan,
 // which draws the first live plan as if it cost a sample price. The fixtures answer as UAT (health.json).
-// Screenshots: ../.uat/screenshots/366/<size>-paid-plan.png and <size>-paid-plan-owned.png.
+// Screenshots: test-results/shots/<size>-paid-plan.png and <size>-paid-plan-owned.png.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import wider from '../src/testing/fixtures/tote-wall-5x5.json';
@@ -69,7 +69,7 @@ test('CR15_AC1 CR14_AC2 AC7 the paid preview has the full size panel and buy pan
     for (const h of heights) expect(h, target).toBeGreaterThanOrEqual(44);
   }
   await modelReady(page);
-  await page.screenshot({ path: `../.uat/screenshots/366/${info.project.name}-paid-plan.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-paid-plan.png`, fullPage: true });
   await page.getByRole('button', { name: 'Sample owned' }).click();
   expect(await settings.getByRole('button').allTextContents()).toEqual(controls);
 });
@@ -97,7 +97,7 @@ test('CR14_AC6 Sample owned shows the owned line and Start building, hides the b
   await expect(page.getByRole('link', { name: 'Start building →' }).first()).toBeAttached();
   await expect(page.locator('.includes')).toHaveCount(0);
   await modelReady(page);
-  await page.screenshot({ path: `../.uat/screenshots/366/${info.project.name}-paid-plan-owned.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-paid-plan-owned.png`, fullPage: true });
 });
 
 test('CR15_AC2 a paid preview resizes its model, dimensions, shopping list and URL', async ({ page, isMobile }, info) => {
@@ -117,7 +117,7 @@ test('CR15_AC2 a paid preview resizes its model, dimensions, shopping list and U
   await expect(page.locator('#value-bays')).toHaveValue('5');
   await expect(page.locator('.dimensions dd').first()).toHaveText(wider.extent.widthText);
   await modelReady(page);
-  await page.screenshot({ path: `../.uat/screenshots/366/${info.project.name}-paid-plan-resized.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-paid-plan-resized.png`, fullPage: true });
 });
 
 test('CR15_AC3 CR14_AC4 the resized preview shows only overall dimensions and plays only two steps', async ({ page }) => {
@@ -158,5 +158,5 @@ test('CR15_AC4 the free tote wall keeps its sizing and build controls', async ({
   await expect(page.getByRole('link', { name: /Start building/ }).first()).toBeVisible();
   await expect(page.locator('.dimensions svg .mark text').first()).toBeAttached();
   await modelReady(page);
-  await page.screenshot({ path: `../.uat/screenshots/366/${info.project.name}-free-plan.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-free-plan.png`, fullPage: true });
 });
