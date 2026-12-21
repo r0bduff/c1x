@@ -85,4 +85,42 @@ This change is complete when a plan can put a bevel at any angle from 1/2 to 45 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Built on `story/EP-Plan-Engine/CR-29`.
+
+**What was built** (all in `src/Plans.Core/Results/` unless said)
+- `Slope.cs`: `Slope` with `FromRiseRun`, `FromPitch`, `FromDegrees`. `InPlaneRotation` also takes a `Slope`.
+- `Cut.cs`: the `Bevel` cut and `LongFace`. `Clip.EndCut(corner, slope, width, orientation)` makes a full-width end cut from a slope and keeps the pitch.
+- `CutNotes.cs`: the angle text and the cut list note.
+- `PlanResultChecker.cs`: the bevel checks (under rule 2.5) and part numbers that match after a half turn (rule 2.3).
+- `src/Plans.Api/Contracts/PartDto.cs`: the `bevel` cut and `angleText`. The client and the tote wall's recorded responses were regenerated (only `angleText` was added). Two hand-written web test parts gained `angleText` so they still compile.
+
+**Decisions left to the builder**
+- **The note is not in the configure response.** Req 8 lists only `bevel` and `angleText`, and AC12 allows no other change to the tote wall's response. `CutNotes.For(part)` gives the words; the cut list page and the PDF need a later card to carry them.
+- **A part with several notes** joins them with "; ".
+- **Every clip has `angleText`**, tapers and clipped corners too: the angle off a square cut across the board. Their notes name no angle.
+- **Parallel ends** read "Miter both ends at 20°, parallel, mark 9/16\" back from the long point".
+- **A clip sharing a corner with a bevel** (Req 3) passes only when its distance across the beveled edge is no more than the width the bevel leaves. So a full-width miter at that corner is refused. This is the strict reading; no launch plan needs both on one corner.
+- **Two bevels on opposite edges with long points on the same face** narrow that other face twice, so the 1/8 in check adds them.
+- **The 1/2 degree limit** is `tan 0.5°` to 6 places (0.008727), the same value `FromDegrees(0.5)` gives, so no degrees are used in the check.
+- **60 degrees** is compared on the rounded angle, so `FromDegrees(60)` is still a miter.
+- **Part numbers** compare cuts in each part's own (u, v) face, as before this change. Two equal blanks laid with their length along different face axes are not turned into one another first.
+
+**AC → test** (`AngledCutsTests` in Core, `AngledCutsApiTests` in Api)
+
+| AC | Test |
+|---|---|
+| CR-29.AC1 | `CR29_AC1_AFortyFiveDegreeRipBevel_GoldenCase58`, `CR29_AC1_ABevelOnTheWire` |
+| CR-29.AC2 | `CR29_AC2_TheNoteReadsTheSawAngle` |
+| CR-29.AC3 | `CR29_AC3_ABevelAcrossAnEnd` |
+| CR-29.AC4 | `CR29_AC4_ABevelIsBetweenHalfADegreeAndFortyFive` |
+| CR-29.AC5 | `CR29_AC5_AtLeastAnEighthOfFaceMustRemain` |
+| CR-29.AC6 | `CR29_AC6_MiterBothEnds_GoldenCase59` |
+| CR-29.AC7 | `CR29_AC7_APitchPlumbCutNamesThePitch_GoldenCase60` |
+| CR-29.AC8 | `CR29_AC8_ARiseAndRunSlopeKeepsSizesExact` |
+| CR-29.AC9 | `CR29_AC9_ASteepEndIsMarkedAndCut` |
+| CR-29.AC10 | `CR29_AC10_CleatsThatMatchAfterAHalfTurnShareANumber`; also `CR29_Req7_HolesSlotsAndClipsTurnWithTheBlank` |
+| CR-29.AC11 | `CR29_AC11_ARotationFromAPitchIsTheSameAsOneFromRunAndRise` |
+| CR-29.AC12 | `CR29_AC12_TheToteWallsClipsGainOnlyAnAngle`, the tote wall golden and fixture tests |
+| CR-29.AC13 | `CR29_AC13_OpenApiDescribesTheBevelAndTheAngle`; the web build compiles the client |
+| CR-29.AC14 | `CR29_AC14_TapersAndClippedCorners_GoldenCase61` |
+| CR-29.AC15 | `CR29_AC15_ParallelEndsAreOneSawSetting` |
