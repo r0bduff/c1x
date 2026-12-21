@@ -386,6 +386,7 @@
       }
     }
   ],
+  "wallHung": false,
   "shortName": "tote wall",
   "tools": [
     {

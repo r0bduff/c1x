@@ -30,6 +30,13 @@ public sealed record PlanDetailDto(
     IReadOnlyList<PlanViewDto> Views,
     IReadOnlyList<CommonSizeDto> CommonSizes)
 {
+    /// <summary>Whether the build hangs from the wall. Defaults to false.</summary>
+    public bool WallHung { get; init; }
+
+    /// <summary>The shared notice included when the build hangs from the wall.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WallHungNotice { get; init; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ShortName { get; init; }
 
@@ -54,6 +61,8 @@ public sealed record PlanDetailDto(
             [.. plan.Views.Select(PlanViewDto.From)],
             [.. plan.CommonSizes.Select(CommonSizeDto.From)])
         {
+            WallHung = identity.WallHung,
+            WallHungNotice = identity.WallHung ? PlanIdentity.WallHungNotice : null,
             ShortName = plan.ShortName,
             Tools = plan.Tools.Count == 0 ? null : [.. plan.Tools.Select(t => new PlanToolDto(t.Name, t.Use, t.Needed) { Cheaper = t.Cheaper })],
             Finishing = plan.Finishing.Count == 0 ? null : [.. plan.Finishing.Select(f => new FinishingNoteDto(f.Title, f.Text))],

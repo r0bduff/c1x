@@ -22,6 +22,20 @@ public class OpenApiTests
         schema.TryGetProperty("required", out var required) ? [.. required.EnumerateArray().Select(r => r.GetString()!)] : [];
 
     [Fact]
+    public async Task CR32_AC10_OpenApiDescribesTheWallHungFields()
+    {
+        var document = await Document();
+        var steps = Schema(document, "AssemblyStepDto").GetProperty("properties");
+        var detail = Schema(document, "PlanDetailDto");
+
+        Assert.Equal("boolean", steps.GetProperty("anchor").Str("type"));
+        Assert.Equal("boolean", detail.GetProperty("properties").GetProperty("wallHung").Str("type"));
+        var notice = detail.GetProperty("properties").GetProperty("wallHungNotice");
+        Assert.Contains("string", notice.GetProperty("type").GetRawText());
+        Assert.DoesNotContain("wallHungNotice", Required(detail));
+    }
+
+    [Fact]
     public async Task CR27_AC4_OpenApiDescribesOptionalPlanContent()
     {
         var document = await Document();

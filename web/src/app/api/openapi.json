@@ -266,6 +266,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "anchor": {
+            "type": "boolean"
           }
         }
       },
@@ -1786,6 +1789,15 @@
             "items": {
               "$ref": "#/components/schemas/CommonSizeDto"
             }
+          },
+          "wallHung": {
+            "type": "boolean"
+          },
+          "wallHungNotice": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "shortName": {
             "type": [

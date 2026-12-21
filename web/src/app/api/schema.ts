@@ -219,6 +219,7 @@ export interface components {
             /** Format: int32 */
             people?: number;
             worksOn?: string[];
+            anchor?: boolean;
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
@@ -593,6 +594,8 @@ export interface components {
             showcase: components["schemas"]["ShowcasePresetDto"][];
             views: components["schemas"]["PlanViewDto"][];
             commonSizes: components["schemas"]["CommonSizeDto"][];
+            wallHung?: boolean;
+            wallHungNotice?: null | string;
             shortName?: null | string;
             tools?: null | components["schemas"]["PlanToolDto"][];
             finishing?: null | components["schemas"]["FinishingNoteDto"][];

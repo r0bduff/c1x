@@ -57,6 +57,9 @@ public sealed record AssemblyStep
     /// <summary>How many people the step needs, 1 or 2 (CR-21).</summary>
     public int People { get; init; } = 1;
 
+    /// <summary>Whether this step fastens a wall-hung build to the wall (CR-32).</summary>
+    public bool Anchor { get; init; }
+
     /// <summary>Ids of parts the step works on without installing them (a cut, a mark, a test fit) (CR-21).</summary>
     public IReadOnlyList<string> WorksOn
     {

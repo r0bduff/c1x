@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+using Plans.Core.Engine;
 using Plans.Core.Reference;
 
 namespace Plans.Core.Results;
@@ -62,7 +64,9 @@ public static class PlanResultChecker
     /// </summary>
     public const decimal FloorTolerance = 1e-20m;
 
-    public static IReadOnlyList<ResultProblem> Check(PlanResult result, ReferenceValues? reference = null)
+    /// <summary>Checks the generated result. Supply its plan identity to check wall-hung wording (CR-32).</summary>
+    public static IReadOnlyList<ResultProblem> Check(
+        PlanResult result, ReferenceValues? reference = null, PlanIdentity? identity = null)
     {
         ArgumentNullException.ThrowIfNull(result);
 
@@ -77,6 +81,8 @@ public static class PlanResultChecker
         CheckCrossReferences(result, problems);                           // 2.7
         CheckContainerHints(result, problems);                            // CR-C
         CheckStepText(result, problems);                                  // CR-21
+        if (identity is { WallHung: true })
+            CheckWallHungText(result, identity, problems);                // CR-32
         CheckSheetFit(result, reference, problems);                       // CR-23
         CheckMovement(result, problems);                                  // CR-31
         return problems.AsReadOnly();
@@ -485,6 +491,71 @@ public static class PlanResultChecker
     }
 
     // ---- CR-21: step phases and words ---------------------------------------------------------
+
+    // Match a quantity attached to the screws, not the number of studs or a screw dimension.
+    // The count can precede a size ("two 1/4 x 3 1/2" ...") or follow the screws ("2 per stud").
+    private const string Quantity = @"(?<![\w#./-])(?:[1-9]\d*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+";
+    private static readonly Regex ScrewCount = new(
+        $$"""
+        {{Quantity}}
+        (?:\#\d+\s+|\d+/\d+"?\s*x\s*)?       # gauge or diameter
+        (?:x\s*)?
+        (?:\d+(?:[ -]\d+/\d+|\.\d+)?[ -]*(?:"|in(?:ch(?:es)?)?\.?)\s+)?  # length
+        (?:(?!(?:studs?|holes?|in(?:ch(?:es)?)?)\b)[a-z-]+\s+){0,3}screws?\b
+        |
+        \bscrews?\b
+        (?:\s+into\s+(?:each\s+of\s+)?(?:(?:the|each)\s+)?(?:{{Quantity}})?studs?(?=\s*[,(-]))?
+        [\s,:(-]+{{Quantity}}(?:per\s+stud|in\s+all|total)\b
+        """,
+        RegexOptions.IgnorePatternWhitespace | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex StudWord = new(@"\bstuds?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex Weight = new(@"\d[\s-]*(?:lbs?|pounds?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    private static void CheckWallHungText(PlanResult result, PlanIdentity identity, List<ResultProblem> problems)
+    {
+        void RejectWeight(string field, string? text)
+        {
+            if (text is not null && Weight.IsMatch(text))
+                problems.Add(new(CheckRule.StepText, $"{field} must not state a weight for a wall-hung plan."));
+        }
+
+        var anchors = result.Steps.Where(step => step.Anchor).ToList();
+        if (anchors.Count == 0)
+        {
+            problems.Add(new(CheckRule.StepText, "A wall-hung plan must have at least one anchoring step (anchor: true)."));
+        }
+        else if (!anchors.Any(step => step.Caption is { } caption && ScrewCount.IsMatch(caption) && StudWord.IsMatch(caption)))
+        {
+            foreach (var step in anchors)
+            {
+                var caption = step.Caption ?? "";
+                if (!ScrewCount.IsMatch(caption))
+                    problems.Add(new(CheckRule.StepText, $"Step {step.Number}: anchoring caption is missing a screw count."));
+                if (!StudWord.IsMatch(caption))
+                    problems.Add(new(CheckRule.StepText, $"Step {step.Number}: anchoring caption must say the screws go into studs."));
+            }
+        }
+
+        RejectWeight("Plan summary", identity.Summary);
+        foreach (var step in result.Steps)
+        {
+            RejectWeight($"Step {step.Number} caption", step.Caption);
+            RejectWeight($"Step {step.Number} caution", step.Caution);
+        }
+
+        foreach (var summary in result.Summary)
+        {
+            var field = $"Summary '{summary.Key}'";
+            RejectWeight(field, summary.Label);
+            if (summary is TableSummaryValue table)
+            {
+                foreach (var column in table.Columns)
+                    RejectWeight(field, column);
+                foreach (var cell in table.Rows.SelectMany(row => row).OfType<TextCell>())
+                    RejectWeight(field, cell.Text);
+            }
+        }
+    }
 
     private const int MaxCaption = 300;
     private const int MaxCheckOrCaution = 200;
