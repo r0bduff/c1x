@@ -96,5 +96,7 @@
   "extent": null,
   "boardLayout": [],
   "buyList": [],
-  "shopping": null
+  "shopping": null,
+  "pivots": [],
+  "slides": []
 }

@@ -81,6 +81,8 @@ public sealed record PlanResult
     private readonly IReadOnlyList<HardwareItem> _hardware = [];
     private readonly IReadOnlyList<AssemblyStep> _steps = [];
     private readonly IReadOnlyList<SummaryValue> _summary = [];
+    private readonly IReadOnlyList<Pivot> _pivots = [];
+    private readonly IReadOnlyList<Slide> _slides = [];
 
     public IReadOnlyList<Part> Parts
     {
@@ -106,11 +108,24 @@ public sealed record PlanResult
         init => _summary = Immutable.Copy(value);
     }
 
+    public IReadOnlyList<Pivot> Pivots
+    {
+        get => _pivots;
+        init => _pivots = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<Slide> Slides
+    {
+        get => _slides;
+        init => _slides = Immutable.Copy(value);
+    }
+
     /// <summary>
     /// The true overall size of the build (CR-11): the box that holds every part's finished shape,
     /// cut and reference alike. A turned part counts by its finished outline, not by its bounding
     /// box (which includes the waste cut off its ends), so this can be smaller than the union of
-    /// the parts' <see cref="Part.Min"/> and <see cref="Part.Size"/>. <c>null</c> when there are no parts.
+    /// the parts' <see cref="Part.Min"/> and <see cref="Part.Size"/>. Moving parts are measured in
+    /// their generated closed pose. <c>null</c> when there are no parts.
     /// </summary>
     public PlanExtent? Extent => Parts.Count == 0 ? null : PlanExtent.Union(Parts.Select(FinishedOutline.BoundsOf));
 

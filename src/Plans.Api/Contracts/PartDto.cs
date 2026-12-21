@@ -54,6 +54,10 @@ public sealed record PartDto
 
     public required ContainerHintsDto? ContainerHints { get; init; }
 
+    /// <summary>Id of the pivot or slide the part rides on. Absent for a fixed part.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MovesWith { get; init; }
+
     /// <summary>World extent along X, Y and Z (computed).</summary>
     public required Vec3Dto Size { get; init; }
 
@@ -72,6 +76,7 @@ public sealed record PartDto
         PartNumber = part.PartNumber,
         Name = part.Name,
         Letter = part.Letter,
+        MovesWith = part.MovesWith,
         Role = part.Role,
         Stock = part.Stock,
         Length = part.Length,

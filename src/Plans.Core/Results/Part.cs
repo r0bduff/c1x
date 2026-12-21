@@ -103,6 +103,9 @@ public sealed record Part
 
     public ContainerHints? ContainerHints { get; init; }
 
+    /// <summary>Id of the pivot or slide this part rides on. Its placement is the closed pose.</summary>
+    public string? MovesWith { get; init; }
+
     /// <summary>The world axes of the part's face (its u and v), from <see cref="Orientation"/>.</summary>
     public FaceAxes FaceAxes => Orientation.FaceAxes;
 

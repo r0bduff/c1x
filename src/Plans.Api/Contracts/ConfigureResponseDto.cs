@@ -81,6 +81,12 @@ public sealed record ConfigureResponseDto
     /// <summary>What to buy, with price guesses in cents and store links (CR-25). Null when <c>invalid</c>.</summary>
     public required ShoppingDto? Shopping { get; init; }
 
+    /// <summary>Hinges for moving parts. Empty when none are declared or the result is invalid.</summary>
+    public IReadOnlyList<PivotDto> Pivots { get; init; } = [];
+
+    /// <summary>Slides for moving parts. Empty when none are declared or the result is invalid.</summary>
+    public IReadOnlyList<SlideDto> Slides { get; init; } = [];
+
     /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
     public static ConfigureResponseDto From(ConfigureResult result, StoresOptions stores)
     {
@@ -99,6 +105,8 @@ public sealed record ConfigureResponseDto
             Checks = [.. result.Checks.Select(CheckDto.From)],
             Reference = ReferenceSnapshotDto.From(result.Reference),
             Parts = model is null ? [] : [.. model.Parts.Select(PartDto.From)],
+            Pivots = model is null ? [] : [.. model.Pivots.Select(p => new PivotDto(p.Id, p.Axis, Vec3Dto.From(p.Origin), p.OpenAngle))],
+            Slides = model is null ? [] : [.. model.Slides.Select(s => new SlideDto(s.Id, s.Axis, s.OpenDistance))],
             Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
@@ -109,6 +117,20 @@ public sealed record ConfigureResponseDto
         };
     }
 }
+
+/// <summary>A hinge about a world axis through an origin in inches.</summary>
+public sealed record PivotDto(
+    string Id,
+    Axis Axis,
+    Vec3Dto Origin,
+    [property: Description("Signed opening angle in degrees by the right-hand rule, from -180 to 180, excluding zero.")]
+    decimal OpenAngle);
+
+/// <summary>A slide along a world axis.</summary>
+public sealed record SlideDto(
+    string Id,
+    Axis Axis,
+    [property: Description("Signed nonzero opening distance in inches.")] decimal OpenDistance);
 
 /// <summary>
 /// The overall size of the build (CR-11): its minimum corner and size in decimal inches, and the
