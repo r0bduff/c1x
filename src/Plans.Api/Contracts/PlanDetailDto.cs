@@ -37,6 +37,18 @@ public sealed record PlanDetailDto(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? WallHungNotice { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ShortName { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PlanToolDto>? Tools { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<FinishingNoteDto>? Finishing { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PlanQuestionDto>? Questions { get; init; }
+
     public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData)
     {
         var identity = plan.Identity;
@@ -51,6 +63,10 @@ public sealed record PlanDetailDto(
         {
             WallHung = identity.WallHung,
             WallHungNotice = identity.WallHung ? PlanIdentity.WallHungNotice : null,
+            ShortName = plan.ShortName,
+            Tools = plan.Tools.Count == 0 ? null : [.. plan.Tools.Select(t => new PlanToolDto(t.Name, t.Use, t.Needed) { Cheaper = t.Cheaper })],
+            Finishing = plan.Finishing.Count == 0 ? null : [.. plan.Finishing.Select(f => new FinishingNoteDto(f.Title, f.Text))],
+            Questions = plan.Questions.Count == 0 ? null : [.. plan.Questions.Select(q => new PlanQuestionDto(q.Question, q.Answer))],
         };
     }
 }

@@ -3701,6 +3701,7 @@
       "kind": "single",
       "value": 20,
       "unit": "count",
+      "showInHolds": true,
       "text": "20",
       "key": "toteCount",
       "label": "Totes",
@@ -4299,5 +4300,44 @@
     "affiliate": false
   },
   "pivots": [],
-  "slides": []
+  "slides": [],
+  "glance": [
+    {
+      "key": "skill",
+      "value": "Beginner\u002B",
+      "note": "New skill: ripping rails to width"
+    },
+    {
+      "key": "people",
+      "value": "2 to stand it up",
+      "note": "A second pair of hands for step 9."
+    }
+  ],
+  "assembly": [
+    {
+      "letters": [
+        "A"
+      ],
+      "text": "Uprights stand between the stringers, one bay apart."
+    },
+    {
+      "letters": [
+        "C",
+        "D"
+      ],
+      "text": "Top and bottom stringers make two matching frames, back and front."
+    },
+    {
+      "letters": [
+        "B"
+      ],
+      "text": "Rails join the frames and carry the totes."
+    },
+    {
+      "letters": [
+        "E"
+      ],
+      "text": "Diagonal bracing across the back frame stops it racking."
+    }
+  ]
 }

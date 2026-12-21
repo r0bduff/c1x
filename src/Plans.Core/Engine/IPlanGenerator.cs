@@ -70,6 +70,12 @@ public interface IPlanGenerator
     /// <remarks>Declare it on the class that lists <see cref="IPlanGenerator"/>, as for <see cref="Showcase"/>.</remarks>
     ShoppingText Shopping => ShoppingText.Default;
 
+    // Optional CR-27 copy for the plan detail. Configure copy belongs to PlanResult.
+    string? ShortName => null;
+    IReadOnlyList<PlanTool> Tools => [];
+    IReadOnlyList<FinishingNote> Finishing => [];
+    IReadOnlyList<PlanQuestion> Questions => [];
+
     /// <summary>
     /// The plan's own checks, as data (PE-D14): never throw for bad input. Every check, in the
     /// order to show them, passes included (CR-16 Req 2). Any <see cref="ValidationSeverity.Error"/>

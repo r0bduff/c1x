@@ -201,6 +201,10 @@ export interface components {
         Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent";
         /** @enum {string} */
         AssembleStyle: "grow" | "drop" | "slide-in";
+        AssemblyNoteDto: {
+            letters: string[];
+            text: string;
+        };
         AssemblyStepDto: {
             /** Format: int32 */
             number: number;
@@ -334,6 +338,8 @@ export interface components {
             shopping: null | components["schemas"]["ShoppingDto"];
             pivots?: components["schemas"]["PivotDto"][];
             slides?: components["schemas"]["SlideDto"][];
+            glance?: null | components["schemas"]["GlanceFactDto"][];
+            assembly?: null | components["schemas"]["AssemblyNoteDto"][];
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -386,6 +392,15 @@ export interface components {
         FaceAxesDto: {
             u: components["schemas"]["Axis"];
             v: components["schemas"]["Axis"];
+        };
+        FinishingNoteDto: {
+            title: string;
+            text: string;
+        };
+        GlanceFactDto: {
+            key: string;
+            value: string;
+            note?: null | string;
         };
         HardwareItemDto: {
             code: string;
@@ -581,6 +596,14 @@ export interface components {
             commonSizes: components["schemas"]["CommonSizeDto"][];
             wallHung?: boolean;
             wallHungNotice?: null | string;
+            shortName?: null | string;
+            tools?: null | components["schemas"]["PlanToolDto"][];
+            finishing?: null | components["schemas"]["FinishingNoteDto"][];
+            questions?: null | components["schemas"]["PlanQuestionDto"][];
+        };
+        PlanQuestionDto: {
+            question: string;
+            answer: string;
         };
         PlanRefDto: {
             id: string;
@@ -607,6 +630,12 @@ export interface components {
             skillText: string;
             time: string;
             released: boolean;
+        };
+        PlanToolDto: {
+            name: string;
+            use: string;
+            needed: components["schemas"]["ToolNeed"];
+            cheaper?: null | string;
         };
         PlanViewDto: {
             id: string;
@@ -731,6 +760,7 @@ export interface components {
             /** Format: double */
             value: number;
             unit: components["schemas"]["SummaryUnit"];
+            showInHolds?: boolean;
             /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
             text: string;
             key: string;
@@ -746,6 +776,8 @@ export interface components {
             label: string;
             isHeadline: boolean;
         };
+        /** @enum {string} */
+        ToolNeed: "required" | "helpful";
         ToteOptionDto: {
             id: string;
             displayName: string;

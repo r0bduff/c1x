@@ -18,7 +18,7 @@ async function open(page: Page, query = '') {
 
 test('CR11_AC2 CR11_AC9 common sizes: two to a row on a phone, 44 px tall, and Closet sets only bays and rows', async ({ page, isMobile }, info) => {
   await open(page, '?gap=2'); // a non-default gap, so the address shows whether it was kept
-  await expect(panel(page).getByRole('heading', { name: 'Size your build' })).toBeVisible();
+  await expect(panel(page).getByRole('heading', { name: 'Size your tote wall' })).toBeVisible();
   const sizes = panel(page).locator('.size');
   await expect(sizes).toHaveCount(detail.commonSizes.length);
   const boxes = await sizes.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
