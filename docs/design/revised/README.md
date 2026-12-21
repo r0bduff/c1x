@@ -18,6 +18,10 @@ Rules when building from them:
 | Story stick, prints at full size on US Letter | `StoryStick.dc.html` | EP-Builds-and-Guide ST-05 |
 | Legal, Privacy | `Legal*.dc.html`, `Privacy*.dc.html` | EP-Site-Shell CR-14 |
 | Resend my unlock link, Corrections | `Resend*.dc.html`, `Corrections*.dc.html` | EP-Site-Shell CR-14 |
+| Confirm your email, Get my plans back (`Resend`), unlock email | `Confirm*.dc.html`, `Resend*.dc.html`, `UnlockEmail.dc.html` (copied from "C1X site, revised" 2026-12-19) | 0.6.0: EP-Paid-Plans ST-08 (pages), ST-04 (email) |
+| Save your build (free plan's email step) | `EmailGate*.dc.html` | 0.6.0: EP-Paid-Plans ST-10 |
+| Support form, Legal and privacy, footer | `Support*.dc.html`, `Legal*.dc.html`, `Footer.dc.html` | 0.6.0: EP-Paid-Plans ST-05 (Privacy and Corrections boards are retired, PA-D24) |
+| All plans with the My plans row | `Plans*.dc.html` | 0.6.0: EP-Paid-Plans ST-08 |
 | Home | `Home.dc.html`, `HomePhone.dc.html` | Built in 0.4.0; Watch it build: CR-16; the cutting diagram figure: EP-Builds-and-Guide ST-01 |
 
 The look (tokens, components, garage mode) is in [`../system/DESIGN-SYSTEM.md`](../system/DESIGN-SYSTEM.md).

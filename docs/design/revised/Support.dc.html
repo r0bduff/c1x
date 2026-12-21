@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Support · Cut Once</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button,select,textarea{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<dc-import name="Header" current="none" hint-size="100%,80px"></dc-import>
+<main id="main" tabindex="-1" style="max-width:760px;margin:0 auto;padding:64px clamp(16px,4vw,32px) 120px;outline:none;display:flex;flex-direction:column;gap:24px">
+<p style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Need a hand?</p>
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(44px,7vw,72px);line-height:.95">Support</h1>
+<p style="margin:0;font-size:20px;line-height:30px;color:#55575b;max-width:640px">A question about a plan, a build or a purchase? Send it here and the answer comes back by email.</p>
+<section aria-labelledby="sp-h" style="background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:24px clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0">
+<h2 id="sp-h" style="margin:0;font-size:18px;line-height:24px;font-weight:600">Write to support</h2>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<form onSubmit="{{send}}" style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="sp-topic" style="font-size:15px;line-height:22px;font-weight:600">What is it about?</label>
+<select id="sp-topic" value="{{topic}}" onChange="{{pickTopic}}" style="font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;width:100%"><option value="question">Question</option><option value="refund">Request a refund</option></select>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="sp-email" style="font-size:15px;line-height:22px;font-weight:600">Your email</label>
+<input id="sp-email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="sp-email-help" style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;width:100%">
+<sc-if value="{{refund}}" hint-placeholder-val="{{false}}"><p id="sp-email-help" style="margin:0;font-size:14px;line-height:20px;color:#55575b">Use the email you paid with, so the right order is found.</p></sc-if>
+</div>
+<sc-if value="{{refund}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:6px">
+<label for="sp-plan" style="font-size:15px;line-height:22px;font-weight:600">Plan you bought</label>
+<select id="sp-plan" style="font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;width:100%"><option>Power tool and battery wall</option><option>File cabinet workbench</option><option>Cold frame</option></select>
+<p style="margin:0;font-size:14px;line-height:20px;color:#55575b">Full refund within 30 days of buying. The plan's link stops working once it's refunded.</p>
+</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="sp-msg" style="font-size:15px;line-height:22px;font-weight:600">Message</label>
+<textarea id="sp-msg" required rows="6" style="font-size:16px;line-height:24px;box-sizing:border-box;padding:12px 14px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;width:100%;resize:vertical"></textarea>
+</div>
+<div aria-label="Spam check" style="display:flex;align-items:center;gap:12px;min-height:64px;padding:0 16px;border:1px dashed #8a8c90;border-radius:12px;background:#f4f3ee;font-size:14px;line-height:20px;color:#55575b">[Spam check: service not chosen yet]</div>
+<div><button type="submit" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:999px;font-weight:600;font-size:16px;white-space:nowrap;background:#f47a3c;color:#000;cursor:pointer">Send</button></div>
+</form>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;padding:12px 16px;border-radius:12px;background:#ece8df;color:#000;font-size:15px;line-height:22px">Sent. The reply comes from support@cutonce.build, usually within a couple of days.</p></sc-if>
+</section>
+<section aria-labelledby="sp-more" style="display:flex;flex-direction:column;gap:8px">
+<h2 id="sp-more" style="margin:0;font-size:18px;line-height:24px;font-weight:600">Lost your plan link?</h2>
+<p style="margin:0;font-size:17px;line-height:26px;color:#55575b"><a href="Resend.dc.html" style="font-weight:600">Get my plans back</a> emails a fresh link for every plan you bought and any build you saved.</p>
+</section>
+</main>
+<dc-import name="Footer" hint-size="100%,580px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { topic: 'question', sent: false }; }
+  renderVals() {
+    // Design stand-in (site map, Dec 18). The real form emails support@cutonce.build; Question is the default topic.
+    // Refund handling is worked out behind the scenes; a refund revokes the plan's hash.
+    const s = this.state;
+    return {
+      open: !s.sent, done: s.sent, topic: s.topic, refund: s.topic === 'refund',
+      pickTopic: (e) => this.setState({ topic: e.target.value }),
+      send: (e) => { e.preventDefault(); this.setState({ sent: true }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

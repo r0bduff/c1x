@@ -39,7 +39,7 @@ This change is complete when an emailed link plus the right email opens a person
 7. Not in this change: the Support form (ST-05).
 
 ## Assumptions
-- The boards `Confirm`, `Resend` and `Plans` are copied into `docs/design/revised/` by the design thread before this card is Ready; until then the agent reads them from the "C1X site, revised" artifact.
+- The boards `Confirm`, `Resend` and `Plans` are in `docs/design/revised/` (copied 2026-12-19 from the "C1X site, revised" artifact).
 
 ## Acceptance criteria
 1. **ST-08.AC1** Given `/unlock/{token}`, then the address no longer holds the token after load.
