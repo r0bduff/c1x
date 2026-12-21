@@ -42,14 +42,14 @@ export interface AssemblyRow extends LetterRow {
 
 /**
  * One name for the parts that share a letter. Parts of a kind are numbered or sided ("Upright 1, back", "Left rail, bay 2
- * row 1"): what follows the first comma is where this one is, so it goes, and so does any word before it that differs
- * between the parts ("Left", "1"): "Upright", "Rail". Heads of different lengths can't be lined up, so the first stands.
+ * row 1"): drop locations and keep the shared words. When a cut serves different jobs and no words match, name each job.
  */
 export function commonName(names: string[]): string {
-  const heads = names.map((n) => n.split(',')[0].split(' '));
-  const same = heads.every((h) => h.length === heads[0].length);
-  const text = same ? heads[0].filter((w, i) => heads.every((h) => h[i] === w)).join(' ') : heads[0].join(' ');
-  return (text || heads[0].join(' ')).replace(/^./, (c) => c.toUpperCase());
+  const heads = names.map((n) => n.split(',')[0]);
+  const words = heads.map((h) => h.split(' '));
+  const same = words.every((w) => w.length === words[0].length);
+  const text = same ? words[0].filter((w, i) => words.every((row) => row[i] === w)).join(' ') : '';
+  return (text || [...new Set(heads)].join(' / ')).replace(/^./, (c) => c.toUpperCase());
 }
 
 /** The letters of the cut parts in letter order (A to Z, then AA), each once, with the count; reference parts have none. */

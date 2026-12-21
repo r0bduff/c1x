@@ -55,23 +55,30 @@ internal static class ToteWallContent
     public static IReadOnlyList<AssemblyNote> Assembly(
         IReadOnlyList<Part> parts, IReadOnlyDictionary<string, string> partLetters)
     {
-        var notes = new List<AssemblyNote>();
-        Add("U", "Uprights stand between the stringers, one bay apart.");
-        Add("S", "Top and bottom stringers make two matching frames, back and front.");
-        Add("R", "Rails join the frames and carry the totes.");
-        Add("X", "Diagonal bracing across the back frame stops it racking.");
-        return notes;
+        // Identical cuts share a number, even when they do different jobs. The id keeps the job.
+        var uses = new List<(string Letter, string Job, string Text)>();
+        Add("upright-", "uprights", "Uprights stand between the stringers, one bay apart.");
+        Add("stringer-", "stringers", "Top and bottom stringers make two matching frames, back and front.");
+        Add("rail-", "rails", "Rails join the frames and carry the totes.");
+        Add("brace-", "braces", "Diagonal bracing across the back frame stops it racking.");
 
-        void Add(string prefix, string text)
+        // Describe each letter once, then keep letters with the same sentence together.
+        return uses.GroupBy(use => use.Letter)
+            .GroupBy(group => group.Count() == 1
+                ? group.First().Text
+                : $"Use these matching pieces for {string.Join(" and ", group.Select(use => use.Job))}.")
+            .Select(note => new AssemblyNote(note.Select(group => group.Key), note.Key))
+            .ToArray();
+
+        void Add(string prefix, string job, string text)
         {
             var letters = parts
-                .Where(part => part.PartNumber.StartsWith(prefix + "-", StringComparison.Ordinal))
+                .Where(part => part.Id.StartsWith(prefix, StringComparison.Ordinal))
                 .Select(part => partLetters[part.PartNumber])
                 .Distinct(StringComparer.Ordinal)
-                .Order(StringComparer.Ordinal)
-                .ToArray();
-            if (letters.Length > 0)
-                notes.Add(new(letters, text));
+                .Order(StringComparer.Ordinal);
+            foreach (var letter in letters)
+                uses.Add((letter, job, text));
         }
     }
 }

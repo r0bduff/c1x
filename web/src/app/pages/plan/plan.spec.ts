@@ -700,6 +700,18 @@ describe('PlanPage', () => {
       expect(el.querySelector('.assembly')!.textContent).not.toContain('Greenmade'); // the tote is a reference part
     });
 
+    it('CR27_AC2 a shared cut names both jobs beside the combined quantity', async () => {
+      await open('/tote-wall');
+      const parts = lettered.parts.filter((p) => p.letter === 'C' || p.letter === 'B' && p.id.startsWith('rail-b1-r1-'));
+      answer('tote-wall', detail, {
+        ...lettered,
+        parts: parts.map((p) => ({ ...p, partNumber: 'S-01', letter: 'C' })),
+        assembly: undefined,
+      });
+
+      expect(texts('.assembly .what')).toEqual(['Top stringer / Left rail / Right rail × 4']);
+    });
+
     it('CR10_AC3 two-letter names sort after single letters', async () => {
       await open('/tote-wall');
       let n = 0;
