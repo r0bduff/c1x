@@ -1,6 +1,6 @@
 // EP-Site-Shell/ST-06 and CR-14: the Legal page (UAT answers health, so draft sections show), at phone (375×812, touch) and desktop (1280×800).
 // Screenshots: test-results/shots/<size>-legal.png (top) and <size>-legal-contact.png (the Contact pill).
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const open = async (page: Page, hash = '') => {
@@ -23,8 +23,7 @@ test('ST06_AC1 the eyebrow, heading, date, pills and sections in order (UAT show
 });
 
 /** The heading is inside the window and the thing at its centre point is the heading (nothing covers it). */
-async function headingUncovered(page: Page, id: string) {
-  const heading = page.locator(`#${id}-h`);
+async function headingUncovered(page: Page, heading: Locator) {
   await expect(heading).toBeInViewport({ ratio: 1 });
   const box = (await heading.boundingBox())!;
   const covered = await heading.evaluate(
@@ -33,20 +32,21 @@ async function headingUncovered(page: Page, id: string) {
   );
   expect(covered, 'something covers the heading').toBe(false);
   const banner = await page.locator('app-env-banner').boundingBox();
-  if (banner) expect(box.y).toBeGreaterThanOrEqual(banner.y + banner.height);
+  // Fragment scrolling rounds the scroll position to a whole CSS pixel.
+  if (banner) expect(box.y).toBeGreaterThanOrEqual(banner.y + banner.height - 0.5);
 }
 
 test('ST06_AC2 /legal#terms lands on the Terms heading, and a pill takes you to Contact', async ({ page }) => {
   await open(page, '#terms');
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  await headingUncovered(page, 'terms');
+  await headingUncovered(page, page.locator('#terms-h'));
 
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator('.jump-pill', { hasText: 'Contact' }).click();
   await expect.poll(() => page.evaluate(() => location.hash)).toBe('#contact');
   expect(new URL(page.url()).pathname).toBe('/legal'); // the pill stays on the page
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  await headingUncovered(page, 'contact');
+  await headingUncovered(page, page.locator('#contact-h'));
   await page.screenshot({ path: `test-results/shots/${test.info().project.name}-legal-contact.png` });
 });
 
@@ -111,4 +111,26 @@ test('ST06_AC6 no header link is marked current', async ({ page }) => {
   await open(page);
   await expect(page.locator('header [aria-current]')).toHaveCount(0);
   await expect(page.locator('header a.current')).toHaveCount(0);
+});
+
+test('CR15_AC3 the footer link and direct address land on the AI explanation under Terms', async ({ page }, info) => {
+  await page.goto('/about');
+  await page.locator('footer').getByRole('link', { name: 'How we use AI' }).click();
+  await expect(page).toHaveURL(/\/legal#ai$/);
+  const heading = page.locator('#terms h3#ai');
+  const paragraph = page.locator('#terms #ai + p');
+  await expect(heading).toHaveText('How C1X is made');
+  await expect(paragraph).toHaveText('Our team designs the plans, the brand and the site, and makes every decision about them. We use AI tools to help write the site’s code and content and to keep it running. A person on our team reviews what they produce before it goes live.');
+  await headingUncovered(page, heading);
+  await open(page, '#ai');
+  await headingUncovered(page, heading);
+  await expect(paragraph).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-cr15-legal.png` });
+});
+
+test('CR15_AC4 the existing Legal headings and jump pills keep their wording and order', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.jump-pill')).toHaveText(['Safety', 'Terms', 'Paid plans', 'Store links', 'Email', 'Contact']);
+  await expect(page.locator('main h2')).toHaveText(['Safety', 'Terms of use', 'Paid plans', 'Store links', 'Email', 'Contact']);
+  await expect(page.locator('#terms h3')).toHaveText(['What you can do', 'How C1X is made', 'No guarantees', 'Limit of liability', 'Changes']);
 });
