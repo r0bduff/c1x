@@ -75,6 +75,11 @@ to each plan. The API returns the shared notice only for wall-hung plans and sen
 step. The OpenAPI document and client were regenerated, and the tote-wall API recordings were
 regenerated using the existing fixture recorder.
 
+Review tightened the anchoring caption check so a screw size or stud count alone cannot satisfy the
+screw quantity requirement. It also covers quantities written in words or per stud and rejects
+hyphenated weights. The phone browser check for the home model now samples resumed movement until
+it clears the existing threshold, allowing for slower software rendering in CI.
+
 | AC | Proven by |
 |---|---|
 | CR-32.AC1 | CR32_AC1_ThreeStudsAllowTheBuildAndTheAnchorPassesTheSharedCheck |
@@ -82,7 +87,7 @@ regenerated using the existing fixture recorder.
 | CR-32.AC3 | CR32_AC3_TheStudAtTheEdgeIsExcludedAndTheBuildIsBlocked |
 | CR-32.AC4 | CR32_AC4_StudsAreCountedInBothDirectionsFromTheOffset |
 | CR-32.AC5 | CR32_AC5_FreeWallWarnsAndThePartsAndMarkedStepsAreReturned |
-| CR-32.AC6 | CR32_AC6_TheSharedCheckNamesTheMissingAnchorDetails |
+| CR-32.AC6 | CR32_AC6_TheSharedCheckNamesTheMissingAnchorDetails and CR32_AC6_RecognizesScrewCountsWithSizesAndPerStudCounts |
 | CR-32.AC7 | CR32_AC7_AFloorStandingPlanNeedsNoAnchoringStep |
 | CR-32.AC8 | CR32_AC8_WallHungPlanDetailCarriesTheExactNotice and CR32_AC8_TheSharedCheckNamesEachFieldThatStatesAWeight |
 | CR-32.AC9 | CR32_AC9_TheFloorStandingToteWallHasNoWallHungNoticeOrAnchorSteps, ToteWallFixtureTests and existing tote-wall golden-case tests |
