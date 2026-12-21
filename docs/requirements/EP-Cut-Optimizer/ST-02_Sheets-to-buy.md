@@ -26,7 +26,7 @@ This story is complete when every configure response that has sheet parts includ
 
 ## Requirements
 1. **Strips.** Each sheet is cut the way most people cut plywood with a circular or table saw: rip full-length strips along the 96" length first, then crosscut parts from each strip. A strip is as wide as the widest part placed in it.
-2. **Placement.** Parts sorted by width, widest first (then longest). Each part goes, long side along the strip, in the first strip with room along its length and width; else a new strip on the first sheet with room across its 48"; else a new sheet. A part longer than 96" in both directions can't happen (EP-Plan-Engine CR-23 refuses it). A part may be turned so its short side runs along the strip (grain isn't tracked yet, CR-23 Req 6), in this order: for each existing strip in turn, try the part as given, then turned; only when no existing strip takes it either way, start a new strip, as given if its width fits across the sheet's remaining width, else turned; only then a new sheet. So a part is turned into an existing strip before a new strip is started. A part on a stock marked `Glazing` (EP-Plan-Engine CR-37) is never turned, so twin-wall flutes keep running along the panel's length.
+2. **Placement.** Parts sorted by width, widest first (then longest). Each part goes, long side along the strip, in the first strip with room along its length and width; else a new strip on the first sheet with room across its width (48" for plywood); else a new sheet. A part longer than 96" in both directions can't happen (EP-Plan-Engine CR-23 refuses it). A part may be turned so its short side runs along the strip (grain isn't tracked yet, CR-23 Req 6), in this order: for each existing strip in turn, try the part as given, then turned; only when no existing strip takes it either way, start a new strip, as given if its width fits across the sheet's remaining width, else turned; only then a new sheet. So a part is turned into an existing strip before a new strip is started. A part on a stock marked `Glazing` (EP-Plan-Engine CR-37) is never turned, so a roof panel's ribs keep running along its length.
 3. **Kerf.** 1/8" between strips and between parts in a strip, as ST-01. No kerf at the sheet's edges.
 4. **Same every time.** No randomness: the same parts give the same layout.
 5. **Result.** The configure response gains a `sheetLayout`: for each sheet stock, the sheet size, the sheet count, and each sheet's strips with their width and parts (part number, letter when declared, width, length, turned or not). Its buy lines (stock id, kind `sheet`, sheet size, count) go in ST-01's single `buyList`. Reference parts and board parts are not in the sheet layout.
@@ -36,7 +36,7 @@ This story is complete when every configure response that has sheet parts includ
 9. Not in this story: the drawing of a sheet (EP-Builds-and-Guide ST-11, also 0.6.0), mixing sheet sizes, offcut reuse across stocks, grain direction, and prices.
 
 ## Assumptions
-- EP-Plan-Engine CR-23 is merged: sheets exist as stock with kind `sheet`, 48 × 96 in.
+- EP-Plan-Engine CR-23 is merged: sheets exist as stock with kind `sheet`, 48 × 96 in for wood sheets; CR-37's roof panels are 26 in wide.
 - A strip layout is good enough for counting; the 0.8 diagram may improve it.
 
 ## Acceptance criteria
@@ -48,7 +48,7 @@ This story is complete when every configure response that has sheet parts includ
 6. **ST-02.AC6** Given the same inputs twice, then the layout is identical.
 7. **ST-02.AC7** Given the committed OpenAPI document, then it describes `sheetLayout` and the sheet lines of `buyList`, and the generated client compiles.
 8. **ST-02.AC8** Given AC1's six parts, then `buyList` has one line `plywood-3-4`, kind `sheet`, 48 × 96, count 2.
-9. **ST-02.AC9** Given a 24 × 75 7/8 in part and then a 10 × 22 in part of one sheet stock, then the second part goes turned into the first strip (10" along it, using the 20" left) and no second strip is started; given the same two parts on `polycarbonate-8mm`, then the second part starts a new 10" strip, unturned.
+9. **ST-02.AC9** Given a 24 × 75 7/8 in part and then a 10 × 22 in part of one sheet stock, then the second part goes turned into the first strip (10" along it, using the 20" left) and no second strip is started; given the same two parts on a 48 × 96 test stock marked `Glazing`, then the second part starts a new 10" strip, unturned. Given four 47 15/16 × 26 in parts on `poly-corrugated-8ft` (26 × 96), then the layout uses 2 panels, each one 26" strip with two parts (95 15/16" with the kerf), the cold frame's default build.
 
 ## Questions
 - None yet. The workbench's sheet count becomes a golden case in its own story.
