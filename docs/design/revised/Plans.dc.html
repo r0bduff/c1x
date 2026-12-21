@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Woodworking Plans · Cut Once</title>
+<script src="./support.js"></script>
+<script src="/_blob/975db133b4bf15e69789196a3c86f8b3"></script>
+<script src="/_blob/6f67be4aaefb480de9814e5c40d38670"></script>
+<script src="/_blob/7ca03ec88492efa1aaa5b6be757a7946"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.pcard{transition:transform .15s ease,box-shadow .15s ease}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(35,35,37,.12)}
+.pcard:hover .pgo{background:#000 !important;color:#fbfbf8 !important}
+@media (prefers-reduced-motion:reduce){.pcard{transition:none}.pcard:hover{transform:none}}
+</style>
+</helmet>
+<div ref="{{setRoot}}" style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<dc-import name="Header" current="plans" hint-size="100%,80px"></dc-import>
+<main id="main" tabindex="-1" style="{{L.main}}">
+<div style="{{L.intro}}">
+<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<span style="font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">{{total}}</span>
+<h1 style="{{L.h1}}">Plans</h1>
+<p style="margin:0;max-width:560px;font-size:20px;line-height:30px;color:#55575b">Pick a plan, set your numbers, and get a build guide drawn to match.</p>
+</div>
+<div role="group" aria-label="Show plans for" style="{{L.chips}}">
+<sc-for list="{{areas}}" as="a" hint-placeholder-count="4"><button type="button" aria-pressed="{{a.pressed}}" onClick="{{a.pick}}" style="{{a.style}}">{{a.name}}<span style="{{a.countS}}">{{a.count}}</span></button></sc-for>
+</div>
+</div>
+<section aria-labelledby="my-h" style="display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:32px;background:#ece8df">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px"><h2 id="my-h" style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:40px;line-height:.95">My plans</h2><p style="margin:0;font-size:15px;line-height:22px;color:#55575b">On this device. New phone? <a href="Resend.dc.html" style="font-weight:600">Get my plans back</a></p></div>
+<ul style="list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+<li style="display:flex"><a href="PowerToolWallPlan.dc.html" style="flex:1;display:flex;flex-direction:column;gap:6px;padding:20px 24px;border:1px solid #232325;border-radius:24px;background:#fff;color:#000;text-decoration:none"><span style="font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Bought</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:28px;line-height:1">Power tool and battery wall</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#55575b">48 in wide · 6 tools</span><span style="margin-top:6px;font-weight:600;font-size:15px">Open the plan →</span></a></li>
+<li style="display:flex"><a href="Build.dc.html" style="flex:1;display:flex;flex-direction:column;gap:6px;padding:20px 24px;border:1px solid #232325;border-radius:24px;background:#fff;color:#000;text-decoration:none"><span style="font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Building · free</span><span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:28px;line-height:1">Tote storage wall</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#55575b">4 bays × 5 rows · step 8 of 14</span><span style="margin-top:6px;font-weight:600;font-size:15px">Pick up at step 8 →</span></a></li>
+</ul>
+</section>
+<p aria-live="polite" style="margin:0 0 -24px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14px;line-height:20px;color:#55575b">{{showing}}</p>
+<ul style="{{L.grid}}">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="4"><li style="{{c.liS}}">
+<a href="{{c.href}}" class="{{c.cls}}" aria-labelledby="{{c.hid}}" style="{{c.aS}}">
+<div style="{{c.picS}}">
+<canvas ref="{{c.ref}}" role="img" aria-label="{{c.alt}}" style="{{c.cvS}}"></canvas>
+<span style="{{c.priceS}}">{{c.price}}</span>
+</div>
+<div style="{{L.body}}">
+<span style="font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#55575b">{{c.area}}</span>
+<h2 id="{{c.hid}}" style="{{c.h2S}}">{{c.name}}</h2>
+<p style="margin:0;font-size:16px;line-height:24px;color:#55575b">{{c.blurb}}</p>
+<p style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;line-height:20px;color:#000">{{c.meta}}</p>
+<span class="pgo" style="{{c.goS}}">{{c.go}}<span aria-hidden="true">→</span></span>
+</div>
+</a>
+</li></sc-for>
+</ul>
+</main>
+<dc-import name="Footer" hint-size="100%,580px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3700}}'>
+// All plans (Robert, Dec 14): every plan shown is live, on every page. The first four plans (site map, Dec 19): the free tote wall, then three paid plans. More are added as they're built. Each card's picture is the plan's own 3D model at its default size, drawn once from one shared renderer when it scrolls into view.
+const PLANS = [
+  { file: 'Plan', tote: true, name: 'Tote storage wall', area: 'home', price: 'Free plan', skill: 'Beginner', time: 'One weekend', blurb: 'Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.' },
+  { file: 'PowerToolWall', model: 'power-wall', name: 'Power tool and battery wall', area: 'home', price: '$10', skill: 'Beginner+', time: 'One day', blurb: 'Drills hang by the handle, with chargers and spare batteries on a shelf above.' },
+  { file: 'Workbench', model: 'file-cabinet-bench', name: 'File cabinet workbench', area: 'shop', price: '$15', skill: 'Beginner+', time: 'One to two weekends', blurb: 'Old desk cabinets become a shop counter, with a miter saw station if you want one.' },
+  { file: 'ColdFrame', model: 'cold-frame', name: 'Cold frame', area: 'garden', price: '$10', skill: 'Beginner+', time: 'One day', blurb: 'A cedar box with sloped lids that sits on the raised bed you already have, so greens keep growing through spring and fall.' },
+];
+const AREAS = [{ id: 'all', name: 'All plans' }, { id: 'home', name: 'Garage and home', label: 'Garage and home' }, { id: 'shop', name: 'Workshop', label: 'Workshop' }, { id: 'garden', name: 'Garden and yard', label: 'Garden and yard' }];
+const grid = 'background-color:#fbfbf8;background-image:linear-gradient(#d9d7d0 1px,transparent 1px),linear-gradient(90deg,#d9d7d0 1px,transparent 1px),linear-gradient(#eceae4 1px,transparent 1px),linear-gradient(90deg,#eceae4 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px';
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { wide: true, area: 'all', noGL: false }; }
+  componentDidMount() { this.alive = true; this.boot(); }
+  componentDidUpdate() { this.drawAll(); }
+  componentWillUnmount() {
+    this.alive = false; clearTimeout(this.bootT); if (this.ro) this.ro.disconnect(); if (this.io) this.io.disconnect();
+    Object.values(this.scenes || {}).forEach((x) => x.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }));
+    if (this.R) this.R.dispose();
+  }
+  boot(tries = 0) {
+    if (!this.alive) return;
+    if (!window.THREE || !window.C1XConcept || !window.C1X) { if (tries > 200) { this.setState({ noGL: true }); return; } this.bootT = setTimeout(() => this.boot(tries + 1), 50); return; }
+    this.ready = true; this.drawAll();
+  }
+  cvRef(file) {
+    this.refFns = this.refFns || {};
+    if (!this.refFns[file]) this.refFns[file] = (el) => {
+      this.els = this.els || {};
+      if (!el || this.els[file] === el) return;
+      this.els[file] = el; el.__k = ''; el.__seen = false;
+      if (!this.io) this.io = new IntersectionObserver((ens) => { ens.forEach((en) => { if (en.isIntersecting) en.target.__seen = true; }); this.drawAll(); }, { rootMargin: '300px 0px' });
+      this.io.observe(el);
+    };
+    return this.refFns[file];
+  }
+  drawAll() {
+    if (this.raf || !this.ready || this.state.noGL || !this.els) return;
+    this.raf = requestAnimationFrame(() => {
+      this.raf = 0; if (!this.alive) return;
+      PLANS.forEach((p) => {
+        const el = this.els[p.file]; if (!el) return;
+        if (!el.isConnected) { if (this.io) this.io.unobserve(el); delete this.els[p.file]; return; }
+        if (!el.__seen) return;
+        const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+        const key = w + 'x' + h; if (el.__k === key) return;
+        try { this.paint(el, p, w, h); el.__k = key; } catch (e) { this.setState({ noGL: true }); }
+      });
+    });
+  }
+  scene(p) {
+    const T = window.THREE; this.scenes = this.scenes || {};
+    if (this.scenes[p.file]) return this.scenes[p.file];
+    const scene = new T.Scene(); let root, frame;
+    if (p.tote) {
+      const C = window.C1X, m = C.wall({});
+      scene.add(new T.HemisphereLight(0xffffff, 0xd9d7d0, 0.95));
+      const sun = new T.DirectionalLight(0xffffff, 0.55); sun.position.set(120, 200, 160); scene.add(sun);
+      const turn = -0.45; root = new T.Group(); root.rotation.y = turn; scene.add(root);
+      const wall = C.build(T, m.parts); wall.position.set(-m.W / 2, 0, -m.D / 2); root.add(wall);
+      const halfW = (m.W * Math.cos(turn) + m.D * Math.abs(Math.sin(turn))) / 2 + 6, halfH = m.H / 2 + 6;
+      frame = (cam) => { const half = Math.tan((30 * Math.PI / 180) / 2), dist = Math.max(halfH / half, halfW / (half * cam.aspect)) + m.D / 2; cam.position.set(0, m.H / 2 + dist * 0.2, dist); cam.lookAt(0, m.H / 2, 0); cam.updateProjectionMatrix(); };
+    } else {
+      const A = window.C1XConcept(T); this.mats = this.mats || A.createMaterials();
+      const model = A.MODELS[p.model], s = model.sizes.find((x) => x.default) || model.sizes[0];
+      const built = A.buildModelScene(model, s.params, this.mats); scene.add(built.root); root = built.root;
+      const lights = A.addLights(scene, built.bounds, { shadowSize: 512, keyDir: built.gen.keyDir }); lights.key.castShadow = false;
+      built.setPose({ explode: 0, step: null, stepK: 1, motion: 0, gear: true });
+      built.root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+      frame = (cam) => A.frameCamera(cam, built.bounds, built.gen.view || [0.6, 0.4, 1], 1.1);
+    }
+    this.scenes[p.file] = { scene, root, frame };
+    return this.scenes[p.file];
+  }
+  paint(el, p, w, h) {
+    const T = window.THREE, dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (!this.R) {
+      const R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setClearColor(0xffffff, 0);
+      if ('physicallyCorrectLights' in R) R.physicallyCorrectLights = true;
+      if (T.SRGBColorSpace !== undefined) R.outputColorSpace = T.SRGBColorSpace; else R.outputEncoding = T.sRGBEncoding;
+      this.R = R;
+    }
+    const sc = this.scene(p), cam = new T.PerspectiveCamera(30, w / h, 1, 5000);
+    sc.frame(cam);
+    this.R.outputEncoding = p.tote ? T.LinearEncoding : T.sRGBEncoding; this.R.physicallyCorrectLights = !p.tote;
+    this.R.setPixelRatio(1); this.R.setSize(W, H, false); this.R.render(sc.scene, cam);
+    el.width = W; el.height = H; const c = el.getContext('2d'); c.clearRect(0, 0, W, H); c.drawImage(this.R.domElement, 0, 0);
+  }
+  renderVals() {
+    const p = this.state, wide = p.wide;
+    const mono = "font-family:'IBM Plex Mono',monospace;font-weight:500;font-variant-numeric:tabular-nums";
+    const L = {
+      main: 'max-width:1320px;margin:0 auto;display:flex;flex-direction:column;outline:none;' + (wide ? 'padding:48px 32px 96px;gap:48px' : 'padding:32px 16px 64px;gap:32px'),
+      intro: 'display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-end;justify-content:space-between',
+      h1: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;" + (wide ? 'font-size:96px;line-height:.9' : 'font-size:56px;line-height:.95'),
+      chips: wide ? 'display:flex;flex-wrap:wrap;gap:8px;padding:6px;border-radius:999px;background:#ece8df' : 'display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;width:calc(100% + 32px);box-sizing:border-box',
+      grid: 'list-style:none;margin:0;padding:0;display:grid;gap:24px;grid-template-columns:' + (wide ? 'repeat(3,minmax(0,1fr))' : 'minmax(0,1fr)'),
+      body: 'display:flex;flex-direction:column;gap:10px;padding:20px 24px 24px;flex:1',
+    };
+    const shown = PLANS.filter((x) => p.area === 'all' || x.area === p.area);
+    const out = { L, total: PLANS.length + ' plans' };
+    out.areas = AREAS.map((a) => {
+      const on = p.area === a.id, n = a.id === 'all' ? PLANS.length : PLANS.filter((x) => x.area === a.id).length;
+      return { name: a.name, count: String(n), pressed: String(on), pick: () => this.setState({ area: a.id }),
+        style: 'flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px 0 18px;border:' + (wide ? '0' : '1px solid ' + (on ? '#232325' : '#8a8c90')) + ';border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap;' + (on ? 'background:#232325;color:#fbfbf8' : 'background:' + (wide ? 'transparent' : '#fff') + ';color:#000'),
+        countS: mono + ';display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;border-radius:999px;font-size:13px;' + (on ? 'background:#f47a3c;color:#000' : 'background:#fbfbf8;color:#000') };
+    });
+    const areaName = (id) => (AREAS.find((a) => a.id === id) || {}).label || '';
+    out.showing = p.area === 'all' ? 'Showing all ' + PLANS.length + ' plans' : 'Showing ' + shown.length + ' ' + areaName(p.area).toLowerCase() + ' plans';
+    out.cards = shown.map((x) => {
+      const free = !!x.tote, big = free && wide;
+      return { href: x.file + '.dc.html', hid: 'pl-' + x.file, cls: 'pcard' + (free ? ' free' : ''), name: x.name, blurb: x.blurb, area: areaName(x.area), meta: x.skill + ' · ' + x.time, price: x.price,
+        go: free ? 'Plan your build' : 'See the plan',
+        ref: this.cvRef(x.file), alt: '3D model of the ' + x.name.toLowerCase() + ' at its default size',
+        liS: 'display:flex;min-width:0' + (big ? ';grid-column:span 2' : ''),
+        aS: 'flex:1;display:flex;flex-direction:column;min-width:0;border:1px solid ' + (free ? '#232325' : '#d9d7d0') + ';border-radius:32px;overflow:hidden;background:#fff;color:#000;text-decoration:none',
+        picS: 'position:relative;border-bottom:1px solid #d9d7d0;' + grid + ';height:' + (wide ? '280px' : '240px'),
+        cvS: 'display:' + (p.noGL ? 'none' : 'block') + ';width:100%;height:100%',
+        priceS: mono + ';position:absolute;left:16px;top:16px;font-size:13px;line-height:18px;padding:6px 12px;border-radius:999px;' + (free ? 'background:#f47a3c;color:#000' : 'background:#fff;color:#000;border:1px solid #000'),
+        h2S: "margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;line-height:.95;font-size:" + (big ? '44px' : '32px'),
+        goS: 'margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;transition:background .15s ease,color .15s ease;' + (free ? 'background:#f47a3c;color:#000' : 'border:1px solid #000;color:#000') };
+    });
+    out.setRoot = (el) => { if (el && el !== this.rootEl) { this.rootEl = el; if (this.ro) this.ro.disconnect(); this.ro = new ResizeObserver(() => { const w = el.clientWidth >= 900; if (w !== this.state.wide) this.setState({ wide: w }); else this.drawAll(); }); this.ro.observe(el); } };
+    return out;
+  }
+}
+</script>
+</body>
+</html>
