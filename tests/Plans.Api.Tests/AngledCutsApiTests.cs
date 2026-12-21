@@ -3,6 +3,7 @@ using Plans.Api.Configuration;
 using Plans.Api.Contracts;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Results;
+using Plans.Core.Tests.ToteWall;
 using static Plans.Core.Results.PartDimension;
 
 namespace Plans.Api.Tests;
@@ -35,15 +36,19 @@ public class AngledCutsApiTests
 
         var cut = JsonSerializer.SerializeToElement(PartDto.From(part), options).GetProperty("cuts")[0];
 
-        Assert.Equal(
-            """{"kind":"bevel","edge":"v-max","rise":1,"run":1,"longFace":"front","angleText":"45\u00B0"}""",
-            cut.GetRawText());
+        Assert.Equal(["kind", "edge", "rise", "run", "longFace", "angleText"], cut.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(("bevel", "v-max", "front", "45°"),
+            (cut.Str("kind"), cut.Str("edge"), cut.Str("longFace"), cut.Str("angleText")));
+        Assert.Equal((1m, 1m), (cut.GetProperty("rise").GetDecimal(), cut.GetProperty("run").GetDecimal()));
     }
 
     [Fact]
     public async Task CR29_AC12_TheToteWallsClipsGainOnlyAnAngle()
     {
-        using var app = new ApiFactory();
+        using var app = new ApiFactory
+        {
+            Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
+        };
         var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure", """{ "inputs": {} }""");
 
         var cuts = response.Items("parts").SelectMany(p => p.Items("cuts")).ToList();
