@@ -52,8 +52,8 @@ test('CR13_AC7 the sections stack in the board order with nothing sideways and 4
     expect(b.x + b.width, s).toBeLessThanOrEqual(width);
   }
 
-  // Sample tags on the PDF box, Tools, Finishing and Questions; none on Ready to build, More plans or Share this build.
-  await expect(page.locator('app-plan-tail .sample-tag')).toHaveCount(4);
+  // The PDF box is still a draft. The plan supplies the written sections.
+  await expect(page.locator('app-plan-tail .sample-tag')).toHaveCount(1);
   for (const s of ['[aria-labelledby="go-h"]', '[aria-labelledby="more-h"]', '#share-build']) {
     await expect(page.locator(`${s} [role="note"]`), s).toHaveCount(0);
   }
@@ -143,7 +143,7 @@ test('CR13_Req7 the top row Share link opens the dialog on a phone and scrolls t
   }
 });
 
-test('CR13_AC1 in production the PDF box, Tools, Finishing and Questions are not drawn; Share this build and More plans are', async ({
+test('CR13_AC1 in production the PDF draft is hidden and supplied plan content is visible', async ({
   page,
 }) => {
   await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', environment: 'Production', version: '0.5.0' } }));
@@ -151,7 +151,8 @@ test('CR13_AC1 in production the PDF box, Tools, Finishing and Questions are not
   await page.goto('/tote-wall');
   await expect(page.locator('#share-build')).toBeVisible();
   await expect(page.locator('[aria-labelledby="more-h"]')).toBeVisible();
-  for (const s of ['.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]', '.sample-tag']) {
-    await expect(page.locator(s), s).toHaveCount(0);
+  for (const s of ['[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
+    await expect(page.locator(s), s).toBeVisible();
   }
+  await expect(page.locator('.pdf, .sample-tag')).toHaveCount(0);
 });

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
@@ -29,6 +30,18 @@ public sealed record PlanDetailDto(
     IReadOnlyList<PlanViewDto> Views,
     IReadOnlyList<CommonSizeDto> CommonSizes)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ShortName { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PlanToolDto>? Tools { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<FinishingNoteDto>? Finishing { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PlanQuestionDto>? Questions { get; init; }
+
     public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData)
     {
         var identity = plan.Identity;
@@ -39,7 +52,13 @@ public sealed record PlanDetailDto(
             CatalogsDto.For(plan.Schema, referenceData),
             [.. plan.Showcase.Select(ShowcasePresetDto.From)],
             [.. plan.Views.Select(PlanViewDto.From)],
-            [.. plan.CommonSizes.Select(CommonSizeDto.From)]);
+            [.. plan.CommonSizes.Select(CommonSizeDto.From)])
+        {
+            ShortName = plan.ShortName,
+            Tools = plan.Tools.Count == 0 ? null : [.. plan.Tools.Select(t => new PlanToolDto(t.Name, t.Use, t.Needed) { Cheaper = t.Cheaper })],
+            Finishing = plan.Finishing.Count == 0 ? null : [.. plan.Finishing.Select(f => new FinishingNoteDto(f.Title, f.Text))],
+            Questions = plan.Questions.Count == 0 ? null : [.. plan.Questions.Select(q => new PlanQuestionDto(q.Question, q.Answer))],
+        };
     }
 }
 

@@ -60,6 +60,11 @@ public sealed class ToteWallV1 : IPlanGenerator
         Area = PlanArea.GarageAndHome, Skill = PlanSkill.Beginner, Time = "One weekend",
     };
 
+    public string ShortName => "tote wall";
+    public IReadOnlyList<PlanTool> Tools => ToteWallContent.Tools;
+    public IReadOnlyList<FinishingNote> Finishing => ToteWallContent.Finishing;
+    public IReadOnlyList<PlanQuestion> Questions => ToteWallContent.Questions;
+
     public InputSchema Schema { get; } = ToteWallInputs.Schema();
 
     public IReadOnlyList<string> StockIds { get; } = [StudStock, TreatedStock];

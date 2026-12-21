@@ -590,6 +590,13 @@ public class ToteWallGeneratorTests
         Assert.DoesNotContain(result.Parts, p => p.PartNumber == "R-02");
         Assert.All(result.Parts.Where(p => p.Id.StartsWith("rail-", StringComparison.Ordinal)), r => Assert.Equal("S-01", r.PartNumber));
         Assert.Contains("S-01", result.Steps.Single(s => s.TitleKey == "fit-first-rails").PartNumbers);
+
+        // CR27_AC2: one note for the shared cut must explain both jobs.
+        var shared = result.Parts.First(p => p.PartNumber == "S-01").Letter!;
+        var note = Assert.Single(result.Assembly, n => n.Letters.Contains(shared));
+        Assert.Contains("stringer", note.Text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("rail", note.Text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(result.Parts.First(p => p.PartNumber == "S-02").Letter!, note.Letters);
     }
 
     // ---- through the engine -----------------------------------------------------------------------
