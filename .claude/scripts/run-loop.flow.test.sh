@@ -33,7 +33,8 @@ case "$1" in
   list) in_status "$(key "$2")" ;;
   ready) for n in $(in_status Ready); do grep -qx "$n" "$S/questions" 2>/dev/null || echo "$n"; done ;;
   get) cat "$(d "$2")/$3" 2>/dev/null || true ;;
-  set) echo "$4" > "$(d "$2")/$3" ;;
+  set) if [ "$3" = Model ] && [ "${FAKE_STALE_MODEL:-}" = "$2" ]; then exit 0; fi
+       echo "$4" > "$(d "$2")/$3" ;;
   clear) rm -f "$(d "$2")/$3" ;;
   status) key "$3" > "$(d "$2")/Status" ;;
 esac
@@ -41,6 +42,7 @@ EOF
 cat > "$S/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 S="$FAKE_S"; R=r0bduff/c1x
+case "$OSTYPE" in msys*) jq() { command jq -b "$@"; } ;; esac
 jqarg() { local a; while [ $# -gt 0 ]; do [ "$1" = --jq ] && { echo "$2"; return; }; shift; done; echo .; }
 farg() { local k="$1"; shift; while [ $# -gt 0 ]; do case "$1" in -f|-F) case "$2" in "$k="*) v="${2#*=}"; [ "${v:0:1}" = @ ] && v="$(cat "${v:1}")"; printf '%s' "$v"; return;; esac;; esac; shift; done; }
 sha() { git --git-dir="$FAKE_ORIGIN" rev-parse "refs/heads/$1" 2>/dev/null || echo 0000; }
@@ -56,8 +58,8 @@ if [ "$1" = api ]; then
     "POST issues/"*"/comments"|"GET issues/"*"/comments") n="${p#issues/}"; n="${n%%/*}"
        id=$(( $(cat "$S/comment-id" 2>/dev/null || echo 0) + 1 )); echo "$id" > "$S/comment-id"
        jq -n --arg b "$(farg body "$@")" --argjson id "$id" '{id:$id, body:$b}' >> "$S/comments/$n" ;;
-    "GET issues/"*) n="${p#issues/}"; jq -n --arg n "$n" --slurpfile l <(cat "$S/labels-$n" 2>/dev/null | jq -R . ) \
-       '{title:("EP-Demo/ST-01: Demo #"+$n), body:("Text\n\nSpec: [docs/requirements/EP-Demo/ST-01_Demo.md](https://x)\n"), labels:[$l[]|{name:.}]}' | jq -r "$q" ;;
+    "GET issues/"*) n="${p#issues/}"; jq -n --arg n "$n" --argjson l "$(cat "$S/labels-$n" 2>/dev/null | jq -Rn '[inputs]')" \
+       '{parent_issue_url:"parent", title:("EP-Demo/ST-01: Demo #"+$n), body:("Text\n\nSpec: [docs/requirements/EP-Demo/ST-01_Demo.md](https://x)\n"), labels:[$l[]|{name:.}]}' | jq -r "$q" ;;
     "POST pulls") n=$(( $(ls "$S/pr" | wc -l) + 100 )); mkdir -p "$S/pr/$n"; farg head "$@" > "$S/pr/$n/head"; farg body "$@" > "$S/pr/$n/body"; echo open > "$S/pr/$n/state"; jq -n --argjson n "$n" '{number:$n}' | jq -r "$q" ;;
     "PATCH pulls/"*) n="${p#pulls/}"; farg body "$@" > "$S/pr/$n/body" ;;
     "PUT pulls/"*"/update-branch") : ;;
@@ -98,6 +100,25 @@ esac
 jq -nc --arg r "${FAKE_RESULT:-done}" '{result:$r, modelUsage:{}}'
 EOF
 chmod +x "$S/board.sh" "$S/bin/gh" "$S/claude"
+cat > "$S/codex" <<'EOF'
+#!/usr/bin/env bash
+[ "$1" = login ] && exit 0
+echo "$*" >> "$FAKE_S/codex-calls"
+prompt="$(cat)"; prompt="${prompt##*$'\n'}"
+echo '{"type":"thread.started","thread_id":"sess-42"}'
+args=()
+[[ "$*" == *"resume sess-42"* ]] && args=(--resume sess-42)
+if "$FAKE_S/claude" -p "$prompt" "${args[@]}" >/dev/null; then
+  echo '{"type":"turn.completed","usage":{}}'
+else
+  echo '{"type":"turn.failed","error":{"message":"Usage limit reached"}}'
+  exit 1
+fi
+EOF
+chmod +x "$S/codex"
+export STORY_STICK_CODEX="$S/codex"
+normal=Sonnet; strong=Opus
+if [ "${STORY_STICK_PROVIDER:-claude}" = codex ]; then normal=Sol; strong=Astra; fi
 export FAKE_S="$S" FAKE_ORIGIN="$T/origin.git" PATH="$S/bin:$PATH" STORY_STICK_BOARD="bash $S/board.sh" \
   STORY_STICK_CLAUDE="$S/claude" STORY_STICK_POLL=0 STORY_STICK_TICK=0 STORY_STICK_LIMIT_WAIT=0
 B() { bash "$S/board.sh" "$@"; }
@@ -107,12 +128,16 @@ state() { cat "$S/pr/$1/state"; }
 # 1. Ready card: the loop claims, builds, pushes, opens the PR and moves it to In review.
 B set 1 Size S; B status 1 ready
 loop build-1
+[ "$(B get 1 Model)" = "$normal" ] || fail "wrong implementation model"
+if [ "$normal" = Sol ]; then grep -q -- '-m gpt-6.2-sol' "$S/codex-calls" || fail "expected Sol"; fi
 [ "$(B get 1 Status)" = "In review" ] || fail "built card is '$(B get 1 Status)', want In review"; ok "build moves the card to In review"
 git --git-dir="$T/origin.git" rev-parse -q --verify refs/heads/story/EP-Demo/ST-01 >/dev/null || fail "branch not pushed"; ok "branch story/EP-Demo/ST-01 pushed"
 grep -q '^Card: #1$' "$S/pr/100/body" && grep -q 'It works.' "$S/pr/100/body" || fail "PR body: $(cat "$S/pr/100/body")"; ok "PR opened with the Card line and the session's description"
 
 # 2. Review PASS with CI green: merged, card In UAT.
 loop review
+[ "$(B get 1 Model)" = "$normal" ] || fail "review overwrote builder"
+if [ "$normal" = Sol ]; then grep -q -- '-m gpt-6.3-astra' "$S/codex-calls" || fail "expected Astra review"; fi
 [ "$(state 100)" = merged ] || fail "PR not merged"; [ "$(B get 1 Status)" = "In UAT" ] || fail "card is '$(B get 1 Status)'"; ok "PASS + green CI merges and moves the card to In UAT"
 
 # 3. Review PASS but CI red: not merged, card back to In progress, unclaimed, with a note.
@@ -147,8 +172,9 @@ grep -qx 3 "$S/questions" || fail "specless card not asked about"; [ "$(B get 3 
 # 8. The usage limit stops a build mid-task: the loop waits, resumes the same session, and the
 #    half-done work is finished and shipped, not thrown away or rebuilt from scratch.
 sed -i 's#ST-09_Missing.md#ST-01_Demo.md#' "$S/bin/gh"; rm -f "$S/board/3/Status"
-B set 4 Size S; B status 4 ready
+B set 4 Size S; B set 4 Model Opus; B status 4 ready
 FAKE_LIMIT_ONCE=1 STORY_STICK_LIMIT_SLACK=0 loop build-1
+[ "$(B get 4 Model)" = "$strong" ] || fail "wrong strong builder"
 grep -q -- '--resume sess-42' "$S/claude-calls" || fail "limit didn't resume the same session"
 [ "$(B get 4 Status)" = "In review" ] || fail "card after limit is '$(B get 4 Status)'"
 git --git-dir="$T/origin.git" show "refs/heads/story/EP-Demo/ST-01:half.txt" >/dev/null 2>&1 || fail "half-done work lost"
@@ -179,9 +205,20 @@ ok "an approved PR the merge refused is merged next time without a second review
 
 # 11. GitHub can't be read for a moment: the worker says so, waits and carries on instead of finishing early.
 B set 6 Size S; B status 6 ready; touch "$S/offline"
+B set 7 Size M; B set 7 Model Astra; B status 7 ready
+for n in 6 7; do echo batch:demo > "$S/labels-$n"; done
 STORY_STICK_MAX_STEPS=1 STORY_STICK_TICK=1 loop build-1
 grep -q "GitHub can't be read" "$S/out" || fail "worker didn't report that GitHub can't be read"
 [ "$(B get 6 Status)" = "In review" ] || fail "card after the outage is '$(B get 6 Status)'"
 ok "a worker waits out a GitHub outage or an empty allowance, then builds"
 
+for n in 6 7; do
+  [ "$(B get "$n" Model)" = "$strong" ] && [ "$(B get "$n" Status)" = "In review" ] || fail "batch model or status on #$n"
+done
+ok "mixed batch records the same strong builder on both cards"
+B status 8 ready
+before="$(wc -l < "$S/claude-calls")"
+FAKE_STALE_MODEL=8 STORY_STICK_MAX_STEPS=1 loop build-1 && fail "stale model did not stop worker"
+[ -z "$(B get 8 'Claimed by')" ] && [ "$before" = "$(wc -l < "$S/claude-calls")" ] || fail "unverified build started or held claim"
+ok "unverified Model releases the claim before invoking the builder"
 echo "all flow checks passed"

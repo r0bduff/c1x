@@ -74,7 +74,7 @@ flowchart TD
 stops. You answer on the card and remove the label. Blocked cards show GitHub's Blocked icon.
 
 **Fields:** Card type (Epic / Story / CR / Defect), Release (single select, e.g. `0.3.0`), Agent
-(Back end / Front end: which folders a build may touch), Model (Sonnet / Opus: which model builds
+(Back end / Front end: which folders a build may touch), Model (which model builds
 it), Size (XS–XL), Claimed by (text: which agent session holds it). Epics are parent cards.
 
 Board settings (Project → Settings → Workflows): **Auto-add to project** with filter `is:issue`.
@@ -97,7 +97,7 @@ Also there when you need them: `status`, `hotfix`, `revert-story`, `update-requi
 `plan`, `create-story`, `defect` and `cut-release` start it when there's Ready work; starting it
 again is harmless (running workers are left alone). It runs **workers**, each in its own worktree
 under `.uat/loop/<worker>/`, so they never touch your checkout. Each step is a **fresh headless
-Claude Code session** (`claude -p`):
+session** using `claude -p` or `codex exec`.
 
 - **`build-1` … `build-N`** (`loop.builders`, default 2) build in parallel: a sent-back card
   (In progress, no `Claimed by`) first, then the first **Ready** card (not blocked, no `question`
@@ -107,11 +107,11 @@ Claude Code session** (`claude -p`):
   a tier per PR (below) and merges; each merge deploys UAT on its own (CR-06). It keeps waiting while
   builders run, and builds sent-back cards itself once they've stopped.
 
-| Review tier | When | Model, effort | Depth |
+| Review tier | When | Model | Depth |
 |---|---|---|---|
-| light | Size XS/S, diff only in `web/` or docs | sonnet, medium | ACs + reading the diff |
-| standard | everything else | sonnet, medium | ACs + ponytail review |
-| full | Opus card, L/XL, or API, config, workflows, deploy, `.claude/` touched | opus, high | ACs + ponytail review |
+| light | Size XS/S, diff only in `web/` or docs | Opus / Astra | ACs + reading the diff |
+| standard | everything else | Opus / Astra | ACs + code review |
+| full | Opus or Astra card, L/XL, or API, config, workflows, deploy, `.claude/` touched | Opus / Astra | ACs + code review |
 
 Every tier runs `security-check` when its triggers match, and relies on CI instead of rebuilding
 locally. The smoke check and the deep whole-release review run once, in `ship-release`.
@@ -125,7 +125,7 @@ A worker stops when nothing is left, when you run `stop`, or after 30 steps (`lo
 whose step comes up twice in a row without progress is parked (`question` label and a comment) and
 the worker carries on with other cards.
 
-**Usage limit:** when a session hits Claude's limit, the loop waits until the reset time in the
+**Usage limit:** when a session hits a provider limit, the loop waits until the reset time in the
 message (15 minutes if it gives none) and picks up where it left off; `stop` still works while it
 waits. If a build ends early (limit or crash) with its card still In progress and claimed by that
 session, the loop releases the claim, so that card is the next one built.
@@ -137,7 +137,8 @@ bash .claude/scripts/run-loop.sh stop     # every worker stops after its current
 ```
 
 Moved a card to Ready by hand? Run `start` (or any of the four skills will). Logs: `.uat/loop/loop.log`
-and one file per session beside it. Headless sessions can only use the tools in `loop.allowedTools`
+and one file per session beside it. Codex also saves the event stream in a sibling `.jsonl`
+file. Claude sessions can only use the tools in `loop.allowedTools`
 (`.claude/story-stick.json`); anything else is denied, so a denied tool shows up in that session's
 log: add it there if it's safe.
 
@@ -180,6 +181,43 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 
 ## Models
 
+Claude remains the default. For Codex, install the Codex CLI on the Git Bash PATH,
+run `codex login` and check `codex login status`. Stop existing workers and wait for
+them to exit before switching providers. Both providers share locks and worktrees.
+
+```bash
+bash .claude/scripts/run-loop.sh --provider codex start
+bash .claude/scripts/run-loop.sh status
+bash .claude/scripts/run-loop.sh stop
+bash .claude/scripts/run-loop.sh start    # Claude
+```
+
+Use `STORY_STICK_PROVIDER=codex` as an alternative to the flag. Set
+`STORY_STICK_CODEX` to the executable path if needed. The CLI runs with workspace
+write access, network access and automatic approval review. Claude's tool allowlist
+is specific to Claude. Codex reads the repository skills directly and reviews the
+diff against the base REVIEW.md in place of Claude's Ponytail plugin.
+
+| Board selection | Claude builder | Codex builder |
+|---|---|---|
+| Haiku or Luna | Haiku | Luna (`gpt-6-luna`) |
+| Sonnet, Sol or unset | Sonnet | Sol (`gpt-6.2-sol`) |
+| Opus or Astra | Opus | Astra (`gpt-6.3-astra`) |
+
+Each claim writes and verifies the builder in **Model** before implementation.
+Batches use the strongest selection for every card. A rebuild records its new
+builder. A failed attempt can leave the attempted builder recorded. Review leaves
+Model alone. Review effort starts at low for XS/S, medium for M and high for L/XL
+or Opus/Astra. Sensitive paths raise effort one step up to high.
+
+Run both offline flow tests from the repository root with Git Bash, Python 3 and jq.
+Each test uses a disposable origin, fake board and simulated CLIs.
+
+```bash
+STORY_STICK_PROVIDER=claude bash .claude/scripts/run-loop.flow.test.sh
+STORY_STICK_PROVIDER=codex bash .claude/scripts/run-loop.flow.test.sh
+```
+
 `plan`, `create-story`, `defect` and `ship-release` set `model: opus` in frontmatter;
 `cut-release`, `revert-story`, `hotfix`, `update-requirements`: sonnet; `status`: haiku. `build` and
 `review` set no model or effort: the loop passes both (`build`: the card's **Model** field, effort by
@@ -194,7 +232,7 @@ not a forked subagent, because `security-check` starts subagents of its own.
 2. Board (project 1): add the **In UAT** column between In review and Done; add fields **Card type**
    (single select: Epic, Story, CR, Defect), **Release** (single select: one option per version, e.g.
    0.3.0, 0.4.0), **Agent** (single select: Back end, Front end), **Model** (single select: Sonnet,
-   Opus), **Claimed by** (text). Size exists (XS–XL).
+   Opus, Haiku, Sol, Astra, Luna), **Claimed by** (text). Size exists (XS–XL).
 3. Repo label `question`: `gh label create question --repo r0bduff/c1x --description "Waiting on Robert"`.
 4. Check `.claude/story-stick.json` matches the board's exact names.
 5. UAT access for agents: set `C1X_UAT_URL`, `C1X_UAT_CF_ACCESS_CLIENT_ID`,
