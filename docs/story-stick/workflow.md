@@ -2,8 +2,7 @@
 
 How C1X work moves from an idea to production, who does what, and which skill runs each part.
 It carries out C1X's own process (`docs/requirements/README.md`, `docs/requirements/releases/README.md`)
-on GitHub Issues, a GitHub Project board and release branches, with ideas borrowed from DevStride's
-delivery loop.
+on GitHub Issues, a GitHub Project board and release branches.
 
 **The short version:** you plan and approve. Every Ready card is built, reviewed and merged into the
 open release branch by agents, and lands in UAT on its own. You test as the release builds up, approve
@@ -103,7 +102,7 @@ session** using `claude -p` or `codex exec`.
 - **`build-1` … `build-N`** (`loop.builders`, default 2) build in parallel: a sent-back card
   (In progress, no `Claimed by`) first, then the first **Ready** card (not blocked, no `question`
   label) that no other worker holds. `/build` runs on the card's **Model** field, at effort medium
-  for an XS/S card, high otherwise.
+  for an XS/S card or an Opus card, high otherwise.
 - **`review`** reviews **In review** cards, one PR per reviewer at a time. It picks
   a tier per PR (below) and merges; each merge deploys UAT on its own (CR-06). It keeps waiting while
   builders run, and builds sent-back cards itself once they've stopped.
@@ -231,15 +230,21 @@ diff against the base REVIEW.md in place of Claude's Ponytail plugin.
 
 | Board selection | Claude builder | Codex builder |
 |---|---|---|
-| Haiku or Luna | Haiku | Luna (`gpt-6-luna`) |
-| Sonnet, Sol or unset | Sonnet | Sol (`gpt-6.2-sol`) |
-| Opus or Astra | Opus | Astra (`gpt-6.3-astra`) |
+| Haiku or Luna | Haiku (`claude-haiku-5-5`) | Luna (`gpt-6-luna`) |
+| Sonnet, Sol or unset | Sonnet (`claude-sonnet-5-6`) | Sol (`gpt-6.2-sol`) |
+| Opus or Astra | Opus (`claude-opus-5-6`) | Astra (`gpt-6.3-astra`) |
 
 Each claim writes and verifies the builder in **Model** before implementation.
 Batches use the strongest selection for every card. A rebuild records its new
 builder. A failed attempt can leave the attempted builder recorded. Review leaves
-Model alone. Review effort starts at low for XS/S, medium for M and high for L/XL
-or Opus/Astra. Sensitive paths raise effort one step up to high.
+Model alone.
+
+Opus never runs at high effort (Robert, 2026-12-21). Claude reviews run on Opus at low for XS/S and
+medium for everything else, including Opus/Astra cards and sensitive paths. Codex reviews run on
+Astra at low. Builds on Opus or Astra run at medium.
+
+The model ids are in `select_model` in `run-loop.sh`; change them there when a new model comes out.
+The 5.6 models need Claude Code 2.1.354 or later (`claude update`); the loop won't start on an older one.
 
 Run the offline flow tests from the repository root with Git Bash, Python 3 and jq.
 Each test uses a disposable origin, fake board and simulated CLIs.

@@ -90,6 +90,7 @@ EOF
 cat > "$S/claude" <<'EOF'
 #!/usr/bin/env bash
 [ "$1" = --help ] && exit 0   # the loop asks which flags this CLI knows; not a session
+[ "$1" = --version ] && { echo "${FAKE_CLI:-2.1.354} (Claude Code)"; exit 0; }
 prompt="$2"; echo "$*" >> "$FAKE_S/claude-calls"
 if [ -n "${FAKE_LIMIT_ONCE:-}" ] && [ ! -f "$FAKE_S/limited" ]; then   # stop mid-task, work half done
   touch "$FAKE_S/limited"; echo "half done" > half.txt
@@ -185,6 +186,14 @@ if [ "${STORY_STICK_PROVIDER:-}" = dual ]; then
   loop codex-build-1 || fail "expired pause"
   [ "$(B get 3 Model)" = Sol ] && [ "$(B get 3 Status)" = "In review" ] || fail "cooldown did not expire"
   ok "provider-wide cooldown expires and new work resumes"
+  # Nobody runs: start clears a killed worker's locks. Both reviewers are gone, so a builder with only
+  # an In review card left finishes instead of waiting for them forever.
+  mkdir .uat/loop/pick.lock .uat/loop/merge.lock
+  STORY_STICK_MAX_STEPS=0 bash .claude/scripts/run-loop.sh --provider dual start >/dev/null
+  [ ! -e .uat/loop/pick.lock ] && [ ! -e .uat/loop/merge.lock ] || fail "stale locks survived start"
+  for i in {1..30}; do [ "$(grep -c 'reached 0 steps' .uat/loop/loop.log)" = 8 ] && break; sleep 1; done
+  timeout 60 bash .claude/scripts/run-loop.sh worker claude-build-1 >> "$S/out" 2>&1 || fail "builder waits with no reviewer left"
+  ok "start clears stale locks; a builder doesn't wait for reviewers that are gone"
   exit 0
 fi
 
@@ -284,4 +293,11 @@ before="$(wc -l < "$S/claude-calls")"
 FAKE_STALE_MODEL=8 STORY_STICK_MAX_STEPS=1 loop build-1 && fail "stale model did not stop worker"
 [ -z "$(B get 8 'Claimed by')" ] && [ "$before" = "$(wc -l < "$S/claude-calls")" ] || fail "unverified build started or held claim"
 ok "unverified Model releases the claim before invoking the builder"
+if [ "$normal" = Sonnet ]; then
+  FAKE_CLI=2.1.200 loop build-1 && fail "an old CLI was allowed to run"
+  grep -q "older than 2.1.354" "$S/out" || fail "no message about the old CLI"
+  grep -q -- '--model claude-sonnet-5-6' "$S/claude-calls" && grep -q -- '--model claude-opus-5-6' "$S/claude-calls" || fail "expected the 5.6 models"
+  grep -- '--model claude-opus' "$S/claude-calls" | grep -qE -- '--effort (high|xhigh|max)' && fail "Opus ran above medium"
+  ok "sessions run on the 5.6 models, Opus never above medium, and an old CLI is refused"
+fi
 echo "all flow checks passed"

@@ -36,3 +36,25 @@ gh() { echo merged; }
 check "behind PR needs catch-up" "$(state='abc behind' merge_checked 1 abc || echo blocked)" blocked
 check "different head needs fresh checks" "$(state='def clean' merge_checked 1 abc || echo blocked)" blocked
 check "unchanged clean head merges" "$(state='abc clean' merge_checked 1 abc && echo yes)" yes
+
+# Review effort: Opus never above medium, Codex reviews always low.
+eval "$(sed -n '/^review_effort() {/,/^}/p; /^reset_in() {/,/^}/p' "$1")"
+FULL_PATHS='^src/Plans\.Api/'; BOARD=(size_board)
+size_board() { echo "$size"; }
+model_for() { echo "$built"; }
+gh() { echo "$file"; }
+effort() { size="$1" built="$2" file="$3" PROVIDER="$4" review_effort 1 2; }
+check "S card is low" "$(effort S sonnet web/a.ts claude)" low
+check "S card touching the API is medium" "$(effort S sonnet src/Plans.Api/a.cs claude)" medium
+check "XL card is medium" "$(effort XL sonnet src/Plans.Api/a.cs claude)" medium
+check "card built on Opus is medium" "$(effort L opus web/a.ts claude)" medium
+check "Codex review is low" "$(effort XL opus src/Plans.Api/a.cs codex)" low
+
+# Codex's limit messages name the reset time; without it the loop retries every 15 minutes and gives up.
+LIMIT_WAIT=900; LIMIT_SLACK=0; log="$STATE/limit.log"
+trap 'rm -rf "$STATE"' EXIT
+waits() { echo "You’ve hit your usage limit. Upgrade to Pro, visit https://x to purchase more credits or try again at $1." > "$log"; reset_in "$log"; }
+near() { local got; got="$(waits "$1")"; [ "$got" -gt $(($2 - 90)) ] && [ "$got" -le "$2" ] && echo yes || echo "$got"; }
+check "Codex reset later today or tomorrow" "$(near "$(date -d '+2 hours' '+%-I:%M %p')" 7200)" yes
+check "Codex reset on another day" "$(near "$(LC_ALL=C date -d '+3 days' '+%b %-dth, %Y %-I:%M %p')" 259200)" yes
+check "no reset time falls back" "$(waits soon)" 900

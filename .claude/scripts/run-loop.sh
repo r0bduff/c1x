@@ -62,6 +62,7 @@ if [ -n "${STORY_STICK_BOARD:-}" ]; then read -ra BOARD <<< "$STORY_STICK_BOARD"
 # The installer puts claude in ~/.local/bin; a shell started before that was on PATH won't see it.
 [[ -z "${STORY_STICK_CLAUDE:-}" ]] && ! command -v claude >/dev/null 2>&1 && [[ -x "$HOME/.local/bin/claude" || -x "$HOME/.local/bin/claude.exe" ]]   && PATH="$HOME/.local/bin:$PATH"
 read -ra CLAUDE <<< "${STORY_STICK_CLAUDE:-claude}"
+CLAUDE_MIN=2.1.354   # first version that supports the models in select_model
 # Keep the folder, OS and git status out of the system prompt so sessions share one cached prefix.
 # Older CLIs don't know the flag, so it is only passed when `claude --help` lists it.
 CACHE_FLAGS=(); [ "$PROVIDER" = claude ] && "${CLAUDE[@]}" --help 2>/dev/null | grep -q -- --exclude-dynamic-system-prompt-sections && CACHE_FLAGS=(--exclude-dynamic-system-prompt-sections)
@@ -84,7 +85,7 @@ PY
 
 MAX="${STORY_STICK_MAX_STEPS:-$(cfg loop.maxSteps 30)}"
 BUILDERS="${STORY_STICK_BUILDERS:-$(cfg loop.builders 2)}"
-# Diffs touching these always get the full review (opus, high). Security-check triggers are still
+# Diffs touching these always get the full review. Security-check triggers are still
 # judged by review-code on every tier; this only picks the model, effort and review depth.
 FULL_PATHS='^src/Plans\.Api/|Program\.cs$|appsettings|^\.github/|^deploy/|^\.claude/|Dockerfile|docker-compose'
 IN_PROGRESS="$(cfg statuses.inProgress "In progress")"
@@ -189,7 +190,10 @@ select_model() {
     codex:opus)   MODEL_ID=gpt-6.3-astra; MODEL_LABEL=Astra ;;
     codex:sonnet) MODEL_ID=gpt-6.2-sol; MODEL_LABEL=Sol ;;
     codex:haiku)  MODEL_ID=gpt-6-luna; MODEL_LABEL=Luna ;;
-    claude:*) MODEL_ID="$1"; MODEL_LABEL="${1^}" ;;
+    # Full ids, not the opus/sonnet aliases: an older CLI resolves those to an older model without a word.
+    claude:opus)   MODEL_ID=claude-opus-5-6; MODEL_LABEL=Opus ;;
+    claude:sonnet) MODEL_ID=claude-sonnet-5-6; MODEL_LABEL=Sonnet ;;
+    claude:haiku)  MODEL_ID=claude-haiku-5-5; MODEL_LABEL=Haiku ;;
   esac
 }
 
@@ -212,17 +216,14 @@ review_tier() {  # review_tier <card> <pr>
   esac
 }
 
-# Review effort by size (Robert, 2026-12-15): XS/S low, M medium, L/XL and cards built on Opus high.
-# A diff touching FULL_PATHS (API, config, deploy, .claude) goes one step up: low->medium, medium->high.
+# Review effort (Robert, 2026-12-21): Opus never runs at high. XS/S is low; M and up, cards built on the
+# strong model and diffs touching FULL_PATHS (API, config, deploy, .claude) are medium.
+# Every Codex review runs Astra at low.
 review_effort() {  # review_effort <card> <pr>
-  local size e
-  size="$("${BOARD[@]}" get "$1" Size | tr '[:lower:]' '[:upper:]')"
-  case "$size" in XS|S) e=low ;; M) e=medium ;; *) e=high ;; esac
-  [ "$(model_for "$1")" = opus ] && e=high
-  if [ -n "$2" ] && gh pr diff "$2" --name-only | grep -qE "$FULL_PATHS"; then
-    case "$e" in low) e=medium ;; medium) e=high ;; esac
-  fi
-  echo "$e"
+  if [ "$PROVIDER" = codex ]; then echo low; return; fi
+  [ "$(model_for "$1")" = opus ] && { echo medium; return; }
+  if [ -n "$2" ] && gh pr diff "$2" --name-only | grep -qE "$FULL_PATHS"; then echo medium; return; fi
+  case "$("${BOARD[@]}" get "$1" Size | tr '[:lower:]' '[:upper:]')" in XS|S) echo low ;; *) echo medium ;; esac
 }
 
 sent_back() {  # sent_back <version> <questions> <held>: In progress, unclaimed or claimed by the loop
@@ -303,9 +304,12 @@ next_step() {
   for n in $free; do echo "build $(batch_of "$n" "$free")"; return; done
   if [ "$MODE" = dual ]; then
     if [ -n "$busy" ]; then echo wait; return; fi
-    for n in $("${BOARD[@]}" list inReview "$version"); do
-      in_list "$n" "$questions" || { echo wait; return; }
-    done
+    # A review can send its card back, so wait for it, but only while a reviewer is left to do it.
+    if alive "$(worker_pid claude-review)" || alive "$(worker_pid codex-review)"; then
+      for n in $("${BOARD[@]}" list inReview "$version"); do
+        in_list "$n" "$questions" || { echo wait; return; }
+      done
+    fi
   fi
   echo idle
 }
@@ -332,10 +336,11 @@ hit_limit() { tail -n 5 "$1" 2>/dev/null | grep -qiE "^(error: )?(claude ai usag
 reset_in() {  # reset_in <log>: seconds to wait before trying again
   local text now t
   text="$(tail -n 5 "$1" 2>/dev/null || true)"; now="$(date +%s)"
-  # "Claude AI usage limit reached|<epoch>", or "... resets 12:50pm (America/Chicago)" (local time).
+  # "Claude AI usage limit reached|<epoch>", "... resets 12:50pm (America/Chicago)", or Codex's
+  # "... try again at 5:39 PM" / "... try again at Dec 24th, 2026 5:39 PM" (local time).
   t="$(grep -oE '\|[0-9]{10}' <<< "$text" | tail -n 1 | tr -d '|' || true)"
   if [ -z "$t" ]; then
-    t="$(grep -oiE 'resets? (at )?[0-9]{1,2}(:[0-9]{2})? ?[ap]m' <<< "$text" | tail -n 1 | sed -E 's/^[Rr]esets? (at )?//' || true)"
+    t="$(grep -oiE '(resets?|try again) (at )?([a-z]{3} [0-9]{1,2}[a-z]{2}, [0-9]{4} )?[0-9]{1,2}(:[0-9]{2})? ?[ap]m' <<< "$text" | tail -n 1 | sed -E 's/^([Rr]esets?|[Tt]ry again) (at )?//; s/([0-9])[a-z]{2},/\1,/' || true)"
     [ -n "$t" ] && t="$(date -d "$t" +%s 2>/dev/null || true)"
     # "resets 3am" said at 11pm means tomorrow's 3am, not this morning's.
     [ -n "$t" ] && [ "$t" -le "$now" ] && [ $(( now - t )) -gt 300 ] && t=$(( t + 86400 ))
@@ -578,6 +583,7 @@ run_session() {
     fi
     return 0
   fi
+  select_model "$3"
   # The 5-hour limit stops a session mid-task. The loop keeps the card, the worktree and the session
   # as they are, waits for the reset, and resumes that same session (claude --resume) so it carries
   # on where it stopped instead of a new session starting over. LIMIT_LOG stays set only when `stop`
@@ -586,13 +592,13 @@ run_session() {
   local extra=(); [ -n "${6:-}" ] && extra=(--append-system-prompt "$6")
   while :; do
     stamp="$(date +%Y%m%d-%H%M%S)"; log="$STATE/$stamp-$1-$2.log"; agent="loop-$stamp-$1-$2"; LIMIT_LOG=""
-    say "$1 #$2 on $3, effort $4${sid:+, resuming session $sid} (log: $log)"
+    say "$1 #$2 on $MODEL_ID, effort $4${sid:+, resuming session $sid} (log: $log)"
     local resume=(); [ -n "$sid" ] && resume=(--resume "$sid")
     # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
     # reaches claude.exe. Only the /review-code prompt starts with a slash; "*" would also reach every
     # command the session runs (git, node, dotnet) and stop Git Bash converting their /c/... paths.
     ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/review-code" \
-        "${CLAUDE[@]}" -p "$prompt" ${resume[@]+"${resume[@]}"} ${extra[@]+"${extra[@]}"} --model "$3" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
+        "${CLAUDE[@]}" -p "$prompt" ${resume[@]+"${resume[@]}"} ${extra[@]+"${extra[@]}"} --model "$MODEL_ID" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
         ${CACHE_FLAGS[@]+"${CACHE_FLAGS[@]}"} --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$1 #$2: session ended with exit $? (see its log)"
     log_usage "$log" "$1" "$2" "$3/$4"
     hit_limit "$log" || return 0
@@ -624,6 +630,7 @@ run_build() {  # run_build "<cards>" <version>
     case "$requested:$model" in opus:*|sonnet:haiku) model="$requested" ;; esac
     case "$("${BOARD[@]}" get "$c" Size | tr '[:lower:]' '[:upper:]')" in XS|S) ;; *) effort=high ;; esac
   done
+  [ "$model" = opus ] && effort=medium   # the strong model never runs at high (Robert, 2026-12-21)
   select_model "$model"
   for c in $cards; do
     "${BOARD[@]}" set "$c" "Claimed by" "loop-$WORKER" >/dev/null || { unclaim "$claimed"; return 1; }
@@ -759,6 +766,10 @@ loop() {  # loop <worker>
   elif ! command -v "${CLAUDE[0]}" >/dev/null 2>&1; then
     say "can't find the Claude Code CLI ('${CLAUDE[0]}'). Install it (see docs/story-stick/workflow.md, One-time setup), open a new terminal, and start the loop again."
     return 1
+  elif ! printf '%s\n' "$CLAUDE_MIN" "$("${CLAUDE[@]}" --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+){2}' | head -n 1)" | sort -VC; then
+    # An older CLI fails every session, and the loop would park every card for it.
+    say "Claude Code is older than $CLAUDE_MIN, which the 5.6 models need. Run 'claude update', then start the loop again."
+    return 1
   fi
   lock
   local steps=0 last="" repeats=0 version step first taken c deferred="" current busy
@@ -789,7 +800,7 @@ loop() {  # loop <worker>
       repeats=0
     fi
     # Pick under a lock: two builders can choose the same card in the same second (sent-back or Ready).
-    # shortcut: a worker killed while holding pick.lock leaves it behind; delete $STATE/pick.lock by hand.
+    # shortcut: a worker killed while holding pick.lock leaves it behind; `start` clears it once no worker runs.
     until mkdir "$STATE/pick.lock" 2>/dev/null; do
       [ ! -f "$STATE/stop" ] || return 0
       sleep 1
@@ -834,13 +845,14 @@ case "${1:-}" in
   run) rm -f "$STATE/stop"; loop "${2:-review}" ;;
   worker) loop "$2" ;;   # what start launches; unlike run, it doesn't clear a pending stop
   start)
-    roster="$(workers)"
+    roster="$(workers)" running=""
     for d in "$STATE"/*/; do
-      w="$(basename "$d")"
-      if alive "$(worker_pid "$w")" && ! in_list "$w" "$roster"; then
-        echo "Stop $w before switching worker configurations." >&2; exit 1
-      fi
+      w="$(basename "$d")"; alive "$(worker_pid "$w")" || continue
+      running=1
+      in_list "$w" "$roster" || { echo "Stop $w before switching worker configurations." >&2; exit 1; }
     done
+    # Nobody runs, so a lock left here belongs to a killed worker and would block every pick or merge.
+    [ -n "$running" ] || rmdir "$STATE/pick.lock" "$STATE/merge.lock" 2>/dev/null || true
     rm -f "$STATE/stop"
     for w in $roster; do
       alive "$(worker_pid "$w")" && { echo "$w already running"; continue; }
