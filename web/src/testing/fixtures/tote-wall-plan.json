@@ -385,5 +385,95 @@
         "rows": "5"
       }
     }
+  ],
+  "wallHung": false,
+  "shortName": "tote wall",
+  "tools": [
+    {
+      "name": "Saw for crosscuts",
+      "use": "Miter saw for the uprights, stringers, rails and braces.",
+      "needed": "required",
+      "cheaper": "A circular saw and a speed square will do the same job."
+    },
+    {
+      "name": "Saw for ripping",
+      "use": "Table saw with a fence and a push stick to rip the rails.",
+      "needed": "helpful",
+      "cheaper": "Use a circular saw with a rip guide or turn off Rip rails and use whole 2x4s."
+    },
+    {
+      "name": "Drill and driver",
+      "use": "Impact driver for the construction screws, drill for any pilot holes.",
+      "needed": "required",
+      "cheaper": "One drill/driver does both, just slower."
+    },
+    {
+      "name": "Measure and mark",
+      "use": "Tape measure, speed square and a pencil to mark the rail heights.",
+      "needed": "required"
+    },
+    {
+      "name": "Clamps",
+      "use": "Two clamps to gang the uprights while you transfer marks.",
+      "needed": "helpful",
+      "cheaper": "Tape the uprights edge to edge."
+    },
+    {
+      "name": "Level",
+      "use": "A 4 ft level to set the rack level side to side and front to back.",
+      "needed": "required",
+      "cheaper": "Use a 2 ft level and check in two spots."
+    },
+    {
+      "name": "Stud finder",
+      "use": "Find every stud along the top stringer when screwing the rack to the wall.",
+      "needed": "helpful",
+      "cheaper": "Borrow a stud finder for the wall-mounted build."
+    },
+    {
+      "name": "Safety",
+      "use": "Safety glasses and hearing protection for every cut.",
+      "needed": "required"
+    }
+  ],
+  "finishing": [
+    {
+      "title": "Leave it bare.",
+      "text": "It\u0027s a storage rack, and the totes do the work."
+    },
+    {
+      "title": "Smooth the edges.",
+      "text": "Knock off sharp edges and splinters on the front uprights with sandpaper, where hands and totes rub."
+    },
+    {
+      "title": "Painting or sealing?",
+      "text": "Let pressure-treated lumber dry out first, and do it before the totes go in."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which totes fit?",
+      "answer": "The plan is drawn around a measured Greenmade 27 gal tote. The others in the list use store-listing sizes, so measure yours before you cut. For a different tote with a wide enough lip, pick Custom and type its sizes, and the rails move to suit it."
+    },
+    {
+      "question": "Where should heavy totes go?",
+      "answer": "Each tote hangs by its lip on two rails, and each rail is held by four 2 1/2 in construction screws. Keep the heavy totes on the bottom rows and light ones up top."
+    },
+    {
+      "question": "Do I need to anchor it to the wall?",
+      "answer": "Free-standing is the default: diagonal bracing across the back stops it racking side to side. If the size controls warn that it could tip, screw it to the wall. Where kids climb on things, screw it to the wall at any size."
+    },
+    {
+      "question": "What wood should I use?",
+      "answer": "Standard 2x4s. Pick the straightest boards in the stack, and boards with few knots for the rails. Use pressure-treated boards for the two bottom stringers if the rack stands on concrete."
+    },
+    {
+      "question": "Can I make it roll?",
+      "answer": "Casters raise a tall, loaded rack and let it shift, and the plan\u0027s tip check doesn\u0027t cover that. If it has to move, unload it and walk it with a helper."
+    },
+    {
+      "question": "How do I change the size later?",
+      "answer": "Open your saved link: every setting is in it. Change bays or rows and every list updates. Adding bays later means new, longer stringers. Adding rows means new, taller uprights."
+    }
   ]
 }

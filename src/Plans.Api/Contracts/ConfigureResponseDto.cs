@@ -87,6 +87,14 @@ public sealed record ConfigureResponseDto
     /// <summary>Slides for moving parts. Empty when none are declared or the result is invalid.</summary>
     public IReadOnlyList<SlideDto> Slides { get; init; } = [];
 
+    /// <summary>Plan-supplied facts for At a glance, which can depend on the configured inputs.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<GlanceFactDto>? Glance { get; init; }
+
+    /// <summary>One sentence per letter or group of letters, in build order.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AssemblyNoteDto>? Assembly { get; init; }
+
     /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
     public static ConfigureResponseDto From(ConfigureResult result, StoresOptions stores)
     {
@@ -114,6 +122,10 @@ public sealed record ConfigureResponseDto
             BoardLayout = result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
             BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
             Shopping = result.Shopping is { } shopping ? ShoppingDto.From(shopping, stores) : null,
+            Glance = model is { Glance.Count: > 0 }
+                ? [.. model.Glance.Select(f => new GlanceFactDto(f.Key, f.Value) { Note = f.Note })] : null,
+            Assembly = model is { Assembly.Count: > 0 }
+                ? [.. model.Assembly.Select(n => new AssemblyNoteDto(n.Letters, n.Text))] : null,
         };
     }
 }
@@ -351,11 +363,14 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
 
     public IReadOnlyList<string> WorksOn { get; init; } = [];
 
+    /// <summary>Whether this step fastens a wall-hung build to the wall. Defaults to false.</summary>
+    public bool Anchor { get; init; }
+
     public static AssemblyStepDto From(AssemblyStep step) =>
         new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
         {
             Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
-            People = step.People, WorksOn = step.WorksOn,
+            People = step.People, WorksOn = step.WorksOn, Anchor = step.Anchor,
         };
 }
 
@@ -380,6 +395,7 @@ public abstract record SummaryValueDto
         {
             Key = single.Key, Label = single.Label, IsHeadline = single.IsHeadline,
             Value = single.Value, Unit = single.Unit, Text = DisplayText.For(single.Value, single.Unit),
+            ShowInHolds = single.ShowInHolds,
         },
         TableSummaryValue table => new TableSummaryValueDto
         {
@@ -396,6 +412,10 @@ public sealed record SingleSummaryValueDto : SummaryValueDto
 {
     public required decimal Value { get; init; }
     public required SummaryUnit Unit { get; init; }
+
+    /// <summary>Include this number in the Holds cell.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ShowInHolds { get; init; }
 
     [Description(DisplayText.SummaryTextDescription)]
     public required string Text { get; init; }

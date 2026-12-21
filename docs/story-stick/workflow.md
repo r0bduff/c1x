@@ -102,8 +102,8 @@ session** using `claude -p` or `codex exec`.
 - **`build-1` … `build-N`** (`loop.builders`, default 2) build in parallel: a sent-back card
   (In progress, no `Claimed by`) first, then the first **Ready** card (not blocked, no `question`
   label) that no other worker holds. `/build` runs on the card's **Model** field, at effort medium
-  for an XS/S card, high otherwise.
-- **`review`** (one) reviews every **In review** card, one at a time, so merges never race. It picks
+  for an XS/S card or an Opus card, high otherwise.
+- **`review`** reviews **In review** cards, one PR per reviewer at a time. It picks
   a tier per PR (below) and merges; each merge deploys UAT on its own (CR-06). It keeps waiting while
   builders run, and builds sent-back cards itself once they've stopped.
 
@@ -125,7 +125,7 @@ A worker stops when nothing is left, when you run `stop`, or after 30 steps (`lo
 whose step comes up twice in a row without progress is parked (`question` label and a comment) and
 the worker carries on with other cards.
 
-**Usage limit:** when a session hits a provider limit, the loop waits until the reset time in the
+**Single-provider usage limit:** when a session hits a provider limit, the loop waits until the reset time in the
 message (15 minutes if it gives none) and picks up where it left off; `stop` still works while it
 waits. If a build ends early (limit or crash) with its card still In progress and claimed by that
 session, the loop releases the claim, so that card is the next one built.
@@ -181,6 +181,36 @@ Workflows are what you run (or the loop runs). Step skills are single-job pieces
 
 ## Models
 
+### Dual mode
+
+Run both CLIs from the same checkout. Stop existing workers and check status before changing modes.
+
+```bash
+bash .claude/scripts/run-loop.sh --provider dual start
+bash .claude/scripts/run-loop.sh status
+bash .claude/scripts/run-loop.sh stop
+```
+
+Dual mode starts `claude-build-1`, `codex-build-1`, `claude-review` and `codex-review`.
+Set `loop.dualBuildersPerProvider` in `.claude/story-stick.json` to change the number of builders
+per provider. Each worker uses its own worktree. Leave `STORY_STICK_WORKTREE` unset.
+Use one checkout for the controller because reservations and merge locks are local.
+
+Opus looks first for Sol, Astra or Luna builds. Astra looks first for Sonnet, Opus or Haiku
+builds. If only same-provider work is available, an idle peer gets a short chance to claim
+it. Either reviewer can take the work when the other is busy or paused. A reservation covers
+every card on the PR. Reviews and CI can overlap. The loop checks the PR head and mergeability
+again under a shared lock before each merge. If the release advanced, the loop catches up
+and checks CI again outside the lock.
+
+When a CLI reports a usage limit, its workers pause new work until reset. In-flight work can
+finish. The other provider can take an interrupted review or rebuild the card. It starts a fresh
+session from committed work. Uncommitted edits are saved in a named Git stash for inspection,
+and the new session does not automatically apply them. If both providers pause, each retries
+after its own deadline. The fallback wait is 15 minutes when no reset time can be read.
+
+### Provider selection
+
 Claude remains the default. For Codex, install the Codex CLI on the Git Bash PATH,
 run `codex login` and check `codex login status`. Stop existing workers and wait for
 them to exit before switching providers. Both providers share locks and worktrees.
@@ -200,22 +230,29 @@ diff against the base REVIEW.md in place of Claude's Ponytail plugin.
 
 | Board selection | Claude builder | Codex builder |
 |---|---|---|
-| Haiku or Luna | Haiku | Luna (`gpt-6-luna`) |
-| Sonnet, Sol or unset | Sonnet | Sol (`gpt-6.2-sol`) |
-| Opus or Astra | Opus | Astra (`gpt-6.3-astra`) |
+| Haiku or Luna | Haiku (`claude-haiku-5-5`) | Luna (`gpt-6-luna`) |
+| Sonnet, Sol or unset | Sonnet (`claude-sonnet-5-6`) | Sol (`gpt-6.2-sol`) |
+| Opus or Astra | Opus (`claude-opus-5-6`) | Astra (`gpt-6.3-astra`) |
 
 Each claim writes and verifies the builder in **Model** before implementation.
 Batches use the strongest selection for every card. A rebuild records its new
 builder. A failed attempt can leave the attempted builder recorded. Review leaves
-Model alone. Review effort starts at low for XS/S, medium for M and high for L/XL
-or Opus/Astra. Sensitive paths raise effort one step up to high.
+Model alone.
 
-Run both offline flow tests from the repository root with Git Bash, Python 3 and jq.
+Opus never runs at high effort (Robert, 2026-12-21). Claude reviews run on Opus at low for XS/S and
+medium for everything else, including Opus/Astra cards and sensitive paths. Codex reviews run on
+Astra at low. Builds on Opus or Astra run at medium.
+
+The model ids are in `select_model` in `run-loop.sh`; change them there when a new model comes out.
+The 5.6 models need Claude Code 2.1.354 or later (`claude update`); the loop won't start on an older one.
+
+Run the offline flow tests from the repository root with Git Bash, Python 3 and jq.
 Each test uses a disposable origin, fake board and simulated CLIs.
 
 ```bash
 STORY_STICK_PROVIDER=claude bash .claude/scripts/run-loop.flow.test.sh
 STORY_STICK_PROVIDER=codex bash .claude/scripts/run-loop.flow.test.sh
+STORY_STICK_PROVIDER=dual bash .claude/scripts/run-loop.flow.test.sh
 ```
 
 `plan`, `create-story`, `defect` and `ship-release` set `model: opus` in frontmatter;

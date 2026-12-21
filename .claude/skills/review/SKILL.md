@@ -23,9 +23,9 @@ The loop picks the tier, model and effort before the session starts (`review_tie
 
 | Tier | When | Model, effort | Code review |
 |---|---|---|---|
-| `light` | Size XS/S, diff only in `web/` or docs | sonnet, medium | none: read the diff yourself |
-| `standard` | everything else | sonnet, medium | ponytail review subagent |
-| `full` | Opus card, Size L/XL, or `src/Plans.Api/`, config, workflows, deploy, `.claude/` touched | opus, high | ponytail review subagent |
+| `light` | Size XS/S, diff only in `web/` or docs | Opus, low | none: read the diff yourself |
+| `standard` | everything else | Opus, low (XS/S) or medium | ponytail review subagent |
+| `full` | Opus card, Size L/XL, or `src/Plans.Api/`, config, workflows, deploy, `.claude/` touched | Opus, medium | ponytail review subagent |
 
 Every tier checks the acceptance criteria, and `security-check` still runs whenever review-code's
 triggers match. No tier builds locally, deploys or smoke-checks: CI proves the build, each merge

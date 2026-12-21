@@ -17,6 +17,9 @@ public static class RuleCodes
 
     /// <summary>The build is tall for its base and isn't anchored. A warning.</summary>
     public const string TipRisk = "TIP_RISK";
+
+    /// <summary>The build crosses fewer than two usable stud centres. A blocking error.</summary>
+    public const string StudsTooFew = "STUDS_TOO_FEW";
 }
 
 /// <summary>

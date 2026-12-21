@@ -123,11 +123,19 @@ test('CR16_AC5 Home: the sway holds still while the build plays and carries on a
   const playing = await spread(1.5);
   await skip(page).click();
   await page.waitForTimeout(500);
-  const after = await spread(9); // the sway turns at 0.5 rad/s, so this passes its peak and the swing back; a slow frame rate only shortens it
 
   // A phone's model is small, so the sway moves a part only a few pixels there; held still it moves under one.
   expect(playing).toBeLessThan(1.5);
-  expect(after).toBeGreaterThan(2);
+
+  // Software WebGL advances the sway more slowly when frames are delayed. Keep sampling until it moves far enough.
+  let min = Infinity;
+  let max = -Infinity;
+  await expect.poll(async () => {
+    const { x } = await where(canvas, PART);
+    min = Math.min(min, x);
+    max = Math.max(max, x);
+    return max - min;
+  }, { timeout: 30_000, intervals: [250] }).toBeGreaterThan(2);
 });
 
 test('CR16_AC7 AC9 Home: with reduced motion the button shows the finished model and the line, and nothing plays', async ({ page }) => {

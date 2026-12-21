@@ -61,6 +61,12 @@ public sealed record PlanIdentity
 
     public const int MaxSummaryLength = 140;
 
+    /// <summary>True when the build hangs from the wall (CR-32).</summary>
+    public bool WallHung { get; init; }
+
+    public const string WallHungNotice =
+        "Check that your wall, studs and fasteners can hold this build and everything you put on it. C1X doesn't rate or promise how much any build holds.";
+
     public required PlanArea Area { get; init; }
 
     /// <summary>Whole US dollars, 1 to <see cref="MaxPrice"/>; null for a free plan, required for a paid one (CR-24).</summary>

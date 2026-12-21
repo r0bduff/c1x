@@ -22,6 +22,53 @@ public class OpenApiTests
         schema.TryGetProperty("required", out var required) ? [.. required.EnumerateArray().Select(r => r.GetString()!)] : [];
 
     [Fact]
+    public async Task CR32_AC10_OpenApiDescribesTheWallHungFields()
+    {
+        var document = await Document();
+        var steps = Schema(document, "AssemblyStepDto").GetProperty("properties");
+        var detail = Schema(document, "PlanDetailDto");
+
+        Assert.Equal("boolean", steps.GetProperty("anchor").Str("type"));
+        Assert.Equal("boolean", detail.GetProperty("properties").GetProperty("wallHung").Str("type"));
+        var notice = detail.GetProperty("properties").GetProperty("wallHungNotice");
+        Assert.Contains("string", notice.GetProperty("type").GetRawText());
+        Assert.DoesNotContain("wallHungNotice", Required(detail));
+    }
+
+    [Fact]
+    public async Task CR27_AC4_OpenApiDescribesOptionalPlanContent()
+    {
+        var document = await Document();
+        var detail = Schema(document, "PlanDetailDto");
+        var configure = Schema(document, "ConfigureResponseDto");
+        Assert.Contains(detail.GetProperty("properties").GetProperty("shortName").Items("type"), t => t.GetString() == "string");
+        Assert.DoesNotContain("shortName", Required(detail));
+
+        AssertOptionalList(detail, "tools", "PlanToolDto");
+        AssertOptionalList(detail, "finishing", "FinishingNoteDto");
+        AssertOptionalList(detail, "questions", "PlanQuestionDto");
+        AssertOptionalList(configure, "glance", "GlanceFactDto");
+        AssertOptionalList(configure, "assembly", "AssemblyNoteDto");
+
+        Assert.Equal(["name", "use", "needed"], Required(Schema(document, "PlanToolDto")));
+        Assert.Equal(["required", "helpful"], Schema(document, "ToolNeed").Items("enum").Select(n => n.GetString()));
+        Assert.Equal(["title", "text"], Required(Schema(document, "FinishingNoteDto")));
+        Assert.Equal(["question", "answer"], Required(Schema(document, "PlanQuestionDto")));
+        Assert.Equal(["key", "value"], Required(Schema(document, "GlanceFactDto")));
+        Assert.Equal(["letters", "text"], Required(Schema(document, "AssemblyNoteDto")));
+
+        var single = Schema(document, "SummaryValueDtoSingleSummaryValueDto");
+        Assert.Equal("boolean", single.GetProperty("properties").GetProperty("showInHolds").Str("type"));
+        Assert.DoesNotContain("showInHolds", Required(single));
+
+        static void AssertOptionalList(JsonElement parent, string name, string item)
+        {
+            Assert.DoesNotContain(name, Required(parent));
+            Assert.Equal(item, RefName(parent.GetProperty("properties").GetProperty(name).GetProperty("items")));
+        }
+    }
+
+    [Fact]
     public async Task ST08_AC8_HasTheThreePathsAndTheConfigureResponseSchema()
     {
         var document = await Document();

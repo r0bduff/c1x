@@ -183,6 +183,24 @@
         ],
         "type": "string"
       },
+      "AssemblyNoteDto": {
+        "required": [
+          "letters",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "letters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "AssemblyStepDto": {
         "required": [
           "number",
@@ -248,6 +266,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "anchor": {
+            "type": "boolean"
           }
         }
       },
@@ -737,6 +758,24 @@
             "items": {
               "$ref": "#/components/schemas/SlideDto"
             }
+          },
+          "glance": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GlanceFactDto"
+            }
+          },
+          "assembly": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AssemblyNoteDto"
+            }
           }
         }
       },
@@ -918,6 +957,42 @@
           },
           "v": {
             "$ref": "#/components/schemas/Axis"
+          }
+        }
+      },
+      "FinishingNoteDto": {
+        "required": [
+          "title",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "GlanceFactDto": {
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1714,6 +1789,63 @@
             "items": {
               "$ref": "#/components/schemas/CommonSizeDto"
             }
+          },
+          "wallHung": {
+            "type": "boolean"
+          },
+          "wallHungNotice": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "shortName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tools": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlanToolDto"
+            }
+          },
+          "finishing": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FinishingNoteDto"
+            }
+          },
+          "questions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlanQuestionDto"
+            }
+          }
+        }
+      },
+      "PlanQuestionDto": {
+        "required": [
+          "question",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
           }
         }
       },
@@ -1809,6 +1941,31 @@
           },
           "released": {
             "type": "boolean"
+          }
+        }
+      },
+      "PlanToolDto": {
+        "required": [
+          "name",
+          "use",
+          "needed"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "use": {
+            "type": "string"
+          },
+          "needed": {
+            "$ref": "#/components/schemas/ToolNeed"
+          },
+          "cheaper": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2287,6 +2444,9 @@
           "unit": {
             "$ref": "#/components/schemas/SummaryUnit"
           },
+          "showInHolds": {
+            "type": "boolean"
+          },
           "text": {
             "type": "string",
             "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft)."
@@ -2343,6 +2503,13 @@
             "type": "boolean"
           }
         }
+      },
+      "ToolNeed": {
+        "enum": [
+          "required",
+          "helpful"
+        ],
+        "type": "string"
       },
       "ToteOptionDto": {
         "required": [
