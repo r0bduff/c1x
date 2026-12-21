@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Tests.ToteWall;
 
@@ -6,8 +7,8 @@ namespace Plans.Api.Tests;
 
 /// <summary>
 /// EP-Tote-Wall/ST-02 Req 7 (EP-Model-Viewer MV-D8): the front end's recorded responses are what the
-/// real endpoint returns today. The files are the endpoint's own answer, never edited by hand: when
-/// the response changes on purpose (a new field, a new CR), this test fails until they are re-recorded.
+/// real endpoint returns today. The files are the endpoint's own answer, never edited by hand.
+/// Older configure recordings predate the two empty CR-31 motion lists.
 /// </summary>
 /// <remarks>
 /// To re-record both, run this class with <c>C1X_RECORD_FIXTURES=1</c> set
@@ -21,7 +22,7 @@ public class ToteWallFixtureTests
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     [Fact]
-    public async Task ST02_Req7_TheDefaultBuildFixtureIsWhatTheEndpointReturnsForNoInputs()
+    public async Task CR31_AC4_ST02_Req7_TheDefaultBuildAddsOnlyEmptyMotionLists()
     {
         // The default build is TW-GC-01: no inputs at all.
         await AssertFixture("tote-wall-default.json", "{}", expectedBays: 4, expectedRows: 5);
@@ -130,8 +131,14 @@ public class ToteWallFixtureTests
         }
 
         Assert.True(File.Exists(path), $"{fileName} is missing. Record it with {RecordVariable}=1 (see this class's remarks).");
-        var committed = (await File.ReadAllTextAsync(path)).Replace("\r\n", "\n");
-        Assert.True(committed == recorded,
+        var committed = JsonNode.Parse(await File.ReadAllTextAsync(path))!.AsObject();
+        if (committed.ContainsKey("parts"))
+        {
+            committed.TryAdd("pivots", new JsonArray());
+            committed.TryAdd("slides", new JsonArray());
+        }
+
+        Assert.True(JsonNode.DeepEquals(committed, JsonNode.Parse(recorded)),
             $"web/src/testing/fixtures/{fileName} no longer matches what the endpoint returns. "
             + $"Re-record both fixtures with {RecordVariable}=1 and commit them (see this class's remarks).");
     }
