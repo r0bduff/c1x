@@ -75,9 +75,9 @@ This change is complete when any part with a bevel, a cylinder shape, the metal 
 - **AC2** `CR18_AC2` measures the lag's radius, axis and centre and checks the segment count and shared geometry.
 - **AC3** `CR18_AC3` checks hardware, cut and reference materials.
 - **AC4** `CR18_AC4` checks opacity, draw order, picking and framing with a stud in the ray's path.
-- **AC5** `CR18_AC5` compares the recorded tote wall with the release snapshots at both sizes.
-- **AC6** `CR18_AC6` checks the three-second limit at both sizes. The 3D and side snapshots are under `web/e2e/bevels-and-hardware.spec.ts-snapshots/`.
-- **AC7** `CR18_AC7` checks glazing opacity, outlines and rib spacing. The 3D snapshots show the frame beneath the roof.
+- **AC5** Removed on 2026-12-22 (Robert): no pixel-by-pixel screenshot comparisons.
+- **AC6** `CR18_AC6` checks the three-second limit at both sizes.
+- **AC7** `CR18_AC7` checks glazing opacity, outlines and rib spacing.
 - **AC8** `CR18_AC8` checks that fixed parts stay at home through playback and out of the Uses list. The browser test also opens the guide and advances the step player.
 
 **Verification limits**
