@@ -93,7 +93,7 @@ This story is complete when configuring any valid power tool wall returns every 
 16. **ST-01.AC16** Given each `ok` golden case, then the sheet layout's plywood sheet count equals `expected.sheets.count`; given PW-GC-01, then the shopping list has no reference group and its lines are the plywood, the 1x2 and the hardware codes in `expected.hardware`, each with a price and both store links; given PW-GC-10, then `WIDTH_EXCEEDED` is a warning with key `freeWall` and the build is valid.
 
 ## Questions
-None for this story. PW-D45 (how the sheet is broken down) changes only ST-02's steps 3 to 5.
+None.
 
 ## Implementation notes
 (filled in by the build agent)

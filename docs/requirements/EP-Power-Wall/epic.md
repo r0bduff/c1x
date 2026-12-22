@@ -5,7 +5,7 @@
 | Type | Plan epic |
 | Plan | `drill-battery-wall@1` · Paid · $10 · Category "Storage" · area Garage and home |
 | Release | 0.6.0, on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12) |
-| Status | Draft 2 approved by Robert 2026-12-22 (golden cases confirmed). ST-01 can go Ready; ST-02 waits on PW-D45 (how the sheet is broken down) |
+| Status | Draft 2 approved by Robert 2026-12-22 (golden cases confirmed). ST-01 and ST-02 can go Ready |
 | Agents | Back end |
 | Key | `PW` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model draft 2 `prototypes/power-wall-model/power-wall.js` (the live draft page is linked from the power wall task); the draft 1 prototype `prototypes/cordless-tool-model/` is superseded |
@@ -55,7 +55,7 @@ Robert settled the high-level calls on 2026-12-15 and delegated the rest (PW-D26
 Robert reviewed the draft 1 model on 2026-12-17 and redirected it: a charger shelf that tilts toward you, no lower shelf, tools hanging through slots by the head or battery foot, and better tool models (PW-D35 to PW-D50). The draft 1 rows stay in decisions.md for the record; Gate PW-G1 above covers draft 1 only.
 
 ## Questions for Robert
-1. **PW-D45:** should the cutting steps crosscut the sheet across its 4 ft width first (the draft), or follow the engine's sheet layout, which rips 8 ft strips first? Only ST-02's steps 3 and 4 depend on it.
+None. The cutting steps follow the engine's sheet layout (PW-D45).
 
 ## Release
 Built in 0.6.0, checked in UAT and on sale on the live site when 0.6.0 ships (EP-Paid-Plans PA-D12). Robert hasn't built it, so it sells at half price ($5.00) until his own build or 5 customer builds, whichever comes first.
