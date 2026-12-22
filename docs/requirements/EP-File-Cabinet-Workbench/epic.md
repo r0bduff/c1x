@@ -57,7 +57,7 @@ It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet 
 |---|---|---|---|---|
 | [ST-01](ST-01_Inputs-generator-and-golden-cases.md) | File cabinet workbench inputs, parts and golden cases | Back end | L | Backlog (golden cases recomputed at 23/32, 2026-12-16) |
 | [ST-02](ST-02_Build-steps.md) | File cabinet workbench build steps | Back end | M | Backlog (after ST-01) |
-| [CR-03](CR-03_The-approved-draft-model.md) | The workbench drawn as the approved draft (→ ST-01), for release 0.6.0 | Back end | M | Ready (Robert's UAT review, 2026-12-22; after EP-Plan-Engine/CR-38) |
+| [CR-03](CR-03_The-approved-draft-model.md) | The workbench drawn as the approved draft (→ ST-01), for release 0.6.0 | Back end | S | Ready (Robert's UAT review, 2026-12-22; after EP-Plan-Engine/CR-38) |
 | [CR-04](CR-04_Built-and-tested-at-full-price.md) | Built and tested, at full price (→ ST-01), for release 0.6.0 | Back end | XS | Ready (Robert, 2026-12-22) |
 
 ## Questions for Robert
