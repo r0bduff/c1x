@@ -7,6 +7,8 @@ export interface Stored {
   last?: number;
   updated?: number;
   buildId?: string;
+  /** A change the server hasn't taken yet, so closing the page doesn't lose it. */
+  unsent?: boolean;
 }
 
 export function readStored(key: string | null): Stored {

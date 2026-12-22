@@ -58,6 +58,8 @@ The guide and player keep the existing local progress key and share a write queu
 
 One reading of Req 4: a build just saved is blank but stamped "now", so ticks made on this device before it was linked to a build (from 0.5.0, or after a 404 dropped the id) are kept and written to it, not replaced by the blank record. Once the device is linked, a blank server copy (Start over on another device) replaces local ticks as usual.
 
+Changed in review (#442): an email that already saved this size on another device stays on the email step with a message pointing to the emailed link, because that device may not open the build (PA-D18). A change the server hasn't taken is marked on the device and sent when the build is next opened, unless the server's copy is newer. Tabs open on the same build pick up each other's changes. When the plan or the saved-build lookup fails, the guide says it didn't load instead of asking for an email or using the default size.
+
 - **ST-10.AC1** `ST10_AC1 the free plan, guide and player lead to the email step at the same size`.
 - **ST-10.AC2** `ST10_AC2 one valid submission saves the build and opens the guide with its device key`.
 - **ST-10.AC3** `ST10_AC3 a tick is written within two seconds and the player shares it`. The Angular tests cover combining writes, retry on the next change and dropping a missing build.

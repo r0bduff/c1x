@@ -330,7 +330,7 @@
     } @else {
       <section class="failed" aria-labelledby="failed-h">
         <h1 id="failed-h" class="display display-lg">Build guide: {{ name() }}</h1>
-        <p class="lead">This size can't be built yet. Fix these on the plan and come back.</p>
+        <p class="lead">{{ failedChecks().length ? "This size can't be built yet. Fix these on the plan and come back." : "This build didn't load. Reload the page to try again." }}</p>
         @if (failedChecks().length) {
           <ul class="checks">
             @for (c of failedChecks(); track c.code) {

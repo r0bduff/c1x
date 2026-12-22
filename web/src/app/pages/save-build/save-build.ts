@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map, switchMap } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import { injectBuildSource } from '../build/build-source';
 import { buildSize } from '../build/saved-progress';
@@ -42,10 +43,16 @@ export class SaveBuildPage {
     const queryParams = this.route.snapshot.queryParams;
     this.sending.set(true);
     this.api.saveBuild({ ...buildSize(result.plan, this.source.query()), email }).pipe(
+      // The device interceptor has stored any key by now, so /me answers for this device.
+      switchMap(({ buildId }) => this.api.me().pipe(map((me) => me.builds.some((b) => b.buildId === buildId)))),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
-      // The device interceptor stores any key before navigation. The guide checks access through /me.
-      next: () => void this.router.navigate(['/', result.plan.id, 'build'], { queryParams, replaceUrl: true }),
+      next: (opens) => {
+        if (opens) return void this.router.navigate(['/', result.plan.id, 'build'], { queryParams, replaceUrl: true });
+        // Saved from another device: only its emailed link opens it here (PA-D18), and the guide would send them back.
+        this.sending.set(false);
+        this.error.set('This build is already saved with that email. Open the link we emailed you, or use Get my plans back for a new one.');
+      },
       error: (error) => {
         this.sending.set(false);
         this.error.set(error.status === 429 ? 'Too many builds saved. Try again in an hour.' : 'Your build couldn’t be saved. Try again.');

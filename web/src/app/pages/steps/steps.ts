@@ -38,7 +38,7 @@ export class StepsPage {
   private readonly viewer = viewChild(PartsViewer);
   private readonly player = viewChild<ElementRef<HTMLElement>>('player');
   protected readonly page = this.progress.page;
-  protected readonly result = computed(() => this.page() && this.page() !== 'missing' ? this.source.result() : null);
+  protected readonly result = this.progress.result;
   protected readonly planId = this.source.planId;
   protected readonly name = this.source.name;
   protected readonly query = this.source.query;

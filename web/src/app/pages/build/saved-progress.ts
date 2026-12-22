@@ -49,7 +49,15 @@ export class SavedProgress {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let nextWrite = 0;
     let identityRevision = 0;
-    this.destroyRef.onDestroy(() => clearTimeout(timer));
+    // Another tab changed this build: take its copy, or the next change here would undo it.
+    const otherTab = (event: StorageEvent) => {
+      if (event.key === key) local.set(readStored(key));
+    };
+    window.addEventListener('storage', otherTab);
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(timer);
+      window.removeEventListener('storage', otherTab);
+    });
 
     const keep = (value: Stored) => {
       local.set(value);
@@ -74,15 +82,15 @@ export class SavedProgress {
       const updated = Date.parse(saved.updated);
       const current = local();
       // A build just saved is blank: it must not wipe ticks made before this device was linked to one.
-      const unsent = !current.buildId && !!(current.have.length || current.done?.length || current.last)
+      const unlinked = !current.buildId && !!(current.have.length || current.done?.length || current.last)
         && !(saved.progress.have.length || saved.progress.done.length || saved.progress.last);
-      if (!unsent && !busy && !pending && updated > (current.updated ?? -Infinity)) {
+      if (!unlinked && !busy && !pending && updated > (current.updated ?? -Infinity)) {
         keep({ ...saved.progress, updated, buildId: saved.buildId });
         serverUpdate.update((n) => n + 1);
       } else if (current.buildId !== saved.buildId) {
         keep({ ...current, buildId: saved.buildId });
       }
-      pending ||= unsent;
+      pending ||= unlinked || (!busy && !!local().unsent);
       accessible.set(true);
       schedule();
     };
@@ -105,7 +113,12 @@ export class SavedProgress {
           nextWrite = Date.now() + 2000;
           return this.api.saveProgress(id, { have, done, last });
         }), takeUntilDestroyed(this.destroyRef)).subscribe({
-          complete: () => { busy = false; if (!this.destroyRef.destroyed) schedule(); },
+          complete: () => {
+            busy = false;
+            if (this.destroyRef.destroyed) return;
+            if (!pending) keep({ ...local(), unsent: undefined });
+            schedule();
+          },
           error: (error) => {
             busy = false;
             if (error.status === 404) forget();
@@ -127,7 +140,7 @@ export class SavedProgress {
       },
       change(change: Partial<Progress>): void {
         const current = local();
-        keep({ ...current, ...change, updated: Date.now() });
+        keep({ ...current, ...change, updated: Date.now(), unsent: true });
         pending = true;
         schedule();
       },
@@ -141,7 +154,7 @@ export function injectSavedProgress(source: ReturnType<typeof injectBuildSource>
   const router = inject(Router);
   const destroyRef = inject(DestroyRef);
   const paid = computed(() => source.card()?.access === 'paid');
-  const locked = computed(() => paid() && !!source.page() && !source.detail()?.owned);
+  const locked = computed(() => paid() && !!source.detail() && !source.detail()?.owned);
   const size = computed(() => {
     const result = source.result();
     return result && !locked() ? buildSize(result.plan, source.query()) : null;
@@ -153,10 +166,12 @@ export function injectSavedProgress(source: ReturnType<typeof injectBuildSource>
   });
   const lookedUp = signal<ReturnType<typeof build>>(null);
   const me = signal<Me | null>(null);
+  const lookupFailed = signal(false);
   effect((cleanup) => {
     const current = build();
     lookedUp.set(null);
     me.set(null);
+    lookupFailed.set(false);
     if (!current) return;
     // A saved link can include explicit defaults from the original address.
     const address = route.snapshot.queryParamMap;
@@ -170,7 +185,7 @@ export function injectSavedProgress(source: ReturnType<typeof injectBuildSource>
         me.set(value);
         lookedUp.set(current);
       },
-      error: () => lookedUp.set(current),
+      error: () => (current.accessible() ? lookedUp.set(current) : lookupFailed.set(true)),
     });
     cleanup(() => request.unsubscribe());
   });
@@ -183,10 +198,12 @@ export function injectSavedProgress(source: ReturnType<typeof injectBuildSource>
       queryParams: route.snapshot.queryParams, replaceUrl: true,
     });
   });
+  const closed = computed(() => !paid() && !!build() && !build()!.accessible());
   const page = computed(() => {
     if (locked()) return 'missing' as const;
-    const current = build();
-    return !paid() && current && !current.accessible() ? undefined : source.page();
+    return closed() && !lookupFailed() ? undefined : source.page();
   });
-  return { build, page, me };
+  /** Null too when the lookup failed on a device with no saved build: the page says it didn't load. */
+  const result = computed(() => (closed() || locked() ? null : source.result()));
+  return { build, page, result, me };
 }

@@ -5,6 +5,7 @@ import detail from '../src/testing/fixtures/tote-wall-plan.json';
 import plans from '../src/testing/fixtures/plans.json';
 import { expect, test } from './fixtures';
 
+test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the viewer specs
 test.use({ savedToteBuild: false });
 
 const guide = '/tote-wall/build';
@@ -76,6 +77,16 @@ test('ST10_AC2 one valid submission saves the build and opens the guide with its
   expect(saves).toBe(1);
 });
 
+test('ST10_AC2 a build this email saved on another device says how to open it here', async ({ page }) => {
+  await page.route(save, (route) => route.fulfill({ json: { buildId, deviceKey: key } }));
+  await page.goto(gate + size); // the fixture's /me holds no build for this device
+  await page.getByLabel('Your email').fill(email);
+  await submit(page).click();
+  await expect(page.getByRole('alert')).toContainText('already saved with that email');
+  await expect(page).toHaveURL(gate + size);
+  await expect(submit(page)).toBeEnabled();
+});
+
 test('ST10_AC3 a tick is written within two seconds and the player shares it', async ({ page }, info) => {
   const writes: unknown[] = [];
   await page.route(me, (route) => route.fulfill({ json: { plans: [], builds: [saved] } }));
@@ -118,7 +129,8 @@ test('ST10_AC4 a confirmed device draws local progress first, then shows the new
   await page.getByRole('button', { name: 'Unlock my plans' }).click();
   await page.getByRole('link', { name: /Go to my plans/ }).click();
   await page.getByRole('link', { name: /Pick up at step 1/ }).click();
-  await expect(tick(page)).toBeChecked();
+  // The held /me reply waits on two checks of its own while software WebGL draws the model.
+  await expect(tick(page)).toBeChecked({ timeout: 20_000 });
   await expect(page.locator('#step-2 .tick input')).not.toBeChecked();
   await page.getByRole('link', { name: /Walk through it in 3D/ }).click();
   await expect(page.getByText('Pick up at step 2?')).toBeVisible();

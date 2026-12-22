@@ -292,6 +292,23 @@ describe('BuildPage', () => {
     expect(clean(el)).toContain('← Edit plan');
   });
 
+  it.each(['me', 'plan'])('ST10_AC1 a failed %s call says the build did not load, and asks for no email', async (failing) => {
+    const down = { status: 503, statusText: 'Unavailable' };
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tote-wall/build?bays=3');
+    el = harness.routeNativeElement!;
+    http.expectOne('/api/v1/plans').flush(plans);
+    const plan = http.expectOne('/api/v1/plans/tote-wall');
+    if (failing === 'plan') plan.flush('down', down);
+    else plan.flush(detail);
+    http.expectOne('/api/v1/plans/tote-wall/configure').flush(threeByFour);
+    harness.detectChanges();
+    if (failing === 'me') http.expectOne('/api/v1/me').flush('down', down);
+    harness.detectChanges();
+    expect(clean(el)).toContain("This build didn't load. Reload the page to try again.");
+    expect(el.querySelector('.model')).toBeNull();
+  });
+
   it('CR27_AC1 the plan tools appear in production without a Sample tag', async () => {
     await open('/tote-wall/build');
     const tools = el.querySelector('.tools')!;

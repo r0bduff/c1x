@@ -42,9 +42,9 @@ export class BuildPage {
     this.progress.me()?.plans.find((plan) => plan.planId === this.detail()?.id)?.orderNumber,
   );
   private readonly answer = this.source.answer;
-  protected readonly result = this.source.result;
+  protected readonly result = this.progress.result;
   /** The checks of an invalid answer: all the failed page shows. */
-  protected readonly failedChecks = computed(() => this.answer()?.checks ?? []);
+  protected readonly failedChecks = computed(() => (this.source.result() ? [] : (this.answer()?.checks ?? [])));
   private readonly card = this.source.card;
   protected readonly planId = this.source.planId;
   protected readonly name = this.source.name;

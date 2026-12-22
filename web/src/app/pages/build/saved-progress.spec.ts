@@ -76,4 +76,33 @@ describe('saved progress writes', () => {
     expect(write.request.body).toEqual({ ...empty, done: [1, 2] });
     write.flush(null, { status: 204, statusText: 'No Content' });
   });
+
+  it('ST10_AC3 sends a change the last visit closed before sending, and only once', () => {
+    const other = { ...size, query: 'bays=5' };
+    const old = key + other.query;
+    localStorage.setItem(old, JSON.stringify({ have: [], done: [1, 2], updated: Date.now(), unsent: true, buildId: saved.buildId }));
+    const reopened = TestBed.inject(SavedProgress).forSize(old, other, false);
+    const lookup = () => {
+      reopened.refresh(other.query).subscribe();
+      http.expectOne('/api/v1/me').flush({ plans: [], builds: [{ ...saved, ...other, progress: { ...empty, done: [1] } }] });
+      vi.advanceTimersByTime(2000);
+    };
+    lookup();
+    const write = http.expectOne(endpoint);
+    expect(write.request.body).toEqual({ ...empty, done: [1, 2] });
+    write.flush(null, { status: 204, statusText: 'No Content' });
+    lookup();
+    http.expectNone(endpoint);
+  });
+
+  it('ST10_AC3 keeps what another tab changed when this one changes next', () => {
+    const stored = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...stored, done: [1] }));
+    window.dispatchEvent(new StorageEvent('storage', { key }));
+    build.change({ have: ['board:2x4:96'] });
+    vi.advanceTimersByTime(0);
+    const write = http.expectOne(endpoint);
+    expect(write.request.body).toEqual({ have: ['board:2x4:96'], done: [1], last: 0 });
+    write.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });
