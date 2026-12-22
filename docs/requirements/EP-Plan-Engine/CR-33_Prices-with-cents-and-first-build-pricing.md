@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Size | M |
 | Release | 0.6.0 (moved from 0.7.0 with EP-Paid-Plans, PA-D12) |
-| Depends on | CR-32 (the wall-hung flag); the three 0.6 paid plan epics (EP-Power-Wall, EP-File-Cabinet-Workbench, EP-Cold-Frame) |
+| Depends on | CR-32 (the wall-hung flag). The paid plan epics come after this change (PE-D34) |
 | Design refs | EP-Plan-Page CR-14 (the buy panel drawn in 0.5 reads these fields); Robert, 2026-12-15: plans he hasn't built sell at half off, with cents (e.g. $7.50); a plan goes to full price after his own build or 5 customer builds, whichever comes first; "Built and tested" and "First build" badges. Release plan items 72 and 75 (moved into 0.7 by MAP-to-1.0) |
 
 ## Intent
@@ -39,11 +39,11 @@ This change is complete when every paid plan carries its full price in cents and
 6. **What's in the plan.** A plan may declare `Includes`: a list of `{ figure, text }` ("21", "steps with a picture each"). Figures that depend on the plan's data (step count, part count) are filled from the default build, so they can't go stale. Free plans may leave it empty.
 7. **Check first.** A plan may declare `Caution`: `{ title, items }`, up to five short items, for what a builder must check before buying ("Your wall needs studs 16 or 24 in apart"). Every wall-hung plan (CR-32) must declare one; the startup check refuses one without.
 8. **One source.** Checkout (EP-Paid-Plans) charges `PriceNowCents` read from the catalog on the server, never a price sent by the browser.
-9. **The three paid plans.** This change writes `Includes` and `Caution` for the power tool and battery wall, the file cabinet workbench and the cold frame from their epics' decisions, and sets their price and build state: 1000, 1500 and the cold frame's epic price, all `FirstBuild` (Robert hasn't built them).
+9. **Paid plans (PE-D34).** This change adds the fields and converts the paid plans already registered as announcements to `PriceCents` with `FirstBuild`. It adds no new plan entry. Each paid plan's epic (EP-Power-Wall, EP-File-Cabinet-Workbench, EP-Cold-Frame) adds its price (1000, 1500 and the cold frame's epic price), build state `FirstBuild`, `Includes` and `Caution` when its plan lands.
 10. Not in this change: "Built N times" counts and the share page (after 1.0), sale prices other than first-build, bundles (after 1.0), currencies other than US dollars, and the cards that show the badge (EP-Home-and-About CR-09).
 
 ## Assumptions
-- Each paid plan epic writes its own `Includes` and `Caution` wording; this change adds the fields and the tote wall's empty values.
+- Each paid plan epic writes its own `Includes` and `Caution`; this change adds the fields and the tote wall's empty values.
 - Prices are in US dollars; Stripe shows Canadian buyers their own currency if Managed Payments does that (EP-Paid-Plans).
 
 ## Acceptance criteria
@@ -61,4 +61,10 @@ This change is complete when every paid plan carries its full price in cents and
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** The catalog holds the full price in cents and calculates the current price in Core. The two existing announcements carry 1,000 and 1,500 cents and are first builds. The tote wall is built and tested. The list and detail omit both price fields for free plans. The web price displays use the cents charged now.
+
+**Buy panel.** The detail supplies the first-build price note, included figures and any caution. A plan can declare a fixed figure or ask for the step or part count. The detail runs the standard default-build pipeline once when it needs those counts. Catalog validation requires a titled caution with one to five items for wall-hung plans.
+
+**Scope.** The paid plan epics supply their own content and register their plans. Checkout will read the current price from the catalog. The plan-card badge and struck full price belong to EP-Home-and-About/CR-09.
+
+**Tests.** `PlanPricingApiTests` covers AC1–AC3, AC5, AC7 and AC8. `AnnouncedPlanTests` covers the AC4 price limits and AC9 startup check. The committed OpenAPI test and Angular build cover AC6. The `plan-price.spec.ts` browser tests check the displayed price at phone and desktop sizes.

@@ -25,7 +25,7 @@ public class PartLetterTests
         public PlanIdentity Identity { get; } = new()
         {
             Id = "letter-plan", Version = 1, Name = "Letter plan", Status = PlanStatus.Live,
-            Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+            Access = PlanAccess.Free, Build = PlanBuild.BuiltAndTested, Category = "Test", Summary = "Test plan.", Position = 1,
             Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
         };
 
