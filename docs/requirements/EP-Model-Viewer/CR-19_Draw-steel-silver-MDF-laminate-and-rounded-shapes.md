@@ -67,4 +67,28 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**What was built** (all in `web/`)
+- `viewer/tool-store.ts` (new): fetches a tool file once per visit (in-flight requests shared). A failed request isn't kept, so a later build asks again.
+- `viewer/tool-shapes.ts` (new): draws a tool from its file (box, cylinder, rounded, profile), turned to its facing. The holder always holds the footprint outline; inside it is the model, or the footprint box until the file arrives.
+- `viewer/model-stage.ts` swaps the box for the model when the file arrives, keeping a step or hover highlight. `viewer/part-shapes.ts` has the new looks and lets a reference part wear `metal`.
+- `drawing/drawing-layout.ts`: `mdf` and `laminate` get the `sheet` paint. A tool was already drawn as its footprint box in the `reference` paint.
+
+**Decisions the story left open**
+- **Tap on a tool** (requirement 4): the whole tool glows until the next press. Nothing slides and no pop-up shows (labels on tools are out of scope). Before this, only containers answered a tap.
+- **Still drawings** (build guide): a still is drawn once, so it waits for its tool files. If a request fails, the still shows the footprint box.
+- **Geometry** is built once per tool and version in each 3D view (the guide's stills are separate views); the downloaded file is shared by all of them.
+- **Screenshots:** the tools stand on the recorded plan's sheets and boxes and hide most of them, so a second top view shows the four new looks alone (`new-looks-*.png`).
+
+**Not done**
+- Requirement 7 isn't proven on a real phone. The committed 3 s check uses the recorded test plan. The review timed the default workbench by hand, on a desktop PC with instant downloads: about 0.8 s, and 3.3 to 3.7 s with the processor slowed 4 times (one cold run took 5.9 s). The tote wall takes 3.0 to 3.3 s slowed the same way.
+
+**Tests that prove each AC** (`viewer/cr19-tools.spec.ts` unless said)
+- AC1: `CR19_AC1 …` there (one request, one geometry build) and in `web/e2e/cr19-tools.spec.ts` (a guide page with several viewers).
+- AC2: `CR19_AC2 …` ×2 (the vac facing `+x`; every facing inside its blank).
+- AC3: `CR19_AC3 …`. AC4: `CR19_AC4 …` ×2 (step player; Watch it build). AC5: `CR19_AC5 …`. AC6: `CR19_AC6 …` ×2 (3D colours; flat drawing).
+- AC7: `CR19_AC7 …` in `web/e2e/cr19-tools.spec.ts`, phone and desktop, snapshots committed.
+- AC8: the existing tote wall screenshot tests, unchanged.
+
+**Sent back from review (CI):** the phone snapshot showed the default view because the viewer had stopped drawing. Its on-screen check read only the first of several reports delivered at once, so a stale "off screen" could stick. Fixed in `parts-scene.ts` and `parts-viewer.ts`; `CR19 the model keeps drawing …` in `web/e2e/cr19-tools.spec.ts` fails without the fix.
+
+**Sent back a second time (CI):** the first shard of each size ran 1.4 (desktop) to 1.6 (phone) times slower than the same tests in another run that day. Phone passed the 10-minute limit, and `ST02_AC1` on desktop waited more than 5 s for the build page's step cards. Four of the slower spec files, run on one PC, took no longer with this change than without it. CI now splits each size into three shards (the limit is unchanged, ST-10.AC3), and `build-steps.spec.ts` waits up to 30 s for the cards. `CR21_AC3` also failed on the phone shard; the job was cut off before it said why, and it passed 26 of 26 reruns on the PC.

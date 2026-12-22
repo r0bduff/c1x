@@ -4,12 +4,15 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import build from '../src/testing/fixtures/tote-wall-default.json';
 
+test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the other viewer specs
+
 const steps = build.steps.length;
 
 async function open(page: Page, path = '/tote-wall/build') {
   await page.goto(path);
   await expect(page.locator('app-env-banner')).toBeVisible();
-  await expect(page.locator('.step-card').first()).toBeVisible();
+  // The page draws every step's still in one go, which holds it up for over 5 s on a slow runner.
+  await expect(page.locator('.step-card').first()).toBeVisible({ timeout: 30_000 });
 }
 
 /** Every step's still is taken and kept as an image once its picture is drawn. */

@@ -6,10 +6,11 @@
  * A container's shape is in container-shape.ts (CR-12).
  */
 import * as THREE from 'three';
-import type { Axis, Part } from '../api/models';
+import type { Axis, Part, ToolFile } from '../api/models';
 import { Paint, PieceCache, containerFits, containerMeshes } from './container-shape';
 import { partOutline } from './part-outline';
 import { beveledBlank } from './bevel-shape';
+import { buildTool } from './tool-shapes';
 
 // three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
 const COLORS = {
@@ -24,6 +25,9 @@ const COLORS = {
   metal: 0x8a8c90, // --border-strong
   glazing: 0xece8df, // --paper-tint
   wall: 0xd9d7d0, // --hairline
+  mdf: 0xb39672, // CR-19 requirement 5: brown MDF
+  laminate: 0x2b2d31, // CR-19 requirement 5: dark countertop laminate
+  brightMetal: 0xc3c6ca, // CR-19 requirement 5: silver pulls
 };
 
 const AXES: Axis[] = ['x', 'y', 'z'];
@@ -45,12 +49,17 @@ export interface Look {
   edge: THREE.LineBasicMaterial;
   contextEdge: THREE.LineBasicMaterial;
   ribs: THREE.LineBasicMaterial;
-  /** Container pieces, built once per size and hints and shared by identical containers. */
+  /** Container, cylinder and tool pieces, built once and shared by identical parts. */
   shapes: PieceCache;
+  /** A tool's file, when it has arrived. */
+  tool: (id: string) => ToolFile | undefined;
+  /** Tool piece materials, one per colour and finish. */
+  finishes: Map<string, THREE.Material>;
+  toolEdge: THREE.LineBasicMaterial;
   dispose(): void;
 }
 
-export function createLook(): Look {
+export function createLook(tool: Look['tool'] = () => undefined): Look {
   const material = (color: number, roughness = 0.85) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
   // Custom blending keeps context in the opaque render queue, where we can draw it before solid parts.
@@ -70,6 +79,9 @@ export function createLook(): Look {
     'reference-body': material(COLORS.charcoal),
     'reference-accent': material(COLORS.orange),
     metal: new THREE.MeshStandardMaterial({ color: COLORS.metal, roughness: 0.35, metalness: 0.2 }),
+    mdf: material(COLORS.mdf),
+    laminate: material(COLORS.laminate, 0.35),
+    'bright-metal': new THREE.MeshStandardMaterial({ color: COLORS.brightMetal, roughness: 0.4, metalness: 0.55 }),
   };
   const glazing = new THREE.MeshStandardMaterial({
     color: COLORS.glazing, transparent: true, opacity: 0.3, depthWrite: false, roughness: 0.45,
@@ -83,6 +95,8 @@ export function createLook(): Look {
     color: COLORS.edge, transparent: true, opacity: 0.25, depthWrite: false,
   });
   const shapes: PieceCache = new Map();
+  const finishes = new Map<string, THREE.Material>();
+  const toolEdge = new THREE.LineBasicMaterial({ color: COLORS.edge, transparent: true, opacity: 0.5 });
   return {
     body,
     lid,
@@ -93,7 +107,12 @@ export function createLook(): Look {
     contextEdge,
     ribs,
     shapes,
+    tool,
+    finishes,
+    toolEdge,
     dispose() {
+      finishes.forEach((m) => m.dispose());
+      toolEdge.dispose();
       Object.values(body).forEach((m) => m.dispose());
       lid.dispose();
       glazing.dispose();
@@ -249,13 +268,14 @@ export function buildPart(part: Part, look: Look): THREE.Group {
     part.min.y + part.size.y / 2,
     part.min.z + part.size.z / 2,
   );
+  if (part.shape === 'tool') return buildTool(holder, part, look);
   const axis = thicknessAxis(part);
   const upright = axis === 'y' && !part.rotation;
   const context = part.role === 'context';
   let appearance = part.appearance;
   if (context) appearance = 'wall';
   else if (part.role === 'hardware') appearance = 'metal';
-  else if (appearance === 'metal' || appearance === 'wall') appearance = 'lumber';
+  else if (appearance === 'wall' || (appearance === 'metal' && part.role !== 'reference')) appearance = 'lumber';
 
   if (part.shape !== 'cylinder' && appearance === 'container' && upright && containerFits(part)) {
     const paints: Record<Paint, THREE.Material> = {
