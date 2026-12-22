@@ -5,7 +5,7 @@ namespace Plans.Api.Contracts;
 // A class keeps request values (the email) out of MVC's trace log of action arguments.
 public sealed class SaveBuildRequest
 {
-    /// <summary>Left out only by the build page of an owned paid plan: the device's person is used.</summary>
+    /// <summary>Left out only by the build page of an owned paid plan: the device's person, or else the plan's buyer, is used.</summary>
     public string? Email { get; init; }
     public string? PlanId { get; init; }
 

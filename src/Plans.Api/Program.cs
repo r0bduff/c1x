@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.Extensions.Options;
 using Plans.Api.Configuration;
 using Plans.Api.Email;
+using Plans.Api.Payments;
 using Plans.Api.Support;
 using Plans.Core.Engine;
 using Plans.Data;
@@ -35,6 +36,13 @@ builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddHostedService(services => services.GetRequiredService<EmailSender>());
 builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(5))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+
+// Stripe (EP-Paid-Plans/ST-02). No request logging: a session id in an address can claim a purchase.
+builder.Services.AddHttpClient<StripeApi>(client =>
+{
+    client.BaseAddress = new Uri(StripeApi.BaseAddress);
+    client.Timeout = TimeSpan.FromSeconds(15);
+}).RemoveAllLoggers();
 
 // Which build this is (version, commit, built-at), reported by GET /api/v1/health
 // (EP-Release-Pipeline/ST-01).

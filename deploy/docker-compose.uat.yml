@@ -31,6 +31,9 @@ services:
       SMTP_HOST: "${SMTP_HOST:-}"
       SMTP_PORT: "${SMTP_PORT:-1025}"
       MAIL_FROM: "${MAIL_FROM:-Cut Once <donotreply@cutonce.build>}"
+      # Stripe test-mode keys only. Unset, checkout and the webhook answer 503.
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
       TURNSTILE_SITE_KEY: "${TURNSTILE_SITE_KEY:-}"
       TURNSTILE_SECRET_KEY: "${TURNSTILE_SECRET_KEY:-}"
       # CR-20: UAT also serves plans that aren't released, for testing. Never set on the live stack.

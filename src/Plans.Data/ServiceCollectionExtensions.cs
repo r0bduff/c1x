@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Devices>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<Links>();
+        services.AddSingleton<Purchases>();
         services.AddSingleton<Builds>();
         services.AddSingleton<IPlansDatabaseStartup, PlansDatabaseStartup>();
         return services;

@@ -141,7 +141,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         link.RevokedAt is null && (link.PurchaseId is null ||
             await db.Purchases.AnyAsync(p => p.Id == link.PurchaseId && p.RefundedAt == null));
 
-    private static Uri Add(PlansDbContext db, long personId, Uri siteUrl, long? purchaseId = null, string? buildId = null)
+    internal static Uri Add(PlansDbContext db, long personId, Uri siteUrl, long? purchaseId = null, string? buildId = null)
     {
         var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         var url = new Uri(siteUrl, $"/unlock/{token}");

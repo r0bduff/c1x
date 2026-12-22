@@ -18,7 +18,7 @@ public sealed class Device
 
     public required byte[] KeyHash { get; set; }
 
-    /// <summary>Null for a device that saved a build but never confirmed an email.</summary>
+    /// <summary>Null until an email is confirmed: the device may still have saved a build or paid (PA-D25).</summary>
     public long? PersonId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
@@ -49,6 +49,14 @@ public sealed class Purchase
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? RefundedAt { get; set; }
+}
+
+/// <summary>One purchase a device may open without being joined to its buyer: what claim gives (PA-D25).</summary>
+public sealed class DevicePurchase
+{
+    public long DeviceId { get; set; }
+
+    public long PurchaseId { get; set; }
 }
 
 /// <summary>An emailed link (ST-07); only the token's hash is kept.</summary>
