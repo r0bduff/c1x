@@ -19,6 +19,7 @@ import { Length } from '../length/length';
 import type { Dimension } from './framing';
 import { MAX_ZOOM, MIN_ZOOM } from './orbit';
 import type { PartsScene } from './parts-scene';
+import { ToolStore } from './tool-store';
 import { Move, ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
 
 /** What the pop-up says about a pulled-out container: its name and its three sizes, as the API's texts. */
@@ -384,6 +385,7 @@ export class PartsViewer {
   protected readonly limitAxes = ['x', 'y'] as const;
   private readonly limitLabel = viewChildren<ElementRef<HTMLElement>>('limitLabel');
   private scene?: PartsScene;
+  private readonly tools = inject(ToolStore);
   private preset?: ViewerPreset;
   private starting = false;
   private destroyed = false;
@@ -398,8 +400,8 @@ export class PartsViewer {
       // An eager viewer draws at once: a page that prints its stills can't wait for them to scroll into view.
       if (this.eager()) this.near.set(true);
       const nearScreen = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return;
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return; // several changes can arrive at once
           nearScreen.disconnect();
           this.near.set(true);
         },
@@ -459,6 +461,7 @@ export class PartsViewer {
       const extent = this.extent(); // read before the guard so an extent change always re-runs this
       const moves = this.moves();
       if (!this.near()) return;
+      untracked(() => void this.loadTools(parts));
       if (this.picture()) return; // shortcut: a still isn't redrawn; no card changes its build, so give it a new viewer if one ever does
       if (this.scene) this.scene.setParts(parts, extent, moves);
       else if (parts.length > 0) void this.start();
@@ -507,6 +510,8 @@ export class PartsViewer {
     this.starting = true;
     try {
       const { createPartsScene } = await import('./parts-scene');
+      // A still is drawn once, so its tools' files have to be in first.
+      if (this.mode() === 'still') await this.loadTools(this.parts());
       if (this.destroyed) return;
       const labels = Object.fromEntries(
         this.dimensions.map((d, i) => [d, this.dimension()[i].nativeElement]),
@@ -530,6 +535,7 @@ export class PartsViewer {
         },
         { x, y },
         this.cameraStep() !== null,
+        (id) => this.tools.get(id),
         this.mode() === 'drag' ? {
           element: () => this.zoomGroup()?.nativeElement,
           changed: (target) => this.zoomTarget.set(target),
@@ -583,6 +589,10 @@ export class PartsViewer {
     } finally {
       this.starting = false;
     }
+  }
+
+  private loadTools(parts: Part[]): Promise<unknown> {
+    return Promise.all(parts.flatMap((p) => (p.tool ? [this.tools.load(p.tool)] : [])));
   }
 
   /** The API's text for a dimension, with " in" added if it came without a unit. */

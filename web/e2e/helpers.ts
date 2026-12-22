@@ -27,7 +27,7 @@ export const giveModel = (canvas: Locator, build: { parts: unknown; extent: unkn
  * Turns the drawn model to a preset view, as the 3D / Front / Side buttons did before EP-Plan-Page/ST-01 took them
  * off the page: PartsViewer listens for this event on its canvas. Like the buttons, it stops the spin.
  */
-export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
+export const showView = (page: Page, preset: '3D' | 'Front' | 'Side' | 'Top') =>
   page
     .locator('app-parts-viewer canvas')
     .first()
@@ -35,6 +35,7 @@ export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
       '3D': 'iso',
       Front: 'front',
       Side: 'side',
+      Top: 'top',
     }[preset]);
 
 /**

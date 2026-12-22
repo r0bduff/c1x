@@ -131,6 +131,7 @@ export function createPartsScene(
   tap: TapTarget,
   limitLabels: Record<LimitAxis, HTMLElement>,
   stepCamera: boolean,
+  tool: Look['tool'],
   zoomControls?: { element(): HTMLElement | undefined; changed(target: number): void },
 ): PartsScene {
   const still = mode === 'still';
@@ -154,7 +155,7 @@ export function createPartsScene(
   rig.add(model);
   scene.add(rig);
 
-  const look: Look = createLook();
+  const look: Look = createLook(tool);
   const dimensionMaterial = new THREE.LineBasicMaterial({ color: COLORS.dimension });
 
   const stage = new ModelStage(model, look, reduced);
@@ -523,12 +524,21 @@ export function createPartsScene(
     endDrag();
     if (mode !== 'drag' || !start || stage.watching || stage.explosion > 0 || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
     const hit = pickAt(e);
+    if (hit && stage.isTool(hit)) {
+      if (pulledId) {
+        pull(null);
+        tap.picked(null);
+      }
+      hover(hit); // the whole tool glows until the next press
+      return;
+    }
     const next = hit === pulledId ? null : hit; // the same one again puts it back
     if (next === pulledId) return; // nothing out, nothing hit
     pull(next);
     tap.picked(next);
   };
-  const onLeave = () => hover(null);
+  // A finger "leaves" the moment it lifts, which would take a tapped tool's glow straight off.
+  const onLeave = (e: PointerEvent) => e.pointerType === 'mouse' && hover(null);
   function hover(id: string | null): void {
     stage.hover(id);
     canvas.style.cursor = id ? 'pointer' : 'grab';
@@ -611,8 +621,8 @@ export function createPartsScene(
   let phase = 0; // the hero's sway: advances only while it is moving, so it resumes where it left off
   let follow: HTMLElement | null = null;
   const intersectionObserver = new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting;
+    (entries) => {
+      visible = entries.at(-1)!.isIntersecting; // a busy page gets several changes at once: the last is now
       if (!visible) endWatch(); // off screen: nobody is watching
     },
   );

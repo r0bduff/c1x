@@ -70,6 +70,11 @@ export class PlansApi {
     return this.http.post<SupportReply>('/api/v1/support', request);
   }
 
+  /** A library tool's model: the file a `tool` part names (EP-Plan-Engine CR-38). */
+  tool(id: string): Observable<OkBody<'/api/v1/tools/{id}', 'get'>> {
+    return this.http.get<OkBody<'/api/v1/tools/{id}', 'get'>>(`/api/v1/tools/${encodeURIComponent(id)}`);
+  }
+
   /** One plan: its identity, inputs, catalog options and showcase builds. */
   get(id: string): Observable<OkBody<'/api/v1/plans/{id}', 'get'>> {
     const url = planUrl(id);
