@@ -350,9 +350,9 @@ public static class PlanResultChecker
             var (faceU, faceV) = part.FaceSize;
             foreach (var cut in part.Cuts)
             {
-                if (part.Rotation is { About: not PartDimension.Thickness } && cut is not Clip)
+                if (part.Rotation is { About: not PartDimension.Thickness } && cut is not (Clip or Bevel))
                 {
-                    problems.Add(new(CheckRule.CutsWithinFace, $"Part '{part.Id}' can only have clips when turned about length or width."));
+                    problems.Add(new(CheckRule.CutsWithinFace, $"Part '{part.Id}' can only have clips and bevels when turned about length or width."));
                     continue;
                 }
 

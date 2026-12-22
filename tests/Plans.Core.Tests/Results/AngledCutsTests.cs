@@ -271,6 +271,22 @@ public class AngledCutsTests
     }
 
     [Fact]
+    public void CR29_Req2_ATiltedRafterCanHaveBeveledEnds()
+    {
+        // The cold frame's rafter (EP-Cold-Frame/ST-01): turned about its width, ends beveled to stand plumb.
+        var slope = Slope.FromRiseRun(1m, 4m);
+        var rafter = Board(1.5m, 3.5m, 48m,
+            new Bevel(SlotEdge.VMin, slope, LongFace.Front), new Bevel(SlotEdge.VMax, slope, LongFace.Back)) with
+        {
+            Orientation = Turned,
+            Rotation = new InPlaneRotation(slope, Width),
+        };
+
+        Assert.Empty(Check(rafter));
+        Assert.Equal("Bevel both ends at 14°", CutNotes.For(rafter));
+    }
+
+    [Fact]
     public void CR29_AC14_TapersAndClippedCorners_GoldenCase61()
     {
         var golden = Case("PE-GC-61");
