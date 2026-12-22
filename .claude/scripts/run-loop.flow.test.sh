@@ -335,4 +335,18 @@ B set 21 Size S; B status 21 ready; loop build-1; [ -f .uat/loop/session-21 ] ||
 FAKE_CI=failure STORY_STICK_SEND_BACKS=1 loop review
 grep -qx 21 "$S/questions" && [ ! -f .uat/loop/session-21 ] && [ ! -f .uat/loop/why-21 ] || fail "session kept after parking"
 ok "merge and park delete the saved session"
+# 13. Paused: a card already started still finishes, a Ready card waits until resume.
+rm -rf "$S/board"/* "$S/questions" "$S"/labels-* "$S"/pr/*
+lp() { bash .claude/scripts/run-loop.sh "$@" > /dev/null; }
+B set 30 Size S; B status 30 ready; loop build-1
+B set 31 Size S; B status 31 ready; lp pause
+STORY_STICK_TICK=1 loop build-1 & a=$!
+loop review
+[ "$(B get 30 Status)" = "In UAT" ] || fail "a pause held back a started card: $(B get 30 Status)"
+sleep 3
+kill -0 "$a" 2>/dev/null && [ "$(B get 31 Status)" = Ready ] || fail "paused builder ended or took #31: $(B get 31 Status)"
+lp resume; wait "$a"
+[ "$(B get 31 Status)" = "In review" ] || fail "resume didn't take #31: $(B get 31 Status)"
+lp pause; lp stop; [ ! -f .uat/loop/pause ] && [ -f .uat/loop/stop ] || fail "stop left the pause"
+ok "pause finishes started cards and takes no new one; resume carries on; stop clears it"
 echo "all flow checks passed"

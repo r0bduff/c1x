@@ -27,6 +27,8 @@
 #   run-loop.sh start            start every worker not already running, in the background (log: .uat/loop/loop.log)
 #   run-loop.sh run [<worker>]   run one worker in the foreground (default: review)
 #   run-loop.sh stop             ask every worker to stop after its current step
+#   run-loop.sh pause            finish the cards already started (build, review, merge); take no Ready card
+#   run-loop.sh resume           take Ready cards again (start keeps a pause; stop clears it)
 #   run-loop.sh status           which workers run, on which card, and the last lines of the log
 set -euo pipefail
 if [ "${1:-}" = --provider ]; then
@@ -309,7 +311,10 @@ next_step() {
     echo idle; return
   fi
   n="$(sent_back "$version" "$questions" "$busy")"; [ -n "$n" ] && { echo "build $(pr_cards "$n" "$version")"; return; }
+  # Checked again after `ready`, which takes minutes, so a pause pressed meanwhile holds.
+  if [ -f "$STATE/pause" ]; then echo wait; return; fi
   local ready free=""; ready="$("${BOARD[@]}" ready "$version")"
+  if [ -f "$STATE/pause" ]; then echo wait; return; fi
   # Read the held cards again: `ready` takes minutes, and builders that started it together all
   # get the same list, so the one that wrote its card file first wins and the rest move on.
   for n in $ready; do in_list "$n" "$questions" || in_list "$n" "$(held)" || free="$free $n"; done
@@ -904,9 +909,12 @@ case "${1:-}" in
       echo "started $w"
       sleep 2   # stagger, so two builders don't read the board at the same instant
     done
+    [ ! -f "$STATE/pause" ] || echo "Still paused: no Ready card is taken until run-loop.sh resume."
     echo "Story Stick loop log: $STATE/loop.log" ;;
+  pause) touch "$STATE/pause"; echo "Cards already started will finish; no new card is taken." ;;
+  resume) rm -f "$STATE/pause"; echo "Taking new cards again." ;;
   stop)
-    touch "$STATE/stop"; echo "Every worker will stop after its current step." ;;
+    rm -f "$STATE/pause"; touch "$STATE/stop"; echo "Every worker will stop after its current step." ;;
   reset-in) reset_in "$2" ;;   # for tests: how long a limit message in log $2 makes the loop wait
   status)
     any=""
@@ -918,6 +926,7 @@ case "${1:-}" in
       fi
     done
     [ -n "$any" ] || echo "not running"
+    [ ! -f "$STATE/pause" ] || echo "paused: finishing started cards, taking no new ones"
     [ -f "$STATE/loop.log" ] && tail -n 8 "$STATE/loop.log" || true ;;
-  *) sed -n '2,24p' "$0"; exit 1 ;;
+  *) sed -n '2,35p' "$0"; exit 1 ;;
 esac

@@ -4,3 +4,5 @@
 # Windows shows no change.
 web/src/app/api/openapi.json text eol=lf
 web/src/app/api/schema.ts text eol=lf
+# Windows runs .cmd files most reliably with CRLF.
+*.cmd text eol=crlf

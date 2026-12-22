@@ -138,7 +138,14 @@ session, the loop releases the claim, so that card is the next one built.
 bash .claude/scripts/run-loop.sh start    # all workers, in the background
 bash .claude/scripts/run-loop.sh status   # which workers run, on which card; last lines of the log
 bash .claude/scripts/run-loop.sh stop     # every worker stops after its current step
+bash .claude/scripts/run-loop.sh pause    # finish the cards already started, take no new ones
+bash .claude/scripts/run-loop.sh resume   # take new cards again
 ```
+
+**Status page:** double-click `Loop status.cmd` in the repo root. It shows each worker's card, model,
+step, time running and last error, with Start, Pause and Stop buttons. Start runs dual mode (set
+`STORY_STICK_PROVIDER` to change that) and also ends a pause. The page is served by
+`.claude/scripts/loop-page.mjs` to this PC only. Closing its window turns off the page, not the loop.
 
 Moved a card to Ready by hand? Run `start` (or any of the four skills will). Logs: `.uat/loop/loop.log`
 and one file per session beside it. Codex also saves the event stream in a sibling `.jsonl`
