@@ -2,7 +2,7 @@ using System.Net;
 
 namespace Plans.Api.Email;
 
-public sealed record EmailContent(string Subject, string Text, string Html);
+public sealed record EmailContent(string Subject, string Text, string? Html);
 
 /// <summary>A purchase (order number) or a saved build (configure size summary), with its issued unlock URL.</summary>
 public sealed record PlanEmailLink(string PlanName, string Detail, Uri Url);

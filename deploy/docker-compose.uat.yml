@@ -30,6 +30,8 @@ services:
       SMTP_HOST: "${SMTP_HOST:-}"
       SMTP_PORT: "${SMTP_PORT:-1025}"
       MAIL_FROM: "${MAIL_FROM:-Cut Once <donotreply@cutonce.build>}"
+      TURNSTILE_SITE_KEY: "${TURNSTILE_SITE_KEY:-}"
+      TURNSTILE_SECRET_KEY: "${TURNSTILE_SECRET_KEY:-}"
       # CR-20: UAT also serves plans that aren't released, for testing. Never set on the live stack.
       Plans__ShowUnreleased: "true"
     depends_on:
