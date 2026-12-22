@@ -1,4 +1,5 @@
 using System.Reflection;
+using Microsoft.Extensions.Options;
 using Plans.Api.Configuration;
 using Plans.Core.Engine;
 using Plans.Data;
@@ -46,6 +47,10 @@ if (!describingApi)
 // Build the plan catalog now: it checks every plan, so a broken plan stops the deploy here
 // rather than failing a user's request later (ST-05 Req 4).
 app.Services.GetRequiredService<IPlanCatalog>();
+
+// Reading the settings validates them, so a bad one stops start-up here. Not ValidateOnStart: that
+// throws inside app.Run, which disposes the host while a test may still be starting it (DF-008).
+_ = app.Services.GetRequiredService<IOptions<ConfigureRateLimitOptions>>().Value;
 
 // The API description is for developers, testers and the QA agent: served in Development
 // and UAT, never in Production (RP-D18).
