@@ -411,7 +411,7 @@ POLL="${STORY_STICK_POLL:-30}"
 SEND_BACKS="${STORY_STICK_SEND_BACKS:-3}"     # a card sent back this many times is parked for Robert
 
 spec_of() {  # spec_of <card>: the requirement file named on the card's "Spec:" line
-  gh api "repos/$REPO/issues/$1" --jq .body | sed -nE 's/^Spec:[[:space:]]*\[?([^] (]+).*/\1/p' | head -n 1
+  gh api "repos/$REPO/issues/$1" --jq .body | sed -nE 's/^Spec:[[:space:]]*\[?([^] (]+).*/\1/p' | head -n 1 | sed 's#^EP-#docs/requirements/EP-#'
 }
 
 branch_for() {  # branch_for <spec path>: story/EP-<Name>/ST-NN, story/EP-<Name>/CR-NN or fix/DF-NNN
