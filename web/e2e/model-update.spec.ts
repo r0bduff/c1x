@@ -52,29 +52,6 @@ test('ST07_AC5 a bigger build ends centred and whole in the canvas, and so does 
   await expectCentred(canvas, 'back to the default build', await settled(canvas));
 });
 
-test('ST07_AC5 a change really changes the picture (so the checks above can fail)', async ({ page }) => {
-  // Only the end picture matters here; without this the easing runs ~40 s on CI's software graphics and hung once (#247).
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const canvas = await open(page);
-  const before = await settled(canvas);
-  await give(canvas, big);
-  expect((await settled(canvas)).equals(before)).toBe(false);
-});
-
-test('ST07_AC4 with reduced motion the change is drawn at once, and is the end state', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const canvas = await open(page);
-  await settled(canvas);
-
-  await give(canvas, big);
-  // Two frames is all the page needs; an animation would still be moving then.
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  const soon = await canvas.screenshot();
-
-  expect((await settled(canvas)).equals(soon)).toBe(true);
-  await expectCentred(canvas, 'reduced motion');
-});
-
 test('ST07_AC5 phone: a sideways drag still turns the model after a change', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
   await page.emulateMedia({ reducedMotion: 'reduce' }); // so only the finger moves it

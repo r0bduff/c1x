@@ -12,8 +12,9 @@ TREE="$(git rev-parse 'HEAD^{tree}')"; LOGS=".uat/checks/$TREE"; RECEIPT=".uat/r
 mkdir -p "$LOGS" .uat/receipts
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 CHANGED=""
+VERSION="$(bash .claude/scripts/board.sh release 2>/dev/null || true)"
+export BASE="origin/${VERSION:+release/$VERSION}"; [ -n "$VERSION" ] || BASE=origin/main # for the affected browser tests
 if [ "${1:-}" != all ] && [[ "$BRANCH" =~ ^(story|fix)/ || "$BRANCH" = HEAD ]]; then
-  VERSION="$(bash .claude/scripts/board.sh release 2>/dev/null || true)"
   [ -n "$VERSION" ] && CHANGED="$(git diff --name-only "origin/release/$VERSION...HEAD")"
 fi
 exec python3 - "$CONFIG" "$LOGS" "$RECEIPT" "$CHANGED" "${1:-}" <<'PY'

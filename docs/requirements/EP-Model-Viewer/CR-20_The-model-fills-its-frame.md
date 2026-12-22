@@ -48,7 +48,7 @@ This change is complete when every viewer places its camera by the fit rule belo
 4. **CR-20.AC4** Given the Home hero with the default tote wall and with the default workbench at 1280 × 800 and 375 × 812, then the camera is closer than the sphere rule's distance, and at the sway range's ends and middle nothing is outside the frame.
 5. **CR-20.AC5** Given the user has dragged the model, when they keep dragging, then the camera distance doesn't change; when they change a size, then it refits.
 6. **CR-20.AC6** Given unit tests of the fit function: a 128 × 37 × 25 box at aspect 16:9 and the start view fits at least 30% closer than the sphere rule, the result keeps every corner inside the inset at every given yaw, and a 1% shorter distance does not.
-7. **CR-20.AC7** Given the tote wall and workbench plan pages, then their browser screenshots are updated and committed at both sizes, and the model still draws within the existing time limit.
+7. **CR-20.AC7** Given the tote wall and workbench plan pages, then the model still draws within the existing time limit at both sizes (no committed screenshots: MV-D21).
 8. **CR-20.AC8** Given the default workbench at 1280 × 800 and 375 × 812, when Exploded is pressed, then once the parts settle every exploded part's box and letter is inside the frame with the 6% inset; when it is pressed again, the camera returns to the assembled fit. The same for Open and Close on a plan with moving parts.
 
 ## Questions

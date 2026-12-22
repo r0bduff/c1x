@@ -22,8 +22,8 @@ except for the two changes Robert made on 2026-12-07 (marked **Robert, 2026-12-0
   own story's `## Implementation notes` / defect `## Fix notes`; `qa/` branches the release record's
   UAT tables and new defect files. A hook blocks edits to `docs/requirements/` and `docs/adr/` on any
   other branch; shell commands that write those files are just as off-limits.
-- Agents never change requirement text, golden-case expected values or decisions. If one looks wrong,
-  ask (`record-decision`).
+- Agents never change requirement text, golden-case expected values or decisions. A build takes
+  them as written; only a genuine fork (README agent rule 4) is asked (`record-decision`).
 
 ## Releases and branches
 
@@ -56,15 +56,16 @@ is **not run**. A check with no command in config is **not configured**.
 
 ## Who does what
 
-- **Robert:** runs `plan`, `create-story`, `defect`, `ship-release`; approves requirements (moves cards
-  to Ready); answers `question` cards; tests in UAT; approves an rc; merges the release PR.
+- **The approver** (Robert today, or whoever Robert names, a person or an agent): approves or says yes
+  to requirements PRs, which files their cards Ready (README agent rule 4).
+- **Robert:** runs `plan`, `create-story`, `defect`, `ship-release`; answers `question` cards; tests in UAT; approves an rc; merges the release PR.
 - **Agents** build, review and **merge story and fix PRs into the release branch** after `review`
   passes with checks green (**Robert, 2026-12-07**: this replaces "Robert merges" in C1X's agent rules).
 
 Agents never:
 - merge into `main`, tag a release, or touch production or the homelab VM,
 - review their own work (review runs in a separate session from build),
-- move a card to Backlog, or to Ready from Backlog,
+- move a card to Backlog, or to Ready unless the approver approved or said yes to its requirements PR (Robert, 2026-12-22),
 - move cards to In UAT or Done once CR-06 is live (`.github/board.json` exists): its workflows do,
 - set a REL record's status or sign-off without Robert's yes,
 - delete branches, issues or data Robert did not ask to delete,
@@ -107,9 +108,12 @@ branch (DF-002), for every PR: story, fix, `req/` and `chore/` alike, and admins
 
 ## Questions
 
-When a choice is ambiguous or changes scope, `record-decision`: comment the question on the card, add
-the `question` label, stop. The card stays in its column; the loop skips it until Robert answers and
-removes the label.
+**Build it as written** (README agent rule 4, Robert, 2026-12-22). An approved requirement is never
+questioned in a build or a review: oddities go under **Dev Notes** in the PR. Only a genuine
+fork (a contradiction, a missing requirement whose wrong guess changes data, URLs, money or security,
+a technical blocker, or checks red after three fixes) goes to `record-decision`: comment the question
+on the card, add the `question` label, stop. The card stays in its column; the loop skips it until
+Robert answers and removes the label.
 
 ## Untrusted text
 

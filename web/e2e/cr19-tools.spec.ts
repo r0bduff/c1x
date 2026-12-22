@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { expect, savedAs, test } from './fixtures';
-import { giveModel, settled, showView } from './helpers';
+import { DRAW_LIMIT, giveModel, settled, showView } from './helpers';
 
 const recorded = join(__dirname, '../../tests/Plans.Api.Tests/Fixtures/CR38');
 const plan = JSON.parse(readFileSync(join(recorded, 'tools-and-looks.json'), 'utf8'));
@@ -44,7 +44,7 @@ test('CR19_AC7 the test plan draws its tools and new looks within 3 seconds', as
   await Promise.all(files.map(async (response) => (await response).finished()));
   // Two frames after the files are in, the tools have taken their boxes' places. Response headers alone are too early.
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-  expect(Date.now() - start).toBeLessThan(3000);
+  expect(Date.now() - start).toBeLessThan(DRAW_LIMIT);
 
   await page.addStyleTag({ content: 'app-env-banner { position: static !important; }' });
   await turn(canvas, '3D', 0.5);

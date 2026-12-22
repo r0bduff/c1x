@@ -1,6 +1,9 @@
 // Steps more than one browser test needs.
 import type { Locator, Page } from '@playwright/test';
 
+/** The 3-second limit to draw a model. GitHub's machines draw on the CPU, so only a PC run holds it (RP-D26). */
+export const DRAW_LIMIT = process.env['CI'] ? Infinity : 3000;
+
 /** Waits until the picture stops changing, then returns it. */
 export async function settled(canvas: Locator): Promise<Buffer> {
   let last = await canvas.screenshot();
