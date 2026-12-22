@@ -212,6 +212,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
             if (smtp is not null)
             {
                 builder.UseSetting("SMTP_PORT", smtp.Port.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                builder.UseSetting("MAIL_FROM", "Cut Once <sender@example.test>");
                 builder.UseSetting("SMTP_USER", "");
                 builder.UseSetting("SMTP_PASSWORD", "");
             }
