@@ -369,6 +369,7 @@ export class PartsViewer {
       this.canvas().nativeElement.addEventListener('c1x:camera', () => {
         const direction = this.scene?.cameraDirection() ?? this.picture()?.direction;
         this.canvas().nativeElement.dataset['direction'] = direction ? JSON.stringify(direction) : '';
+        this.canvas().nativeElement.dataset['distance'] = String(this.scene?.cameraDistance() ?? '');
       });
 
       // Anything outside the model and its pop-up closes the pop-up; so does Escape. (A tap inside the model is the scene's.)

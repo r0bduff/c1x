@@ -3,8 +3,10 @@ import * as THREE from 'three';
 import defaultWall from '../../testing/fixtures/tote-wall-default.json';
 import big from '../../testing/fixtures/tote-wall-5x5.json';
 import fixtureJson from '../../testing/fixtures/viewer-parts.json';
+import workbenchJson from '../../testing/fixtures/file-cabinet-workbench-default.json';
 import type { ConfigureResponse, Extent, Part } from '../api/models';
-import { DIMENSION_GAP, FOV, cameraDistance, dimensionLines, frameOf } from './framing';
+import { reach, sphereDistance, startView } from '../../testing/project';
+import { DIMENSION_GAP, FOV, SWAY, TURN_LIMIT, dimensionLines, fitDistance, frameOf } from './framing';
 import { buildPart, createLook } from './part-shapes';
 
 const wall = defaultWall as unknown as ConfigureResponse;
@@ -44,10 +46,7 @@ describe('framing by the finished outlines', () => {
     expect(width.to.x).toBeCloseTo(extent.min.x + extent.size.x, 6);
     expect(width.to.x - width.from.x).toBeGreaterThan(box.max.x - box.min.x + 1);
     expect(frame.centre.y).toBeCloseTo(extent.min.y + extent.size.y / 2, 6);
-    expect(frame.radius).toBeCloseTo(
-      Math.hypot(extent.size.x, extent.size.y, extent.size.z) / 2,
-      6,
-    );
+    expect(frame.hold).toEqual({ min: frame.min, max: frame.max });
   });
 
   it('ST06_AC2 the default tote wall\'s floor line spans X 0 to 91.5, not the braces\' wider boxes', () => {
@@ -89,8 +88,9 @@ describe('framing by the finished outlines', () => {
       const frame = frameOf(extent);
       const aspect = width / height;
       const camera = new THREE.PerspectiveCamera(FOV, aspect, 1, 4000);
-      const dist = cameraDistance(frame.radius, aspect);
-      camera.position.set(0, frame.centre.y + dist * 0.29, dist); // as the scene places it
+      const lines = { width: { w: 0, h: 0 }, height: { w: 0, h: 0 }, depth: { w: 0, h: 0 } };
+      const dist = fitDistance(frame, aspect, Math.atan(0.29), [0, Math.PI * 2], lines);
+      camera.position.set(0, frame.centre.y + dist * Math.sin(Math.atan(0.29)), dist * Math.cos(Math.atan(0.29)));
       camera.lookAt(0, frame.centre.y, 0);
       camera.updateMatrixWorld();
 
@@ -136,7 +136,56 @@ describe('framing by the finished outlines', () => {
     expect(frame.min).toEqual({ x: box.min.x, y: box.min.y, z: box.min.z });
     expect(frame.max).toEqual({ x: box.max.x, y: box.max.y, z: box.max.z });
     expect(frame.centre).toEqual({ x: old.centre.x, y: old.centre.y, z: old.centre.z });
-    expect(frame.radius).toBeCloseTo(old.radius, 9);
+  });
+});
+
+describe('the fit rule', () => {
+  const workbench = workbenchJson as unknown as ConfigureResponse;
+  const tote = { w: 0.2, h: 0.05 }; // a label, roughly, on a phone
+  const all = { width: tote, height: tote, depth: tote };
+
+  it('CR20_AC6 a long low box fits 30% closer than the sphere did, and no closer than the inset allows', () => {
+    const frame = frameOf({ ...wall.extent!, min: { x: 0, y: 0, z: 0 }, size: { x: 128, y: 37, z: 25 } });
+    const { yaw, elevation } = startView(wall.defaultView);
+    const aspect = 16 / 9;
+    for (const range of [[yaw, yaw], [yaw - 0.85, yaw + 0.85]] as const) {
+      const distance = fitDistance(frame, aspect, elevation, range);
+      const worst = (d: number) =>
+        Math.max(...Array.from({ length: 41 }, (_, i) => reach(frame, aspect, elevation, range[0] + ((range[1] - range[0]) * i) / 40, d)));
+      if (range[0] === range[1]) expect(distance).toBeLessThanOrEqual(sphereDistance(frame, aspect) * 0.7);
+      expect(worst(distance)).toBeLessThanOrEqual(1.001);
+      expect(worst(distance * 0.99)).toBeGreaterThan(1);
+    }
+  });
+
+  it('CR20_AC3 following the spin, every corner and label stays in the picture every 15 degrees', () => {
+    for (const response of [wall, workbench]) {
+      const frame = frameOf(response.extent!);
+      const { elevation } = startView(response.defaultView);
+      for (const aspect of [1, 375 / 812]) {
+        for (let degrees = 0; degrees < 360; degrees += 15) {
+          const yaw = (degrees * Math.PI) / 180;
+          const distance = fitDistance(frame, aspect, elevation, [yaw, yaw], all);
+          expect(reach(frame, aspect, elevation, yaw, distance, all), `${degrees} degrees`).toBeLessThanOrEqual(1.001);
+        }
+      }
+    }
+  });
+
+  it('CR20_AC4 the hero is closer than the sphere rule and nothing leaves over its whole sway', () => {
+    for (const response of [wall, workbench]) {
+      const frame = frameOf(response.extent!);
+      const { yaw, elevation } = startView(response.defaultView);
+      const line = { width: tote };
+      for (const aspect of [1.4, 1]) {
+        const around = SWAY + TURN_LIMIT;
+        const distance = fitDistance(frame, aspect, elevation, [yaw - around, yaw + around], line);
+        expect(distance).toBeLessThan(sphereDistance(frame, aspect));
+        for (const turn of [yaw - around, yaw, yaw + around]) {
+          expect(reach(frame, aspect, elevation, turn, distance, line)).toBeLessThanOrEqual(1.001);
+        }
+      }
+    }
   });
 });
 

@@ -271,8 +271,8 @@ export class ModelStage {
     let target = frameOf(extent);
     if (moves.length) {
       // The camera holds every pose (CR-17); the dimension lines stay on the closed build's extent, as the engine says it.
-      const { centre, radius } = frameOf(sweptExtent(extent, list, moves));
-      target = { ...target, centre, radius };
+      const { centre, hold } = frameOf(sweptExtent(extent, list, moves));
+      target = { ...target, centre, hold };
     }
     this.target = target;
     if (first || !this.framing) {

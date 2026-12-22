@@ -1,0 +1,381 @@
+{
+  "id": "file-cabinet-workbench",
+  "version": 1,
+  "name": "File cabinet workbench",
+  "status": "live",
+  "access": "paid",
+  "category": "Storage",
+  "summary": "Old desk cabinets become a shop counter, with a miter saw station if you want one.",
+  "area": "workshop",
+  "build": "builtAndTested",
+  "skill": "beginner-plus",
+  "skillText": "Beginner\u002B",
+  "time": "One to two weekends",
+  "released": true,
+  "inputs": [
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 12,
+      "max": 18,
+      "step": 0.0625,
+      "default": 15,
+      "optional": false,
+      "key": "cabinetWidth",
+      "label": "Cabinet width",
+      "group": "Your cabinets",
+      "order": 10,
+      "help": "Measure one cabinet at its widest point.",
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 18,
+      "max": 30,
+      "step": 0.0625,
+      "default": 19,
+      "optional": false,
+      "key": "cabinetDepth",
+      "label": "Cabinet depth",
+      "group": "Your cabinets",
+      "order": 20,
+      "help": "Back to front, without the drawer pulls.",
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 24,
+      "max": 30,
+      "step": 0.0625,
+      "default": 27.5,
+      "optional": false,
+      "key": "cabinetHeight",
+      "label": "Cabinet height",
+      "group": "Your cabinets",
+      "order": 30,
+      "help": "Floor to the top of the cabinet.",
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "count",
+      "min": 1,
+      "max": 7,
+      "step": 1,
+      "default": 3,
+      "optional": false,
+      "key": "cabinetsPerUnit",
+      "label": "Cabinets per unit",
+      "group": "Your cabinets",
+      "order": 40,
+      "help": "As many as fit an 8 ft sheet: the plan tells you when yours are too many.",
+      "visibleWhen": null
+    },
+    {
+      "type": "choice",
+      "options": [
+        {
+          "value": "one-unit",
+          "label": "One box"
+        },
+        {
+          "value": "two-units-saw",
+          "label": "Two boxes with a miter saw station"
+        }
+      ],
+      "default": "two-units-saw",
+      "key": "layout",
+      "label": "Layout",
+      "group": "Layout",
+      "order": 50,
+      "help": null,
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 3.5,
+      "max": 10,
+      "step": 0.25,
+      "default": 7,
+      "optional": false,
+      "key": "baseHeight",
+      "label": "Base height",
+      "group": "Base",
+      "order": 60,
+      "help": "How high the base lifts the boxes. At 3 1/2 the 2x4 frame sits on the floor and needs no feet.",
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 24,
+      "max": 36,
+      "step": 0.0625,
+      "default": 30,
+      "optional": false,
+      "key": "stationWidth",
+      "label": "Station width",
+      "group": "Miter saw station",
+      "order": 70,
+      "help": "Clear space between the units for the saw, with the shop vac below.",
+      "visibleWhen": {
+        "key": "layout",
+        "value": "two-units-saw"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 2,
+      "max": 6,
+      "step": 0.0625,
+      "default": 3.75,
+      "optional": false,
+      "key": "sawDrop",
+      "label": "Saw drop",
+      "group": "Miter saw station",
+      "order": 80,
+      "help": "Measure your saw from the bottom of its base to the top of its table.",
+      "visibleWhen": {
+        "key": "layout",
+        "value": "two-units-saw"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Your cabinets",
+      "collapsed": false
+    },
+    {
+      "name": "Layout",
+      "collapsed": false
+    },
+    {
+      "name": "Base",
+      "collapsed": false
+    },
+    {
+      "name": "Miter saw station",
+      "collapsed": false
+    }
+  ],
+  "catalogs": {
+    "totes": null
+  },
+  "showcase": [
+    {
+      "name": "3 cabinets",
+      "inputs": {
+        "cabinetWidth": "15",
+        "cabinetDepth": "19",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "3",
+        "layout": "one-unit"
+      }
+    },
+    {
+      "name": "6 cabinets",
+      "inputs": {
+        "cabinetWidth": "15",
+        "cabinetDepth": "19",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "6",
+        "layout": "one-unit"
+      }
+    },
+    {
+      "name": "Miter saw station",
+      "inputs": {
+        "cabinetWidth": "15",
+        "cabinetDepth": "19",
+        "cabinetHeight": "27.5",
+        "cabinetsPerUnit": "3",
+        "layout": "two-units-saw",
+        "stationWidth": "30",
+        "sawDrop": "3.75"
+      }
+    }
+  ],
+  "views": [],
+  "commonSizes": [
+    {
+      "name": "2 cabinets",
+      "label": "2 cabinets",
+      "inputs": {
+        "layout": "one-unit",
+        "cabinetsPerUnit": "2"
+      }
+    },
+    {
+      "name": "3 cabinets",
+      "label": "3 cabinets",
+      "inputs": {
+        "layout": "one-unit",
+        "cabinetsPerUnit": "3"
+      }
+    },
+    {
+      "name": "6 cabinets",
+      "label": "6 cabinets",
+      "inputs": {
+        "layout": "one-unit",
+        "cabinetsPerUnit": "6"
+      }
+    },
+    {
+      "name": "6 cabinets and a saw",
+      "label": "6 cabinets and a saw",
+      "inputs": {
+        "layout": "two-units-saw",
+        "cabinetsPerUnit": "3"
+      }
+    }
+  ],
+  "priceNotes": [],
+  "includes": [
+    {
+      "figure": "51",
+      "text": "parts to cut, lettered to the 3D model"
+    },
+    {
+      "figure": "30",
+      "text": "build steps, in order"
+    }
+  ],
+  "priceCents": 1500,
+  "priceNowCents": 1500,
+  "caution": {
+    "title": "Check first",
+    "items": [
+      "Have your cabinets first: the boxes are cut to fit them, and the plan doesn\u0027t build them.",
+      "Measure every cabinet. If they differ, enter the largest width, depth and height.",
+      "For the miter saw station, measure your saw from the bottom of its base to the top of its table."
+    ]
+  },
+  "wallHung": false,
+  "shortName": "workbench",
+  "tools": [
+    {
+      "name": "Circular saw and a straight guide",
+      "use": "Ripping and crosscutting the plywood, MDF and laminate",
+      "needed": "required",
+      "cheaper": "Most home centers will rip the sheets to width for you if you bring the sheet layout."
+    },
+    {
+      "name": "Miter saw",
+      "use": "Cutting the 2x4s, the 4x4 feet and the trim\u0027s miters",
+      "needed": "helpful",
+      "cheaper": "A circular saw and a speed square do it too; cut a 4x4 from two sides."
+    },
+    {
+      "name": "Drill and driver",
+      "use": "Pilot holes, countersinks and every screw",
+      "needed": "required",
+      "cheaper": "One drill works if you swap between the drill bit and the driver bit."
+    },
+    {
+      "name": "Pocket hole jig",
+      "use": "Drilling the pocket holes that join the box",
+      "needed": "required",
+      "cheaper": "A single-hole jig does the job, one hole at a time."
+    },
+    {
+      "name": "Countersink bit",
+      "use": "Setting screw heads flush in the plywood and MDF",
+      "needed": "required"
+    },
+    {
+      "name": "Router and a flush-trim bit",
+      "use": "Trimming the laminate flush with the trim",
+      "needed": "required",
+      "cheaper": "A small laminate trimmer does the same job."
+    },
+    {
+      "name": "J-roller",
+      "use": "Rolling the laminate down",
+      "needed": "required",
+      "cheaper": "A rolling pin, pressed hard, works too."
+    },
+    {
+      "name": "Paint roller or brush",
+      "use": "Spreading the contact cement",
+      "needed": "required",
+      "cheaper": "A cheap foam roller you throw away after."
+    },
+    {
+      "name": "Level and square",
+      "use": "Checking the box, the base and the saw shelf",
+      "needed": "required",
+      "cheaper": "A long straight board checks flat in place of a long level."
+    },
+    {
+      "name": "Hammer and a nail set",
+      "use": "Nailing on the trim and the shelf band",
+      "needed": "required",
+      "cheaper": "A brad nailer is faster if you have one."
+    },
+    {
+      "name": "Wrench or socket set",
+      "use": "Bolting down the saw",
+      "needed": "required"
+    },
+    {
+      "name": "Clamps",
+      "use": "Holding the feet for cutting and the strips while the screws go in",
+      "needed": "helpful"
+    }
+  ],
+  "finishing": [
+    {
+      "title": "Ease the trim",
+      "text": "Ease the sharp edges of the trim and the laminate with sandpaper or a file."
+    },
+    {
+      "title": "Seal the plywood",
+      "text": "Seal the plywood\u0027s back edges with a coat of clear finish so shop spills don\u0027t soak in."
+    },
+    {
+      "title": "Seal the bottom",
+      "text": "On a concrete floor, seal the bottom of each foot, or of the frame if it sits on the floor, so it doesn\u0027t soak up damp."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What cabinets work?",
+      "answer": "Any desk pedestal or small file cabinet that stands on its own, 12 to 18 in wide, 18 to 30 in deep and 24 to 30 in tall. Used ones are often cheap secondhand. Measure the largest one and enter its size; every bay is cut to fit it."
+    },
+    {
+      "question": "Do I build any drawers?",
+      "answer": "No. The cabinets come with their drawers, are made to last, and slide in and out of their bays."
+    },
+    {
+      "question": "How tall should a workbench be?",
+      "answer": "Many people like the top near their wrist with their arms hanging, often 34 to 38 in. This plan\u0027s height comes from your cabinets and the base height, so check it on the plan before you build."
+    },
+    {
+      "question": "How high is the counter?",
+      "answer": "Your cabinet height plus the base and about 2 1/2 in for the box and the top: 37 1/16 in with 27 1/2 in cabinets on the 7 in base."
+    },
+    {
+      "question": "Do the drawers still open?",
+      "answer": "Yes. Each cabinet slides into its own bay with room each side and above, and the top and its trim sit clear of the top drawer."
+    },
+    {
+      "question": "What is the miter saw station?",
+      "answer": "A lower shelf between two units that holds a miter saw with its table level with the counter, so long boards rest on both sides. The shop vac parks underneath."
+    },
+    {
+      "question": "Why laminate on top?",
+      "answer": "It\u0027s hard, smooth and easy to wipe clean, and glue and paint pop off it. The MDF under it keeps it flat."
+    },
+    {
+      "question": "Can I take a cabinet out later?",
+      "answer": "Yes. Nothing holds a cabinet in: slide it out of its bay the way it went in."
+    }
+  ],
+  "owned": false
+}
