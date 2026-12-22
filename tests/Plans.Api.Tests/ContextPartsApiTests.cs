@@ -48,11 +48,11 @@ public class ContextPartsApiTests
         var document = await app.CreateClient().GetJson("/openapi/v1.json");
         var schemas = document.GetProperty("components").GetProperty("schemas");
 
-        string?[] Values(string type) => [.. schemas.GetProperty(type).Items("enum").Select(e => e.GetString())];
+        string[] Values(string type) => [.. schemas.GetProperty(type).Items("enum").Select(e => e.GetString()!)];
 
         Assert.Equal(["cut", "reference", "hardware", "context"], Values("PartRole"));
-        Assert.Equal(["box", "cylinder"], Values("PartShape"));
-        Assert.Equal(["metal", "wall", "clear"], Values("Appearance").TakeLast(3));
+        Assert.Equal(["box", "cylinder", "tool"], Values("PartShape"));
+        Assert.Equal(["metal", "wall", "clear", "mdf", "laminate", "bright-metal"], Values("Appearance").Skip(6));
         Assert.Equal(["integer", "null"],
             schemas.GetProperty("PartDto").GetProperty("properties").GetProperty("step").Items("type").Select(t => t.GetString()).Order());
     }

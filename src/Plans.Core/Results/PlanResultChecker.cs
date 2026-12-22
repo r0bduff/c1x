@@ -98,8 +98,33 @@ public static class PlanResultChecker
         {
             if (part.Role == PartRole.Cut && part.Shape == PartShape.Cylinder)
                 Add(part, "is a cut part, so it can't be a cylinder");
-            if (part.Appearance == Appearance.Metal && part.Role != PartRole.Hardware)
-                Add(part, "looks like metal but isn't hardware");
+            if (part.Appearance is Appearance.Metal or Appearance.BrightMetal && part.Role is not (PartRole.Reference or PartRole.Hardware))
+                Add(part, "has a metal look that requires a reference or hardware part");
+            if (part.Appearance is Appearance.Mdf or Appearance.Laminate
+                && !(part.Role == PartRole.Cut && reference is not null
+                     && reference.Stock.TryGetValue(part.Stock, out var sheet) && sheet.Kind == StockKind.Sheet))
+                Add(part, "has an MDF or laminate look that requires a cut sheet part");
+
+            if ((part.Shape == PartShape.Tool || part.Tool is not null) && part.Role != PartRole.Reference)
+                Add(part, "uses a tool, which requires the reference role");
+
+            if (part.Shape == PartShape.Tool)
+            {
+                if (part.Appearance != Appearance.ReferenceBody)
+                    Add(part, "is a tool, which requires the reference-body look");
+
+                var facing = part.Facing ?? ToolFacing.PositiveZ;
+                var validFacing = Enum.IsDefined(facing);
+                if (!validFacing)
+                    Add(part, "has an invalid tool facing");
+
+                if (part.Tool is not { } id || reference is null || !reference.Tools.TryGetValue(id, out var spec))
+                    Add(part, $"has an unknown tool id '{part.Tool}'");
+                else if (validFacing && !MatchesFootprint(part.Size, spec.SizeFor(facing)))
+                    Add(part, "has a blank that differs from the turned tool footprint");
+            }
+            else if (part.Tool is not null || part.Facing is not null)
+                Add(part, "has tool or facing fields on a non-tool shape");
             if (part.Appearance == Appearance.Wall && part.Role != PartRole.Context)
                 Add(part, "looks like wall but isn't a context part");
             // Without the reference data the stock can't be shown to be glazing, so that fails too.
@@ -112,6 +137,11 @@ public static class PlanResultChecker
             if (part.Role == PartRole.Context && part.Step is not null)
                 Add(part, "is a context part, so it can't have a step");
         }
+
+        static bool MatchesFootprint(Vec3 actual, Vec3 expected) =>
+            Math.Abs(actual.X - expected.X) <= 0.001m
+            && Math.Abs(actual.Y - expected.Y) <= 0.001m
+            && Math.Abs(actual.Z - expected.Z) <= 0.001m;
 
         void Add(Part part, string why) => problems.Add(new(CheckRule.RoleRules, $"Part '{part.Id}' {why}."));
     }
@@ -261,6 +291,8 @@ public static class PlanResultChecker
     /// <summary>Identity for numbering (PE-D7): stock, role, the three dimensions and the cuts. Not placement (Min, Orientation, Rotation).</summary>
     private static bool SameBlank(Part a, Part b) =>
         string.Equals(a.Stock, b.Stock, StringComparison.Ordinal)
+        && string.Equals(a.Tool, b.Tool, StringComparison.Ordinal)
+        && (a.Facing ?? ToolFacing.PositiveZ) == (b.Facing ?? ToolFacing.PositiveZ)
         && a.Role == b.Role
         && a.Shape == b.Shape
         && a.Length == b.Length

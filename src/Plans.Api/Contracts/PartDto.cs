@@ -49,6 +49,14 @@ public sealed record PartDto
     /// <summary><c>box</c>, or <c>cylinder</c>: round along the part's length, as wide as the smaller of width and thickness.</summary>
     public required PartShape Shape { get; init; }
 
+    /// <summary>Catalog id for a tool part.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Tool { get; init; }
+
+    /// <summary>The tool's front direction. An omitted facing means +z.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ToolFacing? Facing { get; init; }
+
     /// <summary>The 1-based assembly step that installs this part; null for a part that is always shown.</summary>
     public required int? Step { get; init; }
 
@@ -83,9 +91,13 @@ public sealed record PartDto
     /// </summary>
     public static PartDto Preview(Part part)
     {
+        var dto = From(part);
+        if (part.Shape == PartShape.Tool)
+            return dto;
+
         static decimal Half(decimal inches) => Math.Round(inches * 2, MidpointRounding.AwayFromZero) / 2;
-        var size = part.Size;
-        return From(part) with { Size = new(Half(size.X), Half(size.Y), Half(size.Z)) };
+        var size = dto.Size;
+        return dto with { Size = new(Half(size.X), Half(size.Y), Half(size.Z)) };
     }
 
     public static PartDto From(Part part) => new()
@@ -108,6 +120,8 @@ public sealed record PartDto
         Appearance = part.Appearance,
         Assemble = part.Assemble,
         Shape = part.Shape,
+        Tool = part.Tool,
+        Facing = part.Facing,
         Step = part.Step,
         Group = part.Group,
         ContainerHints = part.ContainerHints is { } hints

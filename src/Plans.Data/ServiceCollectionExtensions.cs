@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
                 + "For local runs, start the database with deploy/docker-compose.local.yml (see its header).");
 
         services.AddDbContextFactory<PlansDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddSingleton(_ => new ToolCatalog(Path.Combine(AppContext.BaseDirectory, "Reference", "Tools")));
         services.AddSingleton<IReferenceDataProvider, EfReferenceDataProvider>();
         services.AddSingleton<People>();
         services.AddSingleton<Devices>();
