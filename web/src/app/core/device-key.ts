@@ -1,11 +1,13 @@
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { tap } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class DeviceKey {
   private current: string | null = null;
   private memoryOnly = false;
+  private readonly storedRevision = signal(0);
+  readonly stored = this.storedRevision.asReadonly();
 
   read(): string | null {
     if (this.memoryOnly) return this.current;
@@ -25,6 +27,7 @@ export class DeviceKey {
     } catch {
       this.memoryOnly = true;
     }
+    this.storedRevision.update((revision) => revision + 1);
   }
 }
 

@@ -1,10 +1,10 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { map, switchMap } from 'rxjs';
+import { map, of, switchMap } from 'rxjs';
 import type { Extent, Part, PlanSummary, Vec3 } from '../api/models';
 import { PlansService } from '../core/plans.service';
-import { money } from '../shopping/shopping-state';
+import { formatMoney } from '../core/format-money';
 import { PartsViewer } from '../viewer/parts-viewer';
 import { areaName } from './areas';
 
@@ -25,15 +25,27 @@ export class PlanCard {
 
   readonly plan = input.required<PlanSummary>();
   readonly form = input<'plans' | 'home'>('plans');
-  readonly level = input<2 | 3>(2);
+  readonly level = input<2 | 3 | 4>(2);
   readonly featured = input(false);
 
   protected readonly path = computed(() => this.plans.pagePath(this.plan()));
   protected readonly free = computed(() => this.plan().access === 'free');
-  protected readonly pill = computed(() => {
-    if (this.free()) return this.form() === 'plans' ? 'Free plan' : 'Free';
+  protected readonly price = computed(() => {
     const cents = this.plan().priceNowCents;
-    return cents == null ? '' : money(cents);
+    return cents == null ? '' : formatMoney(cents);
+  });
+  protected readonly fullPrice = computed(() => {
+    const { priceCents, priceNowCents } = this.plan();
+    return priceCents != null && priceNowCents != null && priceCents > priceNowCents ? formatMoney(priceCents) : '';
+  });
+  private readonly ownedPlanIds = toSignal(
+    toObservable(this.free).pipe(switchMap((free) => free ? of<string[]>([]) : this.plans.ownedPlanIds$)),
+    { initialValue: [] },
+  );
+  protected readonly action = computed(() => {
+    if (this.free()) return 'Plan your build';
+    if (this.ownedPlanIds().includes(this.plan().id)) return 'Unlocked';
+    return this.price() ? 'Unlock · ' + this.price() : 'Unlock';
   });
   protected readonly area = computed(() => areaName(this.plan().area));
   protected readonly nameId = computed(() => `plan-card-${this.plan().id}`);
