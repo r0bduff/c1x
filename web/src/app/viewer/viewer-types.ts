@@ -6,6 +6,7 @@
  * the 3D drawing surface is released straight after.
  */
 export type ViewerMode = 'hero' | 'drag' | 'still';
+export type ViewerPose = 'assembled' | 'exploded';
 export type ViewerPreset = 'iso' | 'front' | 'side' | 'top';
 
 /**

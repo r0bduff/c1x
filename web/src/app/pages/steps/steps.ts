@@ -109,14 +109,6 @@ export class StepsPage {
       title.setTitle(page === 'missing' ? 'Page not found · C1X' : this.name() ? `Step player: ${this.name()} · C1X` : 'C1X');
     });
 
-    // A turntable that keeps spinning while someone reads is no use on a stand: start on the three-quarter view, still.
-    let turned: PartsViewer | undefined;
-    effect(() => {
-      const viewer = this.viewer(); // there once the build has loaded
-      if (viewer && viewer !== turned) untracked(() => viewer.setView('iso'));
-      turned = viewer;
-    });
-
     // Screen Wake Lock (req 5): held while the player shows and the tab is visible, let go otherwise. No support: nothing happens.
     const wakeLock = (navigator as Navigator & { wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinelLike> } }).wakeLock;
     const hold = () => {
@@ -143,6 +135,7 @@ export class StepsPage {
 
   protected go(to: number): void {
     const at = Math.min(Math.max(to, 0), this.steps().length);
+    if (at !== this.at()) this.view.set(null);
     this.at.set(at);
     this.resume.set(null);
     this.showAll.set(false);
@@ -172,6 +165,7 @@ export class StepsPage {
     const key = this.key();
     if (key) clearStored(key);
     this.done.set(new Set());
+    this.view.set(null);
     this.at.set(0);
     this.resume.set(null);
   }
@@ -201,7 +195,7 @@ export class StepsPage {
 
   protected show(preset: ViewerPreset | null): void {
     this.view.set(preset);
-    this.viewer()?.setView(preset ?? 'iso');
+    this.viewer()?.setView(preset);
   }
 
   /** "Show finished" holds while a mouse presses it and toggles for touch and the keyboard (req 3). */

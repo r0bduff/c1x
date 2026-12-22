@@ -321,3 +321,65 @@ describe('ModelStage with reduced motion', () => {
     expect(stage.framing).toEqual(frameOf(small.extent!));
   });
 });
+
+describe('EP-Builds-and-Guide ST-07 exploded pose', () => {
+  const explodedParts = small.parts.map((part) => {
+    const offset = part.explode;
+    return offset ? { ...part, min: {
+      x: part.min.x + offset.x,
+      y: part.min.y + offset.y,
+      z: part.min.z + offset.z,
+    } } : part;
+  });
+
+  it('BG_ST07_AC2 moves every part by its own offset in 0.6 seconds and returns it', () => {
+    const { model, stage } = setup();
+    stage.setParts(small.parts, small.extent, 0);
+    stage.tick(3000);
+    stage.setPose('exploded', 3000);
+    stage.tick(3300);
+    expect(stage.explosion).toBeCloseTo(0.875);
+    stage.tick(3600);
+    expectDrawn(model, explodedParts);
+    stage.setPose('assembled', 3600);
+    stage.tick(4200);
+    expectDrawn(model, small.parts);
+    expect(stage.cameraFraming).toEqual(frameOf(small.extent!));
+  });
+
+  it('BG_ST07_AC3 reduced motion jumps to the exploded pose and back on the next draw', () => {
+    const { model, stage } = setup(true);
+    stage.setParts(small.parts, small.extent, 0);
+    stage.setPose('exploded', 1);
+    stage.tick(1);
+    expectDrawn(model, explodedParts);
+    stage.setPose('assembled', 2);
+    stage.tick(2);
+    expectDrawn(model, small.parts);
+  });
+
+  it('BG_ST07_AC4 the camera fits all exploded boxes at phone and desktop proportions', () => {
+    const { stage } = setup(true);
+    stage.setPose('exploded', 0);
+    stage.setParts(small.parts, small.extent, 0);
+    const f = stage.cameraFraming!;
+    const centre = new THREE.Vector3(f.centre.x, f.centre.y, f.centre.z);
+    const direction = new THREE.Vector3(small.defaultView.x, small.defaultView.y, small.defaultView.z).normalize();
+    for (const aspect of [375 / 812, 1280 / 800]) {
+      const camera = new THREE.PerspectiveCamera(FOV, aspect, 1, 4000);
+      camera.position.copy(centre).addScaledVector(direction, cameraDistance(f.radius, aspect));
+      camera.lookAt(centre);
+      camera.updateMatrixWorld();
+      for (const { min, size } of explodedParts) {
+        for (const x of [min.x, min.x + size.x]) {
+          for (const y of [min.y, min.y + size.y]) {
+            for (const z of [min.z, min.z + size.z]) {
+              const point = new THREE.Vector3(x, y, z).project(camera);
+              expect(Math.max(Math.abs(point.x), Math.abs(point.y))).toBeLessThan(1);
+            }
+          }
+        }
+      }
+    }
+  });
+});

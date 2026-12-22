@@ -10,7 +10,7 @@ test('CR36_AC6 the plan shows tilted parts, slope notes and Watch it build', asy
   }));
 
   await page.goto('/tote-wall');
-  const model = page.locator('app-parts-viewer');
+  const model = page.locator('section.model app-parts-viewer');
   await model.scrollIntoViewIfNeeded();
   await expect(model.locator('canvas[data-ready]')).toBeVisible({ timeout: 20_000 });
   const watch = page.getByRole('button', { name: 'Watch it build' });

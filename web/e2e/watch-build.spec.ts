@@ -35,7 +35,7 @@ async function openPlan(page: Page, reduced = false) {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await page.goto('/tote-wall');
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
-  const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+  const canvas = page.locator('section.model canvas[data-ready]');
   await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toBeVisible();
   await expect(watch(page)).toBeVisible();

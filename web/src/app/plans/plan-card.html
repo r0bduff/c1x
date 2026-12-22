@@ -6,6 +6,7 @@
         mode="still"
         [parts]="shown.parts"
         [extent]="shown.extent"
+        [direction]="shown.defaultView"
         [label]="'3D model of the ' + plan().name.toLowerCase() + ' at its default size'"
       />
     } @else if (build() === null) {

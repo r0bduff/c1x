@@ -1,5 +1,5 @@
 // What the build page draws, worked out from the configure response (EP-Builds-and-Guide/ST-01). Nothing here names a plan.
-import type { AssemblyStep, ConfigureResponse, Part } from '../../api/models';
+import type { AssemblyStep, ConfigureResponse, Part, Vec3 } from '../../api/models';
 import { CONTACTS } from '../fine-print/fine-print';
 import { commonName } from '../plan/plan-top';
 
@@ -134,6 +134,7 @@ export interface StepCard {
   first: boolean;
   /** What its still draws: the build so far, the step's own parts in the orange look. */
   still: Part[];
+  view: Vec3 | null;
 }
 
 export interface PhaseChip {
@@ -201,6 +202,7 @@ export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[
       of: phase.count,
       first: place === 1,
       still: stillAt(s, parts),
+      view: s.view ?? null,
     };
   });
   return { phases, steps: cards };

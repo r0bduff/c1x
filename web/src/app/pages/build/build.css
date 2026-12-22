@@ -138,6 +138,10 @@ h3 {
   background: var(--surface-raised);
 }
 
+.pose-control {
+  margin-top: var(--space-16);
+}
+
 .frame-hint {
   position: absolute;
   left: var(--space-24);
