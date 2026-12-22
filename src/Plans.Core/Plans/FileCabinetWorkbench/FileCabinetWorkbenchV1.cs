@@ -2,7 +2,6 @@ using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
 using Plans.Core.Results;
-using Plans.Core.Units;
 using Keys = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchInputs.Keys;
 
 namespace Plans.Core.Plans.FileCabinetWorkbench;
@@ -120,8 +119,7 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
 
         var messages = new List<ValidationMessage>();
         messages.AddRange(Errors(sheets, FileCabinetWorkbenchCodes.SheetPartTooBig, "too big to cut from one sheet"));
-        messages.AddRange(Errors(boards, FileCabinetWorkbenchCodes.BoardTooLong,
-            $"longer than an {InchFormatter.Format(RailLimit, LengthStyle.Size)} board"));
+        messages.AddRange(Errors(boards, FileCabinetWorkbenchCodes.BoardTooLong, "too long to cut from one board"));
 
         if (g.Saw && SawShelfTooLow(g.ShelfBottom - g.RailHeight, g.BaseTop) is { } low)
             messages.Add(low);
