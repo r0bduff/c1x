@@ -63,6 +63,9 @@ public enum AssembleStyle
 /// </summary>
 public sealed record ContainerHints(decimal LipHeight, decimal Rim, decimal BottomInsetX, decimal BottomInsetZ);
 
+/// <summary>A shared sheet blank, identified within its stock. Dimensions are in inches.</summary>
+public sealed record SheetBlank(string Id, decimal Width, decimal Length);
+
 /// <summary>
 /// One rectangular blank in a plan's result (ST-03 Req 1, PE-D6). Lengths are decimal inches.
 /// The cut list and optimizer use the blank (<see cref="Length"/> × <see cref="Width"/> ×
@@ -98,6 +101,9 @@ public sealed record Part
     public required decimal Width { get; init; }
 
     public required decimal Thickness { get; init; }
+
+    /// <summary>For sheet layout only. Parts sharing a blank also share its part number and letter.</summary>
+    public SheetBlank? SheetBlank { get; init; }
 
     /// <summary>
     /// The minimum corner in world coordinates: of the blank, or for a turned part (CR-A) of its

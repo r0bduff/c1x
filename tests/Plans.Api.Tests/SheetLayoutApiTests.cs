@@ -21,6 +21,7 @@ public class SheetLayoutApiTests
             line.GetProperty("width").GetDecimal(), line.GetProperty("length").GetDecimal(), line.GetProperty("count").GetInt32()));
         var stock = Assert.Single(response.Items("sheetLayout"));
         Assert.Equal(1, stock.GetProperty("sheetCount").GetInt32());
+        Assert.Equal("along", stock.Str("cutFirst"));
         var part = Assert.Single(Assert.Single(Assert.Single(stock.Items("sheets")).Items("strips")).Items("parts"));
         Assert.Equal(("P-01", 24m, 30m, false), (part.Str("partNumber"),
             part.GetProperty("width").GetDecimal(), part.GetProperty("length").GetDecimal(), part.GetProperty("turned").GetBoolean()));
@@ -38,6 +39,27 @@ public class SheetLayoutApiTests
 
         Assert.False(response.TryGetProperty("sheetLayout", out _));
         Assert.All(response.Items("buyList"), l => Assert.False(l.TryGetProperty("width", out _)));
+    }
+
+    [Fact]
+    public async Task CR03_AC4_ThePublishedAndCommittedOpenApiDescribeBothCutDirections()
+    {
+        using var app = new ApiFactory { Environment = "Development" };
+        CheckDirections(await app.CreateClient().GetJson("/openapi/v1.json"));
+
+        var path = Path.Combine(ToteWallFixtureTests.RepositoryRoot(), "web", "src", "app", "api", "openapi.json");
+        using var committed = JsonDocument.Parse(await File.ReadAllTextAsync(path));
+        CheckDirections(committed.RootElement);
+
+        static void CheckDirections(JsonElement document)
+        {
+            var schemas = document.GetProperty("components").GetProperty("schemas");
+            var stock = schemas.GetProperty("StockSheetsDto");
+            Assert.DoesNotContain("cutFirst", stock.Items("required").Select(v => v.GetString()));
+            Assert.Equal("#/components/schemas/SheetCutDirection",
+                stock.GetProperty("properties").GetProperty("cutFirst").Str("$ref"));
+            Assert.Equal(["along", "across"], schemas.GetProperty("SheetCutDirection").Items("enum").Select(v => v.GetString()));
+        }
     }
 
     [Fact]
