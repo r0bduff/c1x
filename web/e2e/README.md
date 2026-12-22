@@ -18,7 +18,8 @@ artifact of every run.
 
 ## Screenshots
 
-There are no committed pixel baselines, so nothing to update. For a PR's screenshots:
+There are no committed pictures to compare with, and none are added (MV-D21): check sizes, places and
+colours as numbers. For a PR's screenshots:
 
 ```bash
 npx playwright test screenshots   # writes test-results/shots/<size>-<page>.png

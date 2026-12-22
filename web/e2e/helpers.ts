@@ -13,27 +13,6 @@ export async function settled(canvas: Locator): Promise<Buffer> {
   throw new Error('the model never stopped moving');
 }
 
-/** Keep the last WebGL frame readable even after the browser has painted the page. */
-export async function preserveModelFrame(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
-      apply(getContext, canvas, [kind, options]) {
-        return Reflect.apply(getContext, canvas, [
-          kind,
-          kind === 'webgl2' ? { ...options, preserveDrawingBuffer: true } : options,
-        ]);
-      },
-    });
-  });
-}
-
-/** Read the settled model without resampling it or including the page's font overlays. */
-export async function modelPixels(canvas: Locator): Promise<Buffer> {
-  await settled(canvas);
-  const png = await canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL().split(',')[1]);
-  return Buffer.from(png, 'base64');
-}
-
 /**
  * Hands the drawn model a new build, the way a page will give it new inputs. No page changes the model yet
  * (ST-08 and the configurator will), so PartsViewer listens for this event on its canvas (ST-07).
