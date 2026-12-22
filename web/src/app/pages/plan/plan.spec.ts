@@ -824,8 +824,8 @@ describe('PlanPage', () => {
           const cells = [...lines[j].children];
           expect(clean(cells[0])).toBe(String(l.quantity));
           expect(clean(cells[1])).toBe(l.use ? l.item + l.use : l.item); // two block lines, so no space between them in the text
-          expect((cells[2].querySelector('input') as HTMLInputElement).value).toBe((l.priceEach / 100).toFixed(2));
-          expect(clean(cells[3])).toBe(inCents(l.quantity * l.priceEach));
+          expect((cells[2].querySelector('input') as HTMLInputElement).value).toBe((l.priceEach! / 100).toFixed(2));
+          expect(clean(cells[3])).toBe(inCents(l.quantity * l.priceEach!));
           const link = cells[4].querySelector('a')!;
           expect(link.getAttribute('href')).toBe(l.links.find((k) => k.store === 'home-depot')?.url ?? l.links[0].url);
           expect(link.getAttribute('target')).toBe('_blank');
@@ -862,7 +862,7 @@ describe('PlanPage', () => {
       price(priceBox(first.item), '0');
 
       expect(clean(rows(tables()[0])[0].children[3])).toBe('$0.00');
-      expect(estimate()).toBe(`About $${Math.round((shop.estimate - first.quantity * first.priceEach) / 100)}`);
+      expect(estimate()).toBe(`About $${Math.round((shop.estimate - first.quantity * first.priceEach!) / 100)}`);
       expect(clean(el.querySelector('.bar-amount')!)).toBe(estimate());
       expect(JSON.parse(localStorage.getItem('c1x-prices')!)).toEqual({ [first.id]: 0 });
 
@@ -872,7 +872,7 @@ describe('PlanPage', () => {
       // "Reset prices" puts the server's guess back.
       el.querySelector<HTMLButtonElement>('.reset')!.click();
       harness.detectChanges();
-      expect(priceBox(first.item).value).toBe((first.priceEach / 100).toFixed(2));
+      expect(priceBox(first.item).value).toBe((first.priceEach! / 100).toFixed(2));
       expect(estimate()).toBe('About $142');
       expect(el.querySelector('.reset')).toBeNull();
     });
@@ -883,7 +883,7 @@ describe('PlanPage', () => {
       const first = shop.groups[0].lines[0];
       const box = priceBox(first.item);
       price(box, 'cheap');
-      expect(box.value).toBe((first.priceEach / 100).toFixed(2));
+      expect(box.value).toBe((first.priceEach! / 100).toFixed(2));
       expect(localStorage.getItem('c1x-prices')).toBeNull();
     });
 

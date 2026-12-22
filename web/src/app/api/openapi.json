@@ -2329,7 +2329,10 @@
             "$ref": "#/components/schemas/ShoppingUnitDto"
           },
           "priceEach": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "links": {
@@ -2343,7 +2346,8 @@
       "ShoppingUnitDto": {
         "enum": [
           "each",
-          "box"
+          "box",
+          "ft"
         ],
         "type": "string"
       },
@@ -2438,7 +2442,8 @@
           "actualWidth",
           "treated",
           "lengthsAvailable",
-          "kind"
+          "kind",
+          "glazing"
         ],
         "type": "object",
         "properties": {
@@ -2468,6 +2473,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/StockKind"
+          },
+          "glazing": {
+            "type": "boolean"
           }
         }
       },

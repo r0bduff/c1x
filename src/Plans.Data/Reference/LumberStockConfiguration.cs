@@ -20,6 +20,7 @@ internal sealed class LumberStockConfiguration : IEntityTypeConfiguration<Lumber
         // Stored as text ("board" / "sheet"); rows from before CR-23 read as board (PE-D18).
         stock.Property(s => s.Kind).HasColumnName("kind").HasDefaultValue(StockKind.Board)
             .HasConversion(k => k == StockKind.Sheet ? "sheet" : "board", v => v == "sheet" ? StockKind.Sheet : StockKind.Board);
+        stock.Property(s => s.Glazing).HasColumnName("glazing").HasDefaultValue(false);
         stock.Property(s => s.Retired).HasColumnName("retired").HasDefaultValue(false);
         stock.Property(s => s.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
 

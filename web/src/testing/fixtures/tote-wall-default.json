@@ -147,7 +147,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -161,7 +162,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       }
     },
     "choices": {
