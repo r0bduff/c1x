@@ -22,7 +22,7 @@ test('ST08_AC1 the emailed token leaves the address and the browser history', as
     expect(route.request().postDataJSON()).toEqual({ token });
     return route.fulfill({ json: { joined: false } });
   });
-  await page.goto('/privacy');
+  await page.goto('/legal');
   await page.goto(`${unlock}?from=email#link`);
   await expect(page).toHaveURL(/\/unlock$/);
   const field = page.getByLabel('Your email');
@@ -36,7 +36,7 @@ test('ST08_AC1 the emailed token leaves the address and the browser history', as
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }
   await page.goBack();
-  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page).toHaveURL(/\/legal$/);
   await page.goForward();
   await expect(page).toHaveURL(/\/unlock$/);
 });

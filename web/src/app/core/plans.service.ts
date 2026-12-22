@@ -6,9 +6,8 @@ import type { ConfigureResponse, PlanSummary } from '../api/models';
 import { DeviceKey } from './device-key';
 
 /**
- * The one list of plans the site shows (EP-Site-Shell/ST-03): the header, the Plans menu and the
- * footer all read it, and later pages extend this service rather than write another. Nothing here
- * names a plan.
+ * The one list of plans the site shows (EP-Site-Shell/ST-03): the header and the Plans menu read it,
+ * and later pages extend this service rather than write another. Nothing here names a plan.
  */
 @Injectable({ providedIn: 'root' })
 export class PlansService {

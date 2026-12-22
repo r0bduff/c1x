@@ -1,6 +1,7 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { PlansService } from './core/plans.service';
 import { draftRoute } from './drafts/draft-route';
-import { oldPrivacyLink } from './pages/legal/old-privacy-link';
 
 // Each route maps a URL path to a page component. `title` sets the browser tab text.
 // loadComponent = lazy: that page's code only downloads when someone visits it.
@@ -12,14 +13,14 @@ export const routes: Routes = [
   },
   {
     path: 'legal',
-    title: 'Legal · C1X',
-    canActivate: [oldPrivacyLink],
+    title: 'Legal and privacy · Cut Once',
+    // Waits for the list, so the Paid plans section is in place before a jump to a section below it.
+    resolve: { plans: () => inject(PlansService).plans$ },
     loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
   },
   {
-    path: 'privacy',
-    title: 'Privacy · Cut Once',
-    loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
+    path: 'privacy', // Privacy is a section of Legal (EP-Paid-Plans/ST-05)
+    redirectTo: () => inject(Router).createUrlTree(['/legal'], { fragment: 'privacy' }),
   },
   {
     path: 'resend',
@@ -35,12 +36,6 @@ export const routes: Routes = [
     path: 'unlock',
     title: 'Confirm your email · Cut Once',
     loadComponent: () => import('./pages/unlock/unlock').then((m) => m.Unlock),
-  },
-  {
-    path: 'corrections', // a draft page (CR-14, SS-D18): 404 in production until the corrections list exists
-    title: 'Corrections · Cut Once',
-    canMatch: [draftRoute],
-    loadComponent: () => import('./pages/corrections/corrections').then((m) => m.Corrections),
   },
   {
     path: 'about',
@@ -86,7 +81,7 @@ export const routes: Routes = [
   },
   {
     // Any one-word address: a live plan's page, or the 404 when it isn't one (EP-Plan-Page/ST-01). Pages with
-    // their own word go above this: `legal`, `about`, `plans`, `support`, `privacy`, `resend`, `corrections`, and no plan may use one as its id. No `title`: the page sets its own from the plan's name.
+    // their own word go above this: `legal`, `about`, `plans`, `support`, `privacy`, `resend`, and no plan may use one as its id. No `title`: the page sets its own from the plan's name.
     path: ':planId',
     loadComponent: () => import('./pages/plan/plan').then((m) => m.PlanPage),
   },

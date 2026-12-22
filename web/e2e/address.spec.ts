@@ -35,7 +35,11 @@ test('ST04_AC7 an address with an unknown key opens the design and drops the key
 test('DF005_AC1 a link to the same plan opens its default design', async ({ page }) => {
   await page.goto(`/tote-wall?${search}`);
   await expect(page.locator(`#value-${bays}`)).toHaveValue(inputs[bays]);
-  await page.locator('footer a[href="/tote-wall"]').first().click();
+  // The footer lists no single plan now, so go there as the router does for any link: a new address and a popstate.
+  await page.evaluate(() => {
+    history.pushState(null, '', '/tote-wall');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
   await expect(page.locator(`#value-${bays}`)).toHaveValue(defaults[bays]);
   expect(new URL(page.url()).search).toBe('');
 });

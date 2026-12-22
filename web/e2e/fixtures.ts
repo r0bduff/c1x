@@ -115,6 +115,8 @@ export const test = base.extend<{ noErrors: void; savedToteBuild: boolean }>({
           if (savedToteBuild && call === 'PUT /api/v1/builds/fixture-tote-build/progress') {
             return route.fulfill({ status: 204 });
           }
+          // No site key, as a local run: the Support page then loads no spam check.
+          if (call === 'GET /api/v1/support/config') return route.fulfill({ json: { turnstileSiteKey: '' } });
           if (api[call]) return route.fulfill({ path: join(recorded, api[call]) });
           if (call === 'POST /api/v1/plans/tote-wall/configure') {
             const body = route.request().postDataJSON();

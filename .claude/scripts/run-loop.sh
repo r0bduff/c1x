@@ -11,6 +11,8 @@
 #              session runs review-code and posts its REVIEW verdict, then the loop acts on it:
 #              PASS/FIXED -> wait for "CI passed", merge, card to In UAT; SENT BACK or red CI ->
 #              card back to In progress for a builder. Also builds sent-back cards once no builder runs.
+# A sent-back card resumes the session that built it (.uat/loop/session-<n>) when the same worker,
+# provider and model build it again; otherwise, or if the resume fails, it gets a fresh session.
 # Cards with the question label are skipped. A worker stops when it has nothing to do, on `stop`, or
 # after loop.maxSteps steps. A card whose step comes up twice in a row without progress is parked
 # (question label plus a comment) and the loop carries on with other cards.
@@ -231,12 +233,22 @@ sent_back() {  # sent_back <version> <questions> <held>: In progress, unclaimed 
   for n in $("${BOARD[@]}" list inProgress "$1"); do
     in_list "$n" "$2" && continue
     in_list "$n" "$3" && continue
+    owner_will_resume "$n" && continue
     # A loop-* claim on a card no running worker holds is stranded (a worker that died or was killed
     # mid-build, or a question Robert has since answered): pick it up rather than leave it forever.
     case "$("${BOARD[@]}" get "$n" "Claimed by")" in ""|loop-*) echo "$n"; return ;; esac
   done
   return 0
 }
+
+# True when another running builder holds the session for this sent-back card, so leave it for that one.
+owner_will_resume() {  # owner_will_resume <card>
+  local provider worker rest
+  [ -f "$STATE/why-$1" ] && read -r provider worker rest 2>/dev/null < "$STATE/session-$1" || return 1
+  [[ $worker = *build-* && $worker != "$WORKER" ]] && alive "$(worker_pid "$worker")" && ! cooling "$provider"
+}
+
+forget_session() { local c; for c in $1; do rm -f "$STATE/session-$c" "$STATE/why-$c"; done; }
 
 # A batch: Ready cards with the same "batch:<name>" label and the same parent epic, built as one PR
 # (one commit per card, one "Card:" line each). Robert or the senior-dev review sets the label.
@@ -416,11 +428,12 @@ send_back() {  # send_back "<cards>" <pr> <why>: back to In progress, unclaimed,
   local c
   [ -n "$2" ] && gh api "repos/$REPO/issues/$2/comments" -f body="Sent back by the loop: $3" >/dev/null || true
   for c in $1; do "${BOARD[@]}" status "$c" inProgress >/dev/null; "${BOARD[@]}" clear "$c" "Claimed by" >/dev/null || true; done
+  for c in $1; do printf '%s\n' "$3" > "$STATE/why-$c"; done
   say "#${1%% *}: sent back to a builder: $3"
   # Build and review alternate, so the "same step twice" park never sees a card that bounces forever.
   local f="$STATE/sent-back-${1%% *}" k; k=$(( $(cat "$f" 2>/dev/null || echo 0) + 1 )); echo "$k" > "$f"
   if [ "$k" -ge "$SEND_BACKS" ]; then
-    park "${1%% *}" "it was sent back $k times"; rm -f "$f"
+    park "${1%% *}" "it was sent back $k times"; rm -f "$f"; forget_session "$1"
   fi
 }
 
@@ -505,7 +518,7 @@ merge_pr() {  # merge_pr "<cards>" <pr>: wait for CI, merge (squash), move the c
     if merge_checked "$pr" "$sha"; then
       gh api -X DELETE "repos/$REPO/git/refs/heads/$head" >/dev/null 2>&1 || true
       local c; for c in $cards; do "${BOARD[@]}" status "$c" uat >/dev/null || true; done
-      rm -f "$STATE/sent-back-${cards%% *}"
+      rm -f "$STATE/sent-back-${cards%% *}"; forget_session "$cards"
       say "#${cards%% *}: merged PR #$pr into the release branch; UAT deploys it"
       return
     fi
@@ -516,7 +529,8 @@ merge_pr() {  # merge_pr "<cards>" <pr>: wait for CI, merge (squash), move the c
 
 run_codex() {
   local kind="$1" n="$2" effort="$4" prompt="$5" instructions="${6:-}"
-  local sid="" log result status thread tries=0 rc
+  local sid="${7:-}" fallback="${7:-}" log result status thread tries=0 rc
+  [ -z "$sid" ] || prompt="$8"
   local -a args
   select_model "$3"
   if [ "$kind" = review ]; then
@@ -560,21 +574,28 @@ PY
 )" || { say "Cannot parse $log.jsonl"; return 1; }
     read -r status thread <<< "$result"
     case "$status" in
-      done) return "$rc" ;;
+      done) SESSION_ID="${thread:-$sid}"; return "$rc" ;;
       limit)
-        LIMIT_LOG="$log"; tries=$((tries+1))
+        LIMIT_LOG="$log"; tries=$((tries+1)); fallback=""
         if [ "$MODE" = dual ]; then pause_provider "$log"; return 0; fi
         [ "$tries" -le 12 ] || return 1
         sid="${thread:-$sid}"
         wait_for_reset "$(reset_in "$log")"
         [ ! -f "$STATE/stop" ] || return 0
         prompt="Continue the interrupted task. Check existing changes first. $5" ;;
-      *) say "Codex failed, see $log"; return 1 ;;
+      *) [ -n "$fallback" ] || { say "Codex failed, see $log"; return 1; }
+         say "$kind #$n: couldn't resume session $sid; starting a fresh one (log: $log)"
+         sid=""; fallback=""; prompt="$5"; tries=$((tries+1)) ;;
     esac
   done
 }
 
+session_id_of() { grep -ohE '"session_id"[[:space:]]*:[[:space:]]*"[^"]+"' "$1" | head -n 1 | sed -E 's/.*"([^"]+)"$/\1/'; }
+
+# run_session <kind> <n> <model> <effort> <prompt> [<system prompt>] [<session to resume> <resume prompt>]
+# Leaves the session's id in SESSION_ID.
 run_session() {
+  SESSION_ID=""
   if [ "$PROVIDER" = codex ]; then
     if ! run_codex "$@"; then
       say "Stopping worker after Codex failure. Inspect $WORK before restarting."
@@ -588,25 +609,33 @@ run_session() {
   # as they are, waits for the reset, and resumes that same session (claude --resume) so it carries
   # on where it stopped instead of a new session starting over. LIMIT_LOG stays set only when `stop`
   # came during the wait.
-  local stamp log agent sid="" prompt="$5" tries=0
+  local stamp log agent sid="${7:-}" fallback="${7:-}" prompt="$5" tries=0 rc
+  [ -z "$sid" ] || prompt="$8"
   local extra=(); [ -n "${6:-}" ] && extra=(--append-system-prompt "$6")
   while :; do
-    stamp="$(date +%Y%m%d-%H%M%S)"; log="$STATE/$stamp-$1-$2.log"; agent="loop-$stamp-$1-$2"; LIMIT_LOG=""
+    stamp="$(date +%Y%m%d-%H%M%S)"; log="$STATE/$stamp${fallback:+-resume}-$1-$2.log"; agent="loop-$stamp-$1-$2"; LIMIT_LOG=""
     say "$1 #$2 on $MODEL_ID, effort $4${sid:+, resuming session $sid} (log: $log)"
+    rc=0
     local resume=(); [ -n "$sid" ] && resume=(--resume "$sid")
     # Git Bash rewrites an argument like "/build 39" into "C:/Program Files/Git/build 39" before it
     # reaches claude.exe. Only the /review-code prompt starts with a slash; "*" would also reach every
     # command the session runs (git, node, dotnet) and stop Git Bash converting their /c/... paths.
     ( cd "$WORK" && STORY_STICK_AGENT="$agent" MSYS2_ARG_CONV_EXCL="/review-code" \
         "${CLAUDE[@]}" -p "$prompt" ${resume[@]+"${resume[@]}"} ${extra[@]+"${extra[@]}"} --model "$MODEL_ID" --effort "$4" --permission-mode acceptEdits --allowedTools "${TOOLS[@]}" \
-        ${CACHE_FLAGS[@]+"${CACHE_FLAGS[@]}"} --output-format json < /dev/null ) > "$log.json" 2> "$log" || say "$1 #$2: session ended with exit $? (see its log)"
+        ${CACHE_FLAGS[@]+"${CACHE_FLAGS[@]}"} --output-format json < /dev/null ) > "$log.json" 2> "$log" || { rc=$?; say "$1 #$2: session ended with exit $rc (see its log)"; }
     log_usage "$log" "$1" "$2" "$3/$4"
-    hit_limit "$log" || return 0
-    LIMIT_LOG="$log"; tries=$((tries + 1))
+    if ! hit_limit "$log"; then
+      if [ -n "$fallback" ] && [ "$rc" != 0 ]; then
+        say "$1 #$2: couldn't resume session $sid; starting a fresh one"
+        sid=""; fallback=""; prompt="$5"; continue
+      fi
+      SESSION_ID="$(session_id_of "$log.json")" || SESSION_ID="$sid"
+      return 0
+    fi
+    LIMIT_LOG="$log"; tries=$((tries + 1)); fallback=""
     if [ "$MODE" = dual ]; then pause_provider "$log"; return 0; fi
     [ "$tries" -gt 12 ] && { say "$1 #$2: hit the usage limit $tries times in a row; giving the card back"; return 0; }
-    sid="$(sed -nE 's/.*"session_id"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$log.json" | head -n 1)"
-    [ -z "$sid" ] && sid="$(grep -ohE '"session_id"[[:space:]]*:[[:space:]]*"[^"]+"' "$log.json" | head -n 1 | sed -E 's/.*"([^"]+)"$/\1/')"
+    sid="$(session_id_of "$log.json")" || sid=""
     prompt="The usage limit stopped you in the middle of this task. Carry on from exactly where you stopped and finish it; your uncommitted changes are still in this folder."
     [ -z "$sid" ] && prompt="$5 An earlier session on this card was stopped by the usage limit; its uncommitted changes are still in this folder: check them with git status and carry on from them."
     wait_for_reset "$(reset_in "$log")"
@@ -663,15 +692,23 @@ run_build() {  # run_build "<cards>" <version>
   # re-reading README, rules, epic, decisions and golden cases in full.
   local pack=".uat/pack-$n.md"
   ( cd "$WORK" && mkdir -p .uat && python3 .claude/scripts/build-pack.py "$spec" > "$pack" ) || rm -f "$WORK/$pack"
+  # A sent-back card goes back into the session that built it: same worker (same folder), provider and model.
+  local resume="" again="" s_provider s_worker s_model s_id
+  if [ -f "$STATE/why-$n" ] && read -r s_provider s_worker s_model s_id 2>/dev/null < "$STATE/session-$n" &&
+     [ "$s_provider $s_worker $s_model" = "$PROVIDER $WORKER $MODEL_ID" ]; then
+    resume="$s_id"
+    again="Your PR${pr:+ #$pr} for card(s)$specs was sent back: $(cat "$STATE/why-$n"). Read its latest REVIEW comment or comment from the loop; that is the work. The branch $branch is checked out here and may have changed since you built it (review fixes, release merges), so check git log first. Then run the checks, commit and write .uat/pr-body.md again, under the same rules as before."
+  fi
   run_session build "$n" "$model" "$effort" \
     "Build card(s)$specs for release $v. Branch $branch is checked out here.${pr:+ This is a sent-back card: PR #$pr is open, and its latest comment from the loop or its latest REVIEW comment is the work.}" \
-    "You are the build step of C1X's loop. Read .uat/pack-$n.md first if it exists: it holds the rules and the parts of the requirements this card cites, so open other requirement files only when the pack lists something the code needs. Then do steps 4 to 7 of .claude/skills/build/SKILL.md (read the work, implement, run checks with .claude/scripts/checks.sh, implementation notes) under C1X's agent rules, then commit; every commit message ends with Card: #<n>. If the branch conflicts with origin/release/$v, merge that in and resolve it. Write the pull request body (the layout in .claude/skills/open-pr/SKILL.md step 5, without the Card and Spec lines) to .uat/pr-body.md. Do NOT claim the card, create branches, push, open or edit the PR, or move cards: the loop does each of those after you finish and checks your commits. If a choice is Robert's, use record-decision and stop without committing. Keep the shell in this folder: run commands elsewhere in a subshell, like (cd web && npx ng test)."
+    "You are the build step of C1X's loop. Read .uat/pack-$n.md first if it exists: it holds the rules and the parts of the requirements this card cites, so open other requirement files only when the pack lists something the code needs. Then do steps 4 to 7 of .claude/skills/build/SKILL.md (read the work, implement, run checks with .claude/scripts/checks.sh, implementation notes) under C1X's agent rules, then commit; every commit message ends with Card: #<n>. If the branch conflicts with origin/release/$v, merge that in and resolve it. Write the pull request body (the layout in .claude/skills/open-pr/SKILL.md step 5, without the Card and Spec lines) to .uat/pr-body.md. Do NOT claim the card, create branches, push, open or edit the PR, or move cards: the loop does each of those after you finish and checks your commits. If a choice is Robert's, use record-decision and stop without committing. Keep the shell in this folder: run commands elsewhere in a subshell, like (cd web && npx ng test)." ${resume:+"$resume" "$again"}
   if [ -n "$LIMIT_LOG" ]; then   # stopped during a limit wait: keep its commits on origin (no PR yet), so the next build carries on from them
     [ "$(git -C "$WORK" rev-parse HEAD)" != "$before" ] && { git -C "$WORK" push -q origin "HEAD:refs/heads/$branch" || true; }
     unclaim "$cards"; return
   fi
   if [ "$(git -C "$WORK" rev-parse HEAD)" = "$before" ]; then
     [ -n "$(git -C "$WORK" status --porcelain)" ] && git -C "$WORK" stash push -u -q -m "loop: uncommitted work from build #$n $(date +%F-%H%M)" || true
+    forget_session "$cards"   # the next try starts fresh
     unclaim "$cards"; say "#$n: the build made no commit; card left In progress for the next builder"; return
   fi
   [ -n "$(git -C "$WORK" status --porcelain)" ] && say "#$n: the build left uncommitted changes; pushing its commits only"
@@ -688,6 +725,11 @@ run_build() {  # run_build "<cards>" <version>
     title="$(gh api "repos/$REPO/issues/$n" --jq .title)"
     pr="$(gh api "repos/$REPO/pulls" -f title="$title" -f head="$branch" -f base="release/$v" -F body=@"$body" --jq .number)" ||
       { unclaim "$cards"; say "#$n: couldn't open the PR for $branch; card left In progress"; return; }
+  fi
+  # Saved before the move to In review, so a quick send-back can't be overwritten.
+  forget_session "$cards"
+  if [ -n "$SESSION_ID" ]; then
+    for c in $cards; do echo "$PROVIDER $WORKER $MODEL_ID $SESSION_ID" > "$STATE/session-$c"; done
   fi
   for c in $cards; do "${BOARD[@]}" status "$c" inReview >/dev/null; done
   say "#$n: built; PR #$pr is In review"
@@ -740,6 +782,7 @@ run_step() {  # run_step <kind> "<n> [<n>...]" <version>
 park() {  # park <n> <why>: label the card so next_step skips it until Robert removes the label
   gh issue edit "$1" --repo "$REPO" --add-label "$QLABEL" >/dev/null || return 1
   gh issue comment "$1" --repo "$REPO" --body "Parked by the build/review loop: $2, so the loop set it aside and carried on with other cards. The step logs are in \`.uat/loop/\` on the loop's machine (\`*-$1.log\`). Remove the \`$QLABEL\` label to let the loop try it again." >/dev/null || true
+  forget_session "$1"
   say "#$1: parked with the $QLABEL label ($2); carrying on with other cards"
 }
 

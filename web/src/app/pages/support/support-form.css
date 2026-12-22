@@ -1,0 +1,6 @@
+/* The layout is the Get my plans back page's (../recovery.css). */
+:host { display: flex; flex-direction: column; gap: var(--space-24); }
+form { gap: var(--space-16); }
+textarea.input { line-height: 24px; }
+.spam-check { width: 100%; }
+.spam-check:empty { display: none; }

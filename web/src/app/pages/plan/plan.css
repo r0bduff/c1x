@@ -223,12 +223,7 @@ h1 {
   order: 3;
 }
 
-/* A paid plan (CR-14): the corrections line follows the size panel; the buy panel, Check first box and What's in the plan follow it. */
-.corrections {
-  order: 2;
-  margin: 0;
-  color: var(--graphite);
-}
+/* A paid plan (CR-14): the buy panel, Check first box and What's in the plan follow the size panel. */
 
 .buy,
 .caution,
@@ -278,7 +273,6 @@ h1 {
 }
 
 /* A link in a line of text: padding makes its touch area 44 px tall without moving the lines. */
-.corrections a,
 .buy .fine a {
   padding-block: 14px;
   color: var(--ink);
