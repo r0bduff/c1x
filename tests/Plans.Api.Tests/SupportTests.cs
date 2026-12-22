@@ -95,6 +95,7 @@ public class SupportTests
     [InlineData("other", Visitor, null, 1)]
     [InlineData("question", "invalid-email", null, 1)]
     [InlineData("question", "josé@example.test", null, 1)]
+    [InlineData("question", "visitor@example.test\u202c", null, 1)]
     [InlineData("question", Visitor, FormPlan.Id, 1)]
     [InlineData("question", Visitor, null, 0)]
     [InlineData("question", Visitor, null, 5001)]

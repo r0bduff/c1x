@@ -31,8 +31,8 @@ public class SupportController(
         if (request.Topic is not ("question" or "refund"))
             return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Choose a question or a refund request.");
 
-        // SmtpClient can't send a Reply-To with a non-ASCII name part, so the message would be lost after the 202.
-        if (!MailAddress.TryCreate(request.Email, out var visitor) || visitor.Address != request.Email || !Ascii.IsValid(visitor.User))
+        // SmtpClient fails on many non-ASCII Reply-To addresses, so the message would be lost after the 202.
+        if (!MailAddress.TryCreate(request.Email, out var visitor) || visitor.Address != request.Email || !Ascii.IsValid(request.Email))
             return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Enter a valid email address.");
 
         var refund = request.Topic == "refund";
