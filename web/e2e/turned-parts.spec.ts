@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { settled, showView } from './helpers';
 import wall from '../src/testing/fixtures/tote-wall-default.json';
 import turns from '../src/testing/fixtures/turned-parts.json';
 
@@ -19,14 +20,15 @@ test('CR36_AC6 the plan shows tilted parts, slope notes and Watch it build', asy
   await model.screenshot({ path: info.outputPath('tilted-watch.png') });
   await skip.click();
   await expect(watch).toBeVisible();
+  await showView(page, '3D'); // stops the spin
+  await settled(model.locator('canvas'));
   await model.screenshot({ path: info.outputPath('tilted-model.png') });
 
   const figure = page.locator('app-plan-figures app-plan-drawing').first();
   const polygons = figure.locator('polygon');
   await expect(polygons).toHaveCount(turns.parts.length);
   for (const p of turns.parts) {
-    const { rise, run, about } = p.rotation;
-    await expect(figure.getByText(`Slope ${rise} in ${run} about ${about}`, { exact: false })).toBeVisible();
+    await expect(figure.getByText(`${p.partNumber} — Slope 36.9° about ${p.rotation.about}`)).toBeVisible();
   }
   const board = turns.parts.find((p) => p.id === 'PE-GC-62')!;
   const box = await polygons.first().evaluate((p) => {

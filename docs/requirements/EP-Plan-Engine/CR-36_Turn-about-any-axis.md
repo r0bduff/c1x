@@ -57,7 +57,7 @@ This change is complete when a part can carry one turn about any of its three ax
 ## Implementation notes
 Retained `InPlaneRotation` and reused `PartDimension` for `About`. The engine maps the ordered turn plane through the part's orientation. The floor check uses the clipped face for thickness turns and the blank cross-section for length and width turns. The checker restricts those tilts to clips and requires containers with hints to stand upright without a turn.
 
-The configure response sends the selected axis. The generated client accepts older responses with no `about` field, which the viewer reads as a thickness turn. The mesh and Watch it build share the same rotation. Flat drawings show each tilt's bounding rectangle and list its signed rise and run below the drawing.
+The configure response sends the selected axis. The generated client accepts older responses with no `about` field, which the viewer reads as a thickness turn. The mesh and Watch it build share the same rotation. Flat drawings show each tilt's bounding rectangle and list its slope in degrees below the drawing.
 
 | Acceptance criterion | Proof |
 |---|---|

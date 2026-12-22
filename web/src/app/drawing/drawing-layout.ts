@@ -168,7 +168,10 @@ export function layoutDrawing(
     ],
     slopeNotes: [...new Set([...cut, ...reference].flatMap((p) => {
       const turn = tiltOf(p);
-      return turn ? [`${p.letter ?? p.partNumber} — Slope ${turn.rise} in ${turn.run} about ${turn.about}`] : [];
+      if (!turn) return [];
+      // Degrees, because only the ratio of rise to run means anything: a plan may send a sine and a cosine.
+      const degrees = Math.abs((Math.atan2(turn.rise, turn.run) * 180) / Math.PI).toFixed(1);
+      return [`${p.letter ?? p.partNumber} — Slope ${degrees}° about ${turn.about}`];
     }))],
     dimensions: [
       ...sizes(extent, { left, right: MARGIN.left + extent.size.x * scale, edge: right, base, top: MARGIN.top + (top - buildTop) * scale, bottom: MARGIN.top + (top - extent.min.y) * scale }),
