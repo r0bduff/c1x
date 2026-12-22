@@ -7,10 +7,10 @@ import { expect, test } from './fixtures';
 
 const paid = {
   ...plans[0], id: 'paid-shelf', name: 'Paid shelf', access: 'paid',
-  priceCents: 1500, priceNowCents: 750, build: 'firstBuild',
+  released: false, priceCents: 1500, priceNowCents: 750, build: 'firstBuild',
 } as const satisfies PlanSummary;
 const paidDetail: PlanDetail = {
-  ...detail,
+  ...(detail as unknown as PlanDetail),
   ...paid,
   priceNotes: ['Half off until the first build is done'],
   includes: [{ figure: String(build.steps.length), text: 'steps' }],
