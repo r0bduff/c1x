@@ -93,6 +93,8 @@ name) with the card's `Claimed by` field. Same → stop and say a fresh agent mu
      Bugs found in review), never a Backlog follow-up: Robert's rule, 2026-12-15.
    - New work the story didn't ask for (not a bug) → follow-up card (`rules.md`, Follow-ups).
    - Notes: mention only.
+   - The PR's **Dev Notes** are for UAT, never a finding: an approved requirement is built as
+     written (README agent rule 4), so don't send a PR back for following it.
 
 7. **Post one PR comment** in plain language. First line the verdict (`REVIEW: …`), second line
    `Reviewed commit: <head sha, after your own fixes>` (the next re-review starts from it). Then: each criterion met / not
