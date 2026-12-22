@@ -35,6 +35,12 @@ public static class ConfigureRateLimit
     public const string UnlockPolicy = "unlock";
     public const string PlansBackPolicy = "plans-back";
 
+    /// <summary>10 build saves an hour per network address (EP-Paid-Plans/ST-09 Req 2).</summary>
+    public const string SaveBuildPolicy = "save-build";
+
+    /// <summary>120 progress writes a minute per device (EP-Paid-Plans/ST-09 Req 4).</summary>
+    public const string ProgressPolicy = "build-progress";
+
     /// <summary><c>POST /api/v1/support</c>: 5 an hour per network address (EP-Paid-Plans/ST-11 Req 6).</summary>
     public const string SupportPolicy = "support";
 
@@ -66,6 +72,9 @@ public static class ConfigureRateLimit
             });
             limiter.AddPolicy(UnlockPolicy, http => FixedWindow(ClientKey(http), 20, TimeSpan.FromHours(1)));
             limiter.AddPolicy(PlansBackPolicy, http => FixedWindow(ClientKey(http), 3, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(SaveBuildPolicy, http => FixedWindow(ClientKey(http), 10, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(ProgressPolicy, http => FixedWindow(
+                http.Request.DeviceKey() is { Length: > 0 and <= 64 } key ? key : ClientKey(http), 120, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(MePolicy, http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 60,

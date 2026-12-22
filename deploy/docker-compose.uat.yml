@@ -26,6 +26,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: UAT
       ConnectionStrings__Plans: "Host=db;Port=5432;Database=plans;Username=plans;Password=${UAT_POSTGRES_PASSWORD}"
+      SITE_URL: "${SITE_URL:-}"   # emailed links start with it; unset, no link emails go out
       # The homelab Mailpit service is the only SMTP destination in UAT.
       SMTP_HOST: "${SMTP_HOST:-}"
       SMTP_PORT: "${SMTP_PORT:-1025}"
