@@ -420,7 +420,7 @@ h1 {
 .updating {
   position: absolute;
   right: var(--space-24);
-  top: 20px;
+  bottom: 20px;
   color: var(--graphite);
   pointer-events: none;
 }
