@@ -52,6 +52,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// </summary>
     public string? WebRoot { get; init; }
 
+    /// <summary>Plans announced but not built (CR-17), added to the registrations.</summary>
+    public IReadOnlyList<PlanIdentity> Announced { get; init; } = [];
+
     /// <summary>The UAT setting <c>Plans:ShowUnreleased</c> (CR-20); off, like the live site, by default.</summary>
     public bool ShowUnreleased { get; init; }
 
@@ -83,6 +86,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             }
             foreach (var plan in Plans)
                 services.AddSingleton(plan);
+            foreach (var teaser in Announced)
+                services.AddSingleton(teaser);
 
             if (Build is not null)
             {

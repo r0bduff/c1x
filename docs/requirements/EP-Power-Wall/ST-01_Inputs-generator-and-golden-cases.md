@@ -96,4 +96,18 @@ This story is complete when configuring any valid power tool wall returns every 
 None for this story.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `drill-battery-wall@1` in `Plans.Core/Plans/PowerWall/` (`PowerWallV1`, `PowerWallInputs`, `PowerWallGeometry` for every PW-D38 and PW-D41 formula, `PowerWallGenerator`, `PowerWallGear`), registered in `AddPlans()` in place of the announced entry.
+
+**Decisions made in the build (the story left these open).**
+- **Hardware lines are here, not in ST-02.** Req 14 leaves them to ST-02, but AC16 needs them on the shopping list. The four lines use ST-02 Req 3's counts and match `expected.hardware`. ST-02 still adds each step's hardware codes.
+- **The 18 steps carry titles and part numbers only** (ST-02 Req 1's table), because every part's step must exist. ST-02 adds phases, words, views and the anchoring flag. Until it does, the checker's wall-hung anchoring rule would fail on this plan, so ST-01's tests run the checker without the plan identity.
+- **Price:** first build, so $10 is charged at $5 (as announced, and as EP-File-Cabinet-Workbench/CR-04 expects).
+- **Buy panel (CR-33):** `Includes` and `Caution` are draft wording for Robert.
+- **Outlines** the engine has no shape for are clips: the rounded drill heads and caps are chamfered, and the grip's lean and the grinder guard's half round are corner clips. Plain rounded boxes are square.
+- The bit case lid is the plain body look (Assumptions).
+
+**Also changed.** The shared letter check (CR-22) now expects no letter on any part that isn't cut; it was written before hardware and context parts (CR-30). The API tests that used this plan as the announced example use a made-up one.
+
+**Proof.** `PowerWallTests` (AC2 to AC16), `PowerWallApiTests` (AC1 and the locked preview), `PowerWallShoppingTests` (AC16's lines against the seeded prices). The golden sheet layouts match strip for strip.
+
+**Not checked.** The model was not looked at in the 3D viewer.

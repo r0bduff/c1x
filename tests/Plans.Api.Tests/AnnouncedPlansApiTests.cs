@@ -10,7 +10,7 @@ public class AnnouncedPlansApiTests
 {
     private static ApiFactory App() => new()
     {
-        Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
+        Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), Announced = [ComingSoon.Plan],
     };
 
     [Fact]
@@ -23,7 +23,7 @@ public class AnnouncedPlansApiTests
         var second = await client.GetJson("/api/v1/plans");
 
         var plans = first.EnumerateArray().ToList();
-        Assert.Equal(["tote-wall", "file-cabinet-workbench"], plans.Select(p => p.Str("id")));
+        Assert.Equal(["tote-wall", "drill-battery-wall", "file-cabinet-workbench"], plans.Select(p => p.Str("id")));
         var plan = plans[0];
         Assert.Equal("Tote storage wall", plan.Str("name"));
         Assert.Equal("live", plan.Str("status"));
@@ -33,7 +33,7 @@ public class AnnouncedPlansApiTests
     }
 
     [Theory]
-    [InlineData("drill-battery-wall")]
+    [InlineData(ComingSoon.Id)]
     public async Task CR24_AC2_AnAnnouncedPlanIsNotListedAndAnswersLikeAnUnknownOne(string id)
     {
         using var app = App();
