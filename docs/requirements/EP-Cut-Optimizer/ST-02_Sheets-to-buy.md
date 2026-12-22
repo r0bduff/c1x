@@ -54,4 +54,21 @@ This story is complete when every configure response that has sheet parts includ
 - None yet. The workbench's sheet count becomes a golden case in its own story.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built**
+- `Plans.Core/Layout/SheetLayout.cs`: the strip layout, called from `BoardLayouter.Build`, so there is still one layout step, one kerf and one buy list.
+- `BuyKind.Sheet`; a sheet's buy line also has `Width` (48 × 96 is `width` × `length`). Board lines are unchanged.
+- `ConfigureResponseDto.sheetLayout` (stock, sheet size, sheet count, sheets → strips → parts), left out when there are no sheet parts; generated client updated.
+- Sheets are now on the shopping list too, priced from the seeded sheet prices (id e.g. `plywood-3-4@96`).
+
+**Decisions where the story was silent**
+- A part's `width` and `length` in `sheetLayout` are as it lies on the sheet (across and along the strip); `turned` means its short side runs along the strip.
+- "As given" is long side along the strip (Req 2's first words), for `Glazing` parts too.
+- A part that fits on no sheet throws, as a too-long board does (ST-01). So the CR-23 sheet-fit tests now check the plan's generated result without going through the engine; what they assert is unchanged.
+- AC9's "95 15/16" with the kerf" is 96" exactly (47 15/16 × 2 + 1/8). Two parts still fit one panel, so the result is as written.
+
+**Not done**
+- No page changes. The build steps' "Do you have everything?" would word a sheet line as a board (`plywood 3 4 × 8 ft`). No released plan has sheets.
+
+**Tests** (`SheetLayoutTests`, `SheetLayoutApiTests`)
+- AC1–AC6, AC8, AC9: `ST02_AC<n>_…`; AC5 and AC8 also through the API.
+- AC7: `ST02_AC7_…` for the OpenAPI document; the client compiling is the web build in the checks.
