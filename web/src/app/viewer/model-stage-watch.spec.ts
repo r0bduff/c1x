@@ -158,6 +158,19 @@ describe('Watch it build plays the steps in order (CR-16)', () => {
     expect(model.children.every((h) => h.visible && h.scale.distanceTo(new THREE.Vector3(1, 1, 1)) < EPS)).toBe(true);
   });
 
+  it('CR16_AC3 skipping while the build was still arriving leaves every part in place on the next frame', () => {
+    const stage = new ModelStage(new THREE.Group(), createLook(), false);
+    stage.setParts(wall.parts, wall.extent, 0);
+    let t = run(stage, 0, 0.3);
+    stage.watch(wall.steps, t);
+    t = run(stage, t, 0.3);
+
+    stage.finish(t);
+    run(stage, t, 0.01);
+
+    expect(wall.parts.every((p) => inPlace(stage, p))).toBe(true);
+  });
+
   it('CR16_AC7 with reduced motion nothing plays and no part moves', () => {
     const { stage, now } = setup(wall, true);
 
