@@ -71,3 +71,10 @@ build page's steps and under the player's tick box. Badge and notice styles are 
 - AC1: `ST10_AC1` (build, player, browser). AC2: `ST10_AC2` (player, browser). AC3: `ST10_AC3` (player).
 - AC4: `ST10_AC4` (plan, build, player, browser). AC5: `ST10_AC5` (plan, build, player).
 - Print (req 5): browser `ST10_AC1` checks the badge and box under print media.
+
+**Send-back verification.** The first CI attempt on `f77d7b2` failed in the existing API test
+`RateLimitTests.ST08_Req4_ANonPositiveSettingStopsStartUp` for `WindowSeconds`. The same commit passed
+the [CI retry](https://github.com/r0bduff/c1x/actions/runs/50938158302/attempts/2) and all nine configured
+local checks. The failure did not reproduce locally. The browser artifacts contain the plan, build
+step card and player screenshots at [375 × 812 with touch](https://github.com/r0bduff/c1x/actions/runs/50938158302/artifacts/17497291381)
+and [1280 × 800](https://github.com/r0bduff/c1x/actions/runs/50938158302/artifacts/17497661405).
