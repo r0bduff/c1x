@@ -5,9 +5,9 @@
 | Epic | EP-Power-Wall |
 | Type | Story |
 | Agent | Back end |
-| Status | Tracked on the board. Steps 3 to 5 wait on PW-D45 |
+| Status | Tracked on the board |
 | Release | 0.6.0 |
-| Depends on | ST-01; EP-Plan-Engine CR-21, CR-27 (steps in phases with words); EP-Plan-Engine CR-32 (anchoring step), CR-37 (hardware price rows), EP-Builds-and-Guide ST-06 (step views) |
+| Depends on | ST-01; EP-Plan-Engine CR-21, CR-27 (steps in phases with words); EP-Cut-Optimizer CR-03 (crosscut first); EP-Plan-Engine CR-32 (anchoring step), CR-37 (hardware price rows), EP-Builds-and-Guide ST-06 (step views) |
 | Design refs | [decisions.md](decisions.md) PW-D44 to PW-D47 and PW-D27; C1X plan writing guide §1, §4, §5; concept model `prototypes/power-wall-model/power-wall.js` `steps()` |
 
 ## Intent
@@ -28,8 +28,8 @@ This story is complete when every valid power tool wall returns its 18 steps in 
    |---|---|---|---|---|---|
    | 1 | Prepare | Check your tools | | every part of `tool-0` | check |
    | 2 | Prepare | Find the studs | | | check |
-   | 3 | Cut | Cut the sheet into strips | | (PW-D45) | check; caution |
-   | 4 | Cut | Cut the strips into parts | | (PW-D45) | check |
+   | 3 | Cut | Cut the sheet into strips | | every sheet part | check; caution |
+   | 4 | Cut | Cut the strips into parts | | every sheet part | check |
    | 5 | Cut | Rip the cleats, cut the lip | | `unit-cleat`, `wall-cleat`, `lip` | check; caution |
    | 6 | Shape | Drill the slot holes | | `bottom` | check |
    | 7 | Shape | Cut the slots open | | `bottom` | check |
@@ -49,9 +49,9 @@ This story is complete when every valid power tool wall returns its 18 steps in 
 2. **Captions, checks and cautions** (draft wording). `{…}` is the generator's own value in the Cut style (PE-D23) with `"` as the inch mark (PE-D5); symbols are PW-D38's.
    1. "Each tool hangs through a 1 1/2" slot: the handle drops in and the head or battery foot rests on the bottom. Check every handle is no wider than 1 1/4" and every foot at least 2 1/2" wide." Check: "Is one battery pack taller than {pH} or longer than {pL}? Pick the closest kit on the plan before you cut."
    2. "Find each stud where the rack will hang and mark its centre. The plan expects them {stud spacing} apart, the first {first used stud} in from the rack's left end. Leave about 13" of clear wall below the rack for the hanging tools." Check: "Do your marks match the plan's {studCount} studs? If not, change the first stud distance on the plan before you cut."
-   3. **Waits on PW-D45.** The draft (concept step 3) cuts the sheet across its 4 ft width into strips, one per part width, and lists the strip widths. If the steps follow the engine's sheet layout instead, the caption names the 8 ft strips that layout gives, widest first. Caution either way: "Use a straight edge clamped to the sheet as a saw guide. Many stores will make these cuts for you if you bring the list."
-   4. **Waits on PW-D45.** Each strip cut to length, naming each part's letter and size, ending "Pencil each part's letter on it. The bottom (A) stays a plain rectangle for now: its slots come in steps 6 and 7."
-   5. "On the 6 1/2" cleat strip (G), mark 3 1/2" in from one edge. Tilt the saw blade to 45 degrees and rip along the mark: the two halves are both cleats, each with one sloped edge. Cut the lip (J) from a 1x2, {iw} long." Check: "Lay the two cleats sloped edge to sloped edge: they should fit back together into the flat strip." Caution: "Bevel rip: use the fence and a push stick, or a circular saw with a rip guide. Keep hands clear of the blade line." (The cleat strip's own width, 6 1/2", is one of the strips in steps 3 and 4.)
+   3. "Lay the plywood across a few 2x4s, good face down. Starting at one end, cut the sheet across its 4 ft width into {n} strips: {strip widths, in layout order}. Measure each from the fresh edge and saw on the waste side of your line." When the strips take no more than 4 ft of the sheet, add "It all fits on a half sheet." Check: "Each strip measures the same at both ends." Caution: "Use a straight edge clamped to the sheet as a saw guide. Many stores will make these cuts for you if you bring the list." Strips and counts come from `sheetLayout`. When the layout rips first (a rack wider than 48", PW-D45), the second sentence is "Cut along the 8 ft length into these strips, one sheet at a time: {strip widths}."
+   4. "Cut each strip square to length. {for each strip: "{width} strip: {letters} {length}"}. Pencil each part's letter on it. The bottom (A) gets its slots in steps 6 and 7." Check: "Parts cut from the same strip are exactly the same width."
+   5. "On the 6 1/2" cleat strip (G), mark 3 1/2" in from one edge. Tilt the saw blade to 45 degrees and rip along the mark: the two halves are both cleats, each with one sloped edge. Cut the lip (J) from a 1x2, {iw} long." Check: "Lay the two cleats sloped edge to sloped edge: they should fit back together into the flat strip." Caution: "Bevel rip: use the fence and a push stick, or a circular saw with a rip guide. Keep hands clear of the blade line." (The cleat strip, 6 1/2" wide, is one piece of the sheet layout in steps 3 and 4, PW-D45.)
    6. "Draw each slot's centre line square in from the front edge of the bottom (A): the first {P/2} from the left end, then every {P}. Mark each line 3 1/4" in from the front edge. With scrap clamped underneath so the back face doesn't splinter, drill a 1 1/2" hole on each mark." Check: "Each hole's far edge is 4" in from the front edge." The picture shows the bottom with round holes only.
    7. "At each hole, draw two lines square in from the front edge, 3/4" either side of the centre line, so they just touch the sides of the hole. Cut along both lines with a jigsaw, from the front edge into the hole. The waste drops out and the far half of the hole is the slot's round end." Check: "Each slot is 1 1/2" wide and 4" deep from the front edge, with a round end." The picture shows the two cut lines at each slot and the waste slid out toward the front.
    8. "The sides (D, E) are mirror images, so lay them inside face up with their back edges together before you mark. On each, measure up from the bottom edge: {back mark} at the back edge and {front mark} at the front edge. Join the two marks with a straight edge: the charger shelf's underside sits on this line. Draw the top shelf line straight across, {yt − y0} up. Drill a 1 1/2" cord hole through the left side (D), centred {cord hole − y0} up from the bottom and 2 1/4" from the back edge." Check: "Hold the sides face to face: the lines should match exactly." The back mark is `ybk − y0 + t/4` and the front mark `ybk − y0 − (D − t)/4`, each to the nearest 1/16.
@@ -74,7 +74,7 @@ This story is complete when every valid power tool wall returns its 18 steps in 
    `{screws}` in a caption is that step's own total and `{n(…)}` the count per joint; both come from the generator, never typed (writing guide rule 1). `expected.hardware` and `expected.screwsPerStep` in the golden cases hold them. Step text uses only plain ASCII: `x` for "by", never the multiplication sign (CR-21's step check).
 4. **Anchoring** (PW-D44, CR-32): step 16 carries `anchor: true`. No other step does.
 5. **People:** step 17 needs 2; every other step 1.
-6. **Step views** (PW-D47, EP-Builds-and-Guide ST-06): the plan's default view is (0.55, 0.32, 1). Steps 14, 15 and 16 use (0.8, 0.45, −0.75); steps 6 and 7 use (0.12, 1, 0.75); step 8 uses (−0.95, 0.4, 0.75). Steps 3 to 5 follow PW-D45. Every other step uses the default.
+6. **Step views** (PW-D47, EP-Builds-and-Guide ST-06): the plan's default view is (0.55, 0.32, 1). Steps 14, 15 and 16 use (0.8, 0.45, −0.75); steps 6 and 7 use (0.12, 1, 0.75); step 8 uses (−0.95, 0.4, 0.75). Steps 3 and 4 use (0.05, 1, 0.55) and step 5 (−0.75, 0.55, 0.6), with the pieces laid flat as the concept draws them. Every other step uses the default.
 7. **No load rating** (Robert, 2026-12-15): no step, caution or summary states a weight. The plan is wall-hung, so the site's one wall-hung notice shows with it (EP-Plan-Engine CR-32).
 8. **Sample step (EP-Paid-Plans, 0.6.0; note only, not a requirement):** step 13, "Glue in the backer" (PW-D22).
 9. **Plan content** (EP-Plan-Engine CR-27): `shortName`, glance facts, one assembly note per letter, tools (required or helpful, with a cheaper way where there is one), finishing and up to eight questions, written from this epic's decisions and the concept model's notes. No family or personal story.
@@ -94,10 +94,10 @@ This story is complete when every valid power tool wall returns its 18 steps in 
 7. **ST-02.AC7** Given PW-GC-01, then steps 14 to 16 have view (0.8, 0.45, −0.75), steps 6 to 8 have the views in Req 6, and step 17 needs 2 people while every other step needs 1.
 8. **ST-02.AC8** Given each `ok` golden case, then every caption is at most 300 characters, every check and caution at most 200, and no caption contains `[TBD`.
 9. **ST-02.AC9** Given PW-GC-01, then no step caption, check, caution or summary value contains a weight.
-10. **ST-02.AC10** Steps 3 and 4 are tested once PW-D45 is settled; until then this story is not Ready.
+10. **ST-02.AC10** Given PW-GC-01, then step 3's caption names 6 strips, 19 7/8", 9 1/4", 9 1/4", 9", 6 1/2" and 3 1/2", in that order, and ends with the half sheet sentence; given PW-GC-06, then it says to cut along the 8 ft length and names the strips of `expected.sheets.layout`.
 
 ## Questions
-1. **PW-D45 (Robert):** should steps 3 and 4 crosscut the sheet across its 4 ft width first, as the draft does, or follow the engine's sheet layout, which rips 8 ft strips first? The step words have to match the sheet drawing in the build guide.
+- None. PW-D45 was settled on 2026-12-22 (crosscut first).
 
 ## Implementation notes
 (filled in by the build agent)

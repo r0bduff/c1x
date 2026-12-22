@@ -5,6 +5,6 @@
 - `plan(input)` returns the plan's numbers (PW-D38 to PW-D41): sizes on the 1/16 grid, studs, validation, hardware and screws per step.
 - `generate(input)` returns the parts (ST-01 Req 6 to 9) and the 18 steps with captions, checks, cautions, fasteners and views (ST-02).
 - It runs in the C1X concept-model tooling (`c1x-research/power-wall-draft/` in the project files), which supplies `part()`, the viewer and the checks. `qa/golden-power-wall.mjs` there writes `docs/requirements/EP-Power-Wall/golden-cases.json` from this file (PW-D48), and `qa/qa.mjs` checks every size for collisions and floating parts.
-- Steps 3 and 4 draw a crosscut-first sheet layout that holds only while the rack is at most 48" wide; which layout the plan uses waits on PW-D45.
+- Steps 3 and 4 draw the crosscut-first layout (PW-D45), for racks up to 48" wide; wider racks rip first, which this model doesn't draw.
 
 When the plan changes, change the story first, then this file, then rerun both scripts.
