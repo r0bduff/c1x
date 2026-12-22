@@ -66,6 +66,9 @@ test('ST02_AC5 Custom size shows the custom sizes; a named tote hides them again
 
 test('ST02_AC6 "+ Set a max" opens the stepper and × takes it away', async ({ page }) => {
   const panel = await open(page);
+  // The lazy viewer adds its controls as it finishes drawing. Let that layout settle before clicking below it.
+  await page.locator('section.model canvas').scrollIntoViewIfNeeded();
+  await expect(page.getByRole('group', { name: 'Zoom', exact: true })).toBeVisible();
   await panel.locator(`#start-${optional.key}`).click();
   await expect(panel.locator(`#value-${optional.key}`)).toBeFocused();
   await panel.getByRole('button', { name: `Clear ${optional.label}` }).click();

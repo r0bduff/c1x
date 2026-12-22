@@ -14,8 +14,8 @@ async function open(page: Page): Promise<Locator> {
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded();
   const canvas = page.locator('app-parts-viewer canvas[data-ready]').first();
   await expect(canvas).toBeVisible();
-  // The floor line's text and the "Drag to turn" hint are page text over the canvas, not part of the model.
-  await page.addStyleTag({ content: '.dimension, .frame-hint { visibility: hidden; }' });
+  // Keep screen overlays out of the model-only screenshots.
+  await page.addStyleTag({ content: '.dimension, .frame-hint, app-parts-viewer .zoom { visibility: hidden; }' });
   await showView(page, 'Front'); // stops the spin, so every look is the same view
   return canvas;
 }
