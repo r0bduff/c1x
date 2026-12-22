@@ -79,7 +79,10 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         link.WrongTries = link.WrongAttemptTimes.Length;
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        return matched ? (person.Id, newKey) : default;
+        if (!matched)
+            return default;
+
+        return (person.Id, newKey);
     }
 
     public async Task<bool> IsJoinedAsync(string? token, string? deviceKey)

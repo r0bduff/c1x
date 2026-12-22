@@ -64,3 +64,4 @@ This change is complete when an emailed link plus the right email joins the devi
 - Added the full-refund operation for the ST-02 webhook to call, and support SQL for revoking an individual link and deleting a person. ST-08 supplies the pages.
 - Added the OpenAPI operations and regenerated the TypeScript schema.
 - `UnlockLinkTests` covers ST-07.AC1 through ST-07.AC8 with the real API, PostgreSQL and an SMTP test receiver. `UnlockApiTests.ST07_AC8_CheckAndConfirmShareOneNetworkLimit` also checks the shared network limit without Docker.
+- Wrong-email attempts now persist the attempt count and return the same no-match body as an unknown link (AC2 and AC3). The PostgreSQL schema test verifies the saved-build and link-attempt columns and their types.
