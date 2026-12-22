@@ -90,7 +90,7 @@ function finish(
     head,
     aria: `Cutting diagram: ${head}. Cuts: ${cutWords.join(', ')}.`,
     stock: { x: X, y: TOP, w: WIDE, h: high },
-    dim: { x: X + WIDE / 2, y: under + 36, text: size + offcuts, size: 12 },
+    dim: { x: X + WIDE / 2, y: under + 36, text: size + offcuts, size: 13 },
     height: under + 44,
   };
 }
@@ -123,18 +123,18 @@ function boardDrawings(result: ConfigureResponse): Drawing[] {
           for (let i = 0; i < piece.parts; i++) {
             const y = TOP + i * step;
             boxes.push({ x, y, w, h: high });
-            labels.push({ x: x + w / 2, y: y + high / 2, text: letter, size: 11 });
+            labels.push({ x: x + w / 2, y: y + high / 2, text: letter, size: 13 });
           }
           const used = piece.parts * step - (KERF / across) * BOARD_HIGH;
           if (BOARD_HIGH - used > 0.5) hatched += hatch({ x, y: TOP + used, w, h: BOARD_HIGH - used });
-          labels.push({ x: x + w / 2, y: below, text: length, size: 11 });
+          labels.push({ x: x + w / 2, y: below, text: length, size: 13 });
         } else {
           boxes.push({ x, y: TOP, w, h: BOARD_HIGH });
           const text = `${letter} · ${length}`;
           const middle = { x: x + w / 2, y: TOP + BOARD_HIGH / 2 };
           // shortcut: two very short pieces side by side can crowd their lengths; stagger them if a plan cuts such.
-          if (fits(text, 11, w)) labels.push({ ...middle, text, size: 11 });
-          else labels.push({ ...middle, text: letter, size: 10 }, { x: middle.x, y: below, text: length, size: 10 });
+          if (fits(text, 13, w)) labels.push({ ...middle, text, size: 13 });
+          else labels.push({ ...middle, text: letter, size: 12 }, { x: middle.x, y: below, text: length, size: 12 });
         }
         at += piece.length + KERF;
         const end = X + Math.min(at - KERF / 2, stock.boardLength) * scale;
@@ -145,7 +145,7 @@ function boardDrawings(result: ConfigureResponse): Drawing[] {
         const off = { x, y: TOP, w: Math.max(0, X + WIDE - x), h: BOARD_HIGH };
         hatched += hatch(off);
         const text = `offcut ${inchText(board.leftover)}`;
-        if (fits(text, 11, off.w)) labels.push({ x: x + off.w / 2, y: TOP + BOARD_HIGH / 2, text, size: 11 });
+        if (fits(text, 13, off.w)) labels.push({ x: x + off.w / 2, y: TOP + BOARD_HIGH / 2, text, size: 13 });
         else unlabelled.push(inchText(board.leftover));
       }
       const head = `${names(board.pieces.map((p) => p.partNumber), result.parts)} · ${stock.stock.replace(/-/g, ' ')} × ${feet(stock.boardLength)} · × ${count}`;
@@ -171,7 +171,7 @@ function sheetDrawings(result: ConfigureResponse): Drawing[] {
         hatched += hatch(box);
         const size = `${inchText(length)} × ${inchText(width)}`;
         const text = `offcut ${size}`;
-        if (box.h >= 14 && fits(text, 10, box.w)) labels.push({ x: box.x + box.w / 2, y: box.y + box.h / 2, text, size: 10 });
+        if (box.h >= 16 && fits(text, 12, box.w)) labels.push({ x: box.x + box.w / 2, y: box.y + box.h / 2, text, size: 12 });
         else unlabelled.push(size);
       };
       for (const strip of sheet.strips) {
@@ -184,7 +184,7 @@ function sheetDrawings(result: ConfigureResponse): Drawing[] {
           words.push(`${letter} at ${inchText(part.length)} by ${inchText(part.width)}`);
           boxes.push(box);
           // shortcut: a very small part gets very small print; add a key under the sheet if a plan cuts such.
-          const size = Math.max(6, Math.min(11, (box.w - 4) / (text.length * CHAR), box.h * 0.8));
+          const size = Math.max(6, Math.min(13, (box.w - 4) / (text.length * CHAR), box.h * 0.8));
           labels.push({ x: box.x + box.w / 2, y: y + box.h / 2, text, size });
           // A part narrower than its strip leaves waste below it.
           const spare = strip.width - part.width - KERF;

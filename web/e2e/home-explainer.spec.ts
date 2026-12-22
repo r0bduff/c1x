@@ -72,7 +72,7 @@ test('ST11_AC3 FIG_02 draws the default wall\'s boards from the response', async
   const fig = page.locator('.half.build app-figure-frame');
   await fig.scrollIntoViewIfNeeded();
   await expect(fig.locator('app-cut-diagram text', { hasText: 'A · 81 1/2"' }).first()).toBeAttached();
-  await expect(fig.locator('.head', { hasText: 'Rail' })).toContainText('× ');
+  await expect(fig.locator('.head', { hasText: 'Rail' }).first()).toContainText('× ');
   await fig.screenshot({ path: `test-results/shots/${info.project.name}-home-fig02.png` });
 });
 
