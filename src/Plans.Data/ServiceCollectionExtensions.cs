@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Plans.Core.Reference;
 using Plans.Data.Accounts;
 using Plans.Data.Reference;
@@ -27,6 +28,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IReferenceDataProvider, EfReferenceDataProvider>();
         services.AddSingleton<People>();
         services.AddSingleton<Devices>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<Links>();
         services.AddSingleton<IPlansDatabaseStartup, PlansDatabaseStartup>();
         return services;
     }

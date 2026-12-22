@@ -30,6 +30,35 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 - Leave both empty for local runs. The app logs once at start-up when it skips verification because the secret key is unset.
 - Support emails use the outgoing email settings above. `Support__To` overrides the app's default recipient, `support@cutonce.build`.
 
+## Recovering plans and supporting a buyer
+
+Set `SITE_URL` to the public origin for each environment. Recovery emails use it to build links, so the UAT origin belongs in the UAT configuration and the live origin belongs in production.
+
+Use a restricted PostgreSQL session on the correct environment. Work from the support-verified person or link ID. Avoid pasting addresses, link tokens or device keys into tickets or command history.
+
+To revoke an individual link, substitute its numeric ID for the psql variable `link_id` and confirm that the returned person is the intended one before committing.
+
+```sql
+BEGIN;
+UPDATE links
+SET revoked_at = now()
+WHERE id = :link_id AND revoked_at IS NULL
+RETURNING id, person_id, purchase_id, build_id;
+-- Run COMMIT after verifying the result, or ROLLBACK to cancel.
+```
+
+To delete a verified person, set the psql variable `person_id` to their numeric ID. The row lock orders deletion against new records for the person. Purchases stay as order records with their person and email cleared. The foreign keys remove the person's builds, links and devices.
+
+```sql
+BEGIN;
+SELECT id FROM people WHERE id = :person_id FOR UPDATE;
+UPDATE purchases
+SET email = NULL, person_id = NULL
+WHERE person_id = :person_id;
+DELETE FROM people WHERE id = :person_id RETURNING id;
+-- Run COMMIT after verifying the result, or ROLLBACK to cancel.
+```
+
 ## CI/CD
 - `.github/workflows/ci.yml` — on PR: restore, build, test, Angular build
 - `.github/workflows/publish.yml` — on push to `main`: build + push image to GHCR (`GITHUB_TOKEN`, `packages: write`); with EP-Release-Pipeline, also tags the release and skips docs-only pushes

@@ -31,7 +31,6 @@ builder.Services.AddPlansData(describingApi
 
 // The plans, their catalog and the configure pipeline (ST-08).
 builder.Services.AddPlans();
-builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddHostedService(services => services.GetRequiredService<EmailSender>());
 builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(5))

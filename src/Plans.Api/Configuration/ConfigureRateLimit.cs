@@ -3,6 +3,7 @@ using System.Net;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using Plans.Api.Contracts;
 
 namespace Plans.Api.Configuration;
 
@@ -31,6 +32,8 @@ public static class ConfigureRateLimit
 
     /// <summary><c>GET /api/v1/me</c>: 60 a minute per network address (EP-Paid-Plans/ST-01 Req 6).</summary>
     public const string MePolicy = "me";
+    public const string UnlockPolicy = "unlock";
+    public const string PlansBackPolicy = "plans-back";
 
     /// <summary><c>POST /api/v1/support</c>: 5 an hour per network address (EP-Paid-Plans/ST-11 Req 6).</summary>
     public const string SupportPolicy = "support";
@@ -43,6 +46,9 @@ public static class ConfigureRateLimit
         services.AddOptions<ConfigureRateLimitOptions>()
             .Bind(configuration.GetSection(ConfigureRateLimitOptions.Section))
             .ValidateDataAnnotations();   // Program.cs reads them once at start-up
+
+        services.AddSingleton(_ => PartitionedRateLimiter.Create<string, string>(
+            email => FixedWindow(email, 3, TimeSpan.FromHours(1))));
 
         services.AddRateLimiter(limiter =>
         {
@@ -58,18 +64,15 @@ public static class ConfigureRateLimit
                     QueueLimit = 0,
                 });
             });
+            limiter.AddPolicy(UnlockPolicy, http => FixedWindow(ClientKey(http), 20, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(PlansBackPolicy, http => FixedWindow(ClientKey(http), 3, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(MePolicy, http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 60,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
-            limiter.AddPolicy(SupportPolicy, http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 5,
-                Window = TimeSpan.FromHours(1),
-                QueueLimit = 0,
-            }));
+            limiter.AddPolicy(SupportPolicy, http => FixedWindow(ClientKey(http), 5, TimeSpan.FromHours(1)));
         });
 
         return services;
@@ -90,11 +93,30 @@ public static class ConfigureRateLimit
         return http.Connection.RemoteIpAddress?.ToString();
     }
 
+    private static RateLimitPartition<string> FixedWindow(string key, int permits, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permits,
+            Window = window,
+            QueueLimit = 0,
+        });
+
     private static async ValueTask WriteProblem(OnRejectedContext context, CancellationToken cancellationToken)
     {
         var http = context.HttpContext;
+        if (http.Request.Path.StartsWithSegments("/api/v1/plans-back", StringComparison.OrdinalIgnoreCase))
+        {
+            http.Response.StatusCode = StatusCodes.Status202Accepted;
+            return;
+        }
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
             http.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        if (http.Request.Path.StartsWithSegments("/api/v1/unlock", StringComparison.OrdinalIgnoreCase))
+        {
+            await http.Response.WriteAsJsonAsync(UnlockLockoutDto.Reply, cancellationToken);
+            return;
+        }
 
         await http.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
         {

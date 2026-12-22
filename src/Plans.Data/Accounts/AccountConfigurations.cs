@@ -77,6 +77,8 @@ internal sealed class LinkConfiguration : IEntityTypeConfiguration<Link>
         link.Property(l => l.TokenHash).HasColumnName("token_hash");
         link.Property(l => l.PersonId).HasColumnName("person_id");
         link.Property(l => l.PurchaseId).HasColumnName("purchase_id");
+        link.Property(l => l.BuildId).HasColumnName("build_id");
+        link.Property(l => l.WrongAttemptTimes).HasColumnName("wrong_attempt_times").HasDefaultValueSql("'{}'::timestamptz[]");
         link.Property(l => l.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
         link.Property(l => l.RevokedAt).HasColumnName("revoked_at");
         link.Property(l => l.WrongTries).HasColumnName("wrong_tries").HasDefaultValue(0);
@@ -85,9 +87,38 @@ internal sealed class LinkConfiguration : IEntityTypeConfiguration<Link>
         link.HasIndex(l => l.TokenHash).IsUnique().HasDatabaseName("ix_links_token_hash");
         link.HasIndex(l => l.PersonId).HasDatabaseName("ix_links_person_id");
         link.HasIndex(l => l.PurchaseId).HasDatabaseName("ix_links_purchase_id");
+        link.HasIndex(l => l.BuildId).HasDatabaseName("ix_links_build_id");
+        link.HasOne<SavedBuild>().WithMany().HasForeignKey(l => l.BuildId)
+            .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_links_builds");
         link.HasOne<Person>().WithMany().HasForeignKey(l => l.PersonId)
             .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_links_people");
         link.HasOne<Purchase>().WithMany().HasForeignKey(l => l.PurchaseId)
             .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_links_purchases");
+    }
+}
+
+internal sealed class SavedBuildConfiguration : IEntityTypeConfiguration<SavedBuild>
+{
+    public void Configure(EntityTypeBuilder<SavedBuild> build)
+    {
+        build.ToTable("builds");
+        build.HasKey(b => b.Id).HasName("pk_builds");
+        build.Property(b => b.Id).HasColumnName("id").HasMaxLength(8);
+        build.Property(b => b.PersonId).HasColumnName("person_id");
+        build.Property(b => b.DeviceId).HasColumnName("device_id");
+        build.Property(b => b.PlanId).HasColumnName("plan_id");
+        build.Property(b => b.Version).HasColumnName("version");
+        build.Property(b => b.Query).HasColumnName("query");
+        build.Property(b => b.QueryHash).HasColumnName("query_hash");
+        build.Property(b => b.Progress).HasColumnName("progress").HasColumnType("jsonb");
+        build.Property(b => b.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+        build.Property(b => b.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
+
+        build.HasIndex(b => new { b.PersonId, b.PlanId, b.QueryHash }).IsUnique().HasDatabaseName("ix_builds_person_plan_query_hash");
+        build.HasIndex(b => b.DeviceId).HasDatabaseName("ix_builds_device_id");
+        build.HasOne<Person>().WithMany().HasForeignKey(b => b.PersonId)
+            .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_builds_people");
+        build.HasOne<Device>().WithMany().HasForeignKey(b => b.DeviceId)
+            .OnDelete(DeleteBehavior.SetNull).HasConstraintName("fk_builds_devices");
     }
 }
