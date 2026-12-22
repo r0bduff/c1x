@@ -8,7 +8,7 @@
 | Size | S |
 | Release | 0.6.0 |
 | Depends on | none |
-| Design refs | MV-D11, MV-D13, MV-D19; Robert's approved workbench draft frames with `frameCamera()` (`c1x-research/plan-drafts/file-cabinet-workbench/src/lib/c1x-scene.js`: corners fitted at the view, 8% margin); design system §9.3 Model viewer; SPEC.md `mode: 'drag'` and `mode: 'hero'` |
+| Design refs | MV-D11, MV-D13, MV-D19; EP-Builds-and-Guide ST-07 Req 2 and CR-17 Req 4 (what the camera frames in the exploded and open poses); Robert's approved workbench draft frames with `frameCamera()` (`c1x-research/plan-drafts/file-cabinet-workbench/src/lib/c1x-scene.js`: corners fitted at the view, 8% margin); design system §9.3 Model viewer; SPEC.md `mode: 'drag'` and `mode: 'hero'` |
 
 ## Intent
 To pull the camera in until the build fills its frame, on the plan page, the build page, the step player and the Home page, so the model is the first thing a visitor sees, because Robert found the 0.6 UAT models drawn too small: the default workbench fills only about 40% of the plan page frame's width.
@@ -24,7 +24,7 @@ This change is complete when every viewer places its camera by the fit rule belo
 
 ## Verified when
 1. On the plan page at desktop width, the default workbench spans about two thirds of the frame's width or more, with every dimension label inside the frame.
-2. Watching the model spin by itself for a full turn, no part or label leaves the frame.
+2. Watching the model spin by itself for a full turn, no part or label leaves the frame, and pressing Exploded pulls the camera back so every part stays in view.
 3. The Home page model is visibly larger than today and never leaves its area while it sways.
 
 ## Requirements
@@ -35,7 +35,7 @@ This change is complete when every viewer places its camera by the fit rule belo
 3. **Search, not a formula.** Find the distance by bisection (at most 30 rounds) over the corner projection, like the approved draft's `frameCamera()`; sample yaws every 5 degrees where a range is needed. Do it only when the extent, the frame's size or the view changes, never every frame during a still view.
 4. **Where it lives.** In `framing.ts` as one exported function next to `cameraDistance` (which it replaces), taking the framing, aspect, elevation and yaw range, so it is unit tested without a browser. Nothing names a plan.
 5. **Phones.** The same rule at 375 × 812 (the 1:1 frame on the plan page). On a phone a build that is narrow on screen grows less than on desktop; that is expected.
-6. **Exploded view and Open.** When the exploded view or Open moves parts outside the extent, the camera stays where the rule put it (today's behaviour); EP-Builds-and-Guide ST-07's camera handling is unchanged.
+6. **Exploded view and Open refit too.** Today the camera already frames the moved parts: the exploded pose frames the union of the exploded parts' boxes (EP-Builds-and-Guide ST-07 Req 2) and Open frames the union of both poses (CR-17 Req 4), and both return to the extent afterwards. Keep that, but use this fit rule for those boxes instead of the sphere: entering the exploded view or opening eases the camera out so every moved part and its letter stays inside the frame with the 6% inset, and leaving it eases back to the assembled fit. Robert, 2026-12-22: the view should resize in the exploded view to see all parts. If the user has zoomed (CR-21), the zoom stays the same multiple of the new fit, so they still see the whole exploded build at 1 times.
 7. Not in this change: zoom and tilt (CR-21), the frame's size or aspect, the hero's offset.
 
 ## Assumptions
@@ -49,6 +49,7 @@ This change is complete when every viewer places its camera by the fit rule belo
 5. **CR-20.AC5** Given the user has dragged the model, when they keep dragging, then the camera distance doesn't change; when they change a size, then it refits.
 6. **CR-20.AC6** Given unit tests of the fit function: a 128 × 37 × 25 box at aspect 16:9 and the start view fits at least 30% closer than the sphere rule, the result keeps every corner inside the inset at every given yaw, and a 1% shorter distance does not.
 7. **CR-20.AC7** Given the tote wall and workbench plan pages, then their browser screenshots are updated and committed at both sizes, and the model still draws within the existing time limit.
+8. **CR-20.AC8** Given the default workbench at 1280 × 800 and 375 × 812, when Exploded is pressed, then once the parts settle every exploded part's box and letter is inside the frame with the 6% inset; when it is pressed again, the camera returns to the assembled fit. The same for Open and Close on a plan with moving parts.
 
 ## Questions
 (none)
