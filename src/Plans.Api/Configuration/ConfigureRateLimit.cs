@@ -40,8 +40,7 @@ public static class ConfigureRateLimit
     {
         services.AddOptions<ConfigureRateLimitOptions>()
             .Bind(configuration.GetSection(ConfigureRateLimitOptions.Section))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
+            .ValidateDataAnnotations();   // Program.cs reads them once at start-up
 
         services.AddRateLimiter(limiter =>
         {
