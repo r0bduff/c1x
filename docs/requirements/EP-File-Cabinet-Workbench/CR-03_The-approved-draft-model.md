@@ -56,4 +56,13 @@ This change is complete when the default workbench's response draws, in the view
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+The generator applies the approved MDF, laminate and cabinet looks, adds hanging files to every cabinet, and moves the first cabinet's files with its drawer. The station places the fixed catalog saw and vac from their footprints and keeps two station-width stops. The reference stock labels and groups still match the golden cases. The saw's shelf height follows the entered drop, and the alignment test reads the fixed table height from the catalog's `tableTop` point.
+
+- AC1: `CR03_AC1_TheWorkbenchUsesTheApprovedLooks` covers cabinet geometry and looks, MDF, laminate and split laminate.
+- AC2: `CR03_AC2_TheStationUsesTheTwoCatalogToolsAndTwoBackStops` checks placement, facing, stops and checker results.
+- AC3: `CR03_AC3_TheCatalogTableTopMeetsTheCounterAtDefaultDrop` checks the exact modeled counter surface.
+- AC4: `CR03_AC4_TheGoldenReferencesStayWithinTheBuild` checks the reference bounds, golden counts and checker.
+- AC5: `CR03_AC5_OnlyTheFirstFileDrawerAndItsContentsSlide` checks slide membership and cabinet parity.
+- AC6: `CR03_AC6_TheLowestShelfStillHasAVacAndAParkingStep` covers the low-shelf case.
+
+Visual verification remains for UAT with the tool renderer from EP-Model-Viewer CR-19.
