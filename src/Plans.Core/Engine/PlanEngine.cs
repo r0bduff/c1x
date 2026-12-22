@@ -168,7 +168,11 @@ public sealed class PlanEngine
             _referenceData.StockById(id)
             ?? throw new InvalidOperationException($"{plan.Identity}: declared stock \"{id}\" isn't in the reference data.")));
 
-        return new ReferenceValues(totes, stock.DistinctBy(pair => pair.Key, StringComparer.Ordinal));
+        var tools = plan.ToolIds.Distinct(StringComparer.Ordinal).Select(id => KeyValuePair.Create(id,
+            _referenceData.ToolById(id)
+            ?? throw new InvalidOperationException($"{plan.Identity}: declared tool '{id}' isn't in the reference data.")));
+
+        return new ReferenceValues(totes, stock.DistinctBy(pair => pair.Key, StringComparer.Ordinal), tools);
 
         void AddTote(string key)
         {

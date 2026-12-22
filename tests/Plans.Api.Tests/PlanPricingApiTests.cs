@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.DependencyInjection;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Engine;
 using Plans.Core.Tests.Engine;
@@ -53,6 +54,17 @@ public class PlanPricingApiTests
             Assert.Equal(wireBuild, response.Str("build"));
             Assert.False(response.TryGetProperty("price", out _));
         }
+    }
+
+    [Fact]
+    public void CR04_AC3_ThePowerToolWallKeepsItsFirstBuildPrice()
+    {
+        using var app = new ApiFactory { Plans = [], KeepRegisteredPlans = true };
+        var wall = Assert.Single(app.Services.GetServices<PlanIdentity>(), p => p.Id == "drill-battery-wall");
+
+        Assert.Equal(PlanBuild.FirstBuild, wall.Build);
+        Assert.Equal(1000, wall.PriceCents);
+        Assert.Equal(500, wall.PriceNowCents);
     }
 
     [Fact]

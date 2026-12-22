@@ -63,4 +63,18 @@ This change is complete when the catalog holds the miter saw and the shop vac fr
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- Copied the two approved tool files into `Plans.Data/Reference/Tools`. Startup validates each file before database preparation. The catalog keeps the validated bytes for HTTP and exposes footprints and named points to the engine.
+- Plans declare `ToolIds` and call `ToolPart.Place`. Omitted facing defaults to `+z`. Part matching uses the effective facing. The checker enforces tool placement and the new looks by role and stock type. Locked previews keep the published footprint while rounding the tool's placement under the existing preview rules.
+- The public tool route uses versioned ETags and one-day caching. Tool requests use the existing configure rate-limit settings with their own request budget. The current plan detail route has no rate limit.
+- Regenerated the OpenAPI document and TypeScript types. The configure and tool recordings for viewer CR-19 are in `tests/Plans.Api.Tests/Fixtures/CR38/`. Viewer drawing and the workbench placements are deferred to their own cards.
+
+| Acceptance criterion | Proof |
+| --- | --- |
+| CR-38.AC1 | `CR38_AC1_StartupLoadsBothToolsInTheReferenceDataProvider` checks both footprints and the saw's table-top point. |
+| CR-38.AC2 | Three `CR38_AC2_StartupRefuses*` tests check the named file and rule for out-of-bounds pieces, bad colours, and duplicate ids. Additional startup tests cover missing fields, radii and profiles. |
+| CR-38.AC3 | `CR38_AC3_AToolTurnsItsCatalogFootprintAndPassesTheChecker` checks the vac's minimum corner, turned footprint and valid result. |
+| CR-38.AC4 | Three `CR38_AC4_Rejects*` tests check that the checker names the part for an unknown id, wrong blank, or cut role. |
+| CR-38.AC5 | Two `CR38_AC5_*` theories cover the allowed and rejected roles and stock kinds for the four looks. |
+| CR-38.AC6 | `CR38_AC6_ThePublicModelMatchesTheFileAndSupportsConditionalGets` checks both file bodies, headers, 304 and 404. |
+| CR-38.AC7 | `CR38_AC7_ConfigureReturnsBothToolsAndTheFourLooks` verifies the recorded response. API client generation and the web build verify the TypeScript contract. |
+| CR-38.AC8 | `CR38_AC8_EveryToteWallGoldenResponseMatchesTheRelease` loads all 30 cases by id and compares hashes of the raw responses against `9dc44c7`. |

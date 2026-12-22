@@ -3,6 +3,7 @@ using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Plans.FileCabinetWorkbench;
 using Plans.Core.Reference;
+using Plans.Core.Results;
 using Plans.Core.Tests.Engine;
 
 namespace Plans.Core.Tests.FileCabinetWorkbench;
@@ -29,7 +30,24 @@ public static class FileCabinetWorkbenchTestKit
             InMemoryReferenceDataProvider.TwoByFour,
             foot ?? Board(FileCabinetWorkbenchV1.FootStock, 3.5m, 3.5m, 96m),
             trim ?? Board(FileCabinetWorkbenchV1.TrimStock, 0.75m, 1.5m, 96m),
-        ], hardware: Hardware);
+        ], hardware: Hardware, tools: Tools);
+
+    private static readonly ToolSpec[] Tools = [.. new FileCabinetWorkbenchV1().ToolIds.Select(ReadTool)];
+
+    private static ToolSpec ReadTool(string id)
+    {
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ToolCatalog", $"{id}.json")));
+        var model = json.RootElement;
+        var footprint = model.GetProperty("footprint");
+        var points = new Dictionary<string, Vec3>();
+        if (model.TryGetProperty("points", out var namedPoints))
+            foreach (var point in namedPoints.EnumerateObject())
+                points.Add(point.Name, new(point.Value[0].GetDecimal(), point.Value[1].GetDecimal(), point.Value[2].GetDecimal()));
+
+        return new(id, model.GetProperty("version").GetInt32(), model.GetProperty("name").GetString()!,
+            new(footprint.GetProperty("width").GetDecimal(), footprint.GetProperty("height").GetDecimal(),
+                footprint.GetProperty("depth").GetDecimal()), points);
+    }
 
     private static readonly HardwareSpec[] Hardware =
     [

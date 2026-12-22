@@ -14,6 +14,7 @@ public sealed class InMemoryReferenceDataProvider : IReferenceDataProvider
     private readonly IReadOnlyList<StockSpec> _activeStock;
     private readonly Dictionary<string, StockSpec> _stockById;
     private readonly Dictionary<string, HardwareSpec> _hardwareByCode;
+    private readonly Dictionary<string, ToolSpec> _toolsById;
 
     /// <summary>A price guess with the two store links every board line carries (CR-25).</summary>
     public static Offer PricedOffer(int cents, string? name = null) =>
@@ -35,9 +36,11 @@ public sealed class InMemoryReferenceDataProvider : IReferenceDataProvider
         IEnumerable<StockSpec> activeStock,
         IEnumerable<ToteSpec>? retiredTotes = null,
         IEnumerable<StockSpec>? retiredStock = null,
-        IEnumerable<HardwareSpec>? hardware = null)
+        IEnumerable<HardwareSpec>? hardware = null,
+        IEnumerable<ToolSpec>? tools = null)
     {
         _hardwareByCode = (hardware ?? DefaultHardware).ToDictionary(h => h.Code, StringComparer.Ordinal);
+        _toolsById = (tools ?? []).ToDictionary(t => t.Id, StringComparer.Ordinal);
         _activeTotes = [.. activeTotes];
         _activeStock = [.. activeStock];
         _totesById = _activeTotes.Concat(retiredTotes ?? []).ToDictionary(t => t.Id, StringComparer.Ordinal);
@@ -96,4 +99,5 @@ public sealed class InMemoryReferenceDataProvider : IReferenceDataProvider
     public StockSpec? StockById(string id) => _stockById.GetValueOrDefault(id);
 
     public HardwareSpec? HardwareById(string code) => _hardwareByCode.GetValueOrDefault(code);
+    public ToolSpec? ToolById(string id) => _toolsById.GetValueOrDefault(id);
 }

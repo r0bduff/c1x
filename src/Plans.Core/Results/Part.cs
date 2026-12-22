@@ -23,7 +23,7 @@ public enum Appearance
     ReferenceBody,
     ReferenceAccent,
 
-    /// <summary>Hardware only (CR-30).</summary>
+    /// <summary>Reference and hardware parts (CR-38).</summary>
     Metal,
 
     /// <summary>Context only: a light outline the viewer draws faint (CR-30).</summary>
@@ -31,6 +31,10 @@ public enum Appearance
 
     /// <summary>A cut glazing panel the viewer draws see-through (CR-30).</summary>
     Clear,
+
+    Mdf,
+    Laminate,
+    BrightMetal,
 }
 
 /// <summary>
@@ -41,6 +45,7 @@ public enum PartShape
 {
     Box,
     Cylinder,
+    Tool,
 }
 
 /// <summary>How the viewer brings a part in when the model loads (PE-D8).</summary>
@@ -120,6 +125,12 @@ public sealed record Part
     public required AssembleStyle Assemble { get; init; }
 
     public PartShape Shape { get; init; }
+
+    /// <summary>Catalog id for a tool part.</summary>
+    public string? Tool { get; init; }
+
+    /// <summary>The front direction of a tool part. An omitted facing means +Z.</summary>
+    public ToolFacing? Facing { get; init; }
 
     /// <summary>
     /// The 1-based number of the assembly step that installs this part; null for a part that is always shown (CR-30):

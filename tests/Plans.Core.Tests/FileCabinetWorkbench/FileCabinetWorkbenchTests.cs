@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Plans.FileCabinetWorkbench;
+using Plans.Core.Reference;
 using Plans.Core.Results;
 using Plans.Core.Tests.Engine;
 using static Plans.Core.Tests.FileCabinetWorkbench.FileCabinetWorkbenchTestKit;
@@ -113,6 +114,14 @@ public class FileCabinetWorkbenchTests
                 .OrderBy(row => row.Letter, StringComparer.Ordinal),
             cutList);
 
+        AssertGoldenReference(expected, parts);
+
+        static string Text(JsonElement row, string name) => row.GetProperty(name).GetString()!;
+        static decimal Number(JsonElement row, string name) => row.GetProperty(name).GetDecimal();
+    }
+
+    private static void AssertGoldenReference(JsonElement expected, IReadOnlyList<Part> parts)
+    {
         var reference = parts.Where(p => p.Role == PartRole.Reference)
             .GroupBy(p => p.PartNumber)
             .Select(g => (Number: g.Key, g.First().Name, g.First().Stock, Qty: g.Select(p => p.Group).Distinct().Count()));
@@ -122,7 +131,6 @@ public class FileCabinetWorkbenchTests
             reference);
 
         static string Text(JsonElement row, string name) => row.GetProperty(name).GetString()!;
-        static decimal Number(JsonElement row, string name) => row.GetProperty(name).GetDecimal();
     }
 
     [Theory]
@@ -135,7 +143,7 @@ public class FileCabinetWorkbenchTests
         Assert.Empty(PlanResultChecker.Check(result.Result!, result.Reference, plan.Identity));
         Assert.Empty(LetterCheck.Problems(plan, [result.Result!]));
         Assert.All(
-            result.Result!.Parts.Where(p => p.Role == PartRole.Cut && p.Appearance == Appearance.Sheet),
+            result.Result!.Parts.Where(p => p.Role == PartRole.Cut && result.Reference!.GetStock(p.Stock).Kind == StockKind.Sheet),
             p => Assert.Equal(result.Reference!.GetStock(p.Stock).ActualThickness, p.Thickness));
     }
 
@@ -216,15 +224,13 @@ public class FileCabinetWorkbenchTests
             Assert.Equal(trims.Max(t => Max(t).Z), Max(laminate).Z);
         }
 
-        Assert.InRange(Math.Abs(Max(Get(parts, "saw-table")).Y - Single(result, "counterHeight")), 0m, 0.0625m);
-
         static bool Overlaps(Part a, Part b) =>
             a.Min.X < Max(b).X && b.Min.X < Max(a).X && a.Min.Y < Max(b).Y && b.Min.Y < Max(a).Y
             && a.Min.Z < Max(b).Z && b.Min.Z < Max(a).Z;
     }
 
     [Fact]
-    public void ST01_AC7_ADeeperSawDropLowersTheCleatsAndKeepsTheTableAtTheCounter()
+    public void ST01_AC7_ADeeperSawDropLowersTheCleatsAndTheFixedSawTable()
     {
         var inputs = InputsOf("FC-GC-01");
         var before = Configure(inputs);
@@ -232,15 +238,16 @@ public class FileCabinetWorkbenchTests
         var after = Configure(inputs);
         var parts = after.Result!.Parts;
 
-        Assert.InRange(Math.Abs(Max(Get(parts, "saw-table")).Y - Single(after, "counterHeight")), 0m, 0.0625m);
+        Assert.Equal(1.25m, Get(before.Result!.Parts, "saw-tool").Min.Y - Get(parts, "saw-tool").Min.Y);
         foreach (var cleat in new[] { "station-cleat-left", "station-cleat-right" })
             Assert.Equal(1.25m, Get(before.Result!.Parts, cleat).Min.Y - Get(parts, cleat).Min.Y);
 
-        var fence = Get(parts, "saw-fence");
-        foreach (var counter in new[] { Get(parts, "u1-laminate"), Get(parts, "u2-laminate") })
+        foreach (var (stopId, counterId) in new[] { ("saw-stop-left", "u1-laminate"), ("saw-stop-right", "u2-laminate") })
         {
-            Assert.Equal(Max(counter).Y, fence.Min.Y);
-            Assert.True(fence.Min.X < Max(counter).X && Max(fence).X > counter.Min.X);
+            var stop = Get(parts, stopId);
+            var counter = Get(parts, counterId);
+            Assert.Equal(Max(counter).Y, stop.Min.Y);
+            Assert.True(stop.Min.X < Max(counter).X && Max(stop).X > counter.Min.X);
         }
     }
 
@@ -317,7 +324,8 @@ public class FileCabinetWorkbenchTests
         Assert.All(cabinets, c => Assert.Single(c, p => p.Id.EndsWith("-drawer")));
         Assert.Equal("Q-01", Assert.Single(cabinets.SelectMany(c => c).Select(p => p.PartNumber).Distinct()));
         Assert.Equal(
-            ["u1-cabinet-1-front-3", "u1-cabinet-1-pull-3", "u1-cabinet-1-drawer"],
+            ["u1-cabinet-1-front-3", "u1-cabinet-1-pull-3", "u1-cabinet-1-drawer",
+                .. Enumerable.Range(1, (int)Math.Floor((depth - 4m) / 1.6m)).Select(k => $"u1-cabinet-1-file-{k}")],
             result.Parts.Where(p => p.MovesWith is not null).Select(p => p.Id));
         Assert.Equal(new Slide("drawer", Axis.Z, 0.62m * depth), Assert.Single(result.Slides));
         Assert.Empty(result.Pivots);
@@ -325,6 +333,162 @@ public class FileCabinetWorkbenchTests
         Assert.All(cabinets, c => Assert.Equal(
             0.5m, Max(c.Single(p => p.Id.EndsWith("-body"))).Y - Max(c.Single(p => p.Id.EndsWith("-lock"))).Y));
         Assert.All(result.Parts.Where(p => p.Role == PartRole.Reference), p => Assert.True(p.Min.Z >= 0, p.Id));
+    }
+
+    [Theory]
+    [InlineData("FC-GC-01")]
+    [InlineData("FC-GC-10")]
+    public void CR03_AC1_TheWorkbenchUsesTheApprovedLooks(string id)
+    {
+        var configured = Configured(id);
+        var parts = configured.Result!.Parts;
+        var width = decimal.Parse(configured.Inputs["cabinetWidth"], System.Globalization.CultureInfo.InvariantCulture);
+        var depth = decimal.Parse(configured.Inputs["cabinetDepth"], System.Globalization.CultureInfo.InvariantCulture);
+        var cabinets = parts.Where(p => p.Stock == "file-cabinet").GroupBy(p => p.Group);
+        foreach (var cabinet in cabinets)
+        {
+            var group = cabinet.Key!;
+            var body = Get(parts, $"{group}-body");
+            var front = Get(parts, $"{group}-front-3");
+            Assert.All(cabinet.Where(p => p.Id.EndsWith("-body") || p.Id.Contains("-front-") || p.Id.EndsWith("-drawer")),
+                p => Assert.Equal(Appearance.Metal, p.Appearance));
+            Assert.All(cabinet.Where(p => p.Id.Contains("-pull-") || p.Id.EndsWith("-lock")),
+                p => Assert.Equal(Appearance.BrightMetal, p.Appearance));
+
+            var files = cabinet.Where(p => p.Id.StartsWith($"{group}-file-")).ToArray();
+            Assert.Equal((int)Math.Floor((depth - 4m) / 1.6m), files.Length);
+            for (var k = 0; k < files.Length; k++)
+            {
+                var file = files[k];
+                Assert.Equal($"{group}-file-{k + 1}", file.Id);
+                Assert.Equal(k % 4 == 0 ? Appearance.ReferenceAccent : Appearance.Sheet, file.Appearance);
+                Assert.Equal(new Vec3(width - 2.6m, 1.2m, 0.25m), file.Size);
+                Assert.Equal(new Vec3(body.Min.X + 1.3m, Max(front).Y - 1.6m, body.Min.Z + 2.5m + 1.6m * k), file.Min);
+            }
+        }
+
+        Assert.Equal(Appearance.Mdf, Get(parts, "u1-mdf").Appearance);
+        if (id == "FC-GC-01")
+        {
+            Assert.Equal(Appearance.Mdf, Get(parts, "u2-mdf").Appearance);
+            Assert.Equal(Appearance.Mdf, Get(parts, "station-shelf").Appearance);
+        }
+        Assert.All(parts.Where(p => p.Stock == "laminate"), p => Assert.Equal(Appearance.Laminate, p.Appearance));
+    }
+
+    [Fact]
+    public void CR03_AC2_TheStationUsesTheTwoCatalogToolsAndTwoBackStops()
+    {
+        var configured = Configured("FC-GC-01");
+        var result = configured.Result!;
+        var parts = result.Parts;
+        var shelf = Get(parts, "station-laminate");
+        var center = shelf.Min.X + shelf.Size.X / 2;
+        var depth = Max(shelf).Z;
+        var counter = Max(Get(parts, "u1-laminate")).Y;
+        var sawExplode = new Vec3(0, 10, 0);
+
+        Assert.Equal(["saw-stop-left", "saw-stop-right", "saw-tool"],
+            parts.Where(p => p.Id.StartsWith("saw-")).Select(p => p.Id).Order(StringComparer.Ordinal));
+        Assert.Equal("vac-tool", Assert.Single(parts, p => p.Id.StartsWith("vac-")).Id);
+
+        AssertTool("saw", "M-01", "Miter saw", "miter-saw-12-slider", Max(shelf).Y, 0.2m, AssembleStyle.Drop, sawExplode);
+        AssertTool("vac", "V-01", "Shop vac", "shop-vac-16gal", 0, 0.25m, AssembleStyle.SlideIn, new(0, 0, 14));
+        AssertStop("saw-stop-left", shelf.Min.X - 6m, center - 9m);
+        AssertStop("saw-stop-right", center + 9m, Max(shelf).X + 6m);
+        Assert.Empty(PlanResultChecker.Check(result, configured.Reference));
+
+        void AssertTool(string group, string number, string name, string tool, decimal y, decimal inset,
+            AssembleStyle assemble, Vec3 explode)
+        {
+            var part = Get(parts, $"{group}-tool");
+            var size = configured.Reference!.Tools[tool].SizeFor(ToolFacing.PositiveZ);
+            Assert.Equal((group, number, name, tool, ToolFacing.PositiveZ, PartShape.Tool, assemble, explode),
+                (part.Group!, part.PartNumber, part.Name, part.Tool!, part.Facing!.Value, part.Shape, part.Assemble, part.Explode!.Value));
+            AssertPosition(size, part.Size);
+            AssertPosition(new(center - size.X / 2, y, depth - inset - size.Z), part.Min);
+        }
+
+        void AssertStop(string id, decimal minX, decimal maxX)
+        {
+            var stop = Get(parts, id);
+            Assert.Equal(("saw", "M-01", PartRole.Reference, PartShape.Box, Appearance.BrightMetal),
+                (stop.Group!, stop.PartNumber, stop.Role, stop.Shape, stop.Appearance));
+            AssertPosition(new(minX, counter, depth - 15.6m), stop.Min);
+            AssertPosition(new(maxX - minX, 3.25m, 0.6m), stop.Size);
+        }
+
+        static void AssertPosition(Vec3 expected, Vec3 actual)
+        {
+            Assert.InRange(Math.Abs(expected.X - actual.X), 0m, 0.001m);
+            Assert.InRange(Math.Abs(expected.Y - actual.Y), 0m, 0.001m);
+            Assert.InRange(Math.Abs(expected.Z - actual.Z), 0m, 0.001m);
+        }
+    }
+
+    [Fact]
+    public void CR03_AC3_TheCatalogTableTopMeetsTheCounterAtDefaultDrop()
+    {
+        var configured = Configured("FC-GC-01");
+        var parts = configured.Result!.Parts;
+        var saw = Get(parts, "saw-tool");
+        var tableTop = configured.Reference!.Tools[saw.Tool!].Points["tableTop"].Y;
+        Assert.Equal(3.75m, tableTop);
+        Assert.InRange(Math.Abs(saw.Min.Y + tableTop - Max(Get(parts, "u1-laminate")).Y), 0m, 1m / 32);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void CR03_AC4_TheGoldenReferencesStayWithinTheBuild(string id)
+    {
+        var configured = Configured(id);
+        var expected = Case(id).GetProperty("expected");
+        if (expected.GetProperty("outcome").GetString() == "invalid")
+        {
+            Assert.Null(configured.Result);
+            return;
+        }
+
+        var result = Assert.IsType<PlanResult>(configured.Result);
+        var depth = Single(configured, "overallDepth");
+        Assert.All(result.Parts.Where(p => p.Role == PartRole.Reference),
+            p => Assert.InRange(p.Min.Z, 0m, depth - p.Size.Z));
+        AssertGoldenReference(expected, result.Parts);
+        Assert.Empty(PlanResultChecker.Check(result, configured.Reference));
+    }
+
+    [Fact]
+    public void CR03_AC5_OnlyTheFirstFileDrawerAndItsContentsSlide()
+    {
+        var result = Configured("FC-GC-01").Result!;
+        var cabinets = result.Parts.Where(p => p.Stock == "file-cabinet").GroupBy(p => p.Group).ToList();
+        var first = cabinets[0];
+        Assert.Equal("u1-cabinet-1", first.Key);
+        var drawerParts = first.Where(p => p.Id.EndsWith("-front-3") || p.Id.EndsWith("-pull-3") ||
+            p.Id.EndsWith("-drawer") || p.Id.Contains("-file-")).ToList();
+        Assert.Equal(drawerParts, result.Parts.Where(p => p.MovesWith is not null));
+        Assert.All(drawerParts, p => Assert.Equal("drawer", p.MovesWith));
+
+        var suffixes = first.Select(p => p.Id[(first.Key!.Length + 1)..]);
+        Assert.All(cabinets, cabinet => Assert.Equal(suffixes, cabinet.Select(p => p.Id[(cabinet.Key!.Length + 1)..])));
+    }
+
+    [Fact]
+    public void CR03_AC6_TheLowestShelfStillHasAVacAndAParkingStep()
+    {
+        var inputs = InputsOf("FC-GC-01");
+        inputs["baseHeight"] = "3.5";
+        inputs["cabinetHeight"] = "24";
+        inputs["sawDrop"] = "6";
+        var configured = Configure(inputs);
+        var result = Assert.IsType<PlanResult>(configured.Result);
+        var vac = Get(result.Parts, "vac-tool");
+        var park = Assert.Single(result.Steps, s => s.Title == "Park the shop vac");
+
+        Assert.Equal(park.Number, vac.Step);
+        Assert.Contains(vac.PartNumber, park.PartNumbers);
+        Assert.Contains(vac.Id, park.WorksOn);
+        Assert.Empty(PlanResultChecker.Check(result, configured.Reference));
     }
 
     // ---- validation -----------------------------------------------------------------------------

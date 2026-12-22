@@ -1,0 +1,406 @@
+{
+  "plan": {
+    "id": "test-tools",
+    "version": 1
+  },
+  "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
+  "inputs": {},
+  "inputText": {},
+  "notices": [],
+  "validation": [],
+  "checks": [],
+  "reference": {
+    "totes": {},
+    "stock": {
+      "2x4": {
+        "id": "2x4",
+        "displayName": "2x4 (kiln-dried stud)",
+        "actualThickness": 1.5,
+        "actualWidth": 3.5,
+        "treated": false,
+        "lengthsAvailable": [
+          96,
+          120,
+          144,
+          192
+        ],
+        "kind": "board",
+        "glazing": false
+      },
+      "poly-corrugated-8ft": {
+        "id": "poly-corrugated-8ft",
+        "displayName": "Roof panel",
+        "actualThickness": 0.5,
+        "actualWidth": 26,
+        "treated": false,
+        "lengthsAvailable": [
+          96
+        ],
+        "kind": "sheet",
+        "glazing": true
+      }
+    },
+    "choices": {}
+  },
+  "parts": [
+    {
+      "id": "saw",
+      "partNumber": "T-01",
+      "name": "Miter saw",
+      "role": "reference",
+      "stock": "miter-saw-12-slider",
+      "length": 22,
+      "width": 24.1875,
+      "thickness": 24.35,
+      "min": {
+        "x": 40,
+        "y": 0,
+        "z": 2
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "drop",
+      "shape": "tool",
+      "tool": "miter-saw-12-slider",
+      "facing": "\u002Bz",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 22,
+        "y": 24.35,
+        "z": 24.1875
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "22\u0022",
+      "widthText": "24 3/16\u0022",
+      "thicknessText": "24 3/8\u0022"
+    },
+    {
+      "id": "vac",
+      "partNumber": "T-02",
+      "name": "Shop vac",
+      "role": "reference",
+      "stock": "shop-vac-16gal",
+      "length": 23.8,
+      "width": 20.8,
+      "thickness": 27.8,
+      "min": {
+        "x": 10,
+        "y": 0,
+        "z": 2
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "drop",
+      "shape": "tool",
+      "tool": "shop-vac-16gal",
+      "facing": "\u002Bx",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 23.8,
+        "y": 27.8,
+        "z": 20.8
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "23 13/16\u0022",
+      "widthText": "20 13/16\u0022",
+      "thicknessText": "27 13/16\u0022"
+    },
+    {
+      "id": "mdf",
+      "partNumber": "P-01",
+      "name": "mdf",
+      "role": "cut",
+      "stock": "poly-corrugated-8ft",
+      "length": 12,
+      "width": 8,
+      "thickness": 0.5,
+      "min": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "mdf",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 12,
+        "y": 0.5,
+        "z": 8
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12\u0022",
+      "widthText": "8\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "laminate",
+      "partNumber": "P-02",
+      "name": "laminate",
+      "role": "cut",
+      "stock": "poly-corrugated-8ft",
+      "length": 16,
+      "width": 8,
+      "thickness": 0.5,
+      "min": {
+        "x": 14,
+        "y": 0,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "laminate",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 16,
+        "y": 0.5,
+        "z": 8
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "16\u0022",
+      "widthText": "8\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "metal",
+      "partNumber": "R-01",
+      "name": "metal",
+      "role": "reference",
+      "stock": "cabinet",
+      "length": 3,
+      "width": 8,
+      "thickness": 0.5,
+      "min": {
+        "x": 32,
+        "y": 0,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 3,
+        "y": 0.5,
+        "z": 8
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "3\u0022",
+      "widthText": "8\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "bright-metal",
+      "partNumber": "R-02",
+      "name": "bright-metal",
+      "role": "reference",
+      "stock": "cabinet",
+      "length": 4,
+      "width": 8,
+      "thickness": 0.5,
+      "min": {
+        "x": 36,
+        "y": 0,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 4,
+        "y": 0.5,
+        "z": 8
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "4\u0022",
+      "widthText": "8\u0022",
+      "thicknessText": "1/2\u0022"
+    }
+  ],
+  "hardware": [],
+  "steps": [
+    {
+      "number": 1,
+      "titleKey": "place",
+      "title": "Place the parts",
+      "partNumbers": [
+        "T-01",
+        "T-02",
+        "P-01",
+        "P-02",
+        "R-01",
+        "R-02"
+      ],
+      "hardwareCodes": [],
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    }
+  ],
+  "summary": [],
+  "extent": {
+    "min": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 62,
+      "y": 27.8,
+      "z": 26.1875
+    },
+    "widthText": "62\u0022",
+    "heightText": "27 13/16\u0022",
+    "depthText": "26 3/16\u0022"
+  },
+  "boardLayout": [],
+  "buyList": [
+    {
+      "stock": "poly-corrugated-8ft",
+      "kind": "sheet",
+      "length": 96,
+      "count": 1,
+      "width": 26
+    }
+  ],
+  "sheetLayout": [
+    {
+      "stock": "poly-corrugated-8ft",
+      "width": 26,
+      "length": 96,
+      "sheetCount": 1,
+      "sheets": [
+        {
+          "strips": [
+            {
+              "width": 8,
+              "parts": [
+                {
+                  "partNumber": "P-02",
+                  "width": 8,
+                  "length": 16,
+                  "turned": false
+                },
+                {
+                  "partNumber": "P-01",
+                  "width": 8,
+                  "length": 12,
+                  "turned": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "shopping": {
+    "groups": [
+      {
+        "key": "materials",
+        "title": "Lumber and hardware",
+        "note": null,
+        "lines": [
+          {
+            "id": "poly-corrugated-8ft@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 1,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "estimate": 480,
+    "affiliate": false
+  },
+  "pivots": [],
+  "slides": []
+}

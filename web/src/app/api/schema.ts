@@ -683,6 +683,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tools/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ToolFile"];
+                    };
+                };
+                /** @description Not Modified */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/unlock/confirm": {
         parameters: {
             query?: never;
@@ -792,7 +854,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent" | "metal" | "wall" | "clear";
+        Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent" | "metal" | "wall" | "clear" | "mdf" | "laminate" | "bright-metal";
         /** @enum {string} */
         AssembleStyle: "grow" | "drop" | "slide-in";
         AssemblyNoteDto: {
@@ -1201,6 +1263,8 @@ export interface components {
             appearance: components["schemas"]["Appearance"];
             assemble: components["schemas"]["AssembleStyle"];
             shape: components["schemas"]["PartShape"];
+            tool?: null | string;
+            facing?: null | components["schemas"]["ToolFacing"];
             /** Format: int32 */
             step: null | number;
             group: null | string;
@@ -1216,7 +1280,7 @@ export interface components {
         /** @enum {string} */
         PartRole: "cut" | "reference" | "hardware" | "context";
         /** @enum {string} */
-        PartShape: "box" | "cylinder";
+        PartShape: "box" | "cylinder" | "tool";
         PivotDto: {
             id: string;
             axis: components["schemas"]["Axis"];
@@ -1508,8 +1572,53 @@ export interface components {
         SupportSubmissionDto: {
             message: string;
         };
+        /** @enum {unknown} */
+        ToolFacing: "+z" | "-z" | "+x" | "-x" | null;
+        ToolFile: {
+            id: string;
+            /** Format: int32 */
+            version: number;
+            name: string;
+            notes: string;
+            footprint: components["schemas"]["ToolFootprint"];
+            origin?: null | string;
+            points?: null | {
+                [key: string]: number[];
+            };
+            pieces: components["schemas"]["ToolPiece"][];
+        };
+        ToolFootprint: {
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            height: number;
+            /** Format: double */
+            depth: number;
+        };
         /** @enum {string} */
         ToolNeed: "required" | "helpful";
+        ToolPiece: {
+            id: string;
+            shape: string;
+            min: number[];
+            size: number[];
+            color: string;
+            /** Format: double */
+            metalness?: null | number;
+            /** Format: double */
+            roughness?: null | number;
+            /** Format: double */
+            opacity?: null | number;
+            /** Format: double */
+            radius?: null | number;
+            axis?: null | string;
+            profile?: null | components["schemas"]["ToolProfile"];
+        };
+        ToolProfile: {
+            plane: string;
+            points: number[][];
+            holes: number[][][];
+        };
         ToteOptionDto: {
             id: string;
             displayName: string;
