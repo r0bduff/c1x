@@ -1,5 +1,5 @@
 // Power tool and battery wall (drill-battery-wall@1), draft 2: Robert's review of 2026-12-17.
-// - The charger shelf tilts 15 degrees toward you, with a lip, so packs slide on and off the chargers easily.
+// - The charger shelf tilts toward you at a slope of 1 in 4 (about 14 degrees), with a lip, so packs slide on and off the chargers easily.
 // - No separate lower battery shelf: spare packs stand on the charger shelf.
 // - Tools hang through 1 1/2" open-front slots in the bottom. A 20V battery foot is 2 1/2" wide and a handle
 //   1 1/4", so drills and impact drivers sit upright on their heads and multi-tools and grinders hang by the foot.
@@ -17,13 +17,15 @@ export const KITS = {
 };
 
 const T = 23 / 32;
-const TILT = 15; // degrees the charger shelf leans toward you
+const RUN = 4, RISE = 1; // the charger shelf drops 1 in every 4 toward you (about 14 degrees): a slope, so the engine turn (CR-36) and the builder's marks stay simple
+const TILT = (Math.atan2(RISE, RUN) * 180) / Math.PI;
 const SLOT_W = 1.5, SLOT_D = 4, LIP = 1.5, cw = 3.5, rise = 3, y0 = 50;
 const CH = { W: 4, H: 2.25, L: 5.5 }; // a 12V/20V charger like the photos
 const TOOLS = ['drill', 'impact', 'multi', 'grinder', 'drill', 'impact', 'multi', 'grinder', 'drill', 'impact'];
 const dn = (v) => Math.floor(v * 16 + 1e-9) / 16;
+const up = (v) => Math.ceil(v * 16 - 1e-9) / 16; // marks the builder measures land on the 1/16 grid
 const n = (L) => Math.max(2, Math.ceil(L / 6 - 1e-9) + 1); // screws per joint, PW-D27
-const sin = Math.sin((TILT * Math.PI) / 180), cos = Math.cos((TILT * Math.PI) / 180);
+const sin = RISE / Math.hypot(RUN, RISE), cos = RUN / Math.hypot(RUN, RISE);
 
 /** Cut style (PE-D5): nearest 1/16, midpoint away from zero, inch mark ". */
 export function cut(v) {
@@ -67,9 +69,10 @@ export function plan(input) {
   const t = T;
   const iw = S * P, W = iw + 2 * t, dv = dn(D - t);
   const s = dn((D - t - (t + LIP) * sin) / cos); // charger shelf, measured down its slope
-  const ybk = y0 + t + C + s * sin; // back bottom edge of the charger shelf
-  const H = dn(t + C + s * sin + t * cos + G + t + rise), top = y0 + H;
-  const yt = ybk + t * cos + G; // underside of the top shelf
+  const ybk = y0 + up(t + C + s * sin); // back bottom edge of the charger shelf, on the 1/16 grid
+  const yt = ybk + up(t * cos + G); // underside of the top shelf, on the 1/16 grid
+  const hole = ybk + up(t * cos) + 1.75; // cord hole centre, 1 3/4 above the charger shelf at the back
+  const H = dn(yt - y0 + t + rise), top = y0 + H;
   const studs = [];
   for (let x = first - Math.floor(first / spacing) * spacing; x <= W; x += spacing) if (x >= 0.75 && x <= W - 0.75) studs.push(x);
   const chargers = Math.min(+(input.chargers ?? 2), Math.max(1, Math.floor(iw / 7.5)));
@@ -79,18 +82,17 @@ export function plan(input) {
   const stackTop = ybk + (t + CH.H + pH) * cos - back * sin;
   const room = yt - stackTop;
   const val = [];
-  if (W > 96) val.push(['error', 'PANEL_TOO_LONG']);
+  if (W > 96) val.push(['error', 'PANEL_TOO_LONG']); // shortcut: the draft's step 3 strip drawing assumes W <= 48; the build guide draws the engine's sheet layout
   if (studs.length < 2) val.push(['error', 'STUDS_TOO_FEW']);
   if (input.freeWall != null && W >= +input.freeWall) val.push(['warning', 'WIDTH_EXCEEDED']);
-  if (P < 3.5) val.push(['warning', 'SLOTS_TIGHT']);
   if (room < 1.5) val.push(['warning', 'CHARGER_ROOM_TIGHT']);
   if (chargers < +(input.chargers ?? 2)) val.push(['warning', 'CHARGERS_REDUCED']);
-  const per = { 8: 2 * n(dv), 9: 2 * n(s), 10: n(iw), 11: 2 * n(dv), 12: 2 * n(H) + 3 * n(iw), 13: n(iw), 14: n(iw), 15: 2 * studs.length };
+  const per = { 9: 2 * n(dv), 10: 2 * n(s), 11: n(iw), 12: 2 * n(dv), 13: 2 * n(H) + 3 * n(iw), 14: n(iw), 15: n(iw), 16: 2 * studs.length };
   const hardware = [
     { code: 'wood-glue', name: 'Wood glue, 8 fl oz bottle', qty: 1 },
-    { code: 'wood-screw-1-5-8in', name: '#8 x 1 5/8" wood screws', qty: [8, 9, 10, 11, 12].reduce((a, k) => a + per[k], 0) },
-    { code: 'wood-screw-1-1-4in', name: '#8 x 1 1/4" wood screws', qty: per[13] + per[14] },
-    { code: 'wall-screw', name: '1/4 x 3 1/2" flat-head structural screws', qty: per[15] },
+    { code: 'wood-screw-1-5-8in', name: '#8 x 1 5/8" wood screws', qty: [9, 10, 11, 12, 13].reduce((a, k) => a + per[k], 0) },
+    { code: 'wood-screw-1-1-4in', name: '#8 x 1 1/4" wood screws', qty: per[14] + per[15] },
+    { code: 'wall-screw', name: '1/4 x 3 1/2" flat-head structural screws', qty: per[16] },
   ];
   const cutRows = [
     ['A', 'BT-01', 'Slotted bottom', 1, iw, dv], ['B', 'SH-01', 'Top shelf', 1, iw, dv], ['C', 'BK-01', 'Backer', 1, iw, H],
@@ -116,7 +118,7 @@ export function plan(input) {
   }
   const sheetUsed = strips.reduce((x, st) => x + st.w + KERF, 0);
   const area = Math.ceil((cutRows.filter((r) => r[0] !== 'J').reduce((a, r) => a + r[3] * r[4] * r[5], 0) / 144) * 10 - 1e-9) / 10;
-  return { S, P, D, C, G, kit, pL, pW, pH, t, W, iw, dv, s, ybk, yt, H, top, studs, spacing, chargers, spare, room, val, per, hardware, cutRows, area, strips, sheetUsed };
+  return { S, P, D, C, G, kit, pL, pW, pH, t, W, iw, dv, s, ybk, yt, hole, H, top, studs, spacing, chargers, spare, room, val, per, hardware, cutRows, area, strips, sheetUsed };
 }
 
 // a rounded rectangle as a polygon (a, b are the profile plane's two axes)
@@ -129,7 +131,7 @@ function rr(a0, b0, a1, b1, r, seg = 5) {
 
 export function generate(input) {
   const q = plan(input);
-  const { S, P, D, C, G, kit, t, W, iw, dv, s, ybk, yt, H, top, studs, chargers, spare } = q;
+  const { S, P, D, C, G, kit, t, W, iw, dv, s, ybk, yt, hole, H, top, studs, chargers, spare } = q;
   const parts = [];
   const ply = (letter, partNo, cutName, dims) => ({ mat: 'ply', stock: 'plywood-3-4', letter, partNo, cutName, dims });
   const zb = 2 * t, zf = 2 * t + dv, r = SLOT_W / 2;
@@ -144,10 +146,10 @@ export function generate(input) {
     pts.push([cx - r, zf]);
   }
   pts.push([t, zf]);
-  parts.push(part({ id: 'bottom', name: 'Slotted bottom', ...ply('A', 'BT-01', 'Slotted bottom', [iw, dv]), min: [t, y0, zb], size: [iw, t, dv], shape: 'profile', profile: { plane: 'xz', points: pts }, step: 8, explode: [0, -6, 10], cutNote: `Cut as a rectangle, then ${S} slots ${cut(SLOT_W)} wide and ${cut(SLOT_D)} deep (step 6)` }));
+  parts.push(part({ id: 'bottom', name: 'Slotted bottom', ...ply('A', 'BT-01', 'Slotted bottom', [iw, dv]), min: [t, y0, zb], size: [iw, t, dv], shape: 'profile', profile: { plane: 'xz', points: pts }, step: 9, explode: [0, -6, 10], cutNote: `Cut as a rectangle, then ${S} slots ${cut(SLOT_W)} wide and ${cut(SLOT_D)} deep (steps 6 and 7)` }));
 
   // D, E: plain rectangular sides; cord hole in the left side behind the charger shelf
-  const holeY = ybk + t * cos + 1.75, holeZ = t + 2.25;
+  const holeY = hole, holeZ = t + 2.25;
   const circle = (cz, cy, rad) => Array.from({ length: 28 }, (_, i) => { const a = (-2 * Math.PI * i) / 28; return [cz + rad * Math.cos(a), cy + rad * Math.sin(a)]; });
   for (const side of ['left', 'right']) {
     const x = side === 'left' ? 0 : W - t;
@@ -155,31 +157,31 @@ export function generate(input) {
     const L = side === 'left';
     parts.push(part({
       id: `side-${side}`, name: L ? 'Side, left' : 'Side, right', ...ply(L ? 'D' : 'E', L ? 'SD-01' : 'SD-02', L ? 'Side, left' : 'Side, right', [H, D]),
-      min: [x, y0, t], size: [t, H, D], step: 8, shape: 'profile', profile: { plane: 'zy', points: outline, holes: L ? [circle(holeZ, holeY, 0.75)] : [] },
+      min: [x, y0, t], size: [t, H, D], step: 9, shape: 'profile', profile: { plane: 'zy', points: outline, holes: L ? [circle(holeZ, holeY, 0.75)] : [] },
       explode: [L ? -9 : 9, 0, 10], dropFrom: [L ? -10 : 10, 0, 0],
       cutNote: L ? 'Mark the shelf lines; 1 1/2" cord hole' : 'Mark the shelf lines',
     }));
   }
 
-  // F: charger shelf and J: lip, on the tilt pivot (built flat, then leaned 15 degrees about its back bottom edge)
+  // F: charger shelf and J: lip, on the tilt pivot (built flat, then turned down at 1 in 4 about its back bottom edge)
   const pivots = [{ id: 'tilt', origin: [0, ybk, zb], axis: 'x', from: TILT, to: TILT }];
   const tilt = { pivot: 'tilt' };
-  parts.push(part({ id: 'charger-shelf', name: 'Charger shelf', ...ply('F', 'CS-01', 'Charger shelf', [iw, s]), ...tilt, min: [t, ybk, zb], size: [iw, t, s], step: 9, explode: [0, 3, 10] }));
-  parts.push(part({ id: 'lip', name: 'Charger lip', mat: 'pine', stock: '1x2', letter: 'J', partNo: 'LP-01', cutName: 'Charger lip', dims: [iw, LIP], ...tilt, min: [t, ybk + t, zb + s - 0.75], size: [iw, LIP, 0.75], step: 10, explode: [0, 4, 13], cutNote: 'Cut from a 1x2' }));
+  parts.push(part({ id: 'charger-shelf', name: 'Charger shelf', ...ply('F', 'CS-01', 'Charger shelf', [iw, s]), ...tilt, min: [t, ybk, zb], size: [iw, t, s], step: 10, explode: [0, 3, 10] }));
+  parts.push(part({ id: 'lip', name: 'Charger lip', mat: 'pine', stock: '1x2', letter: 'J', partNo: 'LP-01', cutName: 'Charger lip', dims: [iw, LIP], ...tilt, min: [t, ybk + t, zb + s - 0.75], size: [iw, LIP, 0.75], step: 11, explode: [0, 4, 13], cutNote: 'Cut from a 1x2' }));
 
   // B: top shelf
-  parts.push(part({ id: 'top-shelf', name: 'Top shelf', ...ply('B', 'SH-01', 'Top shelf', [iw, dv]), min: [t, yt, zb], size: [iw, t, dv], step: 11, explode: [0, 9, 10] }));
+  parts.push(part({ id: 'top-shelf', name: 'Top shelf', ...ply('B', 'SH-01', 'Top shelf', [iw, dv]), min: [t, yt, zb], size: [iw, t, dv], step: 12, explode: [0, 9, 10] }));
   // C: backer
-  parts.push(part({ id: 'backer', name: 'Backer', ...ply('C', 'BK-01', 'Backer', [iw, H]), min: [t, y0, t], size: [iw, H, t], step: 12, explode: [0, 0, 6], dropFrom: [0, 0, -8] }));
+  parts.push(part({ id: 'backer', name: 'Backer', ...ply('C', 'BK-01', 'Backer', [iw, H]), min: [t, y0, t], size: [iw, H, t], step: 13, explode: [0, 0, 6], dropFrom: [0, 0, -8] }));
   // G: rack cleat (bevel on its bottom edge, long point on the wall face) and H: spacer
   const L = dn(W), rc = top - 0.5 - cw;
-  parts.push(part({ id: 'unit-cleat', name: 'Cleat', ...ply('G', 'CL-01', 'Cleat', [L, cw]), min: [0, rc, 0], size: [L, cw, t], shape: 'profile', profile: { plane: 'zy', points: [[0, rc], [t, rc + t], [t, rc + cw], [0, rc + cw]] }, step: 13, explode: [0, 3, 3], dropFrom: [0, 0, -6], cutNote: 'Both cleats come from one 6 1/2" strip, ripped down the middle at 45 degrees' }));
-  parts.push(part({ id: 'spacer', name: 'Bottom spacer', ...ply('H', 'SP-01', 'Bottom spacer', [L, cw]), min: [0, y0, 0], size: [L, cw, t], step: 14, explode: [0, -1, 3], dropFrom: [0, 0, -6] }));
+  parts.push(part({ id: 'unit-cleat', name: 'Cleat', ...ply('G', 'CL-01', 'Cleat', [L, cw]), min: [0, rc, 0], size: [L, cw, t], shape: 'profile', profile: { plane: 'zy', points: [[0, rc], [t, rc + t], [t, rc + cw], [0, rc + cw]] }, step: 14, explode: [0, 3, 3], dropFrom: [0, 0, -6], cutNote: 'Both cleats come from one 6 1/2" strip, ripped down the middle at 45 degrees' }));
+  parts.push(part({ id: 'spacer', name: 'Bottom spacer', ...ply('H', 'SP-01', 'Bottom spacer', [L, cw]), min: [0, y0, 0], size: [L, cw, t], step: 15, explode: [0, -1, 3], dropFrom: [0, 0, -6] }));
   // G: wall cleat, the same blank turned over
   const wc = top - 0.5 - 2 * cw + t;
-  parts.push(part({ id: 'wall-cleat', name: 'Cleat', ...ply('G', 'CL-01', 'Cleat', [L, cw]), min: [0, wc, 0], size: [L, cw, t], shape: 'profile', profile: { plane: 'zy', points: [[0, wc], [t, wc], [t, wc + cw], [0, wc + cw - t]] }, step: 15, explode: [0, 0, 0], dropFrom: [0, 0, 8] }));
+  parts.push(part({ id: 'wall-cleat', name: 'Cleat', ...ply('G', 'CL-01', 'Cleat', [L, cw]), min: [0, wc, 0], size: [L, cw, t], shape: 'profile', profile: { plane: 'zy', points: [[0, wc], [t, wc], [t, wc + cw], [0, wc + cw - t]] }, step: 16, explode: [0, 0, 0], dropFrom: [0, 0, 8] }));
   studs.forEach((x, i) => {
-    for (const [j, dy] of [[1, 1], [2, cw - 1]]) parts.push(part({ id: `wall-screw-${i}-${j}`, name: 'Screw head', kind: 'hardware', mat: 'zinc', shape: 'cylinder', axis: 'z', min: [x - 0.2, wc + dy - 0.2, t - 0.06], size: [0.4, 0.4, 0.06], step: 15, dropFrom: [0, 0, 4] }));
+    for (const [j, dy] of [[1, 1], [2, cw - 1]]) parts.push(part({ id: `wall-screw-${i}-${j}`, name: 'Screw head', kind: 'hardware', mat: 'zinc', shape: 'cylinder', axis: 'z', min: [x - 0.2, wc + dy - 0.2, t - 0.06], size: [0.4, 0.4, 0.06], step: 16, dropFrom: [0, 0, 4] }));
   });
   const low = y0 - 16;
   const wallPart = part({ id: 'wall', name: 'Wall face', kind: 'context', mat: 'catcher', min: [-6, low, -0.5], size: [W + 12, top + 6 - low, 0.5], anchor: true });
@@ -187,7 +189,7 @@ export function generate(input) {
   parts.push(wallPart);
   studs.forEach((x, i) => parts.push(part({ id: `stud-${i}`, name: 'Stud', kind: 'context', mat: 'ghostWood', min: [x - 0.75, low, -4], size: [1.5, top + 6 - low, 3.5], anchor: true })));
 
-  // reference gear, step 17
+  // reference gear, step 18
   const zc = zf - 2.1; // where a handle sits in its slot
   for (let k = 0; k < S; k++) tool(parts, TOOLS[k % TOOLS.length], k, t + P / 2 + k * P, zc, y0 + t);
   const zs = zb + s - t - 0.25; // front of the gear on the shelf, just behind the lip
@@ -201,14 +203,14 @@ export function generate(input) {
   for (let k = 0; k < spare; k++) pack(parts, `spare-pack-${k}`, x0 + k * (q.pW + 0.5) + q.pW / 2, ybk + t, zs - q.pL, kit, false, tilt);
   // power strip on the backer behind the charger shelf, cord out through the left side
   const stripL = Math.min(iw - 1, 12);
-  parts.push(part({ id: 'power-strip', name: 'Power strip', kind: 'gear', shape: 'rounded', radius: 0.3, color: 0xf3f2ee, min: [t + 0.5, ybk + t * cos + 0.4, 2 * t], size: [stripL, 2.25, 1.5], step: 17, explode: [0, 3, 18], qa: { item: 'strip' } }));
-  parts.push(part({ id: 'power-strip-switch', name: 'Power strip', kind: 'gear', shape: 'rounded', radius: 0.12, color: C1X_ORANGE, min: [t + 0.5 + stripL - 1.4, ybk + t * cos + 0.9, 2 * t + 1.5], size: [0.9, 1.25, 0.2], step: 17, explode: [0, 3, 18], qa: { item: 'strip' } }));
+  parts.push(part({ id: 'power-strip', name: 'Power strip', kind: 'gear', shape: 'rounded', radius: 0.3, color: 0xf3f2ee, min: [t + 0.5, ybk + t * cos + 0.4, 2 * t], size: [stripL, 2.25, 1.5], step: 18, explode: [0, 3, 18], qa: { item: 'strip' } }));
+  parts.push(part({ id: 'power-strip-switch', name: 'Power strip', kind: 'gear', shape: 'rounded', radius: 0.12, color: C1X_ORANGE, min: [t + 0.5 + stripL - 1.4, ybk + t * cos + 0.9, 2 * t + 1.5], size: [0.9, 1.25, 0.2], step: 18, explode: [0, 3, 18], qa: { item: 'strip' } }));
   // bit cases on the top shelf: C1X orange base, clear lid, black latch, bits showing through
   const cwid = Math.min(8, (iw - 1.5) / 2);
   const clear = { transparent: true, opacity: 0.28, depthWrite: false, roughness: 0.08, metalness: 0 };
   for (let i = 0; i < 2; i++) {
     const x = t + 0.5 + i * (cwid + 0.5), y = yt + t, z = t + D - 7, cd = 6.25;
-    const g = { kind: 'gear', step: 17, explode: [0, 6, 18], qa: { item: `case-${i}` }, name: 'Bit case' };
+    const g = { kind: 'gear', step: 18, explode: [0, 6, 18], qa: { item: `case-${i}` }, name: 'Bit case' };
     parts.push(part({ ...g, id: `case-${i}`, shape: 'rounded', radius: 0.35, color: C1X_ORANGE, min: [x, y, z], size: [cwid, 1.1, cd] }));
     parts.push(part({ ...g, id: `case-${i}-lid`, shape: 'rounded', radius: 0.4, color: 0xe8eef0, matOpts: clear, min: [x + 0.05, y + 1.1, z + 0.05], size: [cwid - 0.1, 1.15, cd - 0.1] }));
     // black bit holders and gold bits inside
@@ -240,7 +242,7 @@ const QA_ALLOW = [
 
 function pack(parts, id, cx, y, z, kit, inverted, extra = {}) {
   const { L, W, H } = kit.pack;
-  const g = { kind: 'gear', step: 17, explode: [0, 4, 16], qa: { item: id }, ...extra };
+  const g = { kind: 'gear', step: 18, explode: [0, 4, 16], qa: { item: id }, ...extra };
   // layers from the base up, when it stands connector up
   const layers = [
     ['base', CHAR, 0, 0.5 * H, W, L, 0, 0.3],
@@ -255,7 +257,7 @@ function pack(parts, id, cx, y, z, kit, inverted, extra = {}) {
 }
 
 function charger(parts, id, x, y, z, extra) {
-  const g = { kind: 'gear', step: 17, explode: [0, 3, 16], qa: { item: id }, ...extra };
+  const g = { kind: 'gear', step: 18, explode: [0, 3, 16], qa: { item: id }, ...extra };
   parts.push(part({ ...g, id, name: 'Charger', shape: 'rounded', radius: 0.45, color: CHAR, min: [x, y, z], size: [CH.W, CH.H - 0.15, CH.L] }));
   parts.push(part({ ...g, id: `${id}-dock`, name: 'Charger', shape: 'rounded', radius: 0.12, color: DARK, min: [x + 0.7, y + CH.H - 0.15, z + 0.2], size: [CH.W - 1.4, 0.15, CH.L - 1.6] }));
   parts.push(part({ ...g, id: `${id}-label`, name: 'Charger', shape: 'rounded', radius: 0.05, color: C1X_ORANGE, min: [x + CH.W - 1.6, y + CH.H - 0.15, z + CH.L - 1.3], size: [1.3, 0.06, 1.1] }));
@@ -265,7 +267,7 @@ function charger(parts, id, x, y, z, extra) {
  *  multi-tools and grinders hang upside down by their battery foot. yr is the top of the slotted bottom. */
 function tool(parts, kind, k, cx, zc, yr) {
   const id = `tool-${k}`;
-  const g = { kind: 'gear', step: 17, explode: [0, 7, 16], qa: { item: id }, name: { drill: 'Drill', impact: 'Impact driver', multi: 'Multi-tool', grinder: 'Angle grinder' }[kind] };
+  const g = { kind: 'gear', step: 18, explode: [0, 7, 16], qa: { item: id }, name: { drill: 'Drill', impact: 'Impact driver', multi: 'Multi-tool', grinder: 'Angle grinder' }[kind] };
   const box = (nm, color, x0, x1, ya, yb, za, zb, rad = 0.2, shape = 'rounded') => parts.push(part({ ...g, id: `${id}-${nm}`, shape, radius: rad, color, min: [cx + x0, Math.min(ya, yb), Math.min(za, zb)], size: [x1 - x0, Math.abs(yb - ya), Math.abs(zb - za)] }));
   const cyl = (nm, color, axis, dia, ya, yb, za, zb) => parts.push(part({ ...g, id: `${id}-${nm}`, shape: 'cylinder', axis, color, min: [cx - dia / 2, Math.min(ya, yb), Math.min(za, zb)], size: [dia, Math.abs(yb - ya), Math.abs(zb - za)] }));
   const prof = (nm, color, w, pts) => {
@@ -332,7 +334,7 @@ function tool(parts, kind, k, cx, zc, yr) {
 /* ---------- steps, facts, notes ---------- */
 
 function steps(q, parts) {
-  const { S, P, D, C, G, t, W, iw, dv, s, ybk, yt, H, top, studs, spacing, per, pL, pH, strips, sheetUsed } = q;
+  const { S, P, D, C, G, t, W, iw, dv, s, ybk, yt, hole, H, top, studs, spacing, per, pL, pH, strips, sheetUsed } = q;
   const ids = (re) => parts.filter((p) => re.test(p.id)).map((p) => p.id);
   const rack = ids(/^(bottom|charger-shelf|lip|top-shelf|side-(left|right)|backer|unit-cleat|spacer)$/);
   const gear = parts.filter((p) => p.kind === 'gear').map((p) => p.id);
@@ -380,20 +382,31 @@ function steps(q, parts) {
     });
     return `the ${cut(st.w)} strip into ${parts2.join(', ')}`;
   });
-  const tan = Math.tan((TILT * Math.PI) / 180);
+  const tan = RISE / RUN;
   const backUp = ybk - y0 + t * tan, frontUp = ybk - y0 - (D - t) * tan, topUp = yt - y0;
-  const holeUp = ybk + t * cos + 1.75 - y0;
-  // step 6: slot layout drawn on the bottom's top face
-  const yb = y0 + t + 0.03, zf = 2 * t + dv, r = SLOT_W / 2, c0 = t + P / 2, cL = t + iw - P / 2;
-  const slotDims = [
+  const holeUp = hole - y0;
+  // steps 6 and 7: the bottom shown twice, first with only the drilled holes, then cut open with the waste slid out
+  const yb = y0 + t + 0.03, zf = 2 * t + dv, r = SLOT_W / 2, hz = zf - SLOT_D + r, c0 = t + P / 2, cL = t + iw - P / 2;
+  const bottom = parts.find((p) => p.id === 'bottom'), zb = 2 * t;
+  const slab = (id, o) => lay({ id, name: 'Slotted bottom', min: [t, y0, zb], size: [iw, t, dv], shape: 'profile', ...o });
+  const arc = (cx, a0, a1, steps) => Array.from({ length: steps + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / steps; return [cx + r * Math.cos(a), hz + r * Math.sin(a)]; });
+  const centres = Array.from({ length: S }, (_, k) => c0 + k * P);
+  const holeLay = [slab('lay-drilled', { profile: { plane: 'xz', points: [[t, zb], [t + iw, zb], [t + iw, zf], [t, zf]], holes: centres.map((cx) => arc(cx, 0, -2 * Math.PI, 28).slice(1)) } })];
+  const openLay = [slab('lay-open', { profile: bottom.profile }),
+    ...centres.map((cx, k) => lay({ id: `lay-slot-waste-${k}`, name: 'Offcut', mat: 'ghostWood', min: [cx - r, y0, hz + 2.5], size: [SLOT_W, t, SLOT_D], shape: 'profile',
+      profile: { plane: 'xz', points: [[cx - r, zf + 2.5], ...arc(cx, Math.PI, 0, 12).map(([x, z]) => [x, z + 2.5]), [cx + r, zf + 2.5]] } }))];
+  const holeDims = [
     { a: [t, yb, zf], b: [c0, yb, zf], off: [0, 0, 2] },
     { a: [c0, yb, zf], b: [c0 + P, yb, zf], off: [0, 0, 2] },
-    { a: [cL, yb, zf], b: [cL, yb, zf - SLOT_D + r], off: [P / 2 + 1.5, 0, 0] },
+    { a: [cL, yb, zf], b: [cL, yb, hz], off: [P / 2 + 1.5, 0, 0] },
+  ];
+  const cutDims = [
+    { a: [c0 - r, yb, zf], b: [c0 + r, yb, zf], off: [0, 0, 6] },
     { a: [cL + r, yb, zf], b: [cL + r, yb, zf - SLOT_D], off: [P / 2 + 3.5, 0, 0] },
   ];
-  const slotLines = [];
-  for (let k = 0; k < S; k++) { const cx = c0 + k * P, hz = zf - SLOT_D + r; slotLines.push([[cx, yb, zf], [cx, yb, hz - 0.5]], [[cx - 0.4, yb, hz], [cx + 0.4, yb, hz]]); }
-  // step 7: shelf lines on the right side's inside face, cord hole on the left side's outside face
+  const holeLines = centres.flatMap((cx) => [[[cx, yb, zf], [cx, yb, hz - 0.5]], [[cx - 0.4, yb, hz], [cx + 0.4, yb, hz]]]);
+  const cutLines = centres.flatMap((cx) => [cx - r, cx + r].map((x) => [[x, yb, zf], [x, yb, hz]]));
+  // step 8: shelf lines on the right side's inside face, cord hole on the left side's outside face
   const xi = W - t - 0.03, zB = t, zF = t + D;
   const sideLines = [[[xi, y0 + backUp, zB], [xi, y0 + frontUp, zF]], [[xi, y0 + topUp, zB], [xi, y0 + topUp, zF]], [[-0.03, y0 + holeUp, t + 2.25 - 0.5], [-0.03, y0 + holeUp, t + 2.25 + 0.5]]];
   const sideDims = [
@@ -403,23 +416,24 @@ function steps(q, parts) {
     { a: [-0.03, y0 + holeUp, t], b: [-0.03, y0 + holeUp, t + 2.25], off: [0, 1.6, 0] },
   ];
   const st = [
-    { n: 1, phase: 'Prepare', title: 'Check your tools', works: ids(/^tool-0-/), text: `Each tool hangs through a ${cut(SLOT_W)} slot: the handle drops in and the head or battery foot rests on the bottom. Check every handle is under ${cut(SLOT_W - 0.25)} across and the foot at least ${cut(2.5)} wide.`, check: `Is one battery pack taller than ${cut(pH)} or longer than ${cut(pL)}? Pick the closest kit on the plan before you cut.` },
+    { n: 1, phase: 'Prepare', title: 'Check your tools', works: ids(/^tool-0-/), text: `Each tool hangs through a ${cut(SLOT_W)} slot: the handle drops in and the head or battery foot rests on the bottom. Check every handle is no wider than ${cut(SLOT_W - 0.25)} and every foot at least ${cut(2.5)} wide.`, check: `Is one battery pack taller than ${cut(pH)} or longer than ${cut(pL)}? Pick the closest kit on the plan before you cut.` },
     { n: 2, phase: 'Prepare', title: 'Find the studs', works: ids(/^stud-/), text: `Find each stud where the rack will hang and mark its centre. The plan expects them ${cut(spacing)} apart, the first ${cut(studs[0])} in from the rack's left end. Leave about 13" of clear wall below the rack for the hanging tools.`, check: `Do your marks match the plan's ${sc} studs? If not, change the first stud distance on the plan before you cut.` },
     { n: 3, phase: 'Cut', title: 'Cut the sheet into strips', works: [], solo: true, view: [0.05, 1, 0.55], layout: sheetLay, dims: stripDims, text: `Lay the plywood on the floor across a few 2x4s, good face down so the saw's splinters land on the back. Starting at one end, cut the sheet across its 4 ft width into ${strips.length} strips: ${stripList}. Measure each one from the fresh edge and saw on the waste side of your line.${sheetUsed <= 48 + 1e-9 ? ' Everything fits on a 4 x 4 half sheet.' : ''}`, check: 'Each strip measures the same at both ends.', caution: 'Use a straight edge clamped to the sheet as a saw guide. Many stores will make these cuts for you if you bring the list.' },
-    { n: 4, phase: 'Cut', title: 'Cut the strips into parts', works: [], solo: true, view: [0.05, 1, 0.55], layout: partLay, labels: partLabels, text: `Cut each strip square to length: ${stripWords.join('; ')}. Pencil each part's letter on it. The bottom (A) stays a plain rectangle for now: its slots come in step 6.`, check: 'Parts cut from the same strip are exactly the same width.' },
+    { n: 4, phase: 'Cut', title: 'Cut the strips into parts', works: [], solo: true, view: [0.05, 1, 0.55], layout: partLay, labels: partLabels, text: `Cut each strip square to length: ${stripWords.join('; ')}. Pencil each part's letter on it. The bottom (A) stays a plain rectangle for now: its slots come in steps 6 and 7.`, check: 'Parts cut from the same strip are exactly the same width.' },
     { n: 5, phase: 'Cut', title: 'Rip the cleats, cut the lip', works: [], solo: true, view: [-0.75, 0.55, 0.6], layout: cleatLay, dims: cleatDims, labels: cleatLabels, text: `On the 6 1/2" cleat strip (G), mark 3 1/2" in from one edge. Tilt the saw blade to 45 degrees and rip along the mark: the two halves are both cleats, each with one sloped edge. Cut the lip (J) from a 1x2, ${cut(iw)} long.`, check: 'Lay the two cleats sloped edge to sloped edge: they should fit back together into the flat strip.', caution: 'Bevel rip: use the fence and a push stick, or a circular saw with a rip guide. Keep hands clear of the blade line.' },
-    { n: 6, phase: 'Shape', title: 'Cut the tool slots', works: ['bottom'], solo: true, view: [0.12, 1, 0.75], dims: slotDims, lines: slotLines, text: `Draw each slot's centre line square in from the front edge of the bottom (A): the first ${cut(P / 2)} from the left end, then every ${cut(P)}. Mark each line ${cut(SLOT_D - SLOT_W / 2)} in from the front edge and drill a 1 1/2" hole centred on that mark, with scrap clamped underneath so the bit doesn't splinter the back face. Draw two lines from the front edge to the sides of each hole, ${cut(SLOT_W / 2)} either side of the centre line, and cut along them with a jigsaw. The waste drops out.`, check: `Each slot is ${cut(SLOT_W)} wide and ${cut(SLOT_D)} deep from the front edge, with a round end.` },
-    { n: 7, phase: 'Shape', title: 'Mark the sides', works: ['side-left', 'side-right'], solo: true, view: [-0.95, 0.4, 0.75], dims: sideDims, lines: sideLines, text: `The sides (D, E) are mirror images, so lay them inside face up with their back edges together before you mark. On each, measure up from the bottom edge: ${cut(backUp)} at the back edge and ${cut(frontUp)} at the front edge. Join the two marks with a straight edge: the charger shelf's underside sits on this line. Draw the top shelf line straight across, ${cut(topUp)} up. Drill a 1 1/2" cord hole through the left side (D), centred ${cut(holeUp)} up from the bottom and ${cut(2.25)} from the back edge.`, check: 'Hold the sides face to face: the lines should match exactly.' },
-    { n: 8, phase: 'Box', title: 'Fix the bottom', fasteners: box(8), text: `Stand the sides on their back edges. Glue the slotted bottom (A) between them, flush at the bottom and front, ${cut(t)} in from the back for the backer, and screw through each side with ${n(dv)} screws (${per[8]} in all).` },
-    { n: 9, phase: 'Box', title: 'Set the charger shelf', fasteners: box(9), text: `Glue the charger shelf (F) between the sides with its underside on the lines, back edge ${cut(t)} in from the back. Screw through each side with ${n(s)} screws (${per[9]} in all).`, check: `The shelf leans ${TILT} degrees toward you and its front edge sits level side to side.` },
-    { n: 10, phase: 'Box', title: 'Add the lip', fasteners: box(10), text: `Glue the lip (J) on edge along the front of the charger shelf, its face flush with the shelf's front edge, and screw up through the shelf with ${per[10]} screws. It stops chargers and packs sliding off.` },
-    { n: 11, phase: 'Box', title: 'Set the top shelf', fasteners: box(11), text: `Glue and screw the top shelf (B) between the sides, ${cut(top - rise - t - y0)} up from the bottom and ${cut(t)} in from the back, ${n(dv)} screws through each side (${per[11]} in all).` },
-    { n: 12, phase: 'Box', title: 'Glue in the backer', fasteners: box(12), text: `Glue the backer (C) between the sides, behind the bottom and both shelves. Screw through each side into its edge, then through the backer into the bottom and both shelves (${per[12]} screws in all); it squares the rack.`, check: 'Measure both diagonals of the front. They should match within 1/16".' },
-    { n: 13, phase: 'Cleats', title: 'Fix the rack cleat', view: back, fasteners: [F('wood-glue', null), F('wood-screw-1-1-4in', per[13])], text: `Glue a cleat (G) across the back, its top 1/2" below the top of the sides, bevel at the bottom with the long point down and toward the wall. Drive ${per[13]} of the 1 1/4" screws through it into the backer; longer screws would poke through inside the rack.` },
-    { n: 14, phase: 'Cleats', title: 'Add the bottom spacer', view: back, fasteners: [F('wood-glue', null), F('wood-screw-1-1-4in', per[14])], text: `Glue the spacer (H) across the bottom of the back, flush with the bottom of the sides, and drive ${per[14]} of the 1 1/4" screws into the backer. It holds the rack plumb on the wall.` },
-    { n: 15, phase: 'Cleats', title: 'Anchor the wall cleat', view: back, anchor: true, ghost: rack, fasteners: [F('wall-screw', per[15])], text: `Screw the second cleat (G) level across the studs, bevel up and sloping down toward the wall, its bottom ${cut(top - 0.5 - 2 * cw + t)} up from the floor. Drive two 1/4 x 3 1/2" flat-head structural screws into each of the ${sc} studs, one 1" from the top edge and one 1" from the bottom, heads flush.`, check: 'Every screw bites into a stud, not just drywall, and the cleat reads level end to end.', caution: 'Find the studs first. Drywall anchors alone will not hold a loaded rack.' },
-    { n: 16, phase: 'Hang', title: 'Hang the rack', people: 2, moves: Object.fromEntries(rack.map((id) => [id, [0, 2.5, 4]])), text: 'Lift the rack and drop its cleat (G) over the wall cleat (G) so the bevels hook together.', check: 'The spacer (H) sits flat on the wall and the sides read plumb.', caution: 'Lift with a helper. Hang it only after every wall cleat screw is in a stud.' },
-    { n: 17, phase: 'Hang', title: 'Load the rack', adds: gear, text: 'Slide each tool in from the front: drills and impact drivers sit upright on their heads, chuck toward the wall; multi-tools and grinders hang by the battery foot. Set the chargers and spare packs on the charger shelf against the lip, cords out through the side hole, and cases on top.', caution: 'Take the battery off a tool before you hang it. Check the rack sits tight on its cleat before you load it.' },
+    { n: 6, phase: 'Shape', title: 'Drill the slot holes', works: [], solo: true, view: [0.12, 1, 0.75], layout: holeLay, dims: holeDims, lines: holeLines, text: `Draw each slot's centre line square in from the front edge of the bottom (A): the first ${cut(P / 2)} from the left end, then every ${cut(P)}. Mark each line ${cut(SLOT_D - SLOT_W / 2)} in from the front edge. With scrap clamped underneath so the back face doesn't splinter, drill a ${cut(SLOT_W)} hole on each mark.`, check: `Each hole's far edge is ${cut(SLOT_D)} in from the front edge.` },
+    { n: 7, phase: 'Shape', title: 'Cut the slots open', works: [], solo: true, view: [0.12, 1, 0.75], layout: openLay, dims: cutDims, lines: cutLines, text: `At each hole, draw two lines square in from the front edge, ${cut(SLOT_W / 2)} either side of the centre line, so they just touch the sides of the hole. Cut along both lines with a jigsaw, from the front edge into the hole. The waste drops out and the far half of the hole is the slot's round end.`, check: `Each slot is ${cut(SLOT_W)} wide and ${cut(SLOT_D)} deep from the front edge, with a round end.` },
+    { n: 8, phase: 'Shape', title: 'Mark the sides', works: ['side-left', 'side-right'], solo: true, view: [-0.95, 0.4, 0.75], dims: sideDims, lines: sideLines, text: `The sides (D, E) are mirror images, so lay them inside face up with their back edges together before you mark. On each, measure up from the bottom edge: ${cut(backUp)} at the back edge and ${cut(frontUp)} at the front edge. Join the two marks with a straight edge: the charger shelf's underside sits on this line. Draw the top shelf line straight across, ${cut(topUp)} up. Drill a 1 1/2" cord hole through the left side (D), centred ${cut(holeUp)} up from the bottom and ${cut(2.25)} from the back edge.`, check: 'Hold the sides face to face: the lines should match exactly.' },
+    { n: 9, phase: 'Box', title: 'Fix the bottom', fasteners: box(9), text: `Stand the sides on their back edges. Glue the slotted bottom (A) between them, flush at the bottom and front, ${cut(t)} in from the back for the backer, and screw through each side with ${n(dv)} screws (${per[9]} in all).` },
+    { n: 10, phase: 'Box', title: 'Set the charger shelf', fasteners: box(10), text: `Glue the charger shelf (F) between the sides with its underside on the lines, back edge ${cut(t)} in from the back. Screw through each side with ${n(s)} screws (${per[10]} in all).`, check: 'The shelf drops toward you, 1" for every 4" of depth, and its front edge sits level side to side.' },
+    { n: 11, phase: 'Box', title: 'Add the lip', fasteners: box(11), text: `Glue the lip (J) on edge along the front of the charger shelf, its face flush with the shelf's front edge, and screw up through the shelf with ${per[11]} screws. It stops chargers and packs sliding off.` },
+    { n: 12, phase: 'Box', title: 'Set the top shelf', fasteners: box(12), text: `Glue and screw the top shelf (B) between the sides, ${cut(top - rise - t - y0)} up from the bottom and ${cut(t)} in from the back, ${n(dv)} screws through each side (${per[12]} in all).` },
+    { n: 13, phase: 'Box', title: 'Glue in the backer', fasteners: box(13), text: `Glue the backer (C) between the sides, behind the bottom and both shelves. Screw through each side into its edge, then through the backer into the bottom and both shelves (${per[13]} screws in all); it squares the rack.`, check: 'Measure both diagonals of the front. They should match within 1/16".' },
+    { n: 14, phase: 'Cleats', title: 'Fix the rack cleat', view: back, fasteners: [F('wood-glue', null), F('wood-screw-1-1-4in', per[14])], text: `Glue a cleat (G) across the back, its top 1/2" below the top of the sides, bevel at the bottom with the long point down and toward the wall. Drive ${per[14]} of the 1 1/4" screws through it into the backer; longer screws would poke through inside the rack.` },
+    { n: 15, phase: 'Cleats', title: 'Add the bottom spacer', view: back, fasteners: [F('wood-glue', null), F('wood-screw-1-1-4in', per[15])], text: `Glue the spacer (H) across the bottom of the back, flush with the bottom of the sides, and drive ${per[15]} of the 1 1/4" screws into the backer. It holds the rack plumb on the wall.` },
+    { n: 16, phase: 'Cleats', title: 'Anchor the wall cleat', view: back, anchor: true, ghost: rack, fasteners: [F('wall-screw', per[16])], text: `Screw the second cleat (G) level across the studs, bevel up and sloping down toward the wall, its bottom ${cut(top - 0.5 - 2 * cw + t)} up from the floor. Drive two 1/4 x 3 1/2" flat-head structural screws into each of the ${sc} studs, one 1" from the top edge and one 1" from the bottom, heads flush.`, check: 'Every screw bites into a stud, not just drywall, and the cleat reads level end to end.', caution: 'Find the studs first. Drywall anchors alone will not hold a loaded rack.' },
+    { n: 17, phase: 'Hang', title: 'Hang the rack', people: 2, moves: Object.fromEntries(rack.map((id) => [id, [0, 2.5, 4]])), text: 'Lift the rack and drop its cleat (G) over the wall cleat (G) so the bevels hook together.', check: 'The spacer (H) sits flat on the wall and the sides read plumb.', caution: 'Lift with a helper. Hang it only after every wall cleat screw is in a stud.' },
+    { n: 18, phase: 'Hang', title: 'Load the rack', adds: gear, text: 'Slide each tool in from the front: drills and impact drivers sit upright on their heads, chuck toward the wall; multi-tools and grinders hang by the battery foot. Set the chargers and spare packs on the charger shelf against the lip, cords out through the side hole, and cases on top.', caution: 'Take the battery off a tool before you hang it. Check the rack sits tight on its cleat before you load it.' },
   ];
   for (const x of st) { x.view = x.view ?? front; x.people = x.people ?? 1; }
   return st;
@@ -429,7 +443,7 @@ function facts(q) {
   return [
     { k: 'Size', v: `${cut(q.W)} wide x ${cut(q.H)} tall x ${cut(q.D + q.t)} deep` },
     { k: 'Holds', v: `${q.S} tools, ${q.chargers} charger${q.chargers > 1 ? 's' : ''}, ${q.spare} spare packs` },
-    { k: 'Charger shelf', v: `leans ${TILT} degrees toward you, with a ${cut(LIP)} lip` },
+    { k: 'Charger shelf', v: `drops 1" in 4" toward you, with a ${cut(LIP)} lip` },
     { k: 'Studs', v: `${q.studs.length}, at ${q.studs.map((x) => cut(x)).join(' and ').replace(/ and (?=.* and )/g, ', ')} from the left end` },
     { k: 'Plywood', v: `${q.area} sq ft of 3/4" (23/32" real)` },
   ];
@@ -437,7 +451,7 @@ function facts(q) {
 
 function notes(q) {
   const out = [];
-  const label = { SLOTS_TIGHT: 'Slots closer than 3 1/2": battery feet may touch.', CHARGER_ROOM_TIGHT: 'Little room over a charger with a pack seated.', CHARGERS_REDUCED: 'Fewer chargers fit than asked for.', WIDTH_EXCEEDED: 'Wider than the free wall.' };
+  const label = { CHARGER_ROOM_TIGHT: 'Little room over a charger with a pack seated.', CHARGERS_REDUCED: 'Fewer chargers fit than asked for.', WIDTH_EXCEEDED: 'Wider than the free wall.' };
   for (const [sev, code] of q.val) out.push(`${sev === 'error' ? 'Error' : 'Warning'}: ${label[code] ?? code}`);
   out.push('Draft 2: the written plan and golden cases in PR #379 still describe draft 1; they follow once this shape is right.');
   out.push('Tools, chargers and packs are stand-ins drawn from 20V tools: 2 1/2" battery foot, 1 1/4" handle. They make no shopping line.');
