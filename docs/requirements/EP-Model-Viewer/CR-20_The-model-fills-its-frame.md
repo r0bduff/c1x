@@ -8,7 +8,7 @@
 | Size | S |
 | Release | 0.6.0 |
 | Depends on | none |
-| Design refs | MV-D11, MV-D13, MV-D19; EP-Builds-and-Guide ST-07 Req 2 and CR-17 Req 4 (what the camera frames in the exploded and open poses); Robert's approved workbench draft frames with `frameCamera()` (`c1x-research/plan-drafts/file-cabinet-workbench/src/lib/c1x-scene.js`: corners fitted at the view, 8% margin); design system §9.3 Model viewer; SPEC.md `mode: 'drag'` and `mode: 'hero'` |
+| Design refs | MV-D11, MV-D13, MV-D19, MV-D20; EP-Builds-and-Guide ST-07 Req 2 and CR-17 Req 4 (what the camera frames in the exploded and open poses); Robert's approved workbench draft frames with `frameCamera()` (`c1x-research/plan-drafts/file-cabinet-workbench/src/lib/c1x-scene.js`: corners fitted at the view, 8% margin); design system §9.3 Model viewer; SPEC.md `mode: 'drag'` and `mode: 'hero'` |
 
 ## Intent
 To pull the camera in until the build fills its frame, on the plan page, the build page, the step player and the Home page, so the model is the first thing a visitor sees, because Robert found the 0.6 UAT models drawn too small: the default workbench fills only about 40% of the plan page frame's width.
@@ -23,7 +23,7 @@ To pull the camera in until the build fills its frame, on the plan page, the bui
 This change is complete when every viewer places its camera by the fit rule below, so the default workbench fills most of the plan page frame and nothing is ever cut off while the model turns by itself.
 
 ## Verified when
-1. On the plan page at desktop width, the default workbench spans about two thirds of the frame's width or more, with every dimension label inside the frame.
+1. On the plan page at desktop width, the default workbench spans about 56% of the frame's width (MV-D20), with every dimension label inside the frame.
 2. Watching the model spin by itself for a full turn, no part or label leaves the frame, and pressing Exploded pulls the camera back so every part stays in view.
 3. The Home page model is visibly larger than today and never leaves its area while it sways.
 
@@ -42,7 +42,7 @@ This change is complete when every viewer places its camera by the fit rule belo
 - The configure response's extent is the finished build's (MV-D11).
 
 ## Acceptance criteria
-1. **CR-20.AC1** Given the default file cabinet workbench response at 1280 × 800 on the plan page, at the start view, then the extent's projected width is at least 65% of the frame's width, and every corner and dimension label is inside the frame with the 6% inset.
+1. **CR-20.AC1** Given the default file cabinet workbench response at 1280 × 800 on the plan page, at the start view, then the start angle is unchanged and the camera is at the closest distance the fit rule allows (a 1% shorter distance breaks the 6% inset), which draws the extent about 56% of the frame's width, or slightly less where the dimension labels need the room (MV-D20), and every corner and dimension label is inside the frame with the 6% inset.
 2. **CR-20.AC2** Given the same at 375 × 812 with touch, then the projected width is at least 70% of the frame's width and nothing is outside the inset.
 3. **CR-20.AC3** Given a drag viewer auto-spinning, at yaws every 15 degrees round a full turn, then every corner and shown dimension label is inside the frame.
 4. **CR-20.AC4** Given the Home hero with the default tote wall and with the default workbench at 1280 × 800 and 375 × 812, then the camera is closer than the sphere rule's distance, and at the sway range's ends and middle nothing is outside the frame.
