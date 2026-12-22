@@ -25,6 +25,8 @@ public sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) : D
 
     public DbSet<Purchase> Purchases => Set<Purchase>();
 
+    public DbSet<DevicePurchase> DevicePurchases => Set<DevicePurchase>();
+
     public DbSet<Link> Links => Set<Link>();
     public DbSet<SavedBuild> Builds => Set<SavedBuild>();
 

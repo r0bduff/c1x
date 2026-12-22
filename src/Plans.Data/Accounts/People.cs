@@ -57,6 +57,10 @@ public sealed class People(IDbContextFactory<PlansDbContext> contexts)
         if (await db.People.FindAsync(personId) is not { } person)
             return;
 
+        // Devices that only paid aren't joined to the person, so they don't cascade away: end their access too.
+        db.DevicePurchases.RemoveRange(await db.DevicePurchases
+            .Where(g => db.Purchases.Any(p => p.Id == g.PurchaseId && p.PersonId == personId)).ToListAsync());
+
         foreach (var purchase in await db.Purchases.Where(p => p.PersonId == personId).ToListAsync())
             (purchase.PersonId, purchase.Email) = (null, null);
 

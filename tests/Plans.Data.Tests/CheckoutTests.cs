@@ -97,6 +97,59 @@ public sealed class CheckoutTests(PostgresFixture postgres)
     }
 
     [DockerFact]
+    public async Task ST02_Req4_ClaimOpensOnlyThePlanJustBought()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+        var people = app.Services.GetRequiredService<People>();
+        var purchases = app.Services.GetRequiredService<Purchases>();
+        var devices = app.Services.GetRequiredService<Devices>();
+
+        // Someone typed this buyer's email at checkout; the buyer already owns another plan under it.
+        var buyer = (await people.FindOrCreateAsync(Buyer))!;
+        await purchases.RecordAsync(buyer, "cs_test_earlier", "earlier-plan", Buyer, 750, "usd", new Uri(FakeStripe.SiteUrl));
+        await Deliver(client, PaidEvent());
+
+        using var first = await Claim(client, Session);
+        var key = (await first.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!;
+        Assert.Equal(["test-shelf"], await Plans(key));
+
+        // A browser confirmed for someone else stays theirs and gains only the plan bought, however often it claims.
+        var other = (await people.FindOrCreateAsync("other@example.test"))!;
+        await purchases.RecordAsync(other, "cs_test_other", "other-plan", other.Email, 750, "usd", new Uri(FakeStripe.SiteUrl));
+        var joined = await devices.IssueAsync(other.Id);
+        client.DefaultRequestHeaders.Add(Devices.Header, joined);
+        var claims = await Task.WhenAll(Claim(client, Session), Claim(client, Session));
+        Assert.All(claims, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        Assert.Equal(["other-plan", "test-shelf"], await Plans(joined));
+        Assert.Equal(other.Id, (await devices.ResolveAsync(joined))!.PersonId);
+
+        // A deleted buyer's orders open nothing, on a browser that only paid or anywhere else (PA-D21).
+        await people.DeleteAsync(buyer.Id);
+        Assert.Empty(await Plans(key));
+        Assert.Equal(["other-plan"], await Plans(joined));
+
+        async Task<string[]> Plans(string deviceKey) =>
+            [.. (await devices.PurchasesAsync(deviceKey)).Select(p => p.PlanId).Order()];
+    }
+
+    [DockerFact]
+    public async Task ST02_Req3_ACheckoutAPromotionCodeMadeFreeStillGivesThePlan()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+
+        await Deliver(client, PaidEvent(paymentStatus: "no_payment_required", amount: 0));
+        using var claimed = await Claim(client, Session);
+        var key = (await claimed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!;
+
+        Assert.True(await app.Owns(key));
+        await using var db = app.Db();
+        Assert.Equal(0, (await db.Purchases.SingleAsync()).AmountCents);
+        Assert.Single(await db.Links.ToListAsync());
+    }
+
+    [DockerFact]
     public async Task ST02_AC6_OnlyAFullRefundTakesThePlanAway()
     {
         await using var app = await Start();
@@ -156,15 +209,15 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         });
     }
 
-    private static string PaidEvent(string paymentStatus = "paid") =>
+    private static string PaidEvent(string paymentStatus = "paid", int amount = 750) =>
         "{\"type\":\"checkout.session.completed\",\"data\":{\"object\":"
-        + SessionJson(paymentStatus, "complete", DateTimeOffset.UtcNow) + "}}";
+        + SessionJson(paymentStatus, "complete", DateTimeOffset.UtcNow, amount) + "}}";
 
-    private static string SessionJson(string paymentStatus, string status, DateTimeOffset created) =>
+    private static string SessionJson(string paymentStatus, string status, DateTimeOffset created, int amount = 750) =>
         JsonSerializer.Serialize(new
         {
             id = Session, status, payment_status = paymentStatus, created = created.ToUnixTimeSeconds(),
-            amount_total = 750, currency = "usd", customer_details = new { email = "Buyer@Example.test" },
+            amount_total = amount, currency = "usd", customer_details = new { email = "Buyer@Example.test" },
             metadata = new { planId = "test-shelf" },
         });
 

@@ -67,8 +67,10 @@ This change is complete when a paid plan's checkout returns a Stripe hosted chec
 - Checkout also answers 503 without `SITE_URL`, 502 when Stripe refuses, and 400 for a query over 500 characters (Stripe's metadata limit) or with characters an address query can't hold. A `session_id` left in the query is dropped.
 - The webhook is left out of the OpenAPI document.
 
-**Not done (the story says only `paid` events count):** a checkout that completes as `no_payment_required` (a 100% promotion code) or pays by a delayed method records no purchase. Don't make a 100% code until that is covered.
+**Claim opens only the plan bought (PA-D25):** claim adds a row to a new `device_purchases` table (migration `DevicePurchases`) instead of joining the device to the buyer. A device may open its person's purchases plus those rows, so checkout's 409, the plan's `owned`, the paid lock and `/api/v1/me` all follow. A second browser claiming within 24 hours gets its own row and takes nothing from the first. Deleting a person removes the rows for their orders.
 
-**For ST-03:** the return address carries `session_id`, which opens the plan on any browser for 24 hours. Remove it from the address bar (and keep it out of the stats tag) once claimed.
+**Not done:** a checkout paid by a delayed method (`unpaid` when it completes) records no purchase.
 
-**Tests:** `CheckoutApiTests` (no database): AC1, AC2, AC3, AC7 (404), Req 2 and 5. `CheckoutTests` (PostgreSQL, run in CI because Docker isn't on the build machine): AC4, AC5 (and AC7's 409), AC6, Req 7.
+**For ST-03:** the return address carries `session_id`, which opens the bought plan on any browser for 24 hours. Remove it from the address bar (and keep it out of the stats tag) once claimed.
+
+**Tests:** `CheckoutApiTests` (no database): AC1, AC2, AC3, AC7 (404), Req 2 and 5. `CheckoutTests` (PostgreSQL, run in CI because Docker isn't on the build machine): AC4, AC5 (and AC7's 409), AC6, Req 3 (a $0 checkout), Req 4 (only the plan bought), Req 7.

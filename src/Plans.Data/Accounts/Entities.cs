@@ -51,6 +51,14 @@ public sealed class Purchase
     public DateTimeOffset? RefundedAt { get; set; }
 }
 
+/// <summary>One purchase a device may open without being joined to its buyer: what claim gives (PA-D25).</summary>
+public sealed class DevicePurchase
+{
+    public long DeviceId { get; set; }
+
+    public long PurchaseId { get; set; }
+}
+
 /// <summary>An emailed link (ST-07); only the token's hash is kept.</summary>
 public sealed class Link
 {

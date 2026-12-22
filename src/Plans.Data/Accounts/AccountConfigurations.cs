@@ -66,6 +66,24 @@ internal sealed class PurchaseConfiguration : IEntityTypeConfiguration<Purchase>
     }
 }
 
+internal sealed class DevicePurchaseConfiguration : IEntityTypeConfiguration<DevicePurchase>
+{
+    public void Configure(EntityTypeBuilder<DevicePurchase> grant)
+    {
+        grant.ToTable("device_purchases");
+        grant.HasKey(g => new { g.DeviceId, g.PurchaseId }).HasName("pk_device_purchases");
+
+        grant.Property(g => g.DeviceId).HasColumnName("device_id");
+        grant.Property(g => g.PurchaseId).HasColumnName("purchase_id");
+
+        grant.HasIndex(g => g.PurchaseId).HasDatabaseName("ix_device_purchases_purchase_id");
+        grant.HasOne<Device>().WithMany().HasForeignKey(g => g.DeviceId)
+            .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_device_purchases_devices");
+        grant.HasOne<Purchase>().WithMany().HasForeignKey(g => g.PurchaseId)
+            .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_device_purchases_purchases");
+    }
+}
+
 internal sealed class LinkConfiguration : IEntityTypeConfiguration<Link>
 {
     public void Configure(EntityTypeBuilder<Link> link)

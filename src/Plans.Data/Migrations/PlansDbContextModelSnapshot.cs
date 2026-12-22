@@ -65,6 +65,25 @@ namespace Plans.Data.Migrations
                     b.ToTable("devices", (string)null);
                 });
 
+            modelBuilder.Entity("Plans.Data.Accounts.DevicePurchase", b =>
+                {
+                    b.Property<long>("DeviceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("device_id");
+
+                    b.Property<long>("PurchaseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purchase_id");
+
+                    b.HasKey("DeviceId", "PurchaseId")
+                        .HasName("pk_device_purchases");
+
+                    b.HasIndex("PurchaseId")
+                        .HasDatabaseName("ix_device_purchases_purchase_id");
+
+                    b.ToTable("device_purchases", (string)null);
+                });
+
             modelBuilder.Entity("Plans.Data.Accounts.Link", b =>
                 {
                     b.Property<long>("Id")
@@ -1238,6 +1257,23 @@ namespace Plans.Data.Migrations
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_devices_people");
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.DevicePurchase", b =>
+                {
+                    b.HasOne("Plans.Data.Accounts.Device", null)
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_device_purchases_devices");
+
+                    b.HasOne("Plans.Data.Accounts.Purchase", null)
+                        .WithMany()
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_device_purchases_purchases");
                 });
 
             modelBuilder.Entity("Plans.Data.Accounts.Link", b =>

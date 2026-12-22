@@ -14,8 +14,8 @@ namespace Plans.Api.Controllers;
 public class MeController(Devices devices, IPlanCatalog catalog) : ControllerBase
 {
     /// <summary>
-    /// The plans bought by this device's person, refunded ones left out, newest first. No key, an unknown one or a
-    /// device with no person answers an empty list, never 401. Never returns an email.
+    /// The plans bought by this device's person or paid for on this device, refunded ones left out, newest first. No
+    /// key or an unknown one answers an empty list, never 401. Never returns an email.
     /// </summary>
     [HttpGet]
     [TakesDeviceKey]

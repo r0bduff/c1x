@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Plans.Data.Accounts;
 
-/// <summary>Records paid checkouts and joins the paying device to the buyer (EP-Paid-Plans/ST-02).</summary>
+/// <summary>Records paid checkouts and opens the purchase on the paying device (EP-Paid-Plans/ST-02).</summary>
 public sealed class Purchases(IDbContextFactory<PlansDbContext> contexts, TimeProvider clock)
 {
     /// <summary>Crockford base32, which already leaves out I, L, O and U (PA-D11).</summary>
@@ -55,12 +55,21 @@ public sealed class Purchases(IDbContextFactory<PlansDbContext> contexts, TimePr
         }
     }
 
-    /// <summary>Joins the device (a new one when the key is unknown) to the buyer; returns the key only if new.</summary>
-    public async Task<string?> JoinDeviceAsync(long personId, string? deviceKey)
+    /// <summary>
+    /// Gives the device (a new one when the key is unknown) this purchase and nothing else of the buyer's (PA-D25);
+    /// returns the key only if new.
+    /// </summary>
+    public async Task<string?> GrantAsync(long purchaseId, string? deviceKey)
     {
         await using var db = await contexts.CreateDbContextAsync();
-        var newKey = await Devices.JoinAsync(db, personId, deviceKey, clock.GetUtcNow());
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var newKey = await Devices.FindAsync(db, deviceKey) is null ? Devices.Add(db, personId: null) : null;
         await db.SaveChangesAsync();
+        var device = await Devices.FindAsync(db, newKey ?? deviceKey);
+        // The page may claim twice at once, so a grant already there is not an error.
+        await db.Database.ExecuteSqlAsync(
+            $"INSERT INTO device_purchases (device_id, purchase_id) VALUES ({device!.Id}, {purchaseId}) ON CONFLICT DO NOTHING");
+        await transaction.CommitAsync();
         return newKey;
     }
 }

@@ -111,11 +111,12 @@ public sealed partial class PaymentsController(
         if (await purchases.FindAsync(sessionId) is not { } purchase)
             return await IsAwaitingStripe(sessionId) ? Accepted() : NoPurchase();
 
-        if (purchase.RefundedAt is not null || purchase.PersonId is not { } personId
+        // No person means they asked to be deleted (PA-D21).
+        if (purchase.RefundedAt is not null || purchase.PersonId is null
             || clock.GetUtcNow() - purchase.CreatedAt >= ClaimWindow)
             return NoPurchase();
 
-        var newKey = await purchases.JoinDeviceAsync(personId, Request.DeviceKey());
+        var newKey = await purchases.GrantAsync(purchase.Id, Request.DeviceKey());
         logger.LogInformation("Purchase {OrderNumber} claimed.", purchase.OrderNumber);
         return Ok(new ClaimDto(purchase.PlanId, purchase.OrderNumber, newKey));
     }
@@ -140,7 +141,9 @@ public sealed partial class PaymentsController(
     private async Task<IActionResult> Paid(JsonElement session)
     {
         // A session without our plan id isn't from this site's checkout.
-        if (StripeApi.Text(session, "payment_status") != "paid" || PlanOf(session) is not { } planId)
+        // "no_payment_required" is a promotion code that took the price to nothing (PA-D25).
+        if (StripeApi.Text(session, "payment_status") is not ("paid" or "no_payment_required")
+            || PlanOf(session) is not { } planId)
             return Ok();
 
         if (configuration.SiteUrl() is not { } siteUrl)
@@ -154,8 +157,8 @@ public sealed partial class PaymentsController(
         email ??= StripeApi.Text(session, "customer_email");
         if (await people.FindOrCreateAsync(email) is not { } person)
         {
-            // Money was taken, so fail loudly: Stripe retries and shows the failure in its dashboard.
-            logger.LogError("A paid checkout for {PlanId} has no usable email.", planId);
+            // The buyer checked out, so fail loudly: Stripe retries and shows the failure in its dashboard.
+            logger.LogError("A completed checkout for {PlanId} has no usable email.", planId);
             return Problem(statusCode: StatusCodes.Status500InternalServerError, title: "Purchase not recorded");
         }
 
