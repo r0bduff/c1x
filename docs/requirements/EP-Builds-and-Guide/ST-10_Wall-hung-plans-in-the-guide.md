@@ -49,4 +49,25 @@ This change is complete when an anchoring step shows its badge and check on the 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end only). `stepCards` carries `anchor`. The build page card and the player show the "Into the studs"
+badge and the tick box "I checked it's in the studs". The server's `wallHungNotice` shows on the plan page, above the
+build page's steps and under the player's tick box. Badge and notice styles are in `web/src/styles.css`.
+
+**Choices the story left open**
+- *Check line:* the step's own "Check:" words stay, with the tick box under them, so no instruction is lost.
+- *One box:* on the build page an anchoring step has no separate "Done" box; the studs tick is that box.
+- *Player:* Next uses `aria-disabled` (as Back does), so it stays focusable and the reason is read. The arrow key and
+  swipe are held too. Unticking the box marks the step unfinished again. A step with a tick box puts Next after the
+  content, not stuck over it.
+- *Pick up:* no change needed. An unticked step is an unfinished step, so the offer is never past it.
+- *Badge:* the design system has no component named "caution badge"; it is drawn as an orange pill with black text.
+
+**Not done, and why**
+- No wall-hung plan is served yet, so "Verified when" 1 and 2 can't be checked on UAT until the power tool wall is.
+  The tests mark the tote wall's recorded answers as wall-hung instead of adding a file under `drafts/samples/`; UAT
+  has no sample screen for this.
+
+**Proof by AC** (unit: `build.spec.ts`, `steps.spec.ts`, `plan.spec.ts`; browser, both sizes: `e2e/wall-hung.spec.ts`)
+- AC1: `ST10_AC1` (build, player, browser). AC2: `ST10_AC2` (player, browser). AC3: `ST10_AC3` (player).
+- AC4: `ST10_AC4` (plan, build, player, browser). AC5: `ST10_AC5` (plan, build, player).
+- Print (req 5): browser `ST10_AC1` checks the badge and box under print media.
