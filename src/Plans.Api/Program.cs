@@ -6,6 +6,7 @@ using Plans.Api.Payments;
 using Plans.Api.Support;
 using Plans.Core.Engine;
 using Plans.Data;
+using Plans.Data.Reference;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,6 +50,9 @@ builder.Services.AddHttpClient<StripeApi>(client =>
 builder.Services.AddSingleton(BuildInfo.FromAssembly(typeof(Program).Assembly));
 
 var app = builder.Build();
+
+// Reject malformed tool files before serving requests or starting the database.
+app.Services.GetRequiredService<ToolCatalog>();
 
 if (!describingApi && string.IsNullOrWhiteSpace(app.Configuration[TurnstileVerifier.SecretKeySetting]))
     app.Logger.LogInformation("The support spam check is skipped because TURNSTILE_SECRET_KEY is unset.");

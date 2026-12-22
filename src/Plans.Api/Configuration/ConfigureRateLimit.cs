@@ -30,6 +30,9 @@ public static class ConfigureRateLimit
     /// <summary>The policy name the configure action opts into.</summary>
     public const string Policy = "configure";
 
+    /// <summary>Tool reads use the configure limits with their own per-client budget.</summary>
+    public const string ToolPolicy = "tools";
+
     /// <summary><c>GET /api/v1/me</c>: 60 a minute per network address (EP-Paid-Plans/ST-01 Req 6).</summary>
     public const string MePolicy = "me";
     public const string UnlockPolicy = "unlock";
@@ -64,16 +67,8 @@ public static class ConfigureRateLimit
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             limiter.OnRejected = WriteProblem;
-            limiter.AddPolicy(Policy, http =>
-            {
-                var options = http.RequestServices.GetRequiredService<IOptions<ConfigureRateLimitOptions>>().Value;
-                return RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = options.PermitLimit,
-                    Window = TimeSpan.FromSeconds(options.WindowSeconds),
-                    QueueLimit = 0,
-                });
-            });
+            limiter.AddPolicy(Policy, ConfigureWindow);
+            limiter.AddPolicy(ToolPolicy, ConfigureWindow);
             limiter.AddPolicy(UnlockPolicy, http => FixedWindow(ClientKey(http), 20, TimeSpan.FromHours(1)));
             limiter.AddPolicy(PlansBackPolicy, http => FixedWindow(ClientKey(http), 3, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(CheckoutPolicy, http => FixedWindow(ClientKey(http), 10, TimeSpan.FromMinutes(1)));
@@ -91,6 +86,12 @@ public static class ConfigureRateLimit
         });
 
         return services;
+
+        static RateLimitPartition<string> ConfigureWindow(HttpContext http)
+        {
+            var options = http.RequestServices.GetRequiredService<IOptions<ConfigureRateLimitOptions>>().Value;
+            return FixedWindow(ClientKey(http), options.PermitLimit, TimeSpan.FromSeconds(options.WindowSeconds));
+        }
     }
 
     /// <summary>

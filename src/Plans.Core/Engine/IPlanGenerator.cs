@@ -25,6 +25,9 @@ public interface IPlanGenerator
     /// </summary>
     IReadOnlyList<string> StockIds { get; }
 
+    /// <summary>Every fixed tool id the plan may place or use for measurements.</summary>
+    IReadOnlyList<string> ToolIds => [];
+
     /// <summary>
     /// Optional example builds, in the order to show them (CR-10): at most
     /// <see cref="ShowcasePreset.MaxPerPlan"/>. A plan that declares none needn't mention this.

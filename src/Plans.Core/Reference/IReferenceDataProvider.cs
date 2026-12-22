@@ -25,4 +25,7 @@ public interface IReferenceDataProvider
 
     /// <summary>A purchased item (screws, bolts) by its hardware code; null when the catalog has none (CR-25). Default: none.</summary>
     HardwareSpec? HardwareById(string code) => null;
+
+    /// <summary>A fixed tool by id, or null when the catalog has no such tool.</summary>
+    ToolSpec? ToolById(string id) => null;
 }

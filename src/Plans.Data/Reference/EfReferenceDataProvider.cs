@@ -17,16 +17,23 @@ namespace Plans.Data.Reference;
 public sealed class EfReferenceDataProvider : IReferenceDataProvider
 {
     private readonly Func<ReferenceRows> _load;
+    private readonly ToolCatalog? _tools;
     private readonly Lock _gate = new();
     private Snapshot? _snapshot;
 
-    public EfReferenceDataProvider(IDbContextFactory<PlansDbContext> contextFactory)
-        : this(() => LoadRows(contextFactory))
+    public EfReferenceDataProvider(IDbContextFactory<PlansDbContext> contextFactory, ToolCatalog? tools = null)
+        : this(() => LoadRows(contextFactory), tools)
     {
     }
 
     /// <summary>For tests: supply the rows directly instead of reading a database.</summary>
-    internal EfReferenceDataProvider(Func<ReferenceRows> load) => _load = load;
+    internal EfReferenceDataProvider(Func<ReferenceRows> load, ToolCatalog? tools = null)
+    {
+        _load = load;
+        _tools = tools;
+    }
+
+    public ToolSpec? ToolById(string id) => _tools?.Find(id)?.Spec;
 
     public IReadOnlyList<ToteSpec> ActiveTotes() => Current.ActiveTotes;
 

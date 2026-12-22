@@ -11,20 +11,28 @@ internal static class LockedPreview
 {
     public static PlanResult Of(PlanResult result) => result with
     {
-        Parts = [.. result.Parts.Select(part => part with
-        {
-            Length = Size(part.Length),
-            Width = Size(part.Width),
-            Thickness = Size(part.Thickness),
-            Min = Position(part.Min),
-            Rotation = part.Rotation is { } turn ? new InPlaneRotation(1m, Ratio(turn.Rise, turn.Run), turn.About) : null,
-            Cuts = [.. part.Cuts.Select(Blur)],
-            Explode = part.Explode is { } offset ? Position(offset) : null,
-        })],
+        Parts = [.. result.Parts.Select(BlurPart)],
         Pivots = [.. result.Pivots.Select(pivot => pivot with { Origin = Position(pivot.Origin) })],
         Slides = [.. result.Slides.Select(slide => slide with { OpenDistance = Position(slide.OpenDistance) })],
         Steps = [.. result.Steps.Select(step => step with { Caption = null, Check = null, Caution = null })],
     };
+
+    private static Part BlurPart(Part part)
+    {
+        // The tool catalog already publishes these dimensions.
+        decimal BlankDimension(decimal inches) => part.Shape == PartShape.Tool ? inches : Size(inches);
+
+        return part with
+        {
+            Length = BlankDimension(part.Length),
+            Width = BlankDimension(part.Width),
+            Thickness = BlankDimension(part.Thickness),
+            Min = Position(part.Min),
+            Rotation = part.Rotation is { } turn ? new InPlaneRotation(1m, Ratio(turn.Rise, turn.Run), turn.About) : null,
+            Cuts = [.. part.Cuts.Select(Blur)],
+            Explode = part.Explode is { } offset ? Position(offset) : null,
+        };
+    }
 
     private static Cut Blur(Cut cut) => cut switch
     {

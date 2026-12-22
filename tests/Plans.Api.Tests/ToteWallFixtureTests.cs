@@ -175,7 +175,7 @@ public class ToteWallFixtureTests
     }
 
     /// <summary>The folder holding <c>Plans.sln</c>, found by walking up from the test's output folder.</summary>
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {
