@@ -25,7 +25,7 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 ## Verified when
 1. The recorded test plan shows the silver and orange sliding miter saw and the orange shop vac, the vac turned to face right.
 2. Its `metal` box is mid grey, its `bright-metal` box bright silver, its `mdf` sheet brown and its `laminate` sheet near black.
-3. The tote wall's screenshots match today's.
+3. The tote wall draws as before.
 
 ## Requirements
 1. **Load once.** A small tool store fetches `GET /api/v1/tools/{id}` the first time a part names that tool and keeps the parsed file for the rest of the visit, shared by every viewer on every page; requests for the same id while one is in flight share it. Built geometry is cached per tool and version and reused for every placement (a clone of one group), so two saws cost one download and one build.
@@ -47,7 +47,7 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 6. **2D drawings.** `drawing-layout.ts` draws a cut part with `mdf` or `laminate` with the `sheet` paint (both are sheet goods), and a tool part as its footprint box with the `reference` paint.
 7. **Performance.** The default workbench (EP-File-Cabinet-Workbench CR-03) still draws within 3 s on a mid-range phone (README, Phones first), counting the two tool downloads.
 8. **Generic.** Nothing names a plan, a part id or a tool id.
-9. **Tests.** Unit tests: two parts with one tool make one request and one geometry build; a failed request leaves the footprint box; each facing puts the turned model inside the part's blank (within 0.01 in); a profile piece's hole is open; each new look's colour; an `mdf` cut part in the drawing gets the sheet paint. Playwright screenshots of the recorded test plan at 375 × 812 with touch and 1280 × 800, with the tool requests served from the recorded files; the tote wall's screenshot tests pass unchanged.
+9. **Tests.** Unit tests: two parts with one tool make one request and one geometry build; a failed request leaves the footprint box; each facing puts the turned model inside the part's blank (within 0.01 in); a profile piece's hole is open; each new look's colour; an `mdf` cut part in the drawing gets the sheet paint. A browser test draws the recorded test plan at 375 × 812 with touch and 1280 × 800, with the tool requests served from the recorded files; a unit test checks every part's drawn size and place (no picture comparisons: MV-D21).
 10. Not in this change: the workbench's own parts (EP-File-Cabinet-Workbench CR-03); labels on tools; textures; tools that resize.
 
 ## Assumptions
@@ -60,8 +60,8 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 4. **CR-19.AC4** Given a tool part in the step that is playing, then every mesh of the tool draws in the "new this step" orange; at the next step, in the tool's own colours.
 5. **CR-19.AC5** Given a tool request that fails, then the part draws as its footprint box in the `reference-body` look and the rest of the model draws.
 6. **CR-19.AC6** Given the recorded test plan's `mdf` and `laminate` sheets and its `bright-metal` and `metal` reference boxes, then their materials use Req 5's colours.
-7. **CR-19.AC7** Given 375 × 812 with touch and 1280 × 800, then the recorded test plan's screenshots are committed and the draw finishes within the existing time limit.
-8. **CR-19.AC8** Given the tote wall's recorded response, then its browser screenshots match the committed ones.
+7. **CR-19.AC7** Given 375 × 812 with touch and 1280 × 800, then the recorded test plan's draw finishes within the existing time limit.
+8. **CR-19.AC8** Given the tote wall's recorded response, then every part is drawn at the size and place the response gives, within 0.01 in (MV-D21).
 
 ## Questions
 (none)
@@ -77,7 +77,7 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 - **Tap on a tool** (requirement 4): the whole tool glows until the next press. Nothing slides and no pop-up shows (labels on tools are out of scope). Before this, only containers answered a tap.
 - **Still drawings** (build guide): a still is drawn once, so it waits for its tool files. If a request fails, the still shows the footprint box.
 - **Geometry** is built once per tool and version in each 3D view (the guide's stills are separate views); the downloaded file is shared by all of them.
-- **Screenshots:** the tools stand on the recorded plan's sheets and boxes and hide most of them, so a second top view shows the four new looks alone (`new-looks-*.png`).
+- **Screenshots:** the tools stand on the recorded plan's sheets and boxes and hide most of them, so a second top view shows the four new looks alone.
 
 **Not done**
 - Requirement 7 isn't proven on a real phone. The committed 3 s check uses the recorded test plan. The review timed the default workbench by hand, on a desktop PC with instant downloads: about 0.8 s, and 3.3 to 3.7 s with the processor slowed 4 times (one cold run took 5.9 s). The tote wall takes 3.0 to 3.3 s slowed the same way.
@@ -86,8 +86,8 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 - AC1: `CR19_AC1 …` there (one request, one geometry build) and in `web/e2e/cr19-tools.spec.ts` (a guide page with several viewers).
 - AC2: `CR19_AC2 …` ×2 (the vac facing `+x`; every facing inside its blank).
 - AC3: `CR19_AC3 …`. AC4: `CR19_AC4 …` ×2 (step player; Watch it build). AC5: `CR19_AC5 …`. AC6: `CR19_AC6 …` ×2 (3D colours; flat drawing).
-- AC7: `CR19_AC7 …` in `web/e2e/cr19-tools.spec.ts`, phone and desktop, snapshots committed.
-- AC8: the existing tote wall screenshot tests, unchanged.
+- AC7: `CR19_AC7 …` in `web/e2e/cr19-tools.spec.ts`, phone and desktop.
+- AC8: `CR19_AC8 …` in `viewer/recorded-builds.spec.ts`. It replaced the picture comparisons on 2026-12-22 (MV-D21).
 
 **Sent back from review (CI):** the phone snapshot showed the default view because the viewer had stopped drawing. Its on-screen check read only the first of several reports delivered at once, so a stale "off screen" could stick. Fixed in `parts-scene.ts` and `parts-viewer.ts`; `CR19 the model keeps drawing …` in `web/e2e/cr19-tools.spec.ts` fails without the fix.
 
