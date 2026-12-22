@@ -107,25 +107,29 @@ test('ST03_AC2 claim waits, saves the key, opens the same size and starts the ow
   await page.screenshot({ path: info.outputPath('build.png'), fullPage: true });
 });
 
-test('ST03_AC2 Share excludes the return session while the first claim is pending', async ({ page, isMobile }) => {
+test('ST03_AC2 Share excludes the return session while the first claim is pending', async ({ page, isMobile }, info) => {
   await servePaidPlan(page);
   let release!: () => void;
   const pending = new Promise<void>((resolve) => { release = resolve; });
   await page.route('**/api/v1/purchases/claim', async (route) => {
     await pending;
-    await route.fulfill({ status: 404 });
+    await route.fulfill({ json: { planId, orderNumber, deviceKey } });
   });
-  await page.goto(planPath + '?bays=5&session_id=' + sessionId);
+  const returnPath = planPath + '?bays=5&session_id=' + sessionId;
+  await page.goto(returnPath);
   const address = page.locator(isMobile ? 'dialog .address' : '#share-build .address');
+  const designAddress = new URL(planPath + '?bays=5', page.url()).href;
   try {
     await expect(page.locator('#share-build .address')).toBeAttached();
     await page.getByRole('button', { name: 'Share link' }).click();
-    await expect(address).toHaveText(new URL(planPath + '?bays=5', page.url()).href);
+    await expect(page).toHaveURL(returnPath);
+    await expect(address).toHaveText(designAddress);
+    await page.screenshot({ path: info.outputPath('share-while-claiming.png') });
   } finally {
     release();
   }
-  await expect(page).toHaveURL(/\/power-wall\?bays=5$/);
-  await expect(address).not.toContainText(sessionId);
+  await expect(page).toHaveURL(designAddress);
+  await expect(page.locator('.claim-note')).toContainText(orderNumber);
 });
 
 test('ST03_AC2 claim polling ends after 30 seconds', async ({ page }) => {
