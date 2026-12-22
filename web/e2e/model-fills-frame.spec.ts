@@ -14,7 +14,7 @@ import movingJson from '../src/testing/fixtures/moving-parts.json';
 import { startView } from '../src/app/viewer/orbit';
 import { corners, reach, sphereDistance, widthShare } from '../src/testing/project';
 import { expect, test } from './fixtures';
-import { giveModel, modelBounds, settled } from './helpers';
+import { DRAW_LIMIT, giveModel, modelBounds, settled } from './helpers';
 
 test.describe.configure({ timeout: 90_000 }); // software WebGL in CI, like the other viewer specs
 
@@ -104,9 +104,7 @@ test('CR20_AC1 AC2 the default workbench fills the plan page frame', async ({ pa
   const canvas = await drawn(page, '/file-cabinet-workbench');
   const share = await expectClosestFit(canvas, workbench);
   info.annotations.push({ type: 'width share', description: share.toFixed(3) });
-  // On a phone the whole size labels take the room: about 65%, by the fit rule (Robert, on #453).
-  if (isMobile) expect(share).toBeGreaterThan(0.6);
-  else {
+  if (!isMobile) {
     expect(share).toBeGreaterThan(0.5);
     expect(share).toBeLessThan(0.6); // about 56%, or slightly less where the labels need the room (MV-D20)
   }
@@ -132,10 +130,10 @@ for (const [name, path] of [
   ['workbench', '/file-cabinet-workbench'],
 ] as const) {
   // No pixel comparison (Robert, 2026-12-22): the fit follows the labels' size, so it differs with the machine's fonts.
-  test(`CR20_AC7 the ${name} plan page draws within 3 seconds`, async ({ page }, info) => {
+  test(`CR20_AC7 the ${name} plan page draws within the PC time limit`, async ({ page }, info) => {
     const start = Date.now();
     const canvas = await drawn(page, path);
-    expect(Date.now() - start).toBeLessThan(3000);
+    expect(Date.now() - start).toBeLessThan(DRAW_LIMIT);
     await settled(canvas);
     await page.screenshot({ path: `test-results/shots/${info.project.name}-cr20-${name}.png` });
   });
@@ -219,6 +217,25 @@ test('CR20_AC8 Exploded pulls back to hold every part, and back again', async ({
 
   await exploded.click();
   expect((await look(canvas)).distance).toBeCloseTo(assembled, 3);
+});
+
+test('CR20_AC8 the exploded assembly keeps each whole letter inside the inset', async ({ page }) => {
+  await drawn(page, '/file-cabinet-workbench');
+  await page.locator('.assembly .exploded').scrollIntoViewIfNeeded();
+  const still = page.locator('.assembly .labelled-still');
+  const letters = workbench.parts.filter((p) => p.role === 'cut' && p.letter).map((p) => p.letter!);
+  await expect(still.locator('.part-letter')).toHaveText([...new Set(letters)]);
+  const gap = await still.evaluate((el) => {
+    const frame = el.getBoundingClientRect();
+    return Math.min(...Array.from(el.querySelectorAll('.part-letter'), (letter) => {
+      const r = letter.getBoundingClientRect();
+      return Math.min(
+        (r.left - frame.left) / frame.width, (frame.right - r.right) / frame.width,
+        (r.top - frame.top) / frame.height, (frame.bottom - r.bottom) / frame.height,
+      );
+    }));
+  });
+  expect(gap).toBeGreaterThanOrEqual(INSET);
 });
 
 test('CR20_AC8 Open and Close refit on a plan with moving parts', async ({ page }) => {

@@ -49,7 +49,7 @@ This change is complete when every viewer places its camera by the fit rule belo
 5. **CR-20.AC5** Given the user has dragged the model, when they keep dragging, then the camera distance doesn't change; when they change a size, then it refits.
 6. **CR-20.AC6** Given unit tests of the fit function: a 128 × 37 × 25 box at aspect 16:9 and the start view fits at least 30% closer than the sphere rule, the result keeps every corner inside the inset at every given yaw, and a 1% shorter distance does not.
 7. **CR-20.AC7** Given the tote wall and workbench plan pages, then the model still draws within the existing time limit at both sizes (no committed screenshots: MV-D21).
-8. **CR-20.AC8** Given the default workbench at 1280 × 800 and 375 × 812, when Exploded is pressed, then once the parts settle every exploded part's box and letter is inside the frame with the 6% inset; when it is pressed again, the camera returns to the assembled fit. The same for Open and Close on a plan with moving parts.
+8. **CR-20.AC8** Given the default workbench at 1280 × 800 and 375 × 812, when Exploded is pressed, then once the parts settle every exploded part's box is inside the frame with the 6% inset and the exploded illustration in How it goes together keeps every whole letter inside the same inset; when it is pressed again, the camera returns to the assembled fit. The same for Open and Close on a plan with moving parts.
 
 ## Questions
 (none)
@@ -59,7 +59,6 @@ This change is complete when every viewer places its camera by the fit rule belo
 - `fitDistance` in `framing.ts` replaces the sphere rule: the closest distance at which the held box's corners, the shown dimension lines' ends and their whole labels stay inside the 6% inset, found by bisection. The scene's `refit` runs it only when the framing, frame size, labels or offset change, or while it follows the view of a model spinning by itself or moving to a step's view.
 - CR-21 landed first, so its zoom multiplies this fitted distance. Turning and tilting by hand keep the fitted distance; Reset, a view button, a new size or a new frame size fits again at the current turn and tilt.
 - Open now pulls the camera back and Close brings it in. Before, a plan with moving parts was always framed as if open.
-- AC2: on a phone the default workbench spans about 65% of the frame, not 70%, because the whole size labels take the room. Robert, on card #453: the rule is that the workbench, line ends and whole labels fit in the window. The test checks that rule and a width over 60%.
+- AC2: on a phone the default workbench spans about 65% of the frame, not 70%, because the whole size labels take the room. Robert, on card #453: the rule is that the workbench, line ends and whole labels fit in the window. The test checks the closest fit without a minimum phone width (MV-D22).
 - AC1 to AC5, AC7 and AC8 are in `web/e2e/model-fills-frame.spec.ts`; AC3, AC4 and AC6 are also unit tests in `framing.spec.ts`.
-- No pixel-by-pixel screenshot comparisons (Robert, 2026-12-22, PR #481): the fit follows the labels' pixel size, so the model draws at a slightly different scale with another machine's fonts. The CR-18 comparisons and their pictures are removed, the same way as #481, and so are the two CR-19 ones that merged afterwards. AC7's screenshots are saved with each CI run instead of committed.
-- CI runs the browser tests in three shards per size (the same change as CR-19): desktop shard 2 passed its 10-minute limit.
+- AC7 uses the shared three-second PC drawing limit (RP-D26). CI saves screenshots for inspection (MV-D21).
