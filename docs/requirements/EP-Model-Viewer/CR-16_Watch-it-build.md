@@ -86,11 +86,11 @@ This change is complete when the Home opener and the plan page each have a "Watc
 
 **Tests that prove each AC**
 - CR-16.AC1: `CR16_AC1 the caption reads Step 1 of 15…` (unit); `CR16_AC1 AC9 Home: pressing Watch it build shows step 1…` (browser, both sizes: caption, Skip button, handle and hint hidden, tap target at least 44 px).
-- CR-16.AC2: `CR16_AC2 by "Fit the first pair of rails" two rails are in place and the other rails still wait in the pile` (unit); `CR16_AC2 Home: play reaches the first pair of rails…` (browser).
+- CR-16.AC2: `CR16_AC2 by "Fit the first pair of rails" two rails are in place and the other rails still wait in the pile` (unit).
 - CR-16.AC3: `CR16_AC3 skipping puts every part in place…` (unit); `CR16_AC3 AC9 Home: Skip to the end…` and `CR16_AC1 AC3 AC9 plan page: the dimension lines hide…` (browser).
 - CR-16.AC4: `CR16_AC4 after the last step the caption clears and the model looks as it did before play` (unit: parts, scale, camera). The user's rotation is never touched by play (the scene's turn is separate from the stage).
 - CR-16.AC5: the step count comes from the response (`CR16_AC8 plays its own steps with the right count…` uses a 5-step plan); `CR16_AC5 Home: the sway holds still while the build plays and carries on after it` (browser, on-screen movement of a waiting part).
 - CR-16.AC6: `CR16_AC6 plan page: changing a setting while it plays ends play and shows the new size` (browser); `CR16_AC6 a new build mid-play ends play…, and a pulled-out container is back in place` (unit).
-- CR-16.AC7: `CR16_AC7 with reduced motion nothing plays and no part moves` (unit); `CR16_AC7 AC9 Home …` and `CR16_AC7 AC9 plan page …` (browser: the line shows, no caption, no part moved).
+- CR-16.AC7: `CR16_AC7 with reduced motion nothing plays and no part moves` (unit); `CR16_AC7 AC9 Home …` (browser: the line shows, no caption, no part moved).
 - CR-16.AC8: `CR16_AC8 plays its own steps…` and `CR16_AC8 cut parts wait flat on the floor, turned ones too…` on a made-up plan with parts turned about each axis.
 - CR-16.AC9: the browser tests above run in the phone (375 × 812, touch) and desktop (1280 × 800) projects. Timings: `CR16_AC1 a step lasts 0.9 s plus 0.04 s a part…`.
