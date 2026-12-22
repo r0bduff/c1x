@@ -23,7 +23,7 @@ public class AnnouncedPlansApiTests
         var second = await client.GetJson("/api/v1/plans");
 
         var plans = first.EnumerateArray().ToList();
-        Assert.Equal(["tote-wall", "file-cabinet-workbench"], plans.Select(p => p.Str("id")));
+        Assert.Equal(["tote-wall", "file-cabinet-workbench", "cold-frame"], plans.Select(p => p.Str("id")));
         var plan = plans[0];
         Assert.Equal("Tote storage wall", plan.Str("name"));
         Assert.Equal("live", plan.Str("status"));

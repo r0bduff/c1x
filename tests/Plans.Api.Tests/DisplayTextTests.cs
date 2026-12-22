@@ -14,6 +14,9 @@ public class DisplayTextTests
     [InlineData("15.795", SummaryUnit.SquareFeet, "15.8 sq ft")]
     [InlineData("15.65", SummaryUnit.SquareFeet, "15.7 sq ft")]    // midpoint away from zero (to even would give 15.6)
     [InlineData("16", SummaryUnit.SquareFeet, "16.0 sq ft")]
+    [InlineData("13.8", SummaryUnit.Degrees, "13.8°")]
+    [InlineData("21.0", SummaryUnit.Degrees, "21°")]
+    [InlineData("18", SummaryUnit.CubicFeet, "18.0 cu ft")]
     public void ST08_Req3_SummaryTextByUnit(string value, SummaryUnit unit, string expected) =>
         Assert.Equal(expected, DisplayText.For(decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture), unit));
 
