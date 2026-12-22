@@ -1,8 +1,5 @@
-import { Component, computed, inject, linkedSignal, effect, viewChild } from '@angular/core';
+import { Component, computed, inject, effect, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
-import { PlansApi } from '../../api/plans-api';
 import { RouterLink } from '@angular/router';
 import { PlanCard } from '../../plans/plan-card';
 import { CoffeeCard } from '../../about/coffee-card';
@@ -15,8 +12,9 @@ import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
 import { glanceCells, kickerText } from '../plan/plan-top';
 import { injectBuildSource } from './build-source';
-import { injectGarage, readStored, updateStored } from './progress';
-import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from './build-data';
+import { injectGarage } from './progress';
+import { injectSavedProgress } from './saved-progress';
+import { buyRows, cutRows, mailto, stepCards, type StepCard } from './build-data';
 
 /**
  * The build page every live plan uses (EP-Builds-and-Guide/ST-01): `/:planId/build` makes the plan page's configure call
@@ -31,28 +29,22 @@ import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from 
 })
 export class BuildPage {
   private readonly source = injectBuildSource();
+  private readonly progress = injectSavedProgress(this.source);
   protected readonly health = this.source.health;
   protected readonly viewer = viewChild(PartsViewer);
   protected readonly toolsSample = TOOLS_SAMPLE;
   protected readonly finishSample = FINISH_SAMPLE;
 
   /** What the page shows: nothing yet, the 404, or the build (its answer may be a failed one). */
-  protected readonly page = this.source.page;
+  protected readonly page = this.progress.page;
   protected readonly detail = this.source.detail;
-  private readonly api = inject(PlansApi);
-  private readonly boughtPlan = computed(() => this.detail()?.owned ? this.detail()?.id : undefined);
-  protected readonly orderNumber = toSignal(toObservable(this.boughtPlan).pipe(
-    distinctUntilChanged(),
-    switchMap((id) => id ? this.api.me().pipe(
-      map((me) => me.plans.find((plan) => plan.planId === id)?.orderNumber),
-      catchError(() => of(undefined)),
-      startWith(undefined),
-    ) : of(undefined)),
-  ));
+  protected readonly orderNumber = computed(() =>
+    this.progress.me()?.plans.find((plan) => plan.planId === this.detail()?.id)?.orderNumber,
+  );
   private readonly answer = this.source.answer;
-  protected readonly result = this.source.result;
+  protected readonly result = this.progress.result;
   /** The checks of an invalid answer: all the failed page shows. */
-  protected readonly failedChecks = computed(() => this.answer()?.checks ?? []);
+  protected readonly failedChecks = computed(() => (this.source.result() ? [] : (this.answer()?.checks ?? [])));
   private readonly card = this.source.card;
   protected readonly planId = this.source.planId;
   protected readonly name = this.source.name;
@@ -76,20 +68,8 @@ export class BuildPage {
   protected readonly hasLayout = computed(() => !!(this.result()?.boardLayout?.length || this.result()?.sheetLayout?.length));
   protected readonly hasHardware = computed(() => (this.result()?.hardware.length ?? 0) > 0);
 
-  // "Do you have everything?": ticks are kept on this device under the build's progress key (ST-04 req 1).
-  private readonly key = computed(() => {
-    const result = this.result();
-    return result ? progressKey(result, this.query()) : null;
-  });
-  protected readonly have = linkedSignal<string | null, Set<string>>({
-    source: this.key,
-    computation: (key) => new Set(readStored(key).have),
-  });
-  /** Step numbers finished, from a tick here or Next in the player (req 2). */
-  protected readonly done = linkedSignal<string | null, Set<number>>({
-    source: this.key,
-    computation: (key) => new Set(readStored(key).done ?? []),
-  });
+  protected readonly have = computed(() => new Set(this.progress.build()?.local().have));
+  protected readonly done = computed(() => new Set(this.progress.build()?.local().done));
   protected readonly garage = injectGarage();
   protected readonly haveCount = computed(() => {
     const got = this.buy().filter((b) => this.have().has(b.id)).length;
@@ -109,17 +89,13 @@ export class BuildPage {
   protected toggle(id: string): void {
     const next = new Set(this.have());
     if (!next.delete(id)) next.add(id);
-    this.have.set(next);
-    const key = this.key();
-    if (key) updateStored(key, { have: [...next] });
+    this.progress.build()?.change({ have: [...next] });
   }
 
   protected tick(n: number): void {
     const next = new Set(this.done());
     if (!next.delete(n)) next.add(n);
-    this.done.set(next);
-    const key = this.key();
-    if (key) updateStored(key, { done: [...next] });
+    this.progress.build()?.change({ done: [...next] });
   }
 
   /** How many of a phase's steps are finished, for its chip (req 4). */

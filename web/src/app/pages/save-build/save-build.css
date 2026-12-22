@@ -1,0 +1,11 @@
+.size {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.hint { color: var(--graphite); font-size: 14px; line-height: 20px; }
+.problem { font-size: 15px; font-weight: 600; }
+.problem:empty { position: absolute; }
+.more p a { display: inline-flex; align-items: center; min-height: 44px; }
+.more p a::after { content: none; }

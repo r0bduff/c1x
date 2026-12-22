@@ -12,6 +12,7 @@ import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
 import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
 import invalidJson from '../../../testing/fixtures/tote-wall-lip-invalid.json';
+import { answerSavedBuild } from '../../../testing/saved-build';
 import { HealthService } from '../../core/health.service';
 import { BuildPage } from './build';
 import { cutDiagrams } from '../../drawing/cut-diagrams';
@@ -87,6 +88,8 @@ describe('BuildPage', () => {
     const call = http.expectOne('/api/v1/plans/tote-wall/configure');
     if (result === 'down') call.flush('down', { status: 502, statusText: 'Bad Gateway' });
     else call.flush(result);
+    harness.detectChanges();
+    if (result !== 'down') answerSavedBuild(http, result, detail);
     harness.detectChanges();
     return call.request.body;
   }
@@ -287,6 +290,23 @@ describe('BuildPage', () => {
     await open('/tote-wall/build', 'down');
     expect(el.querySelector('.before')).toBeNull();
     expect(clean(el)).toContain('← Edit plan');
+  });
+
+  it.each(['me', 'plan'])('ST10_AC1 a failed %s call says the build did not load, and asks for no email', async (failing) => {
+    const down = { status: 503, statusText: 'Unavailable' };
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tote-wall/build?bays=3');
+    el = harness.routeNativeElement!;
+    http.expectOne('/api/v1/plans').flush(plans);
+    const plan = http.expectOne('/api/v1/plans/tote-wall');
+    if (failing === 'plan') plan.flush('down', down);
+    else plan.flush(detail);
+    http.expectOne('/api/v1/plans/tote-wall/configure').flush(threeByFour);
+    harness.detectChanges();
+    if (failing === 'me') http.expectOne('/api/v1/me').flush('down', down);
+    harness.detectChanges();
+    expect(clean(el)).toContain("This build didn't load. Reload the page to try again.");
+    expect(el.querySelector('.model')).toBeNull();
   });
 
   it('CR27_AC1 the plan tools appear in production without a Sample tag', async () => {
@@ -504,6 +524,8 @@ describe('BuildPage', () => {
     http.expectOne('/api/v1/plans').flush(plans);
     http.expectOne('/api/v1/plans/tote-wall').flush(wallHung);
     http.expectOne('/api/v1/plans/tote-wall/configure').flush(anchored);
+    harness.detectChanges();
+    answerSavedBuild(http, anchored, wallHung);
     harness.detectChanges();
   }
 
