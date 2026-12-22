@@ -43,6 +43,14 @@ public class SheetLayoutTests
     }
 
     [Fact]
+    public void CR03_AC3_DefaultLayoutKeepsTheST02StripsAndCutsAlong()
+    {
+        var layout = Layout(Parts(Plywood, (10, 22), (24, 75.875m)));
+        Assert.Equal(SheetCutDirection.Along, Assert.Single(layout.Sheets).CutFirst);
+        Assert.Equal("plywood-3-4: 24[S-01=24x75.875, S-00=22x10T]", Describe(layout));
+    }
+
+    [Fact]
     public void ST02_AC2_FourFullLengthStripsFitOneSheet()
     {
         var sheet = Assert.Single(Layout(Parts(Plywood, Times(4, 11.75m, 96))).Sheets.Single().Sheets);
