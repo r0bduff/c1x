@@ -1,0 +1,829 @@
+{
+  "plan": {
+    "id": "test-context",
+    "version": 1
+  },
+  "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
+  "inputs": {},
+  "inputText": {},
+  "notices": [],
+  "validation": [],
+  "checks": [],
+  "reference": {
+    "totes": {},
+    "stock": {
+      "2x4": {
+        "id": "2x4",
+        "displayName": "2x4 (kiln-dried stud)",
+        "actualThickness": 1.5,
+        "actualWidth": 3.5,
+        "treated": false,
+        "lengthsAvailable": [
+          96,
+          120,
+          144,
+          192
+        ],
+        "kind": "board",
+        "glazing": false
+      },
+      "poly-corrugated-8ft": {
+        "id": "poly-corrugated-8ft",
+        "displayName": "Roof panel",
+        "actualThickness": 0.5,
+        "actualWidth": 26,
+        "treated": false,
+        "lengthsAvailable": [
+          96
+        ],
+        "kind": "sheet",
+        "glazing": true
+      }
+    },
+    "choices": {}
+  },
+  "parts": [
+    {
+      "id": "base",
+      "partNumber": "A-01",
+      "name": "base",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 48,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 48,
+        "y": 1.5,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "48\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "roof",
+      "partNumber": "B-01",
+      "name": "roof",
+      "role": "cut",
+      "stock": "poly-corrugated-8ft",
+      "length": 48,
+      "width": 26,
+      "thickness": 0.5,
+      "min": {
+        "x": 0,
+        "y": 20,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "clear",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 2,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 48,
+        "y": 0.5,
+        "z": 26
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "48\u0022",
+      "widthText": "26\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "leaf-a",
+      "partNumber": "H-01",
+      "name": "leaf-a",
+      "role": "hardware",
+      "stock": "hinge",
+      "length": 3,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 1,
+        "y": 2,
+        "z": 3.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "grow",
+      "shape": "cylinder",
+      "step": 1,
+      "group": "hinge-1",
+      "containerHints": null,
+      "size": {
+        "x": 3,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "3\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "leaf-b",
+      "partNumber": "H-01",
+      "name": "leaf-b",
+      "role": "hardware",
+      "stock": "hinge",
+      "length": 3,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 4,
+        "y": 2,
+        "z": 3.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "grow",
+      "shape": "cylinder",
+      "step": 1,
+      "group": "hinge-1",
+      "containerHints": null,
+      "size": {
+        "x": 3,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "3\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "lag",
+      "partNumber": "L-01",
+      "name": "lag",
+      "role": "hardware",
+      "stock": "lag",
+      "length": 0.3,
+      "width": 0.75,
+      "thickness": 0.75,
+      "min": {
+        "x": 20,
+        "y": 1.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "grow",
+      "shape": "cylinder",
+      "step": null,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 0.75,
+        "y": 0.75,
+        "z": 0.3
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5/16\u0022",
+      "widthText": "3/4\u0022",
+      "thicknessText": "3/4\u0022"
+    },
+    {
+      "id": "grip",
+      "partNumber": "T-01",
+      "name": "grip",
+      "role": "reference",
+      "stock": "drill",
+      "length": 4,
+      "width": 3,
+      "thickness": 3,
+      "min": {
+        "x": 11,
+        "y": 4.5,
+        "z": 4
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "grow",
+      "shape": "cylinder",
+      "step": 1,
+      "group": "drill-1",
+      "containerHints": null,
+      "size": {
+        "x": 3,
+        "y": 4,
+        "z": 3
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "4\u0022",
+      "widthText": "3\u0022",
+      "thicknessText": "3\u0022"
+    },
+    {
+      "id": "head",
+      "partNumber": "T-01",
+      "name": "head",
+      "role": "reference",
+      "stock": "drill",
+      "length": 7,
+      "width": 3,
+      "thickness": 3,
+      "min": {
+        "x": 9,
+        "y": 8.5,
+        "z": 4
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": "drill-1",
+      "containerHints": null,
+      "size": {
+        "x": 7,
+        "y": 3,
+        "z": 3
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3\u0022",
+      "thicknessText": "3\u0022"
+    },
+    {
+      "id": "battery",
+      "partNumber": "T-01",
+      "name": "battery",
+      "role": "reference",
+      "stock": "drill",
+      "length": 5,
+      "width": 3,
+      "thickness": 3,
+      "min": {
+        "x": 10,
+        "y": 2.5,
+        "z": 4
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": "drill-1",
+      "containerHints": null,
+      "size": {
+        "x": 5,
+        "y": 3,
+        "z": 3
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "3\u0022",
+      "thicknessText": "3\u0022"
+    },
+    {
+      "id": "stud-1",
+      "partNumber": "W-01",
+      "name": "stud-1",
+      "role": "context",
+      "stock": "stud",
+      "length": 40,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 6,
+        "y": -4,
+        "z": -3
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "wall",
+      "assemble": "grow",
+      "shape": "box",
+      "step": null,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 3.5,
+        "y": 40,
+        "z": 1.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "40\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "stud-2",
+      "partNumber": "W-01",
+      "name": "stud-2",
+      "role": "context",
+      "stock": "stud",
+      "length": 40,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 36,
+        "y": -4,
+        "z": -3
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "wall",
+      "assemble": "grow",
+      "shape": "box",
+      "step": null,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 3.5,
+        "y": 40,
+        "z": 1.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "40\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "cleat",
+      "partNumber": "C-01",
+      "name": "Beveled cleat",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 48,
+      "width": 3.5,
+      "thickness": 0.75,
+      "min": {
+        "x": 0,
+        "y": 12,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [
+        {
+          "kind": "bevel",
+          "edge": "v-max",
+          "rise": 1.0,
+          "run": 1,
+          "longFace": "front",
+          "angleText": "45\u00B0"
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 48,
+        "y": 3.5,
+        "z": 0.75
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "48\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3/4\u0022"
+    },
+    {
+      "id": "wall",
+      "partNumber": "W-02",
+      "name": "Wall",
+      "role": "context",
+      "stock": "stud",
+      "length": 56,
+      "width": 40,
+      "thickness": 0.5,
+      "min": {
+        "x": -4,
+        "y": -4,
+        "z": -4
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "wall",
+      "assemble": "grow",
+      "shape": "box",
+      "step": null,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 56,
+        "y": 40,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "56\u0022",
+      "widthText": "40\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "post",
+      "partNumber": "C-02",
+      "name": "Roof support",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 20,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 45,
+        "y": 0,
+        "z": 2.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 20,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "20\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "crossbar",
+      "partNumber": "C-03",
+      "name": "Roof crossbar",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 43,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 2,
+        "y": 18.5,
+        "z": 3
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 43,
+        "y": 1.5,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "43\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    }
+  ],
+  "hardware": [
+    {
+      "code": "SCR-158",
+      "name": "1 5/8\u0022 wood screw",
+      "quantity": 4,
+      "unit": "each",
+      "note": null
+    }
+  ],
+  "steps": [
+    {
+      "number": 1,
+      "titleKey": "build",
+      "title": "Fit the frame",
+      "partNumbers": [
+        "A-01",
+        "C-01",
+        "C-02",
+        "C-03",
+        "H-01",
+        "T-01"
+      ],
+      "hardwareCodes": [],
+      "phase": "Assembly",
+      "caption": "Fit the cleat and the roof supports.",
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 2,
+      "titleKey": "roof",
+      "title": "Fit the roof",
+      "partNumbers": [
+        "B-01"
+      ],
+      "hardwareCodes": [],
+      "phase": "Assembly",
+      "caption": "Set the clear panel on the frame.",
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    }
+  ],
+  "summary": [],
+  "extent": {
+    "min": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 48,
+      "y": 20.5,
+      "z": 26
+    },
+    "widthText": "48\u0022",
+    "heightText": "20 1/2\u0022",
+    "depthText": "26\u0022"
+  },
+  "boardLayout": [
+    {
+      "stock": "2x4",
+      "boardLength": 96,
+      "boardCount": 2,
+      "boards": [
+        {
+          "pieces": [
+            {
+              "partNumber": "A-01",
+              "length": 48,
+              "parts": 1
+            },
+            {
+              "partNumber": "C-03",
+              "length": 43,
+              "parts": 1
+            }
+          ],
+          "leftover": 4.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "C-01",
+              "length": 48,
+              "parts": 1
+            },
+            {
+              "partNumber": "C-02",
+              "length": 20,
+              "parts": 1
+            }
+          ],
+          "leftover": 27.875
+        }
+      ]
+    }
+  ],
+  "buyList": [
+    {
+      "stock": "2x4",
+      "kind": "board",
+      "length": 96,
+      "count": 2
+    },
+    {
+      "stock": "poly-corrugated-8ft",
+      "kind": "sheet",
+      "length": 96,
+      "count": 1,
+      "width": 26
+    }
+  ],
+  "sheetLayout": [
+    {
+      "stock": "poly-corrugated-8ft",
+      "width": 26,
+      "length": 96,
+      "sheetCount": 1,
+      "sheets": [
+        {
+          "strips": [
+            {
+              "width": 26,
+              "parts": [
+                {
+                  "partNumber": "B-01",
+                  "width": 26,
+                  "length": 48,
+                  "turned": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "shopping": {
+    "groups": [
+      {
+        "key": "materials",
+        "title": "Lumber and hardware",
+        "note": null,
+        "lines": [
+          {
+            "id": "2x4@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 2,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "poly-corrugated-8ft@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 1,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "SCR-158",
+            "item": "1 5/8\u0022 wood screw",
+            "use": null,
+            "quantity": 4,
+            "unit": "each",
+            "priceEach": 12,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "estimate": 1488,
+    "affiliate": false
+  },
+  "pivots": [],
+  "slides": []
+}

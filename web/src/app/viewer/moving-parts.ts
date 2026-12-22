@@ -41,7 +41,7 @@ export function sweptExtent(extent: Extent, parts: Part[], moves: Move[]): Exten
   const all = boxOf(extent);
   const node = new THREE.Object3D();
   for (const move of moves) {
-    for (const part of parts.filter((p) => p.movesWith === move.id)) {
+    for (const part of parts.filter((p) => p.role !== 'context' && p.movesWith === move.id)) {
       for (let i = 1; i <= SAMPLES; i++) {
         node.quaternion.identity();
         poseMover(node, move, i / SAMPLES);
