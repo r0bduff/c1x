@@ -1,10 +1,16 @@
 namespace Plans.Core.Results;
 
-/// <summary>What a part is for: <see cref="Cut"/> = lumber or sheet you cut; <see cref="Reference"/> = shown, not built (a tote, a drill).</summary>
+/// <summary>
+/// What a part is for: <see cref="Cut"/> = lumber or sheet you cut; <see cref="Reference"/> = shown, not built (a tote,
+/// a drill); <see cref="Hardware"/> = bought and fastened in (a hinge, a caster); <see cref="Context"/> = shown so the
+/// build makes sense, never bought or built (the wall, the studs) (CR-30).
+/// </summary>
 public enum PartRole
 {
     Cut,
     Reference,
+    Hardware,
+    Context,
 }
 
 /// <summary>Plan-agnostic look for the generic viewer (PE-D8).</summary>
@@ -16,6 +22,25 @@ public enum Appearance
     Container,
     ReferenceBody,
     ReferenceAccent,
+
+    /// <summary>Hardware only (CR-30).</summary>
+    Metal,
+
+    /// <summary>Context only: a light outline the viewer draws faint (CR-30).</summary>
+    Wall,
+
+    /// <summary>A cut glazing panel the viewer draws see-through (CR-30).</summary>
+    Clear,
+}
+
+/// <summary>
+/// The solid inside a part's blank (CR-30). A <see cref="Cylinder"/> is round along the part's length;
+/// its diameter is the smaller of width and thickness.
+/// </summary>
+public enum PartShape
+{
+    Box,
+    Cylinder,
 }
 
 /// <summary>How the viewer brings a part in when the model loads (PE-D8).</summary>
@@ -94,8 +119,13 @@ public sealed record Part
 
     public required AssembleStyle Assemble { get; init; }
 
-    /// <summary>The 1-based number of the assembly step that installs this part.</summary>
-    public required int Step { get; init; }
+    public PartShape Shape { get; init; }
+
+    /// <summary>
+    /// The 1-based number of the assembly step that installs this part; null for a part that is always shown (CR-30):
+    /// every context part, and hardware no step fastens.
+    /// </summary>
+    public required int? Step { get; init; }
 
     /// <summary>Joins the boxes of one reference object (a drill = head, handle, battery) so it counts once (PE-D8, CR-B).</summary>
     public string? Group { get; init; }

@@ -573,7 +573,7 @@ public class ToteWallGeneratorTests
         Assert.Equal("greenmade-27", tote.Stock);
         Assert.Equal(new ContainerHints(12.875m, 1.25m, 1m, 1.25m), tote.ContainerHints);
 
-        static (int, Appearance, AssembleStyle) Hints(Part p) => (p.Step, p.Appearance, p.Assemble);
+        static (int?, Appearance, AssembleStyle) Hints(Part p) => (p.Step, p.Appearance, p.Assemble);
     }
 
     [Fact]

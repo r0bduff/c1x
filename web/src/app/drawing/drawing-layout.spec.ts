@@ -51,6 +51,7 @@ function board(id: string, min: { x: number; y: number; z: number }, size: { x: 
     cuts: [],
     appearance: 'lumber',
     assemble: 'drop',
+    shape: 'box',
     step: 1,
     group: null,
     containerHints: null,
