@@ -47,7 +47,7 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
     {
         DefaultView = View,
         Id = Id, Version = 1, Name = "File cabinet workbench", Status = PlanStatus.Live,
-        Access = PlanAccess.Paid, PriceCents = 1500, Build = PlanBuild.FirstBuild, Category = "Storage", Position = 3,
+        Access = PlanAccess.Paid, PriceCents = 1500, Build = PlanBuild.BuiltAndTested, Category = "Storage", Position = 3,
         Summary = "Old desk cabinets become a shop counter, with a miter saw station if you want one.",
         Area = PlanArea.Workshop, Skill = PlanSkill.BeginnerPlus, Time = "One to two weekends",
 

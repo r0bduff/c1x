@@ -28,6 +28,24 @@ public class FileCabinetWorkbenchApiTests
     }
 
     [Fact]
+    public async Task CR04_AC1_TheListAndDetailShowTheBuiltAndTestedWorkbenchAtFullPrice()
+    {
+        using var app = App();
+        using var client = app.CreateClient();
+        var plans = await client.GetJson("/api/v1/plans");
+        var listed = Assert.Single(plans.EnumerateArray(), p => p.Str("id") == "file-cabinet-workbench");
+        var detail = await client.GetJson("/api/v1/plans/file-cabinet-workbench");
+
+        foreach (var plan in new[] { listed, detail })
+        {
+            Assert.Equal("builtAndTested", plan.Str("build"));
+            Assert.Equal(1500, plan.GetProperty("priceCents").GetInt32());
+            Assert.Equal(1500, plan.GetProperty("priceNowCents").GetInt32());
+        }
+        Assert.Empty(detail.Items("priceNotes"));
+    }
+
+    [Fact]
     public async Task ST01_AC19_TheDetailCarriesTheCommonSizesAndShowcaseInOrder()
     {
         using var app = App();
