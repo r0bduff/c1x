@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { formatMoney } from '../../core/format-money';
 import { HealthService } from '../../core/health.service';
 import { DraftSection } from '../../drafts/draft-section';
 import { ContactSection, LAST_UPDATED } from '../fine-print/fine-print';
@@ -15,6 +16,7 @@ import { ContactSection, LAST_UPDATED } from '../fine-print/fine-print';
   styleUrl: './legal.css',
 })
 export class Legal {
+  protected readonly formatMoney = formatMoney;
   protected readonly updated = LAST_UPDATED;
   protected readonly health = inject(HealthService);
 }

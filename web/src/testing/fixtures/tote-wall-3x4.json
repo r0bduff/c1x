@@ -4,6 +4,11 @@
     "version": 1
   },
   "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
   "inputs": {
     "bays": "3",
     "gap": "1",
@@ -131,7 +136,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -145,7 +151,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       }
     },
     "choices": {
@@ -195,6 +202,7 @@
       "cuts": [],
       "appearance": "lumber-treated",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 6,
       "group": null,
       "containerHints": null,
@@ -235,6 +243,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 6,
       "group": null,
       "containerHints": null,
@@ -275,6 +284,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -315,6 +325,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -355,6 +366,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -395,6 +407,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -435,6 +448,7 @@
       "cuts": [],
       "appearance": "lumber-treated",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -475,6 +489,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -515,6 +530,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -555,6 +571,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -595,6 +612,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -635,6 +653,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -675,9 +694,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -715,9 +740,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -754,6 +785,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 11,
       "group": null,
       "containerHints": {
@@ -761,6 +793,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -799,9 +836,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -839,9 +882,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -879,9 +928,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -919,9 +974,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -959,9 +1020,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -999,9 +1066,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1039,9 +1112,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1079,9 +1158,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1119,9 +1204,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1159,9 +1250,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1199,9 +1296,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1239,9 +1342,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1279,9 +1388,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1319,9 +1434,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1359,9 +1480,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1399,9 +1526,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1439,9 +1572,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1479,9 +1618,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1519,9 +1664,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1559,9 +1710,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1599,9 +1756,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1639,9 +1802,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1677,27 +1846,36 @@
       },
       "rotation": {
         "run": 6659.0625000,
-        "rise": 5637.1875000
+        "rise": 5637.1875000,
+        "about": "thickness"
       },
       "cuts": [
         {
           "kind": "clip",
           "corner": "u-min-v-max",
           "du": 2.9375,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "40\u00B0"
         },
         {
           "kind": "clip",
           "corner": "u-max-v-min",
           "du": 2.9375,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "40\u00B0"
         }
       ],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 13,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -8
+      },
       "size": {
         "x": 73.481193968912384974023887358,
         "y": 62.962003280707685570517328761,
@@ -1734,6 +1912,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -1741,6 +1920,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -1778,6 +1962,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -1785,6 +1970,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -1822,6 +2012,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -1829,6 +2020,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -1866,6 +2062,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -1873,6 +2070,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -1910,6 +2112,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -1917,6 +2120,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -1954,6 +2162,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -1961,6 +2170,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -1998,6 +2212,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2005,6 +2220,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2042,6 +2262,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2049,6 +2270,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2086,6 +2312,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2093,6 +2320,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2130,6 +2362,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2137,6 +2370,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2174,6 +2412,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2181,6 +2420,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,

@@ -3,6 +3,7 @@ using System.Net;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using Plans.Api.Contracts;
 
 namespace Plans.Api.Configuration;
 
@@ -22,13 +23,30 @@ public sealed class ConfigureRateLimitOptions
 }
 
 /// <summary>
-/// Rate limiting for the configure endpoint only (ST-08 Req 4, design doc §5.6), so the engine
-/// can't be scraped by brute force. Fixed window per client IP; over the limit → 429.
+/// Fixed window rate limits per client IP for endpoints that opt in. Over the limit → 429.
 /// </summary>
 public static class ConfigureRateLimit
 {
     /// <summary>The policy name the configure action opts into.</summary>
     public const string Policy = "configure";
+
+    /// <summary><c>GET /api/v1/me</c>: 60 a minute per network address (EP-Paid-Plans/ST-01 Req 6).</summary>
+    public const string MePolicy = "me";
+    public const string UnlockPolicy = "unlock";
+    public const string PlansBackPolicy = "plans-back";
+
+    /// <summary>10 and 30 a minute per network address (EP-Paid-Plans/ST-02 Req 2, 4).</summary>
+    public const string CheckoutPolicy = "checkout";
+    public const string ClaimPolicy = "claim";
+
+    /// <summary>10 build saves an hour per network address (EP-Paid-Plans/ST-09 Req 2).</summary>
+    public const string SaveBuildPolicy = "save-build";
+
+    /// <summary>120 progress writes a minute per device (EP-Paid-Plans/ST-09 Req 4).</summary>
+    public const string ProgressPolicy = "build-progress";
+
+    /// <summary><c>POST /api/v1/support</c>: 5 an hour per network address (EP-Paid-Plans/ST-11 Req 6).</summary>
+    public const string SupportPolicy = "support";
 
     /// <summary>Set by Cloudflare to the visitor's IP; the tunnel is the only way in (CLAUDE.md §4.11).</summary>
     public const string ClientIpHeader = "CF-Connecting-IP";
@@ -37,8 +55,10 @@ public static class ConfigureRateLimit
     {
         services.AddOptions<ConfigureRateLimitOptions>()
             .Bind(configuration.GetSection(ConfigureRateLimitOptions.Section))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
+            .ValidateDataAnnotations();   // Program.cs reads them once at start-up
+
+        services.AddSingleton(_ => PartitionedRateLimiter.Create<string, string>(
+            email => FixedWindow(email, 3, TimeSpan.FromHours(1))));
 
         services.AddRateLimiter(limiter =>
         {
@@ -54,6 +74,20 @@ public static class ConfigureRateLimit
                     QueueLimit = 0,
                 });
             });
+            limiter.AddPolicy(UnlockPolicy, http => FixedWindow(ClientKey(http), 20, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(PlansBackPolicy, http => FixedWindow(ClientKey(http), 3, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(CheckoutPolicy, http => FixedWindow(ClientKey(http), 10, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(ClaimPolicy, http => FixedWindow(ClientKey(http), 30, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(SaveBuildPolicy, http => FixedWindow(ClientKey(http), 10, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(ProgressPolicy, http => FixedWindow(
+                http.Request.DeviceKey() is { Length: > 0 and <= 64 } key ? key : ClientKey(http), 120, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(MePolicy, http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 60,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+            limiter.AddPolicy(SupportPolicy, http => FixedWindow(ClientKey(http), 5, TimeSpan.FromHours(1)));
         });
 
         return services;
@@ -63,20 +97,41 @@ public static class ConfigureRateLimit
     /// Who is calling: the <c>CF-Connecting-IP</c> header when it holds an IP address, otherwise
     /// the connection's remote address. Written in normal form, so one address is one key.
     /// </summary>
-    internal static string ClientKey(HttpContext http)
+    internal static string ClientKey(HttpContext http) => ClientAddress(http) ?? "unknown";
+
+    internal static string? ClientAddress(HttpContext http)
     {
         var header = http.Request.Headers[ClientIpHeader].ToString().Trim();
         if (IPAddress.TryParse(header, out var forwarded))
             return forwarded.ToString();
 
-        return http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return http.Connection.RemoteIpAddress?.ToString();
     }
+
+    private static RateLimitPartition<string> FixedWindow(string key, int permits, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permits,
+            Window = window,
+            QueueLimit = 0,
+        });
 
     private static async ValueTask WriteProblem(OnRejectedContext context, CancellationToken cancellationToken)
     {
         var http = context.HttpContext;
+        if (http.Request.Path.StartsWithSegments("/api/v1/plans-back", StringComparison.OrdinalIgnoreCase))
+        {
+            http.Response.StatusCode = StatusCodes.Status202Accepted;
+            return;
+        }
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
             http.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        if (http.Request.Path.StartsWithSegments("/api/v1/unlock", StringComparison.OrdinalIgnoreCase))
+        {
+            await http.Response.WriteAsJsonAsync(UnlockLockoutDto.Reply, cancellationToken);
+            return;
+        }
 
         await http.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
         {
@@ -85,7 +140,9 @@ public static class ConfigureRateLimit
             {
                 Status = StatusCodes.Status429TooManyRequests,
                 Title = "Too many requests",
-                Detail = "Too many configure calls from this address. Wait a moment and try again.",
+                Detail = http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Policy
+                    ? "Too many configure calls from this address. Wait a moment and try again."
+                    : "Too many requests from this address. Wait a moment and try again.",
             },
         });
     }

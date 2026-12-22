@@ -1,0 +1,101 @@
+using System.Net;
+
+namespace Plans.Api.Email;
+
+public sealed record EmailContent(string Subject, string Text, string? Html);
+
+/// <summary>A purchase (order number) or a saved build (configure size summary), with its issued unlock URL.</summary>
+public sealed record PlanEmailLink(string PlanName, string Detail, Uri Url);
+
+public static class EmailTemplates
+{
+    private const string Keep = "Keep this email. Every fix to a plan is free, and the same link always opens the newest version.";
+    private const string Receipt = "Your receipt comes separately from Link, the checkout Stripe runs for Cut Once. Within 30 days, ask for a full refund on the Support page.";
+    private const string Support = "Questions? Use the Support page at cutonce.build/support. Replies to this address aren't read.";
+    private const string SupportHtml = "Questions? Use the Support page at <a href=\"https://www.cutonce.build/support\" style=\"color:#a84a1a\">cutonce.build/support</a>. Replies to this address aren't read.";
+    private const string Mono = "font-family:monospace;color:#55575b;overflow-wrap:anywhere";
+
+    public static EmailContent Purchase(PlanEmailLink purchase)
+    {
+        const string heading = "Your plan is ready";
+        var lead = $"Thanks for buying the {purchase.PlanName}, order {purchase.Detail}. You are already in it on the device you paid on. This button opens it on any other phone or computer: you'll confirm your email once.";
+        var url = WebUrl(purchase.Url);
+        return Wrap($"Your {purchase.PlanName} plan from Cut Once", heading,
+            $"{lead}\n\nOpen my plan: {url}\n\n{Keep}\n\n{Receipt}",
+            $"""
+            <p>{Encode(lead)}</p>
+            {Button("Open my plan", url)}
+            {PasteableLink(url)}
+            <p>{Keep}</p>
+            <p>{Receipt}</p>
+            """);
+    }
+
+    public static EmailContent SavedBuild(PlanEmailLink build)
+    {
+        const string heading = "Your build is saved";
+        const string lead = "Open it on any phone or computer. You'll confirm your email once.";
+        var url = WebUrl(build.Url);
+        return Wrap($"Your {build.PlanName} build is saved", heading,
+            $"{build.Detail}\n\nPick up my build: {url}\n\n{lead}",
+            $"""
+            <p style="{Mono}">{Encode(build.Detail)}</p>
+            {Button("Pick up my build", url)}
+            {PasteableLink(url)}
+            <p>{lead}</p>
+            """);
+    }
+
+    public static EmailContent PlansBack(IReadOnlyList<PlanEmailLink> links)
+    {
+        const string heading = "Your plan links";
+        const string lead = "Here are fresh links for the plans you bought and the builds you saved. Older links keep working too.";
+        var rows = links.Select(link => (link.PlanName, link.Detail, Url: WebUrl(link.Url))).ToArray();
+        var text = string.Join("\n\n", rows.Select(row => $"{row.PlanName}\n{row.Detail}\nOpen: {row.Url}"));
+        var html = string.Join("\n", rows.Select(row => $"""
+            <li style="padding:12px 0;border-bottom:1px solid #d9d7d0">
+              <strong>{Encode(row.PlanName)}</strong><br>
+              <span style="{Mono}">{Encode(row.Detail)}</span><br>
+              {Button("Open", row.Url, filled: false)}
+            </li>
+            """));
+        return Wrap("Your plan links from Cut Once", heading, $"{lead}\n\n{text}",
+            $"""
+            <p>{lead}</p>
+            <ul style="list-style:none;margin:0;padding:0">{html}</ul>
+            """);
+    }
+
+    private static EmailContent Wrap(string subject, string heading, string text, string html) =>
+        new(subject, $"Cut Once\n\n{heading}\n\n{text}\n\n{Support}", $"""
+            <!doctype html>
+            <html lang="en">
+            <body style="margin:0;background:#ece8df;color:#000;font:16px/1.5 Arial,sans-serif;padding:24px 12px">
+              <div style="max-width:560px;margin:auto;padding:24px;background:#fbfbf8;border:1px solid #d9d7d0;border-radius:24px">
+                <strong style="font-size:22px;text-transform:uppercase">Cut Once</strong>
+                <h1 style="font-size:32px;line-height:1.1;text-transform:uppercase">{heading}</h1>
+                {html}
+                <p style="padding-top:16px;border-top:1px solid #d9d7d0;color:#55575b;font-size:14px">{SupportHtml}</p>
+              </div>
+            </body>
+            </html>
+            """);
+
+    private static string PasteableLink(string url) =>
+        $"""<p style="font-size:14px;color:#55575b">Or paste this into your browser: <span style="{Mono}">{Encode(url)}</span></p>""";
+
+    private static string Button(string label, string url, bool filled = true)
+    {
+        var style = filled ? "background:#f47a3c" : "border:1px solid #000";
+        return $"""
+            <a href="{Encode(url)}" style="display:inline-block;padding:0 20px;line-height:48px;border-radius:999px;color:#000;font-weight:bold;text-decoration:none;{style}">{label}</a>
+            """;
+    }
+
+    private static string WebUrl(Uri url) =>
+        url.IsAbsoluteUri && url.Scheme is "https" or "http"
+            ? url.AbsoluteUri
+            : throw new ArgumentException("An absolute HTTP or HTTPS unlock URL is required.", nameof(url));
+
+    private static string Encode(string value) => WebUtility.HtmlEncode(value);
+}

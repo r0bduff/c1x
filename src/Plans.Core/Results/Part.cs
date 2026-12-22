@@ -1,10 +1,16 @@
 namespace Plans.Core.Results;
 
-/// <summary>What a part is for: <see cref="Cut"/> = lumber or sheet you cut; <see cref="Reference"/> = shown, not built (a tote, a drill).</summary>
+/// <summary>
+/// What a part is for: <see cref="Cut"/> = lumber or sheet you cut; <see cref="Reference"/> = shown, not built (a tote,
+/// a drill); <see cref="Hardware"/> = bought and fastened in (a hinge, a caster); <see cref="Context"/> = shown so the
+/// build makes sense, never bought or built (the wall, the studs) (CR-30).
+/// </summary>
 public enum PartRole
 {
     Cut,
     Reference,
+    Hardware,
+    Context,
 }
 
 /// <summary>Plan-agnostic look for the generic viewer (PE-D8).</summary>
@@ -16,6 +22,25 @@ public enum Appearance
     Container,
     ReferenceBody,
     ReferenceAccent,
+
+    /// <summary>Hardware only (CR-30).</summary>
+    Metal,
+
+    /// <summary>Context only: a light outline the viewer draws faint (CR-30).</summary>
+    Wall,
+
+    /// <summary>A cut glazing panel the viewer draws see-through (CR-30).</summary>
+    Clear,
+}
+
+/// <summary>
+/// The solid inside a part's blank (CR-30). A <see cref="Cylinder"/> is round along the part's length;
+/// its diameter is the smaller of width and thickness.
+/// </summary>
+public enum PartShape
+{
+    Box,
+    Cylinder,
 }
 
 /// <summary>How the viewer brings a part in when the model loads (PE-D8).</summary>
@@ -29,7 +54,7 @@ public enum AssembleStyle
 /// <summary>
 /// Visual-only shape hints for a <see cref="Appearance.Container"/> part, in world axes. They
 /// apply only to a container standing upright (its thickness, i.e. height, along Y); the checker
-/// flags any other orientation (CR-C).
+/// flags a sideways or turned container.
 /// </summary>
 public sealed record ContainerHints(decimal LipHeight, decimal Rim, decimal BottomInsetX, decimal BottomInsetZ);
 
@@ -78,9 +103,8 @@ public sealed record Part
     public required Orientation Orientation { get; init; }
 
     /// <summary>
-    /// Optional turn within the face plane (CR-A, proposed). <c>null</c> = not turned: the part
-    /// behaves exactly as an axis-aligned blank. Placement only, like <see cref="Min"/>: not part of
-    /// the part's identity for numbering.
+    /// Optional turn about one of the part's own axes. Like <see cref="Min"/>, the turn is
+    /// placement and does not affect part numbering.
     /// </summary>
     public InPlaneRotation? Rotation { get; init; }
 
@@ -95,8 +119,13 @@ public sealed record Part
 
     public required AssembleStyle Assemble { get; init; }
 
-    /// <summary>The 1-based number of the assembly step that installs this part.</summary>
-    public required int Step { get; init; }
+    public PartShape Shape { get; init; }
+
+    /// <summary>
+    /// The 1-based number of the assembly step that installs this part; null for a part that is always shown (CR-30):
+    /// every context part, and hardware no step fastens.
+    /// </summary>
+    public required int? Step { get; init; }
 
     /// <summary>Joins the boxes of one reference object (a drill = head, handle, battery) so it counts once (PE-D8, CR-B).</summary>
     public string? Group { get; init; }
@@ -106,39 +135,36 @@ public sealed record Part
     /// <summary>Id of the pivot or slide this part rides on. Its placement is the closed pose.</summary>
     public string? MovesWith { get; init; }
 
+    /// <summary>World offset in inches used only in the exploded view.</summary>
+    public Vec3? Explode { get; init; }
+
     /// <summary>The world axes of the part's face (its u and v), from <see cref="Orientation"/>.</summary>
     public FaceAxes FaceAxes => Orientation.FaceAxes;
 
     /// <summary>
-    /// World extent: the blank's, or for a turned part (CR-A) its bounding box. With a, b = the
-    /// dimensions on the face axes, h = √(Run² + Rise²), c = Run / h, s = |Rise| / h: size along u =
-    /// a·c + b·s, along v = a·s + b·c, along the thickness axis = thickness. A turned size isn't an
-    /// exact decimal in general (it needs a square root); it is correct to about 1e-20".
+    /// World extent of the blank after placement. With a, b the dimensions in the turn plane,
+    /// c = Run / h, s = |Rise| / h, h = √(Run² + Rise²), the two extents are a·c + b·s and
+    /// a·s + b·c. The third extent stays fixed.
     /// </summary>
     public Vec3 Size
     {
         get
         {
-            var sizeX = DimensionValue(Orientation.X);
-            var sizeY = DimensionValue(Orientation.Y);
-            var sizeZ = DimensionValue(Orientation.Z);
+            var blank = new Vec3(DimensionValue(Orientation.X), DimensionValue(Orientation.Y), DimensionValue(Orientation.Z));
             if (Rotation is null)
             {
-                return new Vec3(sizeX, sizeY, sizeZ);
+                return blank;
             }
 
-            var (a, b) = FaceSize;
+            var (u, v) = Rotation.Plane(Orientation);
+            var (a, b) = (blank.Along(u), blank.Along(v));
             var (c, sin) = Rotation.CosSin();
             var s = Math.Abs(sin);
             var alongU = a * c + b * s;
             var alongV = a * s + b * c;
 
-            return Orientation.ThicknessAxis switch
-            {
-                Axis.X => new Vec3(sizeX, alongU, alongV),
-                Axis.Y => new Vec3(alongU, sizeY, alongV),
-                _ => new Vec3(alongU, alongV, sizeZ),
-            };
+            decimal Extent(Axis axis) => axis == u ? alongU : axis == v ? alongV : blank.Along(axis);
+            return new Vec3(Extent(Axis.X), Extent(Axis.Y), Extent(Axis.Z));
         }
     }
 

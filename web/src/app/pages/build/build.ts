@@ -1,11 +1,15 @@
 import { Component, computed, inject, linkedSignal, effect, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { PlansApi } from '../../api/plans-api';
 import { RouterLink } from '@angular/router';
+import { PlanCard } from '../../plans/plan-card';
 import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
-import { DIAGRAM_SAMPLE, type DiagramBoard } from '../../drafts/samples/diagram';
 import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { TOOLS_SAMPLE } from '../../drafts/samples/tools';
+import { CutDiagram } from '../../drawing/cut-diagram';
 import { Length } from '../../length/length';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
@@ -14,18 +18,6 @@ import { injectBuildSource } from './build-source';
 import { injectGarage, readStored, updateStored } from './progress';
 import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from './build-data';
 
-/** What the board draws of a sample board: each piece's place along the 600-wide board (x from 20), cuts between them. */
-function drawBoard(b: DiagramBoard) {
-  const scale = 600 / b.length;
-  let at = 20;
-  const pieces = b.pieces.map((p) => {
-    const piece = { letter: p.letter, x: at, w: p.length * scale };
-    at += piece.w;
-    return piece;
-  });
-  return { ...b, pieces, offX: (at + 620) / 2, cutAt: pieces.map((p) => p.x + p.w).filter((x) => x < 620) };
-}
-
 /**
  * The build page every live plan uses (EP-Builds-and-Guide/ST-01): `/:planId/build` makes the plan page's configure call
  * from the same address and draws the overview, "Do you have everything?", tools, cut list and cutting diagram. It names
@@ -33,7 +25,7 @@ function drawBoard(b: DiagramBoard) {
  */
 @Component({
   selector: 'app-build',
-  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard],
+  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard, CutDiagram, PlanCard],
   templateUrl: './build.html',
   styleUrl: './build.css',
 })
@@ -41,13 +33,22 @@ export class BuildPage {
   private readonly source = injectBuildSource();
   protected readonly health = this.source.health;
   protected readonly viewer = viewChild(PartsViewer);
-  protected readonly diagram = DIAGRAM_SAMPLE.map(drawBoard);
   protected readonly toolsSample = TOOLS_SAMPLE;
   protected readonly finishSample = FINISH_SAMPLE;
 
   /** What the page shows: nothing yet, the 404, or the build (its answer may be a failed one). */
   protected readonly page = this.source.page;
   protected readonly detail = this.source.detail;
+  private readonly api = inject(PlansApi);
+  private readonly boughtPlan = computed(() => this.detail()?.owned ? this.detail()?.id : undefined);
+  protected readonly orderNumber = toSignal(toObservable(this.boughtPlan).pipe(
+    distinctUntilChanged(),
+    switchMap((id) => id ? this.api.me().pipe(
+      map((me) => me.plans.find((plan) => plan.planId === id)?.orderNumber),
+      catchError(() => of(undefined)),
+      startWith(undefined),
+    ) : of(undefined)),
+  ));
   private readonly answer = this.source.answer;
   protected readonly result = this.source.result;
   /** The checks of an invalid answer: all the failed page shows. */
@@ -71,6 +72,8 @@ export class BuildPage {
   protected readonly stepsSample = computed(() => stepCards(this.result(), STEPS_SAMPLE));
   /** The next paid plans that are live, as the plans list sends them (req 4); none draws no card. */
   protected readonly nextBuilds = this.source.nextBuilds;
+  /** The cutting diagram draws when the response sends a layout (ST-11 req 6). */
+  protected readonly hasLayout = computed(() => !!(this.result()?.boardLayout?.length || this.result()?.sheetLayout?.length));
   protected readonly hasHardware = computed(() => (this.result()?.hardware.length ?? 0) > 0);
 
   // "Do you have everything?": ticks are kept on this device under the build's progress key (ST-04 req 1).

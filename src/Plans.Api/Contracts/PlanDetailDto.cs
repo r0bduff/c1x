@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
+using Plans.Core.Results;
 
 namespace Plans.Api.Contracts;
 
@@ -18,7 +20,7 @@ public sealed record PlanDetailDto(
     string Category,
     string Summary,
     PlanArea Area,
-    int? Price,
+    PlanBuild Build,
     PlanSkill Skill,
     string SkillText,
     string Time,
@@ -28,8 +30,19 @@ public sealed record PlanDetailDto(
     CatalogsDto Catalogs,
     IReadOnlyList<ShowcasePresetDto> Showcase,
     IReadOnlyList<PlanViewDto> Views,
-    IReadOnlyList<CommonSizeDto> CommonSizes)
+    IReadOnlyList<CommonSizeDto> CommonSizes,
+    IReadOnlyList<string> PriceNotes,
+    IReadOnlyList<PlanIncludeDto> Includes)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PriceCents { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PriceNowCents { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlanCaution? Caution { get; init; }
+
     /// <summary>Whether the build hangs from the wall. Defaults to false.</summary>
     public bool WallHung { get; init; }
 
@@ -49,18 +62,27 @@ public sealed record PlanDetailDto(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<PlanQuestionDto>? Questions { get; init; }
 
-    public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData)
+    /// <summary>Paid plans only (EP-Paid-Plans/ST-01): true when this device owns the plan.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Owned { get; init; }
+
+    public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData, PlanEngine engine)
     {
         var identity = plan.Identity;
         return new(identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary,
-            identity.Area, identity.Price, identity.Skill, DisplayText.For(identity.Skill), identity.Time, identity.IsReleased,
+            identity.Area, identity.Build, identity.Skill, DisplayText.For(identity.Skill), identity.Time, identity.IsReleased,
             [.. plan.Schema.Inputs.Select(InputDto.From)],
             [.. plan.Schema.Groups.Select(g => new InputGroupDto(g.Name, g.Collapsed))],
             CatalogsDto.For(plan.Schema, referenceData),
             [.. plan.Showcase.Select(ShowcasePresetDto.From)],
             [.. plan.Views.Select(PlanViewDto.From)],
-            [.. plan.CommonSizes.Select(CommonSizeDto.From)])
+            [.. plan.CommonSizes.Select(CommonSizeDto.From)],
+            identity.Build == PlanBuild.FirstBuild ? ["Half off until the first build is done"] : [],
+            IncludesFor(identity, engine))
         {
+            PriceCents = identity.PriceCents,
+            PriceNowCents = identity.PriceNowCents,
+            Caution = identity.Caution,
             WallHung = identity.WallHung,
             WallHungNotice = identity.WallHung ? PlanIdentity.WallHungNotice : null,
             ShortName = plan.ShortName,
@@ -69,7 +91,26 @@ public sealed record PlanDetailDto(
             Questions = plan.Questions.Count == 0 ? null : [.. plan.Questions.Select(q => new PlanQuestionDto(q.Question, q.Answer))],
         };
     }
+
+    private static IReadOnlyList<PlanIncludeDto> IncludesFor(PlanIdentity identity, PlanEngine engine)
+    {
+        var build = identity.Includes.Any(item => item.Count.HasValue)
+            ? engine.Configure(identity.Id, identity.Version, RawInputs.Empty).Result
+                ?? throw new InvalidOperationException($"{identity}: Includes needs a valid default build.")
+            : null;
+
+        return [.. identity.Includes.Select(item => new PlanIncludeDto(item.Count switch
+        {
+            PlanIncludeCount.Steps => build!.Steps.Count.ToString(CultureInfo.InvariantCulture),
+            PlanIncludeCount.Parts => build!.Parts.Count(part => part.Role == PartRole.Cut).ToString(CultureInfo.InvariantCulture),
+            null => item.Figure!,
+            _ => throw new InvalidOperationException($"{identity}: Includes has an unknown count."),
+        }, item.Text))];
+    }
 }
+
+/// <summary>A figure and its caption in the buy panel.</summary>
+public sealed record PlanIncludeDto(string Figure, string Text);
 
 /// <summary>
 /// A size to start from on the plan page (CR-26): <c>label</c> is the pill's text, <c>inputs</c> only

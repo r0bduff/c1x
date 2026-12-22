@@ -30,6 +30,9 @@ public sealed record ConfigureResponseDto
 
     public required ConfigureOutcomeDto Outcome { get; init; }
 
+    /// <summary>Default direction from the model centre toward the camera.</summary>
+    public required Vec3Dto DefaultView { get; init; }
+
     /// <summary>
     /// The clean inputs in canonical text form (ST-04 Req 6), the same form a URL carries:
     /// visible inputs only, group fields as <c>group[i].field</c>, keys in ordinal order.
@@ -72,11 +75,19 @@ public sealed record ConfigureResponseDto
     /// </summary>
     public required ExtentDto? Extent { get; init; }
 
-    /// <summary>The boards to buy of each stock and how to cut each board (EP-Cut-Optimizer/ST-01). Empty when <c>invalid</c>.</summary>
-    public required IReadOnlyList<StockBoardsDto> BoardLayout { get; init; }
+    /// <summary>
+    /// The boards to buy of each stock and how to cut each board (EP-Cut-Optimizer/ST-01). Empty when <c>invalid</c>;
+    /// absent from a locked preview.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StockBoardsDto>? BoardLayout { get; init; }
 
     /// <summary>One line per stock and length for the whole build (EP-Cut-Optimizer/ST-01 Req 5). Empty when <c>invalid</c>.</summary>
     public required IReadOnlyList<BuyLineDto> BuyList { get; init; }
+
+    /// <summary>The sheets of each sheet stock and the strips to cut from each (EP-Cut-Optimizer/ST-02). Left out when there are no sheet parts, and from a locked preview.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StockSheetsDto>? SheetLayout { get; init; }
 
     /// <summary>What to buy, with price guesses in cents and store links (CR-25). Null when <c>invalid</c>.</summary>
     public required ShoppingDto? Shopping { get; init; }
@@ -95,6 +106,13 @@ public sealed record ConfigureResponseDto
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<AssemblyNoteDto>? Assembly { get; init; }
 
+    /// <summary>
+    /// Paid plans only (EP-Paid-Plans/ST-01): true when this device doesn't own the plan, so a model is the locked
+    /// preview: part sizes, positions and cuts to the nearest 1/2", no board or sheet layout and no step words.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Locked { get; init; }
+
     /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
     public static ConfigureResponseDto From(ConfigureResult result, StoresOptions stores)
     {
@@ -102,25 +120,29 @@ public sealed record ConfigureResponseDto
             throw new ArgumentException("A NotFound result has no response body; return 404 instead.", nameof(result));
 
         var model = result.Result;
+        var preview = result.Locked == true && model is not null;
         return new()
         {
             Plan = new(result.Plan.Id, result.Plan.Version),
             Outcome = result.Outcome == ConfigureOutcome.Ok ? ConfigureOutcomeDto.Ok : ConfigureOutcomeDto.Invalid,
+            DefaultView = Vec3Dto.From(result.Plan.DefaultView),
             Inputs = result.Inputs,
             InputText = result.InputText,
             Notices = [.. result.Notices.Select(InputNoticeDto.From)],
             Validation = [.. result.Validation.Select(ValidationMessageDto.From)],
             Checks = [.. result.Checks.Select(CheckDto.From)],
             Reference = ReferenceSnapshotDto.From(result.Reference),
-            Parts = model is null ? [] : [.. model.Parts.Select(PartDto.From)],
+            Parts = model is null ? [] : [.. model.Parts.Select(p => preview ? PartDto.Preview(p) : PartDto.From(p))],
             Pivots = model is null ? [] : [.. model.Pivots.Select(p => new PivotDto(p.Id, p.Axis, Vec3Dto.From(p.Origin), p.OpenAngle))],
             Slides = model is null ? [] : [.. model.Slides.Select(s => new SlideDto(s.Id, s.Axis, s.OpenDistance))],
             Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
-            Extent = model?.Extent is { } extent ? ExtentDto.From(extent) : null,
-            BoardLayout = result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
+            Extent = result.Extent is { } extent ? ExtentDto.From(extent) : null,
+            BoardLayout = preview ? null : result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
+            Locked = result.Locked,
             BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
+            SheetLayout = result.Layout is { Sheets.Count: > 0 } ? [.. result.Layout.Sheets.Select(StockSheetsDto.From)] : null,
             Shopping = result.Shopping is { } shopping ? ShoppingDto.From(shopping, stores) : null,
             Glance = model is { Glance.Count: > 0 }
                 ? [.. model.Glance.Select(f => new GlanceFactDto(f.Key, f.Value) { Note = f.Note })] : null,
@@ -180,20 +202,56 @@ public sealed record BoardPieceDto(string PartNumber, decimal Length, int Parts)
     public static BoardPieceDto From(BoardPiece piece) => new(piece.PartNumber, piece.Length, piece.Parts) { Letter = piece.Letter };
 }
 
+/// <summary>The sheets of one stock, all <c>width</c> × <c>length</c> inches.</summary>
+public sealed record StockSheetsDto(string Stock, decimal Width, decimal Length, int SheetCount, IReadOnlyList<CutSheetDto> Sheets)
+{
+    public static StockSheetsDto From(StockSheets stock) =>
+        new(stock.Stock, stock.Width, stock.Length, stock.Sheets.Count, [.. stock.Sheets.Select(CutSheetDto.From)]);
+}
+
+/// <summary>One sheet: its strips in rip order, each running along the sheet's length.</summary>
+public sealed record CutSheetDto(IReadOnlyList<SheetStripDto> Strips)
+{
+    public static CutSheetDto From(CutSheet sheet) => new([.. sheet.Strips.Select(SheetStripDto.From)]);
+}
+
+/// <summary>One ripped strip and the parts crosscut from it, in order.</summary>
+public sealed record SheetStripDto(decimal Width, IReadOnlyList<SheetPartDto> Parts)
+{
+    public static SheetStripDto From(SheetStrip strip) => new(strip.Width, [.. strip.Parts.Select(SheetPartDto.From)]);
+}
+
+/// <summary>
+/// A part as it lies on its strip: <c>width</c> across the strip, <c>length</c> along it, and <c>turned</c> when its
+/// short side runs along the strip. <c>letter</c> is left out when the plan has none.
+/// </summary>
+public sealed record SheetPartDto(string PartNumber, decimal Width, decimal Length, bool Turned)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Letter { get; init; }
+
+    public static SheetPartDto From(SheetPart part) => new(part.PartNumber, part.Width, part.Length, part.Turned) { Letter = part.Letter };
+}
+
 /// <summary>What a buy-list line is bought as.</summary>
 public enum BuyKindDto
 {
     Board,
+    Sheet,
 }
 
-/// <summary>One shopping-list line: <c>count</c> of <c>stock</c> at <c>length</c> inches.</summary>
+/// <summary>One shopping-list line: <c>count</c> of <c>stock</c> at <c>length</c> inches; a sheet also has its <c>width</c>.</summary>
 public sealed record BuyLineDto(string Stock, BuyKindDto Kind, decimal Length, int Count)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? Width { get; init; }
+
     public static BuyLineDto From(BuyLine line) => new(line.Stock, line.Kind switch
     {
         BuyKind.Board => BuyKindDto.Board,
+        BuyKind.Sheet => BuyKindDto.Sheet,
         _ => throw new NotSupportedException($"Buy kind {line.Kind} has no API shape."),
-    }, line.Length, line.Count);
+    }, line.Length, line.Count) { Width = line.Width };
 }
 
 /// <summary>Which plan version answered.</summary>
@@ -327,10 +385,11 @@ public sealed record StockSpecDto(
     decimal ActualWidth,
     bool Treated,
     IReadOnlyList<decimal> LengthsAvailable,
-    StockKind Kind)
+    StockKind Kind,
+    bool Glazing)
 {
     public static StockSpecDto From(StockSpec stock) => new(
-        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable, stock.Kind);
+        stock.Id, stock.DisplayName, stock.ActualThickness, stock.ActualWidth, stock.Treated, stock.LengthsAvailable, stock.Kind, stock.Glazing);
 }
 
 /// <summary>A purchased item and how many.</summary>
@@ -349,6 +408,10 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Phase { get; init; }
+
+    /// <summary>Camera direction for this step. When absent, use the plan's default view.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Vec3Dto? View { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Caption { get; init; }
@@ -371,6 +434,7 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
         {
             Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
             People = step.People, WorksOn = step.WorksOn, Anchor = step.Anchor,
+            View = step.View is { } view ? Vec3Dto.From(view) : null,
         };
 }
 

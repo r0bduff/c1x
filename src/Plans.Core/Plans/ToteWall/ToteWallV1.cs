@@ -54,8 +54,9 @@ public sealed class ToteWallV1 : IPlanGenerator
 
     public PlanIdentity Identity { get; } = new()
     {
+        DefaultView = new(0.6m, 0.35m, 1m),
         Id = Id, Version = 1, Name = "Tote storage wall", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Storage", Position = 1,
+        Access = PlanAccess.Free, Build = PlanBuild.BuiltAndTested, Category = "Storage", Position = 1,
         Summary = "Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.",
         Area = PlanArea.GarageAndHome, Skill = PlanSkill.Beginner, Time = "One weekend",
     };

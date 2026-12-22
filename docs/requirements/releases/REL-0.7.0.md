@@ -1,0 +1,41 @@
+# REL-0.7.0
+
+| Field | Value |
+|---|---|
+| Version | 0.7.0 |
+| Status | Planned |
+| Branch | `release/0.7.0` (cut from `main` once 0.6.0 is released) |
+| Previous release | 0.6.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.6.0`) |
+| Released | – (date, commit) |
+
+## Scope
+The PDF: every build's sized plan made on the server, downloaded or emailed from the plan page, behind an email for the free plan and only for the buyer of a paid one (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) row 16, release map in [MAP-to-1.0](MAP-to-1.0.md)).
+- [EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md): ST-08 (the PDF on the server), ST-09 (pictures), ST-12 (email the PDF), ST-13 (the plan page's PDF box goes live).
+
+### Scope changes
+- 2026-12-19, Robert ("Next release has working paid plans"; PA-D12): the money work planned here (the lock, Stripe checkout and webhook, emailed links, the buy panel, plan cards with cents, the test purchase) moved to 0.6.0. 0.7.0 keeps the PDF and the free PDF's email gate (PA-D19: "PDF in 0.7"). Release plan item 43's order number on the PDF stays here (ST-08); its build-page half is in 0.6.0 (EP-Paid-Plans ST-03).
+- 2026-12-22, review of 0.7.0 against the repo after 0.6.0's money work: ST-08 and ST-09 updated for the 0.6.0 lock, saved builds, sheet layouts, cut notes and the three paid plans; ST-12 (the "email the PDF" endpoint EP-Paid-Plans ST-04 handed on) and ST-13 (the PDF box, drawn as a draft by EP-Plan-Page CR-13) written.
+
+## Build order
+1. ST-08, the PDF endpoint and builder.
+2. ST-09 and ST-12, in either order.
+3. ST-13, the plan page's box, last, since it needs both endpoints.
+
+Scope may change by agreement before the branch goes to `In UAT`; record changes here.
+
+## QA
+On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought power tool wall's PDF with its order number (ST-08, ST-12), a browser that hasn't bought it getting no PDF, every PDF email in Mailpit, and the default PDF of each released plan opened and compared with its build page.
+
+## UAT builds
+| Build | Commit | Deployed | Tested by | Result | Notes |
+|---|---|---|---|---|---|
+
+## Defects found
+| Defect | Severity | Found in build | Status |
+|---|---|---|---|
+
+## Sign-off
+Robert approves build `0.7.0-rc.<n>` on <date>.
+
+## Release notes
+(Short, user-facing; copied into CHANGELOG.md.)

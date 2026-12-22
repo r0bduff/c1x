@@ -94,5 +94,9 @@
       "cut": { "kind": "clip", "edge": "VMax", "du": 48, "dv": 3.5 },
       "expected": { "note": "Taper one edge from 5 1/2\" to 2\"" }
     }
+  ],
+  "startup": [
+    { "id": "PE-GC-65", "status": "confirmed", "setting": "RateLimiting:Configure:PermitLimit", "value": "0", "description": "DF-008: start-up stops before the host starts, naming the setting" },
+    { "id": "PE-GC-66", "status": "confirmed", "setting": "RateLimiting:Configure:WindowSeconds", "value": "0", "description": "DF-008: start-up stops before the host starts, naming the setting" }
   ]
 }

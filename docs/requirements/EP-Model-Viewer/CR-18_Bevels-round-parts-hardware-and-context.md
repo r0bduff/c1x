@@ -57,4 +57,29 @@ This change is complete when any part with a bevel, a cylinder shape, the metal 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**What was built**
+
+- The viewer trims the clip and slot profile against the sloped bevel faces and follows the finished edges with graphite lines. Round parts follow the API's length axis. Each scene reuses the 24-sided cylinder mesh for equal diameters and lengths and places the silhouette lines for the current view.
+- Hardware uses the brand's border grey with a slight metallic finish. Glazing uses paper tint at 30% opacity, graphite edges at full strength and ribs at 2.6 in intervals. Context uses the hairline token at 15% opacity with faint graphite edges, draws before the rest of the build and is excluded from picking and framing.
+- The viewer and the build guide treat null and omitted steps alike. Those parts are in place before the first step and stay out of the arrival animation and step highlights. Hardware with a step joins that step.
+
+**Decisions made during the build**
+
+- Front is the positive side of the thickness axis before the part's turn. The bevel uses the slope from the response. The new geometry path uses `polyclip-ts` to intersect the finished profile with each face of the bevel.
+- The recorded configure response combines the engine's context test plan with the PE-GC-58 bevel loaded by ID. The same response has a short assembly with the roof in step 2. The original release had screenshot capture tests but no tracked pixel baselines. The tote wall snapshots were captured from the release code before the viewer changes.
+- The sent-back browser checks differed on text and on thin edges after the browser scaled the phone image. The pixel checks keep the settled WebGL frame readable in the test browser and capture it directly. They keep the 0.1% pixel tolerance, while the page captures still show the complete interface. The tote wall baselines were recaptured from release commit `5740940` and then compared against the story build.
+
+**Proof**
+
+- **AC1** `CR18_AC1` measures the 45-degree strip and checks its outline. It also checks a half-degree back bevel over a slot and a clipped corner.
+- **AC2** `CR18_AC2` measures the lag's radius, axis and centre and checks the segment count and shared geometry.
+- **AC3** `CR18_AC3` checks hardware, cut and reference materials.
+- **AC4** `CR18_AC4` checks opacity, draw order, picking and framing with a stud in the ray's path.
+- **AC5** `CR18_AC5` compares the recorded tote wall with the release snapshots at both sizes.
+- **AC6** `CR18_AC6` checks the three-second limit at both sizes. The 3D and side snapshots are under `web/e2e/bevels-and-hardware.spec.ts-snapshots/`.
+- **AC7** `CR18_AC7` checks glazing opacity, outlines and rib spacing. The 3D snapshots show the frame beneath the roof.
+- **AC8** `CR18_AC8` checks that fixed parts stay at home through playback and out of the Uses list. The browser test also opens the guide and advances the step player.
+
+**Verification limits**
+
+The three-second check uses the recorded test plan in Chromium. This branch has no recorded default power tool wall, and a physical mid-range phone was unavailable.

@@ -11,9 +11,11 @@ namespace Plans.Core.Tests.Engine;
 /// being a real plan. A bookshelf sized for totes: two sides (the left one with a cord hole),
 /// <c>shelves</c> shelves spaced one tote height plus 1" apart, screws, two steps, a headline
 /// width and a table of shelf heights. Warns over 36" wide, refuses over 44".
-/// <c>paid</c> makes it a live paid plan (CR-20). Public so the API tests (ST-08) can register it too.
+/// <c>paid</c> makes it a paid plan and <c>coming</c> an unreleased one (CR-20). Public so the API tests (ST-08) can register it too.
 /// </summary>
-public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGenerator
+public sealed class TestShelfPlan(
+    int version = 1, bool paid = false, bool coming = false, int priceCents = 1000,
+    PlanBuild build = PlanBuild.BuiltAndTested) : IPlanGenerator
 {
     public const string Id = "test-shelf";
     public const string Stock = "1x12";
@@ -64,8 +66,8 @@ public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGen
 
     public PlanIdentity Identity { get; } = new()
     {
-        Id = Id, Version = version, Name = "Test shelf", Status = PlanStatus.Live,
-        Access = paid ? PlanAccess.Paid : PlanAccess.Free, Price = paid ? 10 : null, Category = "Test", Summary = "Test plan.", Position = 1,
+        Id = Id, Version = version, Name = "Test shelf", Status = coming ? PlanStatus.Coming : PlanStatus.Live,
+        Access = paid ? PlanAccess.Paid : PlanAccess.Free, PriceCents = paid ? priceCents : null, Build = build,Category = "Test", Summary = "Test plan.", Position = 1,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };
 
@@ -78,6 +80,8 @@ public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGen
 
     /// <summary>False unless a step-text test (CR-21) wants steps in three phases ("Cut", "Frames", "Rails") with words.</summary>
     public bool StepText { get; init; }
+
+    public Vec3? StepTwoView { get; init; }
 
     /// <summary>None unless a view test (CR-15) supplies some.</summary>
     public IReadOnlyList<PlanView> Views { get; init; } = [];
@@ -157,7 +161,7 @@ public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGen
         var steps = new List<AssemblyStep>
         {
             new AssemblyStep { Number = 1, TitleKey = "cut-sides", Title = "Cut the sides and drill the cord hole", PartNumbers = ["S-01", "S-02"] },
-            new AssemblyStep { Number = 2, TitleKey = "fit-shelves", Title = $"Fit the shelves ({finish})", PartNumbers = ["H-01"], HardwareCodes = ["SCR-158"] },
+            new AssemblyStep { Number = 2, TitleKey = "fit-shelves", Title = $"Fit the shelves ({finish})", View = StepTwoView, PartNumbers = ["H-01"], HardwareCodes = ["SCR-158"] },
         };
         if (StepText)
         {

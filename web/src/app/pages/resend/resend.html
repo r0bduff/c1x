@@ -1,28 +1,31 @@
-<main class="page-narrow resend">
-  <p class="type-label eyebrow">Bought a plan?</p>
-  <h1 class="display">Resend my unlock link</h1>
-  <p class="lead">No account needed: the link in your receipt email opens your plan. Lost it? Enter the email you used at checkout and we'll send it again.</p>
+<main class="page-narrow recovery">
+  <p class="type-label eyebrow">New phone or cleared your browser?</p>
+  <h1 class="display">Get my plans back</h1>
+  <p class="lead">No account or password. Enter your email and we'll send a link for every plan you bought and any build you saved. Open it, confirm your email, and they're back on this device.</p>
 
   <section class="card" aria-labelledby="rs-h">
-    <h2 id="rs-h">Send it again</h2>
-    @if (!sent()) {
-      <form (submit)="send($event)">
-        <div class="field">
-          <label for="rs-email">Email you used at checkout</label>
-          <input id="rs-email" class="input" type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="rs-help">
-          <p id="rs-help" class="hint">It only goes to the address that bought the plan.</p>
-        </div>
-        <button type="submit" class="btn btn-orange">Send it again</button>
-      </form>
+    <h2 id="rs-h">Send me my link</h2>
+    @if (state() === 'done') {
+      <p role="status" class="done">If that address has plans or a saved build here, a link is on the way. It can take a few minutes, and it sometimes lands in spam or promotions.</p>
     } @else {
-      <p role="status" class="done">If that address bought a plan here, its unlock link is on the way. It can take a few minutes, and it sometimes lands in spam or promotions.</p>
+      <form (submit)="send($event, email.value)">
+        <div class="field">
+          <label for="rs-email">Your email</label>
+          <input #email id="rs-email" class="input" type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="rs-help">
+          <p id="rs-help" class="hint">Use the email you paid with or saved your build with. The link only goes to that address.</p>
+        </div>
+        @if (state() === 'error') {
+          <p role="status" class="done problem">That didn't send. Try again.</p>
+        }
+        <button type="submit" class="btn btn-orange" [disabled]="state() === 'sending'">Send me my link</button>
+      </form>
     }
   </section>
 
   <section class="more" aria-labelledby="rs-more">
     <h2 id="rs-more">Still nothing?</h2>
-    <p>Email <a class="address" href="mailto:support@cutonce.build">support&#64;cutonce.build</a> with the plan's name and roughly when you bought it. Not sure which email you used? Try each one here. Only the right one gets a link.</p>
-    <p>Want a refund instead? Within 30 days of buying, email that same address for a full refund.</p>
+    <p>Write to <a routerLink="/support">Support</a> with the plan's name and roughly when you bought it. Not sure which email you used? Try each one here. Only the right one gets a link.</p>
+    <p>Want a refund instead? Within 30 days of buying, use the <a routerLink="/support">Support</a> form and pick Request a refund.</p>
   </section>
 
   <p><a class="back" routerLink="/plans">Back to all plans</a></p>

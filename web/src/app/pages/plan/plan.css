@@ -232,6 +232,7 @@ h1 {
 
 .buy,
 .caution,
+.wall-notice,
 .includes {
   order: 3;
 }
@@ -284,9 +285,21 @@ h1 {
   font-weight: 600;
 }
 
-.owned-toggle[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+.prices del {
+  color: var(--graphite);
+}
+
+.claim-note {
+  margin: 0 0 var(--space-16);
+  font-weight: 600;
 }
 
 .caution {
@@ -522,10 +535,9 @@ h1 {
 }
 
 .exploded {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   aspect-ratio: 5 / 4;
+  overflow: hidden;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-item);
   color: var(--graphite);

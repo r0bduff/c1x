@@ -1,4 +1,4 @@
-.resend { display: flex; flex-direction: column; gap: var(--space-24); padding-block: 64px 120px; }
+.recovery { display: flex; flex-direction: column; gap: var(--space-24); padding-block: var(--space-64) 120px; }
 
 p, h1, h2 { margin: 0; }
 
@@ -28,23 +28,21 @@ form { display: flex; flex-direction: column; align-items: flex-start; gap: var(
 
 label { font-size: 15px; line-height: 22px; font-weight: 600; }
 
-/* The board's button hugs its text on a desktop and fills the card on a phone. */
-button { cursor: pointer; }
-@media (max-width: 599.98px) {
-  button { width: 100%; }
+.card .btn { width: 100%; box-sizing: border-box; align-self: flex-start; }
+button:disabled { cursor: wait; opacity: 0.7; }
+@media (min-width: 900px) {
+  .card .btn { width: auto; }
 }
 
 .done { padding: var(--space-12) var(--space-16); border-radius: var(--radius-sm); background: var(--paper-tint); font-size: 15px; line-height: 22px; }
+.problem { color: var(--error-ink); }
 
 .more { display: flex; flex-direction: column; gap: var(--space-8); }
 
 .more p { font-size: 17px; line-height: 26px; color: var(--graphite); }
 
-.address { font-family: var(--font-mono); font-weight: 500; font-size: 15px; color: var(--orange-ink); }
-
-/* Links in running text get a 44 px touch area from their line; this one stands alone, so it is 44 px tall itself. */
 .back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--orange-ink); }
 
 /* A link inside a sentence keeps a 44 px touch area (see .text-page p a in styles.css). */
-.more p a { position: relative; }
-.more p a::after { content: ''; position: absolute; inset: -14px -4px; }
+.more p a, .done a { position: relative; font-weight: 600; }
+.more p a::after, .done a::after { content: ''; position: absolute; inset: -14px -4px; }

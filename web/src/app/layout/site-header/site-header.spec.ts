@@ -19,7 +19,7 @@ const plan = (id: string, status: PlanSummary['status'] = 'live'): PlanSummary =
   category: 'Storage',
   summary: 'A plan made up for the tests.',
   area: 'workshop',
-  price: null,
+  build: 'builtAndTested',
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',

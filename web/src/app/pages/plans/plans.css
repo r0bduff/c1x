@@ -94,3 +94,58 @@ main {
   margin: 0 0 var(--space-24);
   color: var(--graphite);
 }
+
+.mine {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  margin-bottom: var(--space-24);
+  border-radius: var(--radius-lg);
+  background: var(--paper-tint);
+}
+
+.mine-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-24);
+}
+
+.mine-head h2 { font-size: 40px; line-height: 0.95; }
+.mine-head p { margin: 0; font-size: 15px; color: var(--graphite); }
+.mine-head a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+.mine ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-16);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.mine li { display: flex; min-width: 0; }
+
+.mine-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-20) var(--space-24);
+  border: 1px solid var(--blade);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.mine-card h3 { font-size: 28px; line-height: 1; }
+.mine-card .type-dimension { color: var(--graphite); }
+.mine-state { color: var(--orange-ink); }
+.mine-action { margin-top: auto; padding-top: 6px; font-size: 15px; font-weight: 600; }
+.mine-card:is(:focus-visible, :hover) .mine-action { text-decoration: underline; }
+
+@media (min-width: 900px) {
+  .mine { padding: var(--space-24); }
+}

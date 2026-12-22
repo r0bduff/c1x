@@ -1,6 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import type { Shopping, ShoppingLine } from '../api/models';
-import { STORES, ShoppingState, money, parseDollars, priceText, storeName } from './shopping-state';
+import { formatMoney } from '../core/format-money';
+import { STORES, ShoppingState, parseDollars, priceText, storeName } from './shopping-state';
 
 /**
  * The shopping list (EP-Plan-Page/CR-12): one table per group of the response's `shopping`, a store switch, prices the
@@ -15,7 +16,7 @@ import { STORES, ShoppingState, money, parseDollars, priceText, storeName } from
 export class ShoppingList {
   protected readonly state = inject(ShoppingState);
   protected readonly stores = STORES;
-  protected readonly money = money;
+  protected readonly formatMoney = formatMoney;
   protected readonly priceText = priceText;
   readonly shopping = input.required<Shopping>();
   /** The build fails: the tables give way to a line pointing at the size panel. */

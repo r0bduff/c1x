@@ -20,6 +20,20 @@ export function builtUp(text: string): BuiltUp | null {
   return m ? { before: m[1], gap: m[2] ?? '', numerator: m[3], denominator: m[4] } : null;
 }
 
+/** A number of inches as a tape measure reads it, to the nearest 1/16": the engine's InchFormatter, for the lengths it sends as numbers only. */
+export function inchText(inches: number): string {
+  let top = Math.round(inches * 16);
+  const whole = Math.floor(top / 16);
+  top %= 16;
+  let bottom = 16;
+  while (top && top % 2 === 0) {
+    top /= 2;
+    bottom /= 2;
+  }
+  const fraction = top ? `${top}/${bottom}` : '';
+  return `${[whole || '', fraction].filter(Boolean).join(' ') || '0'}"`;
+}
+
 /**
  * ST-07's one display step: draws an API length text with its fraction built up (`91½"`, `2⁵⁄₁₆"`), the same for every
  * denominator, in the text around it. Anything that isn't a length is shown as received.

@@ -1,3 +1,8 @@
+import type { Pivot, Slide } from '../api/models';
+
+/** What moving parts ride on (CR-17): a hinge-like pivot or a drawer-like slide, as the response gives them. */
+export type Move = Pivot | Slide;
+
 /**
  * 'hero': home page. Sways gently around the three-quarter front view; scrolling and dragging turn it a little, within a
  * limit that keeps the front in view (the sway resumes 3 s after a drag). No floor grid.
@@ -6,6 +11,7 @@
  * the 3D drawing surface is released straight after.
  */
 export type ViewerMode = 'hero' | 'drag' | 'still';
+export type ViewerPose = 'assembled' | 'exploded';
 export type ViewerPreset = 'iso' | 'front' | 'side' | 'top';
 
 /**

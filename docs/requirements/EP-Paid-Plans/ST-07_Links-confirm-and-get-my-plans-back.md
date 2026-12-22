@@ -58,4 +58,10 @@ This change is complete when an emailed link plus the right email joins the devi
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- Added hashed, non-expiring links for purchases and saved builds. Confirming a link joins the device to its person and replaces an existing join. A missing or unknown device key gets a replacement key on success.
+- Confirm uses a 100 ms minimum response time and a rolling hour of wrong tries stored with each link. PostgreSQL serializes concurrent tries on the same link. Confirm and check share a network limit. Recovery has separate network and normalized-email limits. Those request limits use fixed windows in the app process.
+- Recovery queues one ST-04 email with fresh links for unrefunded purchases and the ten most recently updated builds. Older links keep working. This story adds the shared builds table and `/me` readback required for recovery. ST-09 supplies the save and progress endpoints.
+- Added the full-refund operation for the ST-02 webhook to call, and support SQL for revoking an individual link and deleting a person. ST-08 supplies the pages.
+- Added the OpenAPI operations and regenerated the TypeScript schema.
+- `UnlockLinkTests` covers ST-07.AC1 through ST-07.AC8 with the real API, PostgreSQL and an SMTP test receiver. `UnlockApiTests.ST07_AC8_CheckAndConfirmShareOneNetworkLimit` also checks the shared network limit without Docker.
+- Wrong-email attempts now persist the attempt count and return the same no-match body as an unknown link (AC2 and AC3). The PostgreSQL schema test verifies the saved-build and link-attempt columns and their types.

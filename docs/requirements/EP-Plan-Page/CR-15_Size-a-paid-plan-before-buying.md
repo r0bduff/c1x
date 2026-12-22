@@ -45,3 +45,9 @@ This change is complete when, on UAT, a paid plan that isn't owned can be sized 
 
 ## Questions
 (none)
+
+## Implementation notes
+
+- Paid previews use the same plan-defined size controls as owned plans, including the existing warning fixes. The purchase note follows the controls. The existing configure and URL flow updates the model, the overall dimensions and the shopping list, and restores the selected size on reload.
+- The preview uses the engine's overall extent in the Dimensions summary and omits detailed drawing annotations. The 3D pop-up keeps the part name and withholds its measurements. The Build links, cut list and steps beyond the first two remain withheld.
+- Browser coverage uses the existing paid draft with recorded tote-wall responses. It covers the shared size controls and copy (CR15_AC1), the resized model, drawing, shopping list and reload (CR15_AC2), the preview restrictions at the new size (CR15_AC3), and the free tote wall (CR15_AC4). The same tests run on phone and desktop. No UAT deployment is part of this build step.

@@ -10,6 +10,17 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Plans: "Host=db;Port=5432;Database=plans;Username=plans;Password=${POSTGRES_PASSWORD}"
+      SITE_URL: "${SITE_URL:-}"   # emailed links start with it; unset, no link emails go out
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      MAIL_FROM: "${MAIL_FROM:-Cut Once <donotreply@cutonce.build>}"
+      # Live keys. Unset, checkout and the webhook answer 503.
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
+      TURNSTILE_SITE_KEY: "${TURNSTILE_SITE_KEY:-}"
+      TURNSTILE_SECRET_KEY: "${TURNSTILE_SECRET_KEY:-}"
     depends_on:
       db:
         condition: service_healthy

@@ -53,6 +53,16 @@ public class ToteWallGeneratorTests
             : expected;
     }
 
+    [Theory]
+    [MemberData(nameof(OkCases))]
+    public void ST06_AC5_ExplodeOffsetsDoNotChangeTheExtent(string caseId)
+    {
+        var result = Build(caseId);
+        var assembledParts = result.Parts.Select(part => part with { Explode = null }).ToArray();
+
+        Assert.Equal((result with { Parts = assembledParts }).Extent, result.Extent);
+    }
+
     // ---- ST-02.AC1 --------------------------------------------------------------------------------
 
     [Theory]
@@ -563,7 +573,7 @@ public class ToteWallGeneratorTests
         Assert.Equal("greenmade-27", tote.Stock);
         Assert.Equal(new ContainerHints(12.875m, 1.25m, 1m, 1.25m), tote.ContainerHints);
 
-        static (int, Appearance, AssembleStyle) Hints(Part p) => (p.Step, p.Appearance, p.Assemble);
+        static (int?, Appearance, AssembleStyle) Hints(Part p) => (p.Step, p.Appearance, p.Assemble);
     }
 
     [Fact]

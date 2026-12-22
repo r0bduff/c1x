@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Plans.Core.Engine;
 
 namespace Plans.Api.Contracts;
@@ -12,13 +13,23 @@ public sealed record PlanSummaryDto(
     string Category,
     string Summary,
     PlanArea Area,
-    int? Price,
+    PlanBuild Build,
     PlanSkill Skill,
     string SkillText,
     string Time,
     bool Released)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PriceCents { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PriceNowCents { get; init; }
+
     public static PlanSummaryDto From(PlanIdentity identity) => new(
         identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary,
-        identity.Area, identity.Price, identity.Skill, DisplayText.For(identity.Skill), identity.Time, identity.IsReleased);
+        identity.Area, identity.Build, identity.Skill, DisplayText.For(identity.Skill), identity.Time, identity.IsReleased)
+    {
+        PriceCents = identity.PriceCents,
+        PriceNowCents = identity.PriceNowCents,
+    };
 }

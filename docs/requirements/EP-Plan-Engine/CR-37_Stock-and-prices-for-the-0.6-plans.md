@@ -87,4 +87,23 @@ This change is complete when every stock id and hardware code the three plans' S
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built**
+- Migration `ZeroSixStock`: 11 stock rows and lengths, 14 hardware items, the `glazing` column on `lumber_stock` (default false), and `wall-screw`'s two searches and checked date. EF also scaffolded seven empty `UpdateData` calls for the old stock rows; they were removed by hand.
+- **The new prices are estimates from general knowledge. Nobody looked them up on a store page** (web search was not available in the build session), although their checked date reads 2026-12-21. The links are store searches, as in CR-25.
+- **No price is stored as 0 cents**, only on `foam-weatherstrip`. A NULL would have needed the column made nullable, and the previous release would fail to read it after a rollback (PE-D18). The API sends `priceEach: null`.
+- The shopping list shows a no-price line only for `foam-weatherstrip` listed in `ft`. Any other unpriced item, or the weatherstrip listed by the piece, still fails and is named.
+- Display names are plain ASCII (PE-D26): "26 in x 6 ft".
+- On the page, a no-price line shows "18 ft" and the store link; the price and total cells are empty.
+- The tote wall's recorded responses in `web/src/testing/fixtures/` were re-recorded: they only gain `"glazing": false`.
+
+**Previous image against the migrated database (PE-D18):** it ignores `glazing` and lists none of the new codes, so it runs as before. Its `wall-screw` links use the new search words.
+
+**Not done:** the database tests (`DockerFact`) did not run locally; CI runs them.
+
+**Tests**
+- AC1: `CR37_AC1_EveryNewSeedRowHasBothLinksAndAPrice`, `CR37_AC1_AFreshDatabaseHasEveryRow`
+- AC2: `CR37_AC2_A050DatabaseKeepsEveryRowExceptTheWallScrewsSearches`
+- AC3: `CR37_AC3_OnlyTheRoofPanelsAreGlazingAndTheSheetsHaveTheirRealSizes`
+- AC4: `CR37_AC4_TheToteWallsDefaultListAndTotalAreUnchanged`
+- AC5: `CR37_AC5_TheOpenApiDocumentDescribesGlazingFeetAndALineWithNoPrice`, plus the web build
+- AC6: `CR37_AC6_TheWeatherstripShowsTheFeetNeededWithLinksAndNoPrice`, `CR37_AC6_AnyOtherUnpricedItemFailsNamingIt`, and `CR37_AC6` in `web/e2e/shopping.spec.ts` (phone and desktop)

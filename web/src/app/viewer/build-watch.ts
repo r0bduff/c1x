@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import type { Axis, AssemblyStep, Part } from '../api/models';
+import { turnQuaternion } from './part-shapes';
 
 const AXES: Axis[] = ['x', 'y', 'z'];
 const UNIT: Record<Axis, THREE.Vector3> = {
@@ -41,10 +42,13 @@ export interface Placement {
 
 /** The step timeline, in seconds from the start of play. A step adds the parts whose own `step` is its number. */
 export function watchSteps(steps: AssemblyStep[], parts: Part[], total = steps.length): WatchStep[] {
+  const byId = new Map(parts.map((p) => [p.id, p]));
   let t = LEAD_SECONDS;
   return steps.map((s) => {
     const mine = parts.filter((p) => p.step === s.number);
-    const works = (s.worksOn ?? []).filter((id) => !mine.some((p) => p.id === id));
+    const works = (s.worksOn ?? []).filter((id) =>
+      byId.get(id)?.step != null && !mine.some((p) => p.id === id),
+    );
     const seconds = mine.length ? Math.min(STEP_BASE + PER_PART * mine.length, STEP_CAP) : works.length ? WORK_ONLY : NOTHING;
     const spread = seconds - STEP_BASE; // the parts leave the pile one after another across it
     const step: WatchStep = {
@@ -80,13 +84,7 @@ function laidFlat(part: Part): THREE.Quaternion {
     new THREE.Matrix4().set(rows[0].x, rows[0].y, rows[0].z, 0, rows[1].x, rows[1].y, rows[1].z, 0, rows[2].x, rows[2].y, rows[2].z, 0, 0, 0, 0, 1);
   if (matrix().determinant() < 0) rows[1].negate(); // a board turned over is the same board; a mirror isn't a rotation
   const q = new THREE.Quaternion().setFromRotationMatrix(matrix());
-  if (part.rotation) {
-    // part-shapes.ts turns the drawn shape about the thickness axis (Y the other way); cancel that turn.
-    const axis = along('thickness');
-    const theta = Math.atan2(part.rotation.rise, part.rotation.run);
-    const shape = new THREE.Quaternion().setFromAxisAngle(UNIT[axis], axis === 'y' ? -theta : theta);
-    q.multiply(shape.invert());
-  }
+  if (part.rotation) q.multiply(turnQuaternion(part).invert());
   return q;
 }
 

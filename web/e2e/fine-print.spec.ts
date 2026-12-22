@@ -1,6 +1,6 @@
 // EP-Site-Shell/CR-14: Privacy, Resend and Corrections, and what Legal and the footer show in production and in UAT,
 // at phone (375×812, touch) and desktop (1280×800). The recorded health answer is UAT; production is set per test.
-// Screenshots: test-results/shots/<size>-privacy.png, -resend.png, -resend-sent.png, -corrections.png.
+// Screenshots: test-results/shots/<size>-privacy.png and -corrections.png.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
@@ -76,54 +76,31 @@ for (const environment of ['UAT', 'Production'] as const) {
   }
 }
 
-test('CR14_AC5 production: /resend and /corrections are the 404 page, and the footer links to neither', async ({ page }) => {
+test('CR14_AC5 production: /corrections is the 404 page and the footer has no Corrections link', async ({ page }) => {
   await health(page, 'Production');
-  for (const path of ['/resend', '/corrections']) {
-    await page.goto(path);
-    await expect(page.locator('h1')).toHaveText('Measured twice. Still not here.');
-  }
+  await page.goto('/corrections');
+  await expect(page.locator('h1')).toHaveText('Measured twice. Still not here.');
   await expect(footerLegal(page).locator('a')).toHaveText(['Safety', 'Terms', 'Privacy']);
   await expect(footerLegal(page).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
-  await expect(page.locator('footer.site-footer a[href="/resend"], footer.site-footer a[href="/corrections"]')).toHaveCount(0);
+  await expect(page.locator('footer.site-footer a[href="/corrections"]')).toHaveCount(0);
 });
 
-test('CR14_AC5 UAT: the footer links to both draft pages, and they open', async ({ page }) => {
+test('CR14_AC5 UAT: the footer links to the Corrections draft and it opens', async ({ page }) => {
   await health(page, 'UAT');
   await page.goto('/privacy');
-  await expect(footerLegal(page).locator('a')).toHaveText(['Safety', 'Terms', 'Privacy', 'Resend my unlock link', 'Corrections']);
-  await footerLegal(page).getByRole('link', { name: 'Resend my unlock link' }).click();
-  await expect(page.locator('h1')).toHaveText('Resend my unlock link');
-  await expect(page).toHaveTitle('Resend my unlock link · Cut Once');
+  await expect(footerLegal(page).locator('a')).toHaveText(['Safety', 'Terms', 'Privacy', 'Corrections']);
   await footerLegal(page).getByRole('link', { name: 'Corrections' }).click();
   await expect(page.locator('h1')).toHaveText('Corrections');
   await expect(page).toHaveTitle('Corrections · Cut Once');
 });
 
-test('CR14_AC6 UAT: Send it again shows the confirmation and nothing leaves the page', async ({ page }, info) => {
+test('ST08 an empty or malformed address is not sent', async ({ page }) => {
   await health(page, 'UAT');
   await page.goto('/resend');
-  await expect(page.locator('h1')).toHaveText('Resend my unlock link');
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-resend.png`, fullPage: true });
-
-  const sent: string[] = [];
-  page.on('request', (request) => sent.push(`${request.method()} ${request.url()}`));
-  await page.getByLabel('Email you used at checkout').fill('buyer@example.com');
-  await page.getByRole('button', { name: 'Send it again' }).click();
-  const confirmation = page.getByRole('status');
-  await expect(confirmation).toHaveText(/^If that address bought a plan here, its unlock link is on the way\./);
-  await expect(page.getByLabel('Email you used at checkout')).toHaveCount(0);
-  expect(new URL(page.url()).pathname).toBe('/resend');
-  expect(sent).toEqual([]);
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-resend-sent.png`, fullPage: true });
-});
-
-test('CR14_AC6 UAT: an empty or malformed address is not sent', async ({ page }) => {
-  await health(page, 'UAT');
-  await page.goto('/resend');
-  await page.getByRole('button', { name: 'Send it again' }).click();
+  await page.getByRole('button', { name: 'Send me my link' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
-  await page.getByLabel('Email you used at checkout').fill('not-an-address');
-  await page.getByRole('button', { name: 'Send it again' }).click();
+  await page.getByLabel('Your email').fill('not-an-address');
+  await page.getByRole('button', { name: 'Send me my link' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
 });
 
@@ -170,7 +147,7 @@ test('CR14_AC8 /resend on a phone: the email field and button are as wide as the
   await health(page, 'UAT');
   await page.goto('/resend');
   const card = (await page.locator('section.card').boundingBox())!;
-  for (const control of [page.getByLabel('Email you used at checkout'), page.getByRole('button', { name: 'Send it again' })]) {
+  for (const control of [page.getByLabel('Your email'), page.getByRole('button', { name: 'Send me my link' })]) {
     const box = (await control.boundingBox())!;
     expect(card.width - box.width).toBeLessThan(2 * 24 + 2); // the card's padding, no more
   }

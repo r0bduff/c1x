@@ -35,6 +35,5 @@ public readonly record struct Vec3(decimal X, decimal Y, decimal Z)
 /// <summary>
 /// The two world axes of a part's face: the axes other than its thickness axis, in X → Y → Z
 /// order. <see cref="U"/> and <see cref="V"/> are the axes cuts are measured along (PE-D6).
-/// For a turned part they name the plane it is turned in (CR-A).
 /// </summary>
 public readonly record struct FaceAxes(Axis U, Axis V);

@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import type { paths } from './schema';
@@ -22,6 +22,35 @@ export class PlansApi {
   /** The latest version of every plan. */
   list(): Observable<OkBody<'/api/v1/plans', 'get'>> {
     return this.http.get<OkBody<'/api/v1/plans', 'get'>>('/api/v1/plans');
+  }
+
+  checkout(id: string, query: string): Observable<OkBody<'/api/v1/plans/{id}/checkout', 'post'>> {
+    const url = planUrl(id);
+    return url
+      ? this.http.post<OkBody<'/api/v1/plans/{id}/checkout', 'post'>>(`${url}/checkout`, { query })
+      : notAPlan(id);
+  }
+
+  claim(sessionId: string): Observable<HttpResponse<OkBody<'/api/v1/purchases/claim', 'post'>>> {
+    return this.http.post<OkBody<'/api/v1/purchases/claim', 'post'>>(
+      '/api/v1/purchases/claim', { sessionId }, { observe: 'response' },
+    );
+  }
+
+  me(): Observable<OkBody<'/api/v1/me', 'get'>> {
+    return this.http.get<OkBody<'/api/v1/me', 'get'>>('/api/v1/me');
+  }
+
+  checkUnlock(token: string): Observable<OkBody<'/api/v1/unlock/check', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/unlock/check', 'post'>>('/api/v1/unlock/check', { token });
+  }
+
+  confirmUnlock(token: string, email: string): Observable<OkBody<'/api/v1/unlock/confirm', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/unlock/confirm', 'post'>>('/api/v1/unlock/confirm', { token, email });
+  }
+
+  plansBack(email: string): Observable<string> {
+    return this.http.post('/api/v1/plans-back', { email }, { responseType: 'text' });
   }
 
   /** One plan: its identity, inputs, catalog options and showcase builds. */

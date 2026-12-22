@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { PlanCard } from '../../plans/plan-card';
 import type { PlanDetail } from '../../api/models';
 import { PlansService } from '../../core/plans.service';
 import { DraftSection } from '../../drafts/draft-section';
@@ -21,7 +22,7 @@ const MORE_PLANS = 3;
  */
 @Component({
   selector: 'app-plan-tail',
-  imports: [RouterLink, DraftSection, ShareLink],
+  imports: [RouterLink, DraftSection, ShareLink, PlanCard],
   templateUrl: './plan-tail.html',
   styleUrl: './plan-tail.css',
 })

@@ -23,6 +23,7 @@
           [class.gone]="drawing()"
           [parts]="shown()?.answer?.parts ?? []"
           [extent]="shown()?.answer?.extent ?? null"
+          [direction]="shown()?.answer?.defaultView ?? null"
           [failed]="!shown()"
           mode="hero"
           [paused]="paused()"
@@ -96,7 +97,7 @@
 
 <!-- 2. The sheet: everything after the opener. -->
 <div class="sheet">
-  <app-home-explainer [elevation]="elevation()" />
+  <app-home-explainer [elevation]="elevation()" [cuts]="cuts()" />
   <section id="projects" class="plans" aria-labelledby="plans-title">
     <div class="plans-head">
       <div class="section-head">

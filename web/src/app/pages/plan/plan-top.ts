@@ -1,5 +1,6 @@
 // What the top half of the plan page draws, worked out from the answers (EP-Plan-Page/CR-10). Nothing here names a plan.
 import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
+import { formatMoney } from '../../core/format-money';
 import { areaName } from '../../plans/areas';
 import { defaultText } from '../../settings/plan-settings';
 import { ASSEMBLY_SAMPLE, LETTERS_SAMPLE, type LetterRow } from '../../drafts/samples/assembly';
@@ -86,10 +87,12 @@ export function designQuery(answer: ConfigureResponse | null, detail: PlanDetail
 
 /** The kicker over a plan's name: what it costs and where it belongs. */
 export function kickerText(card: PlanSummary | undefined): string {
-  return card ? `${card.access === 'free' ? 'Free plan' : `$${card.price}`} · ${areaName(card.area)}` : '';
+  if (!card) return '';
+  const price = card.priceNowCents == null ? 'Free plan' : formatMoney(card.priceNowCents);
+  return `${price} · ${areaName(card.area)}`;
 }
 
-/** The build page is live for this answer: it has captioned steps (uncaptioned ones aren't drawn, ST-02.AC8) and a board layout (EP-Builds-and-Guide ST-01 req 1). */
+/** The build page is live for this answer: it has captioned steps (uncaptioned ones aren't drawn, ST-02.AC8) and a board or sheet layout (EP-Builds-and-Guide ST-01 req 1, ST-11 req 5). */
 export function buildLive(result: ConfigureResponse | null): boolean {
-  return !!result && result.steps.some((s) => !!s.caption) && result.boardLayout.length > 0;
+  return !!result && result.steps.some((s) => !!s.caption) && !!(result.boardLayout?.length || result.sheetLayout?.length);
 }

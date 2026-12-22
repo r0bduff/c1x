@@ -14,7 +14,7 @@ for (const [name, path] of [
     // Home adds its viewer only after the API answers.
     await page.locator('app-parts-viewer canvas').first().waitFor();
     // The model only loads once it's near the screen: scroll to it, let it draw, scroll back.
-    for (const canvas of await page.locator('app-parts-viewer canvas').all()) {
+    for (const canvas of await page.locator('app-parts-viewer canvas:visible').all()) {
       await canvas.scrollIntoViewIfNeeded();
       await page.waitForTimeout(1000);
       await page.evaluate(() => scrollTo(0, 0));
@@ -30,7 +30,7 @@ for (const [name, path] of [
 test('screenshot tote-wall change', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, not mid-animation
   await page.goto('/tote-wall');
-  const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+  const canvas = page.locator('section.model canvas[data-ready]');
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(canvas).toBeVisible();
   await page.waitForTimeout(1000);
@@ -48,12 +48,12 @@ for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']
   test(`screenshot tote-wall dimensions ${name}`, async ({ page }, info) => {
     await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, still
     await page.goto('/tote-wall');
-    const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+    const canvas = page.locator('section.model canvas[data-ready]');
     await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
     await expect(canvas).toBeVisible();
     await showView(page, button);
     await page.waitForTimeout(1000);
-    await page.locator('app-parts-viewer').screenshot({
+    await page.locator('section.model app-parts-viewer').screenshot({
       path: `test-results/shots/${info.project.name}-tote-wall-dimensions-${name}.png`,
     });
   });
@@ -62,7 +62,7 @@ for (const [name, button] of [['3d', '3D'], ['front', 'Front'], ['side', 'Side']
 // ST-10: a tote tapped out of the rack, with its pop-up.
 test('ST10_AC6 screenshot tote-wall tote out', async ({ page, isMobile }, info) => {
   await page.goto('/tote-wall');
-  const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+  const canvas = page.locator('section.model canvas[data-ready]');
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(canvas).toBeVisible();
   await showView(page, 'Front'); // stops the spin
@@ -74,7 +74,7 @@ test('ST10_AC6 screenshot tote-wall tote out', async ({ page, isMobile }, info) 
   else await page.mouse.click(box.x + x, box.y + y);
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.waitForTimeout(1000); // the slide
-  await page.locator('app-parts-viewer').screenshot({
+  await page.locator('section.model app-parts-viewer').screenshot({
     path: `test-results/shots/${info.project.name}-tote-wall-tote-out.png`,
   });
 });

@@ -1,0 +1,225 @@
+{
+  "plan": {
+    "id": "test-shelf",
+    "version": 1
+  },
+  "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
+  "inputs": {},
+  "inputText": {},
+  "notices": [],
+  "validation": [],
+  "checks": [],
+  "reference": {
+    "totes": {},
+    "stock": {
+      "2x4": {
+        "id": "2x4",
+        "displayName": "2x4 (kiln-dried stud)",
+        "actualThickness": 1.5,
+        "actualWidth": 3.5,
+        "treated": false,
+        "lengthsAvailable": [
+          96,
+          120,
+          144,
+          192
+        ],
+        "kind": "board",
+        "glazing": false
+      }
+    },
+    "choices": {}
+  },
+  "parts": [
+    {
+      "id": "PE-GC-62",
+      "partNumber": "PE-GC-62",
+      "name": "PE-GC-62",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 48,
+      "width": 3.5,
+      "thickness": 0.75,
+      "min": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": {
+        "run": 4,
+        "rise": 3,
+        "about": "length"
+      },
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 48,
+        "y": 2.700,
+        "z": 3.250
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "48\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3/4\u0022"
+    },
+    {
+      "id": "PE-GC-63",
+      "partNumber": "PE-GC-63",
+      "name": "PE-GC-63",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 30,
+      "width": 1.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 50,
+        "y": 0,
+        "z": 0
+      },
+      "orientation": {
+        "x": "width",
+        "y": "thickness",
+        "z": "length"
+      },
+      "rotation": {
+        "run": 4,
+        "rise": 3,
+        "about": "width"
+      },
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "grow",
+      "shape": "box",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 1.5,
+        "y": 19.20,
+        "z": 24.90
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    }
+  ],
+  "hardware": [],
+  "steps": [
+    {
+      "number": 1,
+      "titleKey": "place",
+      "title": "Place parts",
+      "partNumbers": [
+        "PE-GC-62",
+        "PE-GC-63"
+      ],
+      "hardwareCodes": [],
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    }
+  ],
+  "summary": [],
+  "extent": {
+    "min": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 51.5,
+      "y": 19.20,
+      "z": 24.90
+    },
+    "widthText": "51 1/2\u0022",
+    "heightText": "19 3/16\u0022",
+    "depthText": "24 7/8\u0022"
+  },
+  "boardLayout": [
+    {
+      "stock": "2x4",
+      "boardLength": 96,
+      "boardCount": 1,
+      "boards": [
+        {
+          "pieces": [
+            {
+              "partNumber": "PE-GC-62",
+              "length": 48,
+              "parts": 1
+            },
+            {
+              "partNumber": "PE-GC-63",
+              "length": 30,
+              "parts": 1
+            }
+          ],
+          "leftover": 17.875
+        }
+      ]
+    }
+  ],
+  "buyList": [
+    {
+      "stock": "2x4",
+      "kind": "board",
+      "length": 96,
+      "count": 1
+    }
+  ],
+  "shopping": {
+    "groups": [
+      {
+        "key": "materials",
+        "title": "Lumber and hardware",
+        "note": null,
+        "lines": [
+          {
+            "id": "2x4@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 1,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "estimate": 480,
+    "affiliate": false
+  },
+  "pivots": [],
+  "slides": []
+}
