@@ -63,7 +63,7 @@ public class PlanPricingApiTests
             Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
         };
         using var client = app.CreateClient();
-        var listed = Assert.Single((await client.GetJson(ListUrl)).EnumerateArray());
+        var listed = Assert.Single((await client.GetJson(ListUrl)).EnumerateArray(), p => p.Str("id") == "tote-wall");
         var detail = await client.GetJson(ListUrl + "/tote-wall");
 
         foreach (var response in new[] { listed, detail })

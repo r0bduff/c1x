@@ -26,19 +26,17 @@ public class UnreleasedPlansApiTests
     }
 
     [Fact]
-    public async Task CR20_AC1_TheLiveListHoldsOnlyTheToteWallAsReleased()
+    public async Task CR20_AC1_TheLiveListHoldsOnlyReleasedPlans()
     {
         using var app = Real();
-        var plans = await app.CreateClient().GetJson("/api/v1/plans");
+        var plans = (await app.CreateClient().GetJson("/api/v1/plans")).EnumerateArray().ToList();
 
-        var plan = Assert.Single(plans.EnumerateArray());
-        Assert.Equal("tote-wall", plan.Str("id"));
-        Assert.True(plan.GetProperty("released").GetBoolean());
+        Assert.Equal(["tote-wall", "file-cabinet-workbench"], plans.Select(p => p.Str("id")));
+        Assert.All(plans, plan => Assert.True(plan.GetProperty("released").GetBoolean()));
     }
 
     [Theory]
     [InlineData("drill-battery-wall")]
-    [InlineData("file-cabinet-workbench")]
     public async Task CR20_AC2_AnAnnouncedPlanAnswersExactlyLikeAnUnknownIdOnTheLiveSettings(string id)
     {
         using var app = Real();
@@ -91,7 +89,6 @@ public class UnreleasedPlansApiTests
 
     [Theory]
     [InlineData("drill-battery-wall")]
-    [InlineData("file-cabinet-workbench")]
     public async Task CR20_AC5_AnnouncedPlansStayOffEvenWhenUnreleasedPlansAreShown(string id)
     {
         using var app = Real(showUnreleased: true);
@@ -122,7 +119,7 @@ public class UnreleasedPlansApiTests
         Assert.Equal(configureA.ToString(), configureB.ToString());
         Assert.Equal((await a.GetJson("/api/v1/plans")).ToString(), (await b.GetJson("/api/v1/plans")).ToString());
         Assert.True(detailB.GetProperty("released").GetBoolean());
-        Assert.True(Assert.Single((await b.GetJson("/api/v1/plans")).EnumerateArray()).GetProperty("released").GetBoolean());
+        Assert.All((await b.GetJson("/api/v1/plans")).EnumerateArray(), plan => Assert.True(plan.GetProperty("released").GetBoolean()));
     }
 
     [Fact]
