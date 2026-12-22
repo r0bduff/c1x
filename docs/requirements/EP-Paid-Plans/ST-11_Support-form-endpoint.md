@@ -51,4 +51,9 @@ This change is complete when a form post with a valid spam check sends one email
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- Added the support submission and public configuration endpoints. The submission checks Turnstile with the visitor address already used by the API, then queues a plain-text message with Reply-To through the existing sender after the 202 response. The form does not write to the database.
+- Refund requests resolve the plan name from the plans the site serves. The rate limit uses a one-hour fixed window per address, like the API's other rate limits. Siteverify has a five-second timeout and rejects submissions when it cannot verify the token.
+- Added both Turnstile settings to the live and UAT Compose files and regenerated the OpenAPI document and TypeScript types.
+- ST-11.AC1 is covered by `ST11_AC1_VerifiedPostSendsOnePlainTextEmailWithReplyTo` for both topics. ST-11.AC2 is covered by `ST11_AC2_FailedOrMissingSpamCheckSendsNothing`. ST-11.AC3 is covered by `ST11_AC3_RefundRequiresAPaidPlan`. ST-11.AC4 is covered by `ST11_AC4_TheSixthPostFromOneAddressIsRateLimited`.
+- PR #431 was sent back after the CR-18 phone screenshot captured the old camera view. The 3D and side snapshot checks wait for the viewer to draw the requested angle before comparing the images.
+- The live Turnstile widget and UAT Mailpit delivery are pending deployment and the Support page wiring in ST-05.
