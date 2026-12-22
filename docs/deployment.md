@@ -24,6 +24,16 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 
 **Live, Robert.** Add Resend's SPF, DKIM and DMARC records in Cloudflare for `cutonce.build`. Set `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587` and `SMTP_USER=resend` in the live environment. Put the live Resend SMTP key in `SMTP_PASSWORD`. Disable provider open and click tracking so the emails keep their original links and contain no tracking pixels.
 
+## Payments (Stripe)
+
+- `STRIPE_SECRET_KEY`: the API key. Test-mode key on UAT, live key in production. Unset, checkout answers 503 and the health check still passes.
+- `STRIPE_WEBHOOK_SECRET`: the signing secret of that environment's webhook endpoint. Unset, the webhook answers 503 and records nothing.
+- `SITE_URL`: where checkout sends the buyer back and what emailed links start with. Unset, checkout answers 503.
+
+In the Stripe dashboard, each environment's webhook endpoint is `<SITE_URL>/api/v1/stripe/webhook`, listening for `checkout.session.completed` and `charge.refunded`. Set the webhook secret before (or with) the secret key: with only the key, buyers can pay and nothing is recorded until the secret is in and Stripe retries.
+
+**UAT, homelab agent.** Add a Cloudflare Access application for the path `c1x-uat.duffhome.net/api/v1/stripe/webhook` with a Bypass policy, so Stripe can reach it. Bypass that one path only; the app only accepts POST there and checks Stripe's signature.
+
 ## Recovering plans and supporting a buyer
 
 Set `SITE_URL` to the public origin for each environment. Recovery emails use it to build links, so the UAT origin belongs in the UAT configuration and the live origin belongs in production.

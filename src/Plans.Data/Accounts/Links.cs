@@ -59,16 +59,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         {
             link.WrongAttemptTimes = [];
             link.LockedUntil = null;
-            var device = await Devices.FindAsync(db, deviceKey);
-            if (device is null)
-                newKey = Devices.Add(db, person.Id);
-            else
-            {
-                device.PersonId = person.Id;
-                device.LastSeenAt = now;
-                // Persist the join even when the requested person matched the value we originally read.
-                db.Entry(device).Property(d => d.PersonId).IsModified = true;
-            }
+            newKey = await Devices.JoinAsync(db, person.Id, deviceKey, now);
         }
         else
         {
@@ -141,7 +132,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         link.RevokedAt is null && (link.PurchaseId is null ||
             await db.Purchases.AnyAsync(p => p.Id == link.PurchaseId && p.RefundedAt == null));
 
-    private static Uri Add(PlansDbContext db, long personId, Uri siteUrl, long? purchaseId = null, string? buildId = null)
+    internal static Uri Add(PlansDbContext db, long personId, Uri siteUrl, long? purchaseId = null, string? buildId = null)
     {
         var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         var url = new Uri(siteUrl, $"/unlock/{token}");

@@ -85,6 +85,21 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
         return key;
     }
 
+    /// <summary>
+    /// Joins this key's device to the person, or adds a new one and returns its key (PA-D17). The caller saves.
+    /// </summary>
+    internal static async Task<string?> JoinAsync(PlansDbContext db, long personId, string? key, DateTimeOffset now)
+    {
+        if (await FindAsync(db, key) is not { } device)
+            return Add(db, personId);
+
+        device.PersonId = personId;
+        device.LastSeenAt = now;
+        // Persist the join even when the requested person matched the value we originally read.
+        db.Entry(device).Property(d => d.PersonId).IsModified = true;
+        return null;
+    }
+
     internal static Task<Device?> FindAsync(PlansDbContext db, string? key)
     {
         if (key is null || key.Length != KeyLength)

@@ -1,0 +1,66 @@
+using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace Plans.Data.Accounts;
+
+/// <summary>Records paid checkouts and joins the paying device to the buyer (EP-Paid-Plans/ST-02).</summary>
+public sealed class Purchases(IDbContextFactory<PlansDbContext> contexts, TimeProvider clock)
+{
+    /// <summary>Crockford base32, which already leaves out I, L, O and U (PA-D11).</summary>
+    private const string OrderAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+    public async Task<Purchase?> FindAsync(string stripeSessionId)
+    {
+        await using var db = await contexts.CreateDbContextAsync();
+        return await db.Purchases.AsNoTracking().SingleOrDefaultAsync(p => p.StripeSessionId == stripeSessionId);
+    }
+
+    /// <summary>
+    /// Saves the purchase and its emailed link together, so a failure leaves neither and Stripe's retry starts clean.
+    /// Null when the session is already recorded.
+    /// </summary>
+    public async Task<(Purchase Purchase, Uri Link)?> RecordAsync(
+        Person person, string stripeSessionId, string planId, string email, int amountCents, string currency, Uri siteUrl)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            if (await FindAsync(stripeSessionId) is not null)
+                return null;
+
+            await using var db = await contexts.CreateDbContextAsync();
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            var purchase = new Purchase
+            {
+                OrderNumber = "C1X-" + RandomNumberGenerator.GetString(OrderAlphabet, 6), PersonId = person.Id,
+                PlanId = planId, Email = email, AmountCents = amountCents, Currency = currency,
+                StripeSessionId = stripeSessionId, CreatedAt = clock.GetUtcNow(),
+            };
+            db.Purchases.Add(purchase);
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            // Another delivery of the same event, or an order number already used: look again.
+            catch (DbUpdateException e) when (attempt < 5
+                && e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                continue;
+            }
+
+            var link = Links.Add(db, person.Id, siteUrl, purchaseId: purchase.Id);
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return (purchase, link);
+        }
+    }
+
+    /// <summary>Joins the device (a new one when the key is unknown) to the buyer; returns the key only if new.</summary>
+    public async Task<string?> JoinDeviceAsync(long personId, string? deviceKey)
+    {
+        await using var db = await contexts.CreateDbContextAsync();
+        var newKey = await Devices.JoinAsync(db, personId, deviceKey, clock.GetUtcNow());
+        await db.SaveChangesAsync();
+        return newKey;
+    }
+}

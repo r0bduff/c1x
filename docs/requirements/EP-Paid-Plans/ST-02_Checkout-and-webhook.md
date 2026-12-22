@@ -55,4 +55,20 @@ This change is complete when a paid plan's checkout returns a Stripe hosted chec
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** the three endpoints (`PaymentsController`), Stripe over its REST API (`Payments/StripeApi`, API version `2025-03-31.basil`, no SDK package), `Purchases` in Plans.Data, and the settings in both compose files and `docs/deployment.md`.
+
+**For Robert to confirm (Req 1):** tax code `txcd_10503000` (digital documents, downloadable, permanent rights). The other fit is `txcd_10302000` (digital books, which Stripe's list says includes repair manuals).
+
+**Decisions the story left open:**
+- Stripe's docs matched Req 1 on 2026-12-22. They don't mention promotion codes with Managed Payments, and no test-mode call was made, so that assumption is still unconfirmed. Verified-when 1 to 3 are still to be run on UAT.
+- The purchase and its emailed link are saved together, so a failed delivery leaves neither and Stripe's retry sends the email.
+- A charge doesn't name its session, so a full refund asks Stripe for the session by payment intent. A refund that arrives before the paid event answers 503 so Stripe sends it again.
+- Claim answers 202 when Stripe has a recent, unexpired session of ours with that id and no purchase is recorded yet, or when Stripe doesn't answer.
+- Checkout also answers 503 without `SITE_URL`, 502 when Stripe refuses, and 400 for a query over 500 characters (Stripe's metadata limit) or with characters an address query can't hold. A `session_id` left in the query is dropped.
+- The webhook is left out of the OpenAPI document.
+
+**Not done (the story says only `paid` events count):** a checkout that completes as `no_payment_required` (a 100% promotion code) or pays by a delayed method records no purchase. Don't make a 100% code until that is covered.
+
+**For ST-03:** the return address carries `session_id`, which opens the plan on any browser for 24 hours. Remove it from the address bar (and keep it out of the stats tag) once claimed.
+
+**Tests:** `CheckoutApiTests` (no database): AC1, AC2, AC3, AC7 (404), Req 2 and 5. `CheckoutTests` (PostgreSQL, run in CI because Docker isn't on the build machine): AC4, AC5 (and AC7's 409), AC6, Req 7.

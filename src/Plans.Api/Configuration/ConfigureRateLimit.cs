@@ -36,6 +36,10 @@ public static class ConfigureRateLimit
     public const string UnlockPolicy = "unlock";
     public const string PlansBackPolicy = "plans-back";
 
+    /// <summary>10 and 30 a minute per network address (EP-Paid-Plans/ST-02 Req 2, 4).</summary>
+    public const string CheckoutPolicy = "checkout";
+    public const string ClaimPolicy = "claim";
+
     /// <summary>Set by Cloudflare to the visitor's IP; the tunnel is the only way in (CLAUDE.md §4.11).</summary>
     public const string ClientIpHeader = "CF-Connecting-IP";
 
@@ -64,7 +68,9 @@ public static class ConfigureRateLimit
             });
             limiter.AddPolicy(UnlockPolicy, http => FixedWindow(ClientKey(http), 20, TimeSpan.FromHours(1)));
             limiter.AddPolicy(PlansBackPolicy, http => FixedWindow(ClientKey(http), 3, TimeSpan.FromMinutes(1)));
-            limiter.AddPolicy(MePolicy, http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
+            limiter.AddPolicy(CheckoutPolicy, http => FixedWindow(ClientKey(http), 10, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(ClaimPolicy, http => FixedWindow(ClientKey(http), 30, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(MePolicy,http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 60,
                 Window = TimeSpan.FromMinutes(1),
@@ -120,9 +126,9 @@ public static class ConfigureRateLimit
             {
                 Status = StatusCodes.Status429TooManyRequests,
                 Title = "Too many requests",
-                Detail = http.Request.Path.StartsWithSegments("/api/v1/me")
-                    ? "Too many requests from this address. Wait a moment and try again."
-                    : "Too many configure calls from this address. Wait a moment and try again.",
+                Detail = http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Policy
+                    ? "Too many configure calls from this address. Wait a moment and try again."
+                    : "Too many requests from this address. Wait a moment and try again.",
             },
         });
     }

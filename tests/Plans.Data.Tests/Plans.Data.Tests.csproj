@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="..\Plans.Api.Tests\Infrastructure\FakeStripe.cs" Link="Infrastructure\FakeStripe.cs" />
     <Compile Include="..\Plans.Api.Tests\Infrastructure\TestSmtpServer.cs" Link="Infrastructure\TestSmtpServer.cs" />
   </ItemGroup>
 
