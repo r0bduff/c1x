@@ -834,6 +834,9 @@
           },
           {
             "$ref": "#/components/schemas/CutDtoClipDto"
+          },
+          {
+            "$ref": "#/components/schemas/CutDtoBevelDto"
           }
         ],
         "discriminator": {
@@ -841,7 +844,43 @@
           "mapping": {
             "hole": "#/components/schemas/CutDtoHoleDto",
             "slot": "#/components/schemas/CutDtoSlotDto",
-            "clip": "#/components/schemas/CutDtoClipDto"
+            "clip": "#/components/schemas/CutDtoClipDto",
+            "bevel": "#/components/schemas/CutDtoBevelDto"
+          }
+        }
+      },
+      "CutDtoBevelDto": {
+        "required": [
+          "edge",
+          "rise",
+          "run",
+          "longFace",
+          "angleText",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "bevel"
+            ],
+            "type": "string"
+          },
+          "edge": {
+            "$ref": "#/components/schemas/SlotEdge"
+          },
+          "rise": {
+            "type": "number",
+            "format": "double"
+          },
+          "run": {
+            "type": "number",
+            "format": "double"
+          },
+          "longFace": {
+            "$ref": "#/components/schemas/LongFace"
+          },
+          "angleText": {
+            "type": "string"
           }
         }
       },
@@ -850,6 +889,7 @@
           "corner",
           "du",
           "dv",
+          "angleText",
           "kind"
         ],
         "properties": {
@@ -869,6 +909,9 @@
           "dv": {
             "type": "number",
             "format": "double"
+          },
+          "angleText": {
+            "type": "string"
           }
         }
       },
@@ -1488,6 +1531,13 @@
           "clamped",
           "invalid",
           "ignored"
+        ],
+        "type": "string"
+      },
+      "LongFace": {
+        "enum": [
+          "front",
+          "back"
         ],
         "type": "string"
       },

@@ -72,7 +72,7 @@ const configured: ConfigureResponse = {
       min: { x: 0, y: 0, z: 0 },
       orientation: { x: 'length', y: 'width', z: 'thickness' },
       rotation: { run: 4, rise: 3 },
-      cuts: [{ kind: 'clip', corner: 'u-min-v-max', du: 2, dv: 1.5 }],
+      cuts: [{ kind: 'clip', corner: 'u-min-v-max', du: 2, dv: 1.5, angleText: '53.1°' }],
       appearance: 'lumber-treated',
       assemble: 'slide-in',
       step: 1,

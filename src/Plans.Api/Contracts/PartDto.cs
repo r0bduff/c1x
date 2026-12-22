@@ -40,7 +40,7 @@ public sealed record PartDto
     /// <summary>An optional turn about one of the part's own axes.</summary>
     public required RotationDto? Rotation { get; init; }
 
-    /// <summary>Holes, slots and clipped corners in the blank, placed on its face in (u, v).</summary>
+    /// <summary>Holes, slots, clipped corners and bevels in the blank, placed on its face in (u, v).</summary>
     public required IReadOnlyList<CutDto> Cuts { get; init; }
 
     public required Appearance Appearance { get; init; }
@@ -90,7 +90,7 @@ public sealed record PartDto
         Min = Vec3Dto.From(part.Min),
         Orientation = new(part.Orientation.X, part.Orientation.Y, part.Orientation.Z),
         Rotation = part.Rotation is { } rotation ? new(rotation.Run, rotation.Rise, rotation.About) : null,
-        Cuts = [.. part.Cuts.Select(CutDto.From)],
+        Cuts = [.. part.Cuts.Select(cut => CutDto.From(part, cut))],
         Appearance = part.Appearance,
         Assemble = part.Assemble,
         Step = part.Step,
@@ -129,19 +129,21 @@ public sealed record ContainerHintsDto(decimal LipHeight, decimal Rim, decimal B
 
 /// <summary>
 /// A cut in a part's blank (PE-D6). A polymorphic type: <c>kind</c> says which (<c>hole</c>,
-/// <c>slot</c>, <c>clip</c>), so a generated client gets a union it can switch on.
+/// <c>slot</c>, <c>clip</c>, <c>bevel</c>), so a generated client gets a union it can switch on.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(HoleDto), "hole")]
 [JsonDerivedType(typeof(SlotDto), "slot")]
 [JsonDerivedType(typeof(ClipDto), "clip")]
+[JsonDerivedType(typeof(BevelDto), "bevel")]
 public abstract record CutDto
 {
-    public static CutDto From(Cut cut) => cut switch
+    public static CutDto From(Part part, Cut cut) => cut switch
     {
         Hole hole => new HoleDto(hole.U, hole.V, hole.Diameter),
         Slot slot => new SlotDto(slot.Edge, slot.Center, slot.Width, slot.Length),
-        Clip clip => new ClipDto(clip.Corner, clip.DU, clip.DV),
+        Clip clip => new ClipDto(clip.Corner, clip.DU, clip.DV, CutNotes.AngleText(part, clip)),
+        Bevel bevel => new BevelDto(bevel.Edge, bevel.Slope.Rise, bevel.Slope.Run, bevel.LongFace, CutNotes.AngleText(bevel)),
         _ => throw new NotSupportedException($"Cut type {cut.GetType().Name} has no API shape."),
     };
 }
@@ -152,5 +154,14 @@ public sealed record HoleDto(decimal U, decimal V, decimal Diameter) : CutDto;
 /// <summary>A U-slot opening from <c>edge</c>, its centre line at <c>center</c> along that edge.</summary>
 public sealed record SlotDto(SlotEdge Edge, decimal Center, decimal Width, decimal Length) : CutDto;
 
-/// <summary>A triangular corner cut: <c>du</c> along u and <c>dv</c> along v from <c>corner</c>.</summary>
-public sealed record ClipDto(ClipCorner Corner, decimal DU, decimal DV) : CutDto;
+/// <summary>
+/// A triangular corner cut: <c>du</c> along u and <c>dv</c> along v from <c>corner</c>.
+/// <c>angleText</c> is its angle off a square cut across the board, e.g. <c>22.5°</c>.
+/// </summary>
+public sealed record ClipDto(ClipCorner Corner, decimal DU, decimal DV, string AngleText) : CutDto;
+
+/// <summary>
+/// A wedge off along the whole of <c>edge</c>: the blade tilted <c>rise</c> over <c>run</c> off square,
+/// the long point kept on <c>longFace</c>. <c>angleText</c> is the tilt, e.g. <c>45°</c>.
+/// </summary>
+public sealed record BevelDto(SlotEdge Edge, decimal Rise, decimal Run, LongFace LongFace, string AngleText) : CutDto;
