@@ -64,7 +64,7 @@ flowchart TD
 | Column | Meaning | Who moves it there |
 |---|---|---|
 | Backlog | Captured, not in an approved requirements PR (follow-ups) | `rules.md` Follow-ups, `defect` when Robert says not yet |
-| Ready | Approved and marked for a release | `plan` / `create-story` / `defect` on Robert's yes to the requirements PR |
+| Ready | Approved and marked for a release | `plan` / `create-story` / `defect` on Robert's approval or yes on the requirements PR |
 | In progress | An agent is building it | `build` (claim) |
 | In review | PR open into the release branch | `build` |
 | In UAT | Merged and deployed to UAT as an rc | CR-06's deploy workflow (`review` until CR-06 ships) |

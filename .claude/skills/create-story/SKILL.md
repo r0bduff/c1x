@@ -67,7 +67,7 @@ invent golden-case values; if one is needed and Robert hasn't given it, add it t
 
 Unless `--no-pr`: run `update-requirements` with the new file (and the epic's `epic.md` story list
 row). It opens one PR into the open release (or `main`) without merging. Show Robert the PR link and
-the card fields, and ask one question: **"Approve this?"** His yes to the PR is the approval to
+the card fields, and ask one question: **"Approve this?"** His approval or yes on the PR is the approval to
 build (Robert, 2026-12-22). He may edit. **Nothing goes on the board before he says yes.**
 
 ### 5. Land the file
@@ -101,5 +101,5 @@ Steps you must do
 - Never edit a requirement file on `main` or a release branch; files land only through
   `update-requirements` (a hook enforces this).
 - Never put code names in the Intent or Definition of done.
-- Never file a card before Robert's yes to its requirements PR; once he says yes, file it Ready in
+- Never file a card before Robert's approval or yes on its requirements PR; once he gives it, file it Ready in
   its release without asking again.

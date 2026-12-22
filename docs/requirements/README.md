@@ -55,7 +55,7 @@ Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` =
 | Column | Meaning | Who moves it there |
 |---|---|---|
 | Backlog | Captured (a follow-up, an idea), not yet in an approved requirements PR. | requirements Claude |
-| Ready | Approved and marked for a release; an agent may start once nothing blocks it. Robert approves a story by approving its requirements PR; its card is then filed straight to Ready in its planned release (Robert, 2026-12-22). | requirements Claude, on Robert's yes to the requirements PR |
+| Ready | Approved and marked for a release; an agent may start once nothing blocks it. Robert's approval or yes on a requirements PR is the approval, so its cards go straight to Ready in their planned release (Robert, 2026-12-22). | requirements Claude, on Robert's approval or yes on the requirements PR |
 | In Progress | An agent is building it on a story branch. | build agent |
 | In Review | PR open into the release branch; a fresh agent reviews it and merges it (Robert, 2026-12-07). | build agent |
 | In UAT | Merged into the release branch and deployed to UAT as an rc. | the deploy workflow (CR-06); the review agent until CR-06 ships |

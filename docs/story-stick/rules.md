@@ -64,7 +64,7 @@ is **not run**. A check with no command in config is **not configured**.
 Agents never:
 - merge into `main`, tag a release, or touch production or the homelab VM,
 - review their own work (review runs in a separate session from build),
-- move a card to Backlog, or to Ready unless Robert said yes to its requirements PR (Robert, 2026-12-22),
+- move a card to Backlog, or to Ready unless Robert approved or said yes to its requirements PR (Robert, 2026-12-22),
 - move cards to In UAT or Done once CR-06 is live (`.github/board.json` exists): its workflows do,
 - set a REL record's status or sign-off without Robert's yes,
 - delete branches, issues or data Robert did not ask to delete,

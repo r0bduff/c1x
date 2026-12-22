@@ -48,7 +48,7 @@ docs/requirements/
 
 ### Per-story workflow
 1. **Context + discussion** — Robert provides context; we discuss against the design artifacts.
-2. **Write the story** — acceptance criteria, golden cases, decisions logged, opened as a requirements PR into the open release. Robert approves by saying yes to that PR; it merges and the card is filed straight to Ready in its planned release (Robert, 2026-12-22). Every card carries a release.
+2. **Write the story** — acceptance criteria, golden cases, decisions logged, opened as a requirements PR into the open release. Robert's approval or yes on that PR is the approval: it merges and its cards go straight to Ready in their planned release (Robert, 2026-12-22). Every card carries a release.
 3. **Build** — the tagged agent claims the card, builds on a branch off the release branch and opens a PR into it (In Review).
 4. **Review** — a fresh agent checks the PR against the ACs; CI green, golden-case tests pass. Story Stick (`docs/story-stick/`) runs build and review as a loop.
 5. **Merge and test** — the review agent merges into the release branch (Robert, 2026-12-07); it deploys to UAT (In UAT). Robert tests there. When the release is right, it merges to `main` (Done).
