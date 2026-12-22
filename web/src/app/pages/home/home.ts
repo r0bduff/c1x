@@ -101,6 +101,11 @@ export class Home {
     const view = views.find((v) => v.direction === 'front') ?? views[0];
     return view ? { view, answer: setup.first } : null;
   });
+  /** FIG_02 (EP-Builds-and-Guide/ST-11): the default build, whatever the handle shows. */
+  protected readonly cuts = computed(() => {
+    const setup = this.setup();
+    return setup === undefined ? undefined : (setup?.first ?? null);
+  });
   /** FIG_01 (ST-05): the build on screen drawn in the plan's front view. Undefined while loading, null if it can't be drawn (MV-D5). */
   protected readonly elevation = computed((): Elevation | null | undefined => {
     const setup = this.setup();

@@ -461,7 +461,8 @@ describe('Home opener', () => {
       load(plans, 'fails');
       expect(fig1().textContent).toContain('The drawing is taking a break.');
       expect(fig1().querySelector('svg')).toBeNull();
-      expect(fig2().querySelector('svg')).not.toBeNull();
+      // FIG_02 is drawn from the default build too (EP-Builds-and-Guide/ST-11), so it says the same.
+      expect(fig2().textContent).toContain('The drawing is taking a break.');
       expect(section().querySelectorAll('dl .row').length).toBe(10);
     });
 
@@ -492,6 +493,12 @@ describe('Home opener', () => {
       expect(el.querySelector('.half.plan a')!.getAttribute('href')).toBe('/plans');
       expect(fig2().querySelector('figcaption')!.textContent).toBe('FIG_02 · cutting diagram · red dashes are your cuts');
       expect(fig2().querySelector('svg')!.getAttribute('aria-label')).toContain('Cutting diagram');
+    });
+
+    it('ST11_AC3 FIG_02 draws the default build\'s boards from the response', () => {
+      load();
+      expect(fig2().querySelectorAll('app-cut-diagram svg').length).toBeGreaterThan(1);
+      expect(fig2().textContent).toContain('A · 81 1/2"');
     });
   });
 });

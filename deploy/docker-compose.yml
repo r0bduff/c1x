@@ -10,6 +10,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Plans: "Host=db;Port=5432;Database=plans;Username=plans;Password=${POSTGRES_PASSWORD}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      MAIL_FROM: "${MAIL_FROM:-Cut Once <donotreply@cutonce.build>}"
     depends_on:
       db:
         condition: service_healthy

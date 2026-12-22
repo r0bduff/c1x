@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.Options;
 using Plans.Api.Configuration;
+using Plans.Api.Email;
 using Plans.Core.Engine;
 using Plans.Data;
 
@@ -29,6 +30,9 @@ builder.Services.AddPlansData(describingApi
 
 // The plans, their catalog and the configure pipeline (ST-08).
 builder.Services.AddPlans();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<EmailSender>();
+builder.Services.AddHostedService(services => services.GetRequiredService<EmailSender>());
 
 // Which build this is (version, commit, built-at), reported by GET /api/v1/health
 // (EP-Release-Pipeline/ST-01).
