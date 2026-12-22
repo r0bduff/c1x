@@ -4,11 +4,19 @@ description: "Workflow: take the next Ready card in the open release (or a sent-
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
-Adapted from DevStride's `build-item` (MIT): hard floors first, one verdict, steps run in order by
-name, receipts instead of claims.
+Shaped on DevStride's `build-item` (MIT): hard floors first, one verdict, and each step run by
+invoking the skill it names. **Invoke those skills by name; never re-spell their commands.**
 
 Arguments: $ARGUMENTS — a card number, or nothing for the next one in the open release. The loop may
 pass up to 3 numbers: a **batch** (see below).
+
+## What it delivers
+
+One PR into `release/<version>` per card (or per batch), and the card in **In review**. The PR holds:
+- the code for every AC in the story, and nothing the story didn't ask for;
+- a test named for each AC, golden cases loaded by ID;
+- the story file's `## Implementation notes` (defect: `## Fix notes`) filled in;
+- the `open-pr` body, with the `run-checks` receipt and **Notes for Robert**.
 
 ## Verdict
 
@@ -20,13 +28,13 @@ Say it first, then the recap.
 
 - **The approved story is the spec. Build it as written.** Robert approved it on its requirements
   PR, so it is not up for debate in a build. Wording that reads oddly, a design you'd have done
-  differently, copy you'd change, an AC that seems unnecessary: build it exactly as written, and put
-  the point under **Notes for Robert** in the PR; he settles those in UAT. Never stop to question a
-  requirement.
+  differently, an AC that seems unneeded: build it exactly as written, and put the point under
+  **Notes for Robert** in the PR; he settles those in UAT. Never stop to question a requirement.
 - **Stop only at a genuine fork** (README agent rule 4 is the list): two requirements that can't
   both be true, a missing requirement whose wrong guess changes data, URLs, money or security, a
-  technical blocker, or checks still red after three fixes. Everything else is yours to decide:
-  take the reading closest to the story's words, write it in `## Implementation notes`, keep going.
+  technical blocker, or checks still red after three fixes. That stop is `record-decision`.
+  Everything else is yours to decide: take the plainest reading of the story's words, write it in
+  `## Implementation notes`, keep going.
 - **Never change** requirement text, golden-case expected values or decisions. Only `## Implementation
   notes` (defects: `## Fix notes`).
 - **Your lane only.** The card's Agent field: Back end stays out of `web/` (except the generated API
@@ -35,36 +43,34 @@ Say it first, then the recap.
 - **Only what the story asks.** New work is a follow-up card (`rules.md`, Follow-ups); a bug in code
   you didn't touch is the reviewer's (`rules.md`, Bugs found in review).
 - **State from the source, never memory.** The card, its spec and the release come from `gh`,
-  `board.sh` and the release branch, read now. Step skills are run by name (`claim`, `branch`,
-  `run-checks`, `open-pr`, `move-card`); never re-spell their commands.
+  `board.sh` and the release branch, read now.
 - **Receipts, not claims** (`rules.md`). A check that didn't run is "not run".
 
-## Batches
+## Who runs which steps
 
-Cards in the same epic that carry the same `batch:<name>` label (set by Robert or the senior-dev
-review, for tight clusters that touch the same files) can be built together as one PR. The loop
-picks the batch: the first card plus up to 2 Ready, unblocked mates. With several numbers:
-- `claim` each card (one that comes back TAKEN or NOT READY drops out; the rest go ahead).
-- One branch, named for the first card (`branch <first>`), and one PR for all of them.
-- Read and build the cards one at a time, in the order given: **one commit per card**, each ending
-  `Card: #<n>`, and each card's own implementation notes.
-- `open-pr` with every card; `move-card <n> inReview` for each.
-- Sent back: the PR's review comment covers every card on it.
+- **Run by hand:** every step below, in order.
+- **Run by the loop** (`.claude/scripts/run-loop.sh`): the loop does 1–3 and 8–9 itself and checks
+  their results; the build session does **only steps 4–7** and commits. It never claims, branches,
+  pushes, opens the PR or moves the card. It writes the PR body (step 8's layout) to `.uat/pr-body.md`.
+  A sent-back card resumes the session that built it; the review comment is the work.
 
 ## Steps
 
-| # | Step | Exit |
-|---|---|---|
-| 1 | `claim` | NOTHING READY / TAKEN / NOT READY → report, stop |
-| 2 | Model check | report only |
-| 3 | `branch` | blocked → `BLOCKED`, say what blocks it |
-| 4 | Read the work | a genuine fork → `record-decision`, `ASKED` |
-| 5 | Implement | a genuine fork → `record-decision`, `ASKED` |
-| 6 | Test what the card touches (`run-checks`) | red after 3 fixes → `record-decision` with the failure, `ASKED` |
-| 7 | Self-check and implementation notes | — |
-| 8 | `open-pr` | `BLOCKED`, say why |
-| 9 | `move-card <n> inReview` | report |
-| 10 | Recap | — |
+| # | Step | Invokes | Goes on when | Otherwise |
+|---|---|---|---|---|
+| 1 | Claim the card | `claim` | `CLAIMED` / `ALREADY MINE` | `NOTHING READY` / `TAKEN` / `NOT READY` → report, stop |
+| 2 | Model check | — | always | — |
+| 3 | Branch off the release | `branch` | `CREATED` / `REUSED` | `BLOCKED` → `BUILD: BLOCKED` |
+| 4 | Read the work | (`record-decision` at a fork) | the AC list is made | fork → `BUILD: ASKED` |
+| 5 | Implement | (`record-decision` at a fork) | every AC built | fork → `BUILD: ASKED` |
+| 6 | Test what the card touches | `run-checks` | `CHECKS: PASS` | `FAIL` → fix, up to 3 times; still red → `record-decision`, `BUILD: ASKED` |
+| 7 | Implementation notes | — | notes written, committed | — |
+| 8 | Open the PR | `open-pr` | `OPENED` / `UPDATED` | `BLOCKED` → `BUILD: BLOCKED` |
+| 9 | Card to In review | `move-card <n> inReview` | `MOVED` / `ALREADY THERE` | `REFUSED` → report |
+| 10 | Recap | — | — | — |
+
+`record-decision` posts the question, labels the card and releases the claim; after it, stop: no
+commit for the fork, no PR.
 
 ### 2. Model check
 
@@ -81,14 +87,13 @@ design-doc sections it cites; for a CR, also the story it changes. **Sent back**
 exists): the latest review comment on the PR; its fix list is the work. Open nothing else unless the
 code you're changing needs it. Read every file you already know you need in one turn.
 
-Then list, for yourself, each AC and the file(s) it lands in. That list is the build; anything not on
-it isn't.
+Then list each AC and the file(s) it lands in. That list is the build; anything not on it isn't.
 
 ### 5. Implement
 
-- **Literally.** Exact text, labels, numbers, order and behaviour the story gives. Where the story
-  is silent and the code or conventions settle it, follow them. Where they don't, take the plainest
-  reading of the story's words and note it.
+- **Literally.** The exact text, labels, numbers, order and behaviour the story gives. Where the
+  story is silent and the code or conventions settle it, follow them; where they don't, take the
+  plainest reading of the story's words and note it.
 - **Code the ponytail way** (the ponytail plugin, level `full`; its startup hook turns it on). Not
   loaded? Follow its rule anyway: the smallest change that fully solves the story; reuse what the
   codebase, standard library or an installed package already has; no options, layers or "for later"
@@ -104,28 +109,23 @@ The card's ACs and the code it changed, nothing wider. The full click-through ha
 - Each AC gets a test named after it (`ST02_AC3_…`, `DF007_…`); golden cases are loaded from
   `golden-cases.json` by ID, never copied.
 - Front-end stories: Playwright tests at phone (375×812, touch) and desktop (1280×800) for the
-  screens this card changes, and screenshots of those screens at both sizes for the PR. Don't add
-  pixel-comparison baselines.
-- Run `bash .claude/scripts/checks.sh` (the `run-checks` skill): it already skips checks whose paths
-  the branch didn't touch. Red → fix and re-run, up to 3 times.
+  screens this card changes, and screenshots of those screens at both sizes for the PR.
+- `run-checks` (`bash .claude/scripts/checks.sh`) already skips checks whose paths the branch didn't
+  touch. Its receipt block goes into the PR as is.
 
-### 7. Self-check and implementation notes
+### 7. Implementation notes
 
-After committing, run `python3 .claude/scripts/build-check.py <spec path> "<Agent>"`. It checks the
-diff against the release branch: every file in your lane, and no requirement text, golden-case value
-or decision changed (only your spec's notes section). `FAIL` → revert what it names and run it again.
-Then check by eye what a script can't: every file is on step 4's list (a stray one is reverted, or its
-reason noted), and every AC has its test or a stated manual check.
+Look over your diff first (`git diff --name-only origin/release/<version>...HEAD`): every file is in
+your lane and on step 4's list, or its reason goes in the notes. Then fill the story file's
+`## Implementation notes` on this branch: what was built, each choice the story left open, anything
+not done and why, and the tests that prove each AC. A defect: fill `## Fix notes` and set
+`Fixed in build` to "pending UAT". Commit.
 
-Then fill the story file's `## Implementation notes` on this branch: what was built, each choice you
-made that the story left open, anything not done and why, and the tests that prove each AC. A
-defect: fill `## Fix notes` and set `Fixed in build` to "pending UAT".
+### 8. Open the PR
 
-### 8. `open-pr`, with Notes for Robert
-
-`open-pr`'s body has a **Notes for Robert** section. Put there, one line each, anything odd you built
-as written: wording that may read wrong, a requirement that seems unneeded, a better approach you
-didn't take. "None" when there is nothing. These are for UAT, never a reason to stop.
+`open-pr` with the card, the spec path and step 6's receipt. Its body's **Notes for Robert** section
+holds, one line each, anything odd you built as written ("none" when there is nothing). They are for
+UAT, never a reason to stop.
 
 ### 10. Recap
 
@@ -142,3 +142,15 @@ Next
 Steps you must do
 - nothing required from you
 ```
+
+## Batches
+
+Cards in the same epic that carry the same `batch:<name>` label (set by Robert or the senior-dev
+review, for tight clusters that touch the same files) can be built together as one PR. The loop
+picks the batch: the first card plus up to 2 Ready, unblocked mates. With several numbers:
+- `claim` each card (one that comes back TAKEN or NOT READY drops out; the rest go ahead).
+- One branch, named for the first card (`branch <first>`), and one PR for all of them.
+- Read and build the cards one at a time, in the order given: **one commit per card**, each ending
+  `Card: #<n>`, and each card's own implementation notes.
+- `open-pr` with every card; `move-card <n> inReview` for each.
+- Sent back: the PR's review comment covers every card on it.

@@ -156,7 +156,6 @@ jobs:
       # The build loop's own checks (.claude/scripts): they need jq, which Robert's PC doesn't have.
       - run: bash .claude/scripts/run-loop.test.sh .claude/scripts/run-loop.sh
       - run: bash .claude/scripts/run-loop.flow.test.sh
-      - run: python3 .claude/scripts/build-check.py --self-test
 
   # EP-Release-Pipeline/ST-01 AC5 and ST-03 AC1-AC2: an image built with build arguments reports
   # them, and the UAT compose stack is valid, separate from production, and starts: migrations run
