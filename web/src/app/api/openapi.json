@@ -171,7 +171,10 @@
           "sheet",
           "container",
           "reference-body",
-          "reference-accent"
+          "reference-accent",
+          "metal",
+          "wall",
+          "clear"
         ],
         "type": "string"
       },
@@ -1622,6 +1625,7 @@
           "cuts",
           "appearance",
           "assemble",
+          "shape",
           "step",
           "group",
           "containerHints",
@@ -1694,8 +1698,14 @@
           "assemble": {
             "$ref": "#/components/schemas/AssembleStyle"
           },
+          "shape": {
+            "$ref": "#/components/schemas/PartShape"
+          },
           "step": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "group": {
@@ -1750,7 +1760,16 @@
       "PartRole": {
         "enum": [
           "cut",
-          "reference"
+          "reference",
+          "hardware",
+          "context"
+        ],
+        "type": "string"
+      },
+      "PartShape": {
+        "enum": [
+          "box",
+          "cylinder"
         ],
         "type": "string"
       },

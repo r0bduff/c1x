@@ -225,14 +225,19 @@ describe('ModelStage keeps the model in view', () => {
           for (const spin of [0, 1, 2, 3, 4, 5, 6, 7]) {
             rig.rotation.y = (spin / 8) * Math.PI * 2;
             rig.updateMatrixWorld(true);
+            // The worst corner of every box, checked once: an expect per corner is slow enough to time out.
+            let across = 0;
+            let upDown = 0;
             for (const box of boxes)
               for (const x of [box.min.x, box.max.x])
                 for (const y of [box.min.y, box.max.y])
                   for (const z of [box.min.z, box.max.z]) {
                     const onScreen = centred.localToWorld(new THREE.Vector3(x, y, z)).project(camera);
-                    expect(Math.abs(onScreen.x), `frame ${frame} spin ${spin}: across`).toBeLessThanOrEqual(1);
-                    expect(Math.abs(onScreen.y), `frame ${frame} spin ${spin}: up and down`).toBeLessThanOrEqual(1);
+                    across = Math.max(across, Math.abs(onScreen.x));
+                    upDown = Math.max(upDown, Math.abs(onScreen.y));
                   }
+            expect(across, `frame ${frame} spin ${spin}: across`).toBeLessThanOrEqual(1);
+            expect(upDown, `frame ${frame} spin ${spin}: up and down`).toBeLessThanOrEqual(1);
           }
         }
       });
@@ -374,6 +379,18 @@ describe('EP-Builds-and-Guide ST-07 exploded pose', () => {
     stage.setPose('assembled', 2);
     stage.tick(2);
     expectDrawn(model, small.parts);
+  });
+
+  it('CR30_AC3 context parts do not widen the exploded frame', () => {
+    const frameWith = (parts: Part[]) => {
+      const { stage } = setup(true);
+      stage.setPose('exploded', 0);
+      stage.setParts(parts, small.extent, 0);
+      return stage.cameraFraming;
+    };
+    const studs: Part = { ...small.parts[0], id: 'studs', role: 'context', step: null, min: { x: -200, y: 0, z: -4 }, size: { x: 400, y: 96, z: 4 } };
+
+    expect(frameWith([...small.parts, studs])).toEqual(frameWith(small.parts));
   });
 
   it('BG_ST07_AC4 the camera fits all exploded boxes at phone and desktop proportions', () => {

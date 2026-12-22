@@ -8,7 +8,7 @@ import type { AssemblyStep, Extent, Part, Vec3 } from '../api/models';
 import { Dimension, FOV, VIEW_SECONDS, cameraDistance, dimensionLines, ease } from './framing';
 import { ModelStage } from './model-stage';
 import { Look, createLook } from './part-shapes';
-import { ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
+import { Move, ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
 
 // three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
 const COLORS = {
@@ -53,7 +53,9 @@ export interface PartsScene {
    * The parts to draw and the engine's extent of them: the camera and the dimension lines follow the extent.
    * The first build arrives part by part; a later one morphs from what is there, by part id (ST-07).
    */
-  setParts(parts: Part[], extent: Extent | null): void;
+  setParts(parts: Part[], extent: Extent | null, moves?: Move[]): void;
+  /** Opens or closes the parts on pivots and slides (CR-17). */
+  setOpen(open: boolean): void;
   setView(preset: ViewerPreset): void;
   setDirection(direction: Vec3 | null, animate?: boolean): void;
   setPose(pose: ViewerPose, animate?: boolean): void;
@@ -144,7 +146,7 @@ export function createPartsScene(
   // The orange dimension lines just outside the build, each with end ticks: three segments of two points and
   // four tick points, moved as the framing eases.
   let view: ViewerPreset = 'iso';
-  const shows = (d: Dimension) => (still || stage.watching || stage.explosion > 0 ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
+  const shows = (d: Dimension) => (still || stage.watching || stage.moving || stage.explosion > 0 ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
   const lines = {} as Record<Dimension, DrawnLine>;
   for (const d of DIMENSIONS) {
     const points = new THREE.BufferAttribute(new Float32Array(18), 3);
@@ -207,8 +209,9 @@ export function createPartsScene(
       return;
     }
     box ??= buildBox();
-    const left = f.centre.x - (shown.x ?? f.max.x - f.min.x) / 2;
-    const right = f.centre.x + (shown.x ?? f.max.x - f.min.x) / 2;
+    const middle = (f.min.x + f.max.x) / 2; // the closed build's middle: moving parts can shift the camera's centre
+    const left = middle - (shown.x ?? f.max.x - f.min.x) / 2;
+    const right = middle + (shown.x ?? f.max.x - f.min.x) / 2;
     const bottom = f.min.y;
     const top = shown.y ?? f.max.y;
     const z = f.min.z;
@@ -237,9 +240,9 @@ export function createPartsScene(
   }
   const limitAt: Record<LimitAxis, THREE.Vector3> = { x: new THREE.Vector3(), y: new THREE.Vector3() };
 
-  function setParts(list: Part[], extent: Extent | null): void {
+  function setParts(list: Part[], extent: Extent | null, moves?: Move[]): void {
     pulledId = null; // the stage's new parts start in place; the page closes its pop-up itself
-    stage.setParts(list, extent, performance.now());
+    stage.setParts(list, extent, performance.now(), moves);
     place();
   }
 
@@ -590,6 +593,9 @@ export function createPartsScene(
 
   return {
     setParts,
+    setOpen(open) {
+      stage.setOpen(open, performance.now());
+    },
     snapshot() {
       stage.tick(performance.now());
       place();

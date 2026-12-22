@@ -75,6 +75,7 @@ const configured: ConfigureResponse = {
       cuts: [{ kind: 'clip', corner: 'u-min-v-max', du: 2, dv: 1.5, angleText: '53.1°' }],
       appearance: 'lumber-treated',
       assemble: 'slide-in',
+      shape: 'box',
       step: 1,
       group: null,
       containerHints: null,

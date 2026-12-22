@@ -168,7 +168,7 @@ function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
 function stillAt(step: AssemblyStep, parts: Part[]): Part[] {
   const mine = new Set(stepParts(step, parts).map((p) => p.id));
   return parts
-    .filter((p) => mine.has(p.id) || (p.step > 0 && p.step < step.number))
+    .filter((p) => mine.has(p.id) || p.step === null || (p.step > 0 && p.step < step.number))
     .map((p) => (mine.has(p.id) && p.appearance !== 'container' ? { ...p, appearance: 'reference-accent' as const } : p));
 }
 
@@ -201,8 +201,9 @@ export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[
       /** Fastens the build to the wall: badge and required tick (ST-10). */
       anchor: !!s.anchor,
       // In letter order (A to Z, then AA), parts with no letter last.
+      // A group of parts (a hinge's two leaves) is one item, as the server counts it (CR-30).
       uses: [...groups.values()]
-        .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: g.length }))
+        .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: new Set(g.map((p) => p.group ?? p.id)).size }))
         .sort((a, b) => (a.letter ? 0 : 1) - (b.letter ? 0 : 1) || (a.letter?.length ?? 0) - (b.letter?.length ?? 0) || (a.letter ?? '').localeCompare(b.letter ?? '')),
       phaseId: phase.id,
       phaseLabel: phase.label,

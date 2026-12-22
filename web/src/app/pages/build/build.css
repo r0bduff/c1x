@@ -140,6 +140,7 @@ h3 {
 
 .pose-control {
   margin-top: var(--space-16);
+  margin-right: var(--space-8); /* Open and Exploded can sit side by side */
 }
 
 .frame-hint {

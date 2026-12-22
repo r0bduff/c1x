@@ -198,7 +198,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent";
+        Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent" | "metal" | "wall" | "clear";
         /** @enum {string} */
         AssembleStyle: "grow" | "drop" | "slide-in";
         AssemblyNoteDto: {
@@ -567,8 +567,9 @@ export interface components {
             cuts: components["schemas"]["CutDto"][];
             appearance: components["schemas"]["Appearance"];
             assemble: components["schemas"]["AssembleStyle"];
+            shape: components["schemas"]["PartShape"];
             /** Format: int32 */
-            step: number;
+            step: null | number;
             group: null | string;
             containerHints: null | components["schemas"]["ContainerHintsDto"];
             movesWith?: null | string;
@@ -580,7 +581,9 @@ export interface components {
             thicknessText: string;
         };
         /** @enum {string} */
-        PartRole: "cut" | "reference";
+        PartRole: "cut" | "reference" | "hardware" | "context";
+        /** @enum {string} */
+        PartShape: "box" | "cylinder";
         PivotDto: {
             id: string;
             axis: components["schemas"]["Axis"];
