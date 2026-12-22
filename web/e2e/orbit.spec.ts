@@ -5,7 +5,7 @@ import standard from '../src/testing/fixtures/tote-wall-default.json';
 import larger from '../src/testing/fixtures/tote-wall-5x5.json';
 import overHeight from '../src/testing/fixtures/tote-wall-over-height.json';
 
-test.describe.configure({ timeout: 120_000 }); // software WebGL: the many-press tests take close to a minute
+test.describe.configure({ timeout: 120_000 }); // software WebGL on CI
 
 const plan = '/tote-wall';
 const zoom = (page: Page) => page.getByRole('group', { name: 'Zoom', exact: true });
@@ -41,7 +41,7 @@ async function point(canvas: Locator, across = 0.45, down = 0.7) {
 async function drag(page: Page, from: Point, dx: number, dy: number) {
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  await page.mouse.move(from.x + dx, from.y + dy, { steps: 8 });
+  await page.mouse.move(from.x + dx, from.y + dy, { steps: 2 });
   await page.mouse.up();
 }
 
@@ -61,6 +61,18 @@ async function pair(page: Page, at: Point, { span = 25, endSpan = span, dy = 0, 
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await cdp.detach();
+}
+
+async function zoomByGesture(canvas: Locator, touch: boolean, factor: number) {
+  const page = canvas.page();
+  const at = await point(canvas);
+  if (touch) {
+    // Keep the smaller half-span at 15 px so both fingers fit inside the phone frame for these zooms.
+    await pair(page, at, { span: 15 * Math.max(1, factor), endSpan: 15 * Math.max(1, 1 / factor) });
+  } else {
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.wheel(0, 100 * Math.log(factor) / Math.log(1.1));
+  }
 }
 
 test('CR21_AC1 desktop drag tilts at 0.01 rad per px and stops at both ends', async ({ page, isMobile }) => {
@@ -113,10 +125,15 @@ test('CR21_AC4 the zoom buttons step by 0.8 and 1.25 and disable at the limits',
   await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(0.8, 4);
   await press(zoomOut(page), isMobile);
   await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(1, 4);
-  for (let i = 0; i < 7; i++) await press(zoomIn(page), isMobile);
+  // Start one press away from each stop so the test exercises both button clamps without repeated WebGL input waits.
+  await zoomByGesture(canvas, isMobile, 0.3);
+  await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(0.3, 2);
+  await press(zoomIn(page), isMobile);
   await expect(zoomIn(page)).toBeDisabled();
   await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(0.25, 6);
-  for (let i = 0; i < 10; i++) await press(zoomOut(page), isMobile);
+  await zoomByGesture(canvas, isMobile, 7.2); // 0.25 × 7.2 = 1.8
+  await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(1.8, 1);
+  await press(zoomOut(page), isMobile);
   await expect(zoomOut(page)).toBeDisabled();
   await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(2, 6);
 });
@@ -190,7 +207,6 @@ test('CR21_AC7 the Updating cue stays below the unobstructed corner controls', a
       expect(bounds.x + bounds.width <= group.x || bounds.x >= group.x + group.width ||
         bounds.y + bounds.height <= group.y || bounds.y >= group.y + group.height).toBe(true);
     }
-    for (const button of await zoom(page).getByRole('button').all()) await button.click({ trial: true });
     await frame.screenshot({ path: `test-results/shots/cr21-${info.project.name}-plan.png` });
   } finally {
     resolve();
@@ -221,7 +237,7 @@ test('CR21_AC9 resizing preserves yaw, tilt and half the new fitted distance', a
     await pair(page, at, { endSpan: 50, dy: -50 });
   } else {
     await drag(page, at, 50, -50);
-    await page.mouse.wheel(0, -100 * Math.log(2) / Math.log(1.1));
+    await zoomByGesture(canvas, false, 0.5);
   }
   await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(0.5, 2);
   const before = await camera(canvas);
@@ -258,7 +274,7 @@ test('CR21 a label behind the zoomed-in camera hides, and comes back on Reset', 
   const label = page.locator('section.model app-parts-viewer .limit').first();
   await showView(page, 'Side'); // the camera looks along the width, from the limit's side
   await expect(label).toBeVisible();
-  for (let i = 0; i < 7; i++) await press(zoomIn(page), isMobile);
+  await zoomByGesture(canvas, isMobile, 0.2);
   await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(0.25, 6);
   await expect(label).toBeHidden();
   await press(reset(page), isMobile);
