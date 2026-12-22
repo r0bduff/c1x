@@ -58,3 +58,5 @@ Moved out of ST-01 (Req 9, Req 11, AC4, AC7) by Robert's 2026-12-15 call, with n
 - The stock is drawn to scale along its length. A board's width is not to scale, so strips stay readable.
 
 **Proof:** AC1 `build.spec.ts` ST11_AC1 and `length.spec.ts`; AC2 ST11_AC2; AC3 `home.spec.ts` and `home-explainer.spec.ts` ST11_AC3; AC4 ST11_AC4; AC5 ST11_AC5 (unit and e2e); AC6 ST11_AC6; AC7 ST11_AC7. No recorded response has sheets, so AC2 and AC7 use a sheet layout written in the test.
+
+The production print tip directs builders to the labelled dimensions because the diagram is scaled to fit. The ST11_AC5 browser test checks that wording. ST11_AC1 and ST11_AC6 read their expected board layout directly from the recorded tote wall fixture. The configure response type allows the board layout to be absent.

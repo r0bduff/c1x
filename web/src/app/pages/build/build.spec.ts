@@ -175,7 +175,7 @@ describe('BuildPage', () => {
   it('ST11_AC1 every board in boardLayout is drawn with each cut\'s letter, length and offcut, identical ones once with × N', async () => {
     await open('/tote-wall/build');
     const drawn = [...el.querySelectorAll('#diagram .one')];
-    const boards = build.boardLayout.flatMap((s) => s.boards.map((b) => ({ s, b })));
+    const boards = defaultJson.boardLayout.flatMap((s) => s.boards.map((b) => ({ s, b })));
     const unique = new Set(boards.map(({ s, b }) => `${s.stock} ${JSON.stringify(b)}`));
     expect(drawn.length).toBe(unique.size);
     const counts = drawn.map((d) => Number(clean(d.querySelector('.head')!).match(/× (\d+)$/)![1]));
@@ -192,7 +192,7 @@ describe('BuildPage', () => {
 
   it('ST11_AC6 a ripped piece is one piece split into lettered strips, the length once', () => {
     const rails = cutDiagrams(build).find((d) => d.head.startsWith('B '))!;
-    const pieces = build.boardLayout.flatMap((s) => s.boards).find((b) => b.pieces[0].letter === 'B')!.pieces;
+    const pieces = defaultJson.boardLayout.flatMap((s) => s.boards).find((b) => b.pieces[0].letter === 'B')!.pieces;
     expect(rails.boxes.length).toBe(pieces.reduce((n, p) => n + p.parts, 0));
     const [top, bottom] = rails.boxes;
     expect(top.x).toBe(bottom.x);
