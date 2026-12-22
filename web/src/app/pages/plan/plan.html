@@ -280,6 +280,10 @@
             </section>
           }
         }
+        <!-- Under "Check first" (ST-10): the server's one notice for a plan that hangs on a wall. -->
+        @if (detail()?.wallHung) {
+          <p class="wall-notice">{{ detail()?.wallHungNotice }}</p>
+        }
         <!-- Checks (.checks, ST-05) go after the settings. -->
         @if (shopping(); as shop) {
           @if (!stale()) {

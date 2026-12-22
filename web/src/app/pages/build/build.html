@@ -201,6 +201,10 @@
           </section>
         </ng-template>
       </app-draft-section>
+      @if (detail()?.wallHung) {
+        <p class="wall-notice">{{ detail()?.wallHungNotice }}</p>
+      }
+
       <app-draft-section [live]="guide()" [sample]="stepsSample()">
         <ng-template let-g>
           <section id="steps" class="guide" aria-labelledby="steps-h">
@@ -239,7 +243,11 @@
               <section [id]="s.id" class="step-card" [attr.aria-labelledby]="s.id + '-h'">
                 <div class="step-head">
                   <h3 [id]="s.id + '-h'">Step {{ s.number }}: {{ s.title }}</h3>
-                  <label class="noprint tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />Done</label>
+                  @if (s.anchor) {
+                    <span class="anchor-badge">Into the studs</span>
+                  } @else {
+                    <label class="noprint tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />Done</label>
+                  }
                   <span class="pill mono">Step {{ s.place }} of {{ s.of }} in this phase</span>
                   @if (s.first) {
                     <span class="pill">First in {{ s.phaseLabel }}</span>
@@ -282,6 +290,10 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7 12.5l3.2 3.2L17 9" /></svg>
                         <span><strong>Check:</strong> {{ s.check }}</span>
                       </p>
+                    }
+                    @if (s.anchor) {
+                      <!-- The step's one tick (ST-10): printed as an empty box. -->
+                      <label class="tick anchor-tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />I checked it's in the studs</label>
                     }
                     @if (s.caution) {
                       <p class="note caution">

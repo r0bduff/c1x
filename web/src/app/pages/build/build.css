@@ -979,6 +979,11 @@ td.section {
     break-after: avoid;
   }
 
+  .anchor-tick input {
+    appearance: none;
+    border: 1.5px solid black;
+  }
+
   .still {
     background-image: none;
   }
