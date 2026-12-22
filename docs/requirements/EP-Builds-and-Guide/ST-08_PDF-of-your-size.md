@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Size | M |
 | Release | 0.7.0 |
-| Depends on | EP-Plan-Engine CR-20 (released check), CR-21, CR-22, CR-25, CR-27, CR-29 (cut notes; their configure field is follow-up #411, done here if 0.6.0 didn't), CR-30, CR-36; EP-Cut-Optimizer ST-01, ST-02; EP-Paid-Plans ST-01 (the lock, device keys and order numbers) and ST-09 (saved builds), all built in 0.6.0 |
+| Depends on | EP-Plan-Engine CR-20 (released check), CR-21, CR-22, CR-25, CR-27, CR-29 and CR-39 (cut notes and their configure field), CR-30, CR-36; EP-Cut-Optimizer ST-01, ST-02; EP-Paid-Plans ST-01 (the lock, device keys and order numbers) and ST-09 (saved builds), all built in 0.6.0 |
 | Design refs | Release plan item 35 (the PDF ships in 1.0 as the print pack, Robert 2026-12-14); `docs/design/revised/Plan.dc.html` ("Get this sized plan as a PDF"); `Build.dc.html` (what a printed build page holds); foundational decision 10 (the PDF is its own endpoint); EP-Paid-Plans PA-D1 (one lock), PA-D4 (the PDF is withheld from the preview), PA-D17, PA-D18 (device keys, what a device may see), PA-D19 (the free PDF needs an email, Robert 2026-12-18) |
 
 ## Intent
