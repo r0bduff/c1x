@@ -22,6 +22,12 @@ public sealed class People(IDbContextFactory<PlansDbContext> contexts)
         return parts.Length == 2 && parts[0].Length > 0 && parts[1].Contains('.') ? normal : null;
     }
 
+    public async Task<Person?> FindAsync(long personId)
+    {
+        await using var db = await contexts.CreateDbContextAsync();
+        return await db.People.FindAsync(personId);
+    }
+
     /// <summary>The person for this email, created if new; null when it isn't an email address.</summary>
     public async Task<Person?> FindOrCreateAsync(string? email)
     {

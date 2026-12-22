@@ -117,7 +117,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         foreach (var purchase in purchases)
             links.Add(new(purchase.PlanId, null, purchase.OrderNumber, Add(db, person.Id, siteUrl, purchaseId: purchase.Id)));
         foreach (var build in builds)
-            links.Add(new(build.PlanId, build.Version, $"Saved build {build.Id}", Add(db, person.Id, siteUrl, buildId: build.Id)));
+            links.Add(new(build.PlanId, build.Version, $"Saved build {build.Id}", Add(db, person.Id, siteUrl, buildId: build.Id), build.Query));
 
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -152,4 +152,5 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
     private static byte[] Hash(string? token) => SHA256.HashData(Encoding.UTF8.GetBytes(token ?? ""));
 }
 
-public sealed record RecoveryLink(string PlanId, int? Version, string Detail, Uri Url);
+/// <summary><c>Query</c> holds a saved build's size; null for a purchase.</summary>
+public sealed record RecoveryLink(string PlanId, int? Version, string Detail, Uri Url, string? Query = null);

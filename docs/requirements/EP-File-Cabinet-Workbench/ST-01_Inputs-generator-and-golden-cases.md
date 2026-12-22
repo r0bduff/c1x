@@ -116,5 +116,20 @@ This story is complete when the system registers `file-cabinet-workbench` v1, de
 None. Robert may still overturn any Claude's call in decisions.md at review.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built (#316).** `Plans.Core/Plans/FileCabinetWorkbench/` (inputs, geometry, generator, plan), one registration line in place of the announcement, and `FC-GC-10` updated to list the two laminate and trim halves separately (FC-D54).
+
+**Choices the story left open.**
+- The right halves are `LA-03` (letter U) and `N-04` (letter V). When the two halves are the same length they stay `LA-01` and `N-01`.
+- Trim miters are 45 degree bevels (FC-D55), so the cut list says "Bevel".
+- `SHEET_PART_TOO_BIG` and `BOARD_TOO_LONG` messages name each part as "Name (letter)".
+- `sawShelfSurface` is also a summary value, labelled "Saw shelf" (draft). `cabinetCount` shows in the plan page's Holds cell.
+- Orange (FC-D42): the saw's motor, arm and guard, and the vac's drum, with the cabinet pulls and locks in the same accent. Everything else is charcoal.
+- Category stays "Storage", as the announcement had it. Build state is "first build" (EP-Plan-Engine CR-33 Req 9), so the price charged now is $7.50.
+
+- `Includes` and `Caution` (CR-33 Req 9) were added in review with draft wording: the part and step counts, and three things to check before buying (own the cabinets, measure the largest, measure the saw). Edit freely.
+
+**Not done.**
+- At a 3 1/2 base, 24 in high cabinets and a 6 saw drop, the shop vac stand-in's handle reaches 13/16 into the saw shelf in the model. Built as requirement 8 says; no cut size changes.
+
+**Tests.** `ST01_AC1` to `ST01_AC19` in `FileCabinetWorkbenchTests` (Core) and `FileCabinetWorkbenchApiTests` (API: AC1, AC19 detail, locked preview). Existing tests that expected the workbench to be only announced, or the tote wall to be the only plan listed, were updated.
 19. **ST-01.AC19** Given FC-GC-10, then the laminate top and the front trim each come as two halves, `u1-laminate-1`, `-2` and `u1-trim-front-1`, `-2`, meeting at `x0 − bt + half`, over the middle strip; the laminate halves together cover the MDF and the trims exactly; and given FC-GC-02, then each is one piece.
