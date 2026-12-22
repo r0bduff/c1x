@@ -58,6 +58,24 @@ public class LockedPreviewTests
         Assert.Equal(17.5m, Assert.Single(result.Slides).OpenDistance);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ST01_AC1_SheetCutsAreWithheldButTheSheetsToBuyStay(bool owned)
+    {
+        var plan = new StubPlan("paid-sheet", 1)
+        {
+            Identity = new StubPlan("paid-sheet", 1).Identity with { Status = PlanStatus.Live, Access = PlanAccess.Paid, PriceCents = 1000 },
+            StockIds = [TestSheetPlan.Stock],
+            Result = new() { Parts = [Side with { Stock = TestSheetPlan.Stock }] },
+        };
+        var layout = new PlanEngine(new PlanCatalog([plan]), new InMemoryReferenceDataProvider([], [SheetGoodsTests.Plywood]))
+            .Configure("paid-sheet", null, RawInputs.Empty, owned).Layout!;
+
+        Assert.Equal(owned ? 1 : 0, layout.Sheets.Count);
+        Assert.Equal(1, Assert.Single(layout.BuyList).Count);
+    }
+
     [Fact]
     public void ST01_AC2_AnOwnedPlanKeepsEveryNumber()
     {

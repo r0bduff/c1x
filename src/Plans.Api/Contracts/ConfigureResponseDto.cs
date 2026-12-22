@@ -85,7 +85,7 @@ public sealed record ConfigureResponseDto
     /// <summary>One line per stock and length for the whole build (EP-Cut-Optimizer/ST-01 Req 5). Empty when <c>invalid</c>.</summary>
     public required IReadOnlyList<BuyLineDto> BuyList { get; init; }
 
-    /// <summary>The sheets of each sheet stock and the strips to cut from each (EP-Cut-Optimizer/ST-02). Left out when there are no sheet parts.</summary>
+    /// <summary>The sheets of each sheet stock and the strips to cut from each (EP-Cut-Optimizer/ST-02). Left out when there are no sheet parts, and from a locked preview.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<StockSheetsDto>? SheetLayout { get; init; }
 
@@ -108,7 +108,7 @@ public sealed record ConfigureResponseDto
 
     /// <summary>
     /// Paid plans only (EP-Paid-Plans/ST-01): true when this device doesn't own the plan, so a model is the locked
-    /// preview: part sizes, positions and cuts to the nearest 1/2", no board layout and no step words.
+    /// preview: part sizes, positions and cuts to the nearest 1/2", no board or sheet layout and no step words.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Locked { get; init; }

@@ -95,7 +95,7 @@ public sealed class PlanEngine
         {
             // What to buy stays; how to cut it doesn't.
             result = LockedPreview.Of(result);
-            layout = layout with { Stocks = [] };
+            layout = layout with { Stocks = [], Sheets = [] };
         }
 
         return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with

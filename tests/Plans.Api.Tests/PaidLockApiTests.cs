@@ -34,7 +34,7 @@ public class PaidLockApiTests
 
         Assert.Equal("ok", response.Str("outcome"));
         Assert.True(response.GetProperty("locked").GetBoolean());
-        Assert.All(["boardLayout", "sheets", "storyStick"], name => Assert.False(response.TryGetProperty(name, out _), name));
+        Assert.All(["boardLayout", "sheetLayout", "storyStick"], name => Assert.False(response.TryGetProperty(name, out _), name));
 
         var parts = response.Items("parts");
         Assert.NotEmpty(parts);

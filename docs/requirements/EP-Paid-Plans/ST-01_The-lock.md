@@ -69,7 +69,7 @@ This change is complete when, for a paid plan, a request from a device that does
 
 ## Implementation notes
 **Built**
-- The lock is in `PlanEngine` (PA-D1): `Configure(..., owned: false)` answers a paid plan with the locked preview unless told the device owns it, so a later caller (the PDF) that forgets to ask gets the preview. `LockedPreview` does the rounding and strips step words; the locked result holds no board layout.
+- The lock is in `PlanEngine` (PA-D1): `Configure(..., owned: false)` answers a paid plan with the locked preview unless told the device owns it, so a later caller (the PDF) that forgets to ask gets the preview. `LockedPreview` does the rounding and strips step words; the locked result holds no board or sheet layout (the story's `sheets` is `sheetLayout` in the API).
 - `IsReleased` now means live (PA-D12).
 - `people`, `devices`, `purchases`, `links` (migration `PeopleAndPurchases`), with `People` and `Devices` in `Plans.Data/Accounts`.
 - `GET /api/v1/me`; `locked` and `owned` on paid plans only, so a free plan's answers are unchanged.
