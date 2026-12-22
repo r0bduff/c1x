@@ -43,8 +43,7 @@ public static class LetterCheck
             buildNumber++;
             foreach (var part in build.Parts)
             {
-                // Only cut parts are lettered: not reference, hardware or context ones (CR-30).
-                if (part.Role != PartRole.Cut)
+                if (part.Role != PartRole.Cut)   // only cut parts are lettered: not reference, hardware or context (CR-30)
                 {
                     if (part.Letter is not null)
                         Add($"build {buildNumber}: {part.Role.ToString().ToLowerInvariant()} part {part.PartNumber} has letter \"{part.Letter}\".");

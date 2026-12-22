@@ -1,4 +1,5 @@
 using Plans.Core.Engine;
+using Plans.Core.Plans.ColdFrame;
 using Plans.Core.Plans.FileCabinetWorkbench;
 using Plans.Core.Plans.PowerWall;
 using Plans.Core.Plans.ToteWall;
@@ -25,6 +26,7 @@ public static class PlansServiceCollectionExtensions
         services.AddSingleton<IPlanGenerator, ToteWallV1>();
         services.AddSingleton<IPlanGenerator, FileCabinetWorkbenchV1>();
         services.AddSingleton<IPlanGenerator, PowerWallV1>();
+        services.AddSingleton<IPlanGenerator, ColdFrameV1>();
 
         services.AddSingleton<IPlanCatalog>(sp => new PlanCatalog(
             sp.GetServices<IPlanGenerator>(), sp.GetServices<PlanIdentity>(),
