@@ -79,21 +79,27 @@ export function cutRows(result: ConfigureResponse | null): CutRow[] {
     .sort((a, b) => a.letter.length - b.letter.length || a.letter.localeCompare(b.letter));
 }
 
-/** "Do you have everything?": the boards to buy, then the hardware. The shopping list's `use` words are the detail when it has them. */
+/**
+ * "Do you have everything?": the boards and sheets to buy, then the hardware. The shopping list's `use` words are the
+ * detail when it has them, and a sheet goes by its shopping name, which says its size ("3/4 plywood 4x8 ft sheet").
+ */
 export function buyRows(result: ConfigureResponse | null): BuyRow[] {
   if (!result) return [];
-  const use = new Map((result.shopping?.groups ?? []).flatMap((g) => g.lines.map((l) => [l.id, l.use ?? ''] as const)));
+  const lines = new Map((result.shopping?.groups ?? []).flatMap((g) => g.lines.map((l) => [l.id, l] as const)));
   return [
-    ...result.buyList.map((b) => ({
-      id: `board:${b.stock}:${b.length}`,
-      item: `${stockName(b.stock)} × ${feet(b.length)}`,
-      detail: use.get(b.stock) ?? '',
-      qty: `× ${b.count}`,
-    })),
+    ...result.buyList.map((b) => {
+      const line = lines.get(`${b.stock}@${b.length}`); // the server's id for a stock at a length
+      return {
+        id: `board:${b.stock}:${b.length}`,
+        item: (b.kind === 'sheet' && line?.item) || `${stockName(b.stock)} × ${feet(b.length)}`,
+        detail: line?.use ?? '',
+        qty: `× ${b.count}`,
+      };
+    }),
     ...result.hardware.map((h) => ({
       id: `hardware:${h.code}`,
       item: h.name,
-      detail: h.note ?? use.get(h.code) ?? '',
+      detail: h.note ?? lines.get(h.code)?.use ?? '',
       qty: `× ${h.quantity}${h.unit === 'ft' ? ' ft' : ''}`,
     })),
   ];

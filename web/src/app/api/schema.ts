@@ -238,7 +238,7 @@ export interface components {
             letter?: null | string;
         };
         /** @enum {string} */
-        BuyKindDto: "board";
+        BuyKindDto: "board" | "sheet";
         BuyLineDto: {
             stock: string;
             kind: components["schemas"]["BuyKindDto"];
@@ -246,6 +246,8 @@ export interface components {
             length: number;
             /** Format: int32 */
             count: number;
+            /** Format: double */
+            width?: null | number;
         };
         CatalogChoiceDto: {
             id: string;
@@ -337,6 +339,7 @@ export interface components {
             extent: null | components["schemas"]["ExtentDto"];
             boardLayout: components["schemas"]["StockBoardsDto"][];
             buyList: components["schemas"]["BuyLineDto"][];
+            sheetLayout?: null | components["schemas"]["StockSheetsDto"][];
             shopping: null | components["schemas"]["ShoppingDto"];
             pivots?: components["schemas"]["PivotDto"][];
             slides?: components["schemas"]["SlideDto"][];
@@ -395,6 +398,9 @@ export interface components {
             width: number;
             /** Format: double */
             length: number;
+        };
+        CutSheetDto: {
+            strips: components["schemas"]["SheetStripDto"][];
         };
         ExtentDto: {
             min: components["schemas"]["Vec3Dto"];
@@ -706,6 +712,20 @@ export interface components {
             rise: number;
             about?: components["schemas"]["PartDimension"];
         };
+        SheetPartDto: {
+            partNumber: string;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            length: number;
+            turned: boolean;
+            letter?: null | string;
+        };
+        SheetStripDto: {
+            /** Format: double */
+            width: number;
+            parts: components["schemas"]["SheetPartDto"][];
+        };
         ShoppingDto: {
             groups: components["schemas"]["ShoppingGroupDto"][];
             /** Format: int32 */
@@ -758,6 +778,16 @@ export interface components {
         };
         /** @enum {string} */
         StockKind: "board" | "sheet";
+        StockSheetsDto: {
+            stock: string;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            sheetCount: number;
+            sheets: components["schemas"]["CutSheetDto"][];
+        };
         StockSpecDto: {
             id: string;
             displayName: string;
