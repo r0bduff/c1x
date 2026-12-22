@@ -3,15 +3,16 @@ using Plans.Core.Reference;
 namespace Plans.Data.Reference;
 
 /// <summary>
-/// The reference rows the first migration seeds (ST-07 Req 4). EF turns these into
-/// <c>InsertData</c> calls in the migration; they reach the database only through migrations.
+/// The reference rows the migrations seed (ST-07 Req 4). EF turns these into
+/// <c>InsertData</c> calls in a migration; they reach the database only through migrations.
 /// </summary>
 /// <remarks>
 /// Once released, a row here is never edited (PE-D12), with one exception: a correction adds the
 /// new row here (new id) and sets <c>Retired = true</c> on the old one here. <c>dotnet ef
 /// migrations add</c> then generates an <c>InsertData</c> for the new row and an
 /// <c>UpdateData</c> of <c>retired</c> alone for the old, keeping this file, the model snapshot
-/// and the database in step.
+/// and the database in step. CR-37 Req 4 made one more exception, by Robert's say: <c>wall-screw</c>'s
+/// store searches and checked date were updated in place.
 /// </remarks>
 internal static class ReferenceSeed
 {
@@ -73,31 +74,55 @@ internal static class ReferenceSeed
 
     private static DateTimeOffset PricesSeeded => new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero);
 
+    // CR-37: the 0.6 plans' stock and hardware. Estimates, not looked up on the stores' pages.
+    private static DateOnly ZeroSixChecked => new(2026, 12, 21);
+
+    private static DateTimeOffset ZeroSixSeeded => new(2026, 12, 21, 0, 0, 0, TimeSpan.Zero);
+
     private static string HomeDepot(string search) => $"https://www.homedepot.com/s/{Uri.EscapeDataString(search)}";
 
     private static string Lowes(string search) => $"https://www.lowes.com/search?searchTerm={Uri.EscapeDataString(search)}";
 
-    private static LumberStockLength Length(string stockId, decimal inches, string shopName, int cents) => new()
+    private static LumberStockLength Length(string stockId, decimal inches, string shopName, int cents, DateOnly? checkedOn = null) => new()
     {
         StockId = stockId, Length = inches, ShopName = shopName, PriceCents = cents,
-        HomeDepotUrl = HomeDepot(shopName), LowesUrl = Lowes(shopName), PriceCheckedOn = PricesChecked,
+        HomeDepotUrl = HomeDepot(shopName), LowesUrl = Lowes(shopName), PriceCheckedOn = checkedOn ?? PricesChecked,
     };
 
     private static LumberStockLength[] Boards(string stockId, string name, params int[] cents) =>
         [.. StudLengths.Select((inches, i) => Length(stockId, inches, $"{name} {inches / 12m:0} ft", cents[i]))];
 
-    private static HardwareProduct Screws(string code, int? boxSize, int cents, string search) => new()
+    private static HardwareProduct Item(string code, int? boxSize, int cents, string search,
+        DateOnly? checkedOn = null, DateTimeOffset? added = null) => new()
     {
         Id = code, BoxSize = boxSize, PriceCents = cents, HomeDepotUrl = HomeDepot(search), LowesUrl = Lowes(search),
-        PriceCheckedOn = PricesChecked, CreatedAt = PricesSeeded,
+        PriceCheckedOn = checkedOn ?? PricesChecked, CreatedAt = added ?? PricesSeeded,
     };
+
+    private static HardwareProduct ZeroSixItem(string code, int? boxSize, int cents, string search) =>
+        Item(code, boxSize, cents, search, ZeroSixChecked, ZeroSixSeeded);
 
     /// <summary>The purchased items the plans list (CR-25), by their hardware code.</summary>
     public static readonly HardwareProduct[] Hardware =
     [
-        Screws("screw-3in", 100, 1198, "3 in construction screws"),
-        Screws("screw-2-5in", 100, 998, "2 1/2 in construction screws"),
-        Screws("wall-screw", 25, 2498, "1/4 x 3 1/2 in structural screws"),
+        Item("screw-3in", 100, 1198, "3 in construction screws"),
+        Item("screw-2-5in", 100, 998, "2 1/2 in construction screws"),
+        Item("wall-screw", 25, 2498, "1/4 x 3 1/2 in flat head structural screws", ZeroSixChecked),
+        ZeroSixItem("wood-glue", null, 598, "waterproof wood glue 8 fl oz"),
+        ZeroSixItem("wood-screw-1-5-8in", 100, 898, "#8 x 1 5/8 in wood screws"),
+        ZeroSixItem("wood-screw-1-1-4in", 100, 798, "#8 x 1 1/4 in wood screws"),
+        ZeroSixItem("pocket-screw-1-1-4in", 100, 798, "#8 x 1 1/4 in coarse thread pocket screws"),
+        ZeroSixItem("wood-screw-2in", 100, 998, "#8 x 2 in flat head wood screws"),
+        ZeroSixItem("brad-1-1-4in", 1000, 598, "18 gauge 1 1/4 in brad nails"),
+        ZeroSixItem("contact-cement", null, 3998, "contact cement 1 gallon"),
+        ZeroSixItem("saw-bolt", null, 150, "5/16 x 3 in hex bolt with flat washers and nylon lock nut"),
+        ZeroSixItem("exterior-screw", 100, 1198, "#8 x 1 5/8 in exterior screws"),
+        ZeroSixItem("exterior-screw-3in", 50, 1298, "#10 x 3 in exterior screws"),
+        ZeroSixItem("roofing-screw", 100, 1498, "#10 x 1 1/2 in washered roofing screws for polycarbonate panels"),
+        ZeroSixItem("strap-hinge", null, 648, "4 in galvanized T-hinge"),
+        ZeroSixItem("closure-strip", null, 398, "corrugated polycarbonate foam closure strip 36 in"),
+        // No price: the line shows the feet needed (CR-37 Req 3).
+        ZeroSixItem("foam-weatherstrip", null, 0, "3/8 in closed cell foam weatherstrip"),
     ];
 
     private static readonly DateTimeOffset SheetsSeeded = new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero);
@@ -107,10 +132,11 @@ internal static class ReferenceSeed
 
     private const decimal SheetLength = 96m;
 
-    private static LumberStock Sheet(string id, string name, decimal realThickness) => new()
+    private static LumberStock Sheet(string id, string name, decimal realThickness,
+        decimal width = SheetWidth, bool glazing = false, DateTimeOffset? added = null) => new()
     {
-        Id = id, DisplayName = name, ActualThickness = realThickness, ActualWidth = SheetWidth,
-        Treated = false, Kind = StockKind.Sheet, Retired = false, CreatedAt = SheetsSeeded,
+        Id = id, DisplayName = name, ActualThickness = realThickness, ActualWidth = width,
+        Treated = false, Kind = StockKind.Sheet, Glazing = glazing, Retired = false, CreatedAt = added ?? SheetsSeeded,
     };
 
     /// <summary>The common sheets (CR-23 Req 3): trade name, real thickness (23/32 and so on).</summary>
@@ -122,6 +148,42 @@ internal static class ReferenceSeed
         Sheet("hardboard-1-4", "1/4 hardboard", 0.25m),
         Sheet("pegboard-1-4", "1/4 pegboard", 0.25m),
     ];
+
+    /// <summary>CR-37's boards, each sold in 8 ft lengths only.</summary>
+    private static readonly (LumberStock Row, string ShopName, int Cents)[] ZeroSixBoards =
+    [
+        (Board("4x4", "4x4 (untreated pine)", 3.5m, 3.5m), "4x4 untreated pine 8 ft", 1298),
+        (Board("1x2", "1x2 (untreated pine)", 0.75m, 1.5m), "1x2 untreated pine 8 ft", 298),
+        (Board("cedar-1x6", "1x6 cedar", 0.75m, 5.5m), "1x6 cedar 8 ft", 1298),
+        (Board("cedar-2x2", "2x2 cedar", 1.5m, 1.5m), "2x2 cedar 8 ft", 898),
+        (Board("cedar-2x4", "2x4 cedar", 1.5m, 3.5m), "2x4 cedar 8 ft", 1498),
+        (Board("cedar-1x2", "1x2 cedar", 0.75m, 1.5m), "1x2 cedar 8 ft", 548),
+    ];
+
+    private static LumberStock Board(string id, string name, decimal thickness, decimal width) => new()
+    {
+        Id = id, DisplayName = name, ActualThickness = thickness, ActualWidth = width,
+        Treated = false, Retired = false, CreatedAt = ZeroSixSeeded,
+    };
+
+    /// <summary>CR-37's sheets and roof panels, one length each.</summary>
+    private static readonly (LumberStock Row, decimal Length, string ShopName, int Cents)[] ZeroSixSheets =
+    [
+        WoodSheet("birch-plywood-3-4", "3/4 birch plywood", 0.71875m, 7498),
+        WoodSheet("mdf-3-4", "3/4 MDF", 0.75m, 4998),
+        WoodSheet("laminate", "Plastic laminate", 0.0625m, 7998),
+        RoofPanel("poly-corrugated-6ft", 6, 2498),
+        RoofPanel("poly-corrugated-8ft", 8, 3298),
+    ];
+
+    private static (LumberStock, decimal, string, int) WoodSheet(string id, string name, decimal thickness, int cents) =>
+        (Sheet(id, name, thickness, added: ZeroSixSeeded), SheetLength, $"{name} 4x8 ft sheet", cents);
+
+    private static (LumberStock, decimal, string, int) RoofPanel(string id, int feet, int cents)
+    {
+        var name = $"Corrugated polycarbonate roof panel, 26 in x {feet} ft";
+        return (Sheet(id, name, 0.5m, width: 26m, glazing: true, added: ZeroSixSeeded), feet * 12m, name, cents);
+    }
 
     // Lengths are seeded separately (StockLengths), so these rows leave Lengths empty.
     public static readonly LumberStock[] Stock =
@@ -137,6 +199,8 @@ internal static class ReferenceSeed
             Treated = true, Retired = false, CreatedAt = Seeded,
         },
         .. Sheets,
+        .. ZeroSixBoards.Select(b => b.Row),
+        .. ZeroSixSheets.Select(s => s.Row),
     ];
 
     // Sheet prices in cents, by stock id (a sheet has the one length, SheetLength).
@@ -151,5 +215,7 @@ internal static class ReferenceSeed
         .. Boards("2x4", "2x4", 428, 698, 898, 1448),
         .. Boards("2x4-treated", "2x4 pressure-treated", 698, 1098, 1398, 2098),
         .. Sheets.Select(s => Length(s.Id, SheetLength, $"{s.DisplayName} 4x8 ft sheet", SheetCents[s.Id])),
+        .. ZeroSixBoards.Select(b => Length(b.Row.Id, 96m, b.ShopName, b.Cents, ZeroSixChecked)),
+        .. ZeroSixSheets.Select(s => Length(s.Row.Id, s.Length, s.ShopName, s.Cents, ZeroSixChecked)),
     ];
 }

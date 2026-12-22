@@ -689,11 +689,11 @@ export interface components {
             quantity: number;
             unit: components["schemas"]["ShoppingUnitDto"];
             /** Format: int32 */
-            priceEach: number;
+            priceEach: null | number;
             links: components["schemas"]["StoreLinkDto"][];
         };
         /** @enum {string} */
-        ShoppingUnitDto: "each" | "box";
+        ShoppingUnitDto: "each" | "box" | "ft";
         ShowcasePresetDto: {
             name: string;
             inputs: {
@@ -731,6 +731,7 @@ export interface components {
             treated: boolean;
             lengthsAvailable: number[];
             kind: components["schemas"]["StockKind"];
+            glazing: boolean;
         };
         StoreLinkDto: {
             store: string;
