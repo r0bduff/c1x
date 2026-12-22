@@ -57,4 +57,37 @@ This change is complete when a plan can return hardware, round and context parts
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**What was built**
+- `Plans.Core/Results`: `PartRole` gains `Hardware` and `Context`; `Appearance` gains `Metal`, `Wall` and `Clear`; new `PartShape` (`Box` default, `Cylinder`); `Part.Step` is `int?`.
+- `PlanResult.Extent` leaves context parts out (null when there is nothing else).
+- `PlanResultChecker`: new `CheckRule.RoleRules` (cylinder, metal, wall, clear, step by role); groups allow reference and hardware parts of one role.
+- API: `shape` on each part, nullable `step`; OpenAPI document, client and tote wall fixtures regenerated.
+- Web readers of `step`: a build-step still keeps a part with no step; watch-it-build already left it in place (it is in no step), and load-in order treats it as first.
+
+**Decisions the story left open**
+- `Shape` is part of part-number identity: a box and a cylinder of the same size may have different numbers, and may not share one.
+- `Clear` fails when the checker has no reference data, because the stock can't be shown to be glazing. Plan tests pass the reference data.
+- A hardware part with a step is listed in that step's part numbers, like a cut part (rule 2.7).
+
+**Added in review**
+- EP-Cut-Optimizer/ST-02 merged first, so a clear panel is on the sheet layout and has a shopping line; the AC1 and AC2 tests check it.
+- The exploded view (EP-Builds-and-Guide/ST-07) leaves context parts out of its camera frame, like the overall size.
+- The build page and step player count a group once in a step's parts list (AC5).
+
+**Not done**
+- Drawing the new shapes and looks is EP-Model-Viewer CR-18. Until then they draw as wood-coloured boxes, and the 2D drawing leaves hardware and context out.
+
+**AC → test**
+
+| AC | Test |
+|---|---|
+| 1 | `ContextPartsApiTests.CR30_AC1_RolesShapesAndLooksAreInTheResponse` |
+| 2 | `ContextPartsTests.CR30_AC2_TheBoardLayoutHoldsOnlyCutParts` |
+| 3 | `ContextPartsTests.CR30_AC3_ContextPartsAreLeftOutOfTheOverallSize` |
+| 4 | `ContextPartsTests.CR30_AC4_ACutCylinderAndWallHardwareFail` |
+| 5 | `ContextPartsTests.CR30_AC5_AGroupedDrillCountsOnce`; no shopping line: the AC1 API test |
+| 6 | `ContextPartsApiTests.CR30_AC6_EveryToteWallPartIsABox`; tote wall golden tests unchanged |
+| 7 | `ContextPartsApiTests.CR30_AC7_OpenApiDescribesTheNewValuesAndANullableStep`; web build and `api client` check |
+| 8 | `ContextPartsTests.CR30_AC8_StepsFitTheRole`; `CR30_AC8` in `model-stage-watch.spec.ts` |
+| 9 | `ContextPartsTests.CR30_AC9_HardwareGroupsPassAndCutGroupsFail` |
+| 10 | `ContextPartsTests.CR30_AC10_ClearIsOnlyForACutPartOnGlazing` |

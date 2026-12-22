@@ -23,6 +23,24 @@ const invalid = invalidJson as unknown as ConfigureResponse;
 const detail = detailJson as unknown as PlanDetail;
 const plans = plansJson as unknown as PlanSummary[];
 
+it('CR30_AC8 a part with no step is in every step picture and in no step parts list', () => {
+  const lag = { ...build.parts[0], id: 'lag', partNumber: 'LAG', name: 'Lag head', role: 'hardware' as const, step: null };
+  const { steps } = stepCards({ ...build, parts: [...build.parts, lag] });
+
+  expect(steps.length).toBeGreaterThan(0);
+  expect(steps.every((s) => s.still.some((p) => p.id === 'lag'))).toBe(true);
+  expect(steps.some((s) => s.uses.some((u) => u.name === 'Lag head'))).toBe(false);
+});
+
+it('CR30_AC5 the parts of a group count once in a step', () => {
+  const number = stepCards(build).steps[0].number;
+  const leaf = (id: string, group: string) =>
+    ({ ...build.parts[0], id, partNumber: 'HINGE', name: 'Hinge', letter: null, role: 'hardware' as const, step: number, group });
+  const parts = [...build.parts, leaf('a1', 'a'), leaf('a2', 'a'), leaf('b1', 'b'), leaf('b2', 'b')];
+
+  expect(stepCards({ ...build, parts }).steps[0].uses.find((u) => u.name === 'Hinge')?.count).toBe(2);
+});
+
 describe('BuildPage', () => {
   const env = { drafts: false };
   let http: HttpTestingController;

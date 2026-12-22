@@ -161,11 +161,11 @@ public class OpenApiTests
         var part = Schema(document, "PartDto").GetProperty("properties");
 
         Assert.Equal("number", part.GetProperty("length").Str("type"));
-        Assert.Equal("integer", part.GetProperty("step").Str("type"));
+        Assert.Equal(["integer", "null"], part.GetProperty("step").Items("type").Select(t => t.GetString()).Order());
 
         var role = Schema(document, "PartRole");
         Assert.Equal("string", role.Str("type"));
-        Assert.Equal(["cut", "reference"], role.Items("enum").Select(e => e.GetString()));
+        Assert.Equal(["cut", "reference", "hardware", "context"], role.Items("enum").Select(e => e.GetString()));
         Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
     }
 
