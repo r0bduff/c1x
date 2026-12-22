@@ -1,7 +1,6 @@
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
 using Plans.Core.Results;
-using Plans.Core.Units;
 using Keys = Plans.Core.Plans.PowerWall.PowerWallInputs.Keys;
 
 namespace Plans.Core.Plans.PowerWall;
@@ -58,8 +57,7 @@ internal sealed class PowerWallGeometry
             _ => (4.8m, 3.1m, 3.0m),
         };
 
-        var slant = DecimalMath.Sqrt(ShelfRun * ShelfRun + ShelfRise * ShelfRise);
-        (Cos, Sin) = (ShelfRun / slant, ShelfRise / slant);
+        (Cos, Sin) = new InPlaneRotation(ShelfRun, ShelfRise).CosSin();
         Studs = [.. WallInputs.StudCentres(Width, inputs)];
     }
 

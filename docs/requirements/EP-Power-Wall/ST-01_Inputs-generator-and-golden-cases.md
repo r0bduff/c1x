@@ -106,7 +106,7 @@ None for this story.
 - **Outlines** the engine has no shape for are clips: the rounded drill heads and caps are chamfered, and the grip's lean and the grinder guard's half round are corner clips. Plain rounded boxes are square.
 - The bit case lid is the plain body look (Assumptions).
 
-**Also changed.** The shared letter check (CR-22) now expects no letter on any part that isn't cut; it was written before hardware and context parts (CR-30). The API tests that used this plan as the announced example use a made-up one.
+**Also changed.** The API tests that used this plan as the announced example use a made-up one.
 
 **Proof.** `PowerWallTests` (AC2 to AC16), `PowerWallApiTests` (AC1 and the locked preview), `PowerWallShoppingTests` (AC16's lines against the seeded prices). The golden sheet layouts match strip for strip.
 

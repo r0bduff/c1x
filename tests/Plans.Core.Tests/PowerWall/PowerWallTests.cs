@@ -242,6 +242,41 @@ public class PowerWallTests
         }
     }
 
+    /// <summary>Req 6's min corners and Req 10's steps, worked out from the golden heights.</summary>
+    [Fact]
+    public void ST01_Req6And10_EveryCutPartSitsWhereItShouldAndIsAddedByItsStep()
+    {
+        var expected = Expected(Case("PW-GC-01"));
+        var heights = expected.GetProperty("heights");
+        var (y0, ybk, yt) = (Number(heights, "slottedBottomUnderside"), Number(heights, "chargerShelfBackBottom"), Number(heights, "topShelfUnderside"));
+        var (s, w) = (Number(expected, "chargerShelfLength"), Number(expected, "overallWidth"));
+        const decimal t = 0.71875m;
+        var sin = Cos / 4;
+
+        var parts = Parts("PW-GC-01");
+        var sits = new Dictionary<string, (Vec3 Min, int Step)>
+        {
+            ["bottom"] = (new(t, y0, 2 * t), 9),
+            ["top-shelf"] = (new(t, yt, 2 * t), 12),
+            ["backer"] = (new(t, y0, t), 13),
+            ["side-left"] = (new(0, y0, t), 9),
+            ["side-right"] = (new(w - t, y0, t), 9),
+            // Turned about the shelf's back bottom edge: the low corner is at the front.
+            ["charger-shelf"] = (new(t, ybk - s * sin, 2 * t), 10),
+            ["lip"] = (new(t, ybk + t * Cos - s * sin, 2 * t + (s - 0.75m) * Cos + t * sin), 11),
+            ["unit-cleat"] = (new(0, Number(heights, "rackCleatTop") - 3.5m, 0), 14),
+            ["wall-cleat"] = (new(0, Number(heights, "wallCleatBottom"), 0), 16),
+            ["spacer"] = (new(0, y0, 0), 15),
+        };
+
+        static Vec3 Rounded(Vec3 v) => new(Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9));
+        Assert.Equal(sits.Count, parts.Count(p => p.Role == PartRole.Cut));
+        foreach (var (id, (min, step)) in sits)
+            Assert.Equal((id, Rounded(min), step), (id, Rounded(Get(parts, id).Min), Get(parts, id).Step));
+        Assert.All(parts.Where(p => p.Role == PartRole.Hardware), p => Assert.Equal(16, p.Step));
+        Assert.All(parts.Where(p => p.Role == PartRole.Reference), p => Assert.Equal(18, p.Step));
+    }
+
     [Fact]
     public void ST01_AC10_EveryPartIdOfTheDefaultIsAlsoInTheEightToolRack() =>
         Assert.Empty(Parts("PW-GC-01").Select(p => p.Id).Except(Parts("PW-GC-03").Select(p => p.Id)));
