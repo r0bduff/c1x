@@ -4,6 +4,11 @@
     "version": 1
   },
   "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
   "inputs": {
     "bays": "1",
     "gap": "1.5",
@@ -518,6 +523,11 @@
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -558,6 +568,11 @@
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -602,6 +617,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -645,13 +665,15 @@
           "kind": "clip",
           "corner": "u-min-v-max",
           "du": 1.9375,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "29\u00B0"
         },
         {
           "kind": "clip",
           "corner": "u-max-v-min",
           "du": 1.9375,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "29\u00B0"
         }
       ],
       "appearance": "lumber",
@@ -659,6 +681,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -8
+      },
       "size": {
         "x": 27.380833840384805674605942633,
         "y": 17.465913024603442836041799560,

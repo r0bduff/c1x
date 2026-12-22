@@ -213,6 +213,7 @@ export interface components {
             partNumbers: string[];
             hardwareCodes: string[];
             phase?: null | string;
+            view?: null | components["schemas"]["Vec3Dto"];
             caption?: null | string;
             check?: null | string;
             caution?: null | string;
@@ -318,6 +319,7 @@ export interface components {
         ConfigureResponseDto: {
             plan: components["schemas"]["PlanRefDto"];
             outcome: components["schemas"]["ConfigureOutcomeDto"];
+            defaultView: components["schemas"]["Vec3Dto"];
             inputs: {
                 [key: string]: string;
             };
@@ -351,7 +353,18 @@ export interface components {
             /** Format: double */
             bottomInsetZ: number;
         };
-        CutDto: components["schemas"]["CutDtoHoleDto"] | components["schemas"]["CutDtoSlotDto"] | components["schemas"]["CutDtoClipDto"];
+        CutDto: components["schemas"]["CutDtoHoleDto"] | components["schemas"]["CutDtoSlotDto"] | components["schemas"]["CutDtoClipDto"] | components["schemas"]["CutDtoBevelDto"];
+        CutDtoBevelDto: {
+            /** @enum {string} */
+            kind: "bevel";
+            edge: components["schemas"]["SlotEdge"];
+            /** Format: double */
+            rise: number;
+            /** Format: double */
+            run: number;
+            longFace: components["schemas"]["LongFace"];
+            angleText: string;
+        };
         CutDtoClipDto: {
             /** @enum {string} */
             kind: "clip";
@@ -360,6 +373,7 @@ export interface components {
             du: number;
             /** Format: double */
             dv: number;
+            angleText: string;
         };
         CutDtoHoleDto: {
             /** @enum {string} */
@@ -518,6 +532,8 @@ export interface components {
         /** @enum {string} */
         InputNoticeKind: "snapped" | "clamped" | "invalid" | "ignored";
         /** @enum {string} */
+        LongFace: "front" | "back";
+        /** @enum {string} */
         NumberUnit: "in" | "count";
         OrientationDto: {
             x: components["schemas"]["PartDimension"];
@@ -550,6 +566,7 @@ export interface components {
             group: null | string;
             containerHints: null | components["schemas"]["ContainerHintsDto"];
             movesWith?: null | string;
+            explode?: null | components["schemas"]["Vec3Dto"];
             size: components["schemas"]["Vec3Dto"];
             faceAxes: components["schemas"]["FaceAxesDto"];
             lengthText: string;

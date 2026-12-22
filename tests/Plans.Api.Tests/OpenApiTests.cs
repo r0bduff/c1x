@@ -22,6 +22,31 @@ public class OpenApiTests
         schema.TryGetProperty("required", out var required) ? [.. required.EnumerateArray().Select(r => r.GetString()!)] : [];
 
     [Fact]
+    public async Task ST06_AC6_OpenApiDescribesTheCameraDirectionsAndExplodeOffset()
+    {
+        var document = await Document();
+        var configure = Schema(document, "ConfigureResponseDto");
+        var defaultView = configure.GetProperty("properties").GetProperty("defaultView");
+        Assert.Equal("Vec3Dto", RefName(defaultView));
+        Assert.Contains("defaultView", Required(configure));
+
+        foreach (var (schemaName, field) in new[] { ("AssemblyStepDto", "view"), ("PartDto", "explode") })
+        {
+            var schema = Schema(document, schemaName);
+            var property = schema.GetProperty("properties").GetProperty(field);
+            var vector = property.TryGetProperty("oneOf", out var choices)
+                ? Assert.Single(choices.EnumerateArray(), choice => choice.TryGetProperty("$ref", out _))
+                : property;
+            Assert.Equal("Vec3Dto", RefName(vector));
+            Assert.DoesNotContain(field, Required(schema));
+        }
+
+        var components = Schema(document, "Vec3Dto").GetProperty("properties");
+        foreach (var axis in new[] { "x", "y", "z" })
+            Assert.Equal("number", components.GetProperty(axis).Str("type"));
+    }
+
+    [Fact]
     public async Task CR36_AC5_OpenApiDescribesTheOptionalTurnAxis()
     {
         var document = await Document();
@@ -92,7 +117,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent", "boardLayout", "buyList", "shopping"],
+            ["plan", "outcome", "defaultView", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent", "boardLayout", "buyList", "shopping"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
@@ -106,7 +131,7 @@ public class OpenApiTests
     }
 
     [Theory]
-    [InlineData("CutDto", "kind", new[] { "hole", "slot", "clip" })]
+    [InlineData("CutDto", "kind", new[] { "hole", "slot", "clip", "bevel" })]
     [InlineData("SummaryValueDto", "kind", new[] { "single", "table" })]
     [InlineData("SummaryCellDto", "kind", new[] { "text", "number" })]
     [InlineData("InputDto", "type", new[] { "number", "choice", "bool", "catalog-ref", "repeating-group" })]

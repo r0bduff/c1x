@@ -200,7 +200,7 @@ describe('ST-02 generic parts viewer: clipped corners', () => {
     const square = part('square');
     const clipped: Part = {
       ...square,
-      cuts: [{ kind: 'clip', corner: 'u-min-v-min', du: 2, dv: 1 }],
+      cuts: [{ kind: 'clip', corner: 'u-min-v-min', du: 2, dv: 1, angleText: '63.4°' }],
     };
     const outline = partOutline(clipped); // 10 × 4 about its centre
     expect(outline).toHaveLength(5);
