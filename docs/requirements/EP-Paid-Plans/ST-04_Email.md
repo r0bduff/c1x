@@ -51,4 +51,9 @@ This change is complete when each of the three emails goes out with working link
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+- `Plans.Api/Email` renders plain-text and HTML versions of the three messages. Callers provide the person, the recorded order number or configure size summary, and the unlock URL. The sender uses the address on that person and queues the message when the HTTP response completes.
+- The SMTP worker makes its first attempt when it reads the queue. It schedules retries at 1, 4 and 10 minutes from that attempt and lets newer messages go out in the meantime. Each SMTP attempt times out after 30 seconds. A final failure logs the person ID. Pending mail lives in memory for the lifetime of the process.
+- `ST04_AC1_PurchaseSendsFromConfiguredAddressWithOrderAndUnlockLink` and `ST04_AC2_SavedBuildSendsSizeSummaryAndUnlockLink` check delivery to a fake SMTP server, the sender and recipient, both email formats, the order or size summary and the supplied unlock URL. Live confirmation of both URLs depends on ST-07 and their callers.
+- `ST04_AC3_PlansBackSendsTwoPurchasesAndOneBuildInOneMessage` checks the three rows and links. `ST04_AC4_RefusalRetriesThreeTimesAfterTheResponseAndLogsOnlyThePerson` checks the response, refusal and all three retries using a test clock. `ST04_AC5_NoSmtpHostSkipsAllEmailAndKeepsTheApiAvailable` checks the start-up log, API responses and skipped delivery.
+- End-to-end UAT checks need the ST-02, ST-07 and ST-09 callers and the homelab Mailpit setup. Live delivery needs Robert's Resend configuration. `docs/deployment.md` records both handoffs.

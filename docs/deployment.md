@@ -13,6 +13,17 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 - DB: `db` service (`postgres:18-alpine`) on the internal compose network only, never published; the app connects with `Host=db`
 - The homelab side (VM, firewall, tunnel, update timer) is specified in `HOMELAB-c1x-infra.md`; the UAT stack's VM side in [`deploy/HANDOFF-uat.md`](../deploy/HANDOFF-uat.md) (Phase B: bring it up, update timer, database reset, checks), after Phase A in [`docs/requirements/EP-Release-Pipeline/handoffs/homelab-agent.md`](requirements/EP-Release-Pipeline/handoffs/homelab-agent.md)
 
+## Outgoing email
+
+- `SMTP_HOST` is the SMTP server. Leave it empty to skip sending. The app logs this once at start-up.
+- `SMTP_PORT` defaults to `587`. The app uses STARTTLS on ports `587` and `2587` or whenever credentials are set.
+- Set `SMTP_USER` and `SMTP_PASSWORD` together for authenticated SMTP. Keep credentials in the VM's environment file.
+- `MAIL_FROM` defaults to `Cut Once <donotreply@cutonce.build>`.
+
+**UAT, homelab agent.** Add `axllent/mailpit` as `mailpit` on the private UAT network and set UAT's `SMTP_HOST=mailpit` and `SMTP_PORT=1025`. Use Mailpit's local, unauthenticated SMTP listener and leave forwarding and relaying disabled. Put its web inbox (port 8025) behind Cloudflare Access. Keep both ports off the host.
+
+**Live, Robert.** Add Resend's SPF, DKIM and DMARC records in Cloudflare for `cutonce.build`. Set `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587` and `SMTP_USER=resend` in the live environment. Put the live Resend SMTP key in `SMTP_PASSWORD`. Disable provider open and click tracking so the emails keep their original links and contain no tracking pixels.
+
 ## CI/CD
 - `.github/workflows/ci.yml` — on PR: restore, build, test, Angular build
 - `.github/workflows/publish.yml` — on push to `main`: build + push image to GHCR (`GITHUB_TOKEN`, `packages: write`); with EP-Release-Pipeline, also tags the release and skips docs-only pushes

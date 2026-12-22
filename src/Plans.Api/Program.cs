@@ -1,5 +1,7 @@
 using System.Reflection;
+using Microsoft.Extensions.Options;
 using Plans.Api.Configuration;
+using Plans.Api.Email;
 using Plans.Core.Engine;
 using Plans.Data;
 
@@ -28,6 +30,9 @@ builder.Services.AddPlansData(describingApi
 
 // The plans, their catalog and the configure pipeline (ST-08).
 builder.Services.AddPlans();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<EmailSender>();
+builder.Services.AddHostedService(services => services.GetRequiredService<EmailSender>());
 
 // Which build this is (version, commit, built-at), reported by GET /api/v1/health
 // (EP-Release-Pipeline/ST-01).
@@ -46,6 +51,10 @@ if (!describingApi)
 // Build the plan catalog now: it checks every plan, so a broken plan stops the deploy here
 // rather than failing a user's request later (ST-05 Req 4).
 app.Services.GetRequiredService<IPlanCatalog>();
+
+// Reading the settings validates them, so a bad one stops start-up here. Not ValidateOnStart: that
+// throws inside app.Run, which disposes the host while a test may still be starting it (DF-008).
+_ = app.Services.GetRequiredService<IOptions<ConfigureRateLimitOptions>>().Value;
 
 // The API description is for developers, testers and the QA agent: served in Development
 // and UAT, never in Production (RP-D18).
