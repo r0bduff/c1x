@@ -391,6 +391,44 @@ describe('BuildPage', () => {
     expect(mail.body).toContain(window.location.href);
   });
 
+  const wallHung = { ...detail, wallHung: true, wallHungNotice: 'The notice, as the server sends it.' } as PlanDetail;
+  const anchored = { ...build, steps: build.steps.map((s) => ({ ...s, anchor: s.number === 7 })) };
+
+  async function openWallHung() {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tote-wall/build');
+    el = harness.routeNativeElement!;
+    http.expectOne('/api/v1/plans').flush(plans);
+    http.expectOne('/api/v1/plans/tote-wall').flush(wallHung);
+    http.expectOne('/api/v1/plans/tote-wall/configure').flush(anchored);
+    harness.detectChanges();
+  }
+
+  it('ST10_AC1 an anchoring step card shows "Into the studs" and its one tick box, which marks the step finished', async () => {
+    await openWallHung();
+    const card = el.querySelector('#step-7')!;
+    expect(clean(card.querySelector('.anchor-badge')!)).toBe('Into the studs');
+    const boxes = card.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    expect(boxes.length).toBe(1);
+    expect(clean(boxes[0].closest('label')!)).toBe("I checked it's in the studs");
+    expect(boxes[0].closest('.noprint')).toBeNull(); // printed, as an empty box
+    boxes[0].click();
+    expect(JSON.parse(localStorage.getItem(progressKey(anchored, {}))!).done).toEqual([7]);
+    expect(el.querySelectorAll('.anchor-badge').length).toBe(1);
+  });
+
+  it('ST10_AC4 the build page shows the notice word for word above the steps', async () => {
+    await openWallHung();
+    const notice = el.querySelector('.wall-notice')!;
+    expect(clean(notice)).toBe(wallHung.wallHungNotice);
+    expect(notice.compareDocumentPosition(el.querySelector('#steps')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('ST10_AC5 the tote wall shows no badge, studs tick or notice', async () => {
+    await open('/tote-wall/build');
+    expect(el.querySelector('.anchor-badge, .anchor-tick, .wall-notice')).toBeNull();
+  });
+
   it('ST02 "Walk through it in 3D" goes to the step player with the same query', async () => {
     await open('/tote-wall/build?bays=3', threeByFour);
     const link = [...el.querySelectorAll<HTMLAnchorElement>('#steps a')].find((a) => text(a).startsWith('Walk through it in 3D'))!;
