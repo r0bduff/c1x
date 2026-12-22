@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { Subject, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import type { ConfigureResponse, PlanInput } from '../../api/models';
-import { CoffeeCard } from '../../about/coffee-card';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
 import { PlanDrawing } from '../../drawing/plan-drawing';
@@ -41,7 +40,7 @@ function buildOf(answer: ConfigureResponse | null): ConfigureResponse | null {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard, HomeExplainer, WatchBuild],
+  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, HomeExplainer, WatchBuild],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

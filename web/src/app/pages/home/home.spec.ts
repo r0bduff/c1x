@@ -147,7 +147,7 @@ describe('Home opener', () => {
     expect(el.querySelectorAll('#projects h3').length).toBe(3);
   });
 
-  it('ST06_AC2 the About teaser reads as designed and links to /about and /about#coffee', () => {
+  it('ST06_AC2 the About teaser reads as designed and links to /about', () => {
     load();
 
     expect(text('#about-c1x h2')).toBe('About');
@@ -155,9 +155,6 @@ describe('Home opener', () => {
     expect(text('#about-c1x .sign-off')).toBe('— Robert');
     const more = anchors().find((a) => a.textContent?.trim() === 'More about C1X →')!;
     expect(more.getAttribute('href')).toBe('/about');
-    expect(text('#about-c1x h3')).toBe('Fueled by coffee.');
-    const coffee = anchors().find((a) => a.textContent?.trim() === 'Buy me a coffee')!;
-    expect(coffee.getAttribute('href')).toBe('/about#coffee');
   });
 
   it('ST06_AC3 no /share link and none of the retired words', () => {

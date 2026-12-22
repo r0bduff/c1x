@@ -2,7 +2,6 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSign
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { formatMoney } from '../../core/format-money';
-import { CoffeeCard } from '../../about/coffee-card';
 import { STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import type { ViewerPreset } from '../../viewer/viewer-types';
@@ -27,7 +26,7 @@ const SWIPE = 50;
  */
 @Component({
   selector: 'app-steps',
-  imports: [RouterLink, PartsViewer, NotFound, CoffeeCard],
+  imports: [RouterLink, PartsViewer, NotFound],
   templateUrl: './steps.html',
   styleUrl: './steps.css',
 })

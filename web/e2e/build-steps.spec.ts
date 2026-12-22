@@ -80,8 +80,7 @@ test('ST02_AC4 AC9 the report and photo links are emails to the support address'
   await page.screenshot({ path: `test-results/shots/${info.project.name}-build-finish.png` });
 });
 
-test('ST02_AC6 the finish line shows the coffee card', async ({ page }) => {
+test('ST02_AC6 the finish line words are tagged Sample on UAT', async ({ page }) => {
   await open(page);
-  await expect(page.locator('#finish app-coffee-card')).toBeVisible();
   await expect(page.locator('#finish .draft [role="note"]').first()).toHaveText('Sample');
 });

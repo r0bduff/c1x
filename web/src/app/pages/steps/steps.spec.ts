@@ -119,7 +119,6 @@ describe('StepsPage', () => {
     expect(clean(el.querySelector('.nav .btn-orange')!)).toContain('Finish');
     click('Finish');
     expect(title()).toBe(`Finished: your ${detail.name}`);
-    expect(el.querySelector('app-coffee-card')).not.toBeNull();
     expect(clean(el.querySelector('.stamp')!)).toMatch(/^Built for: /);
     const back = [...el.querySelectorAll('a')].find((a) => clean(a) === 'Back to the build guide')!;
     expect(back.getAttribute('href')).toBe('/tote-wall/build');

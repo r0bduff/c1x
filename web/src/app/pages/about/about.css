@@ -1,5 +1,5 @@
-/* Phone: one column in the order story, photo, coffee, questions. Desktop (900 px, the site's one breakpoint):
-   story left, photo right, then the two cards side by side. */
+/* Phone: one column in the order story, photo, questions. Desktop (900 px, the site's one breakpoint):
+   story left, photo right, then the questions box across the full width. */
 .about {
   max-width: 1320px;
   padding-block: var(--space-40) var(--space-64);
@@ -45,10 +45,6 @@
   color: var(--graphite);
 }
 
-.coffee-slot {
-  scroll-margin-top: var(--env-banner-height, 0px);
-}
-
 .questions {
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
@@ -89,6 +85,10 @@
 
   .story-block {
     align-self: center;
+  }
+
+  .questions {
+    grid-column: 1 / -1;
   }
 
   .story.lead {
