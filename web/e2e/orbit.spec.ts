@@ -3,8 +3,9 @@ import { expect, test } from './fixtures';
 import { showView, swipe } from './helpers';
 import standard from '../src/testing/fixtures/tote-wall-default.json';
 import larger from '../src/testing/fixtures/tote-wall-5x5.json';
+import overHeight from '../src/testing/fixtures/tote-wall-over-height.json';
 
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 120_000 }); // software WebGL: the many-press tests take close to a minute
 
 const plan = '/tote-wall';
 const zoom = (page: Page) => page.getByRole('group', { name: 'Zoom', exact: true });
@@ -246,6 +247,22 @@ test('CR21_AC10 the Home hero has no zoom controls and ignores tilt, wheel and p
     await page.mouse.wheel(0, -100);
   }
   expect(await camera(canvas)).toEqual(before);
+});
+
+test('CR21 a label behind the zoomed-in camera hides, and comes back on Reset', async ({ page, isMobile }) => {
+  await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: { ...standard, checks: [{
+    ...overHeight.checks.find((c) => c.limit)!, status: 'ok',
+    limit: { axis: 'x', value: 240, valueText: '240"', label: 'Max width' },
+  }] } }));
+  const canvas = await open(page);
+  const label = page.locator('section.model app-parts-viewer .limit').first();
+  await showView(page, 'Side'); // the camera looks along the width, from the limit's side
+  await expect(label).toBeVisible();
+  for (let i = 0; i < 7; i++) await press(zoomIn(page), isMobile);
+  await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(0.25, 6);
+  await expect(label).toBeHidden();
+  await press(reset(page), isMobile);
+  await expect(label).toBeVisible();
 });
 
 test('CR21 build page controls support the keyboard and are hidden in print', async ({ page }, info) => {

@@ -686,6 +686,10 @@ export function createPartsScene(
   // The label centred on a point in the world, kept inside the canvas, and faded with the model.
   function putLabel(label: HTMLElement, at: THREE.Vector3): void {
     onScreen.copy(at).project(camera);
+    if (onScreen.z > 1) {
+      label.style.visibility = 'hidden'; // behind the camera (zoomed right in), where the projection is mirrored
+      return;
+    }
     const halfW = label.offsetWidth / 2;
     const halfH = label.offsetHeight / 2;
     const centreX = Math.min(Math.max(((onScreen.x + 1) / 2) * canvas.clientWidth, halfW), canvas.clientWidth - halfW);
