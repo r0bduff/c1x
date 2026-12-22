@@ -9,7 +9,7 @@ import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
-import { money } from '../../shopping/shopping-state';
+import { formatMoney } from '../../core/format-money';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
@@ -163,11 +163,11 @@ export class PlanPage {
   protected readonly preview = computed(() => this.answer()?.locked ?? (this.paid() && !this.owned()));
   protected readonly priceText = computed(() => {
     const cents = this.priceNowCents();
-    return cents == null ? '' : money(cents);
+    return cents == null ? '' : formatMoney(cents);
   });
   protected readonly fullPrice = computed(() => {
     const cents = this.detail()?.priceCents;
-    return cents == null || cents === this.priceNowCents() ? '' : money(cents);
+    return cents == null || cents === this.priceNowCents() ? '' : formatMoney(cents);
   });
   protected readonly buyMessage = signal('');
   protected readonly buying = signal(false);

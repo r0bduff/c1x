@@ -91,6 +91,8 @@ test('BG_ST07_AC3 reduced motion jumps to the new camera direction', async ({ pa
   await page.goto(planPath + '/build/steps');
   const canvas = await openViewer(page, '.stage canvas');
   await page.keyboard.press('ArrowRight');
+  // Wait for Angular to render the new step before reading its camera direction once.
+  await expect(page.getByRole('progressbar', { name: 'Build progress' })).toHaveAttribute('aria-valuenow', '2');
   expectView(await direction(canvas), stepView);
 });
 

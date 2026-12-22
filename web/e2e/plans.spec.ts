@@ -87,11 +87,11 @@ test('ST03_AC3 the area buttons show counts and pressing one shows only that are
   await expect(buttons.nth(2)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('CR07_AC3 a paid plan has an outline price pill and "See the plan"', async ({ page }) => {
+test('CR09_AC1 a paid plan has an outline price pill and an Unlock label', async ({ page }) => {
   await open(page, fourPlans);
   const card = page.locator('app-plan-card').nth(1);
   await expect(card.getByText('$7.50', { exact: true })).toBeVisible();
-  await expect(card.getByText('See the plan')).toBeVisible();
+  await expect(card.getByText('Unlock · $7.50')).toBeVisible();
 });
 
 test('ST01_AC3 the default build is asked for once per plan, however many readers want it', async ({ page }) => {

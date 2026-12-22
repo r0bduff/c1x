@@ -93,17 +93,15 @@
     <h2 id="more-h" class="display">More plans</h2>
     <ul class="grid more">
       @for (plan of others(); track plan.id) {
-        <li class="tile">
-          @if (plan.priceNowCents != null) {
-            <div class="tile-head">
-              <span class="need">Paid plan</span>
-              <span class="type-dimension">{{ money(plan.priceNowCents) }}</span>
-            </div>
-          }
-          <h3 class="display" [id]="'more-' + plan.id">{{ plan.name }}</h3>
-          <p>{{ plan.summary }}</p>
-          <a class="btn btn-outline see" [routerLink]="path(plan)" [attr.aria-describedby]="'more-' + plan.id">See the plan →</a>
-        </li>
+        @if (plan.access === 'paid') {
+          <li><app-plan-card [plan]="plan" [level]="3" /></li>
+        } @else {
+          <li class="tile">
+            <h3 class="display" [id]="'more-' + plan.id">{{ plan.name }}</h3>
+            <p>{{ plan.summary }}</p>
+            <a class="btn btn-outline see" [routerLink]="path(plan)" [attr.aria-describedby]="'more-' + plan.id">See the plan →</a>
+          </li>
+        }
       }
     </ul>
   </section>

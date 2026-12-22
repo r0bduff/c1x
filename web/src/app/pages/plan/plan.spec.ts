@@ -859,12 +859,12 @@ describe('PlanPage', () => {
       await open('/tote-wall');
       answer('tote-wall');
       const first = shop.groups[0].lines[0];
-      expect(estimate()).toBe('About $142');
+      expect(estimate()).toBe('About $142.34');
 
       price(priceBox(first.item), '0');
 
       expect(clean(rows(tables()[0])[0].children[3])).toBe('$0.00');
-      expect(estimate()).toBe(`About $${Math.round((shop.estimate - first.quantity * first.priceEach!) / 100)}`);
+      expect(estimate()).toBe(`About $${((shop.estimate - first.quantity * first.priceEach!) / 100).toFixed(2)}`);
       expect(clean(el.querySelector('.bar-amount')!)).toBe(estimate());
       expect(JSON.parse(localStorage.getItem('c1x-prices')!)).toEqual({ [first.id]: 0 });
 
@@ -875,7 +875,7 @@ describe('PlanPage', () => {
       el.querySelector<HTMLButtonElement>('.reset')!.click();
       harness.detectChanges();
       expect(priceBox(first.item).value).toBe((first.priceEach! / 100).toFixed(2));
-      expect(estimate()).toBe('About $142');
+      expect(estimate()).toBe('About $142.34');
       expect(el.querySelector('.reset')).toBeNull();
     });
 
@@ -889,11 +889,11 @@ describe('PlanPage', () => {
       expect(localStorage.getItem('c1x-prices')).toBeNull();
     });
 
-    it("CR12_AC4 with no edits the estimate is the response's, in whole dollars, in the table and the bar", async () => {
+    it("CR12_AC4 with no edits the estimate is the response's, with cents, in the table and the bar", async () => {
       await open('/tote-wall');
       answer('tote-wall');
 
-      const dollars = `About $${Math.round(shop.estimate / 100)}`;
+      const dollars = `About $${(shop.estimate / 100).toFixed(2)}`;
       expect(estimate()).toBe(dollars);
       expect(clean(el.querySelector('.bar-amount')!)).toBe(dollars);
     });
@@ -1219,12 +1219,14 @@ describe('PlanPage', () => {
       const list = [plans[0], other('a', 'Plan A', 1000), { ...other('soon', 'Not yet', 500), status: 'coming' } as PlanSummary, other('b', 'Plan B', null), other('c', 'Plan C', 1500), other('d', 'Plan D', 2000)];
       await open('/tote-wall', list);
       answer('tote-wall');
-      const cards = [...el.querySelectorAll('[aria-labelledby="more-h"] li')];
-      const parts = (card: Element) => [...card.querySelectorAll('.need, .type-dimension, h3, p, a')].map(clean);
+      await harness.fixture.whenStable();
+      for (const id of ['a', 'c']) http.expectOne(`/api/v1/plans/${id}/configure`).flush(build);
+      const cards = [...el.querySelectorAll('[aria-labelledby="more-h"] .more > li')];
+      const parts = (card: Element) => [...card.querySelectorAll('.pill, h3, p.blurb, .look, .see, .tile > p')].map(clean);
       expect(cards.map(parts)).toEqual([
-        ['Paid plan', '$10.00', 'Plan A', 'About Plan A.', 'See the plan →'],
-        ['Plan B', 'About Plan B.', 'See the plan →'], // free: no price row
-        ['Paid plan', '$15.00', 'Plan C', 'About Plan C.', 'See the plan →'],
+        ['$10.00', 'Plan A', 'About Plan A.', 'Unlock · $10.00 →'],
+        ['Plan B', 'About Plan B.', 'See the plan →'],
+        ['$15.00', 'Plan C', 'About Plan C.', 'Unlock · $15.00 →'],
       ]);
       expect(cards[0].querySelector('a')!.getAttribute('href')).toBe('/a');
     });

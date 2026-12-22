@@ -1,6 +1,6 @@
 // What the top half of the plan page draws, worked out from the answers (EP-Plan-Page/CR-10). Nothing here names a plan.
 import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/models';
-import { money } from '../../shopping/shopping-state';
+import { formatMoney } from '../../core/format-money';
 import { areaName } from '../../plans/areas';
 import { defaultText } from '../../settings/plan-settings';
 import { ASSEMBLY_SAMPLE, LETTERS_SAMPLE, type LetterRow } from '../../drafts/samples/assembly';
@@ -88,7 +88,7 @@ export function designQuery(answer: ConfigureResponse | null, detail: PlanDetail
 /** The kicker over a plan's name: what it costs and where it belongs. */
 export function kickerText(card: PlanSummary | undefined): string {
   if (!card) return '';
-  const price = card.priceNowCents == null ? 'Free plan' : money(card.priceNowCents);
+  const price = card.priceNowCents == null ? 'Free plan' : formatMoney(card.priceNowCents);
   return `${price} · ${areaName(card.area)}`;
 }
 

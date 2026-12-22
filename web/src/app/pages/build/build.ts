@@ -4,7 +4,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import { RouterLink } from '@angular/router';
-import { money } from '../../shopping/shopping-state';
+import { PlanCard } from '../../plans/plan-card';
 import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
 import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
@@ -25,12 +25,11 @@ import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from 
  */
 @Component({
   selector: 'app-build',
-  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard, CutDiagram],
+  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard, CutDiagram, PlanCard],
   templateUrl: './build.html',
   styleUrl: './build.css',
 })
 export class BuildPage {
-  protected readonly money = money;
   private readonly source = injectBuildSource();
   protected readonly health = this.source.health;
   protected readonly viewer = viewChild(PartsViewer);

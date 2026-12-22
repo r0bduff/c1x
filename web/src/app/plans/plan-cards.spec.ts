@@ -1,6 +1,6 @@
 // EP-Home-and-About/CR-07: what the plan cards show and how they ask for it. Layout, the still picture itself and the
 // drawing surfaces are measured in the browser (e2e/plan-cards.spec.ts); jsdom has neither layout nor WebGL.
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -8,7 +8,9 @@ import { provideRouter } from '@angular/router';
 import type { ConfigureResponse, PlanSummary } from '../api/models';
 import defaultJson from '../../testing/fixtures/tote-wall-default.json';
 import plansJson from '../../testing/fixtures/plans.json';
+import { DeviceKey, deviceKeyInterceptor } from '../core/device-key';
 import { PlansService } from '../core/plans.service';
+import { formatMoney } from '../core/format-money';
 import { PartsViewer } from '../viewer/parts-viewer';
 import { PlanCards } from './plan-cards';
 
@@ -22,6 +24,7 @@ describe('Plan cards', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
+    localStorage.clear();
     vi.stubGlobal(
       'IntersectionObserver',
       class {
@@ -30,13 +33,14 @@ describe('Plan cards', () => {
       },
     );
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [provideHttpClient(withInterceptors([deviceKeyInterceptor])), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
     http.verify();
+    localStorage.clear();
     vi.unstubAllGlobals();
   });
 
@@ -95,14 +99,67 @@ describe('Plan cards', () => {
     expect(card.querySelector('.facts')).toBeNull();
   });
 
-  it('CR07_AC3 a paid plan shows its price in the outline pill and "See the plan"', async () => {
-    const { el } = await render([paid]);
-    http.expectOne('/api/v1/plans/paid-plan/configure').flush(build);
-    const card = el.querySelector('li')!;
+  async function renderPaid(plan: PlanSummary = paid) {
+    const result = await render([plan]);
+    http.expectOne(`/api/v1/plans/${plan.id}/configure`).flush(build);
+    return result;
+  }
 
-    expect(card.querySelector('.pill')!.textContent).toBe('$7.50');
-    expect(card.querySelector('.pill')!.classList).not.toContain('pill-free');
-    expect(card.querySelector('.look')!.textContent).toContain('See the plan');
+  it('CR09_AC1 shows cents, the full price struck through, and First build', async () => {
+    const { el } = await renderPaid();
+    expect(el.querySelector('.pill > span')!.textContent).toBe('$7.50');
+    expect(el.querySelector('.pill del')!.textContent).toBe('was $15.00');
+    expect(el.querySelector('.status')!.textContent).toBe('First build');
+  });
+
+  it('CR09_AC2 shows the full current price and quiet stamp with no strike-through', async () => {
+    const { el } = await renderPaid({ ...paid, priceCents: 1000, priceNowCents: 1000, build: 'builtAndTested' });
+    expect(el.querySelector('.pill')!.textContent).toBe('$10.00');
+    expect(el.querySelector('del')).toBeNull();
+    expect(el.querySelector('.status.quiet')!.textContent).toBe('Built and tested');
+  });
+
+  it('CR09_AC3 formats US dollars with two decimals and grouping', () => {
+    expect([750, 1000, 125000].map(formatMoney)).toEqual(['$7.50', '$10.00', '$1,250.00']);
+  });
+
+  it('CR09_AC4 keeps the tote wall free in both card forms', async () => {
+    const { fixture, el } = await render([live], { configure: build });
+    expect(el.querySelector('.pill')!.textContent).toBe('Free plan');
+    expect(el.querySelector('del, .status')).toBeNull();
+    expect(el.querySelector('.look')!.textContent!.trim()).toBe('Plan your build →');
+    fixture.componentRef.setInput('form', 'home');
+    await settle(fixture);
+    expect(el.querySelector('.pill')!.textContent).toBe('Free');
+    http.expectNone('/api/v1/me');
+  });
+
+  it('CR09_AC5 a built and tested card shows only the tested stamp', async () => {
+    const { el } = await renderPaid({ ...paid, build: 'builtAndTested' });
+    expect([...el.querySelectorAll('.status')].map((badge) => badge.textContent)).toEqual(['Built and tested']);
+  });
+
+  it('CR09_AC6 shares the device lookup and updates the one link when ownership changes', async () => {
+    const device = TestBed.inject(DeviceKey);
+    device.store('test-device');
+    const { fixture, el } = await render([
+      { ...paid, priceNowCents: 500 },
+      { ...paid, id: 'other-paid-plan', priceNowCents: 500 },
+    ]);
+    for (const id of [paid.id, 'other-paid-plan']) http.expectOne(`/api/v1/plans/${id}/configure`).flush(build);
+    const actions = () => [...el.querySelectorAll('.look')].map((label) => label.textContent!.trim());
+    const me = http.expectOne('/api/v1/me');
+    expect(me.request.headers.get('X-Device-Key')).toBe('test-device');
+    me.flush({ plans: [], builds: [] });
+    await settle(fixture);
+    expect(actions()).toEqual(['Unlock · $5.00 →', 'Unlock · $5.00 →']);
+
+    device.store('test-device'); // claiming another purchase can return the same key
+    await settle(fixture);
+    http.expectOne('/api/v1/me').flush({ plans: [{ planId: paid.id, orderNumber: 'C1X-1' }], builds: [] });
+    await settle(fixture);
+    expect(actions()).toEqual(['Unlocked →', 'Unlock · $5.00 →']);
+    expect([...el.querySelectorAll('li a')].map((link) => link.getAttribute('href'))).toEqual(['/paid-plan', '/other-paid-plan']);
   });
 
   it('CR07_AC4 each card is exactly one link and has no button', async () => {

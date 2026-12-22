@@ -848,13 +848,10 @@ td.section {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--graphite);
+  gap: var(--space-16);
 }
 
-.next .btn {
+.next > .btn {
   align-self: flex-start;
 }
 
