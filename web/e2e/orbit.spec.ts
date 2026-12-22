@@ -193,7 +193,14 @@ test('CR21_AC7 the Updating cue stays below the unobstructed corner controls', a
   try {
     await page.getByRole('button', { name: /^Closet,/ }).click();
     await expect(cue).toHaveText('Updating');
-    await canvas.scrollIntoViewIfNeeded();
+    // Keep the fixed UAT banner outside the shot and check hit targets without clicking during the pending request.
+    await frame.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const buttons = zoom(page).getByRole('button');
+    await expect(buttons).toHaveCount(3);
+    expect(await buttons.evaluateAll(items => items.every(button => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }))).toBe(true);
     const box = (await canvas.boundingBox())!;
     const group = (await zoom(page).boundingBox())!;
     const label = (await cue.boundingBox())!;
