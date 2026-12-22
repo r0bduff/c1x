@@ -5,7 +5,7 @@ using Plans.Core.Results;
 
 namespace Plans.Core.Tests.Engine;
 
-/// <summary>A plan with whatever identity and schema a catalog test needs; never configured.</summary>
+/// <summary>A plan with whatever identity and schema a test needs, always generating <see cref="Result"/>.</summary>
 internal sealed class StubPlan(string id, int version, InputSchema? schema = null) : IPlanGenerator
 {
     public PlanIdentity Identity { get; init; } = new()
@@ -25,5 +25,7 @@ internal sealed class StubPlan(string id, int version, InputSchema? schema = nul
 
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference) => [];
 
-    public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference) => new();
+    public PlanResult Result { get; init; } = new();
+
+    public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference) => Result;
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Plans.Core.Reference;
+using Plans.Data.Accounts;
 using Plans.Data.Reference;
 
 namespace Plans.Data;
@@ -24,6 +25,8 @@ public static class ServiceCollectionExtensions
 
         services.AddDbContextFactory<PlansDbContext>(options => options.UseNpgsql(connectionString));
         services.AddSingleton<IReferenceDataProvider, EfReferenceDataProvider>();
+        services.AddSingleton<People>();
+        services.AddSingleton<Devices>();
         services.AddSingleton<IPlansDatabaseStartup, PlansDatabaseStartup>();
         return services;
     }

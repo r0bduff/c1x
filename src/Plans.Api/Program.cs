@@ -13,7 +13,7 @@ var describingApi = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.
 builder.Services.AddControllers().AddJsonOptions(options => ApiJson.Configure(options.JsonSerializerOptions));
 builder.Services.ConfigureHttpJsonOptions(options => ApiJson.Configure(options.SerializerOptions));
 // Serves the OpenAPI document at /openapi/v1.json (Development and UAT only; see below).
-builder.Services.AddOpenApi(options => options.AddSchemaTransformer<OpenApiSchemaFixes>());
+builder.Services.AddOpenApi(options => options.AddSchemaTransformer<OpenApiSchemaFixes>().AddDeviceKeyHeader());
 builder.Services.AddProblemDetails(); // error bodies are ProblemDetails (RFC 9457)
 
 // Configure is called on every input change, so it is rate limited per visitor (ST-08 Req 4).

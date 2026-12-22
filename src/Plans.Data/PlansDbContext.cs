@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Plans.Data.Accounts;
 using Plans.Data.Reference;
 
 namespace Plans.Data;
 
 /// <summary>
 /// The app's EF Core session with PostgreSQL: one <see cref="DbSet{TEntity}"/> per table, and
-/// the table and column mappings in <c>Reference/*Configuration.cs</c>. Schema changes go through
+/// the table and column mappings in <c>Reference/*Configuration.cs</c> and <c>Accounts/</c>. Schema changes go through
 /// migrations (<c>Migrations/</c>), applied at app start (PE-D16) and additive only (PE-D18).
 /// </summary>
 public sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) : DbContext(options)
@@ -17,6 +18,14 @@ public sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) : D
     public DbSet<LumberStockLength> LumberStockLengths => Set<LumberStockLength>();
 
     public DbSet<HardwareProduct> HardwareProducts => Set<HardwareProduct>();
+
+    public DbSet<Person> People => Set<Person>();
+
+    public DbSet<Device> Devices => Set<Device>();
+
+    public DbSet<Purchase> Purchases => Set<Purchase>();
+
+    public DbSet<Link> Links => Set<Link>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlansDbContext).Assembly);

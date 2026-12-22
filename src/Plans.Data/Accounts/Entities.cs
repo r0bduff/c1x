@@ -1,0 +1,72 @@
+namespace Plans.Data.Accounts;
+
+/// <summary>One person per email (PA-D13): everything an address bought or saved hangs off this row.</summary>
+public sealed class Person
+{
+    public long Id { get; set; }
+
+    /// <summary>Normalized: see <see cref="People.NormalizeEmail"/>.</summary>
+    public required string Email { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+/// <summary>A browser holding a device key (PA-D17); only the key's hash is kept.</summary>
+public sealed class Device
+{
+    public long Id { get; set; }
+
+    public required byte[] KeyHash { get; set; }
+
+    /// <summary>Null for a device that saved a build but never confirmed an email.</summary>
+    public long? PersonId { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset LastSeenAt { get; set; }
+}
+
+/// <summary>An order. It outlives its person, with the email removed (PA-D21).</summary>
+public sealed class Purchase
+{
+    public long Id { get; set; }
+
+    public required string OrderNumber { get; set; }
+
+    public long? PersonId { get; set; }
+
+    public required string PlanId { get; set; }
+
+    /// <summary>As typed at checkout; null once the person is deleted.</summary>
+    public string? Email { get; set; }
+
+    public required int AmountCents { get; set; }
+
+    public required string Currency { get; set; }
+
+    public required string StripeSessionId { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset? RefundedAt { get; set; }
+}
+
+/// <summary>An emailed link (ST-07); only the token's hash is kept.</summary>
+public sealed class Link
+{
+    public long Id { get; set; }
+
+    public required byte[] TokenHash { get; set; }
+
+    public required long PersonId { get; set; }
+
+    public long? PurchaseId { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset? RevokedAt { get; set; }
+
+    public int WrongTries { get; set; }
+
+    public DateTimeOffset? LockedUntil { get; set; }
+}
