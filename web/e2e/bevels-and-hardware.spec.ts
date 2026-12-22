@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, savedAs, test } from './fixtures';
 import { modelPixels, preserveModelFrame, settled, showView } from './helpers';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
@@ -45,6 +45,7 @@ test('CR18_AC6 CR18_AC7 the test plan draws in 3 seconds with glazing, hardware 
 
 test('CR18_AC8 the guide and player show the test plan by step', async ({ page }, info) => {
   await servePlan(page);
+  await savedAs(page, 'test-context');
   await page.goto('/tote-wall/build');
   await page.addStyleTag({ content: 'app-env-banner { position: static !important; }' });
   const first = page.locator('#step-1');

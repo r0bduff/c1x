@@ -128,7 +128,8 @@ test('ST08_AC6 My plans precedes the catalog, with the owned plan first and the 
   await page.route('**/api/v1/plans/power-wall/configure', (route) => route.fulfill({ json: savedSize }));
   let me = {
     plans: [{ planId: paid.id, orderNumber: 'C1X-123' }],
-    builds: [{ buildId: 'fixture-build', planId: tote.id, query: 'bays=3&rows=4', progress: { last: 8 } }],
+    builds: [{ buildId: 'fixture-build', planId: tote.id, version: savedSize.plan.version, query: 'bays=3&rows=4',
+      updated: '2020-01-01T00:00:00Z', progress: { have: [], done: [], last: 8 } }],
   };
   await page.route('**/api/v1/me', (route) => route.fulfill({ json: me }));
 
@@ -146,6 +147,7 @@ test('ST08_AC6 My plans precedes the catalog, with the owned plan first and the 
   await snapshot(page, info, 'my-plans');
   await build.click();
   await expect(page).toHaveURL(/\/tote-wall\/build\?bays=3&rows=4$/);
+  await expect(page.getByRole('heading', { name: /^Build guide:/ })).toBeVisible();
 
   me = { plans: [], builds: [] };
   const response = page.waitForResponse('**/api/v1/me');

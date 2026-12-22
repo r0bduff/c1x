@@ -42,6 +42,14 @@ export class PlansApi {
     return this.http.get<OkBody<'/api/v1/me', 'get'>>('/api/v1/me');
   }
 
+  saveBuild(request: paths['/api/v1/builds']['post']['requestBody']['content']['application/json']) {
+    return this.http.post<OkBody<'/api/v1/builds', 'post'>>('/api/v1/builds', request);
+  }
+
+  saveProgress(id: string, progress: paths['/api/v1/builds/{id}/progress']['put']['requestBody']['content']['application/json']) {
+    return this.http.put<void>(`/api/v1/builds/${encodeURIComponent(id)}/progress`, progress);
+  }
+
   checkUnlock(token: string): Observable<OkBody<'/api/v1/unlock/check', 'post'>> {
     return this.http.post<OkBody<'/api/v1/unlock/check', 'post'>>('/api/v1/unlock/check', { token });
   }

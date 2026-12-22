@@ -60,7 +60,8 @@ export function injectBuildSource() {
   /** The engine's answer, an invalid one included; null where the call failed. */
   const answer = computed(() => {
     const p = page();
-    return p && p !== 'missing' ? p.result : null;
+    // Without the plan's inputs the size can't be named, and the default size would be saved instead.
+    return p && p !== 'missing' && p.detail ? p.result : null;
   });
   /** The answer when it can be built from; a failed call or an invalid answer is the "fix" page. */
   const result = computed(() => {

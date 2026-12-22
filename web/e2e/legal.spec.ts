@@ -164,6 +164,7 @@ test('ST05_AC3 the Privacy section says what is stored and how to have it delete
   await expect(privacy).toContainText('your email, what you bought and your saved builds (size and progress)');
   await expect(privacy).toContainText('kept until you ask for them to be deleted on the Support page');
   await expect(privacy).toContainText('Deleting removes your builds and links, and keeps the order with your email taken off.');
+  await expect(privacy).toContainText('This browser keeps a code of its own, not your email'); // PA-D17
   await expect(privacy).toContainText('doesn’t put you on the email list');
   await expect(privacy).toContainText('Server logs are kept for 60 days.');
   await expect(privacy).toContainText('It also makes heat maps of where people click and scroll on a page');

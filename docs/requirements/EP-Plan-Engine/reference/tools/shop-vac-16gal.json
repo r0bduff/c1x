@@ -1,0 +1,456 @@
+{
+ "id": "shop-vac-16gal",
+ "version": 1,
+ "name": "Shop vac",
+ "notes": "A 16 gallon wet/dry vac shaped after the common Ridgid, its tub in C1X orange (FC-D42), no marks. From the approved workbench draft.",
+ "footprint": {
+  "width": 20.8,
+  "height": 27.8,
+  "depth": 23.8
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "pieces": [
+  {
+   "id": "base",
+   "shape": "cylinder",
+   "min": [
+    2.65,
+    1.9,
+    2.05
+   ],
+   "size": [
+    15.5,
+    1.4,
+    15.5
+   ],
+   "color": "#1C1D1F",
+   "axis": "y"
+  },
+  {
+   "id": "foot--1--1",
+   "shape": "rounded",
+   "min": [
+    2.1,
+    1.9,
+    1.5
+   ],
+   "size": [
+    3.8,
+    1.7,
+    3.8
+   ],
+   "color": "#1C1D1F",
+   "radius": 0.5
+  },
+  {
+   "id": "wheel--1--1",
+   "shape": "cylinder",
+   "min": [
+    3.45,
+    0,
+    2.4
+   ],
+   "size": [
+    1.1,
+    2,
+    2
+   ],
+   "color": "#1C1D1F",
+   "axis": "x"
+  },
+  {
+   "id": "foot-1--1",
+   "shape": "rounded",
+   "min": [
+    14.9,
+    1.9,
+    1.5
+   ],
+   "size": [
+    3.8,
+    1.7,
+    3.8
+   ],
+   "color": "#1C1D1F",
+   "radius": 0.5
+  },
+  {
+   "id": "wheel-1--1",
+   "shape": "cylinder",
+   "min": [
+    16.25,
+    0,
+    2.4
+   ],
+   "size": [
+    1.1,
+    2,
+    2
+   ],
+   "color": "#1C1D1F",
+   "axis": "x"
+  },
+  {
+   "id": "foot--1-1",
+   "shape": "rounded",
+   "min": [
+    2.1,
+    1.9,
+    14.3
+   ],
+   "size": [
+    3.8,
+    1.7,
+    3.8
+   ],
+   "color": "#1C1D1F",
+   "radius": 0.5
+  },
+  {
+   "id": "wheel--1-1",
+   "shape": "cylinder",
+   "min": [
+    3.45,
+    0,
+    15.2
+   ],
+   "size": [
+    1.1,
+    2,
+    2
+   ],
+   "color": "#1C1D1F",
+   "axis": "x"
+  },
+  {
+   "id": "foot-1-1",
+   "shape": "rounded",
+   "min": [
+    14.9,
+    1.9,
+    14.3
+   ],
+   "size": [
+    3.8,
+    1.7,
+    3.8
+   ],
+   "color": "#1C1D1F",
+   "radius": 0.5
+  },
+  {
+   "id": "wheel-1-1",
+   "shape": "cylinder",
+   "min": [
+    16.25,
+    0,
+    15.2
+   ],
+   "size": [
+    1.1,
+    2,
+    2
+   ],
+   "color": "#1C1D1F",
+   "axis": "x"
+  },
+  {
+   "id": "tub-low",
+   "shape": "cylinder",
+   "min": [
+    2.2,
+    3.6,
+    1.6
+   ],
+   "size": [
+    16.4,
+    8.4,
+    16.4
+   ],
+   "color": "#F47A3C",
+   "axis": "y"
+  },
+  {
+   "id": "tub-high",
+   "shape": "cylinder",
+   "min": [
+    1.8,
+    12,
+    1.2
+   ],
+   "size": [
+    17.2,
+    4.8,
+    17.2
+   ],
+   "color": "#F47A3C",
+   "axis": "y"
+  },
+  {
+   "id": "tub-rim",
+   "shape": "cylinder",
+   "min": [
+    1.3,
+    16.8,
+    0.7
+   ],
+   "size": [
+    18.2,
+    0.8,
+    18.2
+   ],
+   "color": "#F47A3C",
+   "axis": "y"
+  },
+  {
+   "id": "drain",
+   "shape": "cylinder",
+   "min": [
+    9.5,
+    4.1,
+    17.6
+   ],
+   "size": [
+    1.8,
+    1.8,
+    1.2
+   ],
+   "color": "#1C1D1F",
+   "axis": "z"
+  },
+  {
+   "id": "badge",
+   "shape": "box",
+   "min": [
+    6.2,
+    9.2,
+    17.9
+   ],
+   "size": [
+    8.4,
+    2.2,
+    0.3
+   ],
+   "color": "#1C1D1F"
+  },
+  {
+   "id": "port",
+   "shape": "cylinder",
+   "min": [
+    12.4,
+    12.6,
+    18.2
+   ],
+   "size": [
+    3.2,
+    3.2,
+    1.8
+   ],
+   "color": "#1C1D1F",
+   "axis": "z"
+  },
+  {
+   "id": "hose-out",
+   "shape": "cylinder",
+   "min": [
+    12.7,
+    12.9,
+    19.9
+   ],
+   "size": [
+    2.6,
+    2.6,
+    2.6
+   ],
+   "color": "#111213",
+   "axis": "z"
+  },
+  {
+   "id": "hose-down",
+   "shape": "cylinder",
+   "min": [
+    12.7,
+    0.95,
+    21.2
+   ],
+   "size": [
+    2.6,
+    13.3,
+    2.6
+   ],
+   "color": "#111213",
+   "axis": "y"
+  },
+  {
+   "id": "hose-floor",
+   "shape": "cylinder",
+   "min": [
+    2.5,
+    0,
+    21.2
+   ],
+   "size": [
+    12.8,
+    2.6,
+    2.6
+   ],
+   "color": "#111213",
+   "axis": "x"
+  },
+  {
+   "id": "lid",
+   "shape": "cylinder",
+   "min": [
+    0.6,
+    17.6,
+    0
+   ],
+   "size": [
+    19.6,
+    2,
+    19.6
+   ],
+   "color": "#4D5157",
+   "axis": "y"
+  },
+  {
+   "id": "lid-top",
+   "shape": "cylinder",
+   "min": [
+    2.2,
+    19.6,
+    1.6
+   ],
+   "size": [
+    16.4,
+    0.6,
+    16.4
+   ],
+   "color": "#4D5157",
+   "axis": "y"
+  },
+  {
+   "id": "latch--1",
+   "shape": "box",
+   "min": [
+    0,
+    15.6,
+    8.4
+   ],
+   "size": [
+    0.8,
+    3.6,
+    2.8
+   ],
+   "color": "#1C1D1F"
+  },
+  {
+   "id": "latch-1",
+   "shape": "box",
+   "min": [
+    20,
+    15.6,
+    8.4
+   ],
+   "size": [
+    0.8,
+    3.6,
+    2.8
+   ],
+   "color": "#1C1D1F"
+  },
+  {
+   "id": "head",
+   "shape": "rounded",
+   "min": [
+    5.2,
+    20.2,
+    5.2
+   ],
+   "size": [
+    10.4,
+    4.8,
+    8.8
+   ],
+   "color": "#1C1D1F",
+   "radius": 1.2
+  },
+  {
+   "id": "head-nose",
+   "shape": "rounded",
+   "min": [
+    7,
+    20.2,
+    14
+   ],
+   "size": [
+    6.8,
+    3,
+    2.4
+   ],
+   "color": "#1C1D1F",
+   "radius": 0.8
+  },
+  {
+   "id": "switch",
+   "shape": "box",
+   "min": [
+    9.3,
+    22.4,
+    14.4
+   ],
+   "size": [
+    2.2,
+    1.6,
+    0.8
+   ],
+   "color": "#F47A3C"
+  },
+  {
+   "id": "handle-back",
+   "shape": "box",
+   "min": [
+    9.6,
+    25,
+    6.2
+   ],
+   "size": [
+    1.6,
+    1.6,
+    1.4
+   ],
+   "color": "#1C1D1F"
+  },
+  {
+   "id": "handle-front",
+   "shape": "box",
+   "min": [
+    9.6,
+    25,
+    11.6
+   ],
+   "size": [
+    1.6,
+    1.6,
+    1.4
+   ],
+   "color": "#1C1D1F"
+  },
+  {
+   "id": "handle",
+   "shape": "rounded",
+   "min": [
+    9.3,
+    26.6,
+    5.8
+   ],
+   "size": [
+    2.2,
+    1.2,
+    7.6
+   ],
+   "color": "#F47A3C",
+   "radius": 0.4
+  }
+ ]
+}

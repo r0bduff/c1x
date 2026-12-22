@@ -10,6 +10,7 @@ import defaultJson from '../../../testing/fixtures/tote-wall-default.json';
 import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
 import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
+import { answerSavedBuild } from '../../../testing/saved-build';
 import { HealthService } from '../../core/health.service';
 import { progressKey, stepCards } from '../build/build-data';
 import { designQuery } from '../plan/plan-top';
@@ -62,8 +63,11 @@ describe('StepsPage', () => {
     await harness.navigateByUrl(url);
     el = harness.routeNativeElement!;
     http.expectOne('/api/v1/plans').flush(list);
-    http.expectOne('/api/v1/plans/tote-wall').flush(detail);
+    const shown = { ...detail, owned: list.find((p) => p.id === detail.id)?.access === 'paid' };
+    http.expectOne('/api/v1/plans/tote-wall').flush(shown);
     http.expectOne('/api/v1/plans/tote-wall/configure').flush(result);
+    harness.detectChanges();
+    answerSavedBuild(http, result, shown);
     harness.detectChanges();
   }
 
@@ -139,12 +143,14 @@ describe('StepsPage', () => {
     expect(call.request.body).toEqual({ inputs: { bays: '3' } });
     call.flush(threeByFour);
     harness.detectChanges();
+    answerSavedBuild(http, threeByFour, detail);
+    harness.detectChanges();
     expect(el.querySelector('a.close')!.getAttribute('href')).toMatch(/^\/tote-wall\/build\?(.*&)?bays=3(&|$)/);
   });
 
   describe('ST-04 progress and garage mode', () => {
     const seed = (r: ConfigureResponse, query: Record<string, string>, stored: object) =>
-      localStorage.setItem(progressKey(r, query), JSON.stringify({ have: [], ...stored }));
+      localStorage.setItem(progressKey(r, query), JSON.stringify({ have: [], updated: Date.now(), ...stored }));
     const five = { done: cards.slice(0, 5).map((c) => c.number) };
     const resumeEl = () => el.querySelector('.resume');
 
@@ -177,12 +183,12 @@ describe('StepsPage', () => {
       expect(JSON.parse(localStorage.getItem(progressKey(build, {}))!).done).toEqual([cards[0].number]);
     });
 
-    it('ST04_AC4 Start over, once confirmed, clears the key and opens at step 1', async () => {
+    it('ST04_AC4 Start over, once confirmed, clears progress and opens at step 1', async () => {
       seed(build, {}, five);
       await open();
       vi.spyOn(window, 'confirm').mockReturnValue(true);
       click('Start over');
-      expect(localStorage.getItem(progressKey(build, {}))).toBeNull();
+      expect(JSON.parse(localStorage.getItem(progressKey(build, {}))!)).toMatchObject({ have: [], done: [], last: 0 });
       expect(resumeEl()).toBeNull();
       expect(announced()).toBe(`Step 1 of ${cards.length}: ${cards[0].title}`);
     });
@@ -264,6 +270,8 @@ describe('StepsPage', () => {
       http.expectOne('/api/v1/plans/tote-wall').flush(wallHung);
       http.expectOne('/api/v1/plans/tote-wall/configure').flush(anchored);
       harness.detectChanges();
+      answerSavedBuild(http, anchored, wallHung);
+      harness.detectChanges();
     }
     async function openAtAnchor() {
       await openWallHung();
@@ -306,7 +314,7 @@ describe('StepsPage', () => {
     });
 
     it('ST10_AC3 with steps 1 to 6, 8 and 9 finished and anchoring step 7 not ticked, it offers "Pick up at step 7?"', async () => {
-      localStorage.setItem(progressKey(anchored, {}), JSON.stringify({ have: [], done: [1, 2, 3, 4, 5, 6, 8, 9] }));
+      localStorage.setItem(progressKey(anchored, {}), JSON.stringify({ have: [], done: [1, 2, 3, 4, 5, 6, 8, 9], updated: Date.now() }));
       await openWallHung();
       expect(clean(el.querySelector('.resume-q')!)).toBe('Pick up at step 7?');
     });

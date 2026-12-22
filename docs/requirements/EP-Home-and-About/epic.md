@@ -18,7 +18,7 @@ The first things a visitor sees are the home page, the list of plans and the Abo
 - **Home (`/`)**: the drafting-grid opener ("Build it to fit.", three steps, one button, the spinning model), the "Plan it. Then build it." explainer with two figures, the plan cards, and a short About teaser with the coffee card.
 - **Plans (`/plans`)**: every plan the API lists as a card, filtered by area (HA-D16).
 - **Plan cards**, one shared card: a 3D still, price pill, name, blurb and one link to the plan (CR-07). Every plan shown is live (HA-D12); there is no "in the shop" state.
-- **About (`/about`)**: Robert's story, the coffee card and the support address.
+- **About (`/about`)**: Robert's story and the support address (coffee card removed by CR-11).
 - Everything works on a phone first (MV-D10): 375 × 812 with touch, then 1280 × 800.
 - A new plan appearing in the catalog gets its card on Home and Plans with no front-end change.
 
@@ -26,7 +26,7 @@ The first things a visitor sees are the home page, the list of plans and the Abo
 - Header, footer, the Plans menu, brand tokens, the www.cutonce.build switch, Legal, support and 404 pages: **EP-Site-Shell** (sibling epic).
 - The plan page and its form, share link and Checks: the Plan page epic. The elevation figure itself: the Drawings part 1 epic.
 - "Show us your build" (1.1): hidden until then, so Home and About carry no link to it.
-- The real tip link and referral links (0.13), SEO, analytics, link previews (0.11, 0.12).
+- Referral links (0.13; the tip jar is out of scope, HA-D17), SEO, analytics, link previews (0.11, 0.12).
 - The real cutting diagram on Home (0.5, Cut layout): FIG_02 stays an example until then.
 - Filtering or searching plans, categories on screen (there are three plans).
 
@@ -59,6 +59,7 @@ Story IDs in those epics are not known yet; "Depends on" lines name the epic and
 | [CR-08](CR-08_No-tip-jar-until-the-link-exists.md) | No tip jar until the link exists (→ ST-02) | Front end | XS | Withdrawn (Robert, 2026-12-15: tip jar stays visible) |
 | [CR-09](CR-09_Plan-cards-for-paid-plans.md) | Plan cards for paid plans: prices with cents and first-build badges (→ CR-07), for release 0.7.0 | Front end | S | Backlog |
 | [CR-10](CR-10_About-story-in-Roberts-words.md) | About story in Robert's words (→ ST-02), for release 0.5.0 | Front end | XS | Backlog |
+| [CR-11](CR-11_Remove-the-tip-jar.md) | Remove the tip jar (→ ST-02, ST-06, EP-Builds-and-Guide/ST-02, ST-03), for release 0.6.0 | Front end | S | Ready (Robert, 2026-12-22) |
 
 Build order: EP-Plan-Engine/CR-17 → ST-01 → ST-03; ST-02 and ST-04 can run alongside; ST-05 once the elevation figure exists; ST-06 last. No golden cases: this epic has no calculations (figure numbers are checked against EP-Tote-Wall TW-GC-01).
 

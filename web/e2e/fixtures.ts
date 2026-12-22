@@ -1,8 +1,9 @@
 // Every test imports `test` from here. It serves the built app and the recorded API responses
 // itself (no web server, no back end, no network) and fails the test on any console error.
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import defaults from '../src/testing/fixtures/tote-wall-default.json';
 
 const app = join(__dirname, '../dist/web/browser');
 const recorded = join(__dirname, '../src/testing/fixtures');
@@ -58,9 +59,18 @@ function configureFile(body: { inputs?: Values } | null): string | undefined {
   return exact ?? answers.find((a) => sent.every(([k, v]) => a.sent[k] === v))?.file;
 }
 
-export const test = base.extend<{ noErrors: void }>({
+/** For a spec that answers the tote wall's configure with another plan's build: that build is saved too. */
+export const savedAs = (page: Page, planId: string) =>
+  page.route('**/api/v1/me', (route) => route.fulfill({ json: { plans: [], builds: [{
+    buildId: 'fixture-tote-build', planId, version: 1, query: '', updated: '2020-01-01T00:00:00Z',
+    progress: { have: [], done: [], last: 0 },
+  }] } }));
+
+export const test = base.extend<{ noErrors: void; savedToteBuild: boolean }>({
+  // The existing guide and player tests start with their build already saved. Gate tests opt out.
+  savedToteBuild: [true, { option: true }],
   noErrors: [
-    async ({ context, page, baseURL }, use) => {
+    async ({ context, page, baseURL, savedToteBuild }, use) => {
       const errors: string[] = [];
       page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
       page.on('pageerror', (e) => errors.push(e.message));
@@ -79,9 +89,34 @@ export const test = base.extend<{ noErrors: void }>({
         }
         if (url.pathname.startsWith('/api/')) {
           const call = `${route.request().method()} ${url.pathname}`;
+          if (call === 'GET /api/v1/me') {
+            const address = new URL(route.request().frame().url());
+            const builds = [];
+            if (savedToteBuild && /^\/tote-wall\/build(?:\/steps)?$/.test(address.pathname)) {
+              const query = new URLSearchParams(Object.entries(defaults.inputs)
+                .flatMap(([key, value]) => {
+                  const input = address.searchParams.get(key);
+                  return input && input !== value ? [[key, input]] : [];
+                }));
+              const configured = configureFile({ inputs: Object.fromEntries(address.searchParams) });
+              if (configured) {
+                for (const [key, value] of Object.entries(read(configured).inputs)) {
+                  if (value !== defaults.inputs[key as keyof typeof defaults.inputs]) query.set(key, value);
+                  else query.delete(key);
+                }
+              }
+              builds.push({
+                buildId: 'fixture-tote-build', planId: defaults.plan.id, version: defaults.plan.version,
+                query: query.toString(), updated: '2020-01-01T00:00:00Z', progress: { have: [], done: [], last: 0 },
+              });
+            }
+            return route.fulfill({ json: { plans: [], builds } });
+          }
+          if (savedToteBuild && call === 'PUT /api/v1/builds/fixture-tote-build/progress') {
+            return route.fulfill({ status: 204 });
+          }
           // No site key, as a local run: the Support page then loads no spam check.
           if (call === 'GET /api/v1/support/config') return route.fulfill({ json: { turnstileSiteKey: '' } });
-          if (call === 'GET /api/v1/me') return route.fulfill({ json: { plans: [], builds: [] } });
           if (api[call]) return route.fulfill({ path: join(recorded, api[call]) });
           if (call === 'POST /api/v1/plans/tote-wall/configure') {
             const body = route.request().postDataJSON();
