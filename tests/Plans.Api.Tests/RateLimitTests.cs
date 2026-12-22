@@ -1,5 +1,9 @@
 using System.Net;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Plans.Api.Tests.Infrastructure;
+using Plans.Core.Tests;
 
 namespace Plans.Api.Tests;
 
@@ -101,14 +105,34 @@ public class RateLimitTests
     }
 
     [Theory]
-    [InlineData("RateLimiting:Configure:PermitLimit", "0")]
-    [InlineData("RateLimiting:Configure:WindowSeconds", "0")]
-    public void ST08_Req4_ANonPositiveSettingStopsStartUp(string key, string value)
+    [InlineData("PE-GC-65")]
+    [InlineData("PE-GC-66")]
+    public void DF008_ANonPositiveSettingStopsStartUpBeforeTheHostStarts(string id)
     {
-        using var app = new ApiFactory { Settings = new Dictionary<string, string> { [key] = value } };
+        var golden = GoldenCases.Load("EP-Plan-Engine").GetProperty("startup").EnumerateArray()
+            .Single(c => c.GetProperty("id").GetString() == id);
+        var setting = golden.GetProperty("setting").GetString()!;
+        var lifetime = new SpyLifetime();
+        using var app = new ApiFactory { Settings = new Dictionary<string, string> { [setting] = golden.GetProperty("value").GetString()! } };
+        using var spied = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<IHostLifetime>(lifetime)));
 
-        var error = Assert.ThrowsAny<Exception>(() => app.CreateClient());
+        var error = Assert.ThrowsAny<Exception>(() => spied.CreateClient());
 
-        Assert.Contains(key.Split(':')[^1], error.ToString(), StringComparison.Ordinal);
+        // A failure after the host began starting races its disposal, which hides the setting's name.
+        Assert.False(lifetime.Started);
+        Assert.Contains(setting.Split(':')[^1], error.ToString(), StringComparison.Ordinal);
+    }
+
+    private sealed class SpyLifetime : IHostLifetime
+    {
+        public bool Started { get; private set; }
+
+        public Task WaitForStartAsync(CancellationToken cancellationToken)
+        {
+            Started = true;
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }
