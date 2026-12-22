@@ -161,7 +161,7 @@ function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
 function stillAt(step: AssemblyStep, parts: Part[]): Part[] {
   const mine = new Set(stepParts(step, parts).map((p) => p.id));
   return parts
-    .filter((p) => mine.has(p.id) || (p.step > 0 && p.step < step.number))
+    .filter((p) => mine.has(p.id) || p.step === null || (p.step > 0 && p.step < step.number))
     .map((p) => (mine.has(p.id) && p.appearance !== 'container' ? { ...p, appearance: 'reference-accent' as const } : p));
 }
 

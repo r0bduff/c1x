@@ -142,12 +142,14 @@ public sealed record PlanResult
 
     /// <summary>
     /// The true overall size of the build (CR-11): the box that holds every part's finished shape,
-    /// cut and reference alike. A part turned about thickness counts by its clipped outline, so
-    /// this can be smaller than the union of
+    /// cut, reference and hardware alike; context parts (CR-30) are left out. A part turned about
+    /// thickness counts by its clipped outline, so this can be smaller than the union of
     /// the parts' <see cref="Part.Min"/> and <see cref="Part.Size"/>. Moving parts are measured in
-    /// their generated closed pose. <c>null</c> when there are no parts.
+    /// their generated closed pose. <c>null</c> when there are no parts to measure.
     /// </summary>
-    public PlanExtent? Extent => Parts.Count == 0 ? null : PlanExtent.Union(Parts.Select(FinishedOutline.BoundsOf));
+    public PlanExtent? Extent => Parts.All(p => p.Role == PartRole.Context)
+        ? null
+        : PlanExtent.Union(Parts.Where(p => p.Role != PartRole.Context).Select(FinishedOutline.BoundsOf));
 
     /// <summary>
     /// How many of a part number the build has (CR-B): each distinct <see cref="Part.Group"/> counts

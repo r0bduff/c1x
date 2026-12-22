@@ -247,12 +247,23 @@ describe('Watch it build uses no plan knowledge (CR-16)', () => {
     expect(parts.every((p) => inPlace(stage, p))).toBe(true);
   });
 
+  it('CR30_AC8 a part with no step is in place from the start of play and never joins the pile', () => {
+    const hinge: Part = { ...wall.parts[0], id: 'hinge', role: 'hardware', step: null };
+    const { stage, now } = setup({ parts: [...wall.parts, hinge], extent: wall.extent });
+
+    expect(stage.watch(wall.steps, now)).toBe(true);
+    run(stage, now, 0.45);
+
+    expect(inPlace(stage, hinge)).toBe(true);
+    expect(watchSteps(wall.steps, [hinge]).every((s) => s.added.length === 0)).toBe(true);
+  });
+
   it('CR16_AC8 cut parts wait flat on the floor, turned ones too, whichever axis they are turned about', () => {
     const { stage, now } = setup({ parts, extent });
     stage.watch(steps, now);
     run(stage, now, 0.45); // pile formed; the first step is only starting
 
-    for (const p of parts.filter((q) => q.role === 'cut' && q.step > 1)) {
+    for (const p of parts.filter((q) => q.role === 'cut' && q.step! > 1)) {
       const h = stage.holderOf(p.id)!;
       h.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(h, true);

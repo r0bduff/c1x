@@ -31,7 +31,7 @@ public enum CheckRule
     /// <summary>2.7 (CR-C) Steps, parts and hardware agree with each other.</summary>
     StepCrossCheck,
 
-    /// <summary>(CR-B) <c>Group</c> only on reference parts; one group shares part number, stock and step.</summary>
+    /// <summary>(CR-B, CR-30) <c>Group</c> only on reference and hardware parts; one group shares role, part number, stock and step.</summary>
     GroupConsistency,
 
     /// <summary>(CR-C) Container hints only on a container standing upright (thickness along Y).</summary>
@@ -45,6 +45,9 @@ public enum CheckRule
 
     /// <summary>(CR-31) Movement ids are unique, pivots and slides are valid, and parts reference declared movement ids.</summary>
     Movement,
+
+    /// <summary>(CR-30) Shape, look and step fit the part's role.</summary>
+    RoleRules,
 }
 
 /// <summary>One thing wrong with a <see cref="PlanResult"/>.</summary>
@@ -85,7 +88,32 @@ public static class PlanResultChecker
             CheckWallHungText(result, identity, problems);                // CR-32
         CheckSheetFit(result, reference, problems);                       // CR-23
         CheckMovement(result, problems);                                  // CR-31
+        CheckRoles(result, reference, problems);                          // CR-30
         return problems.AsReadOnly();
+    }
+
+    private static void CheckRoles(PlanResult result, ReferenceValues? reference, List<ResultProblem> problems)
+    {
+        foreach (var part in result.Parts)
+        {
+            if (part.Role == PartRole.Cut && part.Shape == PartShape.Cylinder)
+                Add(part, "is a cut part, so it can't be a cylinder");
+            if (part.Appearance == Appearance.Metal && part.Role != PartRole.Hardware)
+                Add(part, "looks like metal but isn't hardware");
+            if (part.Appearance == Appearance.Wall && part.Role != PartRole.Context)
+                Add(part, "looks like wall but isn't a context part");
+            // Without the reference data the stock can't be shown to be glazing, so that fails too.
+            if (part.Appearance == Appearance.Clear
+                && !(part.Role == PartRole.Cut && reference is not null
+                     && reference.Stock.TryGetValue(part.Stock, out var stock) && stock.Glazing))
+                Add(part, "is clear, which only a cut part on a glazing stock can be");
+            if (part.Role is PartRole.Cut or PartRole.Reference && part.Step is null)
+                Add(part, "has no step");
+            if (part.Role == PartRole.Context && part.Step is not null)
+                Add(part, "is a context part, so it can't have a step");
+        }
+
+        void Add(Part part, string why) => problems.Add(new(CheckRule.RoleRules, $"Part '{part.Id}' {why}."));
     }
 
     private static void CheckMovement(PlanResult result, List<ResultProblem> problems)
@@ -152,18 +180,19 @@ public static class PlanResultChecker
         {
             var members = group.ToList();
             var first = members[0];
-            if (members.Any(p => p.Role != PartRole.Reference))
+            if (members.Any(p => p.Role is PartRole.Cut or PartRole.Context))
             {
                 problems.Add(new(CheckRule.GroupConsistency,
-                    $"Group '{group.Key}' contains a cut part; only reference parts can be grouped."));
+                    $"Group '{group.Key}' contains a cut or context part; only reference and hardware parts can be grouped."));
                 inconsistent.Add(group.Key);
             }
-            else if (members.Any(p => !string.Equals(p.PartNumber, first.PartNumber, StringComparison.Ordinal)
+            else if (members.Any(p => p.Role != first.Role
+                                   || !string.Equals(p.PartNumber, first.PartNumber, StringComparison.Ordinal)
                                    || !string.Equals(p.Stock, first.Stock, StringComparison.Ordinal)
                                    || p.Step != first.Step))
             {
                 problems.Add(new(CheckRule.GroupConsistency,
-                    $"The parts of group '{group.Key}' must share one part number, stock and step."));
+                    $"The parts of group '{group.Key}' must share one role, part number, stock and step."));
                 inconsistent.Add(group.Key);
             }
         }
@@ -233,6 +262,7 @@ public static class PlanResultChecker
     private static bool SameBlank(Part a, Part b) =>
         string.Equals(a.Stock, b.Stock, StringComparison.Ordinal)
         && a.Role == b.Role
+        && a.Shape == b.Shape
         && a.Length == b.Length
         && a.Width == b.Width
         && a.Thickness == b.Thickness
@@ -326,7 +356,7 @@ public static class PlanResultChecker
         }
 
         var stepNumbers = numbers.ToHashSet();
-        foreach (var part in result.Parts.Where(p => !stepNumbers.Contains(p.Step)))
+        foreach (var part in result.Parts.Where(p => p.Step is { } number && !stepNumbers.Contains(number)))
         {
             problems.Add(new(CheckRule.StepReferences, $"Part '{part.Id}' is installed in step {part.Step}, which doesn't exist."));
         }
@@ -543,7 +573,7 @@ public static class PlanResultChecker
             .GroupBy(s => s.Number)
             .ToDictionary(g => g.Key, g => g.SelectMany(s => s.PartNumbers).ToHashSet(StringComparer.Ordinal));
 
-        var placed = result.Parts.Select(p => (p.PartNumber, p.Step)).Distinct().ToList();
+        var placed = result.Parts.Where(p => p.Step is not null).Select(p => (p.PartNumber, Step: p.Step!.Value)).Distinct().ToList();
         foreach (var (number, step) in placed)
         {
             // A missing step is already a 2.4 problem.

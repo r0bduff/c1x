@@ -46,8 +46,11 @@ public sealed record PartDto
     public required Appearance Appearance { get; init; }
     public required AssembleStyle Assemble { get; init; }
 
-    /// <summary>The 1-based assembly step that installs this part.</summary>
-    public required int Step { get; init; }
+    /// <summary><c>box</c>, or <c>cylinder</c>: round along the part's length, as wide as the smaller of width and thickness.</summary>
+    public required PartShape Shape { get; init; }
+
+    /// <summary>The 1-based assembly step that installs this part; null for a part that is always shown.</summary>
+    public required int? Step { get; init; }
 
     /// <summary>Joins the boxes of one reference object, so it counts once; null for most parts.</summary>
     public required string? Group { get; init; }
@@ -93,6 +96,7 @@ public sealed record PartDto
         Cuts = [.. part.Cuts.Select(cut => CutDto.From(part, cut))],
         Appearance = part.Appearance,
         Assemble = part.Assemble,
+        Shape = part.Shape,
         Step = part.Step,
         Group = part.Group,
         ContainerHints = part.ContainerHints is { } hints

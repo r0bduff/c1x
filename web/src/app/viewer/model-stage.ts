@@ -74,7 +74,7 @@ interface Leaving {
 
 /** Seconds each part waits before arriving: by build step, then as listed, so the last one lands at `total`. */
 function arrivalDelays(list: Part[], total: number): number[] {
-  const order = list.map((_, i) => i).sort((a, b) => list[a].step - list[b].step || a - b);
+  const order = list.map((_, i) => i).sort((a, b) => (list[a].step ?? 0) - (list[b].step ?? 0) || a - b);
   const spread = Math.max(total - PART_SECONDS, 0) / Math.max(list.length - 1, 1);
   const delays: number[] = [];
   order.forEach((i, rank) => (delays[i] = rank * spread));
