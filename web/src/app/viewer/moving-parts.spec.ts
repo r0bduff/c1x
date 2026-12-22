@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { AssemblyStep, Extent, Part, Pivot, Slide } from '../api/models';
 import recorded from '../../testing/fixtures/moving-parts.json';
 import tote from '../../testing/fixtures/tote-wall-default.json';
+import { LEAD_SECONDS } from './build-watch';
 import { ModelStage } from './model-stage';
 import { poseMover, sweptExtent } from './moving-parts';
 import { createLook } from './part-shapes';
@@ -122,7 +123,8 @@ describe('CR-17 moving parts', () => {
     expect(stage.watch(steps, 6000)).toBe(true);
     stage.tick(6890);
     expect(stage.caption).toBe('');
-    stage.tick(6901);
+    expectSame(boxes(model, stage), closed); // closed, and not yet off to the pile
+    stage.tick(6901 + LEAD_SECONDS * 1000);
     expect(stage.caption).toContain('Step 1');
     stage.finish();
     expectSame(boxes(model, stage), closed);
