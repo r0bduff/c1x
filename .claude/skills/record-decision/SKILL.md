@@ -23,7 +23,7 @@ Only at a genuine fork, the list in README agent rule 4 (Robert, 2026-12-22):
 
 **Not** for questioning an approved requirement: wording that reads oddly, a design you'd do
 differently, an AC that seems unneeded, a value that looks odd but doesn't contradict anything.
-Build it as written and put the point under **Notes for Robert** in the PR. Anything else the story
+Build it as written and put the point under **Dev Notes** in the PR. Anything else the story
 leaves open, decide from the story's plainest reading, the code or the conventions, and write it in
 `## Implementation notes`.
 

@@ -108,7 +108,7 @@ branch (DF-002), for every PR: story, fix, `req/` and `chore/` alike, and admins
 ## Questions
 
 **Build it as written** (README agent rule 4, Robert, 2026-12-22). An approved requirement is never
-questioned in a build or a review: oddities go under **Notes for Robert** in the PR. Only a genuine
+questioned in a build or a review: oddities go under **Dev Notes** in the PR. Only a genuine
 fork (a contradiction, a missing requirement whose wrong guess changes data, URLs, money or security,
 a technical blocker, or checks red after three fixes) goes to `record-decision`: comment the question
 on the card, add the `question` label, stop. The card stays in its column; the loop skips it until

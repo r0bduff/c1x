@@ -1,6 +1,6 @@
 ---
 name: build
-description: "Workflow: take the next Ready card in the open release (or a sent-back one), build its approved story file exactly as written on story/<EP>/<ST-NN> or fix/DF-NNN, test what the card touches, fill in the implementation notes, open the PR into the release branch with anything odd under Notes for Robert, and move the card to In review. Use when building a C1X card by hand, or as the build step the loop runs."
+description: "Workflow: take the next Ready card in the open release (or a sent-back one), build its approved story file exactly as written on story/<EP>/<ST-NN> or fix/DF-NNN, test what the card touches, fill in the implementation notes, open the PR into the release branch with anything odd under Dev Notes, and move the card to In review. Use when building a C1X card by hand, or as the build step the loop runs."
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
@@ -18,7 +18,7 @@ One PR into `release/<version>` per card (or per batch), and the card in **In re
 - the code for every AC in the story, and nothing the story didn't ask for;
 - a test named for each AC, golden cases loaded by ID;
 - the story file's `## Implementation notes` (defect: `## Fix notes`) filled in;
-- the `open-pr` body, with the `run-checks` receipt and **Notes for Robert**.
+- the `open-pr` body, with the `run-checks` receipt and **Dev Notes**.
 
 ## Verdict
 
@@ -31,7 +31,7 @@ Say it first, then the recap.
 - **The approved story is the spec. Build it as written.** Robert approved it on its requirements
   PR, so it is not up for debate in a build. Wording that reads oddly, a design you'd have done
   differently, an AC that seems unneeded: build it exactly as written, and put the point under
-  **Notes for Robert** in the PR; he settles those in UAT. Never stop to question a requirement.
+  **Dev Notes** in the PR; he settles those in UAT. Never stop to question a requirement.
 - **Stop only at a genuine fork** (README agent rule 4 is the list): two requirements that can't
   both be true, a missing requirement whose wrong guess changes data, URLs, money or security, a
   technical blocker, or checks still red after three fixes. That stop is `record-decision`.
@@ -52,7 +52,7 @@ Say it first, then the recap.
 
 | The thought | What to do instead |
 |---|---|
-| "This wording looks wrong, I should ask first." | Build it as written; one line under Notes for Robert. |
+| "This wording looks wrong, I should ask first." | Build it as written; one line under Dev Notes. |
 | "I'd design this differently." | Build the story's design; note the better one if it matters. |
 | "This AC seems unneeded." | Build and test it anyway. |
 | "While I'm here, I'll tidy this up." | Out of scope: a follow-up card, or leave it. |
@@ -138,13 +138,13 @@ anything you can't tick is fixed before step 8:
 - [ ] every file in `git diff --name-only origin/release/<version>...HEAD` is in my lane and on the list
 - [ ] no requirement text, golden-case value or decision changed (only the notes section)
 - [ ] run-checks says CHECKS: PASS on the last commit
-- [ ] anything odd I built as written is listed for Notes for Robert
+- [ ] anything odd I built as written is listed for Dev Notes
 - [ ] committed; every message ends with Card: #<n>
 ```
 
 ### 8. Open the PR
 
-`open-pr` with the card, the spec path and step 6's receipt. Its body's **Notes for Robert** section
+`open-pr` with the card, the spec path and step 6's receipt. Its body's **Dev Notes** section
 holds, one line each, anything odd you built as written ("none" when there is nothing). They are for
 UAT, never a reason to stop.
 
@@ -156,7 +156,7 @@ Built
 - **<Outcome headline> (<EP>/<ST-NN>, #<n>).** <now / before>
 Checked
 - <each check: passed / failed / skipped (no changes under its paths) / not run / not configured>
-Notes for Robert
+Dev Notes
 - <each note from the PR, or "none">
 Next
 - Review runs in a separate session. PR: <link> into release/<version>
