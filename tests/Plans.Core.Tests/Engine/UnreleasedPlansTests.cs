@@ -8,7 +8,7 @@ public class UnreleasedPlansTests
 {
     private static PlanIdentity Announced() => new()
     {
-        Id = "alpha-bin", Version = 1, Name = "Alpha bin", Status = PlanStatus.Coming, Access = PlanAccess.Paid, Price = 10,
+        Id = "alpha-bin", Version = 1, Name = "Alpha bin", Status = PlanStatus.Coming, Access = PlanAccess.Paid, PriceCents = 1000, Build = PlanBuild.FirstBuild,
         Category = "Storage", Summary = "Plan being drawn up now.", Position = 2,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };

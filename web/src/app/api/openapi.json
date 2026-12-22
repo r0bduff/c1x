@@ -1713,6 +1713,31 @@
         ],
         "type": "string"
       },
+      "PlanBuild": {
+        "enum": [
+          "firstBuild",
+          "builtAndTested"
+        ],
+        "type": "string"
+      },
+      "PlanCaution": {
+        "required": [
+          "title",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "PlanDetailDto": {
         "required": [
           "id",
@@ -1723,7 +1748,7 @@
           "category",
           "summary",
           "area",
-          "price",
+          "build",
           "skill",
           "skillText",
           "time",
@@ -1733,7 +1758,9 @@
           "catalogs",
           "showcase",
           "views",
-          "commonSizes"
+          "commonSizes",
+          "priceNotes",
+          "includes"
         ],
         "type": "object",
         "properties": {
@@ -1762,12 +1789,8 @@
           "area": {
             "$ref": "#/components/schemas/PlanArea"
           },
-          "price": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
+          "build": {
+            "$ref": "#/components/schemas/PlanBuild"
           },
           "skill": {
             "$ref": "#/components/schemas/PlanSkill"
@@ -1814,6 +1837,42 @@
               "$ref": "#/components/schemas/CommonSizeDto"
             }
           },
+          "priceNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "includes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanIncludeDto"
+            }
+          },
+          "priceCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "priceNowCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "caution": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlanCaution"
+              }
+            ]
+          },
           "wallHung": {
             "type": "boolean"
           },
@@ -1855,6 +1914,21 @@
             "items": {
               "$ref": "#/components/schemas/PlanQuestionDto"
             }
+          }
+        }
+      },
+      "PlanIncludeDto": {
+        "required": [
+          "figure",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "figure": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -1914,7 +1988,7 @@
           "category",
           "summary",
           "area",
-          "price",
+          "build",
           "skill",
           "skillText",
           "time",
@@ -1947,12 +2021,8 @@
           "area": {
             "$ref": "#/components/schemas/PlanArea"
           },
-          "price": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
+          "build": {
+            "$ref": "#/components/schemas/PlanBuild"
           },
           "skill": {
             "$ref": "#/components/schemas/PlanSkill"
@@ -1965,6 +2035,20 @@
           },
           "released": {
             "type": "boolean"
+          },
+          "priceCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "priceNowCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },

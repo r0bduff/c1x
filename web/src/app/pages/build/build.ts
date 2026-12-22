@@ -1,6 +1,7 @@
 import { Component, computed, inject, linkedSignal, effect, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { money } from '../../shopping/shopping-state';
 import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
 import { DIAGRAM_SAMPLE, type DiagramBoard } from '../../drafts/samples/diagram';
@@ -38,6 +39,7 @@ function drawBoard(b: DiagramBoard) {
   styleUrl: './build.css',
 })
 export class BuildPage {
+  protected readonly money = money;
   private readonly source = injectBuildSource();
   protected readonly health = this.source.health;
   protected readonly viewer = viewChild(PartsViewer);

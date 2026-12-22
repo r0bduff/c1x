@@ -575,6 +575,12 @@ export interface components {
         PlanAccess: "free" | "paid";
         /** @enum {string} */
         PlanArea: "garage-and-home" | "workshop" | "garden-and-yard";
+        /** @enum {string} */
+        PlanBuild: "firstBuild" | "builtAndTested";
+        PlanCaution: {
+            title: string;
+            items: string[];
+        };
         PlanDetailDto: {
             id: string;
             /** Format: int32 */
@@ -585,8 +591,7 @@ export interface components {
             category: string;
             summary: string;
             area: components["schemas"]["PlanArea"];
-            /** Format: int32 */
-            price: null | number;
+            build: components["schemas"]["PlanBuild"];
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
@@ -597,12 +602,23 @@ export interface components {
             showcase: components["schemas"]["ShowcasePresetDto"][];
             views: components["schemas"]["PlanViewDto"][];
             commonSizes: components["schemas"]["CommonSizeDto"][];
+            priceNotes: string[];
+            includes: components["schemas"]["PlanIncludeDto"][];
+            /** Format: int32 */
+            priceCents?: null | number;
+            /** Format: int32 */
+            priceNowCents?: null | number;
+            caution?: null | components["schemas"]["PlanCaution"];
             wallHung?: boolean;
             wallHungNotice?: null | string;
             shortName?: null | string;
             tools?: null | components["schemas"]["PlanToolDto"][];
             finishing?: null | components["schemas"]["FinishingNoteDto"][];
             questions?: null | components["schemas"]["PlanQuestionDto"][];
+        };
+        PlanIncludeDto: {
+            figure: string;
+            text: string;
         };
         PlanQuestionDto: {
             question: string;
@@ -627,12 +643,15 @@ export interface components {
             category: string;
             summary: string;
             area: components["schemas"]["PlanArea"];
-            /** Format: int32 */
-            price: null | number;
+            build: components["schemas"]["PlanBuild"];
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
             released: boolean;
+            /** Format: int32 */
+            priceCents?: null | number;
+            /** Format: int32 */
+            priceNowCents?: null | number;
         };
         PlanToolDto: {
             name: string;

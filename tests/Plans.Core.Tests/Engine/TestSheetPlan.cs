@@ -33,7 +33,7 @@ public sealed class TestSheetPlan : IPlanGenerator
     public PlanIdentity Identity { get; } = new()
     {
         Id = Id, Version = 1, Name = "Test sheet", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+        Access = PlanAccess.Free, Build = PlanBuild.BuiltAndTested, Category = "Test", Summary = "Test plan.", Position = 1,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };
 

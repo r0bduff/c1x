@@ -19,6 +19,13 @@ public enum PlanAccess
     Paid,
 }
 
+/// <summary>Whether a plan has been built and tested (CR-33).</summary>
+public enum PlanBuild
+{
+    FirstBuild = 1,
+    BuiltAndTested,
+}
+
 /// <summary>Where a plan's project lives; the front end shows the display name (CR-24).</summary>
 public enum PlanArea
 {
@@ -74,10 +81,20 @@ public sealed record PlanIdentity
 
     public required PlanArea Area { get; init; }
 
-    /// <summary>Whole US dollars, 1 to <see cref="MaxPrice"/>; null for a free plan, required for a paid one (CR-24).</summary>
-    public int? Price { get; init; }
+    /// <summary>Full price in US cents, required for paid plans and null for free plans (CR-33).</summary>
+    public int? PriceCents { get; init; }
 
-    public const int MaxPrice = 999;
+    public const int MinPriceCents = 100;
+    public const int MaxPriceCents = 99_900;
+
+    public required PlanBuild Build { get; init; }
+
+    /// <summary>What the catalog charges now. First-build prices round half a cent up.</summary>
+    public int? PriceNowCents => Build == PlanBuild.FirstBuild ? (PriceCents + 1) / 2 : PriceCents;
+
+    public IReadOnlyList<PlanInclude> Includes { get; init; } = [];
+
+    public PlanCaution? Caution { get; init; }
 
     public required PlanSkill Skill { get; init; }
 

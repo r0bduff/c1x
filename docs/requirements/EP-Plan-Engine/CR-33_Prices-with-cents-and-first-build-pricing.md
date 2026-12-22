@@ -61,4 +61,10 @@ This change is complete when every paid plan carries its full price in cents and
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** The catalog holds the full price in cents and calculates the current price in Core. The two existing announcements carry 1,000 and 1,500 cents and are first builds. The tote wall is built and tested. The list and detail omit both price fields for free plans. The web price displays use the cents charged now.
+
+**Buy panel.** The detail supplies the first-build price note, included figures and any caution. A plan can declare a fixed figure or ask for the step or part count. The detail runs the standard default-build pipeline once when it needs those counts. Catalog validation requires a titled caution with one to five items for wall-hung plans.
+
+**Scope.** The paid plan epics supply their own content and register their plans. Checkout will read the current price from the catalog. The plan-card badge and struck full price belong to EP-Home-and-About/CR-09.
+
+**Tests.** `PlanPricingApiTests` covers AC1–AC3, AC5, AC7 and AC8. `AnnouncedPlanTests` covers the AC4 price limits and AC9 startup check. The committed OpenAPI test and Angular build cover AC6. The `plan-price.spec.ts` browser tests check the displayed price at phone and desktop sizes.

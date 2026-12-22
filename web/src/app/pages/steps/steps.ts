@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { money } from '../../shopping/shopping-state';
 import { CoffeeCard } from '../../about/coffee-card';
 import { STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { PartsViewer } from '../../viewer/parts-viewer';
@@ -30,6 +31,7 @@ const SWIPE = 50;
   styleUrl: './steps.css',
 })
 export class StepsPage {
+  protected readonly money = money;
   private readonly source = injectBuildSource();
   private readonly viewer = viewChild(PartsViewer);
   private readonly player = viewChild<ElementRef<HTMLElement>>('player');
