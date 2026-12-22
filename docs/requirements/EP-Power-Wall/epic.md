@@ -19,7 +19,7 @@ The power tool and battery wall is the second plan and the first paid one. Tools
 - `drill-battery-wall@1` registered as a paid plan, served by the existing endpoints and on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12).
 - Inputs: number of tools, slot spacing, depth, tool height, charger gap, battery kit, chargers, and the shared wall inputs (stud spacing, first stud, free wall length).
 - Every part with its letter, size, position, cuts (slots, cord hole, 45 degree bevels), the charger shelf's 1 in 4 turn and explode offset; the gear (drills, impact drivers, multi-tools, grinders, chargers, packs, power strip, bit cases) as reference parts; screw heads as hardware parts.
-- 17 build steps in six phases with captions, checks, cautions, exact fasteners, one anchoring step and step views.
+- 18 build steps in six phases with captions, checks, cautions, exact fasteners, one anchoring step and step views.
 - No load rating anywhere; the site's one wall-hung notice shows instead (Robert, 2026-12-15).
 - Golden cases pass at the stock's real 23/32 thickness, from the smallest rack that lands on two studs to the widest that fits a sheet.
 
