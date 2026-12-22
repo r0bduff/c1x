@@ -10,7 +10,6 @@ using Plans.Api.Configuration;
 using Plans.Api.Support;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Plans.ToteWall;
-using static Plans.Api.Tests.EmailTests;
 
 namespace Plans.Api.Tests;
 
@@ -95,6 +94,7 @@ public class SupportTests
     [Theory]
     [InlineData("other", Visitor, null, 1)]
     [InlineData("question", "invalid-email", null, 1)]
+    [InlineData("question", "josé@example.test", null, 1)]
     [InlineData("question", Visitor, FormPlan.Id, 1)]
     [InlineData("question", Visitor, null, 0)]
     [InlineData("question", Visitor, null, 5001)]

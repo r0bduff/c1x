@@ -2,7 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Plans.Api.Contracts;
 
-public sealed record SupportRequest
+// A class keeps the visitor's email and message out of MVC's trace log of action arguments.
+public sealed class SupportRequest
 {
     [Required]
     public required string Topic { get; init; }

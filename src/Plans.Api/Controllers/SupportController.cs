@@ -1,4 +1,5 @@
 using System.Net.Mail;
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Plans.Api.Configuration;
@@ -30,7 +31,8 @@ public class SupportController(
         if (request.Topic is not ("question" or "refund"))
             return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Choose a question or a refund request.");
 
-        if (!MailAddress.TryCreate(request.Email, out var visitor) || visitor.Address != request.Email)
+        // SmtpClient can't send a Reply-To with a non-ASCII name part, so the message would be lost after the 202.
+        if (!MailAddress.TryCreate(request.Email, out var visitor) || visitor.Address != request.Email || !Ascii.IsValid(visitor.User))
             return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Enter a valid email address.");
 
         var refund = request.Topic == "refund";
