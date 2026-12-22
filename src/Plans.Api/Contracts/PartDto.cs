@@ -37,7 +37,7 @@ public sealed record PartDto
     /// <summary>Which part dimension runs along each world axis.</summary>
     public required OrientationDto Orientation { get; init; }
 
-    /// <summary>A turn within the face plane; null = not turned.</summary>
+    /// <summary>An optional turn about one of the part's own axes.</summary>
     public required RotationDto? Rotation { get; init; }
 
     /// <summary>Holes, slots and clipped corners in the blank, placed on its face in (u, v).</summary>
@@ -89,7 +89,7 @@ public sealed record PartDto
         Thickness = part.Thickness,
         Min = Vec3Dto.From(part.Min),
         Orientation = new(part.Orientation.X, part.Orientation.Y, part.Orientation.Z),
-        Rotation = part.Rotation is { } rotation ? new(rotation.Run, rotation.Rise) : null,
+        Rotation = part.Rotation is { } rotation ? new(rotation.Run, rotation.Rise, rotation.About) : null,
         Cuts = [.. part.Cuts.Select(CutDto.From)],
         Appearance = part.Appearance,
         Assemble = part.Assemble,
@@ -118,8 +118,11 @@ public sealed record OrientationDto(PartDimension X, PartDimension Y, PartDimens
 /// <summary>The face's two world axes: u and v, the axes cuts are measured along.</summary>
 public sealed record FaceAxesDto(Axis U, Axis V);
 
-/// <summary>A turn in the face plane as a slope: the blank's u edge runs <c>run</c> along u and <c>rise</c> along v.</summary>
-public sealed record RotationDto(decimal Run, decimal Rise);
+/// <summary>A turn about one of the part's own axes, given as a slope.</summary>
+/// <param name="Run">Run along the turn plane's first axis.</param>
+/// <param name="Rise">Signed rise toward the turn plane's second axis.</param>
+/// <param name="About">The part dimension the turn leaves fixed. Defaults to thickness.</param>
+public sealed record RotationDto(decimal Run, decimal Rise, PartDimension About = PartDimension.Thickness);
 
 /// <summary>Visual-only shape hints for an upright container part.</summary>
 public sealed record ContainerHintsDto(decimal LipHeight, decimal Rim, decimal BottomInsetX, decimal BottomInsetZ);

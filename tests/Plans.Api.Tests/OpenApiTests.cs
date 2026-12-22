@@ -47,6 +47,16 @@ public class OpenApiTests
     }
 
     [Fact]
+    public async Task CR36_AC5_OpenApiDescribesTheOptionalTurnAxis()
+    {
+        var document = await Document();
+        var rotation = Schema(document, "RotationDto");
+        var about = rotation.GetProperty("properties").GetProperty("about");
+        Assert.DoesNotContain("about", Required(rotation));
+        Assert.Equal(["length", "width", "thickness"], Schema(document, RefName(about)).Items("enum").Select(e => e.GetString()));
+    }
+
+    [Fact]
     public async Task CR32_AC10_OpenApiDescribesTheWallHungFields()
     {
         var document = await Document();

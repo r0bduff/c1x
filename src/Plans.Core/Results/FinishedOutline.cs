@@ -1,9 +1,8 @@
 namespace Plans.Core.Results;
 
 /// <summary>
-/// A part's finished outline (CR-A, rule 2.6): its blank's four corners with every clipped corner
-/// replaced by the clip's two end points, turned and placed in the world. The floor check and a
-/// result's overall extent (CR-11) both read it from here, so they can't disagree.
+/// A part's finished outline in its turn plane. Face turns include clips. Length and width turns
+/// use the blank's cross-section.
 /// </summary>
 internal static class FinishedOutline
 {
@@ -42,21 +41,23 @@ internal static class FinishedOutline
 
     /// <summary>
     /// The outline of a <em>turned</em> part, placed in the world: each point's coordinate along
-    /// the part's first and second face axes (<see cref="FaceAxes.U"/>, <see cref="FaceAxes.V"/>).
-    /// The part turns about its blank's centre, <c>Min + Size / 2</c>.
+    /// the two ordered axes of its turn plane. The centre is <c>Min + Size / 2</c>.
     /// </summary>
     public static IEnumerable<(decimal U, decimal V)> TurnedPoints(Part part, InPlaneRotation rotation)
     {
-        var (faceU, faceV) = part.FaceSize;
+        var (u, v) = rotation.Plane(part.Orientation);
+        var blankU = part.DimensionValue(part.Orientation.Along(u));
+        var blankV = part.DimensionValue(part.Orientation.Along(v));
         var (cos, sin) = rotation.CosSin();
         var size = part.Size;
-        var centreU = part.Min.Along(part.FaceAxes.U) + size.Along(part.FaceAxes.U) / 2m;
-        var centreV = part.Min.Along(part.FaceAxes.V) + size.Along(part.FaceAxes.V) / 2m;
+        var centreU = part.Min.Along(u) + size.Along(u) / 2m;
+        var centreV = part.Min.Along(v) + size.Along(v) / 2m;
 
-        return Corners(part.Cuts, faceU, faceV).Select(point =>
+        var cuts = rotation.About == PartDimension.Thickness ? part.Cuts : [];
+        return Corners(cuts, blankU, blankV).Select(point =>
         {
-            var du = point.U - faceU / 2m;
-            var dv = point.V - faceV / 2m;
+            var du = point.U - blankU / 2m;
+            var dv = point.V - blankV / 2m;
 
             // Turning by θ from u toward v: u' = du·cos − dv·sin, v' = du·sin + dv·cos.
             return (centreU + du * cos - dv * sin, centreV + du * sin + dv * cos);
@@ -64,12 +65,12 @@ internal static class FinishedOutline
     }
 
     /// <summary>
-    /// The box that holds one part's finished shape (CR-11 Req 1). Not turned: the part's own box.
-    /// Turned: the outline's bounds on its two face axes, and the thickness on the third.
+    /// The box that holds a part (CR-11 Req 1). Face turns use the clipped outline's bounds.
+    /// Other placements use the part's own box.
     /// </summary>
     public static PlanExtent BoundsOf(Part part)
     {
-        if (part.Rotation is not { } rotation)
+        if (part.Rotation is not { About: PartDimension.Thickness } rotation)
         {
             return new PlanExtent(part.Min, part.Size);
         }

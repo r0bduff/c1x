@@ -2105,6 +2105,9 @@
           "rise": {
             "type": "number",
             "format": "double"
+          },
+          "about": {
+            "$ref": "#/components/schemas/PartDimension"
           }
         }
       },
