@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Plans.Api.Payments;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Engine;
+using Plans.Core.Plans.FileCabinetWorkbench;
 using Plans.Core.Tests.Engine;
 
 namespace Plans.Api.Tests;
@@ -43,6 +44,19 @@ public class CheckoutApiTests
         Assert.Equal(FakeStripe.SiteUrl + "/test-shelf?width=30&session_id={CHECKOUT_SESSION_ID}", sent["success_url"]);
         Assert.Equal(FakeStripe.SiteUrl + "/test-shelf?width=30", sent["cancel_url"]);
         Assert.Equal((StripeApi.Version, "Bearer " + FakeStripe.SecretKey), stripe.Headers);
+    }
+
+    [Fact]
+    public async Task CR04_AC2_WorkbenchCheckoutAsksStripeForFullPrice()
+    {
+        var stripe = new FakeStripe();
+        using var app = App(stripe, new FileCabinetWorkbenchV1());
+        using var client = app.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/api/v1/plans/file-cabinet-workbench/checkout", new { query = "" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("1500", Assert.Single(stripe.Created)["line_items[0][price_data][unit_amount]"]);
     }
 
     [Fact]
