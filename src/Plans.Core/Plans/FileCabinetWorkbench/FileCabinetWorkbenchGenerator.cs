@@ -4,21 +4,12 @@ using G = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchGeometry;
 namespace Plans.Core.Plans.FileCabinetWorkbench;
 
 /// <summary>
-/// The workbench's parts, temporary steps and summary (EP-File-Cabinet-Workbench/ST-01 Req 7 to 13). The origin is the
+/// The workbench's parts and summary (EP-File-Cabinet-Workbench/ST-01 Req 7 to 11 and 13). The origin is the
 /// back-left corner on the floor, X along the wall, Y up, Z out into the room; the left end trim starts at X 0.
 /// </summary>
 internal static class FileCabinetWorkbenchGenerator
 {
     public const string DrawerSlide = "drawer";
-
-    // The temporary steps (ST-01 Req 12).
-    private const int BaseStep = 1, BoxStep = 2, CabinetStep = 3, TopStep = 4, CounterStep = 5, ShelfStep = 6, SawStep = 7;
-
-    private static readonly string[] StepTitles =
-    [
-        "Build the base", "Fit the bottom and sides", "Slide in the cabinets", "Screw down the top",
-        "Add the counter top", "Build the saw shelf", "Set the saw and vac",
-    ];
 
     public static PlanResult Build(G g)
     {
@@ -30,20 +21,16 @@ internal static class FileCabinetWorkbenchGenerator
             AddVac(parts, g);
         }
 
+        var (steps, ordered, hardware) = FileCabinetWorkbenchSteps.Build(g, parts);
+
         return new PlanResult
         {
-            Parts = parts,
+            Parts = ordered,
             Slides = [new Slide(DrawerSlide, Axis.Z, 0.62m * g.CabinetDepth)],
-            Steps =
-            [
-                .. StepTitles.Take(g.Saw ? SawStep : CounterStep).Select((title, i) => new AssemblyStep
-                {
-                    Number = i + 1,
-                    TitleKey = title.ToLowerInvariant().Replace(' ', '-'),
-                    Title = title,
-                    PartNumbers = [.. parts.Where(p => p.Step == i + 1).Select(p => p.PartNumber).Distinct()],
-                }),
-            ],
+            Steps = steps,
+            Hardware = hardware,
+            Glance = FileCabinetWorkbenchContent.Glance,
+            Assembly = FileCabinetWorkbenchContent.Assembly(ordered),
             Summary = Summary(g),
         };
     }
@@ -63,20 +50,20 @@ internal static class FileCabinetWorkbenchGenerator
 
             foreach (var (side, x, sign) in new[] { ("left", x0, -1), ("right", x0 + w - p, 1) })
                 parts.Add(Sheet($"{unit}-side-{side}", "S-01", "Box side", g.Plywood.Id,
-                    new(p, g.SideHeight, d), Axis.X, new(x, bT, 0), BoxStep, new(10 * sign, 2, 0)));
+                    new(p, g.SideHeight, d), Axis.X, new(x, bT, 0), new(10 * sign, 2, 0)));
 
             parts.Add(Sheet($"{unit}-bottom", "B-01", "Box bottom", g.Plywood.Id,
-                new(w - 2 * p, p, d), Axis.Y, new(x0 + p, bT, 0), BoxStep, new(0, 2, 0)));
+                new(w - 2 * p, p, d), Axis.Y, new(x0 + p, bT, 0), new(0, 2, 0)));
             parts.Add(Sheet($"{unit}-top", "T-01", "Box top", g.Plywood.Id,
-                new(w, p, d), Axis.Y, new(x0, g.SideTop, 0), TopStep, new(0, 10, 0)));
+                new(w, p, d), Axis.Y, new(x0, g.SideTop, 0), new(0, 10, 0)));
 
             foreach (var (face, z, explode) in new[] { ("front", d - G.StripDepth, 10), ("back", 0m, -10) })
                 for (var k = 1; k < n; k++)
                     parts.Add(Sheet($"{unit}-strip-{face}-{k}", "P-01", "Strip between cabinets", g.Plywood.Id,
-                        new(p, g.StripLength, G.StripDepth), Axis.X, new(x0 + g.StripOffset(k), bT + p, z), BoxStep, new(0, 0, explode)));
+                        new(p, g.StripLength, G.StripDepth), Axis.X, new(x0 + g.StripOffset(k), bT + p, z), new(0, 0, explode)));
 
             parts.Add(Sheet($"{unit}-mdf", "MD-01", "MDF top", g.Mdf.Id,
-                new(w, g.Tm, d), Axis.Y, new(x0, g.SideTop + p, 0), CounterStep, new(0, 15, 0)));
+                new(w, g.Tm, d), Axis.Y, new(x0, g.SideTop + p, 0), new(0, 15, 0)));
 
             // The laminate top and front trim: one piece, or two halves at finished length (FC-D54).
             var left = g.Split ? g.LeftHalf : g.TopLength;
@@ -93,7 +80,7 @@ internal static class FileCabinetWorkbenchGenerator
                 var half = g.Split ? ", half" : "";
 
                 parts.Add(Sheet($"{unit}-laminate{piece.Suffix}", other ? "LA-03" : "LA-01", $"Laminate top{half}", g.Laminate.Id,
-                    new(piece.Length, g.Tl, d + bt), Axis.Y, new(x, g.MdfTopY, 0), CounterStep, new(4 * piece.Side, 18, 0)));
+                    new(piece.Length, g.Tl, d + bt), Axis.Y, new(x, g.MdfTopY, 0), new(4 * piece.Side, 18, 0)));
 
                 // Mitered at its outer ends (a 45 degree bevel, long point at the front face); square where halves meet.
                 var cuts = new List<Cut>();
@@ -102,25 +89,25 @@ internal static class FileCabinetWorkbenchGenerator
 
                 parts.Add(Board($"{unit}-trim-front{piece.Suffix}", other ? "N-04" : "N-01", $"Front trim{half}", g.Trim.Id,
                     piece.Length, bw, bt, new(x, g.MdfTopY - bw, d), new(PartDimension.Length, PartDimension.Width, PartDimension.Thickness),
-                    CounterStep, new(4 * piece.Side, 13, 8), cuts));
+                    new(4 * piece.Side, 13, 8), cuts));
             }
 
             foreach (var (side, x, sign, outer) in new[] { ("left", x0 - bt, -1, LongFace.Back), ("right", x0 + w, 1, LongFace.Front) })
                 parts.Add(Board($"{unit}-trim-{side}", "N-03", "End trim", g.Trim.Id,
                     d + bt, bw, bt, new(x, g.MdfTopY - bw, 0), new(PartDimension.Thickness, PartDimension.Width, PartDimension.Length),
-                    CounterStep, new(8 * sign, 13, 0), [Miter(SlotEdge.VMax, outer)]));
+                    new(8 * sign, 13, 0), [Miter(SlotEdge.VMax, outer)]));
 
             foreach (var (face, z, explode) in new[] { ("back", 0m, -8), ("front", g.BaseDepth - t2, 8) })
                 parts.Add(Board($"{unit}-rail-{face}", "R-01", "Base rail", g.Stud.Id,
                     w, r, t2, new(x0, bT - r, z), new(PartDimension.Length, PartDimension.Width, PartDimension.Thickness),
-                    BaseStep, new(0, -3, explode)));
+                    new(0, -3, explode)));
 
             for (var k = 0; k <= n; k++)
             {
                 var name = k == 0 ? "left" : k == n ? "right" : $"{k}";
                 parts.Add(Board($"{unit}-cross-{name}", "X-01", "Cross piece", g.Stud.Id,
                     g.BaseDepth - 2 * t2, r, t2, new(x0 + g.CrossOffset(k), bT - r, t2),
-                    new(PartDimension.Thickness, PartDimension.Width, PartDimension.Length), BaseStep, new(0, -3, 0)));
+                    new(PartDimension.Thickness, PartDimension.Width, PartDimension.Length), new(0, -3, 0)));
             }
 
             // Feet stand up inside the frame's corners; a box over 6 ft gets a middle pair (FC-D40, FC-D52). None when the frame is on the floor.
@@ -135,7 +122,7 @@ internal static class FileCabinetWorkbenchGenerator
                 foreach (var (face, z) in new[] { ("back", t2), ("front", g.BaseDepth - t2 - g.FootSize) })
                     parts.Add(Board($"{unit}-foot-{side}-{face}", "F-01", "Foot", g.Post.Id,
                         bT, g.FootSize, g.Post.ActualThickness, new(x, 0, z),
-                        new(PartDimension.Width, PartDimension.Length, PartDimension.Thickness), BaseStep, new(0, -6, 0)));
+                        new(PartDimension.Width, PartDimension.Length, PartDimension.Thickness), new(0, -6, 0)));
         }
 
         if (g.Saw)
@@ -154,38 +141,38 @@ internal static class FileCabinetWorkbenchGenerator
         foreach (var (side, x, sign) in new[] { ("left", xa, -1), ("right", xb - t2, 1) })
             parts.Add(Board($"station-cleat-{side}", "C-01", "Saw shelf cleat", g.Stud.Id,
                 d, r, t2, new(x, sh - r, 0), new(PartDimension.Thickness, PartDimension.Width, PartDimension.Length),
-                ShelfStep, new(4 * sign, 0, 0)));
+                new(4 * sign, 0, 0)));
 
         parts.Add(Sheet("station-shelf", "L-01", "Saw shelf", g.Mdf.Id,
-            new(g.StationWidth, g.Tm, d), Axis.Y, new(xa, sh, 0), ShelfStep, new(0, 8, 0)));
+            new(g.StationWidth, g.Tm, d), Axis.Y, new(xa, sh, 0), new(0, 8, 0)));
         parts.Add(Sheet("station-laminate", "LA-02", "Saw shelf laminate", g.Laminate.Id,
-            new(g.StationWidth, g.Tl, d + bt), Axis.Y, new(xa, sh + g.Tm, 0), ShelfStep, new(0, 12, 0)));
+            new(g.StationWidth, g.Tl, d + bt), Axis.Y, new(xa, sh + g.Tm, 0), new(0, 12, 0)));
         parts.Add(Board("station-band", "N-02", "Saw shelf band", g.Trim.Id,
             g.StationWidth, bw, bt, new(xa, sh + g.Tm - bw, d), new(PartDimension.Length, PartDimension.Width, PartDimension.Thickness),
-            ShelfStep, new(0, 10, 8)));
+            new(0, 10, 8)));
     }
 
     private static Bevel Miter(SlotEdge edge, LongFace longFace) => new(edge, Slope.FromRiseRun(1m, 1m), longFace);
 
     private static Part Board(
         string id, string number, string name, string stock, decimal length, decimal width, decimal thickness,
-        Vec3 min, Orientation orientation, int step, Vec3 explode, IReadOnlyList<Cut>? cuts = null) => new()
+        Vec3 min, Orientation orientation, Vec3 explode, IReadOnlyList<Cut>? cuts = null) => new()
     {
         Id = id, PartNumber = number, Name = name, Role = PartRole.Cut, Stock = stock,
         Length = length, Width = width, Thickness = thickness, Min = min, Orientation = orientation, Cuts = cuts ?? [],
-        Appearance = Appearance.Lumber, Assemble = AssembleStyle.Drop, Step = step, Explode = explode,
+        Appearance = Appearance.Lumber, Assemble = AssembleStyle.Drop, Explode = explode, Step = 0,   // set by the steps
     };
 
     /// <summary>A sheet part from its world size and thickness axis: its length is the longer face side (FC-D18).</summary>
     private static Part Sheet(
-        string id, string number, string name, string stock, Vec3 size, Axis thickness, Vec3 min, int step, Vec3 explode)
+        string id, string number, string name, string stock, Vec3 size, Axis thickness, Vec3 min, Vec3 explode)
     {
         var face = Enum.GetValues<Axis>().Where(a => a != thickness).OrderByDescending(size.Along).ToArray();
         PartDimension On(Axis axis) =>
             axis == thickness ? PartDimension.Thickness : axis == face[0] ? PartDimension.Length : PartDimension.Width;
 
         return Board(id, number, name, stock, size.Along(face[0]), size.Along(face[1]), size.Along(thickness),
-            min, new(On(Axis.X), On(Axis.Y), On(Axis.Z)), step, explode) with { Appearance = Appearance.Sheet };
+            min, new(On(Axis.X), On(Axis.Y), On(Axis.Z)), explode) with { Appearance = Appearance.Sheet };
     }
 
     /// <summary>
@@ -227,7 +214,7 @@ internal static class FileCabinetWorkbenchGenerator
 
                 void Add(string suffix, Vec3 offset, Vec3 size, bool slides = false, Appearance look = Appearance.ReferenceBody, Axis? round = null) =>
                     parts.Add(Reference(group, suffix, "Q-01", "File cabinet", "file-cabinet",
-                        new(at.X + offset.X, at.Y + offset.Y, at.Z + offset.Z), size, CabinetStep, new(0, 0, 0), look,
+                        new(at.X + offset.X, at.Y + offset.Y, at.Z + offset.Z), size, new(0, 0, 0), look,
                         AssembleStyle.SlideIn, round) with { MovesWith = slides && opens ? DrawerSlide : null });
 
                 Add("body", new(0, 0, 0), new(cw, ch, cd - 0.15m));
@@ -263,7 +250,7 @@ internal static class FileCabinetWorkbenchGenerator
 
         // Orange (ReferenceAccent) on what a maker colors: the motor, arm and guard (FC-D42).
         void Add(string suffix, Vec3 min, Vec3 size, bool orange = false, Axis? round = null) =>
-            parts.Add(Reference("saw", suffix, "M-01", "Miter saw", "miter-saw", min, size, SawStep, new(0, 10, 0),
+            parts.Add(Reference("saw", suffix, "M-01", "Miter saw", "miter-saw", min, size, new(0, 10, 0),
                 orange ? Appearance.ReferenceAccent : Appearance.ReferenceBody, AssembleStyle.Drop, round));
 
         Add("base", new(cx - 10, ss, zs), new(20, sd - 0.5m, 17));
@@ -283,7 +270,7 @@ internal static class FileCabinetWorkbenchGenerator
         var zc = g.BoxDepth / 2 + 1;
 
         void Add(string suffix, Vec3 min, Vec3 size, bool orange = false, Axis? round = null) =>
-            parts.Add(Reference("vac", suffix, "V-01", "Shop vac", "shop-vac", min, size, SawStep, new(0, 0, 14),
+            parts.Add(Reference("vac", suffix, "V-01", "Shop vac", "shop-vac", min, size, new(0, 0, 14),
                 orange ? Appearance.ReferenceAccent : Appearance.ReferenceBody, AssembleStyle.SlideIn, round));
 
         Add("drum", new(cx - 7.5m, 0, zc - 7.5m), new(15, 17, 15), orange: true, round: Axis.Y);
@@ -293,7 +280,7 @@ internal static class FileCabinetWorkbenchGenerator
 
     /// <summary>One box or cylinder of a reference object. A cylinder's length runs along <paramref name="round"/> (CR-30).</summary>
     private static Part Reference(
-        string group, string suffix, string number, string name, string stock, Vec3 min, Vec3 size, int step, Vec3 explode,
+        string group, string suffix, string number, string name, string stock, Vec3 min, Vec3 size, Vec3 explode,
         Appearance appearance, AssembleStyle assemble, Axis? round)
     {
         var along = round ?? Axis.X;
@@ -307,7 +294,7 @@ internal static class FileCabinetWorkbenchGenerator
             Length = size.Along(along), Thickness = size.Along(across[0]), Width = size.Along(across[1]),
             Min = min, Orientation = new(On(Axis.X), On(Axis.Y), On(Axis.Z)),
             Shape = round is null ? PartShape.Box : PartShape.Cylinder,
-            Appearance = appearance, Assemble = assemble, Step = step, Explode = explode,
+            Appearance = appearance, Assemble = assemble, Explode = explode, Step = 0,   // set by the steps
         };
     }
 

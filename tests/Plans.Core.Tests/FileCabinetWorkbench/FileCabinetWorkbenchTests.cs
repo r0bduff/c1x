@@ -411,23 +411,7 @@ public class FileCabinetWorkbenchTests
         Assert.Contains(tooShort.Validation, m => m.Code == "BOARD_TOO_LONG" && m.InputKey == "stationWidth");
     }
 
-    // ---- steps, notices, presets ----------------------------------------------------------------
-
-    [Theory]
-    [InlineData("FC-GC-01", 7)]
-    [InlineData("FC-GC-02", 5)]
-    public void ST01_AC16_TheTemporaryStepsAreInOrderAndEveryPartsStepExists(string id, int count)
-    {
-        var result = Configured(id).Result!;
-        string[] titles =
-        [
-            "Build the base", "Fit the bottom and sides", "Slide in the cabinets", "Screw down the top",
-            "Add the counter top", "Build the saw shelf", "Set the saw and vac",
-        ];
-
-        Assert.Equal(titles.Take(count), result.Steps.Select(s => s.Title));
-        Assert.All(result.Parts, p => Assert.InRange(p.Step!.Value, 1, count));
-    }
+    // ---- notices, presets (the steps are in FileCabinetWorkbenchStepsTests) ----------------------------------------------------------------
 
     [Fact]
     public void ST01_AC18_OutOfRangeSizesAreClampedWithNotices()
