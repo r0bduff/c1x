@@ -285,9 +285,21 @@ h1 {
   font-weight: 600;
 }
 
-.owned-toggle[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+.prices del {
+  color: var(--graphite);
+}
+
+.claim-note {
+  margin: 0 0 var(--space-16);
+  font-weight: 600;
 }
 
 .caution {

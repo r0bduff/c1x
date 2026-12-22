@@ -1,16 +1,15 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, filter, forkJoin, map, of, startWith, switchMap, takeUntil, tap } from 'rxjs';
+import { EMPTY, Subject, catchError, combineLatest, distinctUntilChanged, expand, filter, finalize, forkJoin, map, merge, of, skip, startWith, switchMap, take, takeUntil, tap, timeout, timer } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
 import { money } from '../../shopping/shopping-state';
-import { DraftSection } from '../../drafts/draft-section';
-import { CAUTION_SAMPLE, INCLUDES_SAMPLE, PAID_SAMPLE_PRICE_CENTS, PRICE_NOTES_SAMPLE } from '../../drafts/samples/paid-plan';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
@@ -40,7 +39,7 @@ export const SETTLE_MS = 300;
  */
 @Component({
   selector: 'app-plan',
-  imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, ShoppingList, NotFound, DraftSection, PlanTail],
+  imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, ShoppingList, NotFound, PlanTail],
   templateUrl: './plan.html',
   styleUrl: './plan.css',
 })
@@ -49,21 +48,19 @@ export class PlanPage {
   private readonly plans = inject(PlansService);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly health = inject(HealthService);
-  protected readonly sample = !!this.route.snapshot.data['paidSample'];
-  // A new query (a link to the same plan, DF-005) starts the page afresh too; its own address updates skip the router.
-  private readonly planId$ = this.sample
-    ? // The draft page /drafts/paid-plan (CR-14): no paid plan is served yet, so it draws the first live plan as if it cost a sample price.
-      this.plans.plans$.pipe(
-        map((list) => list.find((p) => p.status === 'live')?.id),
-        filter((id): id is string => !!id),
-        distinctUntilChanged(),
-      )
-    : combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
-        map(([params, query]) => ({ id: params.get('planId')!, query: query.keys.map((k) => `${k}=${query.get(k)}`).join('&') })),
-        distinctUntilChanged((a, b) => a.id === b.id && a.query === b.query),
-        map(({ id }) => id),
-      );
+  // A new query (a link to the same plan, DF-005) starts the page afresh too.
+  private readonly planId$ = combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(
+    map(() => {
+      const { paramMap, queryParamMap } = this.route.snapshot;
+      return { id: paramMap.get('planId')!, query: queryParamMap.keys.map((key) => [key, queryParamMap.get(key)]) };
+    }),
+    distinctUntilChanged((a, b) => a.id === b.id && JSON.stringify(a.query) === JSON.stringify(b.query)),
+    map(({ id }) => id),
+  );
+  private readonly reload = new Subject<Values>();
+  protected readonly refreshing = signal(false);
   /** The model, for the Watch it build button under it (CR-16). */
   protected readonly viewer = viewChild<PartsViewer>('modelViewer');
   /** Each change the person makes (and each "Try again"), with the values to send. */
@@ -74,7 +71,15 @@ export class PlanPage {
     this.planId$.pipe(
       switchMap((id) =>
         this.plans.plans$.pipe(
-          switchMap((list) => (list.some((p) => p.id === id && p.status === 'live') ? this.load(id) : of('missing' as const))),
+          switchMap((list) => list.some((p) => p.id === id && p.status === 'live')
+            ? this.reload.pipe(
+                startWith(null),
+                switchMap((inputs) => {
+                  this.refreshing.set(inputs !== null);
+                  return this.load(id, inputs ?? this.routeInputs()).pipe(finalize(() => this.refreshing.set(false)));
+                }),
+              )
+            : of('missing' as const)),
           startWith(undefined), // a new id never shows the last plan while it loads
         ),
       ),
@@ -151,39 +156,35 @@ export class PlanPage {
   private readonly card = toSignal(
     this.planId$.pipe(switchMap((id) => this.plans.plans$.pipe(map((list) => list.find((p) => p.id === id))))),
   );
-  /** The sample page draws a free plan at a sample price, so its kicker shows that price. */
-  protected readonly kicker = computed(() => {
-    const c = this.card();
-    return kickerText(c && this.sample ? { ...c, access: 'paid', priceNowCents: PAID_SAMPLE_PRICE_CENTS } : c);
-  });
-  protected readonly priceNowCents = computed(() =>
-    this.sample ? PAID_SAMPLE_PRICE_CENTS : (this.detail()?.priceNowCents ?? this.card()?.priceNowCents),
-  );
+  protected readonly kicker = computed(() => kickerText(this.card()));
+  protected readonly priceNowCents = computed(() => this.detail()?.priceNowCents ?? this.card()?.priceNowCents);
   protected readonly paid = computed(() => this.priceNowCents() != null);
-  /** UAT's "Sample owned" switch: the only way to see the after-buying page until 0.7.0 knows who owns what (req 9). */
-  protected readonly owned = signal(false);
-  /** A paid plan the visitor hasn't bought: two steps of Watch it build and no Build link (CR-14 reqs 3, 4). */
-  protected readonly preview = computed(() => this.paid() && !this.owned());
+  protected readonly owned = computed(() => this.detail()?.owned === true);
+  protected readonly preview = computed(() => this.answer()?.locked ?? (this.paid() && !this.owned()));
   protected readonly priceText = computed(() => {
     const cents = this.priceNowCents();
     return cents == null ? '' : money(cents);
   });
-  protected readonly priceNotes = computed(() => this.sample ? null : this.detail()?.priceNotes);
-  protected readonly includes = computed(() => {
-    const items = this.detail()?.includes;
-    return items?.length ? items : null;
+  protected readonly fullPrice = computed(() => {
+    const cents = this.detail()?.priceCents;
+    return cents == null || cents === this.priceNowCents() ? '' : money(cents);
   });
-  protected readonly priceNotesSample = PRICE_NOTES_SAMPLE;
-  protected readonly cautionSample = CAUTION_SAMPLE;
-  protected readonly includesSample = INCLUDES_SAMPLE;
-  /** The buy button is an action draft until 0.7.0: it sends nothing and says so. */
   protected readonly buyMessage = signal('');
+  protected readonly buying = signal(false);
+  protected readonly confirming = signal(false);
+  protected readonly claimOrder = signal<string | null>(null);
+  protected readonly canBuy = computed(() =>
+    !!this.detail() && !this.buying() && !this.confirming() && !this.refreshing() &&
+    !this.updating() && !this.failed() && !this.stale() &&
+    Object.entries(this.values()).every(([key, value]) => this.answer()?.inputs[key] === value),
+  );
+
   protected readonly lead = computed(() => this.card()?.summary ?? '');
   /** The address's query for the design on screen: defaults left out, unknown keys dropped (ST-04). The build link carries it. */
   protected readonly queryParams = computed(() => designQuery(this.answer(), this.detail()));
   /** The Build step and "Start building" show in UAT always, and in production once the build page can draw this plan (CR-10 req 1). */
   protected readonly showBuild = computed(
-    () => !!this.answer() && !this.preview() && (this.health.showDrafts() || buildLive(this.result())),
+    () => !!this.answer() && !this.preview() && (!this.paid() || this.owned()) && (this.health.showDrafts() || buildLive(this.result())),
   );
   protected readonly planId = computed(() => this.answer()?.plan.id);
   protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
@@ -228,11 +229,12 @@ export class PlanPage {
       const answer = this.answer();
       const detail = this.detail();
       if (!answer || !detail) return;
-      const queryParams = this.queryParams();
-      // Not the router: its scroll restoration would send the page to the top after every change.
-      untracked(() =>
-        this.location.replaceState(this.location.path().split('?')[0], new URLSearchParams(queryParams).toString()),
-      );
+      const query = new URLSearchParams(this.queryParams());
+      untracked(() => {
+        const sessionId = this.addressQuery().get('session_id');
+        if (sessionId !== null) query.set('session_id', sessionId);
+        this.replaceQuery(query);
+      });
     });
 
     // ST-03 req 1: wait for the last of a burst of changes, then ask the engine. switchMap drops an older call when a
@@ -246,24 +248,113 @@ export class PlanPage {
         }),
         switchMap((id) =>
           this.changes.pipe(
-            debounceTime(SETTLE_MS),
+            switchMap((values) => timer(SETTLE_MS).pipe(map(() => values), takeUntil(this.reload))),
             switchMap((values) =>
               this.api.configure(id, { inputs: values }).pipe(
                 map((answer): Update => ({ state: 'answered', answer })),
                 catchError(() => of<Update>({ state: 'failed' })),
                 startWith<Update>({ state: 'updating' }),
-                takeUntil(this.changes),
+                takeUntil(merge(this.changes, this.reload)),
               ),
             ),
           ),
         ),
-        takeUntilDestroyed(inject(DestroyRef)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((update) => {
         this.updating.set(update.state === 'updating');
         this.failed.set(update.state === 'failed'); // the settings keep the person's values (req 6)
         if (update.state === 'answered') this.answer.set(update.answer);
       });
+
+    this.planId$.pipe(
+      switchMap((id) => {
+        this.claimOrder.set(null);
+        this.buyMessage.set('');
+        const sessionId = this.route.snapshot.queryParamMap.get('session_id');
+        return sessionId === null ? EMPTY : this.claim(id, sessionId);
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe();
+  }
+
+  protected buy(): void {
+    const id = this.detail()?.id;
+    if (!id || !this.canBuy() || this.owned()) return;
+
+    this.buying.set(true);
+    this.buyMessage.set('Opening checkout…');
+    const query = this.addressQuery();
+    query.delete('session_id');
+    this.api.checkout(id, query.toString()).pipe(
+      takeUntil(this.planId$.pipe(skip(1))),
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.buying.set(false)),
+    ).subscribe({
+      next: ({ url }) => window.location.assign(url),
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 409) {
+          this.buyMessage.set('');
+          this.refreshPlan();
+        } else {
+          this.buyMessage.set("Checkout didn't open. Try again.");
+        }
+      },
+    });
+  }
+
+  private claim(id: string, sessionId: string) {
+    const request = () => this.api.claim(sessionId).pipe(catchError((error: HttpErrorResponse) => {
+      if (error.status !== 404) this.buyMessage.set('Your payment is still confirming. Your link is on its way by email.');
+      return of(null);
+    }));
+    this.confirming.set(true);
+    return request().pipe(
+      tap(() => this.clearSessionId()),
+      expand((response) => {
+        if (response?.status !== 202) return EMPTY;
+        this.buyMessage.set('Confirming your payment…');
+        return timer(2_000).pipe(switchMap(request));
+      }),
+      filter((response) => response?.status !== 202),
+      take(1),
+      timeout({ first: 30_000, with: () => {
+        this.clearSessionId();
+        this.buyMessage.set('Your payment is still confirming. Your link is on its way by email.');
+        return EMPTY;
+      } }),
+      tap((response) => {
+        if (!response) {
+          if (this.buyMessage() === 'Confirming your payment…') this.buyMessage.set('');
+          return;
+        }
+        this.buyMessage.set('');
+        if (response.body?.planId === id) this.claimOrder.set(response.body.orderNumber);
+        this.refreshPlan();
+      }),
+      finalize(() => this.confirming.set(false)),
+    );
+  }
+
+  private refreshPlan(): void {
+    this.updating.set(false);
+    this.failed.set(false);
+    this.reload.next(this.answer() ? this.values() : this.routeInputs());
+  }
+
+  private addressQuery(): URLSearchParams {
+    return new URL(this.location.path(), window.location.origin).searchParams;
+  }
+
+  private replaceQuery(query: URLSearchParams): void {
+    // Skip router navigation so resizing and the checkout return keep the current scroll position.
+    this.location.replaceState(this.location.path().split('?')[0], query.toString(), this.location.getState());
+  }
+
+  private clearSessionId(): void {
+    const query = this.addressQuery();
+    query.delete('session_id');
+    this.replaceQuery(query);
   }
 
   /** The person changed a setting: its notice and error go, and the engine is asked again. */
@@ -288,13 +379,16 @@ export class PlanPage {
     this.changes.next(this.values());
   }
 
-  private load(id: string) {
-    // ST-04 req 3: the address's query is the starting values, sent as is; the engine's notices explain any change.
+  private routeInputs(): Values {
+    // Checkout's return ID is for the claim. The other query keys are the starting design.
     const query = this.route.snapshot.queryParamMap;
-    const inputs = Object.fromEntries(query.keys.map((key) => [key, query.get(key)!]));
+    return Object.fromEntries(query.keys.filter((key) => key !== 'session_id').map((key) => [key, query.get(key)!]));
+  }
+
+  private load(id: string, inputs: Values) {
     return forkJoin({
       detail: this.api.get(id).pipe(catchError(() => of<PlanDetail | null>(null))),
-      result: this.api.configure(id, query.keys.length ? { inputs } : {}).pipe(
+      result: this.api.configure(id, Object.keys(inputs).length ? { inputs } : {}).pipe(
         map((r): ConfigureResponse | null => (buildable(r) ? r : null)), // a first invalid answer is the empty state
         catchError(() => of(null)),
       ),

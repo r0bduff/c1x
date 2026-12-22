@@ -1,5 +1,8 @@
 import { Component, computed, inject, linkedSignal, effect, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { PlansApi } from '../../api/plans-api';
 import { RouterLink } from '@angular/router';
 import { money } from '../../shopping/shopping-state';
 import { CoffeeCard } from '../../about/coffee-card';
@@ -37,6 +40,16 @@ export class BuildPage {
   /** What the page shows: nothing yet, the 404, or the build (its answer may be a failed one). */
   protected readonly page = this.source.page;
   protected readonly detail = this.source.detail;
+  private readonly api = inject(PlansApi);
+  private readonly boughtPlan = computed(() => this.detail()?.owned ? this.detail()?.id : undefined);
+  protected readonly orderNumber = toSignal(toObservable(this.boughtPlan).pipe(
+    distinctUntilChanged(),
+    switchMap((id) => id ? this.api.me().pipe(
+      map((me) => me.plans.find((plan) => plan.planId === id)?.orderNumber),
+      catchError(() => of(undefined)),
+      startWith(undefined),
+    ) : of(undefined)),
+  ));
   private readonly answer = this.source.answer;
   protected readonly result = this.source.result;
   /** The checks of an invalid answer: all the failed page shows. */

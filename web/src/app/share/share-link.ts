@@ -41,7 +41,14 @@ export class ShareLink {
 
   /** The address shown and copied: the dialog's is read when it opens; the inline one is always the page's current address (ST-04). */
   protected shownAddress(): string {
-    return this.inline() ? this.doc.location.href : this.address();
+    return this.inline() ? this.designAddress() : this.address();
+  }
+
+  private designAddress(): string {
+    // The checkout return can still be waiting for its first claim response.
+    const url = new URL(this.doc.location.href);
+    if (url.searchParams.has('session_id')) url.searchParams.delete('session_id');
+    return url.href;
   }
 
   protected open(): void {
@@ -52,7 +59,7 @@ export class ShareLink {
       section.focus({ preventScroll: true });
       return;
     }
-    this.address.set(this.doc.location.href);
+    this.address.set(this.designAddress());
     this.copied.set(false);
     this.manual.set(false);
     this.dialog()!.nativeElement.showModal();
