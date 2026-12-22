@@ -107,6 +107,27 @@ test('ST03_AC2 claim waits, saves the key, opens the same size and starts the ow
   await page.screenshot({ path: info.outputPath('build.png'), fullPage: true });
 });
 
+test('ST03_AC2 Share excludes the return session while the first claim is pending', async ({ page, isMobile }) => {
+  await servePaidPlan(page);
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/api/v1/purchases/claim', async (route) => {
+    await pending;
+    await route.fulfill({ status: 404 });
+  });
+  await page.goto(planPath + '?bays=5&session_id=' + sessionId);
+  const address = page.locator(isMobile ? 'dialog .address' : '#share-build .address');
+  try {
+    await expect(page.locator('#share-build .address')).toBeAttached();
+    await page.getByRole('button', { name: 'Share link' }).click();
+    await expect(address).toHaveText(new URL(planPath + '?bays=5', page.url()).href);
+  } finally {
+    release();
+  }
+  await expect(page).toHaveURL(/\/power-wall\?bays=5$/);
+  await expect(address).not.toContainText(sessionId);
+});
+
 test('ST03_AC2 claim polling ends after 30 seconds', async ({ page }) => {
   await page.clock.install();
   await servePaidPlan(page);
