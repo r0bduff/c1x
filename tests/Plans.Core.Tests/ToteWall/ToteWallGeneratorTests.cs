@@ -53,6 +53,16 @@ public class ToteWallGeneratorTests
             : expected;
     }
 
+    [Theory]
+    [MemberData(nameof(OkCases))]
+    public void ST06_AC5_ExplodeOffsetsDoNotChangeTheExtent(string caseId)
+    {
+        var result = Build(caseId);
+        var assembledParts = result.Parts.Select(part => part with { Explode = null }).ToArray();
+
+        Assert.Equal((result with { Parts = assembledParts }).Extent, result.Extent);
+    }
+
     // ---- ST-02.AC1 --------------------------------------------------------------------------------
 
     [Theory]

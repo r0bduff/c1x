@@ -30,6 +30,9 @@ public sealed record ConfigureResponseDto
 
     public required ConfigureOutcomeDto Outcome { get; init; }
 
+    /// <summary>Default direction from the model centre toward the camera.</summary>
+    public required Vec3Dto DefaultView { get; init; }
+
     /// <summary>
     /// The clean inputs in canonical text form (ST-04 Req 6), the same form a URL carries:
     /// visible inputs only, group fields as <c>group[i].field</c>, keys in ordinal order.
@@ -106,6 +109,7 @@ public sealed record ConfigureResponseDto
         {
             Plan = new(result.Plan.Id, result.Plan.Version),
             Outcome = result.Outcome == ConfigureOutcome.Ok ? ConfigureOutcomeDto.Ok : ConfigureOutcomeDto.Invalid,
+            DefaultView = Vec3Dto.From(result.Plan.DefaultView),
             Inputs = result.Inputs,
             InputText = result.InputText,
             Notices = [.. result.Notices.Select(InputNoticeDto.From)],
@@ -351,6 +355,10 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Phase { get; init; }
 
+    /// <summary>Camera direction for this step. When absent, use the plan's default view.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Vec3Dto? View { get; init; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Caption { get; init; }
 
@@ -372,6 +380,7 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
         {
             Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
             People = step.People, WorksOn = step.WorksOn, Anchor = step.Anchor,
+            View = step.View is { } view ? Vec3Dto.From(view) : null,
         };
 }
 
