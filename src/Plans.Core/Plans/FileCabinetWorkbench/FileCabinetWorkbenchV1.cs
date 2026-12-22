@@ -16,7 +16,7 @@ public static class FileCabinetWorkbenchCodes
 
 /// <summary>
 /// <c>file-cabinet-workbench@1</c>: a plywood box around the desk cabinets the builder owns, on a 2x4 base, with an
-/// optional miter saw station between two boxes (EP-File-Cabinet-Workbench/ST-01).
+/// optional miter saw station between two boxes (EP-File-Cabinet-Workbench/ST-01, ST-02).
 /// </summary>
 public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
 {
@@ -32,6 +32,9 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
     /// <summary>The base rails stop at 8 ft, though the shared 2x4 goes longer (FC-D54).</summary>
     private const decimal RailLimit = 96m;
 
+    /// <summary>The plan's view, and every step's (FC-D24).</summary>
+    internal static readonly Vec3 View = new(0.7m, 0.45m, 1m);
+
     /// <summary>FC-D15 letters by FC-D16 part number. U and V are the shorter right halves (FC-D54).</summary>
     internal static readonly IReadOnlyDictionary<string, string> Letters = new Dictionary<string, string>
     {
@@ -42,7 +45,7 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
 
     public PlanIdentity Identity { get; } = new()
     {
-        DefaultView = new(0.7m, 0.45m, 1m),   // FC-D24
+        DefaultView = View,
         Id = Id, Version = 1, Name = "File cabinet workbench", Status = PlanStatus.Live,
         Access = PlanAccess.Paid, PriceCents = 1500, Build = PlanBuild.FirstBuild, Category = "Storage", Position = 3,
         Summary = "Old desk cabinets become a shop counter, with a miter saw station if you want one.",
@@ -67,6 +70,12 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
     public IReadOnlyList<string> StockIds { get; } = [PlywoodStock, MdfStock, LaminateStock, StudStock, FootStock, TrimStock];
 
     public IReadOnlyDictionary<string, string> PartLetters => Letters;
+
+    public string ShortName => "workbench";
+
+    public IReadOnlyList<PlanTool> Tools => FileCabinetWorkbenchContent.Tools;
+    public IReadOnlyList<FinishingNote> Finishing => FileCabinetWorkbenchContent.Finishing;
+    public IReadOnlyList<PlanQuestion> Questions => FileCabinetWorkbenchContent.Questions;
 
     /// <summary>FC-D34: the showcase builds are golden cases FC-GC-02, FC-GC-10 and FC-GC-01.</summary>
     public IReadOnlyList<ShowcasePreset> Showcase { get; } =

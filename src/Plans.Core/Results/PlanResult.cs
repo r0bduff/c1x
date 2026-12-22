@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace Plans.Core.Results;
 
 /// <summary>Unit a hardware quantity is counted in.</summary>
@@ -44,6 +46,9 @@ public sealed record AssemblyStep
         get => _hardwareCodes;
         init => _hardwareCodes = Immutable.Copy(value);
     }
+
+    /// <summary>How many of each code this step uses, for a plan that counts them. Not sent by the API.</summary>
+    public IReadOnlyDictionary<string, int> HardwareCounts { get; init; } = ReadOnlyDictionary<string, int>.Empty;
 
     /// <summary>Phase title, 1 to 3 words ("Cut", "Frames"); steps of one phase are consecutive (CR-21). Null until the plan declares phases.</summary>
     public string? Phase { get; init; }

@@ -187,5 +187,15 @@ This story is complete when the default build returns its 30 steps in eight phas
 None. Robert may reword any line.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `FileCabinetWorkbenchSteps` (the steps, each part's step, the hardware totals) and `FileCabinetWorkbenchContent` (glance, assembly, tools, finishing, questions). The temporary steps of ST-01 Req 12 are gone, and with them the test `ST01_AC16`.
+
+**Decisions the story left open.**
+- **Counts per step** are on the engine's step (`AssemblyStep.HardwareCounts`), and the build's totals are their sum. The API still sends a step's codes only, as before; sending the counts would be a follow-up.
+- **Halves (FC-D54).** The shorter right laminate and trim halves have their own letters (U, V), which requirement 10 doesn't list: U joins the F, G sentence and V joins M, T. Where the halves differ, captions name both ("the laminate half (F) ... and the laminate half (U) ..."); where they match, "2 laminate halves (F)".
+- **Deeper cabinets.** When the box is deeper than 23 15/16 in, step 5 says "Rip the MDF 30\" wide" without "in half", which would be wrong there.
+- **One laminate piece** reads "It is 1/2\" bigger", not "Each is".
+- **Wrench or socket set** is marked required. The tool list is per plan, not per build, so it also shows for one box; its use line is "Bolting down the saw".
+- **Saw and vac.** Every part needs a step, so the saw belongs to "Bolt down the saw" and the vac to "Park the shop vac".
+
+**Tests.** `ST02_AC1` to `ST02_AC13` in `FileCabinetWorkbenchStepsTests`, and `ST02_AC12` (plan detail) in `FileCabinetWorkbenchApiTests`. AC10's "equal ST-01's" is ST-01's cut list, fit and explode tests, unchanged.
 13. **ST-02.AC13** Given FC-GC-01, then step 12 "Drill the pocket holes" adds no part and carries no hardware, and every box joint in steps 14, 15 and 16 uses `pocket-screw-1-1-4in` and no `wood-screw-1-5-8in`; the only `wood-screw-1-5-8in` is step 28's.
