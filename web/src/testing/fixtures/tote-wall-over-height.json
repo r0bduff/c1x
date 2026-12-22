@@ -4,6 +4,11 @@
     "version": 1
   },
   "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
   "inputs": {
     "bays": "4",
     "ceilingHeight": "72",
@@ -793,6 +798,11 @@
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -833,6 +843,11 @@
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -877,6 +892,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -917,6 +937,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -957,6 +982,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -997,6 +1027,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1037,6 +1072,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1077,6 +1117,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1117,6 +1162,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1157,6 +1207,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1197,6 +1252,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1237,6 +1297,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1277,6 +1342,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1317,6 +1387,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1357,6 +1432,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1397,6 +1477,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1437,6 +1522,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1477,6 +1567,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1517,6 +1612,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1557,6 +1657,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1597,6 +1702,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1637,6 +1747,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1677,6 +1792,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1717,6 +1837,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1757,6 +1882,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1797,6 +1927,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1837,6 +1972,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1877,6 +2017,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1917,6 +2062,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1957,6 +2107,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1997,6 +2152,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2037,6 +2197,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2077,6 +2242,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2117,6 +2287,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2157,6 +2332,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2197,6 +2377,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2237,6 +2422,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2277,6 +2467,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2317,6 +2512,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2357,6 +2557,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2397,6 +2602,11 @@
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2456,6 +2666,11 @@
       "step": 13,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -8
+      },
       "size": {
         "x": 52.437927964456552458262542390,
         "y": 81.48524591024708064627694222,
@@ -2515,6 +2730,11 @@
       "step": 13,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -8
+      },
       "size": {
         "x": 52.437927964456552458262542390,
         "y": 81.48524591024708064627694222,
@@ -2558,6 +2778,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2603,6 +2828,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -2646,6 +2876,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2691,6 +2926,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -2734,6 +2974,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2779,6 +3024,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -2822,6 +3072,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2867,6 +3122,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -2910,6 +3170,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2955,6 +3220,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -2998,6 +3268,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3043,6 +3318,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -3086,6 +3366,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3131,6 +3416,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -3174,6 +3464,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3219,6 +3514,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -3262,6 +3562,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3307,6 +3612,11 @@
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
       },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
       "size": {
         "x": 20.25,
         "y": 14.5,
@@ -3350,6 +3660,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,

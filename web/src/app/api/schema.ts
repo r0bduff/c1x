@@ -213,6 +213,7 @@ export interface components {
             partNumbers: string[];
             hardwareCodes: string[];
             phase?: null | string;
+            view?: null | components["schemas"]["Vec3Dto"];
             caption?: null | string;
             check?: null | string;
             caution?: null | string;
@@ -318,6 +319,7 @@ export interface components {
         ConfigureResponseDto: {
             plan: components["schemas"]["PlanRefDto"];
             outcome: components["schemas"]["ConfigureOutcomeDto"];
+            defaultView: components["schemas"]["Vec3Dto"];
             inputs: {
                 [key: string]: string;
             };
@@ -564,6 +566,7 @@ export interface components {
             group: null | string;
             containerHints: null | components["schemas"]["ContainerHintsDto"];
             movesWith?: null | string;
+            explode?: null | components["schemas"]["Vec3Dto"];
             size: components["schemas"]["Vec3Dto"];
             faceAxes: components["schemas"]["FaceAxesDto"];
             lengthText: string;

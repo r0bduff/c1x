@@ -9,6 +9,24 @@ namespace Plans.Core.Tests.Results;
 /// <summary>CR-21: steps in phases with words, and the shared step check in <see cref="PlanResultChecker"/>.</summary>
 public class StepTextTests
 {
+    [Theory]
+    [InlineData(true, "Step 2")]
+    [InlineData(false, "test-shelf@1")]
+    public void ST06_AC4_AZeroViewFailsTheSharedStepCheck(bool stepOverride, string name)
+    {
+        var result = Valid();
+        var identity = new TestShelfPlan().Identity;
+        if (stepOverride)
+            result = result.WithStep(2, step => step with { View = new(0, 0, 0) });
+        else
+            identity = identity with { DefaultView = new(0, 0, 0) };
+
+        var problem = Assert.Single(PlanResultChecker.Check(result, identity: identity));
+        Assert.Equal(CheckRule.StepText, problem.Rule);
+        Assert.Contains(name, problem.Message);
+        Assert.Contains("view must be nonzero", problem.Message);
+    }
+
     /// <summary>The sample result with its three steps given phases and captions.</summary>
     private static PlanResult Phased(string phase1 = "Cut", string phase2 = "Frames", string phase3 = "Rails") =>
         Valid()
