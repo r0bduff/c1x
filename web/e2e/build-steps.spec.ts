@@ -4,6 +4,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import build from '../src/testing/fixtures/tote-wall-default.json';
 
+test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the other viewer specs
+
 const steps = build.steps.length;
 
 async function open(page: Page, path = '/tote-wall/build') {
