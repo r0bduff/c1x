@@ -53,4 +53,9 @@ This change is complete when an emailed link plus the right email opens a person
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+- Confirm your email replaces the address before checking the link. The token stays in memory for the visit. A reload at `/unlock` retains the device's lockout and asks the visitor to reopen their email link when the lockout expires. The existing device-key interceptor stores any key returned by confirm.
+- The local counter keeps an hour-long window from the first miss. A server 429 uses that window if one is active or starts one if needed. Browsers that block storage still count tries during the current visit.
+- Get my plans back is available in production from the footer and the paid buy panel. Every HTTP reply displays the same confirmation. A transport error displays the retry message. The email step is delivered by ST-10 and is absent on this branch.
+- My plans uses the API's newest-first order within purchases and builds. Saved build cards use their saved query for the link and the existing configure summaries for the size line. A build with no recorded step displays step 1.
+- `web/e2e/plans-recovery.spec.ts` covers ST08_AC1 through ST08_AC6 at 375 × 812 with touch and 1280 × 800. It saves screenshots for the Confirm and Resend states, My plans, and the footer. `web/src/app/pages/recovery.spec.ts` also covers the 429 lockout, resend network error, and generic HTTP confirmation.

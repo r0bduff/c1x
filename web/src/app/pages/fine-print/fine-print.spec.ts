@@ -1,13 +1,12 @@
 // EP-Site-Shell/CR-14: the parts of the fine-print pages that need no layout. Sizes, environments and the 404s are
 // measured in the browser (e2e/fine-print.spec.ts).
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { newestFirst } from '../../drafts/samples/corrections';
-import { Resend } from '../resend/resend';
 
 describe('fine-print pages', () => {
   beforeEach(() => {
@@ -34,17 +33,5 @@ describe('fine-print pages', () => {
     ];
     expect(newestFirst(given).map((c) => c.text)).toEqual(['newest', 'middle', 'older']);
     expect(given[0].text).toBe('older');
-  });
-
-  it('CR14_AC6 pressing Send it again shows the confirmation and makes no request', async () => {
-    const fixture = TestBed.createComponent(Resend);
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('[role=status]')).toBeNull();
-    el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
-    fixture.detectChanges();
-    expect(el.querySelector('[role=status]')?.textContent).toContain('its unlock link is on the way');
-    expect(el.querySelector('form')).toBeNull();
-    TestBed.inject(HttpTestingController).verify();
   });
 });

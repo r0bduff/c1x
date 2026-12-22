@@ -28,6 +28,7 @@
         <ul>
           <li><a routerLink="/" class="link">Home</a></li>
           <li><a routerLink="/about" class="link">About</a></li>
+          <li><a routerLink="/resend" class="link">Get my plans back</a></li>
         </ul>
       </div>
 
@@ -46,7 +47,6 @@
           <li><a routerLink="/legal" fragment="terms" class="link">Terms</a></li>
           <li><a routerLink="/privacy" class="link">Privacy</a></li>
           @if (drafts()) {
-            <li><a routerLink="/resend" class="link">Resend my unlock link</a></li>
             <li><a routerLink="/corrections" class="link">Corrections</a></li>
           }
         </ul>

@@ -30,6 +30,7 @@ describe('Plans page', () => {
   async function open(list: PlanSummary[] | 'fail') {
     const fixture = TestBed.createComponent(PlansPage);
     fixture.detectChanges();
+    http.expectOne('/api/v1/me').flush({ plans: [], builds: [] });
     const call = http.expectOne('/api/v1/plans');
     if (list === 'fail') call.flush('down', { status: 502, statusText: 'Bad Gateway' });
     else call.flush(list);
