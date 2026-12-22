@@ -3,11 +3,6 @@ import * as THREE from 'three';
 import type { Vec3 } from '../app/api/models';
 import { Dimension, FOV, Framing, INSET, LabelSize, dimensionLines } from '../app/viewer/framing';
 
-export const startView = (d: Vec3) => ({
-  yaw: -Math.atan2(d.x, d.z),
-  elevation: Math.atan2(d.y, Math.hypot(d.x, d.z)),
-});
-
 /** CR-20 replaces this: a sphere round the whole build, with a 15% margin. */
 export function sphereDistance({ min, max }: Framing, aspect: number): number {
   const vertical = (FOV * Math.PI) / 360;

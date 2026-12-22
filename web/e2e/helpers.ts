@@ -66,7 +66,7 @@ export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
  */
 export async function modelBounds(canvas: Locator, picture?: Buffer) {
   // A picture already taken (settled() returns one) saves a screenshot: about 1 s each on CI (CR-14).
-  const png = (picture ?? (await canvas.screenshot())).toString('base64');
+  const png = (picture ?? (await canvas.screenshot({ style: 'app-parts-viewer .zoom { visibility: hidden; }' }))).toString('base64');
   return canvas.page().evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));

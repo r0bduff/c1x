@@ -5,10 +5,14 @@ import { join } from 'node:path';
 import type { ConfigureResponse, Vec3 } from '../src/app/api/models';
 import { INSET, LabelSize, frameOf } from '../src/app/viewer/framing';
 import bigWall from '../src/testing/fixtures/tote-wall-5x5.json';
+import plans from '../src/testing/fixtures/plans.json';
+import totePlan from '../src/testing/fixtures/tote-wall-plan.json';
+import workbenchPlan from '../src/testing/fixtures/file-cabinet-workbench-plan.json';
 import toteJson from '../src/testing/fixtures/tote-wall-default.json';
 import workbenchJson from '../src/testing/fixtures/file-cabinet-workbench-default.json';
 import movingJson from '../src/testing/fixtures/moving-parts.json';
-import { corners, reach, sphereDistance, startView, widthShare } from '../src/testing/project';
+import { startView } from '../src/app/viewer/orbit';
+import { corners, reach, sphereDistance, widthShare } from '../src/testing/project';
 import { expect, test } from './fixtures';
 import { giveModel, modelBounds, modelPixels, preserveModelFrame, settled } from './helpers';
 
@@ -21,6 +25,10 @@ const moving = movingJson as unknown as ConfigureResponse;
 async function drawn(page: Page, path: string, reduced = true): Promise<Locator> {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await preserveModelFrame(page);
+  // The recorded list has only the tote wall; a plan's page is a 404 unless the list has it.
+  if (path === '/file-cabinet-workbench') {
+    await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [...plans, workbenchPlan] }));
+  }
   await page.goto(path);
   await page.addStyleTag({ content: 'app-env-banner { position: static !important; }' });
   const canvas = page.locator('app-parts-viewer canvas').first();
@@ -48,7 +56,7 @@ async function look(canvas: Locator) {
       });
     return {
       direction: JSON.parse(el.dataset['direction']!) as Vec3,
-      distance: Number(el.dataset['distance']),
+      distance: JSON.parse(el.dataset['distance']!).distance as number,
       aspect: el.clientWidth / el.clientHeight,
       labels,
       sizes: [...el.parentElement!.querySelectorAll<HTMLElement>('.dimension')].map((l) => ({
@@ -58,6 +66,17 @@ async function look(canvas: Locator) {
     };
   });
 }
+
+/** The camera at this moment, without waiting for the model to stop. */
+const camera = (canvas: Locator) =>
+  canvas.evaluate((el: HTMLCanvasElement) => {
+    el.dispatchEvent(new CustomEvent('c1x:camera'));
+    return {
+      direction: JSON.parse(el.dataset['direction']!) as Vec3,
+      distance: JSON.parse(el.dataset['distance']!).distance as number,
+      aspect: el.clientWidth / el.clientHeight,
+    };
+  });
 
 const lines = (sizes: LabelSize[]) => ({ width: sizes[0], height: sizes[1], depth: sizes[2] });
 
@@ -82,11 +101,27 @@ test('CR20_AC1 AC2 the default workbench fills the plan page frame', async ({ pa
   const canvas = await drawn(page, '/file-cabinet-workbench');
   const share = await expectClosestFit(canvas, workbench);
   info.annotations.push({ type: 'width share', description: share.toFixed(3) });
-  if (isMobile) expect(share).toBeGreaterThanOrEqual(0.7);
+  // On a phone the whole size labels take the room: about 65%, by the fit rule (Robert, on #453).
+  if (isMobile) expect(share).toBeGreaterThan(0.6);
   else {
     expect(share).toBeGreaterThan(0.5);
     expect(share).toBeLessThan(0.6); // about 56%, or slightly less where the labels need the room (MV-D20)
   }
+});
+
+test('CR20_AC3 left alone, the workbench stays in the frame as it spins', async ({ page }) => {
+  const canvas = await drawn(page, '/file-cabinet-workbench', false);
+  const frame = frameOf(workbench.extent!);
+  const yaws: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(1500);
+    const { direction, distance, aspect } = await camera(canvas);
+    const { yaw, elevation } = startView(direction);
+    yaws.push(yaw);
+    // Past 1 it is in the 6% inset; 1 / 0.88 is the frame's edge.
+    expect(reach(frame, aspect, elevation, yaw, distance)).toBeLessThan(1 / 0.88);
+  }
+  expect(Math.max(...yaws) - Math.min(...yaws)).toBeGreaterThan(0.2); // it did spin
 });
 
 for (const [name, path] of [
@@ -106,9 +141,7 @@ for (const [name, build] of [
   ['workbench', workbench],
 ] as const) {
   test(`CR20_AC4 the home hero draws the ${name} closer than the sphere did, and keeps it in`, async ({ page }, info) => {
-    await page.route('**/api/v1/plans/tote-wall', async (route) =>
-      route.fulfill({ json: { ...(await import('../src/testing/fixtures/tote-wall-plan.json')).default, showcase: [] } }),
-    );
+    await page.route('**/api/v1/plans/tote-wall', (route) => route.fulfill({ json: { ...totePlan, showcase: [] } }));
     await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: build }));
     const canvas = await drawn(page, '/', false);
     await expect(canvas.locator('..').locator('.dimension').first()).toBeVisible();
@@ -122,7 +155,7 @@ for (const [name, build] of [
     }
     const { distance, aspect } = await canvas.evaluate((el: HTMLCanvasElement) => {
       el.dispatchEvent(new CustomEvent('c1x:camera'));
-      return { distance: Number(el.dataset['distance']), aspect: el.clientWidth / el.clientHeight };
+      return { distance: JSON.parse(el.dataset['distance']!).distance as number, aspect: el.clientWidth / el.clientHeight };
     });
     expect(distance).toBeLessThan(sphereDistance(frameOf(build.extent!), aspect));
     await page.screenshot({ path: `test-results/shots/${info.project.name}-cr20-home-${name.replace(' ', '-')}.png` });
@@ -140,12 +173,18 @@ test('CR20_AC5 the distance holds while the model is dragged, and refits for a n
     await page.mouse.up();
   };
   await drag(40);
-  const first = (await look(canvas)).distance;
+  const { distance: first, sizes } = await look(canvas);
   await drag(box.width / 3);
-  expect((await look(canvas)).distance).toBe(first);
+  expect((await camera(canvas)).distance).toBe(first);
 
   await giveModel(canvas, bigWall);
-  await expect.poll(async () => (await look(canvas)).distance).toBeGreaterThan(first + 1);
+  // The new size is fitted at the turn it was left at: touching the inset, no further.
+  const frame = frameOf(bigWall.extent as ConfigureResponse['extent'] & {});
+  await expect.poll(async () => {
+    const { direction, aspect, distance } = await camera(canvas);
+    const { yaw, elevation } = startView(direction);
+    return reach(frame, aspect, elevation, yaw, distance, lines(sizes));
+  }, { timeout: 30_000 }).toBeCloseTo(1, 2);
 });
 
 /** Every corner of every part's box, moved as the exploded view moves it. */
@@ -157,7 +196,7 @@ const explodedCorners = (build: ConfigureResponse) =>
       return corners(at, { x: at.x + size.x, y: at.y + size.y, z: at.z + size.z });
     });
 
-test('CR20_AC8 Exploded pulls back to hold every part, and back again', async ({ page }, info) => {
+test('CR20_AC8 Exploded pulls back to hold every part, and back again', async ({ page, isMobile }, info) => {
   const canvas = await drawn(page, '/file-cabinet-workbench');
   const assembled = (await look(canvas)).distance;
   const exploded = page.locator('.watch').getByRole('button', { name: /Exploded|Assembled/ });
@@ -168,7 +207,8 @@ test('CR20_AC8 Exploded pulls back to hold every part, and back again', async ({
   const max = { x: Math.max(...points.map((p) => p.x)), y: Math.max(...points.map((p) => p.y)), z: Math.max(...points.map((p) => p.z)) };
   const frame = frameOf({ ...workbench.extent!, min, size: { x: max.x - min.x, y: max.y - min.y, z: max.z - min.z } });
   const { yaw, elevation } = startView(seen.direction);
-  expect(seen.distance).toBeGreaterThan(assembled);
+  // On a phone the size labels, which hide here, had been taking more room than the moved parts do.
+  if (!isMobile) expect(seen.distance).toBeGreaterThan(assembled);
   expect(reach(frame, seen.aspect, elevation, yaw, seen.distance, {}, points)).toBeLessThanOrEqual(1.002);
   await canvas.screenshot({ path: `test-results/shots/${info.project.name}-cr20-exploded.png` });
 

@@ -5,8 +5,9 @@ import big from '../../testing/fixtures/tote-wall-5x5.json';
 import fixtureJson from '../../testing/fixtures/viewer-parts.json';
 import workbenchJson from '../../testing/fixtures/file-cabinet-workbench-default.json';
 import type { ConfigureResponse, Extent, Part } from '../api/models';
-import { reach, sphereDistance, startView } from '../../testing/project';
+import { reach, sphereDistance } from '../../testing/project';
 import { DIMENSION_GAP, FOV, SWAY, TURN_LIMIT, dimensionLines, fitDistance, frameOf } from './framing';
+import { startView } from './orbit';
 import { buildPart, createLook } from './part-shapes';
 
 const wall = defaultWall as unknown as ConfigureResponse;

@@ -105,6 +105,8 @@ export class ModelStage {
   };
   private extent: Extent | null = null;
   private explodedFrame?: Framing;
+  /** What the camera holds with the moving parts open: every pose from closed to open (CR-17, CR-20). */
+  private openFrame?: Framing;
   private pose: ViewerPose = 'assembled';
   private poseMove?: { from: number; begin: number };
   explosion = 0;
@@ -118,9 +120,11 @@ export class ModelStage {
   private target?: Framing;
 
   get cameraFraming(): Framing | undefined {
-    return this.framing && this.explodedFrame && this.explosion > 0
-      ? blend(this.framing, this.explodedFrame, this.explosion)
-      : this.framing;
+    if (!this.framing) return undefined;
+    if (this.explodedFrame && this.explosion > 0) return blend(this.framing, this.explodedFrame, this.explosion);
+    // A lid can reach furthest part of the way, so the frame has opened fully by a quarter of the move.
+    if (this.openFrame && this.openness > 0) return blend(this.framing, this.openFrame, Math.min(this.openness * 4, 1));
+    return this.framing;
   }
 
   setPose(pose: ViewerPose, now: number, animate = true): void {
@@ -268,11 +272,12 @@ export class ModelStage {
       }
       this.explodedFrame = frameOf({ ...extent, min: boxes.min, size: boxes.getSize(new THREE.Vector3()) });
     }
-    let target = frameOf(extent);
+    const target = frameOf(extent);
+    this.openFrame = undefined;
     if (moves.length) {
-      // The camera holds every pose (CR-17); the dimension lines stay on the closed build's extent, as the engine says it.
+      // Open, the camera holds every pose (CR-17); the dimension lines stay on the closed build's extent, as the engine says it.
       const { centre, hold } = frameOf(sweptExtent(extent, list, moves));
-      target = { ...target, centre, hold };
+      this.openFrame = { ...target, centre, hold };
     }
     this.target = target;
     if (first || !this.framing) {
@@ -557,7 +562,7 @@ export class ModelStage {
     this.nodes = new Map();
     this.openness = this.openTo = 0;
     this.swing = undefined;
-    this.framing = this.change = this.explodedFrame = this.target = undefined;
+    this.framing = this.change = this.explodedFrame = this.openFrame = this.target = undefined;
     this.prune();
   }
 

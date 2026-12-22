@@ -55,4 +55,9 @@ This change is complete when every viewer places its camera by the fit rule belo
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+- `fitDistance` in `framing.ts` replaces the sphere rule: the closest distance at which the held box's corners, the shown dimension lines' ends and their whole labels stay inside the 6% inset, found by bisection. The scene's `refit` runs it only when the framing, frame size, labels or offset change, or while it follows the view of a model spinning by itself or moving to a step's view.
+- CR-21 landed first, so its zoom multiplies this fitted distance. Turning and tilting by hand keep the fitted distance; Reset, a view button, a new size or a new frame size fits again at the current turn and tilt.
+- Open now pulls the camera back and Close brings it in. Before, a plan with moving parts was always framed as if open.
+- AC2: on a phone the default workbench spans about 65% of the frame, not 70%, because the whole size labels take the room. Robert, on card #453: the rule is that the workbench, line ends and whole labels fit in the window. The test checks that rule and a width over 60%.
+- AC1 to AC5, AC7 and AC8 are in `web/e2e/model-fills-frame.spec.ts`; AC3, AC4 and AC6 are also unit tests in `framing.spec.ts`. The camera is closer everywhere, so the CR-18 screenshots were recorded again.

@@ -50,7 +50,7 @@ public static class BoardLayouter
     public const decimal Kerf = 0.125m;
 
     /// <exception cref="InvalidOperationException">A part is longer than any board sold in its stock, or too big for one sheet (a plan bug).</exception>
-    public static BoardLayout Build(IReadOnlyList<Part> parts, ReferenceValues reference)
+    public static BoardLayout Build(IReadOnlyList<Part> parts, ReferenceValues reference, bool crosscutSheetsFirst = false)
     {
         var stocks = new List<StockBoards>();
         var sheets = new List<StockSheets>();
@@ -63,7 +63,7 @@ public static class BoardLayouter
 
             if (spec.Kind == StockKind.Sheet)
             {
-                var sheetStock = SheetLayouter.Build(spec, byStock);
+                var sheetStock = SheetLayouter.Build(spec, byStock, crosscutSheetsFirst);
                 sheets.Add(sheetStock);
                 buyList.Add(new(spec.Id, BuyKind.Sheet, sheetStock.Length, sheetStock.Sheets.Count) { Width = sheetStock.Width });
                 continue;

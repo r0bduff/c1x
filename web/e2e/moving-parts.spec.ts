@@ -60,7 +60,7 @@ test('CR17_AC1 AC2 AC3 AC7: Open swings the lid and pulls the drawer, Close puts
   await expectInFrame(canvas); // on the way
   await expect(close(page)).toBeVisible();
   const opened = await placesOf(canvas);
-  expect(opened['back']).toBe(closed['back']); // the camera holds still
+  expect(opened['back']).not.toBe(closed['back']); // the camera pulls back to hold what opened (CR-20)
   expect(opened['lid']).not.toBe(closed['lid']);
   expect(opened['drawer']).not.toBe(closed['drawer']);
   await expectInFrame(canvas);

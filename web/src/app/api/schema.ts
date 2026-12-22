@@ -1427,6 +1427,8 @@ export interface components {
             version?: null | number;
             query?: null | string;
         };
+        /** @enum {string} */
+        SheetCutDirection: "along" | "across";
         SheetPartDto: {
             partNumber: string;
             /** Format: double */
@@ -1502,6 +1504,7 @@ export interface components {
             /** Format: int32 */
             sheetCount: number;
             sheets: components["schemas"]["CutSheetDto"][];
+            cutFirst?: components["schemas"]["SheetCutDirection"];
         };
         StockSpecDto: {
             id: string;
@@ -1526,7 +1529,7 @@ export interface components {
             /** Format: double */
             value: number;
             unit: components["schemas"]["SummaryUnit"];
-            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
+            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft). */
             text: string;
         };
         SummaryCellDtoTextCellDto: {
@@ -1535,7 +1538,7 @@ export interface components {
             text: string;
         };
         /** @enum {string} */
-        SummaryUnit: "in" | "count" | "sqft" | "ft";
+        SummaryUnit: "in" | "count" | "sqft" | "ft" | "degrees" | "cubic-feet";
         SummaryValueDto: components["schemas"]["SummaryValueDtoSingleSummaryValueDto"] | components["schemas"]["SummaryValueDtoTableSummaryValueDto"];
         SummaryValueDtoSingleSummaryValueDto: {
             /** @enum {string} */
@@ -1544,7 +1547,7 @@ export interface components {
             value: number;
             unit: components["schemas"]["SummaryUnit"];
             showInHolds?: boolean;
-            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
+            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft). */
             text: string;
             key: string;
             label: string;

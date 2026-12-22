@@ -367,7 +367,8 @@
             }
           ]
         }
-      ]
+      ],
+      "cutFirst": "along"
     }
   ],
   "shopping": {

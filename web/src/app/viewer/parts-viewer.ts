@@ -17,6 +17,7 @@ import {
 import type { AssemblyStep, Axis, Extent, Part, Pivot, Slide, Vec3 } from '../api/models';
 import { Length } from '../length/length';
 import type { Dimension } from './framing';
+import { MAX_ZOOM, MIN_ZOOM } from './orbit';
 import type { PartsScene } from './parts-scene';
 import { Move, ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
 
@@ -87,6 +88,23 @@ interface Popup {
       </div>
       <button type="button" class="popup-close" aria-label="Close" (click)="close()">&times;</button>
     </div>
+    @if (mode() === 'drag' && drawn() && !empty() && !zoomHidden()) {
+      <div #zoomGroup class="zoom" role="group" aria-label="Zoom">
+        <button type="button" aria-label="Zoom in" [disabled]="zoomTarget() <= minZoom"
+          [attr.aria-disabled]="zoomTarget() <= minZoom" (click)="zoomBy(0.8)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M9 3v12" /></svg>
+        </button>
+        <button type="button" aria-label="Zoom out" [disabled]="zoomTarget() >= maxZoom"
+          [attr.aria-disabled]="zoomTarget() >= maxZoom" (click)="zoomBy(1.25)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12" /></svg>
+        </button>
+        @if (cameraStep() === null) {
+          <button type="button" aria-label="Reset view" (click)="resetView()">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3v5h5M2.3 8a6.7 6.7 0 1 1 1.3 5.2" /></svg>
+          </button>
+        }
+      </div>
+    }
     <!-- Whatever the page puts inside: an element named #follow rides the build's right edge (see below). -->
     <ng-content />
     @if (empty()) {
@@ -204,6 +222,48 @@ interface Popup {
     .popup-close:hover {
       background: var(--hairline);
     }
+    .zoom {
+      position: absolute;
+      top: var(--space-12);
+      right: var(--space-12);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+    }
+    .zoom button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      background: var(--paper-tint);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .zoom button:enabled:hover {
+      background: var(--surface-raised);
+    }
+    .zoom button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .zoom svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (min-width: 900px) {
+      .zoom { flex-direction: row; }
+    }
+    @media print {
+      .zoom { display: none; }
+    }
     /* A phone: a bottom sheet over the lower canvas, inside a 360 px screen. */
     @media (max-width: 599.98px) {
       .popup {
@@ -241,6 +301,7 @@ export class PartsViewer {
   });
   /** A step player stays on its view until a drag or the next step. */
   readonly cameraStep = input<number | null>(null);
+  readonly zoomHidden = input(false);
   readonly pose = input<ViewerPose>('assembled');
   readonly labelParts = input(false);
   private readonly hasOffsets = computed(() => this.parts().some((part) => part.explode != null));
@@ -284,7 +345,10 @@ export class PartsViewer {
   readonly watching = signal(false);
   /** The step's caption while a build plays; after a press with reduced motion, the line saying nothing plays. */
   readonly caption = signal('');
-  private readonly drawn = signal(false);
+  protected readonly drawn = signal(false);
+  protected readonly minZoom = MIN_ZOOM;
+  protected readonly maxZoom = MAX_ZOOM;
+  protected readonly zoomTarget = signal(1);
   /** The 3D model is up and has steps to show: the page may offer Watch it build. */
   readonly canWatch = computed(() => this.drawn() && !this.empty() && this.steps().length > 0);
   /** The 3D model is up and has parts that move: the page may offer Open and Close (CR-17). */
@@ -314,6 +378,7 @@ export class PartsViewer {
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly popup = viewChild.required<ElementRef<HTMLElement>>('popup');
+  private readonly zoomGroup = viewChild<ElementRef<HTMLElement>>('zoomGroup');
   protected readonly dimensions: Dimension[] = ['width', 'height', 'depth'];
   private readonly dimension = viewChildren<ElementRef<HTMLElement>>('dimension');
   protected readonly limitAxes = ['x', 'y'] as const;
@@ -369,13 +434,15 @@ export class PartsViewer {
       this.canvas().nativeElement.addEventListener('c1x:camera', () => {
         const direction = this.scene?.cameraDirection() ?? this.picture()?.direction;
         this.canvas().nativeElement.dataset['direction'] = direction ? JSON.stringify(direction) : '';
-        this.canvas().nativeElement.dataset['distance'] = String(this.scene?.cameraDistance() ?? '');
+        const distance = this.scene?.cameraDistance();
+        if (distance) this.canvas().nativeElement.dataset['distance'] = JSON.stringify(distance);
       });
 
       // Anything outside the model and its pop-up closes the pop-up; so does Escape. (A tap inside the model is the scene's.)
       const away = (e: PointerEvent) => {
         const target = e.target as Node;
-        if (this.open() && target !== this.canvas().nativeElement && !this.popup().nativeElement.contains(target)) this.close();
+        if (this.open() && target !== this.canvas().nativeElement && !this.popup().nativeElement.contains(target)
+          && !this.zoomGroup()?.nativeElement.contains(target)) this.close();
       };
       const escape = (e: KeyboardEvent) => e.key === 'Escape' && this.open() && this.close();
       document.addEventListener('pointerdown', away);
@@ -413,7 +480,8 @@ export class PartsViewer {
       const direction = this.drawDirection();
       const step = this.cameraStep();
       this.preset = undefined;
-      this.scene?.setDirection(direction, step !== null);
+      // A configurator response can update the default used by Reset without turning the user's camera.
+      if (this.mode() !== 'drag' || step !== null) this.scene?.setDirection(direction, step !== null);
     });
     effect(() => {
       const pose = this.activePose();
@@ -462,6 +530,10 @@ export class PartsViewer {
         },
         { x, y },
         this.cameraStep() !== null,
+        this.mode() === 'drag' ? {
+          element: () => this.zoomGroup()?.nativeElement,
+          changed: (target) => this.zoomTarget.set(target),
+        } : undefined,
       );
       // Whatever the inputs are by now, not when we started.
       scene.setDirection(this.direction());
@@ -590,6 +662,14 @@ export class PartsViewer {
     this.preset = preset ?? undefined;
     this.close();
     if (preset) this.scene?.setView(preset);
-    else this.scene?.setDirection(this.direction(), this.cameraStep() !== null);
+    else this.resetView();
+  }
+
+  protected resetView(): void {
+    this.scene?.resetView(this.direction());
+  }
+
+  protected zoomBy(factor: number): void {
+    this.scene?.zoomBy(factor);
   }
 }

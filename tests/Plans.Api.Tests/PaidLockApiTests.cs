@@ -143,14 +143,14 @@ public class PaidLockApiTests
     [Fact]
     public async Task ST01_AC6_TheLiveListHoldsLivePaidPlansAndComingOnesStay404()
     {
-        using var app = new ApiFactory { Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData() };
+        using var app = new ApiFactory { Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), Announced = [ComingSoon.Plan] };
         using var paid = PaidShelf();
 
         var listed = Assert.Single((await paid.CreateClient().GetJson("/api/v1/plans")).EnumerateArray());
         Assert.Equal("test-shelf", listed.Str("id"));
         Assert.True(listed.GetProperty("released").GetBoolean());
 
-        var announced = await app.CreateClient().GetAsync("/api/v1/plans/drill-battery-wall");
+        var announced = await app.CreateClient().GetAsync($"/api/v1/plans/{ComingSoon.Id}");
         Assert.Equal(HttpStatusCode.NotFound, announced.StatusCode);
 
         using var coming = new ApiFactory { Plans = [new TestShelfPlan(paid: true, coming: true)] };

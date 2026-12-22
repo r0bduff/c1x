@@ -60,7 +60,7 @@ public class PlanPricingApiTests
     public void CR04_AC3_ThePowerToolWallKeepsItsFirstBuildPrice()
     {
         using var app = new ApiFactory { Plans = [], KeepRegisteredPlans = true };
-        var wall = Assert.Single(app.Services.GetServices<PlanIdentity>(), p => p.Id == "drill-battery-wall");
+        var wall = Assert.Single(app.Services.GetServices<IPlanGenerator>(), p => p.Identity.Id == "drill-battery-wall").Identity;
 
         Assert.Equal(PlanBuild.FirstBuild, wall.Build);
         Assert.Equal(1000, wall.PriceCents);

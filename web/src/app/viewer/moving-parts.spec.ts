@@ -186,12 +186,29 @@ describe('CR-17 moving parts', () => {
     expectSame(boxes(model, stage), closed);
   });
 
-  it('CR17 req 4: the camera holds the whole swing, the dimension lines the closed build', () => {
+  it('CR17 req 4 CR20_AC8: the camera holds the build closed and the whole swing open, the dimension lines the closed build', () => {
     const { stage } = stageWith();
     const swept = sweptExtent(extent, parts, moves);
     expect(swept.min.y + swept.size.y).toBeGreaterThan(27); // the lid's far edge, past straight up
     expect(swept.min.z + swept.size.z).toBeCloseTo(30.5); // the drawer out: 1 in, 15 deep, 14.5 of travel
-    expect(stage.framing!.hold).toEqual(frameOf(swept).hold);
-    expect(stage.framing!.max).toEqual({ x: 24, y: 13, z: 16 });
+    expect(stage.cameraFraming!.hold).toEqual(frameOf(extent).hold);
+    stage.setOpen(true, 5000);
+    stage.tick(5900);
+    expect(stage.cameraFraming!.hold).toEqual(frameOf(swept).hold);
+    expect(stage.cameraFraming!.max).toEqual({ x: 24, y: 13, z: 16 });
+    stage.setOpen(false, 6000);
+    stage.tick(6900);
+    expect(stage.cameraFraming!.hold).toEqual(frameOf(extent).hold);
+  });
+
+  it('CR20_AC8 nothing leaves what the camera holds on the way open', () => {
+    const { model, stage } = stageWith();
+    stage.setOpen(true, 5000);
+    for (let at = 5000; at <= 5900; at += 25) {
+      stage.tick(at);
+      const { min, max } = stage.cameraFraming!.hold;
+      const held = new THREE.Box3(new THREE.Vector3(min.x, min.y, min.z), new THREE.Vector3(max.x, max.y, max.z)).expandByScalar(0.75);
+      for (const box of boxes(model, stage)) expect(held.containsBox(box), `${at} ms`).toBe(true);
+    }
   });
 });
