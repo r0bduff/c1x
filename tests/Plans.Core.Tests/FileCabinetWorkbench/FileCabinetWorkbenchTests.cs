@@ -523,4 +523,32 @@ public class FileCabinetWorkbenchTests
 
         Assert.Empty(problems.Distinct());
     }
+
+    [Fact]
+    public void EveryCabinetWidthBuildsOrIsRefused()
+    {
+        // Covers split tops whose halves come out equal, like seven 12 5/8" cabinets: one part, turned end for end.
+        var plan = new FileCabinetWorkbenchV1();
+        var problems = new List<string>();
+        var equalHalves = 0;
+        for (var width = 12m; width <= 18m; width += 0.0625m)
+        foreach (var cabinets in Enumerable.Range(1, 7))
+        {
+            var result = Configure(new Dictionary<string, string>
+            {
+                ["cabinetWidth"] = width.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["cabinetsPerUnit"] = $"{cabinets}", ["layout"] = "two-units-saw",
+            });
+            if (result.Result is not { } built)
+                continue;
+
+            problems.AddRange(PlanResultChecker.Check(built, result.Reference, plan.Identity).Select(p => p.Message));
+            problems.AddRange(LetterCheck.Problems(plan, [built]).Select(p => $"{p}"));
+            if (built.Parts.Count(p => p.Id.StartsWith("u1-trim-front-") && p.PartNumber == "N-01") == 2)
+                equalHalves++;
+        }
+
+        Assert.Empty(problems.Distinct());
+        Assert.True(equalHalves > 0);
+    }
 }

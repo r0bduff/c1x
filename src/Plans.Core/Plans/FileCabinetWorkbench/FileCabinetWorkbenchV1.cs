@@ -47,6 +47,19 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
         Access = PlanAccess.Paid, PriceCents = 1500, Build = PlanBuild.FirstBuild, Category = "Storage", Position = 3,
         Summary = "Old desk cabinets become a shop counter, with a miter saw station if you want one.",
         Area = PlanArea.Workshop, Skill = PlanSkill.BeginnerPlus, Time = "One to two weekends",
+
+        // The buy panel (EP-Plan-Engine/CR-33 Req 9). Draft wording; the facts are FC-D5 and ST-01 Req 4.
+        Includes =
+        [
+            new(PlanIncludeCount.Parts, "parts to cut, lettered to the 3D model"),
+            new(PlanIncludeCount.Steps, "build steps, in order"),
+        ],
+        Caution = new("Check first",
+        [
+            "Have your cabinets first: the boxes are cut to fit them, and the plan doesn't build them.",
+            "Measure every cabinet. If they differ, enter the largest width, depth and height.",
+            "For the miter saw station, measure your saw from the bottom of its base to the top of its table.",
+        ]),
     };
 
     public InputSchema Schema { get; } = FileCabinetWorkbenchInputs.Schema();

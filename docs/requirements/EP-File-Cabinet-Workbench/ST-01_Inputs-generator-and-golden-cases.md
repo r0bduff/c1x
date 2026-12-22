@@ -126,8 +126,9 @@ None. Robert may still overturn any Claude's call in decisions.md at review.
 - Orange (FC-D42): the saw's motor, arm and guard, and the vac's drum, with the cabinet pulls and locks in the same accent. Everything else is charcoal.
 - Category stays "Storage", as the announcement had it. Build state is "first build" (EP-Plan-Engine CR-33 Req 9), so the price charged now is $7.50.
 
+- `Includes` and `Caution` (CR-33 Req 9) were added in review with draft wording: the part and step counts, and three things to check before buying (own the cabinets, measure the largest, measure the saw). Edit freely.
+
 **Not done.**
-- `Includes` and `Caution` (CR-33 Req 9) are empty: no wording for them is written yet.
 - At a 3 1/2 base, 24 cabinets and a 6 saw drop, the shop vac stand-in's handle reaches 13/16 into the saw shelf in the model. Built as requirement 8 says; no cut size changes.
 
 **Tests.** `ST01_AC1` to `ST01_AC19` in `FileCabinetWorkbenchTests` (Core) and `FileCabinetWorkbenchApiTests` (API: AC1, AC19 detail, locked preview). Existing tests that expected the workbench to be only announced, or the tote wall to be the only plan listed, were updated.

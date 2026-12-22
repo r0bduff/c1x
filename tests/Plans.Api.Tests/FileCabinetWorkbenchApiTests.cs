@@ -40,6 +40,21 @@ public class FileCabinetWorkbenchApiTests
         Assert.Equal(8, plan.Items("inputs").Length);
     }
 
+    /// <summary>EP-Plan-Engine/CR-33 Req 9: a paid plan says what it holds and what to check before buying.</summary>
+    [Fact]
+    public async Task CR33_Req9_TheDetailFillsTheBuyPanel()
+    {
+        using var app = App();
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/file-cabinet-workbench");
+        var built = FileCabinetWorkbenchTestKit.Configured("FC-GC-01").Result!;
+
+        Assert.Equal(
+            [$"{built.Parts.Count(p => p.Role == Plans.Core.Results.PartRole.Cut)}", $"{built.Steps.Count}"],
+            plan.Items("includes").Select(i => i.Str("figure")));
+        Assert.Equal("Check first", plan.GetProperty("caution").Str("title"));
+        Assert.Equal(3, plan.GetProperty("caution").Items("items").Length);
+    }
+
     [Fact]
     public async Task ST01_VerifiedWhen1_AnUnpaidDeviceGetsTheLockedPreview()
     {
