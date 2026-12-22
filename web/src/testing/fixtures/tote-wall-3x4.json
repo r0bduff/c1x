@@ -1685,13 +1685,15 @@
           "kind": "clip",
           "corner": "u-min-v-max",
           "du": 2.9375,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "40\u00B0"
         },
         {
           "kind": "clip",
           "corner": "u-max-v-min",
           "du": 2.9375,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "40\u00B0"
         }
       ],
       "appearance": "lumber",

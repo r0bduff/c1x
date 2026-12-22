@@ -351,7 +351,18 @@ export interface components {
             /** Format: double */
             bottomInsetZ: number;
         };
-        CutDto: components["schemas"]["CutDtoHoleDto"] | components["schemas"]["CutDtoSlotDto"] | components["schemas"]["CutDtoClipDto"];
+        CutDto: components["schemas"]["CutDtoHoleDto"] | components["schemas"]["CutDtoSlotDto"] | components["schemas"]["CutDtoClipDto"] | components["schemas"]["CutDtoBevelDto"];
+        CutDtoBevelDto: {
+            /** @enum {string} */
+            kind: "bevel";
+            edge: components["schemas"]["SlotEdge"];
+            /** Format: double */
+            rise: number;
+            /** Format: double */
+            run: number;
+            longFace: components["schemas"]["LongFace"];
+            angleText: string;
+        };
         CutDtoClipDto: {
             /** @enum {string} */
             kind: "clip";
@@ -360,6 +371,7 @@ export interface components {
             du: number;
             /** Format: double */
             dv: number;
+            angleText: string;
         };
         CutDtoHoleDto: {
             /** @enum {string} */
@@ -517,6 +529,8 @@ export interface components {
         };
         /** @enum {string} */
         InputNoticeKind: "snapped" | "clamped" | "invalid" | "ignored";
+        /** @enum {string} */
+        LongFace: "front" | "back";
         /** @enum {string} */
         NumberUnit: "in" | "count";
         OrientationDto: {

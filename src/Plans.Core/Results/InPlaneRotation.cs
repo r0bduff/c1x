@@ -27,6 +27,12 @@ public sealed record InPlaneRotation
         About = about;
     }
 
+    /// <summary>A turn given by saw angle, roof pitch or rise and run (CR-29).</summary>
+    public InPlaneRotation(Slope slope, PartDimension about = PartDimension.Thickness)
+        : this(slope.Run, slope.Rise, about)
+    {
+    }
+
     /// <summary>The part dimension whose axis the blank turns about.</summary>
     public PartDimension About { get; }
 

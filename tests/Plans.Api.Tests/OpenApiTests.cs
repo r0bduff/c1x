@@ -106,7 +106,7 @@ public class OpenApiTests
     }
 
     [Theory]
-    [InlineData("CutDto", "kind", new[] { "hole", "slot", "clip" })]
+    [InlineData("CutDto", "kind", new[] { "hole", "slot", "clip", "bevel" })]
     [InlineData("SummaryValueDto", "kind", new[] { "single", "table" })]
     [InlineData("SummaryCellDto", "kind", new[] { "text", "number" })]
     [InlineData("InputDto", "type", new[] { "number", "choice", "bool", "catalog-ref", "repeating-group" })]
