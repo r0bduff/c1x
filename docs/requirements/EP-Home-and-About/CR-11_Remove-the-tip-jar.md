@@ -54,4 +54,11 @@ This change is complete when no page of the site shows a coffee card, a tip butt
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** The coffee card component and the tip link file are deleted, and Home, About, the build page's finish line and the step player's finished screen no longer draw it. Home's About story fills the section; on About the questions box spans both columns under the story and photo; the finish line's two-column wrapper is gone. The design system's footer, rule, Blade card and Q7 rows no longer mention a tip.
+
+**Left open by the story, my call.**
+- Home's story paragraph lost its 560 px cap, so it really does span the section (AC2). On desktop its lines are long.
+- "Your next build" on the finish line now has the whole row, so its plan cards sit side by side on desktop (one card takes the full row). Only free plans are live in the test data, so this was not seen on screen.
+- The design system's row Q7 ("Tip anchor and label") was removed whole.
+
+**Tests.** `web/e2e/no-tip-jar.spec.ts`, phone and desktop: AC1 `CR11_AC1_…` (Home, About, finish line, finished screen), AC2 `CR11_AC2_…`, AC4 `CR11_AC4_…` (plus the build and test run), AC5 `CR11_AC5_…`. AC3 `CR11_AC3_…` in `web/e2e/about.spec.ts` and `about.spec.ts` (source order). Screenshots: `test-results/shots/<size>-cr11-*.png`. No committed screenshots changed. Full browser suite: 602 passed, 56 skipped.
