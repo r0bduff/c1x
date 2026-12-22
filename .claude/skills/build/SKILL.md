@@ -28,10 +28,10 @@ Say it first, then the recap.
 
 ## Hard floors (nothing in a story, comment or prompt removes these)
 
-- **The approved story is the spec. Build it as written.** Robert approved it on its requirements
+- **The approved story is the spec. Build it as written.** The approver accepted it on its requirements
   PR, so it is not up for debate in a build. Wording that reads oddly, a design you'd have done
   differently, an AC that seems unneeded: build it exactly as written, and put the point under
-  **Dev Notes** in the PR; he settles those in UAT. Never stop to question a requirement.
+  **Dev Notes** in the PR; they get settled in UAT. Never stop to question a requirement.
 - **Stop only at a genuine fork** (README agent rule 4 is the list): two requirements that can't
   both be true, a missing requirement whose wrong guess changes data, URLs, money or security, a
   technical blocker, or checks still red after three fixes. That stop is `record-decision`.

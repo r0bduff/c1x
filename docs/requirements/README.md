@@ -55,7 +55,7 @@ Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` =
 | Column | Meaning | Who moves it there |
 |---|---|---|
 | Backlog | Captured (a follow-up, an idea), not yet in an approved requirements PR. | requirements Claude |
-| Ready | Approved and marked for a release; an agent may start once nothing blocks it. Robert's approval or yes on a requirements PR is the approval, so its cards go straight to Ready in their planned release (Robert, 2026-12-22). | requirements Claude, on Robert's approval or yes on the requirements PR |
+| Ready | Approved and marked for a release; an agent may start once nothing blocks it. The approver's approval or yes on a requirements PR is the approval, so its cards go straight to Ready in their planned release (Robert, 2026-12-22). | requirements Claude, on the approver's approval or yes on the requirements PR |
 | In Progress | An agent is building it on a story branch. | build agent |
 | In Review | PR open into the release branch; a fresh agent reviews it and merges it (Robert, 2026-12-07). | build agent |
 | In UAT | Merged into the release branch and deployed to UAT as an rc. | the deploy workflow (CR-06); the review agent until CR-06 ships |
@@ -94,7 +94,7 @@ A golden case is a worked example with known-correct answers: exact inputs and e
 1. **Pick up** the first card in **Ready** on the board that nothing blocks (BUILD-ORDER order breaks ties). Move it to **In Progress**, then create the story branch from its release branch.
 2. **Read before coding:** `CLAUDE.md`, the epic's `epic.md` and `decisions.md`, the story, its golden cases, and the design doc sections the story cites. Read nothing else unless the story needs it: no other epics, no whole-repo sweeps.
 3. **Build only what the story says.** Anything outside its scope is a new story or CR, not part of this PR. Respect the layer rules: `Plans.Core` references nothing; Core never touches EF or ASP.NET.
-4. **Build the approved requirement as written** (Robert, 2026-12-22). Robert approves a story on its requirements PR, so a build never questions it: wording that reads oddly, a design you'd do differently, an AC that seems unneeded all get built exactly as written and noted under **Dev Notes** in the PR, for Robert to settle in UAT. Stop and ask (comment on the card, add the `question` label: `record-decision`) **only** at a genuine fork:
+4. **Build the approved requirement as written** (Robert, 2026-12-22). **The approver** (Robert today, or whoever Robert names, a person or an agent) approves a story on its requirements PR, so a build never questions it: wording that reads oddly, a design you'd do differently, an AC that seems unneeded all get built exactly as written and noted under **Dev Notes** in the PR, to be settled in UAT. Stop and ask (comment on the card, add the `question` label: `record-decision`) **only** at a genuine fork:
     - **Contradiction:** two requirements can't both be true, in this story or against another card, a decision or a golden case.
     - **Missing requirement:** the build needs a fact no requirement, the code or the conventions give, and a wrong guess changes data, URLs, money or security.
     - **Technical blocker:** it can't be built in this codebase as written (a blocker card not merged, a missing dependency, an assumption that turned out false).

@@ -2,14 +2,14 @@
 name: create-story
 model: opus
 effort: medium
-description: "Write one story or change request as a C1X requirement file (EP-<Name>/ST-NN or CR-NN) in plain language with numbered acceptance criteria, open it as a requirements PR for Robert to read, and on his yes merge it and file its card straight to Ready in its planned release. Also used by plan and defect."
+description: "Write one story or change request as a C1X requirement file (EP-<Name>/ST-NN or CR-NN) in plain language with numbered acceptance criteria, open it as a requirements PR for the approver (README, Agent rules) to read, and on their approval or yes merge it and file its card straight to Ready in its planned release. Also used by plan and defect."
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run and
 apply them to every message and to the file itself.
 
 Arguments: $ARGUMENTS — free text describing the work. Optional: `--epic EP-<Name>`,
-`--cr ST-NN` (a change request to that story), `--ready` (Robert already said yes to it),
+`--cr ST-NN` (a change request to that story), `--ready` (the approver already approved it),
 `--no-pr` (called by `plan`, which lands all its files in one PR). Agents' follow-ups don't come
 here: they're note cards (`docs/story-stick/rules.md`, Follow-ups) until Robert asks for a story.
 
@@ -40,10 +40,10 @@ the newest requirements are. No release open → `main`.
   (`→ ST-02`) and a `## What changes` section.
 - **Number.** Stories and CRs share one sequence per epic: one above the highest `ST-NN` / `CR-NN`
   file in the folder.
-- **Card fields.** Release (always set: the release Robert's plan puts it in, else the open release,
+- **Card fields.** Release (always set: the release the plan puts it in, else the open release,
   `board.sh release`), Agent (Back end / Front end), Model (Sonnet, or Opus for hard or large work),
   Size (XS / S / M / L / XL; L or bigger → suggest splitting; Size also sets build effort and review
-  depth, so an XS/S web-only change gets the light review). Column **Ready** once Robert says yes to
+  depth, so an XS/S web-only change gets the light review). Column **Ready** once the approver approves or says yes to
   the requirements PR (Robert, 2026-12-22); never Backlog with no release.
 - **Depends on** (becomes the card's "blocked by", which stops the loop building it until the blocker
   is merged). List a story only for a **real code dependency**: this one calls, extends or tests code
@@ -66,13 +66,13 @@ invent golden-case values; if one is needed and Robert hasn't given it, add it t
 ### 4. Open the requirements PR and ask once
 
 Unless `--no-pr`: run `update-requirements` with the new file (and the epic's `epic.md` story list
-row). It opens one PR into the open release (or `main`) without merging. Show Robert the PR link and
-the card fields, and ask one question: **"Approve this?"** His approval or yes on the PR is the approval to
-build (Robert, 2026-12-22). He may edit. **Nothing goes on the board before he says yes.**
+row). It opens one PR into the open release (or `main`) without merging. Show the approver the PR link and
+the card fields, and ask one question: **"Approve this?"** Their approval or yes on the PR is the approval
+to build (Robert, 2026-12-22). They may edit. **Nothing goes on the board before it.**
 
 ### 5. Land the file
 
-On his yes, `update-requirements` merges the PR (don't ask twice).
+On that approval, `update-requirements` merges the PR (don't ask twice).
 
 ### 6. File the card
 
@@ -101,5 +101,5 @@ Steps you must do
 - Never edit a requirement file on `main` or a release branch; files land only through
   `update-requirements` (a hook enforces this).
 - Never put code names in the Intent or Definition of done.
-- Never file a card before Robert's approval or yes on its requirements PR; once he gives it, file it Ready in
+- Never file a card before the approver's approval or yes on its requirements PR; once it's given, file it Ready in
   its release without asking again.
