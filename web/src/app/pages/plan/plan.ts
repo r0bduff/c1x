@@ -65,7 +65,7 @@ export class PlanPage {
         map(({ id }) => id),
       );
   /** The model, for the Watch it build button under it (CR-16). */
-  protected readonly viewer = viewChild(PartsViewer);
+  protected readonly viewer = viewChild<PartsViewer>('modelViewer');
   /** Each change the person makes (and each "Try again"), with the values to send. */
   private readonly changes = new Subject<Values>();
 

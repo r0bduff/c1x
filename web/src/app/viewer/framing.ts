@@ -6,6 +6,8 @@
 import type { Extent } from '../api/models';
 
 export const FOV = 30; // degrees, top to bottom
+export const VIEW_SECONDS = 0.6;
+export const ease = (k: number) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
 
 interface Point {
   x: number;
