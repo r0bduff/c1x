@@ -9,7 +9,7 @@
  "cases": [
   {
    "id": "PW-GC-01",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "common",
    "description": "Default: 6 tools at 4 1/2 in spacing, 10 in deep, red 18V kit, 2 chargers. The concept model's \"6 tools\" size.",
    "inputs": {
@@ -274,7 +274,7 @@
   },
   {
    "id": "PW-GC-02",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "common",
    "description": "Small: 4 tools, yellow 20V kit, 1 charger. The concept model's \"4 tools\" size.",
    "inputs": {
@@ -532,7 +532,7 @@
   },
   {
    "id": "PW-GC-03",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "common",
    "description": "Large: 8 tools, 10 1/2 in deep, teal 18V kit, 3 chargers. The concept model's \"8 tools\" size; 3 studs.",
    "inputs": {
@@ -805,7 +805,7 @@
   },
   {
    "id": "PW-GC-04",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "edge",
    "description": "Every input at its minimum: 2 tools at 4 in make a rack too narrow to reach two studs.",
    "inputs": {
@@ -835,7 +835,7 @@
   },
   {
    "id": "PW-GC-05",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "edge",
    "description": "12 tools at 8 in: the cleats would be longer than a plywood sheet.",
    "inputs": {
@@ -860,7 +860,7 @@
   },
   {
    "id": "PW-GC-06",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "edge",
    "description": "Widest that fits a sheet: 11 tools at 8 in, every other input at its maximum.",
    "inputs": {
@@ -1161,7 +1161,7 @@
   },
   {
    "id": "PW-GC-07",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "edge",
    "description": "Smallest valid rack: 4 tools at 4 1/2 in, shallowest depth, lowest tool height, 1 charger.",
    "inputs": {
@@ -1419,7 +1419,7 @@
   },
   {
    "id": "PW-GC-08",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "warning",
    "description": "Default with the smallest charger gap: little room to lift a pack off its charger.",
    "inputs": {
@@ -1690,7 +1690,7 @@
   },
   {
    "id": "PW-GC-09",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "common",
    "description": "Default with studs 24 in apart.",
    "inputs": {
@@ -1956,7 +1956,7 @@
   },
   {
    "id": "PW-GC-10",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "warning",
    "description": "Default on a 28 in free wall: the rack is wider than the wall.",
    "inputs": {
@@ -2228,7 +2228,7 @@
   },
   {
    "id": "PW-GC-11",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "edge",
    "description": "Default with studs 24 in apart and the first stud 14 in in: only one stud lands under the rack.",
    "inputs": {
@@ -2255,7 +2255,7 @@
   },
   {
    "id": "PW-GC-12",
-   "status": "proposed",
+   "status": "confirmed",
    "tier": "warning",
    "description": "Small rack asking for 3 chargers: only 2 fit.",
    "inputs": {

@@ -5,7 +5,7 @@
 | Type | Plan epic |
 | Plan | `drill-battery-wall@1` · Paid · $10 · Category "Storage" · area Garage and home |
 | Release | 0.6.0, on sale on the live site with 0.6.0 (EP-Paid-Plans PA-D12) |
-| Status | Draft 2 written 2026-12-22 (golden cases proposed). ST-01 can go Ready; ST-02 waits on PW-D45 (how the sheet is broken down) |
+| Status | Draft 2 approved by Robert 2026-12-22 (golden cases confirmed). ST-01 can go Ready; ST-02 waits on PW-D45 (how the sheet is broken down) |
 | Agents | Back end |
 | Key | `PW` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model draft 2 `prototypes/power-wall-model/power-wall.js` (the live draft page is linked from the power wall task); the draft 1 prototype `prototypes/cordless-tool-model/` is superseded |
