@@ -18,7 +18,7 @@ public sealed class Device
 
     public required byte[] KeyHash { get; set; }
 
-    /// <summary>Null for a device that saved a build but never confirmed an email.</summary>
+    /// <summary>Null until an email is confirmed: the device may still have saved a build or paid (PA-D25).</summary>
     public long? PersonId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

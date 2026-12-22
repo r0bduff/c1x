@@ -46,11 +46,14 @@ public sealed class BuildsController(
         var identity = plan.Identity;
         var device = await devices.ResolveAsync(Request.DeviceKey());
         var paid = identity.Access == PlanAccess.Paid;
-        if (paid && !(await devices.PurchasesForAsync(device)).Any(p => p.PlanId == identity.Id))
+        var purchase = paid ? (await devices.PurchasesForAsync(device)).FirstOrDefault(p => p.PlanId == identity.Id) : null;
+        if (paid && purchase is null)
             return PlanNotFound();
 
+        // A device that only paid isn't joined to anyone (PA-D25): its build goes to the plan's buyer.
+        var ownerId = device?.PersonId ?? purchase?.PersonId;
         var noEmail = string.IsNullOrWhiteSpace(request.Email);
-        if (noEmail ? !paid || device?.PersonId is null : People.NormalizeEmail(request.Email) is null)
+        if (noEmail ? !paid || ownerId is null : People.NormalizeEmail(request.Email) is null)
             return Invalid("email", "Enter an email address.");
 
         if (request.Query?.Length > MaxQueryLength)
@@ -68,7 +71,7 @@ public sealed class BuildsController(
         var query = string.Join('&', values.OrderBy(v => v.Key, StringComparer.Ordinal)
             .Select(v => $"{Uri.EscapeDataString(v.Key)}={Uri.EscapeDataString(v.Value)}"));
         var person = noEmail
-            ? (await people.FindAsync(device!.PersonId!.Value))!
+            ? (await people.FindAsync(ownerId!.Value))!
             : (await people.FindOrCreateAsync(request.Email))!;
         var build = await builds.FindAsync(person.Id, identity.Id, Builds.QueryHash(identity.Id, identity.Version, query));
 
@@ -94,6 +97,10 @@ public sealed class BuildsController(
             if (added)
                 await EmailAsync(person, build, identity.Name, configured.Result!);
         }
+
+        // The buyer's build from another device: this one only paid, so it may not open it (PA-D25).
+        if (noEmail && await builds.ForDeviceAsync(device, build.Id) is null)
+            return Invalid("email", "This build is saved on another device. Open the link in its email to pick it up here.");
 
         return Ok(new SaveBuildDto(build.Id, newKey));
     }

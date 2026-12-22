@@ -134,6 +134,34 @@ public sealed class CheckoutTests(PostgresFixture postgres)
     }
 
     [DockerFact]
+    public async Task ST02_Req4_ABrowserThatOnlyPaidSavesItsBuildWithoutAnEmail()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+        await Deliver(client, PaidEvent());
+        using var claimed = await Claim(client, Session);
+        client.DefaultRequestHeaders.Add(Devices.Header,
+            (await claimed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!);
+
+        using var saved = await client.PostAsJsonAsync("/api/v1/builds", new { planId = "test-shelf", version = 1, query = "" });
+
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        await using var db = app.Db();
+        Assert.Equal((await db.People.SingleAsync()).Id, (await db.Builds.SingleAsync()).PersonId);
+        var me = await client.GetFromJsonAsync<JsonElement>("/api/v1/me");
+        Assert.Equal(1, me.GetProperty("builds").GetArrayLength());
+
+        // A second browser that only paid can't open the first one's build, so it isn't handed its id.
+        using var second = app.CreateClient();
+        using var claimedAgain = await Claim(second, Session);
+        second.DefaultRequestHeaders.Add(Devices.Header,
+            (await claimedAgain.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!);
+        using var refused = await second.PostAsJsonAsync("/api/v1/builds", new { planId = "test-shelf", version = 1, query = "" });
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Single(await db.Builds.AsNoTracking().ToListAsync());
+    }
+
+    [DockerFact]
     public async Task ST02_Req3_ACheckoutAPromotionCodeMadeFreeStillGivesThePlan()
     {
         await using var app = await Start();

@@ -69,6 +69,8 @@ This change is complete when a paid plan's checkout returns a Stripe hosted chec
 
 **Claim opens only the plan bought (PA-D25):** claim adds a row to a new `device_purchases` table (migration `DevicePurchases`) instead of joining the device to the buyer. A device may open its person's purchases plus those rows, so checkout's 409, the plan's `owned`, the paid lock and `/api/v1/me` all follow. A second browser claiming within 24 hours gets its own row and takes nothing from the first. Deleting a person removes the rows for their orders.
 
+**Saved builds (changes ST-09 Req 6, found in review):** a browser that only paid has no person, so saving with no email would have answered 400 to every new buyer. The build now goes to the plan's buyer instead. If the buyer already saved that size on another device, the save answers 400 and names the emailed link, because this browser may not open that build.
+
 **Not done:** a checkout paid by a delayed method (`unpaid` when it completes) records no purchase.
 
 **For ST-03:** the return address carries `session_id`, which opens the bought plan on any browser for 24 hours. Remove it from the address bar (and keep it out of the stats tag) once claimed.
