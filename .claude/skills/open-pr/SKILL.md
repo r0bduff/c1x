@@ -45,6 +45,10 @@ criteria grouped under each card's ID.
 
    ## Risk and not done
    <anything skipped, uncertain or deferred; "none" if none>
+
+   ## Notes for Robert
+   <one line each: anything odd the build made exactly as written (wording, a requirement that seems
+   unneeded, an approach not taken), for UAT; "none" if none>
    ```
    The `Card: #<n>` line is required: CR-06 reads it to move the card to In UAT. Never write
    `Closes #<n>`: the card closes when the release goes live.
