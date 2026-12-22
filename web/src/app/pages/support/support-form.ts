@@ -79,8 +79,8 @@ export class SupportForm {
         };
         const id = turnstile.render(el, {
           sitekey,
-          // The normal widget is at least 300 px wide, which a 360 px phone's card isn't.
-          size: el.clientWidth < 300 ? 'compact' : 'flexible',
+          // The flexible widget needs 300 px, which a 360 px phone's card doesn't have. The form is measured: the empty slot is hidden.
+          size: el.parentElement!.clientWidth < 300 ? 'compact' : 'flexible',
           callback: (token: string) => (this.token = token),
           'expired-callback': forget,
           'error-callback': forget,
@@ -102,6 +102,8 @@ export class SupportForm {
     const data = new FormData(event.target as HTMLFormElement);
     const field = (name: string) => String(data.get(name) ?? '');
 
+    const sent = this.token;
+    this.token = null;
     this.sending.set(true);
     this.problem.set('');
     this.api.sendSupport({
@@ -109,7 +111,7 @@ export class SupportForm {
       email: field('email'),
       planId: this.refund() ? field('planId') : null,
       message: field('message'),
-      turnstileToken: this.token,
+      turnstileToken: sent,
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ message }) => {
         this.removeSpamCheck();
@@ -120,10 +122,9 @@ export class SupportForm {
         const rejected = Object.values<string[]>(error?.errors ?? {})[0]?.[0];
         this.problem.set(error?.detail ?? rejected ?? "That didn't send. Try again.");
         this.sending.set(false);
-        // A token works once.
-        this.token = null;
-        if (this.widget) this.widget.turnstile.reset(this.widget.id);
-        else this.loadSpamCheck();
+        // A token works once. With none sent, the check is still running, and a reset would start it over.
+        if (!this.widget) this.loadSpamCheck();
+        else if (sent) this.widget.turnstile.reset(this.widget.id);
       },
     });
   }

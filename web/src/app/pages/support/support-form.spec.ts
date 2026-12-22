@@ -47,6 +47,7 @@ describe('SupportForm', () => {
     expect(offline.request.body.turnstileToken).toBeNull();
     offline.error(new ProgressEvent('error'));
     expect(await problem()).toBe("That didn't send. Try again.");
+    expect(reset).toHaveBeenCalledTimes(1); // no token was used, so the running check isn't restarted
     http.verify();
   });
 });

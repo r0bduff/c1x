@@ -67,7 +67,7 @@ async function form(page: Page) {
   await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
     route.fulfill({
       contentType: 'text/javascript',
-      body: "window.turnstile = { render(el, o) { el.textContent = 'Success'; o.callback('test-token'); return 'w'; }, reset() {}, remove() {} };",
+      body: "window.turnstile = { render(el, o) { el.textContent = 'Success'; el.dataset.size = o.size; o.callback('test-token'); return 'w'; }, reset() {}, remove() {} };",
     }),
   );
   await page.route('**/api/v1/support', (route) => {
@@ -97,6 +97,15 @@ test('ST05_AC1 a filled form with a passing spam check posts once with the token
     { topic: 'question', email: 'builder@example.com', planId: null, message: 'How wide is it?', turnstileToken: 'test-token' },
   ]);
   await shot(page, 'support-sent');
+});
+
+test('ST05_AC1 the spam check fills the card, and is compact on a 360 px phone', async ({ page }) => {
+  await form(page);
+  const check = page.getByRole('group', { name: 'Spam check' });
+  await expect(check).toHaveAttribute('data-size', 'flexible');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.reload();
+  await expect(check).toHaveAttribute('data-size', 'compact');
 });
 
 test('ST05_AC2 a refund shows the plan select, listing only released paid plans, and the 30-day line', async ({ page }) => {
