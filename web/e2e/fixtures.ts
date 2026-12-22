@@ -1,6 +1,6 @@
 // Every test imports `test` from here. It serves the built app and the recorded API responses
 // itself (no web server, no back end, no network) and fails the test on any console error.
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import defaults from '../src/testing/fixtures/tote-wall-default.json';
@@ -58,6 +58,13 @@ function configureFile(body: { inputs?: Values } | null): string | undefined {
   const sent = Object.entries(body.inputs);
   return exact ?? answers.find((a) => sent.every(([k, v]) => a.sent[k] === v))?.file;
 }
+
+/** For a spec that answers the tote wall's configure with another plan's build: that build is saved too. */
+export const savedAs = (page: Page, planId: string) =>
+  page.route('**/api/v1/me', (route) => route.fulfill({ json: { plans: [], builds: [{
+    buildId: 'fixture-tote-build', planId, version: 1, query: '', updated: '2020-01-01T00:00:00Z',
+    progress: { have: [], done: [], last: 0 },
+  }] } }));
 
 export const test = base.extend<{ noErrors: void; savedToteBuild: boolean }>({
   // The existing guide and player tests start with their build already saved. Gate tests opt out.

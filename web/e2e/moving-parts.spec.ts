@@ -3,7 +3,7 @@
 // The exact poses are measured in viewer/moving-parts.spec.ts.
 import type { Locator, Page } from '@playwright/test';
 import { join } from 'node:path';
-import { expect, test } from './fixtures';
+import { expect, savedAs, test } from './fixtures';
 import { modelBounds, settled, showView } from './helpers';
 
 test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the other viewer specs
@@ -105,6 +105,7 @@ test('CR17_AC2 the build page has the same button under its model', async ({ pag
   await page.route('**/api/v1/plans/tote-wall/configure', (route) =>
     route.fulfill({ path: join(__dirname, '../src/testing/fixtures/moving-parts.json') }),
   );
+  await savedAs(page, 'moving-parts');
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no spin, so the picture settles
   await page.goto('/tote-wall/build');
   const canvas = page.locator('section.model canvas[data-ready]');
