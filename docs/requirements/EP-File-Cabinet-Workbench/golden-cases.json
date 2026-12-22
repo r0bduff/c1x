@@ -2097,7 +2097,7 @@
             "partNumber": "LA-01",
             "name": "Laminate top, half",
             "stock": "laminate",
-            "qty": 2,
+            "qty": 1,
             "length": 48.6875,
             "width": 24.6875,
             "thickness": 0.0625
@@ -2137,7 +2137,7 @@
             "partNumber": "N-01",
             "name": "Front trim, half",
             "stock": "1x2",
-            "qty": 2,
+            "qty": 1,
             "length": 48.6875,
             "width": 1.5,
             "thickness": 0.75
@@ -2159,6 +2159,26 @@
             "stock": "1x2",
             "qty": 2,
             "length": 24.6875,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "letter": "U",
+            "partNumber": "LA-03",
+            "name": "Laminate top, half",
+            "stock": "laminate",
+            "qty": 1,
+            "length": 48.625,
+            "width": 24.6875,
+            "thickness": 0.0625
+          },
+          {
+            "letter": "V",
+            "partNumber": "N-04",
+            "name": "Front trim, half",
+            "stock": "1x2",
+            "qty": 1,
+            "length": 48.625,
             "width": 1.5,
             "thickness": 0.75
           }
