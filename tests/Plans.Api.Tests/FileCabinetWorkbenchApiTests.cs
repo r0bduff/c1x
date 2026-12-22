@@ -85,8 +85,7 @@ public class FileCabinetWorkbenchApiTests
         Assert.Equal(8, plan.Items("questions").Length);
 
         var configured = await client.PostJson("/api/v1/plans/file-cabinet-workbench/configure", "{}");
-        var result = configured.GetProperty("result");
-        Assert.Equal(["people", "time", "skill"], result.Items("glance").Select(g => g.Str("key")));
-        Assert.NotEmpty(result.Items("assembly"));
+        Assert.Equal(["people", "time", "skill"], configured.Items("glance").Select(g => g.Str("key")));
+        Assert.NotEmpty(configured.Items("assembly"));
     }
 }
