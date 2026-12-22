@@ -90,3 +90,5 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 - AC8: the existing tote wall screenshot tests, unchanged.
 
 **Sent back from review (CI):** the phone snapshot showed the default view because the viewer had stopped drawing. Its on-screen check read only the first of several reports delivered at once, so a stale "off screen" could stick. Fixed in `parts-scene.ts` and `parts-viewer.ts`; `CR19 the model keeps drawing …` in `web/e2e/cr19-tools.spec.ts` fails without the fix.
+
+**Sent back a second time (CI):** a runner about 1.6 times slower took phone shard 1 past the 10-minute limit, and `ST02_AC1` on desktop waited more than 5 s for the build page's step cards. The same tests ran as fast with this change as without it on one PC. CI now splits each size into three shards (the limit is unchanged, ST-10.AC3), and that test waits up to 30 s.
