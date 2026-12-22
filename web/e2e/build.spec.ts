@@ -13,7 +13,7 @@ const box = async (page: Page, selector: string) => (await page.locator(selector
 test('ST01_AC8 the sections follow the board order, nothing is wider than the screen and targets are 44 px', async ({ page, isMobile }, info) => {
   await open(page);
   const width = isMobile ? 375 : 1280;
-  // Top to bottom: the top row, the title, the model, Before you start, the cut list, the cutting diagram sample.
+  // Top to bottom: the top row, the title, the model, Before you start, the cut list, the cutting diagram.
   const order = ['.top', 'h1', '.model', '.before', '.cut', '.diagram'];
   const ys = (await Promise.all(order.map((s) => box(page, s)))).map((b) => b.y);
   expect(ys).toEqual([...ys].sort((a, b) => a - b));
@@ -23,7 +23,7 @@ test('ST01_AC8 the sections follow the board order, nothing is wider than the sc
   await expect(page.getByText('Do you have everything?')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Cut list' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Cutting diagram' })).toBeVisible();
-  await expect(page.locator('.draft:has(#diagram) [role="note"]')).toHaveText('Sample');
+  await expect(page.locator('.draft:has(#diagram)')).toHaveCount(0);
 
   for (const target of ['.build .top a', '.build .top button', '.buy label', '.shop-note a']) {
     const heights = await page.locator(target).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
@@ -67,13 +67,22 @@ test('ST01_AC6 an unknown plan id shows the 404 page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Measured twice. Still not here.');
 });
 
-test('DF007_AC2 the cutting diagram print tip shows only where the sample diagram does', async ({ page }) => {
+test('DF007_AC2 the cutting diagram print tip shows where the diagram does; ST11_AC5 production draws it', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.print-tip')).toHaveCount(1); // the fixtures answer as UAT
+  await expect(page.locator('.print-tip')).toHaveCount(1);
   await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', version: '0.5.0', commit: 'abc1234', builtAt: '2026-12-16T00:00:00Z', environment: 'Production' } }));
   await page.goto('/tote-wall/build');
   await expect(page.getByRole('button', { name: 'Print this page' })).toBeVisible();
-  await expect(page.locator('.print-tip')).toHaveCount(0);
+  await expect(page.locator('#diagram svg').first()).toBeVisible();
+  await expect(page.locator('.print-tip')).toHaveCount(1);
+});
+
+test('ST11_AC1 ST11_AC6 the diagram draws boards and ripped rails, scrolling in itself on a phone', async ({ page, isMobile }, info) => {
+  await open(page);
+  const diagram = page.locator('#diagram');
+  await expect(diagram.locator('text', { hasText: 'A · 81 1/2"' }).first()).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
+  await diagram.screenshot({ path: `test-results/shots/${info.project.name}-build-diagram.png` });
 });
 
 test('CR27_AC1 Before you start shows the plan tools and People fact without Sample tags', async ({ page }) => {

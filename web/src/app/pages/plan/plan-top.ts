@@ -92,7 +92,7 @@ export function kickerText(card: PlanSummary | undefined): string {
   return `${price} · ${areaName(card.area)}`;
 }
 
-/** The build page is live for this answer: it has captioned steps (uncaptioned ones aren't drawn, ST-02.AC8) and a board layout (EP-Builds-and-Guide ST-01 req 1). */
+/** The build page is live for this answer: it has captioned steps (uncaptioned ones aren't drawn, ST-02.AC8) and a board or sheet layout (EP-Builds-and-Guide ST-01 req 1, ST-11 req 5). */
 export function buildLive(result: ConfigureResponse | null): boolean {
-  return !!result && result.steps.some((s) => !!s.caption) && result.boardLayout.length > 0;
+  return !!result && result.steps.some((s) => !!s.caption) && !!(result.boardLayout?.length || result.sheetLayout?.length);
 }

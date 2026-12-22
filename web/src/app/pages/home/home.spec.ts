@@ -493,5 +493,11 @@ describe('Home opener', () => {
       expect(fig2().querySelector('figcaption')!.textContent).toBe('FIG_02 · cutting diagram · red dashes are your cuts');
       expect(fig2().querySelector('svg')!.getAttribute('aria-label')).toContain('Cutting diagram');
     });
+
+    it('ST11_AC3 FIG_02 draws the default build\'s boards from the response', () => {
+      load();
+      expect(fig2().querySelectorAll('app-cut-diagram svg').length).toBeGreaterThan(1);
+      expect(fig2().textContent).toContain('A · 81 1/2"');
+    });
   });
 });

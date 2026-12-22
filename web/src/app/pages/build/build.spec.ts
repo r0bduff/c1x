@@ -14,6 +14,9 @@ import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
 import invalidJson from '../../../testing/fixtures/tote-wall-lip-invalid.json';
 import { HealthService } from '../../core/health.service';
 import { BuildPage } from './build';
+import { cutDiagrams } from '../../drawing/cut-diagrams';
+import { inchText } from '../../length/length';
+import { buildLive } from '../plan/plan-top';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { buyRows, cutRows, progressKey, stepCards } from './build-data';
 
@@ -135,17 +138,83 @@ describe('BuildPage', () => {
     expect(rail.from).toMatch(/· 6 per board$/);
   });
 
-  it('ST01_AC4 production draws no cutting diagram; UAT draws the sample, labelled', async () => {
+  /** A sheet-only answer: one sheet cut twice, two parts on a strip with offcut beside and below them (AC2, AC7). */
+  const sheetsOnly = (): ConfigureResponse => {
+    const sheet = {
+      strips: [
+        {
+          width: 24,
+          parts: [
+            { partNumber: 'P-01', letter: 'A', width: 24, length: 40, turned: false },
+            { partNumber: 'P-02', letter: 'B', width: 11.25, length: 30, turned: false },
+          ],
+        },
+      ],
+    };
+    return { ...build, boardLayout: [], sheetLayout: [{ stock: 'plywood', width: 48, length: 96, sheetCount: 2, sheets: [sheet, sheet] }] };
+  };
+
+  it('ST11_AC1 every board in boardLayout is drawn with each cut\'s letter, length and offcut, identical ones once with × N', async () => {
     await open('/tote-wall/build');
-    expect(el.querySelector('#diagram')).toBeNull();
-    expect(clean(el)).not.toContain('Cutting diagram');
+    const drawn = [...el.querySelectorAll('#diagram .one')];
+    const boards = build.boardLayout.flatMap((s) => s.boards.map((b) => ({ s, b })));
+    const unique = new Set(boards.map(({ s, b }) => `${s.stock} ${JSON.stringify(b)}`));
+    expect(drawn.length).toBe(unique.size);
+    const counts = drawn.map((d) => Number(clean(d.querySelector('.head')!).match(/× (\d+)$/)![1]));
+    expect(counts.reduce((a, n) => a + n, 0)).toBe(boards.length);
+    const words = clean(el.querySelector('#diagram')!);
+    for (const { b } of boards) {
+      for (const p of b.pieces) {
+        expect(words).toContain(p.letter!);
+        expect(words).toContain(build.parts.find((x) => x.partNumber === p.partNumber)!.lengthText);
+      }
+      if (b.leftover > 0) expect(words).toContain(inchText(b.leftover));
+    }
   });
 
-  it('ST01_AC4 UAT draws the cutting diagram sample with its Sample tag', async () => {
-    env.drafts = true;
+  it('ST11_AC6 a ripped piece is one piece split into lettered strips, the length once', () => {
+    const rails = cutDiagrams(build).find((d) => d.head.startsWith('B '))!;
+    const pieces = build.boardLayout.flatMap((s) => s.boards).find((b) => b.pieces[0].letter === 'B')!.pieces;
+    expect(rails.boxes.length).toBe(pieces.reduce((n, p) => n + p.parts, 0));
+    const [top, bottom] = rails.boxes;
+    expect(top.x).toBe(bottom.x);
+    expect(top.w).toBe(bottom.w);
+    expect(bottom.y).toBeGreaterThan(top.y + top.h); // the kerf
+    expect(rails.labels.filter((l) => l.text === 'B').length).toBe(rails.boxes.length);
+    expect(rails.labels.filter((l) => l.text === '30"').length).toBe(pieces.length);
+  });
+
+  it('ST11_AC2 each sheet is drawn with its strips, cuts and offcuts', async () => {
+    await open('/tote-wall/build', sheetsOnly());
+    const sheets = el.querySelectorAll('#diagram .one');
+    expect(sheets.length).toBe(1);
+    expect(clean(sheets[0].querySelector('.head')!)).toMatch(/× 2$/);
+    const words = clean(sheets[0]);
+    expect(words).toContain('A · 40" × 24"');
+    expect(words).toContain('B · 30" × 11 1/4"');
+    expect(words).toContain('25 3/4" × 24"'); // the end of the strip
+    expect(words).toContain('96" × 23 7/8"'); // beside it
+  });
+
+  it('ST11_AC4 with no sheetLayout the boards still draw and no sheet drawing shows', () => {
+    const boards = cutDiagrams({ ...build, sheetLayout: undefined });
+    expect(boards.length).toBeGreaterThan(0);
+    expect(boards).toEqual(cutDiagrams({ ...build, sheetLayout: [] }));
+    expect(cutDiagrams({ ...build, boardLayout: [], sheetLayout: undefined })).toEqual([]);
+  });
+
+  it('ST11_AC5 production draws the diagram, with no Sample tag', async () => {
     await open('/tote-wall/build');
     expect(el.querySelector('#diagram svg')).not.toBeNull();
-    expect(el.querySelector('.draft [role="note"]')).not.toBeNull();
+    expect(el.querySelector('.draft:has(#diagram)')).toBeNull();
+  });
+
+  it('ST11_AC7 sheets alone make the build page live; neither layout does not', async () => {
+    expect(buildLive(sheetsOnly())).toBe(true);
+    expect(buildLive(withoutLayout())).toBe(false);
+    await open('/tote-wall/build', sheetsOnly());
+    expect(el.querySelector('app-not-found')).toBeNull();
+    expect(el.querySelector('#diagram svg')).not.toBeNull();
   });
 
   it('ST01_AC5 ticks are kept on the device: three ticked, reload, three still ticked and the count reads 3', async () => {

@@ -18,8 +18,7 @@
         <button type="button" class="btn btn-outline btn-compact noprint" [attr.aria-pressed]="garage.on()" (click)="garage.toggle()">Garage mode</button>
         @if (result()) {
           <button type="button" class="btn btn-outline btn-compact" (click)="print()">Print this page</button>
-          <!-- The cutting diagram is a UAT-only sample until ST-11, so its tip is too (DF-007). -->
-          @if (health.showDrafts()) {
+          @if (hasLayout()) {
             <span class="print-tip">Printing the cutting diagram? Set the scale to 100%, not "Fit to page", so the lengths come out true.</span>
           }
         }
@@ -175,32 +174,13 @@
         </section>
       }
 
-      <app-draft-section [live]="null" [sample]="diagram">
-        <ng-template let-boards>
-          <section id="diagram" class="diagram" aria-labelledby="diagram-h">
-            <h2 id="diagram-h" class="display display-md">Cutting diagram</h2>
-            <div class="boards" tabindex="0" role="region" aria-label="Cutting diagram">
-              @for (b of boards; track b.head) {
-                <svg viewBox="0 0 640 96" role="img" [attr.aria-label]="b.aria">
-                  <text x="20" y="16" class="head">{{ b.head }}</text>
-                  <rect x="20" y="30" width="600" height="36" class="board" />
-                  @for (p of b.pieces; track p.letter) {
-                    <rect [attr.x]="p.x" y="30" [attr.width]="p.w" height="36" class="piece" />
-                    <text [attr.x]="p.x + p.w / 2" y="53" text-anchor="middle" class="letter">{{ p.letter }}</text>
-                  }
-                  @for (x of b.cutAt; track x) {
-                    <path [attr.d]="'M' + x + ' 26V70'" class="cut-line" />
-                  }
-                  <path d="M20 84H620M16 88L24 80M616 88L624 80" class="dim-line" />
-                  <rect x="280" y="76" width="80" height="16" class="dim-gap" />
-                  <text x="320" y="88" text-anchor="middle" class="dim">{{ b.dim }}</text>
-                </svg>
-              }
-            </div>
-            <p class="caption">Fig. 2 One board of each kind. Red dashes are cuts.</p>
-          </section>
-        </ng-template>
-      </app-draft-section>
+      @if (hasLayout()) {
+        <section id="diagram" class="diagram" aria-labelledby="diagram-h">
+          <h2 id="diagram-h" class="display display-md">Cutting diagram</h2>
+          <app-cut-diagram class="boards" [result]="r" />
+          <p class="caption">Fig. 2 Red dashes are cuts. Hatching is offcut.</p>
+        </section>
+      }
       @if (detail()?.wallHung) {
         <p class="wall-notice">{{ detail()?.wallHungNotice }}</p>
       }

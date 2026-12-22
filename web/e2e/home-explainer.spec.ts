@@ -11,7 +11,7 @@ test('ST05_AC7 Plan and Build lay out for the screen, the figures fit, targets a
   const band = page.locator('app-home-explainer .band');
   await band.scrollIntoViewIfNeeded();
   await expect(page.locator('.half.plan svg').first()).toBeVisible();
-  await expect(page.locator('.half.build svg.cuts')).toBeVisible();
+  await expect(page.locator('.half.build app-cut-diagram svg').first()).toBeVisible();
 
   const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
   const planText = await box('.half.plan .half-text');
@@ -56,7 +56,7 @@ test('ST05_AC2 FIG_01 draws the default wall with the engine\'s width and height
   await expect(fig.locator('figcaption')).toHaveText('FIG_01 · overall elevation · redraws as you adjust');
 });
 
-test('ST05_AC4 a build that fails shows the quiet message in FIG_01 and leaves FIG_02', async ({ page }) => {
+test('ST05_AC4 a build that fails shows the quiet message in FIG_01 and FIG_02', async ({ page }) => {
   // The engine answers but with no model (an invalid build), which the page treats as a build it can't draw.
   await page.route('**/api/v1/plans/tote-wall/configure', (route) =>
     route.fulfill({ json: { outcome: 'invalid', parts: [], extent: null } }),
@@ -64,7 +64,16 @@ test('ST05_AC4 a build that fails shows the quiet message in FIG_01 and leaves F
   await page.goto('/');
 
   await expect(page.locator('.half.plan app-figure-frame')).toContainText('The drawing is taking a break.');
-  await expect(page.locator('.half.build svg.cuts')).toBeVisible();
+  await expect(page.locator('.half.build app-figure-frame')).toContainText('The drawing is taking a break.');
+});
+
+test('ST11_AC3 FIG_02 draws the default wall\'s boards from the response', async ({ page }, info) => {
+  await page.goto('/');
+  const fig = page.locator('.half.build app-figure-frame');
+  await fig.scrollIntoViewIfNeeded();
+  await expect(fig.locator('app-cut-diagram text', { hasText: 'A · 81 1/2"' }).first()).toBeAttached();
+  await expect(fig.locator('.head', { hasText: 'Rail' })).toContainText('× ');
+  await fig.screenshot({ path: `test-results/shots/${info.project.name}-home-fig02.png` });
 });
 
 test('ST05_AC5 no element on the explainer says Soon', async ({ page }) => {
