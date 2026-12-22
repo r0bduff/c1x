@@ -201,6 +201,35 @@ public class ColdFrameTests
         Near(Number(checks, "panelCover"), panels.Max(p => p.Min.X + p.Width) - panels.Min(p => p.Min.X));
     }
 
+    [Fact]
+    public void ST01_Req7_TheBoxPartsSitWhereFrD16PutsThem()
+    {
+        var summary = Expected("FR-GC-04").GetProperty("summary");
+        var (w, d) = (Number(summary, "overallLength"), Number(summary, "overallDepth"));
+        var lidWidth = Number(summary, "lidWidth");
+        var joint = lidWidth + 0.25m;
+        (string Id, decimal X, decimal Y, decimal Z)[] table =
+        [
+            ("back-2-1", 0, 5.5m, 0), ("back-2-2", 96, 5.5m, 0),
+            ("front-2-1", 0.75m, 5.5m, d - 0.75m), ("front-2-2", 95.25m, 5.5m, d - 0.75m),
+            ("side-left-5", 0, 22, 0.75m), ("side-right-5", w - 0.75m, 22, 0.75m),
+            ("post-back-left", 0.75m, 0, 0.75m), ("post-back-right", w - 2.25m, 0, 0.75m),
+            ("post-front-left", 0.75m, 0, d - 2.25m), ("post-front-right", w - 2.25m, 0, d - 2.25m),
+            ("post-joint-back-1", joint - 1.75m, 0, 0.75m), ("post-joint-front-1", joint - 1.75m, 0, d - 2.25m),
+            ("lid-1-prop", lidWidth / 2 - 8, 10, d - 1.5m), ("soil", 0.75m, 0, 0.75m),
+            ("lid-1-hinge-1-strap", 3.5m, Number(summary, "backHeight") - 4, -0.08m),
+        ];
+
+        var parts = Parts("FR-GC-04");
+        foreach (var (id, x, y, z) in table)
+        {
+            var min = parts.Single(p => p.Id == id).Min;
+            Near(x, min.X);
+            Near(y, min.Y);
+            Near(z, min.Z);
+        }
+    }
+
     [Theory]
     [MemberData(nameof(BuildableCases))]
     public void ST01_AC7_ClosedLidsLieOnTheSlopeAndOverTheirRafters(string id)

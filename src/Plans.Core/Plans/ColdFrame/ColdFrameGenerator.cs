@@ -133,10 +133,10 @@ internal static class ColdFrameGenerator
         for (var c = 1; c <= g.BackCourses; c++)
         {
             var y = b * (c - 1);
-            Course("back", "B-01", "Back board", c, 0, w, g.Splice is null ? null : boardLength, new(0, y, 0), 9, -16);
+            Course("back", "B-01", "Back board", c, 0, w, g.Spliced ? boardLength : null, new(0, y, 0), 9, -16);
             if (c <= G.FrontCourses)
             {
-                Course("front", "F-01", "Front board", c, t, w - t, g.Splice is null ? null : boardLength - t,
+                Course("front", "F-01", "Front board", c, t, w - t, g.Spliced ? boardLength - t : null,
                     new(t, y, d - t), 10, 16);
             }
         }

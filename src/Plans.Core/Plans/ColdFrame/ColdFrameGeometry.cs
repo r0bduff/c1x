@@ -1,4 +1,5 @@
 using Plans.Core.Inputs;
+using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Keys = Plans.Core.Plans.ColdFrame.ColdFrameV1.Keys;
 
@@ -15,7 +16,6 @@ internal sealed class ColdFrameGeometry
     public const decimal LidPitch = 48m;            // frame length per lid
     public const decimal LidGap = 0.5m;
     public const decimal RibPitch = 2.6m;
-    private const double SawKerf = 0.125;
     private const double Drip = 1;                  // the lid's run past the front wall, along the slope
 
     public ColdFrameGeometry(NormalizedInputs inputs, ReferenceValues reference)
@@ -29,7 +29,8 @@ internal sealed class ColdFrameGeometry
         Slat = reference.GetStock(ColdFrameV1.SlatStock);
 
         // Slope and depth solve each other; in double, then six places (the decisions' header).
-        var lidLength = ((double)PanelLength - SawKerf) / 2;
+        LidLength = (PanelLength - BoardLayouter.Kerf) / 2;
+        var lidLength = (double)LidLength;
         var courseRise = Rise * (double)Board.ActualWidth;
         double s = 0.25, depth = 0;
         for (var i = 0; i < 60; i++)
@@ -38,7 +39,6 @@ internal sealed class ColdFrameGeometry
             s = Math.Atan(courseRise / (depth - (double)Board.ActualThickness));
         }
 
-        LidLength = (PanelLength - (decimal)SawKerf) / 2;
         SlopeDegrees = Six(s * 180 / Math.PI);
         Depth = Six(depth);
         Sin = Six(Math.Sin(s));
@@ -87,9 +87,6 @@ internal sealed class ColdFrameGeometry
 
     public decimal LidX(int lid) => (lid - 1) * (LidWidth + LidGap);
 
-    /// <summary>Over one board length, each course splices on the joint post nearest it (FR-D3); null otherwise.</summary>
-    public decimal? Splice => Width <= Board.LengthsAvailable.Max()
-        ? null
-        : Enumerable.Range(1, Lids - 1).Select(JointCentre)
-            .MinBy(x => Math.Abs(x - Board.LengthsAvailable.Max()));
+    /// <summary>Over one board length, each course is two boards, joined one board length along (FR-D3, FR-D16).</summary>
+    public bool Spliced => Width > Board.LengthsAvailable.Max();
 }
