@@ -75,4 +75,6 @@ This change is complete when a paid plan's checkout returns a Stripe hosted chec
 
 **For ST-03:** the return address carries `session_id`, which opens the bought plan on any browser for 24 hours. Remove it from the address bar (and keep it out of the stats tag) once claimed.
 
-**Tests:** `CheckoutApiTests` (no database): AC1, AC2, AC3, AC7 (404), Req 2 and 5. `CheckoutTests` (PostgreSQL, run in CI because Docker isn't on the build machine): AC4, AC5 (and AC7's 409), AC6, Req 3 (a $0 checkout), Req 4 (only the plan bought), Req 7.
+**Tests:** `CheckoutApiTests` covers AC1, AC2, AC3, AC7 (404), and Reqs 2 and 5. The PostgreSQL tests in `CheckoutTests` cover AC4, AC5, AC6, AC7 (409), a $0 checkout, purchase-only claim, saving a build from a browser that only paid, and Req 7. All 90 data tests ran and passed in CI on `05e8a9e`.
+
+**Sent-back CI check:** The first phone shard failed in the moving-parts browser test when it read the same lid position before and after tapping Open. The rerun passed that test and the aggregate CI check on the same commit. The browser test uses recorded API responses, and this story's web diff contains only the generated API client. [First attempt](https://github.com/r0bduff/c1x/actions/runs/51017800159/attempts/1) · [Successful rerun](https://github.com/r0bduff/c1x/actions/runs/51017800159/attempts/2).
