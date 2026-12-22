@@ -1,4 +1,5 @@
 using Plans.Core.Engine;
+using Plans.Core.Plans.ColdFrame;
 using Plans.Core.Plans.FileCabinetWorkbench;
 using Plans.Core.Plans.ToteWall;
 
@@ -23,6 +24,7 @@ public static class PlansServiceCollectionExtensions
         // Real plans go here, one line per version.
         services.AddSingleton<IPlanGenerator, ToteWallV1>();
         services.AddSingleton<IPlanGenerator, FileCabinetWorkbenchV1>();
+        services.AddSingleton<IPlanGenerator, ColdFrameV1>();
 
         // Announced plans go here, one line each.
         services.AddSingleton(Announced("drill-battery-wall", "Power tool and battery wall",

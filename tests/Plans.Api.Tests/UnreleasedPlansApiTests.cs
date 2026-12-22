@@ -31,7 +31,7 @@ public class UnreleasedPlansApiTests
         using var app = Real();
         var plans = (await app.CreateClient().GetJson("/api/v1/plans")).EnumerateArray().ToList();
 
-        Assert.Equal(["tote-wall", "file-cabinet-workbench"], plans.Select(p => p.Str("id")));
+        Assert.Equal(["tote-wall", "file-cabinet-workbench", "cold-frame"], plans.Select(p => p.Str("id")));
         Assert.All(plans, plan => Assert.True(plan.GetProperty("released").GetBoolean()));
     }
 
