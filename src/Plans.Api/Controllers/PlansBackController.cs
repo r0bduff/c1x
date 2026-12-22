@@ -27,8 +27,7 @@ public sealed class PlansBackController(
         if (!lease.IsAcquired)
             return Accepted();
 
-        if (!Uri.TryCreate(configuration["SITE_URL"], UriKind.Absolute, out var siteUrl)
-            || siteUrl.Scheme is not ("http" or "https") || siteUrl.UserInfo.Length != 0)
+        if (configuration.SiteUrl() is not { } siteUrl)
         {
             logger.LogError("Set SITE_URL to the site's HTTP or HTTPS address to send recovery links.");
             return Accepted();

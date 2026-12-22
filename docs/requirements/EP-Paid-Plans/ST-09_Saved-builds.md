@@ -61,4 +61,19 @@ This change is complete when a build can be saved with an email, its progress wr
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `POST /api/v1/builds` and `PUT /api/v1/builds/{id}/progress` (`BuildsController`, `Plans.Data/Accounts/Builds`). The `builds` table, the link's build id and `builds` in `/me` were already in place from ST-07, so there is no new migration.
+
+**Choices the story left open**
+- The stored query keeps only the plan's own inputs, keys sorted, values as sent. Anything else in the address is dropped. A query over 2,000 characters answers 400.
+- An unknown or unserved plan answers 404. A free plan saved with no email answers 400.
+- There is no read-by-id endpoint (the story lists none), so AC5's "reading" means `/me` leaves the build out.
+- `done` must hold the plan's step numbers. `last` is the step player's position, 0 to the number of steps (what the build page stores today).
+- A progress write answers 204. A save past either limit answers 429.
+- The per-email limit shares the plans-back limiter under its own key, so the two budgets don't mix.
+- The email's size line is built from the plan's single summary values except board footage, e.g. `91 1/2" wide · 20 totes · …`, so no plan is named in the code.
+
+**Tests**
+- `SavedBuildTests` (PostgreSQL; skipped without Docker, run in CI): `ST09_AC1` to `ST09_AC8`, and `ST09_Req2` for the 3 new builds per email limit.
+- `SavedBuildApiTests` (no database): `ST09_AC5`, `AC6`, `AC7` refusals and the 10 saves per address limit.
+
+**Not checked here:** the database tests (no Docker on the build machine) and the Mailpit delivery on UAT ("Verified when" 1).
