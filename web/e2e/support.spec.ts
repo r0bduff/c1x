@@ -1,5 +1,8 @@
 // EP-Site-Shell/ST-07: the Support page, run as `phone` and `desktop`. Screenshots: test-results/shots/<size>-support.png.
+// The form is EP-Paid-Plans/ST-05's: <size>-support-refund.png and -support-sent.png.
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import plans from '../src/testing/fixtures/plans.json';
 
 const addresses = ['support@cutonce.build', 'robert@cutonce.build', 'info@cutonce.build'];
 const purposes = [
@@ -27,15 +30,6 @@ test('ST07_AC2 lists the four things to include and links safety notes to /legal
   await expect(page.locator('main').getByRole('link', { name: 'safety notes' })).toHaveAttribute('href', '/legal#safety');
 });
 
-test('ST07_AC3 the page has no form, input or script of its own', async ({ page }) => {
-  await page.goto('/support');
-  await expect(page.locator('h1')).toBeVisible();
-  const count = await page
-    .locator('app-support')
-    .evaluate((el) => el.querySelectorAll('form, input, textarea, select, script').length);
-  expect(count).toBe(0);
-});
-
 test('ST07_AC4 one column, no sideways scroll, address rows at least 44 px tall', async ({ page }) => {
   await page.goto('/support');
   await expect(page.locator('h1')).toBeVisible();
@@ -59,4 +53,63 @@ test('ST07_AC5 /support opens and no header link is marked current', async ({ pa
   await page.goto('/support');
   await expect(page.locator('h1')).toHaveText('Support');
   await expect(page.locator('app-site-header [aria-current="page"]')).toHaveCount(0);
+});
+
+const paid = (id: string, name: string, released = true) => ({ ...plans[0], id, name, access: 'paid', released });
+
+/** A site key, a stand-in for Turnstile's script that passes as its test key does, and every post that goes out. */
+async function form(page: Page) {
+  const posts: unknown[] = [];
+  await page.route('**/api/v1/plans', (route) =>
+    route.fulfill({ json: [...plans, paid('cold-frame', 'Cold frame'), paid('not-yet', 'Not yet', false)] }),
+  );
+  await page.route('**/api/v1/support/config', (route) => route.fulfill({ json: { turnstileSiteKey: '1x00000000000000000000AA' } }));
+  await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: "window.turnstile = { render(el, o) { el.textContent = 'Success'; o.callback('test-token'); return 'w'; }, reset() {}, remove() {} };",
+    }),
+  );
+  await page.route('**/api/v1/support', (route) => {
+    posts.push(route.request().postDataJSON());
+    return route.fulfill({ status: 202, json: { message: 'Sent. The reply comes from support@cutonce.build, usually within a couple of days.' } });
+  });
+  await page.goto('/support');
+  await expect(page.getByRole('group', { name: 'Spam check' })).toHaveText('Success');
+  return posts;
+}
+
+const shot = (page: Page, name: string) =>
+  page.screenshot({ path: `test-results/shots/${test.info().project.name}-${name}.png`, fullPage: true });
+
+test('ST05_AC1 a filled form with a passing spam check posts once with the token and shows the done line', async ({ page }) => {
+  const posts = await form(page);
+  await expect(page.getByLabel('What is it about?')).toHaveValue('question');
+  await page.getByLabel('Your email').fill('builder@example.com');
+  await page.getByLabel('Message').fill('How wide is it?');
+  await shot(page, 'support');
+  for (const control of [page.getByLabel('What is it about?'), page.getByLabel('Your email'), page.getByRole('button', { name: 'Send' })]) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByRole('status')).toHaveText('Sent. The reply comes from support@cutonce.build, usually within a couple of days.');
+  expect(posts).toEqual([
+    { topic: 'question', email: 'builder@example.com', planId: null, message: 'How wide is it?', turnstileToken: 'test-token' },
+  ]);
+  await shot(page, 'support-sent');
+});
+
+test('ST05_AC2 a refund shows the plan select, listing only released paid plans, and the 30-day line', async ({ page }) => {
+  const posts = await form(page);
+  await expect(page.getByLabel('Plan you bought')).toHaveCount(0);
+  await page.getByLabel('What is it about?').selectOption('refund');
+  await expect(page.getByLabel('Plan you bought').locator('option')).toHaveText(['Cold frame']);
+  await expect(page.getByText('Full refund within 30 days of buying.')).toBeVisible();
+  await expect(page.getByLabel('Your email')).toHaveAccessibleDescription('Use the email you paid with, so the right order is found.');
+  await shot(page, 'support-refund');
+  await page.getByLabel('Your email').fill('buyer@example.com');
+  await page.getByLabel('Message').fill('It did not open.');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+  expect(posts).toMatchObject([{ topic: 'refund', planId: 'cold-frame' }]);
 });

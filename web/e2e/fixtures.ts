@@ -79,6 +79,8 @@ export const test = base.extend<{ noErrors: void }>({
         }
         if (url.pathname.startsWith('/api/')) {
           const call = `${route.request().method()} ${url.pathname}`;
+          // No site key, as a local run: the Support page then loads no spam check.
+          if (call === 'GET /api/v1/support/config') return route.fulfill({ json: { turnstileSiteKey: '' } });
           if (call === 'GET /api/v1/me') return route.fulfill({ json: { plans: [], builds: [] } });
           if (api[call]) return route.fulfill({ path: join(recorded, api[call]) });
           if (call === 'POST /api/v1/plans/tote-wall/configure') {

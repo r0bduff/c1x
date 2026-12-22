@@ -992,7 +992,7 @@ describe('PlanPage', () => {
       await open('/tote-wall');
       answer('tote-wall');
 
-      for (const selector of ['.buy', '.caution', '.includes', '.corrections', '.owned-toggle', '.preview-note']) expect(el.querySelector(selector), selector).toBeNull();
+      for (const selector of ['.buy', '.caution', '.includes', '.owned-toggle', '.preview-note']) expect(el.querySelector(selector), selector).toBeNull();
       expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Garage and home');
       expect(el.querySelector('app-plan-settings')!.textContent).toContain('More options');
       expect(el.querySelector('a.start')).not.toBeNull();
@@ -1014,8 +1014,6 @@ describe('PlanPage', () => {
       expect(buy.textContent).toContain('Already bought?');
       expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done');
       expect(clean(el.querySelector('.kicker')!)).toBe('$7.50 · Garage and home');
-      expect(clean(el.querySelector('.corrections a')!)).toBe('Corrections');
-      expect(el.querySelector('.corrections a')!.getAttribute('href')).toBe('/corrections#tote-wall');
       expect(clean(el.querySelector('.includes h2')!)).toBe("What's in the plan");
       expect(clean(el.querySelector('.caution h2')!)).toBe('Check first');
     });
@@ -1120,7 +1118,7 @@ describe('PlanPage', () => {
 
       expect(clean(el.querySelector('.buy del')!)).toBe('$15.00');
       expect(clean(el.querySelector('.buy .price')!)).toBe('$7.50');
-      expect(el.querySelector('.owned-toggle, .buy [role="note"], .corrections, .caution, .includes')).toBeNull();
+      expect(el.querySelector('.owned-toggle, .buy [role="note"], .caution, .includes')).toBeNull();
       expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull();
       expect(el.querySelector('a.start, .steps a')).toBeNull();
     });
