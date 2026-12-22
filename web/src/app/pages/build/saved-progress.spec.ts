@@ -62,4 +62,18 @@ describe('saved progress writes', () => {
     expect(build.accessible()).toBe(false);
     expect(build.local()).toMatchObject({ done: [1], last: 1, buildId: undefined });
   });
+
+  it('ST10_AC3 keeps ticks made before this device had a saved build, and writes them to the blank one', () => {
+    const other = { ...size, query: 'bays=3' };
+    const old = key + other.query;
+    localStorage.setItem(old, JSON.stringify({ have: [], done: [1, 2] }));
+    const earlier = TestBed.inject(SavedProgress).forSize(old, other, false);
+    earlier.refresh(other.query).subscribe();
+    http.expectOne('/api/v1/me').flush({ plans: [], builds: [{ ...saved, ...other }] });
+    expect(earlier.local().done).toEqual([1, 2]);
+    vi.advanceTimersByTime(0);
+    const write = http.expectOne(endpoint);
+    expect(write.request.body).toEqual({ ...empty, done: [1, 2] });
+    write.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

@@ -56,6 +56,8 @@ The free build guide and step player send visitors to Save your build at the sam
 
 The guide and player keep the existing local progress key and share a write queue for each size. Local changes draw immediately. The queue combines updates within two seconds and survives navigation between the guide and player. Failed writes wait for another change. A 404 drops the saved build ID and sends free builders back to Save your build. A newer `/me` copy replaces local ticks and the last step. Start over keeps an empty, timestamped progress record so the previous server copy cannot restore the cleared ticks while the reset write is pending.
 
+One reading of Req 4: a build just saved is blank but stamped "now", so ticks made on this device before it was linked to a build (from 0.5.0, or after a 404 dropped the id) are kept and written to it, not replaced by the blank record. Once the device is linked, a blank server copy (Start over on another device) replaces local ticks as usual.
+
 - **ST-10.AC1** `ST10_AC1 the free plan, guide and player lead to the email step at the same size`.
 - **ST-10.AC2** `ST10_AC2 one valid submission saves the build and opens the guide with its device key`.
 - **ST-10.AC3** `ST10_AC3 a tick is written within two seconds and the player shares it`. The Angular tests cover combining writes, retry on the next change and dropping a missing build.

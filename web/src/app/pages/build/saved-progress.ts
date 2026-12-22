@@ -73,13 +73,18 @@ export class SavedProgress {
       }
       const updated = Date.parse(saved.updated);
       const current = local();
-      if (!busy && !pending && updated > (current.updated ?? -Infinity)) {
+      // A build just saved is blank: it must not wipe ticks made before this device was linked to one.
+      const unsent = !current.buildId && !!(current.have.length || current.done?.length || current.last)
+        && !(saved.progress.have.length || saved.progress.done.length || saved.progress.last);
+      if (!unsent && !busy && !pending && updated > (current.updated ?? -Infinity)) {
         keep({ ...saved.progress, updated, buildId: saved.buildId });
         serverUpdate.update((n) => n + 1);
       } else if (current.buildId !== saved.buildId) {
         keep({ ...current, buildId: saved.buildId });
       }
+      pending ||= unsent;
       accessible.set(true);
+      schedule();
     };
 
     const schedule = () => {
