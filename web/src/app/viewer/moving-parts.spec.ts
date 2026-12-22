@@ -142,6 +142,34 @@ describe('CR-17 moving parts', () => {
     expect(stage.moving).toBe(false);
   });
 
+  it('CR17 req 5: Open from the exploded view waits for the parts to come together', () => {
+    const { model, stage } = stageWith();
+    const closed = boxes(model, stage);
+    stage.setPose('exploded', 5000);
+    stage.tick(5700);
+    expect(stage.explosion).toBe(1);
+
+    stage.setOpen(true, 6000);
+    stage.tick(6500);
+    expectSame(boxes(model, stage), closed); // the lid and drawer hold still until the parts are together
+    stage.tick(6610);
+    expect(stage.explosion).toBe(0);
+    stage.tick(7600);
+    expectOpen(model, stage, closed);
+  });
+
+  it('CR17 req 5: going back to the exploded view before Open has started does not wait', () => {
+    const { stage } = stageWith();
+    stage.setPose('exploded', 5000);
+    stage.tick(5700);
+    stage.setOpen(true, 6000);
+    stage.tick(6200);
+    stage.setPose('exploded', 6200);
+    expect(stage.moving).toBe(false);
+    stage.tick(6810);
+    expect(stage.explosion).toBe(1);
+  });
+
   it('CR17 req 5: a new build closes what was open, starting from where the parts are drawn', () => {
     const { model, stage } = stageWith();
     const closed = boxes(model, stage);

@@ -142,7 +142,8 @@ export class ModelStage {
     const to = open ? 1 : 0;
     if (to === this.openTo) return;
     this.openTo = to;
-    if (this.reduced || this.nodes.size === 0) {
+    // Already there: Open was taken back while it still waited for the exploded parts, so there is nothing to wait for.
+    if (this.reduced || this.nodes.size === 0 || this.openness === to) {
       this.openness = to;
       this.swing = undefined;
       this.poseNodes();
