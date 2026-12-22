@@ -60,8 +60,9 @@ export class ShoppingState {
     this.save({});
   }
 
-  /** The line's price each: the visitor's, else the server's guess. */
+  /** The line's price each: the visitor's, else the server's guess; 0 on a line with no price (CR-37), so it adds nothing. */
   priceOf(line: ShoppingLine): number {
+    if (line.priceEach === null) return 0;
     const prices = this.prices();
     return Object.hasOwn(prices, line.id) ? prices[line.id] : line.priceEach;
   }

@@ -1,5 +1,7 @@
 using Plans.Core.Engine;
+using Plans.Core.Layout;
 using Plans.Core.Reference;
+using Plans.Core.Results;
 using Plans.Core.Shopping;
 using Plans.Core.Tests.Engine;
 using Plans.Core.Tests.ToteWall;
@@ -149,6 +151,36 @@ public class ShoppingListTests
         Assert.Contains("hardware \"screw-3in\"", noHardware.Message);
         Assert.Contains("tote \"greenmade-27\"", noTotePrice.Message);
         Assert.Contains("tote \"greenmade-27\"", noLink.Message);
+    }
+
+    /// <summary>A test plan's list of only hardware: no boards, no totes.</summary>
+    private static ShoppingList HardwareList(HardwareSpec spec, params HardwareItem[] items) => ShoppingListBuilder.Build(
+        "test-plan", ShoppingText.Default, new BoardLayout([], []), new PlanResult { Hardware = items }, ReferenceValues.Empty,
+        new InMemoryReferenceDataProvider([], [], hardware: [.. InMemoryReferenceDataProvider.DefaultHardware, spec]));
+
+    private static readonly Offer NoPrice = InMemoryReferenceDataProvider.PricedOffer(0);
+
+    [Fact]
+    public void CR37_AC6_TheWeatherstripShowsTheFeetNeededWithLinksAndNoPrice()
+    {
+        var shopping = HardwareList(new("foam-weatherstrip", null, NoPrice),
+            new("screw-3in", "3 in construction screws", 52, HardwareUnit.Each),
+            new("foam-weatherstrip", "Foam weatherstrip", 18, HardwareUnit.Feet));
+
+        var line = shopping.Groups[0].Lines.Single(l => l.Id == "foam-weatherstrip");
+        Assert.Equal((18, ShoppingUnit.Feet, (int?)null, "Foam weatherstrip"), (line.Quantity, line.Unit, line.PriceEach, line.Item));
+        Assert.Equal(["home-depot", "lowes"], line.Links.Select(l => l.Store));
+        Assert.Equal(1198, shopping.Estimate);   // the screws' one box only
+    }
+
+    [Theory]
+    [InlineData("closure-strip", HardwareUnit.Feet)]
+    [InlineData("foam-weatherstrip", HardwareUnit.Each)]   // only a line of feet needed goes without a price
+    public void CR37_AC6_AnyOtherUnpricedItemFailsNamingIt(string code, HardwareUnit unit)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => HardwareList(new(code, null, NoPrice), new HardwareItem(code, code, 3, unit)));
+
+        Assert.Contains($"hardware \"{code}\"", error.Message);
     }
 
     [Fact]
