@@ -24,6 +24,12 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 
 **Live, Robert.** Add Resend's SPF, DKIM and DMARC records in Cloudflare for `cutonce.build`. Set `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587` and `SMTP_USER=resend` in the live environment. Put the live Resend SMTP key in `SMTP_PASSWORD`. Disable provider open and click tracking so the emails keep their original links and contain no tracking pixels.
 
+## Support form
+
+- Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in the UAT and live environment files. The site key is public and the secret key is for server-side verification.
+- Leave both empty for local runs. The app logs once at start-up when it skips verification because the secret key is unset.
+- Support emails use the outgoing email settings above. `Support__To` overrides the app's default recipient, `support@cutonce.build`.
+
 ## Recovering plans and supporting a buyer
 
 Set `SITE_URL` to the public origin for each environment. Recovery emails use it to build links, so the UAT origin belongs in the UAT configuration and the live origin belongs in production.

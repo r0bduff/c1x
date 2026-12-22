@@ -27,7 +27,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     [DockerFact]
     public async Task ST09_AC1_SavingWithAnEmailMakesABuildADeviceAPersonAndOneEmail()
     {
-        using var smtp = new TestSmtpServer();
+        using var smtp = new TestSmtpServer(Builder);
         using var app = await CreateAppAsync(smtp);
         using var client = app.CreateClient();
 
@@ -51,7 +51,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     [DockerFact]
     public async Task ST09_AC2_TheSameSizeAgainIsTheSameBuildWithNoSecondEmail()
     {
-        using var smtp = new TestSmtpServer();
+        using var smtp = new TestSmtpServer(Builder);
         using var app = await CreateAppAsync(smtp);
         using var client = app.CreateClient();
         var first = await SaveAsync(client, Builder, query: "rows=4&bays=3");
@@ -88,7 +88,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     [DockerFact]
     public async Task ST09_AC4_ConfirmingTheLinkOnASecondDeviceShowsTheProgress()
     {
-        using var smtp = new TestSmtpServer();
+        using var smtp = new TestSmtpServer(Builder);
         using var app = await CreateAppAsync(smtp);
         using var first = app.CreateClient();
         var saved = await SaveAsync(first, Builder);
@@ -126,7 +126,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         using var other = app.CreateClient();
         SetDevice(other, await app.Services.GetRequiredService<Devices>().IssueAsync());
         using var write = await PutAsync(other, id, progress);
-        using var junk = await PutAsync(other, "%00", progress);
+        using var junk = await PutAsync(other, "not-an-id", progress);
 
         Assert.Equal(HttpStatusCode.NotFound, unkeyed.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, write.StatusCode);

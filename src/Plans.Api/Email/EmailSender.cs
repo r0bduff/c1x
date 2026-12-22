@@ -25,12 +25,17 @@ public sealed class EmailSender(
         new UnboundedChannelOptions { SingleReader = true });
 
     /// <summary>Call after saving the purchase/build and issuing its link. The response can finish before SMTP starts.</summary>
-    public void SendAfterResponse(HttpResponse response, Person recipient, EmailContent email)
+    public void SendAfterResponse(HttpResponse response, Person recipient, EmailContent email) =>
+        QueueAfterResponse(response, new Delivery(recipient.Id, recipient.Email, email));
+
+    public void SendAfterResponse(HttpResponse response, string recipient, EmailContent email, string replyTo) =>
+        QueueAfterResponse(response, new Delivery(null, recipient, email, ReplyTo: replyTo));
+
+    private void QueueAfterResponse(HttpResponse response, Delivery delivery)
     {
         if (string.IsNullOrWhiteSpace(host))
             return;
 
-        var delivery = new Delivery(recipient.Id, recipient.Email, email);
         response.OnCompleted(() =>
         {
             queue.Writer.TryWrite(delivery);
@@ -60,7 +65,12 @@ public sealed class EmailSender(
 
                 // Server replies and exceptions can contain recipients or credentials.
                 if (delivery.Attempt == RetryOffsets.Length)
-                    logger.LogError("Email delivery failed after three retries for person {PersonId}.", delivery.PersonId);
+                {
+                    if (delivery.PersonId is { } personId)
+                        logger.LogError("Email delivery failed after three retries for person {PersonId}.", personId);
+                    else
+                        logger.LogError("Support email delivery failed after three retries.");
+                }
                 else
                     _ = QueueRetryAsync(delivery, firstAttempt, stoppingToken);
             }
@@ -103,8 +113,18 @@ public sealed class EmailSender(
             SubjectEncoding = Encoding.UTF8,
         };
         message.To.Add(new MailAddress(delivery.Address));
-        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(delivery.Email.Text, Encoding.UTF8, "text/plain"));
-        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(delivery.Email.Html, Encoding.UTF8, "text/html"));
+        if (delivery.ReplyTo is not null)
+            message.ReplyToList.Add(new MailAddress(delivery.ReplyTo));
+        if (delivery.Email.Html is { } html)
+        {
+            message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(delivery.Email.Text, Encoding.UTF8, "text/plain"));
+            message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(html, Encoding.UTF8, "text/html"));
+        }
+        else
+        {
+            message.Body = delivery.Email.Text;
+            message.BodyEncoding = Encoding.UTF8;
+        }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));
@@ -112,5 +132,6 @@ public sealed class EmailSender(
     }
 
     private sealed record Delivery(
-        long PersonId, string Address, EmailContent Email, int Attempt = 0, long? FirstAttempt = null);
+        long? PersonId, string Address, EmailContent Email, string? ReplyTo = null,
+        int Attempt = 0, long? FirstAttempt = null);
 }
