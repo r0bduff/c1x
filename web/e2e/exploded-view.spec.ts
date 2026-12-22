@@ -59,6 +59,8 @@ test('BG_ST07_AC1 TW-GC-01 shows one letter per part group and no Sample tag', a
 });
 
 test('BG_ST07_AC2 the 44 px pill toggles both ways and hides during playback', async ({ page, isMobile }, info) => {
+  // Still picture for the screenshot: no build-in or spin. The 0.6 s move is timed in model-stage.spec.ts.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(planPath);
   await openViewer(page);
   const pill = page.getByRole('button', { name: 'Exploded', exact: true });
@@ -68,10 +70,14 @@ test('BG_ST07_AC2 the 44 px pill toggles both ways and hides during playback', a
   await tap(pill);
   const assembled = page.getByRole('button', { name: 'Assembled', exact: true });
   await expect(assembled).toHaveAttribute('aria-pressed', 'true');
-  await page.waitForTimeout(650);
-  await page.screenshot({ path: shot(info, 'plan') });
+  await page.waitForTimeout(300);
+  await page.locator('section.model').screenshot({ path: shot(info, 'plan') });
   await tap(assembled);
   await expect(pill).toHaveAttribute('aria-pressed', 'false');
+  // Watch it build needs motion.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  await openViewer(page);
   await tap(page.getByRole('button', { name: 'Watch it build' }));
   await expect(page.getByRole('button', { name: 'Skip to the end' })).toBeVisible();
   await expect(pill).toBeHidden();

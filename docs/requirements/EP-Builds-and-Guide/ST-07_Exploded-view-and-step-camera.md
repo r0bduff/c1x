@@ -65,4 +65,7 @@ During the exploded pose, dimension and limit overlays are hidden because they d
 - AC1 and AC6 are covered by the lettered still and missing-offset Playwright checks. AC1 loads TW-GC-01 by ID.
 - AC2 to AC4 are covered by the timed offset, reduced-motion, and projected-box stage tests. Playwright also checks the pill at both viewport sizes and the camera jump with reduced motion.
 - AC5 and AC7 are covered by Playwright checks of the camera directions for the player, step stills, and default views.
+- Letter labels are the design system's part letter badge (24 px blade circle, paper mono 13).
+- The tote wall's offsets all run along Z (rails 8", totes 20", braces 8" back), which is mostly toward the camera at the default view, so the exploded pose reads as gentle there. The offsets come from the engine (ST-06).
+- Two CR-10 and ST-01 unit tests were updated for the live still (an `.exploded` element in production, one more hidden pop-up Close button). Other browser tests now pick the plan model by `section.model`, since the plan page has two viewers.
 - Local screenshots are in `.uat/screenshots/` at 375 × 812 with touch and 1280 × 800. Live-site verification follows the release deployment.
