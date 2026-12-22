@@ -28,6 +28,8 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
     public const string StudStock = "2x4";
     public const string FootStock = "4x4";
     public const string TrimStock = "1x2";
+    internal const string SawTool = "miter-saw-12-slider";
+    internal const string VacTool = "shop-vac-16gal";
 
     /// <summary>The base rails stop at 8 ft, though the shared 2x4 goes longer (FC-D54).</summary>
     private const decimal RailLimit = 96m;
@@ -68,6 +70,8 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
     public InputSchema Schema { get; } = FileCabinetWorkbenchInputs.Schema();
 
     public IReadOnlyList<string> StockIds { get; } = [PlywoodStock, MdfStock, LaminateStock, StudStock, FootStock, TrimStock];
+
+    public IReadOnlyList<string> ToolIds { get; } = [SawTool, VacTool];
 
     public IReadOnlyDictionary<string, string> PartLetters => Letters;
 
@@ -167,7 +171,7 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
-        return FileCabinetWorkbenchGenerator.Build(new FileCabinetWorkbenchGeometry(inputs, reference));
+        return FileCabinetWorkbenchGenerator.Build(new FileCabinetWorkbenchGeometry(inputs, reference), reference);
     }
 
     private static IEnumerable<ValidationMessage> Errors(List<(string Key, Part Part)> failed, string code, string why) =>
