@@ -1,3 +1,4 @@
+using Plans.Core.Reference;
 using Plans.Core.Results;
 using G = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchGeometry;
 
@@ -10,15 +11,16 @@ namespace Plans.Core.Plans.FileCabinetWorkbench;
 internal static class FileCabinetWorkbenchGenerator
 {
     public const string DrawerSlide = "drawer";
+    private const string SawStock = "miter-saw";
+    private const string VacStock = "shop-vac";
 
-    public static PlanResult Build(G g)
+    public static PlanResult Build(G g, ReferenceValues reference)
     {
         var parts = ShareNumbersOfIdenticalParts(CutParts(g));
         AddCabinets(parts, g);
         if (g.Saw)
         {
-            AddSaw(parts, g);
-            AddVac(parts, g);
+            AddStationTools(parts, g, reference);
         }
 
         var (steps, ordered, hardware) = FileCabinetWorkbenchSteps.Build(g, parts);
@@ -63,7 +65,7 @@ internal static class FileCabinetWorkbenchGenerator
                         new(p, g.StripLength, G.StripDepth), Axis.X, new(x0 + g.StripOffset(k), bT + p, z), new(0, 0, explode)));
 
             parts.Add(Sheet($"{unit}-mdf", "MD-01", "MDF top", g.Mdf.Id,
-                new(w, g.Tm, d), Axis.Y, new(x0, g.SideTop + p, 0), new(0, 15, 0)));
+                new(w, g.Tm, d), Axis.Y, new(x0, g.SideTop + p, 0), new(0, 15, 0), Appearance.Mdf));
 
             // The laminate top and front trim: one piece, or two halves at finished length (FC-D54).
             var left = g.Split ? g.LeftHalf : g.TopLength;
@@ -80,7 +82,7 @@ internal static class FileCabinetWorkbenchGenerator
                 var half = g.Split ? ", half" : "";
 
                 parts.Add(Sheet($"{unit}-laminate{piece.Suffix}", other ? "LA-03" : "LA-01", $"Laminate top{half}", g.Laminate.Id,
-                    new(piece.Length, g.Tl, d + bt), Axis.Y, new(x, g.MdfTopY, 0), new(4 * piece.Side, 18, 0)));
+                    new(piece.Length, g.Tl, d + bt), Axis.Y, new(x, g.MdfTopY, 0), new(4 * piece.Side, 18, 0), Appearance.Laminate));
 
                 // Mitered at its outer ends (a 45 degree bevel, long point at the front face); square where halves meet.
                 var cuts = new List<Cut>();
@@ -144,9 +146,9 @@ internal static class FileCabinetWorkbenchGenerator
                 new(4 * sign, 0, 0)));
 
         parts.Add(Sheet("station-shelf", "L-01", "Saw shelf", g.Mdf.Id,
-            new(g.StationWidth, g.Tm, d), Axis.Y, new(xa, sh, 0), new(0, 8, 0)));
+            new(g.StationWidth, g.Tm, d), Axis.Y, new(xa, sh, 0), new(0, 8, 0), Appearance.Mdf));
         parts.Add(Sheet("station-laminate", "LA-02", "Saw shelf laminate", g.Laminate.Id,
-            new(g.StationWidth, g.Tl, d + bt), Axis.Y, new(xa, sh + g.Tm, 0), new(0, 12, 0)));
+            new(g.StationWidth, g.Tl, d + bt), Axis.Y, new(xa, sh + g.Tm, 0), new(0, 12, 0), Appearance.Laminate));
         parts.Add(Board("station-band", "N-02", "Saw shelf band", g.Trim.Id,
             g.StationWidth, bw, bt, new(xa, sh + g.Tm - bw, d), new(PartDimension.Length, PartDimension.Width, PartDimension.Thickness),
             new(0, 10, 8)));
@@ -165,14 +167,15 @@ internal static class FileCabinetWorkbenchGenerator
 
     /// <summary>A sheet part from its world size and thickness axis: its length is the longer face side (FC-D18).</summary>
     private static Part Sheet(
-        string id, string number, string name, string stock, Vec3 size, Axis thickness, Vec3 min, Vec3 explode)
+        string id, string number, string name, string stock, Vec3 size, Axis thickness, Vec3 min, Vec3 explode,
+        Appearance appearance = Appearance.Sheet)
     {
         var face = Enum.GetValues<Axis>().Where(a => a != thickness).OrderByDescending(size.Along).ToArray();
         PartDimension On(Axis axis) =>
             axis == thickness ? PartDimension.Thickness : axis == face[0] ? PartDimension.Length : PartDimension.Width;
 
         return Board(id, number, name, stock, size.Along(face[0]), size.Along(face[1]), size.Along(thickness),
-            min, new(On(Axis.X), On(Axis.Y), On(Axis.Z)), explode) with { Appearance = Appearance.Sheet };
+            min, new(On(Axis.X), On(Axis.Y), On(Axis.Z)), explode) with { Appearance = appearance };
     }
 
     /// <summary>
@@ -212,7 +215,7 @@ internal static class FileCabinetWorkbenchGenerator
                     g.UnitX(u) + g.P + j * (g.SlotWidth + g.P) + G.Clearance, g.BaseTop + g.P, g.BoxDepth - cd);
                 var opens = u == 0 && j == 0;
 
-                void Add(string suffix, Vec3 offset, Vec3 size, bool slides = false, Appearance look = Appearance.ReferenceBody, Axis? round = null) =>
+                void Add(string suffix, Vec3 offset, Vec3 size, bool slides = false, Appearance look = Appearance.Metal, Axis? round = null) =>
                     parts.Add(Reference(group, suffix, "Q-01", "File cabinet", "file-cabinet",
                         new(at.X + offset.X, at.Y + offset.Y, at.Z + offset.Z), size, new(0, 0, 0), look,
                         AssembleStyle.SlideIn, round) with { MovesWith = slides && opens ? DrawerSlide : null });
@@ -226,56 +229,54 @@ internal static class FileCabinetWorkbenchGenerator
                     var bottom = top - frontHeights[f];
                     Add($"front-{f + 1}", new(0.4m, bottom, cd - 0.15m), new(cw - 0.8m, frontHeights[f], 0.15m), fileDrawer);
                     Add($"pull-{f + 1}", new((cw - pullWidth) / 2, top - 1.05m - 0.55m, cd), new(pullWidth, 0.55m, 0.6m),
-                        fileDrawer, Appearance.ReferenceAccent);
+                        fileDrawer, Appearance.BrightMetal);
                     top = bottom - 0.25m;
                 }
 
                 Add("lock", new(cw - 2.1m, ch - 1.25m, cd - 0.15m), new(0.75m, 0.75m, 0.35m),
-                    look: Appearance.ReferenceAccent, round: Axis.Z);
+                    look: Appearance.BrightMetal, round: Axis.Z);
 
                 // Every cabinet carries the file drawer's box, so all are one part number (FC-D33).
                 var fileBottom = ch - 1.25m - frontHeights[0] - frontHeights[1] - 2 * 0.25m - frontHeights[2];
                 Add("drawer", new(0.9m, fileBottom + 0.6m, 1.5m), new(cw - 1.8m, frontHeights[2] - 1.6m, cd - 1.65m), slides: true);
+
+                var fileCount = (int)Math.Floor((cd - 4m) / 1.6m);
+                for (var k = 0; k < fileCount; k++)
+                    Add($"file-{k + 1}", new(1.3m, fileBottom + frontHeights[2] - 1.6m, 2.5m + 1.6m * k),
+                        new(cw - 2.6m, 1.2m, 0.25m), slides: true,
+                        look: k % 4 == 0 ? Appearance.ReferenceAccent : Appearance.Sheet);
             }
         }
     }
 
-    private static void AddSaw(List<Part> parts, G g)
+    private static void AddStationTools(List<Part> parts, G g, ReferenceValues reference)
     {
         var xa = g.TrimThickness + g.BoxWidth;
-        var cx = xa + g.StationWidth / 2;
-        var zs = Math.Max(0m, g.BoxDepth - 18.5m);      // never behind the build (FC-D33)
-        var zc = zs + 10m;
-        var (ss, sd, lift) = (g.ShelfSurface, g.SawDrop, g.SawDrop - 3.75m);
+        var xb = xa + g.StationWidth;
+        var center = (xa + xb) / 2;
+        var sawExplode = new Vec3(0, 10, 0);
+        var saw = reference.Tools[FileCabinetWorkbenchV1.SawTool];
+        var vac = reference.Tools[FileCabinetWorkbenchV1.VacTool];
 
-        // Orange (ReferenceAccent) on what a maker colors: the motor, arm and guard (FC-D42).
-        void Add(string suffix, Vec3 min, Vec3 size, bool orange = false, Axis? round = null) =>
-            parts.Add(Reference("saw", suffix, "M-01", "Miter saw", "miter-saw", min, size, new(0, 10, 0),
-                orange ? Appearance.ReferenceAccent : Appearance.ReferenceBody, AssembleStyle.Drop, round));
+        // Keep the reference stock labels used by the workbench's part numbers and groups.
+        parts.Add(ToolPart.Place(reference, saw.Id,
+            new(center - saw.Footprint.Width / 2, g.ShelfSurface, g.OverallDepth - 0.2m - saw.Footprint.Depth),
+            "saw-tool", "M-01", "Miter saw", AssembleStyle.Drop, step: 0, group: "saw", explode: sawExplode)
+            with { Stock = SawStock });
 
-        Add("base", new(cx - 10, ss, zs), new(20, sd - 0.5m, 17));
-        Add("table", new(cx - 6.5m, ss + sd - 0.5m, zc - 6.5m), new(13, 0.5m, 13), round: Axis.Y);
-        Add("fence", new(xa - 6, g.CounterHeight, zc - 7.75m), new(g.StationWidth + 12, 3.25m, 0.75m));
-        Add("post", new(cx - 1.75m, ss + 3.25m + lift, zs), new(3.5m, 12, 2.25m));
-        Add("arm", new(cx - 1.25m, ss + 13.25m + lift, zs + 2.25m), new(2.5m, 2, 9.5m), orange: true);
-        Add("blade", new(cx - 0.06m, ss + 4.5m + lift, zs + 6.25m), new(0.12m, 10, 10), round: Axis.X);
-        Add("guard", new(cx - 1.25m, ss + 8.25m + lift, zs + 5.75m), new(2.5m, 5.5m, 5.5m), orange: true, round: Axis.X);
-        Add("motor", new(cx + 1.25m, ss + 11.5m + lift, zs + 4.25m), new(4.5m, 4, 4), orange: true, round: Axis.X);
-        Add("handle", new(cx - 1, ss + 15.25m + lift, zs + 8.5m), new(2, 3, 1.5m));
-    }
+        // The stops extend from each counter to the corresponding end of the tool's fence.
+        var stopZ = g.OverallDepth - 15.6m;
+        parts.Add(Stop("stop-left", xa - 6m, center - 9m));
+        parts.Add(Stop("stop-right", center + 9m, xb + 6m));
 
-    private static void AddVac(List<Part> parts, G g)
-    {
-        var cx = g.TrimThickness + g.BoxWidth + g.StationWidth / 2;
-        var zc = g.BoxDepth / 2 + 1;
+        parts.Add(ToolPart.Place(reference, vac.Id,
+            new(center - vac.Footprint.Width / 2, 0, g.OverallDepth - 0.25m - vac.Footprint.Depth),
+            "vac-tool", "V-01", "Shop vac", AssembleStyle.SlideIn, step: 0, group: "vac", explode: new(0, 0, 14))
+            with { Stock = VacStock });
 
-        void Add(string suffix, Vec3 min, Vec3 size, bool orange = false, Axis? round = null) =>
-            parts.Add(Reference("vac", suffix, "V-01", "Shop vac", "shop-vac", min, size, new(0, 0, 14),
-                orange ? Appearance.ReferenceAccent : Appearance.ReferenceBody, AssembleStyle.SlideIn, round));
-
-        Add("drum", new(cx - 7.5m, 0, zc - 7.5m), new(15, 17, 15), orange: true, round: Axis.Y);
-        Add("head", new(cx - 7.75m, 17, zc - 7.75m), new(15.5m, 5.5m, 15.5m), round: Axis.Y);
-        Add("handle", new(cx - 3, 22.5m, zc - 0.75m), new(6, 1.5m, 1.5m));
+        Part Stop(string suffix, decimal minX, decimal maxX) =>
+            Reference("saw", suffix, "M-01", "Miter saw", SawStock, new(minX, g.CounterHeight, stopZ),
+                new(maxX - minX, 3.25m, 0.6m), sawExplode, Appearance.BrightMetal, AssembleStyle.Drop, round: null);
     }
 
     /// <summary>One box or cylinder of a reference object. A cylinder's length runs along <paramref name="round"/> (CR-30).</summary>
