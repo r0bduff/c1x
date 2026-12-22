@@ -461,7 +461,8 @@ describe('Home opener', () => {
       load(plans, 'fails');
       expect(fig1().textContent).toContain('The drawing is taking a break.');
       expect(fig1().querySelector('svg')).toBeNull();
-      expect(fig2().querySelector('svg')).not.toBeNull();
+      // FIG_02 is drawn from the default build too (EP-Builds-and-Guide/ST-11), so it says the same.
+      expect(fig2().textContent).toContain('The drawing is taking a break.');
       expect(section().querySelectorAll('dl .row').length).toBe(10);
     });
 

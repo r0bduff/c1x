@@ -192,8 +192,9 @@ describe('BuildPage', () => {
     const words = clean(sheets[0]);
     expect(words).toContain('A · 40" × 24"');
     expect(words).toContain('B · 30" × 11 1/4"');
-    expect(words).toContain('25 3/4" × 24"'); // the end of the strip
-    expect(words).toContain('96" × 23 7/8"'); // beside it
+    // Left over as the engine counts it: kerfs between pieces only (ST-01).
+    expect(words).toContain('25 7/8" × 24"'); // the end of the strip
+    expect(words).toContain('96" × 24"'); // beside it
   });
 
   it('ST11_AC4 with no sheetLayout the boards still draw and no sheet drawing shows', () => {
