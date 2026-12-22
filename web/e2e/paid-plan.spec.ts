@@ -1,162 +1,217 @@
-// EP-Plan-Page/CR-14: a paid plan's page (the buy panel, the preview limits, the owned state) in a real browser at phone
-// (375 x 812, touch) and desktop (1280 x 800). No paid plan is served yet, so these open the draft page /drafts/paid-plan,
-// which draws the first live plan as if it cost a sample price. The fixtures answer as UAT (health.json).
-// Screenshots: test-results/shots/<size>-paid-plan.png and <size>-paid-plan-owned.png.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import detail from '../src/testing/fixtures/tote-wall-plan.json';
+import plans from '../src/testing/fixtures/plans.json';
+import defaults from '../src/testing/fixtures/tote-wall-default.json';
 import wider from '../src/testing/fixtures/tote-wall-5x5.json';
 
-test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the other viewer specs
+const planId = 'power-wall';
+const planPath = '/' + planId;
+const planApi = '**/api/v1/plans/' + planId;
+const deviceKey = 'fixture-device-key';
+const sessionId = 'cs_test_return';
+const orderNumber = 'C1X-12345';
+const paid = {
+  ...plans[0], id: planId, name: 'Power Tool and Battery Wall Plans', access: 'paid',
+  build: 'firstBuild', priceCents: 1500, priceNowCents: 750,
+};
+const paidDetail = {
+  ...detail, ...paid,
+  priceNotes: ['Half off until the first build is done'],
+  includes: [{ figure: '15', text: 'build steps' }],
+  caution: { title: 'Check first', items: ['Measure your wall.'] },
+};
 
-async function open(page: Page) {
-  await page.goto('/drafts/paid-plan');
-  await expect(page.locator('app-env-banner')).toBeVisible();
-  await expect(page.locator('.buy')).toBeVisible();
+test.describe.configure({ timeout: 60_000 }); // the browser draws models with software WebGL
+
+async function servePaidPlan(page: Page) {
+  await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [...plans, paid] }));
+  await page.route(planApi, (route) => route.fulfill({
+    json: { ...paidDetail, owned: route.request().headers()['x-device-key'] === deviceKey },
+  }));
+  await page.route(planApi + '/configure', (route) => {
+    const { inputs } = route.request().postDataJSON();
+    expect(inputs?.session_id).toBeUndefined();
+    const answer = inputs?.bays === '5' ? wider : defaults;
+    const locked = route.request().headers()['x-device-key'] !== deviceKey;
+    return route.fulfill({
+      json: {
+        ...answer, locked, plan: { ...answer.plan, id: planId, name: paid.name },
+        ...(locked ? {
+          steps: answer.steps.map((step) => ({ ...step, caption: null })),
+          boardLayout: [], sheetLayout: [],
+        } : {}),
+      },
+    });
+  });
 }
+
+const startBuilding = (page: Page) => page.getByRole('link', { name: 'Start building →' }).first();
+const buyButton = (page: Page) => page.getByRole('button', { name: 'Buy the plan · $7.50' });
+
 async function modelReady(page: Page) {
-  await page.locator('.model canvas').scrollIntoViewIfNeeded();
+  const model = page.locator('.model canvas');
+  await model.scrollIntoViewIfNeeded();
   await expect(page.locator('.model canvas[data-ready]')).toBeVisible();
 }
 
-const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!;
-
-test('CR15_AC1 CR14_AC2 AC7 the paid preview has the full size panel and buy panel in the Phone board order', async ({
-  page,
-  isMobile,
-}, info) => {
-  await open(page);
-  const width = isMobile ? 375 : 1280;
-
-  await expect(page.locator('.buy h2')).toHaveText('The plan');
-  await expect(page.locator('.buy .price')).toHaveText('$10.00');
-  await expect(page.getByRole('button', { name: 'Buy the plan · $10.00' })).toBeVisible();
-  await expect(page.locator('.buy')).toContainText('Stripe sells the plan for C1X');
-  await expect(page.getByRole('link', { name: 'Resend my link' })).toHaveAttribute('href', '/resend');
-  await expect(page.locator('main').getByRole('link', { name: 'Corrections' })).toHaveAttribute('href', /\/corrections#/);
-  await expect(page.getByRole('heading', { name: "What's in the plan" })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Check first' })).toBeVisible();
-
-  const settings = page.locator('app-plan-settings');
-  await expect(settings.locator('.size-grid .size').first()).toBeVisible();
-  await expect(settings.getByRole('button', { name: 'Increase Bays' })).toBeVisible();
-  await expect(settings.locator('.preview-note')).toHaveText('Buy the plan for the cut list and build steps at this size.');
-  const more = settings.getByRole('button', { name: /More options/ }).first();
-  await expect(more).toBeVisible();
-  await more.click();
-  await expect(more).toHaveAttribute('aria-expanded', 'true');
-  const controls = await settings.getByRole('button').allTextContents();
-  await expect(page.getByRole('link', { name: /Start building/ })).toHaveCount(0);
-  expect(await page.locator('body').innerText()).not.toMatch(/coming soon/i);
-  await expect(page.getByRole('heading', { name: /cut list|ready to build/i })).toHaveCount(0); // the cut list lives on the build page
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-
-  if (isMobile) {
-    // The Phone board: the model, the size panel, its corrections line, the buy panel, Check first, What's in the plan, then Dimensions.
-    const order = ['.model', 'app-plan-settings', '.corrections', '.buy', '.caution', '.includes', '.dimensions'];
-    const ys = (await Promise.all(order.map((s) => box(page, s)))).map((b) => b.y);
-    expect(ys).toEqual([...ys].sort((a, b) => a - b));
-  } else {
-    // Desktop: the buy panel sits beside the model, in the right column under the size panel.
-    const model = await box(page, '.model');
-    const buy = await box(page, '.buy');
-    expect(buy.x).toBeGreaterThanOrEqual(model.x + model.width);
-    expect(buy.y).toBeGreaterThan((await box(page, 'app-plan-settings')).y);
-  }
-
-  for (const target of ['.buy-button', '.owned-toggle', '.corrections a', '.buy a', '.more', '.stepper .step']) {
-    const heights = await page.locator(target).evaluateAll((els) => els.filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect().height));
-    expect(heights.length, target).toBeGreaterThan(0);
-    for (const h of heights) expect(h, target).toBeGreaterThanOrEqual(44);
-  }
-  await modelReady(page);
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-paid-plan.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Sample owned' }).click();
-  expect(await settings.getByRole('button').allTextContents()).toEqual(controls);
+test('ST03_AC1 checkout receives the displayed size and opens the returned address', async ({ page }) => {
+  await servePaidPlan(page);
+  const stripe = 'https://checkout.stripe.com/c/pay/cs_test_fixture';
+  await page.route(stripe, (route) => route.fulfill({ body: 'Hosted checkout fixture' }));
+  await page.route(planApi + '/checkout', async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ query: 'bays=5' });
+    await expect(buyButton(page)).toBeDisabled();
+    await expect(page.locator('.buy-message')).toHaveText('Opening checkout…');
+    await route.fulfill({ json: { url: stripe } });
+  });
+  await page.goto(planPath + '?bays=5');
+  await buyButton(page).click();
+  await expect(page).toHaveURL(stripe);
 });
 
-test('CR14_AC5 the buy button sends nothing and says Coming in a later release', async ({ page }) => {
-  await open(page);
-  const sent: string[] = [];
-  page.on('request', (r) => r.method() !== 'GET' && sent.push(`${r.method()} ${r.url()}`));
+test('ST03_AC2 claim waits, saves the key, opens the same size and starts the owned build', async ({ page }, info) => {
+  await servePaidPlan(page);
+  let attempts = 0;
+  await page.route('**/api/v1/purchases/claim', (route) => {
+    expect(route.request().postDataJSON()).toEqual({ sessionId });
+    attempts++;
+    if (attempts === 1) return route.fulfill({ status: 202 });
+    return route.fulfill({ json: { planId, orderNumber, deviceKey } });
+  });
+  await page.route('**/api/v1/me', (route) => {
+    expect(route.request().headers()['x-device-key']).toBe(deviceKey);
+    return route.fulfill({ json: { plans: [{ planId: 'another-plan', orderNumber: 'C1X-2' }, { planId, orderNumber }], builds: [] } });
+  });
 
-  await page.getByRole('button', { name: /^Buy the plan/ }).click();
-
-  await expect(page.locator('.buy-message')).toHaveText('Coming in a later release');
-  expect(sent).toEqual([]);
-});
-
-test('CR14_AC6 Sample owned shows the owned line and Start building, hides the buy panel and opens the size panel', async ({ page }, info) => {
-  await open(page);
-
-  await page.getByRole('button', { name: 'Sample owned' }).click();
-
-  await expect(page.locator('.buy')).toHaveText('You own this plan.');
-  await expect(page.locator('.buy-button')).toHaveCount(0);
-  await expect(page.locator('app-plan-settings .stepper').first()).toBeVisible();
+  await page.goto(planPath + '?bays=5&session_id=' + sessionId);
+  await expect(page.locator('.buy-message')).toHaveText('Confirming your payment…');
+  await expect(page).toHaveURL(/\/power-wall\?bays=5$/);
+  await expect(page.locator('.claim-note')).toHaveText("You own this plan. We've emailed your link too. Order " + orderNumber);
+  expect(attempts).toBe(2);
+  expect(await page.evaluate(() => localStorage.getItem('c1x-device'))).toBe(deviceKey);
+  await expect(buyButton(page)).toHaveCount(0);
   await expect(page.locator('.preview-note')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Start building →' }).first()).toBeAttached();
-  await expect(page.locator('.includes')).toHaveCount(0);
+  await expect(startBuilding(page)).toHaveAttribute('href', planPath + '/build?bays=5');
+  await expect(page.locator('app-shopping-list')).toBeVisible();
+
   await modelReady(page);
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-paid-plan-owned.png`, fullPage: true });
+  await page.screenshot({ path: info.outputPath('owned.png'), fullPage: true });
+  await page.reload();
+  await expect(page.locator('.owned-line')).toHaveText('You own this plan.');
+  await expect(startBuilding(page)).toHaveAttribute('href', planPath + '/build?bays=5');
+  await startBuilding(page).click();
+  await expect(page.getByText('Order ' + orderNumber, { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cut list', exact: true })).toBeVisible();
+  await modelReady(page);
+  await page.screenshot({ path: info.outputPath('build.png'), fullPage: true });
 });
 
-test('CR15_AC2 a paid preview resizes its model, dimensions, shopping list and URL', async ({ page, isMobile }, info) => {
-  await open(page);
-  await modelReady(page);
+test('ST03_AC2 claim polling ends after 30 seconds', async ({ page }) => {
+  await page.clock.install();
+  await servePaidPlan(page);
+  await page.route('**/api/v1/purchases/claim', (route) => route.fulfill({ status: 202 }));
+  await page.goto(planPath + '?bays=5&session_id=' + sessionId);
+  await expect(page.locator('.buy-message')).toHaveText('Confirming your payment…');
+  await page.clock.fastForward(30_000);
+  await expect(page.locator('.buy-message')).toHaveText("Your payment is still confirming. Your link is on its way by email.");
+  await expect(page).toHaveURL(/\/power-wall\?bays=5$/);
+});
+
+test('ST03_AC3 the stored key goes to every API request and stays out of page addresses', async ({ page }) => {
+  await servePaidPlan(page);
+  await page.addInitScript((key) => localStorage.setItem('c1x-device', key), deviceKey);
+  const requests = new Map<string, string | undefined>();
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith('/api/v1/')) requests.set(url.pathname, request.headers()['x-device-key']);
+    expect(url.href).not.toContain(deviceKey);
+  });
+  await page.goto(planPath + '?bays=5');
+  await expect(page.locator('.owned-line')).toHaveText('You own this plan.');
+  expect(requests).toEqual(new Map([
+    ['/api/v1/health', deviceKey], ['/api/v1/plans', deviceKey],
+    ['/api/v1/plans/' + planId, deviceKey], ['/api/v1/plans/' + planId + '/configure', deviceKey],
+  ]));
+  await expect(startBuilding(page)).toHaveAttribute('href', planPath + '/build?bays=5');
+});
+
+test('ST03_AC3 the claimed key also works when the browser blocks writing it', async ({ page }) => {
+  await servePaidPlan(page);
+  await page.addInitScript(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'c1x-device') throw new DOMException('Storage is blocked', 'SecurityError');
+      setItem.call(this, key, value);
+    };
+  });
+  await page.route('**/api/v1/purchases/claim', (route) =>
+    route.fulfill({ json: { planId, orderNumber, deviceKey } }),
+  );
+  await page.goto(planPath + '?session_id=' + sessionId);
+  await expect(page.locator('.claim-note')).toContainText(orderNumber);
+  await expect(startBuilding(page)).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('c1x-device'))).toBeNull();
+});
+
+test('ST03_AC4 a fresh device can resize the locked preview without a lock error', async ({ page, isMobile }, info) => {
+  await servePaidPlan(page);
+  await page.goto(planPath);
+  await expect(page.locator('.preview-note')).toHaveText('Buy the plan for the cut list and build steps at this size.');
   const step = page.getByRole('button', { name: 'Increase Bays' });
   if (isMobile) await step.tap();
   else await step.click();
-
-  await modelReady(page);
-  await expect(page.locator('.model .dimension').first()).toHaveText(wider.extent.widthText);
-  await expect(page.locator('.summary')).toContainText(wider.extent.widthText);
+  await expect(page.locator('.dimensions dt')).toHaveText(['Wide', 'Tall', 'Deep']);
   await expect(page.locator('.dimensions dd').first()).toHaveText(wider.extent.widthText);
+  await expect(page.locator('.model .dimension').first()).toHaveText(wider.extent.widthText);
   await expect(page.locator('app-shopping-list')).toContainText(wider.shopping.groups[0].lines[0].item);
-  await expect(page).toHaveURL(/\?bays=5$/);
+  await expect(page.locator('.model [role="alert"]')).toHaveCount(0);
+  await expect(startBuilding(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/power-wall\?bays=5$/);
   await page.reload();
   await expect(page.locator('#value-bays')).toHaveValue('5');
   await expect(page.locator('.dimensions dd').first()).toHaveText(wider.extent.widthText);
   await modelReady(page);
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-paid-plan-resized.png`, fullPage: true });
+  await page.screenshot({ path: info.outputPath('resized-preview.png'), fullPage: true });
 });
 
-test('CR15_AC3 CR14_AC4 the resized preview shows only overall dimensions and plays only two steps', async ({ page }) => {
-  await page.goto('/drafts/paid-plan?bays=5');
-  await expect(page.locator('.dimensions dt')).toHaveText(['Wide', 'Tall', 'Deep']);
-  await expect(page.locator('.dimensions svg .size text').first()).toBeAttached();
-  await expect(page.locator('.dimensions svg g:not(.size) text')).toHaveCount(0);
-  await expect(page.locator('.model .popup .type-dimension')).toHaveCount(0);
-  await expect(page.locator('.steps a')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /Start building/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /cut list|ready to build/i })).toHaveCount(0);
-  await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
-  const watch = page.getByRole('button', { name: 'Watch it build' });
-  await expect(watch).toBeVisible();
-
-  await watch.click();
-  await expect(page.locator('app-watch-build span')).toHaveText(/^Step 1 of 15: /);
-  await expect(page.locator('app-watch-build span')).toHaveText(/^Step 2 of 15: /, { timeout: 20_000 });
-  await expect(page.locator('app-watch-build span')).toHaveText('Buy the plan to see every step.', { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: 'Watch it build' })).toBeVisible();
-});
-
-test('CR14_AC6 production: the draft page is the 404 page', async ({ page }) => {
-  await page.route('**/api/v1/health', (route) =>
-    route.fulfill({ json: { status: 'ok', environment: 'Production', version: '0.5.0', commit: 'abc1234', builtAt: '2026-12-15T00:00:00Z' } }),
-  );
-  await page.goto('/drafts/paid-plan');
-
-  await expect(page.locator('h1')).toHaveText('Measured twice. Still not here.');
-  await expect(page.locator('.buy, .owned-toggle')).toHaveCount(0);
-});
-
-test('CR15_AC4 the free tote wall keeps its sizing and build controls', async ({ page }, info) => {
-  await page.goto('/tote-wall');
-  await expect(page.getByRole('button', { name: 'Increase Bays' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /More options/ }).first()).toBeVisible();
-  await expect(page.locator('.preview-note, .buy, .owned-toggle')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /Start building/ }).first()).toBeVisible();
-  await expect(page.locator('.dimensions svg .mark text').first()).toBeAttached();
+test('ST03_AC5 the buy panel shows current and full prices and the plan facts', async ({ page, isMobile }, info) => {
+  await servePaidPlan(page);
+  await page.goto(planPath);
+  await expect(buyButton(page)).toBeVisible();
+  await expect(page.locator('.buy .price')).toHaveText('$7.50');
+  await expect(page.locator('.buy del')).toHaveText('$15.00');
+  await expect(page.locator('.buy del')).toHaveCSS('text-decoration-line', 'line-through');
+  await expect(page.locator('.price-notes li')).toHaveText(paidDetail.priceNotes);
+  await expect(page.locator('.caution li')).toHaveText(paidDetail.caution.items);
+  await expect(page.locator('.includes li')).toContainText('build steps');
+  const resend = page.getByRole('link', { name: 'Get my plans back' });
+  await expect(resend).toHaveAttribute('href', '/resend');
+  await expect(page.locator('.buy [aria-label="Sample data"], .caution [aria-label="Sample data"], .includes [aria-label="Sample data"]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
+  for (const target of [buyButton(page), resend]) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  const buy = (await page.locator('.buy').boundingBox())!;
+  const model = (await page.locator('.model').boundingBox())!;
+  if (isMobile) {
+    expect(buy.y).toBeGreaterThan((await page.locator('app-plan-settings').boundingBox())!.y);
+    expect(buy.y).toBeLessThan((await page.locator('.dimensions').boundingBox())!.y);
+  } else {
+    expect(buy.x).toBeGreaterThanOrEqual(model.x + model.width);
+  }
   await modelReady(page);
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-free-plan.png`, fullPage: true });
+  await page.screenshot({ path: info.outputPath('buy-preview.png'), fullPage: true });
+});
+
+test('ST03_AC6 production shows the live paid plan without the draft route or toggle', async ({ page }, info) => {
+  await servePaidPlan(page);
+  await page.route('**/api/v1/health', (route) => route.fulfill({
+    json: { status: 'ok', environment: 'Production', version: '0.6.0', commit: 'abc1234', builtAt: '2026-12-15T00:00:00Z' },
+  }));
+  await page.goto(planPath);
+  await expect(buyButton(page)).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Sample owned' })).toHaveCount(0);
+  await page.goto('/drafts/paid-plan');
+  await expect(page.locator('h1')).toHaveText('Measured twice. Still not here.');
+  await expect(page.locator('.buy')).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('removed-draft.png') });
 });

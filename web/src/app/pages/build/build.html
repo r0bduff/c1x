@@ -31,6 +31,9 @@
           <span class="type-label kicker">{{ kicker() }}</span>
         }
         <h1 class="display display-lg">Build guide: {{ name() }}</h1>
+        @if (orderNumber(); as order) {
+          <p class="stamp type-dimension">Order {{ order }}</p>
+        }
         @if (stamp()) {
           <p class="stamp type-dimension">{{ stamp() }}</p>
         }

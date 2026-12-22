@@ -972,11 +972,15 @@ describe('PlanPage', () => {
     const paid: PlanDetail = { ...detail, ...pricing, priceNotes: ['Half off until the first build is done'] };
     const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, ...pricing } : p)) as PlanSummary[];
     const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
-    const buttons = () => texts('button');
-    const paidPage = async (extras: object = {}) => {
+    const paidPage = async (extras: Partial<PlanDetail> = {}) => {
       env.drafts = true;
       await open('/tote-wall', paidList);
-      answer('tote-wall', { ...paid, ...extras } as PlanDetail);
+      answer('tote-wall', {
+        ...paid,
+        caution: { title: 'Check first', items: ['A stud wall.'] },
+        includes: [{ figure: '9', text: 'parts' }],
+        ...extras,
+      }, { ...build, locked: !extras.owned });
     };
     const press = (label: string) => {
       [...el.querySelectorAll('button')].find((b) => clean(b) === label)!.click();
@@ -1005,9 +1009,9 @@ describe('PlanPage', () => {
       expect(buy.textContent).toContain(
         "Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.",
       );
-      const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Resend my link')!;
+      const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Get my plans back')!;
       expect(resend.getAttribute('href')).toBe('/resend');
-      expect(buy.textContent).toContain('Bought it already?');
+      expect(buy.textContent).toContain('Already bought?');
       expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done');
       expect(clean(el.querySelector('.kicker')!)).toBe('$7.50 · Garage and home');
       expect(clean(el.querySelector('.corrections a')!)).toBe('Corrections');
@@ -1016,7 +1020,7 @@ describe('PlanPage', () => {
       expect(clean(el.querySelector('.caution h2')!)).toBe('Check first');
     });
 
-    it('CR14_Req5 the plan detail sends price notes, a caution and includes: they replace the samples', async () => {
+    it('CR14_Req5 the plan detail sends price notes, a caution and includes: they are shown as supplied', async () => {
       await paidPage({
         priceNotes: ['Launch price'],
         caution: { title: 'Before you buy', items: ['A stud wall.'] },
@@ -1062,50 +1066,62 @@ describe('PlanPage', () => {
       expect(viewer()!.watchLimit()).toBe(2);
     });
 
-    it('CR14_AC4 before buying Watch it build plays two steps; after buying, all of them', async () => {
+    it('CR14_AC4 watch is limited to two steps before purchase', async () => {
       await paidPage();
       expect(viewer()!.watchLimit()).toBe(2);
+    });
 
-      press('Sample owned');
+    it('CR14_AC4 server ownership opens the plan and full watch sequence', async () => {
+      await paidPage({ owned: true });
       expect(viewer()!.watchLimit()).toBeNull();
-    });
-
-    it('CR14_AC5 the buy button sends nothing and says Coming in a later release', async () => {
-      await paidPage();
-
-      press('Buy the plan · $7.50');
-
-      expect(clean(el.querySelector('.buy-message')!)).toBe('Coming in a later release');
-      http.expectNone((r) => r.method !== 'GET' || /buy|checkout|stripe/i.test(r.url)); // afterEach verifies nothing else is out
-    });
-
-    it('CR14_AC6 UAT: Sample owned shows the owned line, drops the buy panel and opens the page; production has no switch', async () => {
-      await paidPage();
-      expect(el.querySelector('.owned-toggle')!.getAttribute('aria-pressed')).toBe('false');
-
-      press('Sample owned');
-
-      expect(el.querySelector('.owned-toggle')!.getAttribute('aria-pressed')).toBe('true');
       expect(clean(el.querySelector('.buy')!)).toBe('You own this plan.');
-      expect(el.querySelector('.buy-button')).toBeNull();
-      expect(el.querySelector('.includes')).toBeNull();
+      expect(el.querySelector('.buy-button, .includes, .preview-note, .owned-toggle')).toBeNull();
       expect(el.querySelector('app-plan-settings .stepper')).not.toBeNull();
-      expect(el.querySelector('app-plan-settings .preview-note')).toBeNull();
       expect(clean(el.querySelector('a.start')!)).toBe('Start building →');
       expect(el.querySelector('.steps a')).not.toBeNull();
-      expect(buttons()).not.toContain('Buy the plan · $7.50');
-
-      press('Sample owned'); // and back
-      expect(el.querySelector('.buy-button')).not.toBeNull();
     });
 
-    it('CR14_AC6 production: no switch, and a paid plan draws no buy panel (an action draft), corrections link or samples', async () => {
-      await open('/tote-wall', paidList);
-      answer('tote-wall', paid);
+    it('ST03_AC1 checkout failure leaves the plan in place with a retry message', async () => {
+      await paidPage();
+      press('Buy the plan · $7.50');
+      expect(el.querySelector<HTMLButtonElement>('.buy-button')!.disabled).toBe(true);
+      http.expectOne('/api/v1/plans/tote-wall/checkout').flush(null, { status: 502, statusText: 'Bad Gateway' });
+      harness.detectChanges();
+      expect(clean(el.querySelector('.buy-message')!)).toBe("Checkout didn't open. Try again.");
+      expect(el.querySelector<HTMLButtonElement>('.buy-button')!.disabled).toBe(false);
+    });
 
-      expect(el.querySelector('.owned-toggle')).toBeNull();
-      for (const selector of ['.buy', '.corrections', '.caution', '.includes']) expect(el.querySelector(selector), selector).toBeNull();
-      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview
+    it('ST03_AC1 a checkout conflict refreshes ownership and the design', async () => {
+      await paidPage();
+      press('Buy the plan · $7.50');
+      http.expectOne('/api/v1/plans/tote-wall/checkout').flush(null, { status: 409, statusText: 'Conflict' });
+      http.expectOne('/api/v1/plans/tote-wall').flush({ ...paid, owned: true });
+      const refresh = http.expectOne('/api/v1/plans/tote-wall/configure');
+      expect(refresh.request.body).toEqual({ inputs: build.inputs });
+      refresh.flush({ ...build, locked: false });
+      harness.detectChanges();
+      expect(el.querySelector('a.start')).not.toBeNull();
+      expect(el.querySelector('.buy-button')).toBeNull();
+    });
+
+    it('ST03_AC2 a missing claim removes its return ID and keeps the preview', async () => {
+      await open('/tote-wall?session_id=cs_missing', paidList);
+      answer('tote-wall', paid, { ...build, locked: true });
+      http.expectOne('/api/v1/purchases/claim').flush(null, { status: 404, statusText: 'Not Found' });
+      harness.detectChanges();
+      expect(TestBed.inject(Location).path()).toBe('/tote-wall');
+      expect(el.querySelector('.preview-note')).not.toBeNull();
+      expect(clean(el.querySelector('.buy-message')!)).toBe('');
+    });
+
+    it('ST03_AC5 ST03_AC6 production shows the live buy panel with no sample toggle or paid samples', async () => {
+      await open('/tote-wall', paidList);
+      answer('tote-wall', paid, { ...build, locked: true });
+
+      expect(clean(el.querySelector('.buy del')!)).toBe('$15.00');
+      expect(clean(el.querySelector('.buy .price')!)).toBe('$7.50');
+      expect(el.querySelector('.owned-toggle, .buy [role="note"], .corrections, .caution, .includes')).toBeNull();
+      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull();
       expect(el.querySelector('a.start, .steps a')).toBeNull();
     });
   });

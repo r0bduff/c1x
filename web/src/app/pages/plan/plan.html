@@ -2,6 +2,9 @@
   <app-not-found />
 } @else {
   <main class="page-wide plan">
+    @if (owned() && claimOrder(); as order) {
+      <p class="claim-note" role="status">You own this plan. We've emailed your link too. Order {{ order }}</p>
+    }
     <div class="top">
       <a class="back" routerLink="/plans">← See all plans</a>
       @if (showBuild()) {
@@ -14,9 +17,7 @@
         </nav>
       }
       <div class="actions">
-        @if (paid() && health.showDrafts()) {
-          <button type="button" class="btn btn-outline owned-toggle" [attr.aria-pressed]="owned()" (click)="owned.set(!owned())">Sample owned</button>
-        }
+
         <app-share-link [summary]="summaryText()" />
         @if (showBuild()) {
           <a class="btn btn-orange start start-top" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building →</a>
@@ -224,6 +225,7 @@
         @if (detail(); as plan) {
           <app-plan-settings
             class="settings card"
+            [attr.inert]="refreshing() ? '' : null"
             [plan]="plan"
             [values]="values()"
             [inputText]="inputText()"
@@ -244,44 +246,45 @@
             </p>
           }
           @if (owned()) {
-            <section class="buy card" aria-label="Your plan">
-              <p class="owned-line">You own this plan.</p>
-            </section>
-          } @else if (health.showDrafts()) {
+            @if (!claimOrder()) {
+              <section class="buy card" aria-label="Your plan">
+                <p class="owned-line">You own this plan.</p>
+              </section>
+            }
+          } @else {
             <section class="buy card" aria-labelledby="buy-h">
               <div class="buy-head">
                 <h2 id="buy-h" class="display">The plan</h2>
-                <span class="price type-dimension">{{ priceText() }}</span>
-              </div>
-              <app-draft-section [live]="priceNotes()" [sample]="sample ? priceNotesSample : null">
-                <ng-template let-notes>
-                  @if (notes.length) {
-                    <ul class="price-notes">
-                      @for (note of notes; track $index) {
-                        <li>{{ note }}</li>
-                      }
-                    </ul>
+                <div class="prices">
+                  @if (fullPrice()) {
+                    <del class="type-dimension" aria-label="Full price">{{ fullPrice() }}</del>
                   }
-                </ng-template>
-              </app-draft-section>
-              <button type="button" class="btn btn-orange buy-button" (click)="buyMessage.set('Coming in a later release')">Buy the plan · {{ priceText() }}</button>
-              <p class="buy-message" role="status">{{ buyMessage() }}</p>
-              <p class="fine">Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.</p>
-              <p class="fine">Bought it already? <a routerLink="/resend">Resend my link</a></p>
-            </section>
-          }
-          @if (detail()?.caution || health.showDrafts()) {
-            <section class="caution" aria-label="Check first">
-              <app-draft-section [live]="detail()?.caution ?? null" [sample]="cautionSample">
-                <ng-template let-box>
-                  <h2 class="display">{{ box.title }}</h2>
-                  <ul>
-                    @for (item of box.items; track $index) {
-                      <li>{{ item }}</li>
+                  <span class="price type-dimension">{{ priceText() }}</span>
+                </div>
+              </div>
+              @if (detail()?.priceNotes; as notes) {
+                @if (notes.length) {
+                  <ul class="price-notes">
+                    @for (note of notes; track $index) {
+                      <li>{{ note }}</li>
                     }
                   </ul>
-                </ng-template>
-              </app-draft-section>
+                }
+              }
+              <button type="button" class="btn btn-orange buy-button" [disabled]="!canBuy()" (click)="buy()">Buy the plan · {{ priceText() }}</button>
+              <p class="buy-message" role="status">{{ buyMessage() }}</p>
+              <p class="fine">Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.</p>
+              <p class="fine">Already bought? <a routerLink="/resend">Get my plans back</a></p>
+            </section>
+          }
+          @if (detail()?.caution; as box) {
+            <section class="caution" aria-label="Check first">
+              <h2 class="display">{{ box.title }}</h2>
+              <ul>
+                @for (item of box.items; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
             </section>
           }
         }
@@ -301,18 +304,14 @@
           }
         }
       </div>
-      @if (preview() && (includes() || health.showDrafts())) {
+      @if (preview() && detail()?.includes?.length) {
         <section class="includes" aria-labelledby="in-h">
           <h2 id="in-h" class="display">What's in the plan</h2>
-          <app-draft-section [live]="includes()" [sample]="includesSample">
-            <ng-template let-items>
-              <ul>
-                @for (item of items; track $index) {
-                  <li><span class="big type-dimension">{{ item.figure }}</span><span>{{ item.text }}</span></li>
-                }
-              </ul>
-            </ng-template>
-          </app-draft-section>
+          <ul>
+            @for (item of detail()?.includes; track $index) {
+              <li><span class="big type-dimension">{{ item.figure }}</span><span>{{ item.text }}</span></li>
+            }
+          </ul>
         </section>
       }
       @if (shopping(); as shop) {

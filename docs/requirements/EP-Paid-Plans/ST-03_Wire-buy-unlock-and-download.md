@@ -55,4 +55,8 @@ This change is complete when, on UAT in Stripe test mode, a visitor can press Bu
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- Paid plans use their regular plan addresses. The buy panel reads the catalog price, price notes, contents and caution. The build header looks up the order for the owned plan in /api/v1/me.
+- The shared device interceptor applies to same-site API requests and accepts keys returned by claim, confirm and save-build responses. It keeps a key in memory if storage is blocked.
+- Checkout uses the current design query. The return claim keeps the size, removes the session ID after the first reply, and retries pending claims every two seconds for up to 30 seconds. Checkout conflicts and successful claims reload the plan and design. Sizing waits for that reload so an older configure reply cannot restore the locked preview.
+- Phone and desktop Playwright tests in [paid-plan.spec.ts](../../../web/e2e/paid-plan.spec.ts) cover AC1 checkout and redirect, AC2 pending claim and persistent ownership, AC3 request headers and blocked storage, AC4 resizing the locked preview, AC5 live prices and facts, and AC6 the removed draft route and toggle. The plan unit tests also cover checkout failure, 409 refresh and a missing claim.
+- UAT still needs a Stripe test purchase with the power tool wall catalog entry and Mailpit. Browser tests use recorded plan data and test responses for checkout and claim. The /resend link is in place, with its production page tracked in ST-08.
