@@ -8,8 +8,9 @@ import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
+import { money } from '../../shopping/shopping-state';
 import { DraftSection } from '../../drafts/draft-section';
-import { CAUTION_SAMPLE, INCLUDES_SAMPLE, PAID_SAMPLE_PRICE, PRICE_NOTES_SAMPLE, type PaidPlanExtras } from '../../drafts/samples/paid-plan';
+import { CAUTION_SAMPLE, INCLUDES_SAMPLE, PAID_SAMPLE_PRICE_CENTS, PRICE_NOTES_SAMPLE } from '../../drafts/samples/paid-plan';
 import { PlanFigures } from '../../drawing/plan-figures';
 import { Length } from '../../length/length';
 import { ShareLink } from '../../share/share-link';
@@ -49,7 +50,7 @@ export class PlanPage {
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   protected readonly health = inject(HealthService);
-  private readonly sample = !!this.route.snapshot.data['paidSample'];
+  protected readonly sample = !!this.route.snapshot.data['paidSample'];
   // A new query (a link to the same plan, DF-005) starts the page afresh too; its own address updates skip the router.
   private readonly planId$ = this.sample
     ? // The draft page /drafts/paid-plan (CR-14): no paid plan is served yet, so it draws the first live plan as if it cost a sample price.
@@ -153,18 +154,25 @@ export class PlanPage {
   /** The sample page draws a free plan at a sample price, so its kicker shows that price. */
   protected readonly kicker = computed(() => {
     const c = this.card();
-    return kickerText(c && this.sample ? { ...c, access: 'paid', price: PAID_SAMPLE_PRICE } : c);
+    return kickerText(c && this.sample ? { ...c, access: 'paid', priceNowCents: PAID_SAMPLE_PRICE_CENTS } : c);
   });
-  /** The price from the plan's description (whole dollars today; the sample page gives its own); a plan with none is free (CR-14 req 1). */
-  protected readonly price = computed(() => (this.sample ? PAID_SAMPLE_PRICE : (this.detail()?.price ?? this.card()?.price ?? 0)));
-  protected readonly paid = computed(() => this.price() > 0);
+  protected readonly priceNowCents = computed(() =>
+    this.sample ? PAID_SAMPLE_PRICE_CENTS : (this.detail()?.priceNowCents ?? this.card()?.priceNowCents),
+  );
+  protected readonly paid = computed(() => this.priceNowCents() != null);
   /** UAT's "Sample owned" switch: the only way to see the after-buying page until 0.7.0 knows who owns what (req 9). */
   protected readonly owned = signal(false);
   /** A paid plan the visitor hasn't bought: common sizes only, two steps of Watch it build, no Build link (req 3, 4). */
   protected readonly preview = computed(() => this.paid() && !this.owned());
-  protected readonly priceText = computed(() => `$${this.price().toFixed(2)}`);
-  /** The fields the money epic adds to the plan's description (CR-14 reqs 5-7), until the generated client has them. */
-  protected readonly extras = computed(() => this.detail() as (PlanDetail & PaidPlanExtras) | null);
+  protected readonly priceText = computed(() => {
+    const cents = this.priceNowCents();
+    return cents == null ? '' : money(cents);
+  });
+  protected readonly priceNotes = computed(() => this.sample ? null : this.detail()?.priceNotes);
+  protected readonly includes = computed(() => {
+    const items = this.detail()?.includes;
+    return items?.length ? items : null;
+  });
   protected readonly priceNotesSample = PRICE_NOTES_SAMPLE;
   protected readonly cautionSample = CAUTION_SAMPLE;
   protected readonly includesSample = INCLUDES_SAMPLE;

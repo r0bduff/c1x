@@ -14,7 +14,7 @@ import { PlanCards } from './plan-cards';
 
 const build = defaultJson as unknown as ConfigureResponse; // TW-GC-01, the default build
 const live = (plansJson as unknown as PlanSummary[])[0];
-const paid: PlanSummary = { ...live, id: 'paid-plan', name: 'Paid plan', access: 'paid', price: 10 };
+const paid: PlanSummary = { ...live, id: 'paid-plan', name: 'Paid plan', access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' };
 const down = { status: 502, statusText: 'Bad Gateway' };
 const configureUrl = `/api/v1/plans/${live.id}/configure`;
 
@@ -100,7 +100,7 @@ describe('Plan cards', () => {
     http.expectOne('/api/v1/plans/paid-plan/configure').flush(build);
     const card = el.querySelector('li')!;
 
-    expect(card.querySelector('.pill')!.textContent).toBe('$10');
+    expect(card.querySelector('.pill')!.textContent).toBe('$7.50');
     expect(card.querySelector('.pill')!.classList).not.toContain('pill-free');
     expect(card.querySelector('.look')!.textContent).toContain('See the plan');
   });

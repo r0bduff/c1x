@@ -11,11 +11,12 @@ public sealed class TestWallHungPlan : IPlanGenerator
 {
     public const string Id = "test-wall-hung";
 
-    public PlanIdentity Identity { get; } = new()
+    public PlanIdentity Identity { get; init; } = new()
     {
         Id = Id, Version = 1, Name = "Test wall-hung plan", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+        Access = PlanAccess.Free, Build = PlanBuild.BuiltAndTested, Category = "Test", Summary = "Test plan.", Position = 1,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day", WallHung = true,
+        Caution = new("Check first", ["Check that the build spans at least two studs."]),
     };
 
     public InputSchema Schema { get; } = new(
