@@ -335,8 +335,8 @@ export class PartsViewer {
       // An eager viewer draws at once: a page that prints its stills can't wait for them to scroll into view.
       if (this.eager()) this.near.set(true);
       const nearScreen = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return;
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return; // several changes can arrive at once
           nearScreen.disconnect();
           this.near.set(true);
         },

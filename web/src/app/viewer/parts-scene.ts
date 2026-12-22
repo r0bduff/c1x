@@ -464,8 +464,8 @@ export function createPartsScene(
   let phase = 0; // the hero's sway: advances only while it is moving, so it resumes where it left off
   let follow: HTMLElement | null = null;
   const intersectionObserver = new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting;
+    (entries) => {
+      visible = entries.at(-1)!.isIntersecting; // a busy page gets several changes at once: the last is now
       if (!visible) endWatch(); // off screen: nobody is watching
     },
   );

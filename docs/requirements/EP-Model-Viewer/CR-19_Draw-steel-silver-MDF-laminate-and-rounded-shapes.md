@@ -88,3 +88,5 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 - AC3: `CR19_AC3 …`. AC4: `CR19_AC4 …` ×2 (step player; Watch it build). AC5: `CR19_AC5 …`. AC6: `CR19_AC6 …` ×2 (3D colours; flat drawing).
 - AC7: `CR19_AC7 …` in `web/e2e/cr19-tools.spec.ts`, phone and desktop, snapshots committed.
 - AC8: the existing tote wall screenshot tests, unchanged.
+
+**Sent back from review (CI):** the phone snapshot showed the default view because the viewer had stopped drawing. Its on-screen check read only the first of several reports delivered at once, so a stale "off screen" could stick. Fixed in `parts-scene.ts` and `parts-viewer.ts`; `CR19 the model keeps drawing …` in `web/e2e/cr19-tools.spec.ts` fails without the fix.
