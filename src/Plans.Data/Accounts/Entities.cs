@@ -61,12 +61,14 @@ public sealed class Link
     public required long PersonId { get; set; }
 
     public long? PurchaseId { get; set; }
+    public string? BuildId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? RevokedAt { get; set; }
 
     public int WrongTries { get; set; }
+    public DateTimeOffset[] WrongAttemptTimes { get; set; } = [];
 
     public DateTimeOffset? LockedUntil { get; set; }
 }

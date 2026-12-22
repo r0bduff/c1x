@@ -64,6 +64,38 @@
         }
       }
     },
+    "/api/v1/plans-back": {
+      "post": {
+        "tags": [
+          "PlansBack"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlansBackRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlansBackRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlansBackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    },
     "/api/v1/plans": {
       "get": {
         "tags": [
@@ -206,6 +238,122 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unlock/confirm": {
+      "post": {
+        "tags": [
+          "Unlock"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockConfirmRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockConfirmRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockLockoutDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockConfirmDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unlock/check": {
+      "post": {
+        "tags": [
+          "Unlock"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockCheckRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockCheckRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockLockoutDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockCheckDto"
                 }
               }
             }
@@ -388,6 +536,33 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "BuildProgressDto": {
+        "required": [
+          "have",
+          "done",
+          "last"
+        ],
+        "type": "object",
+        "properties": {
+          "have": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "last": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -1635,9 +1810,43 @@
         ],
         "type": "string"
       },
+      "MeBuildDto": {
+        "required": [
+          "buildId",
+          "planId",
+          "version",
+          "query",
+          "progress",
+          "updated"
+        ],
+        "type": "object",
+        "properties": {
+          "buildId": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "query": {
+            "type": "string"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/BuildProgressDto"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "MeDto": {
         "required": [
-          "plans"
+          "plans",
+          "builds"
         ],
         "type": "object",
         "properties": {
@@ -1645,6 +1854,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MePlanDto"
+            }
+          },
+          "builds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeBuildDto"
             }
           }
         }
@@ -2155,6 +2370,17 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "PlansBackRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -3016,6 +3242,73 @@
           }
         }
       },
+      "UnlockCheckDto": {
+        "required": [
+          "joined"
+        ],
+        "type": "object",
+        "properties": {
+          "joined": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UnlockCheckRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "UnlockConfirmDto": {
+        "type": "object",
+        "properties": {
+          "matched": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "deviceKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "UnlockConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "UnlockLockoutDto": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
       "ValidationMessageDto": {
         "required": [
           "severity",
@@ -3173,7 +3466,13 @@
       "name": "Me"
     },
     {
+      "name": "PlansBack"
+    },
+    {
       "name": "Plans"
+    },
+    {
+      "name": "Unlock"
     }
   ]
 }

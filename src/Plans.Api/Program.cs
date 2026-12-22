@@ -30,7 +30,6 @@ builder.Services.AddPlansData(describingApi
 
 // The plans, their catalog and the configure pipeline (ST-08).
 builder.Services.AddPlans();
-builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddHostedService(services => services.GetRequiredService<EmailSender>());
 
@@ -70,7 +69,7 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(AppEnvironm
 // where you use `ng serve` instead).
 app.UseStaticFiles();
 
-// Only endpoints that opt in (configure) are limited.
+// Only endpoints that opt in are limited.
 app.UseRateLimiter();
 
 app.MapControllers();

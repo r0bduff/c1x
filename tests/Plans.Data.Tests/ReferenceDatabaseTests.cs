@@ -268,8 +268,22 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("bytea NOT NULL", columns[("links", "token_hash")]);
         Assert.Equal("bigint NULL", columns[("links", "purchase_id")]);
 
-        // tote 16+3, stock 9, lengths 2+5, hardware 7, people 3, devices 5, purchases 10, links 8; nothing else
-        Assert.Equal(16 + 3 + 9 + 2 + 5 + 7 + 3 + 5 + 10 + 8, columns.Count);
+        // EP-Paid-Plans/ST-07's saved builds and link attempt history.
+        Assert.Equal("character varying(8) NULL", columns[("links", "build_id")]);
+        Assert.Equal("timestamp with time zone[] NOT NULL", columns[("links", "wrong_attempt_times")]);
+        Assert.Equal("character varying(8) NOT NULL", columns[("builds", "id")]);
+        Assert.Equal("bigint NOT NULL", columns[("builds", "person_id")]);
+        Assert.Equal("bigint NULL", columns[("builds", "device_id")]);
+        Assert.Equal("text NOT NULL", columns[("builds", "plan_id")]);
+        Assert.Equal("integer NOT NULL", columns[("builds", "version")]);
+        Assert.Equal("text NOT NULL", columns[("builds", "query")]);
+        Assert.Equal("bytea NOT NULL", columns[("builds", "query_hash")]);
+        Assert.Equal("jsonb NOT NULL", columns[("builds", "progress")]);
+        Assert.Equal("timestamp with time zone NOT NULL", columns[("builds", "created_at")]);
+        Assert.Equal("timestamp with time zone NOT NULL", columns[("builds", "updated_at")]);
+
+        // tote 19, stock 9, lengths 7, hardware 7, people 3, devices 5, purchases 10, links 10, builds 10
+        Assert.Equal(19 + 9 + 7 + 7 + 3 + 5 + 10 + 10 + 10, columns.Count);
     }
 
     [DockerFact]

@@ -136,7 +136,7 @@ public class OpenApiTests
         var document = await Document();
         var paths = document.GetProperty("paths");
 
-        foreach (var (path, verb) in new[] { ("/api/v1/plans/{id}", "get"), ("/api/v1/plans/{id}/configure", "post"), ("/api/v1/me", "get") })
+        foreach (var (path, verb) in new[] { ("/api/v1/plans/{id}", "get"), ("/api/v1/plans/{id}/configure", "post"), ("/api/v1/me", "get"), ("/api/v1/unlock/confirm", "post"), ("/api/v1/unlock/check", "post") })
             Assert.Contains(paths.GetProperty(path).GetProperty(verb).Items("parameters"),
                 p => p.Str("name") == "X-Device-Key" && p.Str("in") == "header");
         foreach (var (schema, property) in new[] { ("ConfigureResponseDto", "locked"), ("ConfigureResponseDto", "boardLayout"), ("PlanDetailDto", "owned") })
