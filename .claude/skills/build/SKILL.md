@@ -124,7 +124,10 @@ The card's ACs and the code it changed, nothing wider. The full click-through ha
 - Front-end stories: Playwright tests at phone (375×812, touch) and desktop (1280×800) for the
   screens this card changes, and screenshots of those screens at both sizes for the PR.
 - `run-checks` (`bash .claude/scripts/checks.sh`) already skips checks whose paths the branch didn't
-  touch. Its receipt block goes into the PR as is.
+  touch, and runs only the browser tests the change can affect (RP-D26). Its receipt block goes into the PR as is.
+- **Never run the whole browser suite** (`npm run e2e`, or `playwright test` with no file). While you work, run the
+  one file you're on: `cd web && npx playwright test <file>`. A new page, folder or test file gets its line in
+  `web/e2e/affected.mjs`.
 
 ### 7. Implementation notes
 

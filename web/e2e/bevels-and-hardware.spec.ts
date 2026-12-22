@@ -1,5 +1,5 @@
 import { expect, savedAs, test } from './fixtures';
-import { settled } from './helpers';
+import { DRAW_LIMIT, settled } from './helpers';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 
@@ -17,7 +17,7 @@ test('CR18_AC6 CR18_AC7 the test plan draws in 3 seconds with glazing, hardware 
   const canvas = page.locator('section.model canvas');
   await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toHaveAttribute('data-ready', '');
-  expect(Date.now() - start).toBeLessThan(3000);
+  expect(Date.now() - start).toBeLessThan(DRAW_LIMIT);
 
   await page.addStyleTag({ content: 'app-env-banner { position: static !important; }' });
   await page.screenshot({ path: info.outputPath('plan-view.png') });
