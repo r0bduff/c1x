@@ -1,18 +1,60 @@
 # EP-Power-Wall decisions (physical design)
 
 Sources:
-- **Concept model:** `c1x-research/concept-models/src/models/power-wall.js` (2026-12-15), the reference for this generator (release plan, item 29). Cited as "concept" with the code it comes from.
+- **Concept model:** `prototypes/power-wall-model/power-wall.js`, draft 2 (2026-12-17, tightened 2026-12-22), the reference for this generator. Cited as "concept" with the code it comes from. Draft 1 (2026-12-15) is superseded.
+- **Robert's review of draft 1 (2026-12-17):** his reference photos and words in the power wall task thread.
 - **Prototype:** `prototypes/cordless-tool-model/` (README and `generator.js`), approved by Robert 2026-12-06. Cited as "prototype".
 - **Writing guide:** C1X plan writing guide v1.1 (2026-12-14). Cited by section.
 - **Contracts:** the 0.6 engine changes this plan relies on (draft card set, 2026-12-15), named EP-Plan-Engine CR-29, CR-30, CR-32, EP-Builds-and-Guide ST-06.
 - **Dev review:** the 0.6.0 requirements review against the code (2026-12-16), section C (power wall), shared by Robert.
 - **Robert:** his decisions, dated.
 
-Status: **Decided** (Robert agreed or approved it in the prototype), **From the concept** (in the concept model, not yet reviewed by Robert), **Claude's call** (filled in here, open to Robert), **Superseded** (replaced by a later row, kept for the record). Every question was settled by 2026-12-16 (PW-D26, PW-D28 to PW-D34); none is open.
+Status: **Decided** (Robert agreed or approved it in the prototype), **From the concept** (in the concept model, not yet reviewed by Robert), **Claude's call** (filled in here, open to Robert), **Superseded** (replaced by a later row, kept for the record). Draft 2 (PW-D35 onward) replaces the draft 1 shape; the draft 1 rows are kept below for the record, and the ones that still hold are listed in PW-D49. One question is open: PW-D45.
 
 All lengths in inches. Coordinates per CLAUDE.md: Y up, floor at Y 0, X runs right along the wall from the rack's left end, Z points out from the wall face (Z 0) into the room.
 
-## Symbols
+## Symbols (draft 2)
+
+| Symbol | Meaning | Value or source |
+|---|---|---|
+| `t` | panel thickness | the `plywood-3-4` stock's real thickness (PW-D5) |
+| `S` | tools (input `slots`) | input |
+| `P` | slot spacing, centre to centre (input `slotPitch`) | input |
+| `D` | depth (input `depth`) | input |
+| `C` | tool height (input `toolHeight`) | input |
+| `G` | charger gap (input `chargerGap`) | input |
+| `pL`, `pW`, `pH` | battery pack length (front to back), width, height | the kit (PW-D8) |
+| `sn`, `cs` | the charger shelf's slope, 1 in 4: `sn = 1/√17`, `cs = 4/√17` | PW-D37 |
+| `lip` | charger lip height (a 1x2 on edge) | 1 1/2 |
+| `rise` | side rise above the top shelf | 3 |
+| `cw` | cleat and spacer width | 3 1/2 |
+| `y0` | underside of the slotted bottom, above the floor | 50 |
+| `⌊x⌋`, `⌈x⌉` | `x` rounded down, or up, to the 1/16 | PW-D28 |
+
+## Draft 2 decisions
+
+| ID | Decision | Why | Source | Status |
+|---|---|---|---|---|
+| PW-D35 | **The draft 2 shape.** A wall-hung plywood box on a French cleat. Tools hang through open slots in the slotted bottom, with no dividers. Above them a charger shelf leans toward you with a lip along its front; chargers and spare packs share it, so there is no lower shelf. A top shelf above holds bit cases. Plain rectangular sides, a 1 1/2 cord hole in the left side, and a backer between the sides. | Robert, 2026-12-17: "it helps when the battery storage rack can sit at an angle facing you. Makes getting the batter in and out of the dumb chargers easier. Also no one wants a seperate shelf below for batteries". Clipped corners did nothing and cost an angled cut (cut review, 2026-12-17). | Robert's review; concept draft 2 | Decided |
+| PW-D36 | **Fixed sizes, not inputs:** slot 1 1/2 wide with a round end of the same diameter, 4 deep from the front edge; lip a 1x2 (3/4 × 1 1/2) on edge; side rise 3; cord hole 1 1/2, centred 2 1/4 from the back edge and 1 3/4 above the charger shelf at the back; cleat and spacer width `cw` 3 1/2; rack cleat top 1/2 below the top of the sides; `y0` 50. | Robert: "The base where the batter connects and slides in is 2 1/2 inches wide but the handles are 1 1/4 inches wide", so a 1 1/2 slot takes any handle and the foot rests on the rails. A bought 1x2 lip avoids ripping a 1 1/2 plywood strip, the riskiest cut for a beginner. | Robert's review; concept constants | Decided (slot); Claude's call (the rest) |
+| PW-D37 | **The charger shelf turns down toward you at a slope of 1 in 4** (about 14 degrees) about its own length axis, at its back bottom edge: a fixed turn (EP-Plan-Engine CR-36, run 4, rise 1), never a hinge. The lip turns with it. | Robert asked for the shelf to face you; the draft showed 15 degrees. A 1 in 4 slope is the engine's own run-and-rise turn and gives the builder marks to measure, with no angle to set. | Robert's review; CR-36; 0.6 card review (fixed turn, not a hinge) | Claude's call |
+| PW-D38 | **Formulas.** `W = S·P + 2t` (overall width; the cleats and spacer are `⌊W⌋` long). `iw = S·P` (bottom, shelves, backer, lip). Bottom and top shelf depth `⌊D − t⌋`. Charger shelf length down its slope `s = ⌊(D − t − (t + lip)·sn) / cs⌋`, so its front and the lip stay inside the sides. Charger shelf back bottom edge `ybk = y0 + ⌈t + C + s·sn⌉`. Top shelf underside `yt = ybk + ⌈t·cs + G⌉`. Cord hole centre `ybk + ⌈t·cs⌉ + 1 3/4`. Sides and backer `H = ⌊yt − y0 + t + rise⌋`; rack top `top = y0 + H`. Rack cleat top `top − 1/2`; wall cleat bottom `top − 1/2 − 2·cw + t`. Everything the builder measures (shelf heights, the cord hole, the cleat) lands on the 1/16 grid; only the turned shelf's own bounding box does not. | One place for every number, so validation, parts and captions never disagree. | Concept `plan()` | From the concept |
+| PW-D39 | **Inputs and ranges:** `slots` 2 to 12 (default 6); `slotPitch` 4 to 8 by 1/4 (4 1/2); `depth` 9 1/2 to 14 by 1/4 (10); `toolHeight` 5 to 9 by 1/4 (6), the clear height from the top of the bottom to the charger shelf's low front edge; `chargerGap` 5 to 12 by 1/4 (6 1/2), the least clear height from the charger shelf to the top shelf; `kit` (red, yellow, teal; red); `chargers` 1 to 3 (2). Plus the shared wall inputs (PW-D10). | Below 9 1/2 deep the chargers and power strip collide on the shelf: the concept's checker ran 792 sizes across these ranges with no collision from 9 1/2 up. A 4 in spacing is the narrowest that clears a 2 1/2 battery foot with room for a hand. | Concept QA (2026-12-22) | Claude's call |
+| PW-D40 | **Validation, in this order:** 1. `PANEL_TOO_LONG` error, key `slots`, when `W` is longer than the sheet's length. 2. `STUDS_TOO_FEW` error, key `firstStud` (PW-D10). 3. `WIDTH_EXCEEDED` warning, key `freeWall` (CR-32). 4. `CHARGER_ROOM_TIGHT` warning, key `chargerGap`, when less than 1 1/2 is left between a seated pack's highest point and the top shelf (PW-D41). 5. `CHARGERS_REDUCED` warning, key `chargers`, when fewer chargers fit than asked. Draft 1's `HEAD_ROOM_TIGHT` is gone with the lower shelf. | Every message that applies, errors first (PE-D14). | Concept `plan()` | From the concept |
+| PW-D41 | **Chargers and spare packs.** Chargers that fit: `n = min(chargers, max(1, ⌊iw / 7 1/2⌋))`, from the left end, 1/2 apart, front against the lip. A charger stand-in is 4 wide × 2 1/4 tall × 5 1/2 long, a pack seated on it upside down. Room over a seated pack: with `back = s − t − 1/4 − 5 1/2 + 0.2`, the stack's top is `ybk + (t + 2 1/4 + pH)·cs − back·sn` and the room is `yt` minus that. Spare packs: `⌊(iw − 4n − (n + 1)/2) / (pW + 1/2)⌋`, standing on the shelf after the chargers, 1/2 apart, against the lip. | Spare packs share the charger shelf (PW-D35). | Concept charger and pack code | From the concept |
+| PW-D42 | **Parts and letters in the order first cut**, skipping I and O: A slotted bottom (BT-01), B top shelf (SH-01), C backer (BK-01), D left side (SD-01), E right side (SD-02), F charger shelf (CS-01), G cleat (CL-01, two), H bottom spacer (SP-01), J charger lip (LP-01, stock `1x2`). The top shelf and charger shelf are different sizes now, so they no longer share a part number. | Builders see letters, never codes (Robert, 2026-12-14). | Concept `plan()` cut rows | From the concept |
+| PW-D43 | **Gear, shown never cut (role `reference`):** drills and impact drivers stand upright on their heads in the slots, chuck toward the wall; multi-tools and grinders hang by the battery foot, about a foot below the rack; tools take turns drill, impact, multi-tool, grinder from the left. Chargers with a pack seated, spare packs, a power strip on the backer behind the charger shelf and two bit cases on the top shelf. Charcoal bodies with C1X orange accents; bit cases have clear lids, an orange base and a black latch. The back end copies the concept's `tool()`, `charger()`, `pack()` and gear boxes; the golden cases count the objects, not each box. | Robert, 2026-12-17: "Drills can be upright"; "Accent is always c1x orange"; bit cases "are clear now". The clear lid needs the shared see-through look, which the 0.6 card review lists (only glazing is see-through today). | Robert's review; concept gear code | Decided (look); From the concept (sizes) |
+| PW-D44 | **Steps: 17 in six phases**, one action each: Prepare (2), Cut (3), Shape (2), Box (5), Cleats (3), Hang (2). The slots and the side marks are drawn on their own steps (6 and 7), on the part alone. One anchoring step, the wall cleat (step 15); draft 1's second, the lower shelf's back strip, is gone with the shelf. | Writing guide §1 (one step, one new thing); the cut review (2026-12-17): marks drawn on the part, not described. | Concept `steps()` | From the concept |
+| PW-D45 | **Open: how the plywood is broken down (steps 3 to 5).** The draft crosscuts the sheet across its 4 ft width into strips, then cuts each strip to length, which is easier with a circular saw. The engine's sheet layout (EP-Cut-Optimizer ST-02), which the build guide's sheet drawing shows (EP-Builds-and-Guide ST-11), rips 8 ft strips first. The steps' words must match the drawing, so either the steps follow the engine or the engine gains a crosscut-first layout. ST-02 leaves steps 3 to 5 open until Robert decides. | Robert asked for cutting directions he can follow; the two layouts give different strips. | Robert, 2026-12-17 ("There is NO direction for how to cut part A"); EP-Cut-Optimizer ST-02 Req 1 | Open, Robert |
+| PW-D46 | **Fasteners.** Glue on every joint. #8 × 1 5/8 wood screws into panel edges, `n(L) = max(2, ⌈L / 6⌉ + 1)` per joint: step 8, 2 at `⌊D − t⌋`; step 9, 2 at `s`; step 10, 1 at `iw` (up through the charger shelf into the lip); step 11, 2 at `⌊D − t⌋`; step 12, 2 at `H` and 3 at `iw`. #8 × 1 1/4 where two layers meet face to face: steps 13 and 14, `n(iw)` each into the backer. Stud screws in step 15 (PW-D27). | As draft 1 (PW-D31), with the joints of draft 2. | Concept `plan()` `per` | From the concept |
+| PW-D47 | **Explode offsets and step views from the concept:** default view (0.55, 0.32, 1); the cleat steps (13 to 15) view the back at (0.8, 0.45, −0.75); step 6 looks down at the bottom (0.12, 1, 0.75) and step 7 at the sides from the front left (−0.95, 0.4, 0.75). | Plans set these by hand from their concept model. | Concept `explode`, step `view` | From the concept |
+| PW-D48 | **Golden cases computed from the concept** by its golden script, at 23/32. The room over a seated pack depends on the slope and is held to 1e-6 in; every other value is exact. Sheet counts follow EP-Cut-Optimizer ST-02's layout. | One source for the model and the numbers. | Concept golden script (shared folder `c1x-research/power-wall-draft/qa/golden-power-wall.mjs`) | Claude's call |
+| PW-D49 | **Draft 1 decisions that still hold:** PW-D2 (rack `t` off the wall), PW-D5 (`t` from the stock), PW-D8 (the three kits), PW-D10 (studs), PW-D20 (no load limit), PW-D22 (sample step, now step 12 "Glue in the backer"), PW-D23 (identity; card summary per PW-D50), PW-D27 (stud screws, one anchoring step now), PW-D28 (1/16 grid), PW-D29 (yellow pack estimate; its lower shelf reasoning is gone), PW-D32 (both cleats one part number), PW-D34 (finished outlines are a plan test). Every other draft 1 row is superseded by draft 2. | Keep what still holds; one list instead of editing each old row. | This file | Claude's call |
+| PW-D50 | **Card summary:** "Tools hang through slots in the bottom, with chargers and spare packs on a shelf that tilts toward you." It replaces PW-D26's draft 1 wording (which named a lower shelf). | The old summary describes a shelf that no longer exists. | Concept `blurb` | Claude's call |
+
+## Draft 1 (superseded 2026-12-22, kept for the record)
+
+### Draft 1 symbols
 
 | Symbol | Meaning | Value or source |
 |---|---|---|
@@ -28,7 +70,7 @@ All lengths in inches. Coordinates per CLAUDE.md: Y up, floor at Y 0, X runs rig
 | `cw` | cleat and spacer width | 3.5 |
 | `y0` | underside of the slotted bottom, above the floor | 50 |
 
-## Structure
+### Draft 1 decisions
 
 | ID | Decision | Why | Source | Status |
 |---|---|---|---|---|
