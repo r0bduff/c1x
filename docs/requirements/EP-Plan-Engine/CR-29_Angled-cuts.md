@@ -102,7 +102,7 @@ Built on `story/EP-Plan-Engine/CR-29`.
 - **A clip sharing a corner with a bevel** (Req 3) passes only when its distance across the beveled edge is no more than the width the bevel leaves. So a full-width miter at that corner is refused. This is the strict reading; no launch plan needs both on one corner.
 - **Two bevels on opposite edges with long points on the same face** narrow that other face twice, so the 1/8 in check adds them.
 - **The 1/2 degree limit** is `tan 0.5°` to 6 places (0.008727), the same value `FromDegrees(0.5)` gives, so no degrees are used in the check.
-- **60 degrees** is compared on the rounded angle, so `FromDegrees(60)` is still a miter.
+- **60 degrees** is compared using the six-place slope before display rounding, so `FromDegrees(60)` is still a miter.
 - **Part numbers** compare cuts in each part's own (u, v) face, as before this change. Two equal blanks laid with their length along different face axes are not turned into one another first.
 
 **AC → test** (`AngledCutsTests` in Core, `AngledCutsApiTests` in Api)

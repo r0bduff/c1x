@@ -51,7 +51,7 @@ public static class CutNotes
             {
                 others.Add($"Clip one corner: {Inches(clip.DU)} by {Inches(clip.DV)}");
             }
-            else if (Degrees(along, across) > 60)
+            else if (along > across * 1.732051m) // tan(60°) at the six-place precision of Slope.FromDegrees
             {
                 others.Add($"Mark and cut one end: {Inches(along)} along, {Inches(across)} across");
             }

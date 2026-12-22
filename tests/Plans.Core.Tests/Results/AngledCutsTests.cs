@@ -213,6 +213,9 @@ public class AngledCutsTests
         // 60 is still on the miter saw, although its 6-place tangent is a hair over.
         var sixty = Board(1.5m, 3.5m, 48m, Clip.EndCut(ClipCorner.UMaxVMax, Slope.FromDegrees(60m), 3.5m, Flat));
         Assert.StartsWith("Miter one end at 60°", CutNotes.For(sixty));
+
+        var over = Board(1.5m, 3.5m, 48m, Clip.EndCut(ClipCorner.UMaxVMax, Slope.FromDegrees(60.01m), 3.5m, Flat));
+        Assert.StartsWith("Mark and cut one end", CutNotes.For(over));
     }
 
     [Fact]
