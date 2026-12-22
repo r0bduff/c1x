@@ -110,12 +110,14 @@ describe('PlanPage', () => {
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    // Outside the settings (ST-02): Share link (ST-06), its panel's Close and Copy link, then the tote pop-up's Close: no Save design
+    // Outside the settings (ST-02): Share link (ST-06), its panel's Close and Copy link, then the hidden pop-up Close of the
+    // model and of How it goes together's viewer: no Save design
     // (CR-09), no 3D / Front / Side (PP-D10)
     expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual([
       'Share link',
       '×',
       'Copy link',
+      '×',
       '×',
       'Home Depot', // the shopping list's store switch (CR-12)
       "Lowe's",
@@ -663,7 +665,7 @@ describe('PlanPage', () => {
       expect(clean(cell('time')!.querySelector('.value')!)).toBe(detail.time);
       expect(clean(cell('skill')!.querySelector('.value')!)).toBe(detail.skillText);
       expect(clean(cell('holds')!.querySelector('.value')!)).toBe('20 Totes');
-      expect(el.querySelector('.glance [role="note"], .exploded')).toBeNull();
+      expect(el.querySelector('.glance [role="note"]')).toBeNull();
     });
 
     it('CR27_AC2 Holds uses the summary values marked by the plan', async () => {
@@ -824,8 +826,8 @@ describe('PlanPage', () => {
           const cells = [...lines[j].children];
           expect(clean(cells[0])).toBe(String(l.quantity));
           expect(clean(cells[1])).toBe(l.use ? l.item + l.use : l.item); // two block lines, so no space between them in the text
-          expect((cells[2].querySelector('input') as HTMLInputElement).value).toBe((l.priceEach / 100).toFixed(2));
-          expect(clean(cells[3])).toBe(inCents(l.quantity * l.priceEach));
+          expect((cells[2].querySelector('input') as HTMLInputElement).value).toBe((l.priceEach! / 100).toFixed(2));
+          expect(clean(cells[3])).toBe(inCents(l.quantity * l.priceEach!));
           const link = cells[4].querySelector('a')!;
           expect(link.getAttribute('href')).toBe(l.links.find((k) => k.store === 'home-depot')?.url ?? l.links[0].url);
           expect(link.getAttribute('target')).toBe('_blank');
@@ -862,7 +864,7 @@ describe('PlanPage', () => {
       price(priceBox(first.item), '0');
 
       expect(clean(rows(tables()[0])[0].children[3])).toBe('$0.00');
-      expect(estimate()).toBe(`About $${Math.round((shop.estimate - first.quantity * first.priceEach) / 100)}`);
+      expect(estimate()).toBe(`About $${Math.round((shop.estimate - first.quantity * first.priceEach!) / 100)}`);
       expect(clean(el.querySelector('.bar-amount')!)).toBe(estimate());
       expect(JSON.parse(localStorage.getItem('c1x-prices')!)).toEqual({ [first.id]: 0 });
 
@@ -872,7 +874,7 @@ describe('PlanPage', () => {
       // "Reset prices" puts the server's guess back.
       el.querySelector<HTMLButtonElement>('.reset')!.click();
       harness.detectChanges();
-      expect(priceBox(first.item).value).toBe((first.priceEach / 100).toFixed(2));
+      expect(priceBox(first.item).value).toBe((first.priceEach! / 100).toFixed(2));
       expect(estimate()).toBe('About $142');
       expect(el.querySelector('.reset')).toBeNull();
     });
@@ -883,7 +885,7 @@ describe('PlanPage', () => {
       const first = shop.groups[0].lines[0];
       const box = priceBox(first.item);
       price(box, 'cheap');
-      expect(box.value).toBe((first.priceEach / 100).toFixed(2));
+      expect(box.value).toBe((first.priceEach! / 100).toFixed(2));
       expect(localStorage.getItem('c1x-prices')).toBeNull();
     });
 
@@ -1106,6 +1108,18 @@ describe('PlanPage', () => {
       expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview
       expect(el.querySelector('a.start, .steps a')).toBeNull();
     });
+  });
+
+  it('ST10_AC4 a wall-hung plan shows its notice word for word under the settings', async () => {
+    await open('/tote-wall');
+    answer('tote-wall', { ...detail, wallHung: true, wallHungNotice: 'The notice, as the server sends it.' } as PlanDetail);
+    expect(clean(el.querySelector('app-plan-settings ~ .wall-notice')!)).toBe('The notice, as the server sends it.');
+  });
+
+  it('ST10_AC5 the tote wall shows no wall notice', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+    expect(el.querySelector('.wall-notice')).toBeNull();
   });
 
   describe('CR-13 tools, ready to build, finishing, questions, more plans, share and the PDF box', () => {

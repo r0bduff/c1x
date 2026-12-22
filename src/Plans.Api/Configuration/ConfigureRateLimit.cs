@@ -30,6 +30,9 @@ public static class ConfigureRateLimit
     /// <summary>The policy name the configure action opts into.</summary>
     public const string Policy = "configure";
 
+    /// <summary><c>GET /api/v1/me</c>: 60 a minute per network address (EP-Paid-Plans/ST-01 Req 6).</summary>
+    public const string MePolicy = "me";
+
     /// <summary>Set by Cloudflare to the visitor's IP; the tunnel is the only way in (CLAUDE.md §4.11).</summary>
     public const string ClientIpHeader = "CF-Connecting-IP";
 
@@ -53,6 +56,12 @@ public static class ConfigureRateLimit
                     QueueLimit = 0,
                 });
             });
+            limiter.AddPolicy(MePolicy, http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 60,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
         });
 
         return services;
@@ -84,7 +93,9 @@ public static class ConfigureRateLimit
             {
                 Status = StatusCodes.Status429TooManyRequests,
                 Title = "Too many requests",
-                Detail = "Too many configure calls from this address. Wait a moment and try again.",
+                Detail = http.Request.Path.StartsWithSegments("/api/v1/me")
+                    ? "Too many requests from this address. Wait a moment and try again."
+                    : "Too many configure calls from this address. Wait a moment and try again.",
             },
         });
     }

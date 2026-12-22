@@ -43,6 +43,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeDto"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plans": {
         parameters: {
             query?: never;
@@ -88,7 +134,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
                 path: {
                     id: string;
                 };
@@ -136,7 +184,9 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
                 path: {
                     id: string;
                 };
@@ -198,7 +248,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent";
+        Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent" | "metal" | "wall" | "clear";
         /** @enum {string} */
         AssembleStyle: "grow" | "drop" | "slide-in";
         AssemblyNoteDto: {
@@ -213,6 +263,7 @@ export interface components {
             partNumbers: string[];
             hardwareCodes: string[];
             phase?: null | string;
+            view?: null | components["schemas"]["Vec3Dto"];
             caption?: null | string;
             check?: null | string;
             caution?: null | string;
@@ -237,7 +288,7 @@ export interface components {
             letter?: null | string;
         };
         /** @enum {string} */
-        BuyKindDto: "board";
+        BuyKindDto: "board" | "sheet";
         BuyLineDto: {
             stock: string;
             kind: components["schemas"]["BuyKindDto"];
@@ -245,6 +296,8 @@ export interface components {
             length: number;
             /** Format: int32 */
             count: number;
+            /** Format: double */
+            width?: null | number;
         };
         CatalogChoiceDto: {
             id: string;
@@ -318,6 +371,7 @@ export interface components {
         ConfigureResponseDto: {
             plan: components["schemas"]["PlanRefDto"];
             outcome: components["schemas"]["ConfigureOutcomeDto"];
+            defaultView: components["schemas"]["Vec3Dto"];
             inputs: {
                 [key: string]: string;
             };
@@ -333,13 +387,15 @@ export interface components {
             steps: components["schemas"]["AssemblyStepDto"][];
             summary: components["schemas"]["SummaryValueDto"][];
             extent: null | components["schemas"]["ExtentDto"];
-            boardLayout: components["schemas"]["StockBoardsDto"][];
+            boardLayout?: null | components["schemas"]["StockBoardsDto"][];
             buyList: components["schemas"]["BuyLineDto"][];
+            sheetLayout?: null | components["schemas"]["StockSheetsDto"][];
             shopping: null | components["schemas"]["ShoppingDto"];
             pivots?: components["schemas"]["PivotDto"][];
             slides?: components["schemas"]["SlideDto"][];
             glance?: null | components["schemas"]["GlanceFactDto"][];
             assembly?: null | components["schemas"]["AssemblyNoteDto"][];
+            locked?: null | boolean;
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -351,7 +407,18 @@ export interface components {
             /** Format: double */
             bottomInsetZ: number;
         };
-        CutDto: components["schemas"]["CutDtoHoleDto"] | components["schemas"]["CutDtoSlotDto"] | components["schemas"]["CutDtoClipDto"];
+        CutDto: components["schemas"]["CutDtoHoleDto"] | components["schemas"]["CutDtoSlotDto"] | components["schemas"]["CutDtoClipDto"] | components["schemas"]["CutDtoBevelDto"];
+        CutDtoBevelDto: {
+            /** @enum {string} */
+            kind: "bevel";
+            edge: components["schemas"]["SlotEdge"];
+            /** Format: double */
+            rise: number;
+            /** Format: double */
+            run: number;
+            longFace: components["schemas"]["LongFace"];
+            angleText: string;
+        };
         CutDtoClipDto: {
             /** @enum {string} */
             kind: "clip";
@@ -360,6 +427,7 @@ export interface components {
             du: number;
             /** Format: double */
             dv: number;
+            angleText: string;
         };
         CutDtoHoleDto: {
             /** @enum {string} */
@@ -381,6 +449,9 @@ export interface components {
             width: number;
             /** Format: double */
             length: number;
+        };
+        CutSheetDto: {
+            strips: components["schemas"]["SheetStripDto"][];
         };
         ExtentDto: {
             min: components["schemas"]["Vec3Dto"];
@@ -518,6 +589,15 @@ export interface components {
         /** @enum {string} */
         InputNoticeKind: "snapped" | "clamped" | "invalid" | "ignored";
         /** @enum {string} */
+        LongFace: "front" | "back";
+        MeDto: {
+            plans: components["schemas"]["MePlanDto"][];
+        };
+        MePlanDto: {
+            planId: string;
+            orderNumber: string;
+        };
+        /** @enum {string} */
         NumberUnit: "in" | "count";
         OrientationDto: {
             x: components["schemas"]["PartDimension"];
@@ -545,11 +625,13 @@ export interface components {
             cuts: components["schemas"]["CutDto"][];
             appearance: components["schemas"]["Appearance"];
             assemble: components["schemas"]["AssembleStyle"];
+            shape: components["schemas"]["PartShape"];
             /** Format: int32 */
-            step: number;
+            step: null | number;
             group: null | string;
             containerHints: null | components["schemas"]["ContainerHintsDto"];
             movesWith?: null | string;
+            explode?: null | components["schemas"]["Vec3Dto"];
             size: components["schemas"]["Vec3Dto"];
             faceAxes: components["schemas"]["FaceAxesDto"];
             lengthText: string;
@@ -557,7 +639,9 @@ export interface components {
             thicknessText: string;
         };
         /** @enum {string} */
-        PartRole: "cut" | "reference";
+        PartRole: "cut" | "reference" | "hardware" | "context";
+        /** @enum {string} */
+        PartShape: "box" | "cylinder";
         PivotDto: {
             id: string;
             axis: components["schemas"]["Axis"];
@@ -612,6 +696,7 @@ export interface components {
             tools?: null | components["schemas"]["PlanToolDto"][];
             finishing?: null | components["schemas"]["FinishingNoteDto"][];
             questions?: null | components["schemas"]["PlanQuestionDto"][];
+            owned?: null | boolean;
         };
         PlanIncludeDto: {
             figure: string;
@@ -689,6 +774,20 @@ export interface components {
             rise: number;
             about?: components["schemas"]["PartDimension"];
         };
+        SheetPartDto: {
+            partNumber: string;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            length: number;
+            turned: boolean;
+            letter?: null | string;
+        };
+        SheetStripDto: {
+            /** Format: double */
+            width: number;
+            parts: components["schemas"]["SheetPartDto"][];
+        };
         ShoppingDto: {
             groups: components["schemas"]["ShoppingGroupDto"][];
             /** Format: int32 */
@@ -709,11 +808,11 @@ export interface components {
             quantity: number;
             unit: components["schemas"]["ShoppingUnitDto"];
             /** Format: int32 */
-            priceEach: number;
+            priceEach: null | number;
             links: components["schemas"]["StoreLinkDto"][];
         };
         /** @enum {string} */
-        ShoppingUnitDto: "each" | "box";
+        ShoppingUnitDto: "each" | "box" | "ft";
         ShowcasePresetDto: {
             name: string;
             inputs: {
@@ -741,6 +840,16 @@ export interface components {
         };
         /** @enum {string} */
         StockKind: "board" | "sheet";
+        StockSheetsDto: {
+            stock: string;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            sheetCount: number;
+            sheets: components["schemas"]["CutSheetDto"][];
+        };
         StockSpecDto: {
             id: string;
             displayName: string;
@@ -751,6 +860,7 @@ export interface components {
             treated: boolean;
             lengthsAvailable: number[];
             kind: components["schemas"]["StockKind"];
+            glazing: boolean;
         };
         StoreLinkDto: {
             store: string;

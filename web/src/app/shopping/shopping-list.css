@@ -248,6 +248,12 @@ td.total {
     content: '= ';
   }
 
+  /* A line with no price (CR-37) is its feet and its link: no "×" and no "=". */
+  .unpriced .qty::after,
+  .unpriced .total::before {
+    content: none;
+  }
+
   .link {
     grid-area: link;
   }

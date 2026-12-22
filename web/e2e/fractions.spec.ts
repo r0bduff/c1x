@@ -11,8 +11,8 @@ const TOTE = 'tote-b2-r4'; // clear of a phone's bottom sheet
 async function open(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/tote-wall');
-  const canvas = page.locator('app-parts-viewer canvas[data-ready]');
-  await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
+  const canvas = page.locator('section.model app-parts-viewer canvas[data-ready]');
+  await page.locator('section.model app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(canvas).toBeVisible();
   await showView(page, '3D');
   await page.waitForTimeout(300);
@@ -77,7 +77,7 @@ test('ST07_AC4 the summary copies as the API text', async ({ page }) => {
 
 test('ST07_AC3 ST07_AC5 a dimension line label draws its fraction the same way', async ({ page }, info) => {
   const canvas = await open(page);
-  const label = page.locator('app-parts-viewer .dimension').first();
+  const label = page.locator('section.model app-parts-viewer .dimension').first();
   await expect(label).toHaveCSS('opacity', '1');
   await check(label, '91 1/2"');
   expect(await sidewaysScroll(page)).toBe(0);

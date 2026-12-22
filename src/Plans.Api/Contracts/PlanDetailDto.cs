@@ -62,6 +62,10 @@ public sealed record PlanDetailDto(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<PlanQuestionDto>? Questions { get; init; }
 
+    /// <summary>Paid plans only (EP-Paid-Plans/ST-01): true when this device owns the plan.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Owned { get; init; }
+
     public static PlanDetailDto From(IPlanGenerator plan, IReferenceDataProvider referenceData, PlanEngine engine)
     {
         var identity = plan.Identity;

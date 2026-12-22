@@ -100,6 +100,19 @@ public class ShoppingApiTests
     }
 
     [Fact]
+    public async Task CR37_AC5_TheOpenApiDocumentDescribesGlazingFeetAndALineWithNoPrice()
+    {
+        using var app = new ApiFactory { Environment = "Development" };
+        var document = await app.CreateClient().GetJson("/openapi/v1.json");
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+
+        Assert.Equal("boolean", schemas.GetProperty("StockSpecDto").GetProperty("properties").GetProperty("glazing").Str("type"));
+        Assert.Contains("ft", schemas.GetProperty("ShoppingUnitDto").GetProperty("enum").EnumerateArray().Select(v => v.GetString()));
+        var priceEach = schemas.GetProperty("ShoppingLineDto").GetProperty("properties").GetProperty("priceEach");
+        Assert.Contains("null", priceEach.GetProperty("type").EnumerateArray().Select(v => v.GetString()));
+    }
+
+    [Fact]
     public async Task CR25_AC8_TheOpenApiDocumentDescribesShopping()
     {
         using var app = new ApiFactory { Environment = "Development" };

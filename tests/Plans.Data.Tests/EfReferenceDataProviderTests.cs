@@ -51,7 +51,9 @@ public class EfReferenceDataProviderTests
 
         Assert.Equal(StockKind.Board, stock["2x4"].Kind);
         Assert.Equal(StockKind.Board, stock["2x4-treated"].Kind);
-        Assert.Equal(7, stock.Count);
+        // The rest of the sheets are CR-37's five.
+        Assert.Equal(sheets.Length + 5, stock.Values.Count(s => s.Kind == StockKind.Sheet));
+        Assert.Equal(18, stock.Count);
     }
 
     [Fact]

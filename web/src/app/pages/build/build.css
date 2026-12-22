@@ -138,6 +138,11 @@ h3 {
   background: var(--surface-raised);
 }
 
+.pose-control {
+  margin-top: var(--space-16);
+  margin-right: var(--space-8); /* Open and Exploded can sit side by side */
+}
+
 .frame-hint {
   position: absolute;
   left: var(--space-24);
@@ -973,6 +978,11 @@ td.section {
 
   .phase {
     break-after: avoid;
+  }
+
+  .anchor-tick input {
+    appearance: none;
+    border: 1.5px solid black;
   }
 
   .still {

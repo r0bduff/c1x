@@ -23,6 +23,24 @@ const invalid = invalidJson as unknown as ConfigureResponse;
 const detail = detailJson as unknown as PlanDetail;
 const plans = plansJson as unknown as PlanSummary[];
 
+it('CR30_AC8 a part with no step is in every step picture and in no step parts list', () => {
+  const lag = { ...build.parts[0], id: 'lag', partNumber: 'LAG', name: 'Lag head', role: 'hardware' as const, step: null };
+  const { steps } = stepCards({ ...build, parts: [...build.parts, lag] });
+
+  expect(steps.length).toBeGreaterThan(0);
+  expect(steps.every((s) => s.still.some((p) => p.id === 'lag'))).toBe(true);
+  expect(steps.some((s) => s.uses.some((u) => u.name === 'Lag head'))).toBe(false);
+});
+
+it('CR30_AC5 the parts of a group count once in a step', () => {
+  const number = stepCards(build).steps[0].number;
+  const leaf = (id: string, group: string) =>
+    ({ ...build.parts[0], id, partNumber: 'HINGE', name: 'Hinge', letter: null, role: 'hardware' as const, step: number, group });
+  const parts = [...build.parts, leaf('a1', 'a'), leaf('a2', 'a'), leaf('b1', 'b'), leaf('b2', 'b')];
+
+  expect(stepCards({ ...build, parts }).steps[0].uses.find((u) => u.name === 'Hinge')?.count).toBe(2);
+});
+
 describe('BuildPage', () => {
   const env = { drafts: false };
   let http: HttpTestingController;
@@ -212,6 +230,17 @@ describe('BuildPage', () => {
     const rows = buyRows(build);
     expect(rows.map((r) => r.qty)).toEqual([...build.buyList.map((b) => `× ${b.count}`), ...build.hardware.map((h) => `× ${h.quantity}`)]);
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
+    expect(rows[0]).toMatchObject({ item: '2x4 × 8 ft', detail: 'Uprights, rails and braces' });
+  });
+
+  it('ST01 a sheet to buy goes by its shopping name, not as a board', () => {
+    const line = { ...build.shopping!.groups[0].lines[0], id: 'plywood-3-4@96', item: '3/4 plywood 4x8 ft sheet', use: 'Panels' };
+    const rows = buyRows({
+      ...build,
+      buyList: [{ stock: 'plywood-3-4', kind: 'sheet', width: 48, length: 96, count: 2 }],
+      shopping: { ...build.shopping!, groups: [{ ...build.shopping!.groups[0], lines: [line] }] },
+    });
+    expect(rows[0]).toMatchObject({ item: '3/4 plywood 4x8 ft sheet', detail: 'Panels', qty: '× 2' });
   });
 
   // ---- ST-02: steps, finish line and printing ----
@@ -389,6 +418,44 @@ describe('BuildPage', () => {
     const mail = decoded(link.getAttribute('href')!);
     expect(mail.subject).toBe(`${plans[0].name}, my build`);
     expect(mail.body).toContain(window.location.href);
+  });
+
+  const wallHung = { ...detail, wallHung: true, wallHungNotice: 'The notice, as the server sends it.' } as PlanDetail;
+  const anchored = { ...build, steps: build.steps.map((s) => ({ ...s, anchor: s.number === 7 })) };
+
+  async function openWallHung() {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tote-wall/build');
+    el = harness.routeNativeElement!;
+    http.expectOne('/api/v1/plans').flush(plans);
+    http.expectOne('/api/v1/plans/tote-wall').flush(wallHung);
+    http.expectOne('/api/v1/plans/tote-wall/configure').flush(anchored);
+    harness.detectChanges();
+  }
+
+  it('ST10_AC1 an anchoring step card shows "Into the studs" and its one tick box, which marks the step finished', async () => {
+    await openWallHung();
+    const card = el.querySelector('#step-7')!;
+    expect(clean(card.querySelector('.anchor-badge')!)).toBe('Into the studs');
+    const boxes = card.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    expect(boxes.length).toBe(1);
+    expect(clean(boxes[0].closest('label')!)).toBe("I checked it's in the studs");
+    expect(boxes[0].closest('.noprint')).toBeNull(); // printed, as an empty box
+    boxes[0].click();
+    expect(JSON.parse(localStorage.getItem(progressKey(anchored, {}))!).done).toEqual([7]);
+    expect(el.querySelectorAll('.anchor-badge').length).toBe(1);
+  });
+
+  it('ST10_AC4 the build page shows the notice word for word above the steps', async () => {
+    await openWallHung();
+    const notice = el.querySelector('.wall-notice')!;
+    expect(clean(notice)).toBe(wallHung.wallHungNotice);
+    expect(notice.compareDocumentPosition(el.querySelector('#steps')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('ST10_AC5 the tote wall shows no badge, studs tick or notice', async () => {
+    await open('/tote-wall/build');
+    expect(el.querySelector('.anchor-badge, .anchor-tick, .wall-notice')).toBeNull();
   });
 
   it('ST02 "Walk through it in 3D" goes to the step player with the same query', async () => {

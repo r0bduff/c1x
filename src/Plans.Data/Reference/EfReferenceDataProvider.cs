@@ -114,7 +114,8 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
     // "Costco" -> "costco", "Home Depot" -> "home-depot": the store id a link carries.
     private static string StoreId(string store) => store.Trim().ToLowerInvariant().Replace("'", "").Replace(' ', '-');
 
-    // A hardware row with no price is still served (priced at 0), so the shopping list names it as unpriced.
+    // A hardware row with no price (0 cents) is still served: the shopping list names it as unpriced, unless it is
+    // the one item listed by the feet needed (CR-37).
     private static HardwareSpec ToSpec(HardwareProduct row) =>
         new(row.Id, row.BoxSize, new Offer(row.PriceCents, StoreLinks(row.HomeDepotUrl, row.LowesUrl)));
 
@@ -132,6 +133,7 @@ public sealed class EfReferenceDataProvider : IReferenceDataProvider
         ActualWidth = Trim(row.ActualWidth),
         Treated = row.Treated,
         Kind = row.Kind,
+        Glazing = row.Glazing,
         LengthsAvailable = [.. row.Lengths.Select(l => Trim(l.Length)).Order()],
         Offers = row.Lengths
             .Where(l => l.PriceCents is > 0 && StoreLinks(l.HomeDepotUrl, l.LowesUrl).Count > 0)

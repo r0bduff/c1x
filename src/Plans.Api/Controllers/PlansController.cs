@@ -5,6 +5,7 @@ using Plans.Api.Configuration;
 using Plans.Api.Contracts;
 using Plans.Core.Engine;
 using Plans.Core.Reference;
+using Plans.Data.Accounts;
 
 namespace Plans.Api.Controllers;
 
@@ -15,7 +16,8 @@ namespace Plans.Api.Controllers;
 [ApiController]
 [Route("api/v1/plans")]
 public class PlansController(
-    IPlanCatalog catalog, IReferenceDataProvider referenceData, PlanEngine engine, IOptions<StoresOptions> stores) : ControllerBase
+    IPlanCatalog catalog, IReferenceDataProvider referenceData, PlanEngine engine, IOptions<StoresOptions> stores,
+    Devices devices) : ControllerBase
 {
     /// <summary>Every served plan (latest version), ordered by position: released ones only, unless UAT shows the rest (CR-20).</summary>
     [HttpGet]
@@ -25,12 +27,17 @@ public class PlansController(
 
     /// <summary>The latest version of one plan: its identity, inputs and catalog options.</summary>
     [HttpGet("{id}")]
+    [TakesDeviceKey]
     [ProducesResponseType<PlanDetailDto>(StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
-    public ActionResult<PlanDetailDto> Get(string id) =>
-        catalog.Get(id) is { } plan
-            ? Ok(PlanDetailDto.From(plan, referenceData, engine))
-            : PlanNotFound(id, version: null);
+    public async Task<ActionResult<PlanDetailDto>> Get(string id)
+    {
+        if (catalog.Get(id) is not { } plan)
+            return PlanNotFound(id, version: null);
+
+        var dto = PlanDetailDto.From(plan, referenceData, engine);
+        return Ok(plan.Identity.Access == PlanAccess.Paid ? dto with { Owned = await devices.OwnsAsync(Request.DeviceKey(), id) } : dto);
+    }
 
     /// <summary>
     /// Cleans the inputs, validates them and, when there are no errors, generates the model.
@@ -38,15 +45,19 @@ public class PlansController(
     /// for an unknown plan or version.
     /// </summary>
     [HttpPost("{id}/configure")]
+    [TakesDeviceKey]
     [EnableRateLimiting(ConfigureRateLimit.Policy)]
     [Consumes("application/json")]
     [ProducesResponseType<ConfigureResponseDto>(StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
-    public ActionResult<ConfigureResponseDto> Configure(string id, ConfigureRequest request)
+    public async Task<ActionResult<ConfigureResponseDto>> Configure(string id, ConfigureRequest request)
     {
-        var result = engine.Configure(id, request.Version, request.ToRawInputs());
+        // The paid check, after the released one: the database is only asked about a served paid plan.
+        var plan = request.Version is { } version ? catalog.Get(id, version) : catalog.Get(id);
+        var owned = plan?.Identity.Access == PlanAccess.Paid && await devices.OwnsAsync(Request.DeviceKey(), id);
+        var result = engine.Configure(id, request.Version, request.ToRawInputs(), owned);
         return result.Outcome == ConfigureOutcome.NotFound
             ? PlanNotFound(id, request.Version)
             : Ok(ConfigureResponseDto.From(result, stores.Value));

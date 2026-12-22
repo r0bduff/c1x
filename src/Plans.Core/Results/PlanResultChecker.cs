@@ -14,8 +14,8 @@ public enum CheckRule
     PositiveDimensions,
 
     /// <summary>
-    /// 2.3 Parts sharing a part number are identical (stock, dimensions, role, cuts), and parts with
-    /// different numbers differ. Grouped reference parts are compared group by group (CR-B).
+    /// 2.3 Parts sharing a part number are identical (stock, dimensions, role, and cuts as given or
+    /// after a half turn of the blank, CR-29), and parts with different numbers differ. Grouped reference parts are compared group by group (CR-B).
     /// </summary>
     PartNumberIdentity,
 
@@ -31,7 +31,7 @@ public enum CheckRule
     /// <summary>2.7 (CR-C) Steps, parts and hardware agree with each other.</summary>
     StepCrossCheck,
 
-    /// <summary>(CR-B) <c>Group</c> only on reference parts; one group shares part number, stock and step.</summary>
+    /// <summary>(CR-B, CR-30) <c>Group</c> only on reference and hardware parts; one group shares role, part number, stock and step.</summary>
     GroupConsistency,
 
     /// <summary>(CR-C) Container hints only on a container standing upright (thickness along Y).</summary>
@@ -45,6 +45,9 @@ public enum CheckRule
 
     /// <summary>(CR-31) Movement ids are unique, pivots and slides are valid, and parts reference declared movement ids.</summary>
     Movement,
+
+    /// <summary>(CR-30) Shape, look and step fit the part's role.</summary>
+    RoleRules,
 }
 
 /// <summary>One thing wrong with a <see cref="PlanResult"/>.</summary>
@@ -64,7 +67,7 @@ public static class PlanResultChecker
     /// </summary>
     public const decimal FloorTolerance = 1e-20m;
 
-    /// <summary>Checks the generated result. Supply its plan identity to check wall-hung wording (CR-32).</summary>
+    /// <summary>Checks the generated result. Supply its plan identity to check the default view and wall-hung wording.</summary>
     public static IReadOnlyList<ResultProblem> Check(
         PlanResult result, ReferenceValues? reference = null, PlanIdentity? identity = null)
     {
@@ -80,12 +83,37 @@ public static class PlanResultChecker
         CheckFloor(result, problems);                                     // 2.6
         CheckCrossReferences(result, problems);                           // 2.7
         CheckContainerHints(result, problems);                            // CR-C
-        CheckStepText(result, problems);                                  // CR-21
+        CheckStepText(result, identity, problems);                                  // CR-21
         if (identity is { WallHung: true })
             CheckWallHungText(result, identity, problems);                // CR-32
         CheckSheetFit(result, reference, problems);                       // CR-23
         CheckMovement(result, problems);                                  // CR-31
+        CheckRoles(result, reference, problems);                          // CR-30
         return problems.AsReadOnly();
+    }
+
+    private static void CheckRoles(PlanResult result, ReferenceValues? reference, List<ResultProblem> problems)
+    {
+        foreach (var part in result.Parts)
+        {
+            if (part.Role == PartRole.Cut && part.Shape == PartShape.Cylinder)
+                Add(part, "is a cut part, so it can't be a cylinder");
+            if (part.Appearance == Appearance.Metal && part.Role != PartRole.Hardware)
+                Add(part, "looks like metal but isn't hardware");
+            if (part.Appearance == Appearance.Wall && part.Role != PartRole.Context)
+                Add(part, "looks like wall but isn't a context part");
+            // Without the reference data the stock can't be shown to be glazing, so that fails too.
+            if (part.Appearance == Appearance.Clear
+                && !(part.Role == PartRole.Cut && reference is not null
+                     && reference.Stock.TryGetValue(part.Stock, out var stock) && stock.Glazing))
+                Add(part, "is clear, which only a cut part on a glazing stock can be");
+            if (part.Role is PartRole.Cut or PartRole.Reference && part.Step is null)
+                Add(part, "has no step");
+            if (part.Role == PartRole.Context && part.Step is not null)
+                Add(part, "is a context part, so it can't have a step");
+        }
+
+        void Add(Part part, string why) => problems.Add(new(CheckRule.RoleRules, $"Part '{part.Id}' {why}."));
     }
 
     private static void CheckMovement(PlanResult result, List<ResultProblem> problems)
@@ -152,18 +180,19 @@ public static class PlanResultChecker
         {
             var members = group.ToList();
             var first = members[0];
-            if (members.Any(p => p.Role != PartRole.Reference))
+            if (members.Any(p => p.Role is PartRole.Cut or PartRole.Context))
             {
                 problems.Add(new(CheckRule.GroupConsistency,
-                    $"Group '{group.Key}' contains a cut part; only reference parts can be grouped."));
+                    $"Group '{group.Key}' contains a cut or context part; only reference and hardware parts can be grouped."));
                 inconsistent.Add(group.Key);
             }
-            else if (members.Any(p => !string.Equals(p.PartNumber, first.PartNumber, StringComparison.Ordinal)
+            else if (members.Any(p => p.Role != first.Role
+                                   || !string.Equals(p.PartNumber, first.PartNumber, StringComparison.Ordinal)
                                    || !string.Equals(p.Stock, first.Stock, StringComparison.Ordinal)
                                    || p.Step != first.Step))
             {
                 problems.Add(new(CheckRule.GroupConsistency,
-                    $"The parts of group '{group.Key}' must share one part number, stock and step."));
+                    $"The parts of group '{group.Key}' must share one role, part number, stock and step."));
                 inconsistent.Add(group.Key);
             }
         }
@@ -233,10 +262,61 @@ public static class PlanResultChecker
     private static bool SameBlank(Part a, Part b) =>
         string.Equals(a.Stock, b.Stock, StringComparison.Ordinal)
         && a.Role == b.Role
+        && a.Shape == b.Shape
         && a.Length == b.Length
         && a.Width == b.Width
         && a.Thickness == b.Thickness
-        && SameCuts(a.Cuts, b.Cuts);
+        && HalfTurns.Any(turn => SameCuts(Turned(a, turn), Turned(b, default)));
+
+    /// <summary>
+    /// The blank as given, and half-turned about its thickness axis (both flip), or its length or
+    /// width axis (one flips and the faces swap). Length may run along u or v; the set is the same.
+    /// </summary>
+    private static readonly (bool U, bool V, bool Face)[] HalfTurns =
+        [(false, false, false), (true, true, false), (false, true, true), (true, false, true)];
+
+    /// <summary>A part's cuts after a half turn, reduced to what identity compares: geometry, not how an angle was written.</summary>
+    private static List<Cut> Turned(Part part, (bool U, bool V, bool Face) turn)
+    {
+        var (faceU, faceV) = part.FaceSize;
+
+        SlotEdge Edge(SlotEdge edge) => edge switch
+        {
+            SlotEdge.UMin when turn.U => SlotEdge.UMax,
+            SlotEdge.UMax when turn.U => SlotEdge.UMin,
+            SlotEdge.VMin when turn.V => SlotEdge.VMax,
+            SlotEdge.VMax when turn.V => SlotEdge.VMin,
+            _ => edge,
+        };
+
+        ClipCorner Corner(ClipCorner corner)
+        {
+            var uMax = corner is ClipCorner.UMaxVMin or ClipCorner.UMaxVMax ^ turn.U;
+            var vMax = corner is ClipCorner.UMinVMax or ClipCorner.UMaxVMax ^ turn.V;
+            return uMax
+                ? vMax ? ClipCorner.UMaxVMax : ClipCorner.UMaxVMin
+                : vMax ? ClipCorner.UMinVMax : ClipCorner.UMinVMin;
+        }
+
+        LongFace Face(LongFace face) =>
+            !turn.Face ? face : face == LongFace.Front ? LongFace.Back : LongFace.Front;
+
+        return [.. part.Cuts.Select(cut => cut switch
+        {
+            Hole h => new Hole(turn.U ? faceU - h.U : h.U, turn.V ? faceV - h.V : h.V, h.Diameter),
+            // A slot's centre is measured along its edge: v on a U edge, u on a V edge.
+            Slot s => s with
+            {
+                Edge = Edge(s.Edge),
+                Center = s.Edge is SlotEdge.UMin or SlotEdge.UMax
+                    ? (turn.V ? faceV - s.Center : s.Center)
+                    : (turn.U ? faceU - s.Center : s.Center),
+            },
+            Clip c => new Clip(Corner(c.Corner), c.DU, c.DV),
+            Bevel b => new Bevel(Edge(b.Edge), Slope.FromRiseRun(b.Slope.Rise / b.Slope.Run, 1m), Face(b.LongFace)),
+            _ => (Cut)cut,
+        })];
+    }
 
     /// <summary>
     /// The same cuts, in any order, compared value by value. (A record's own Equals would compare
@@ -276,7 +356,7 @@ public static class PlanResultChecker
         }
 
         var stepNumbers = numbers.ToHashSet();
-        foreach (var part in result.Parts.Where(p => !stepNumbers.Contains(p.Step)))
+        foreach (var part in result.Parts.Where(p => p.Step is { } number && !stepNumbers.Contains(number)))
         {
             problems.Add(new(CheckRule.StepReferences, $"Part '{part.Id}' is installed in step {part.Step}, which doesn't exist."));
         }
@@ -300,9 +380,9 @@ public static class PlanResultChecker
             var (faceU, faceV) = part.FaceSize;
             foreach (var cut in part.Cuts)
             {
-                if (part.Rotation is { About: not PartDimension.Thickness } && cut is not Clip)
+                if (part.Rotation is { About: not PartDimension.Thickness } && cut is not (Clip or Bevel))
                 {
-                    problems.Add(new(CheckRule.CutsWithinFace, $"Part '{part.Id}' can only have clips when turned about length or width."));
+                    problems.Add(new(CheckRule.CutsWithinFace, $"Part '{part.Id}' can only have clips and bevels when turned about length or width."));
                     continue;
                 }
 
@@ -311,11 +391,87 @@ public static class PlanResultChecker
                     Hole hole => HoleProblem(hole, faceU, faceV),
                     Slot slot => SlotProblem(slot, faceU, faceV),
                     Clip clip => ClipProblem(clip, faceU, faceV),
+                    Bevel bevel => BevelProblem(bevel),
                     _ => "is not a known cut type",
                 };
                 if (why is not null)
                 {
                     problems.Add(new(CheckRule.CutsWithinFace, $"Part '{part.Id}' ({faceU} × {faceV} face): {cut} {why}."));
+                }
+            }
+
+            CheckBevels(part, problems);
+        }
+    }
+
+    /// <summary>tan 0.5° to 6 places, as <see cref="Slope.FromDegrees"/> gives it.</summary>
+    private const decimal MinBevelSlope = 0.008727m;
+
+    private const decimal MinBevelFace = 0.125m;
+
+    private static string? BevelProblem(Bevel bevel) =>
+        bevel.Slope.Rise < MinBevelSlope * bevel.Slope.Run || bevel.Slope.Rise > bevel.Slope.Run
+            ? "is outside 1/2 to 45 degrees"
+            : null;
+
+    /// <summary>CR-29 Req 3 and 4: how many bevels, the face they leave, and clips that share their corners.</summary>
+    private static void CheckBevels(Part part, List<ResultProblem> problems)
+    {
+        var bevels = part.Cuts.OfType<Bevel>().ToList();
+        if (bevels.Count == 0)
+        {
+            return;
+        }
+
+        void Add(string why) => problems.Add(new(CheckRule.CutsWithinFace, $"Part '{part.Id}' {why}."));
+
+        if (bevels.Count > 2)
+        {
+            Add("has more than two bevels");
+        }
+
+        if (bevels.GroupBy(b => b.Edge).Any(g => g.Count() > 1))
+        {
+            Add("has two bevels on one edge");
+            return;
+        }
+
+        // A bad slope is already reported, and the face it would leave means nothing.
+        if (bevels.Any(b => BevelProblem(b) is not null))
+        {
+            return;
+        }
+
+        var (faceU, faceV) = part.FaceSize;
+        decimal Inset(Bevel b) => part.Thickness * b.Slope.Rise / b.Slope.Run;
+
+        // Each bevel narrows the face opposite its long one, so bevels on opposite edges can narrow the same face.
+        foreach (var face in bevels.GroupBy(b => (UEdge: b.Edge is SlotEdge.UMin or SlotEdge.UMax, b.LongFace)))
+        {
+            var left = (face.Key.UEdge ? faceU : faceV) - face.Sum(Inset);
+            if (left < MinBevelFace)
+            {
+                Add($"is left with {left:0.####} of face across its bevel; at least 1/8 is needed");
+            }
+        }
+
+        foreach (var clip in part.Cuts.OfType<Clip>())
+        {
+            var uMax = clip.Corner is ClipCorner.UMaxVMin or ClipCorner.UMaxVMax;
+            var vMax = clip.Corner is ClipCorner.UMinVMax or ClipCorner.UMaxVMax;
+            foreach (var bevel in bevels)
+            {
+                // Only a clip at one of the beveled edge's corners: its cut across that edge must fit the face left.
+                var tooFar = bevel.Edge switch
+                {
+                    SlotEdge.UMin => !uMax && clip.DU > faceU - Inset(bevel),
+                    SlotEdge.UMax => uMax && clip.DU > faceU - Inset(bevel),
+                    SlotEdge.VMin => !vMax && clip.DV > faceV - Inset(bevel),
+                    _ => vMax && clip.DV > faceV - Inset(bevel),
+                };
+                if (tooFar)
+                {
+                    Add($"has a clip at {clip.Corner} that runs past the face left by the bevel on {bevel.Edge}");
                 }
             }
         }
@@ -417,7 +573,7 @@ public static class PlanResultChecker
             .GroupBy(s => s.Number)
             .ToDictionary(g => g.Key, g => g.SelectMany(s => s.PartNumbers).ToHashSet(StringComparer.Ordinal));
 
-        var placed = result.Parts.Select(p => (p.PartNumber, p.Step)).Distinct().ToList();
+        var placed = result.Parts.Where(p => p.Step is not null).Select(p => (p.PartNumber, Step: p.Step!.Value)).Distinct().ToList();
         foreach (var (number, step) in placed)
         {
             // A missing step is already a 2.4 problem.
@@ -565,11 +721,18 @@ public static class PlanResultChecker
     private const int MaxCheckOrCaution = 200;
 
     /// <summary>
-    /// Opt-in: runs only once some step sets any CR-21 field, so a plan that hasn't declared
-    /// them (the tote wall before its CR-09) is untouched. Then every step needs a phase and caption.
+    /// Checks camera directions even when the plan has no step text. Once a step sets any CR-21
+    /// text field, every step needs a phase and caption.
     /// </summary>
-    private static void CheckStepText(PlanResult result, List<ResultProblem> problems)
+    private static void CheckStepText(PlanResult result, PlanIdentity? identity, List<ResultProblem> problems)
     {
+        if (identity is not null && identity.DefaultView == default)
+            problems.Add(new(CheckRule.StepText, $"Plan {identity}: default view must be nonzero."));
+
+        foreach (var step in result.Steps)
+            if (step.View == new Vec3())
+                problems.Add(new(CheckRule.StepText, $"Step {step.Number}: view must be nonzero."));
+
         if (result.Steps.All(s => s.Phase is null && s.Caption is null && s.Check is null && s.Caution is null
                                   && s.People == 1 && s.WorksOn.Count == 0))
         {

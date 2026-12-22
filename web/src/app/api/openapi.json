@@ -26,6 +26,44 @@
         }
       }
     },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plans": {
       "get": {
         "tags": [
@@ -58,6 +96,13 @@
             "name": "id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Device-Key",
+            "in": "header",
             "schema": {
               "type": "string"
             }
@@ -97,6 +142,13 @@
             "name": "id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Device-Key",
+            "in": "header",
             "schema": {
               "type": "string"
             }
@@ -171,7 +223,10 @@
           "sheet",
           "container",
           "reference-body",
-          "reference-accent"
+          "reference-accent",
+          "metal",
+          "wall",
+          "clear"
         ],
         "type": "string"
       },
@@ -237,6 +292,16 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "view": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vec3Dto"
+              }
             ]
           },
           "caption": {
@@ -328,7 +393,8 @@
       },
       "BuyKindDto": {
         "enum": [
-          "board"
+          "board",
+          "sheet"
         ],
         "type": "string"
       },
@@ -354,6 +420,13 @@
           "count": {
             "type": "integer",
             "format": "int32"
+          },
+          "width": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -635,6 +708,7 @@
         "required": [
           "plan",
           "outcome",
+          "defaultView",
           "inputs",
           "inputText",
           "notices",
@@ -646,7 +720,6 @@
           "steps",
           "summary",
           "extent",
-          "boardLayout",
           "buyList",
           "shopping"
         ],
@@ -657,6 +730,9 @@
           },
           "outcome": {
             "$ref": "#/components/schemas/ConfigureOutcomeDto"
+          },
+          "defaultView": {
+            "$ref": "#/components/schemas/Vec3Dto"
           },
           "inputs": {
             "type": "object",
@@ -726,7 +802,10 @@
             ]
           },
           "boardLayout": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "$ref": "#/components/schemas/StockBoardsDto"
             }
@@ -735,6 +814,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BuyLineDto"
+            }
+          },
+          "sheetLayout": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StockSheetsDto"
             }
           },
           "shopping": {
@@ -776,6 +864,12 @@
             "items": {
               "$ref": "#/components/schemas/AssemblyNoteDto"
             }
+          },
+          "locked": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -820,6 +914,9 @@
           },
           {
             "$ref": "#/components/schemas/CutDtoClipDto"
+          },
+          {
+            "$ref": "#/components/schemas/CutDtoBevelDto"
           }
         ],
         "discriminator": {
@@ -827,7 +924,43 @@
           "mapping": {
             "hole": "#/components/schemas/CutDtoHoleDto",
             "slot": "#/components/schemas/CutDtoSlotDto",
-            "clip": "#/components/schemas/CutDtoClipDto"
+            "clip": "#/components/schemas/CutDtoClipDto",
+            "bevel": "#/components/schemas/CutDtoBevelDto"
+          }
+        }
+      },
+      "CutDtoBevelDto": {
+        "required": [
+          "edge",
+          "rise",
+          "run",
+          "longFace",
+          "angleText",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "bevel"
+            ],
+            "type": "string"
+          },
+          "edge": {
+            "$ref": "#/components/schemas/SlotEdge"
+          },
+          "rise": {
+            "type": "number",
+            "format": "double"
+          },
+          "run": {
+            "type": "number",
+            "format": "double"
+          },
+          "longFace": {
+            "$ref": "#/components/schemas/LongFace"
+          },
+          "angleText": {
+            "type": "string"
           }
         }
       },
@@ -836,6 +969,7 @@
           "corner",
           "du",
           "dv",
+          "angleText",
           "kind"
         ],
         "properties": {
@@ -855,6 +989,9 @@
           "dv": {
             "type": "number",
             "format": "double"
+          },
+          "angleText": {
+            "type": "string"
           }
         }
       },
@@ -915,6 +1052,20 @@
           "length": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "CutSheetDto": {
+        "required": [
+          "strips"
+        ],
+        "type": "object",
+        "properties": {
+          "strips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetStripDto"
+            }
           }
         }
       },
@@ -1477,6 +1628,42 @@
         ],
         "type": "string"
       },
+      "LongFace": {
+        "enum": [
+          "front",
+          "back"
+        ],
+        "type": "string"
+      },
+      "MeDto": {
+        "required": [
+          "plans"
+        ],
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MePlanDto"
+            }
+          }
+        }
+      },
+      "MePlanDto": {
+        "required": [
+          "planId",
+          "orderNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          }
+        }
+      },
       "NumberUnit": {
         "enum": [
           "in",
@@ -1527,6 +1714,7 @@
           "cuts",
           "appearance",
           "assemble",
+          "shape",
           "step",
           "group",
           "containerHints",
@@ -1599,8 +1787,14 @@
           "assemble": {
             "$ref": "#/components/schemas/AssembleStyle"
           },
+          "shape": {
+            "$ref": "#/components/schemas/PartShape"
+          },
           "step": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "group": {
@@ -1625,6 +1819,16 @@
               "string"
             ]
           },
+          "explode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vec3Dto"
+              }
+            ]
+          },
           "size": {
             "$ref": "#/components/schemas/Vec3Dto"
           },
@@ -1645,7 +1849,16 @@
       "PartRole": {
         "enum": [
           "cut",
-          "reference"
+          "reference",
+          "hardware",
+          "context"
+        ],
+        "type": "string"
+      },
+      "PartShape": {
+        "enum": [
+          "box",
+          "cylinder"
         ],
         "type": "string"
       },
@@ -1890,6 +2103,12 @@
             "items": {
               "$ref": "#/components/schemas/PlanQuestionDto"
             }
+          },
+          "owned": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -2171,6 +2390,56 @@
           }
         }
       },
+      "SheetPartDto": {
+        "required": [
+          "partNumber",
+          "width",
+          "length",
+          "turned"
+        ],
+        "type": "object",
+        "properties": {
+          "partNumber": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "turned": {
+            "type": "boolean"
+          },
+          "letter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SheetStripDto": {
+        "required": [
+          "width",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetPartDto"
+            }
+          }
+        }
+      },
       "ShoppingDto": {
         "required": [
           "groups",
@@ -2255,7 +2524,10 @@
             "$ref": "#/components/schemas/ShoppingUnitDto"
           },
           "priceEach": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "links": {
@@ -2269,7 +2541,8 @@
       "ShoppingUnitDto": {
         "enum": [
           "each",
-          "box"
+          "box",
+          "ft"
         ],
         "type": "string"
       },
@@ -2356,6 +2629,39 @@
         ],
         "type": "string"
       },
+      "StockSheetsDto": {
+        "required": [
+          "stock",
+          "width",
+          "length",
+          "sheetCount",
+          "sheets"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "sheetCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CutSheetDto"
+            }
+          }
+        }
+      },
       "StockSpecDto": {
         "required": [
           "id",
@@ -2364,7 +2670,8 @@
           "actualWidth",
           "treated",
           "lengthsAvailable",
-          "kind"
+          "kind",
+          "glazing"
         ],
         "type": "object",
         "properties": {
@@ -2394,6 +2701,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/StockKind"
+          },
+          "glazing": {
+            "type": "boolean"
           }
         }
       },
@@ -2858,6 +3168,9 @@
   "tags": [
     {
       "name": "Health"
+    },
+    {
+      "name": "Me"
     },
     {
       "name": "Plans"

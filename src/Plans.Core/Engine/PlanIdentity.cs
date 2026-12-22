@@ -1,3 +1,5 @@
+using Plans.Core.Results;
+
 namespace Plans.Core.Engine;
 
 /// <summary>Whether a plan can be configured yet (design doc §5.1).</summary>
@@ -56,6 +58,9 @@ public sealed record PlanIdentity
     /// <summary>Display name, e.g. "Tote storage wall".</summary>
     public required string Name { get; init; }
 
+    /// <summary>Direction from the model centre toward the camera. The viewer sets the distance.</summary>
+    public Vec3 DefaultView { get; init; } = new(0.6m, 0.35m, 1m);
+
     public required PlanStatus Status { get; init; }
 
     public required PlanAccess Access { get; init; }
@@ -99,10 +104,10 @@ public sealed record PlanIdentity
     public const int MaxTimeLength = 40;
 
     /// <summary>
-    /// CR-20 Req 1: released means live and free. A paid plan never is, even when live, until the 0.7
-    /// checkout work replaces this rule. Only released plans are served on the live site.
+    /// Released means live (EP-Paid-Plans/ST-01, PA-D12). Only released plans are served on the live site; what a
+    /// paid one gives away is the paid check's job (<see cref="PlanEngine"/>).
     /// </summary>
-    public bool IsReleased => Status == PlanStatus.Live && Access == PlanAccess.Free;
+    public bool IsReleased => Status == PlanStatus.Live;
 
     /// <summary>Where the plan sits in the plans list, live and announced together; lowest first (CR-17).</summary>
     public required int Position { get; init; }

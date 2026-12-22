@@ -156,7 +156,7 @@ public class BoardLayoutTests
             [KeyValuePair.Create("2x4", InMemoryReferenceDataProvider.TwoByFour), KeyValuePair.Create("plywood", plywood)]));
 
         Assert.Equal(["2x4"], layout.Stocks.Select(s => s.Stock));
-        Assert.Equal(["2x4"], layout.BuyList.Select(l => l.Stock));
+        Assert.Equal(["plywood"], layout.Sheets.Select(s => s.Stock));
     }
 
     [Fact]

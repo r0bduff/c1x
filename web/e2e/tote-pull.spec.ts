@@ -19,8 +19,8 @@ const UPPER = 'tote-b2-r4'; // clear of a phone's bottom sheet, so a second tap 
 async function open(page: Page, reduced = true) {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await page.goto('/tote-wall');
-  await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
-  const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+  await page.locator('section.model app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
+  const canvas = page.locator('section.model app-parts-viewer canvas[data-ready]');
   await expect(canvas).toBeVisible();
   await showView(page, 'Front'); // stops the spin and faces the rack
   await page.waitForTimeout(reduced ? 300 : 2500); // the arrival and the turn to Front finish

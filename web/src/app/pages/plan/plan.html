@@ -68,12 +68,15 @@
         <section #model class="model" aria-label="Model" [class.stale]="stale()">
           <div class="frame">
             @if (page()) {
-              <app-parts-viewer
+              <app-parts-viewer #modelViewer
+                [direction]="result()?.defaultView ?? null"
                 [parts]="result()?.parts ?? []"
                 [extent]="result()?.extent ?? null"
                 [failed]="!result()"
                 [limits]="limits()"
                 [steps]="result()?.steps ?? []"
+                [pivots]="result()?.pivots"
+                [slides]="result()?.slides"
                 [guide]="showBuild()"
                 [watchLimit]="preview() ? 2 : null"
                 [showPartDimensions]="!preview()"
@@ -88,8 +91,23 @@
             <span class="type-label updating" role="status">{{ updating() ? 'Updating' : '' }}</span>
           </div>
           @if (viewer(); as v) {
-            @if (v.canWatch()) {
-              <div class="watch"><app-watch-build [viewer]="v" /></div>
+            @if (v.canWatch() || v.canExplode() || v.canOpen()) {
+              <div class="watch">
+                @if (v.canOpen()) {
+                  <button type="button" class="btn btn-compact btn-outline" (click)="v.toggleOpen()">{{ v.opened() ? 'Close' : 'Open' }}</button>
+                }
+                @if (v.canExplode()) {
+                  <button
+                    type="button"
+                    class="btn btn-compact"
+                    [class.btn-outline]="!v.exploded()"
+                    [class.btn-black]="v.exploded()"
+                    [attr.aria-pressed]="v.exploded()"
+                    (click)="v.togglePose()"
+                  >{{ v.exploded() ? 'Assembled' : 'Exploded' }}</button>
+                }
+                <app-watch-build [viewer]="v" />
+              </div>
             }
           }
           @if (summary().length) {
@@ -162,11 +180,21 @@
             @if (assembly().rows.length || health.showDrafts()) {
               <section class="assembly card" aria-labelledby="asm-h">
                 <h2 id="asm-h" class="display">How it goes together</h2>
-                <app-draft-section [sample]="true">
-                  <ng-template>
-                    <div class="exploded" role="img" aria-label="Exploded view of the parts (a sample)">Exploded view</div>
-                  </ng-template>
-                </app-draft-section>
+                @if (r.extent && r.parts.length) {
+                  <div class="exploded">
+                    @for (answer of [r]; track answer) {
+                      <app-parts-viewer
+                        mode="still"
+                        pose="exploded"
+                        [labelParts]="true"
+                        [parts]="answer.parts"
+                        [extent]="answer.extent"
+                        [direction]="answer.defaultView"
+                        label="3D view showing how the parts go together"
+                      />
+                    }
+                  </div>
+                }
                 @if (assembly().sample) {
                   <span class="chip chip-shop sample-tag" role="note" aria-label="Sample data">Sample</span>
                 }
@@ -256,6 +284,10 @@
               </app-draft-section>
             </section>
           }
+        }
+        <!-- Under "Check first" (ST-10): the server's one notice for a plan that hangs on a wall. -->
+        @if (detail()?.wallHung) {
+          <p class="wall-notice">{{ detail()?.wallHungNotice }}</p>
         }
         <!-- Checks (.checks, ST-05) go after the settings. -->
         @if (shopping(); as shop) {

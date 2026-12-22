@@ -4,6 +4,11 @@
     "version": 1
   },
   "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
   "inputs": {},
   "inputText": {},
   "notices": [],
@@ -24,7 +29,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       }
     },
     "choices": {}
@@ -57,6 +63,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 1,
       "group": null,
       "containerHints": null,
@@ -100,6 +107,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 1,
       "group": null,
       "containerHints": null,

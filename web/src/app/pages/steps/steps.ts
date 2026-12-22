@@ -79,6 +79,10 @@ export class StepsPage {
   protected readonly garage = injectGarage();
   protected readonly finished = computed(() => this.at() >= this.steps().length);
   protected readonly step = computed(() => this.steps()[this.at()]);
+  protected readonly detail = this.source.detail;
+  protected readonly ticked = computed(() => this.done().has(this.step()?.number ?? -1));
+  /** An unticked anchoring step holds Next (ST-10); with the pick-up prompt open, Next only takes the offer. */
+  protected readonly gated = computed(() => this.resume() === null && !!this.step()?.anchor && !this.ticked());
   /** "Show finished" is on: the whole build, not the build up to this step. */
   protected readonly showAll = signal(false);
   protected readonly parts = computed(() => (this.finished() || this.showAll() ? (this.result()?.parts ?? []) : (this.step()?.still ?? [])));
@@ -109,14 +113,6 @@ export class StepsPage {
       title.setTitle(page === 'missing' ? 'Page not found · C1X' : this.name() ? `Step player: ${this.name()} · C1X` : 'C1X');
     });
 
-    // A turntable that keeps spinning while someone reads is no use on a stand: start on the three-quarter view, still.
-    let turned: PartsViewer | undefined;
-    effect(() => {
-      const viewer = this.viewer(); // there once the build has loaded
-      if (viewer && viewer !== turned) untracked(() => viewer.setView('iso'));
-      turned = viewer;
-    });
-
     // Screen Wake Lock (req 5): held while the player shows and the tab is visible, let go otherwise. No support: nothing happens.
     const wakeLock = (navigator as Navigator & { wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinelLike> } }).wakeLock;
     const hold = () => {
@@ -143,6 +139,7 @@ export class StepsPage {
 
   protected go(to: number): void {
     const at = Math.min(Math.max(to, 0), this.steps().length);
+    if (at !== this.at()) this.view.set(null);
     this.at.set(at);
     this.resume.set(null);
     this.showAll.set(false);
@@ -157,13 +154,19 @@ export class StepsPage {
   protected next(): void {
     const prompt = this.resume();
     if (prompt !== null) return this.go(prompt);
+    if (this.gated()) return;
     const step = this.step();
-    const key = this.key();
-    if (step && key) {
-      this.done.update((d) => new Set(d).add(step.number));
-      updateStored(key, { done: [...this.done()] });
-    }
+    if (step) this.finish(step.number, true);
     this.go(this.at() + 1);
+  }
+
+  protected finish(n: number, done: boolean): void {
+    const next = new Set(this.done());
+    if (done) next.add(n);
+    else next.delete(n);
+    this.done.set(next);
+    const key = this.key();
+    if (key) updateStored(key, { done: [...next] });
   }
 
   /** "Start over" (req 3): after a confirm, forget this build's progress and begin at step 1. */
@@ -172,6 +175,7 @@ export class StepsPage {
     const key = this.key();
     if (key) clearStored(key);
     this.done.set(new Set());
+    this.show(null); // already on step 1, no step change would turn the camera back
     this.at.set(0);
     this.resume.set(null);
   }
@@ -201,7 +205,7 @@ export class StepsPage {
 
   protected show(preset: ViewerPreset | null): void {
     this.view.set(preset);
-    this.viewer()?.setView(preset ?? 'iso');
+    this.viewer()?.setView(preset);
   }
 
   /** "Show finished" holds while a mouse presses it and toggles for touch and the keyboard (req 3). */
