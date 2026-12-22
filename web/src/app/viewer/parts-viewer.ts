@@ -67,10 +67,12 @@ interface Popup {
     <div #popup class="popup" role="dialog" [attr.aria-label]="open()?.name" [hidden]="!open()">
       <div class="popup-text">
         <b class="type-body">{{ open()?.name }}</b>
-        <span class="type-dimension"
-          ><app-length [text]="open()?.wide ?? ''" /> wide × <app-length [text]="open()?.deep ?? ''" /> deep ×
-          <app-length [text]="open()?.tall ?? ''" /> tall</span
-        >
+        @if (showPartDimensions()) {
+          <span class="type-dimension"
+            ><app-length [text]="open()?.wide ?? ''" /> wide × <app-length [text]="open()?.deep ?? ''" /> deep ×
+            <app-length [text]="open()?.tall ?? ''" /> tall</span
+          >
+        }
       </div>
       <button type="button" class="popup-close" aria-label="Close" (click)="close()">&times;</button>
     </div>
@@ -218,6 +220,7 @@ export class PartsViewer {
   readonly eager = input(false);
   /** The page has a build guide to point to: with reduced motion the caption says where every step is (ST-02 req 5). */
   readonly guide = input(false);
+  readonly showPartDimensions = input(true);
   /** Watch it build plays only this many steps, then says to buy the plan for the rest (CR-14); null plays them all. */
   readonly watchLimit = input<number | null>(null);
   /** The last play stopped short at `watchLimit`, so the line after it says why. */
