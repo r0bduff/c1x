@@ -47,12 +47,17 @@
             [parts]="r.parts"
             [extent]="r.extent"
             [direction]="r.defaultView"
+            [pivots]="r.pivots"
+            [slides]="r.slides"
             mode="drag"
             label="3D model of the finished build. Drag to turn it."
           />
           <span class="type-label frame-hint">Drag to turn</span>
         </div>
         @if (viewer(); as v) {
+          @if (v.canOpen()) {
+            <button type="button" class="btn btn-compact btn-outline pose-control noprint" (click)="v.toggleOpen()">{{ v.opened() ? 'Close' : 'Open' }}</button>
+          }
           @if (v.canExplode()) {
             <button
               type="button"

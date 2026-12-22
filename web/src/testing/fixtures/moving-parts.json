@@ -1,0 +1,219 @@
+{
+  "plan": {
+    "id": "moving-parts",
+    "version": 1
+  },
+  "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
+  "inputs": {},
+  "inputText": {},
+  "notices": [],
+  "validation": [],
+  "checks": [],
+  "reference": {
+    "totes": {},
+    "stock": {},
+    "choices": {}
+  },
+  "parts": [
+    {
+      "id": "back",
+      "partNumber": "B-01",
+      "name": "back",
+      "role": "reference",
+      "stock": "test-panel",
+      "length": 24,
+      "width": 12,
+      "thickness": 1,
+      "min": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "drop",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "size": {
+        "x": 24,
+        "y": 12,
+        "z": 1
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "24\u0022",
+      "widthText": "12\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "lid",
+      "partNumber": "L-01",
+      "name": "lid",
+      "role": "reference",
+      "stock": "test-panel",
+      "length": 24,
+      "width": 16,
+      "thickness": 1,
+      "min": {
+        "x": 0,
+        "y": 12,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "drop",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "movesWith": "lid-hinge",
+      "size": {
+        "x": 24,
+        "y": 1,
+        "z": 16
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "24\u0022",
+      "widthText": "16\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "drawer",
+      "partNumber": "D-01",
+      "name": "drawer",
+      "role": "reference",
+      "stock": "test-panel",
+      "length": 22,
+      "width": 15,
+      "thickness": 1,
+      "min": {
+        "x": 1,
+        "y": 2,
+        "z": 1
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "drop",
+      "step": 1,
+      "group": null,
+      "containerHints": null,
+      "movesWith": "drawer-slide",
+      "size": {
+        "x": 22,
+        "y": 1,
+        "z": 15
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "22\u0022",
+      "widthText": "15\u0022",
+      "thicknessText": "1\u0022"
+    }
+  ],
+  "hardware": [],
+  "steps": [
+    {
+      "number": 1,
+      "titleKey": "assemble",
+      "title": "Assemble",
+      "partNumbers": [
+        "B-01",
+        "L-01",
+        "D-01"
+      ],
+      "hardwareCodes": [],
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    }
+  ],
+  "summary": [
+    {
+      "kind": "single",
+      "value": 16,
+      "unit": "in",
+      "text": "16\u0022",
+      "key": "depth",
+      "label": "Closed depth",
+      "isHeadline": true
+    }
+  ],
+  "extent": {
+    "min": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 24,
+      "y": 13,
+      "z": 16
+    },
+    "widthText": "24\u0022",
+    "heightText": "13\u0022",
+    "depthText": "16\u0022"
+  },
+  "boardLayout": [],
+  "buyList": [],
+  "shopping": {
+    "groups": [
+      {
+        "key": "materials",
+        "title": "Lumber and hardware",
+        "note": null,
+        "lines": []
+      }
+    ],
+    "estimate": 0,
+    "affiliate": false
+  },
+  "pivots": [
+    {
+      "id": "lid-hinge",
+      "axis": "x",
+      "origin": {
+        "x": 0,
+        "y": 12,
+        "z": 0
+      },
+      "openAngle": -95
+    }
+  ],
+  "slides": [
+    {
+      "id": "drawer-slide",
+      "axis": "z",
+      "openDistance": 14.5
+    }
+  ]
+}
