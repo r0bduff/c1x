@@ -43,6 +43,7 @@ export interface Drawing {
   shapes: Shape[];
   /** The sizes, height marks and limit lines written on it, with the label text each one reads. */
   dimensions: Dimension[];
+  slopeNotes: string[];
 }
 
 /** A line in pixels: x1, y1, x2, y2. */
@@ -73,11 +74,24 @@ const AXES: Axis[] = ['x', 'y', 'z'];
 const TURNS: Record<Axis, [Axis, Axis]> = { x: ['y', 'z'], y: ['z', 'x'], z: ['x', 'y'] };
 const LOOKS = ['lumber', 'lumber-treated', 'sheet'];
 
+/** A tilt out of the blank's face plane (CR-36). */
+function tiltOf(part: Part) {
+  const turn = part.rotation;
+  return turn?.about === 'length' || turn?.about === 'width' ? turn : null;
+}
+
 /**
  * The part seen from the front, as world [x, y] corners. Face-on (thickness along z) it is the true outline,
  * turned and clipped as the 3D model draws it; otherwise the rectangle that covers the finished outline.
  */
 function silhouette(part: Part): [number, number][] {
+  if (tiltOf(part)) {
+    const { x, y } = part.min;
+    const right = x + part.size.x;
+    const top = y + part.size.y;
+    return [[x, y], [right, y], [right, top], [x, top]];
+  }
+
   const axis = AXES.find((a) => part.orientation[a] === 'thickness') ?? 'z';
   const centre = { x: part.min.x + part.size.x / 2, y: part.min.y + part.size.y / 2, z: part.min.z + part.size.z / 2 };
   // Same turn as the 3D model (part-shapes.ts): the angle is about the thickness axis, and about y it runs the other way.
@@ -152,6 +166,13 @@ export function layoutDrawing(
       ...cut.map((p) => shape(p, LOOKS.includes(p.appearance) ? (p.appearance as Paint) : 'lumber')),
       ...reference.map((p) => shape(p, 'reference')),
     ],
+    slopeNotes: [...new Set([...cut, ...reference].flatMap((p) => {
+      const turn = tiltOf(p);
+      if (!turn) return [];
+      // Degrees, because only the ratio of rise to run means anything: a plan may send a sine and a cosine.
+      const degrees = Math.abs((Math.atan2(turn.rise, turn.run) * 180) / Math.PI).toFixed(1);
+      return [`${p.letter ?? p.partNumber} — Slope ${degrees}° about ${turn.about}`];
+    }))],
     dimensions: [
       ...sizes(extent, { left, right: MARGIN.left + extent.size.x * scale, edge: right, base, top: MARGIN.top + (top - buildTop) * scale, bottom: MARGIN.top + (top - extent.min.y) * scale }),
       ...marks(view, notes.summary, left, floor, scale),

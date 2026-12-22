@@ -336,9 +336,9 @@ describe('BuildPage', () => {
   });
 
   it('ST02 "Your next build" lists up to two live paid plans as the list sends them', async () => {
-    const paid = (id: string, price: number): PlanSummary => ({ ...plans[0], id, name: `Plan ${id}`, access: 'paid', price, summary: `About ${id}` });
-    await open('/tote-wall/build', build, [...plans, paid('a', 10), paid('b', 15), paid('c', 20), { ...paid('d', 5), status: 'coming' }]);
-    expect([...el.querySelectorAll('.next li')].map((li) => text(li))).toEqual(['Plan a, $10. About a', 'Plan b, $15. About b']);
+    const paid = (id: string, priceCents: number): PlanSummary => ({ ...plans[0], id, name: `Plan ${id}`, access: 'paid', priceCents, priceNowCents: priceCents, summary: `About ${id}` });
+    await open('/tote-wall/build', build, [...plans, paid('a', 1000), paid('b', 1500), paid('c', 2000), { ...paid('d', 500), status: 'coming' }]);
+    expect([...el.querySelectorAll('.next li')].map((li) => text(li))).toEqual(['Plan a, $10.00. About a', 'Plan b, $15.00. About b']);
     expect(text(el.querySelector('.next a'))).toBe('See the plans');
   });
 

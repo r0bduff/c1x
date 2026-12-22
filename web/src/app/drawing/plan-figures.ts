@@ -21,8 +21,8 @@ import { PlanDrawing } from './plan-drawing';
                 [parts]="build().parts"
                 [view]="view"
                 [extent]="build().extent"
-                [summary]="build().summary"
-                [checks]="build().checks"
+                [summary]="overallOnly() ? [] : build().summary"
+                [checks]="overallOnly() ? [] : build().checks"
                 [width]="frame.width()"
               />
             }
@@ -46,4 +46,5 @@ export class PlanFigures {
   readonly views = input.required<PlanView[]>();
   readonly build = input.required<ConfigureResponse>();
   readonly dimmed = input(false);
+  readonly overallOnly = input(false);
 }

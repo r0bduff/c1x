@@ -176,6 +176,16 @@ describe('ST-01 the flat drawing from the parts', () => {
     expect(d.shapes.map((s) => s.paint)).toEqual(['lumber-treated', 'sheet']);
   });
 
+  it('CR36_Req6 a tilted part notes its slope in degrees, however its run and rise are scaled', () => {
+    const extent = { min: { x: 0, y: 0, z: 0 }, size: { x: 4, y: 2, z: 1 }, widthText: '', heightText: '', depthText: '' };
+    const flat = board('a', { x: 0, y: 0, z: 0 }, { x: 4, y: 2, z: 1 });
+    const notes = (run: number, rise: number) =>
+      layoutDrawing([{ ...flat, rotation: { run, rise, about: 'length' } }], front, extent, 343)!.slopeNotes;
+    expect(notes(4, 3)).toEqual(['a — Slope 36.9° about length']);
+    expect(notes(0.8, -0.6)).toEqual(['a — Slope 36.9° about length']);
+    expect(layoutDrawing([flat], front, extent, 343)!.slopeNotes).toEqual([]);
+  });
+
   // The drawing and the 3D model must agree (EP-Drawings anti-goal): every cut part's drawn outline covers the same
   // x and y range as the model's own mesh for it, including the turned and clipped parts.
   it('ST01_AC1 every cut part covers the same ground in the drawing as in the 3D model', () => {

@@ -76,6 +76,7 @@
                 [steps]="result()?.steps ?? []"
                 [guide]="showBuild()"
                 [watchLimit]="preview() ? 2 : null"
+                [showPartDimensions]="!preview()"
                 mode="drag"
                 label="3D model of the plan. Drag to turn it."
               />
@@ -115,8 +116,16 @@
           <div class="pair">
             <section class="dimensions card" aria-labelledby="dim-h">
               <h2 id="dim-h" class="display">Dimensions</h2>
-              <app-plan-figures class="figures" [class.stale]="stale()" [views]="views()" [build]="r" />
-              @if (r.summary.length) {
+              <app-plan-figures class="figures" [class.stale]="stale()" [views]="views()" [build]="r" [overallOnly]="preview()" />
+              @if (preview()) {
+                @if (r.extent; as extent) {
+                  <dl class="dims type-dimension" [class.stale]="stale()">
+                    <div><dt>Wide</dt><dd><app-length [text]="extent.widthText" /></dd></div>
+                    <div><dt>Tall</dt><dd><app-length [text]="extent.heightText" /></dd></div>
+                    <div><dt>Deep</dt><dd><app-length [text]="extent.depthText" /></dd></div>
+                  </dl>
+                }
+              } @else if (r.summary.length) {
                 <dl class="dims type-dimension" [class.stale]="stale()">
                   @for (v of r.summary; track v.key) {
                     <div>
@@ -216,13 +225,15 @@
                 <h2 id="buy-h" class="display">The plan</h2>
                 <span class="price type-dimension">{{ priceText() }}</span>
               </div>
-              <app-draft-section [live]="extras()?.priceNotes ?? null" [sample]="priceNotesSample">
+              <app-draft-section [live]="priceNotes()" [sample]="sample ? priceNotesSample : null">
                 <ng-template let-notes>
-                  <ul class="price-notes">
-                    @for (note of notes; track $index) {
-                      <li>{{ note }}</li>
-                    }
-                  </ul>
+                  @if (notes.length) {
+                    <ul class="price-notes">
+                      @for (note of notes; track $index) {
+                        <li>{{ note }}</li>
+                      }
+                    </ul>
+                  }
                 </ng-template>
               </app-draft-section>
               <button type="button" class="btn btn-orange buy-button" (click)="buyMessage.set('Coming in a later release')">Buy the plan · {{ priceText() }}</button>
@@ -231,9 +242,9 @@
               <p class="fine">Bought it already? <a routerLink="/resend">Resend my link</a></p>
             </section>
           }
-          @if (extras()?.caution || health.showDrafts()) {
+          @if (detail()?.caution || health.showDrafts()) {
             <section class="caution" aria-label="Check first">
-              <app-draft-section [live]="extras()?.caution ?? null" [sample]="cautionSample">
+              <app-draft-section [live]="detail()?.caution ?? null" [sample]="cautionSample">
                 <ng-template let-box>
                   <h2 class="display">{{ box.title }}</h2>
                   <ul>
@@ -262,14 +273,14 @@
           }
         }
       </div>
-      @if (preview() && (extras()?.includes || health.showDrafts())) {
+      @if (preview() && (includes() || health.showDrafts())) {
         <section class="includes" aria-labelledby="in-h">
           <h2 id="in-h" class="display">What's in the plan</h2>
-          <app-draft-section [live]="extras()?.includes ?? null" [sample]="includesSample">
+          <app-draft-section [live]="includes()" [sample]="includesSample">
             <ng-template let-items>
               <ul>
                 @for (item of items; track $index) {
-                  <li><span class="big type-dimension">{{ item.big }}</span><span>{{ item.text }}</span></li>
+                  <li><span class="big type-dimension">{{ item.figure }}</span><span>{{ item.text }}</span></li>
                 }
               </ul>
             </ng-template>

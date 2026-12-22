@@ -190,7 +190,7 @@ describe('PlanPage', () => {
   });
 
   it('ST01_AC3 a made-up plan with one input and one single summary value renders the same frame', async () => {
-    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage', summary: 'A shelf made up for the tests.', area: 'workshop', price: null, skill: 'beginner', skillText: 'Beginner', time: 'One day', released: true };
+    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage', summary: 'A shelf made up for the tests.', area: 'workshop', build: 'builtAndTested', skill: 'beginner', skillText: 'Beginner', time: 'One day', released: true };
     await open('/made-up', [madeUp]);
     answer(
       'made-up',
@@ -966,8 +966,9 @@ describe('PlanPage', () => {
   });
 
   describe('CR-14 a paid plan: the buy panel, the preview limits and the after-buying page', () => {
-    const paid = { ...detail, access: 'paid', price: 10 } as unknown as PlanDetail;
-    const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, access: 'paid', price: 10 } : p)) as PlanSummary[];
+    const pricing = { access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' } as const;
+    const paid: PlanDetail = { ...detail, ...pricing, priceNotes: ['Half off until the first build is done'] };
+    const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, ...pricing } : p)) as PlanSummary[];
     const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
     const buttons = () => texts('button');
     const paidPage = async (extras: object = {}) => {
@@ -980,12 +981,12 @@ describe('PlanPage', () => {
       harness.detectChanges();
     };
 
-    it('CR14_AC1 a plan with no price draws no paid state, and the page is the free plan\'s', async () => {
+    it('CR15_AC4 CR14_AC1 a free plan draws no paid state, and the page is the free plan\'s', async () => {
       env.drafts = true;
       await open('/tote-wall');
       answer('tote-wall');
 
-      for (const selector of ['.buy', '.caution', '.includes', '.corrections', '.owned-toggle']) expect(el.querySelector(selector), selector).toBeNull();
+      for (const selector of ['.buy', '.caution', '.includes', '.corrections', '.owned-toggle', '.preview-note']) expect(el.querySelector(selector), selector).toBeNull();
       expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Garage and home');
       expect(el.querySelector('app-plan-settings')!.textContent).toContain('More options');
       expect(el.querySelector('a.start')).not.toBeNull();
@@ -997,16 +998,16 @@ describe('PlanPage', () => {
 
       const buy = el.querySelector('.buy')!;
       expect(clean(buy.querySelector('h2')!)).toBe('The plan');
-      expect(clean(buy.querySelector('.price')!)).toBe('$10.00');
-      expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $10.00');
+      expect(clean(buy.querySelector('.price')!)).toBe('$7.50');
+      expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $7.50');
       expect(buy.textContent).toContain(
         "Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.",
       );
       const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Resend my link')!;
       expect(resend.getAttribute('href')).toBe('/resend');
       expect(buy.textContent).toContain('Bought it already?');
-      expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done'); // the sample, tagged
-      expect(clean(el.querySelector('.kicker')!)).toBe('$10 · Garage and home');
+      expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done');
+      expect(clean(el.querySelector('.kicker')!)).toBe('$7.50 · Garage and home');
       expect(clean(el.querySelector('.corrections a')!)).toBe('Corrections');
       expect(el.querySelector('.corrections a')!.getAttribute('href')).toBe('/corrections#tote-wall');
       expect(clean(el.querySelector('.includes h2')!)).toBe("What's in the plan");
@@ -1017,7 +1018,7 @@ describe('PlanPage', () => {
       await paidPage({
         priceNotes: ['Launch price'],
         caution: { title: 'Before you buy', items: ['A stud wall.'] },
-        includes: [{ big: '9', text: 'parts' }],
+        includes: [{ figure: '9', text: 'parts' }],
       });
 
       expect(texts('.price-notes li')).toEqual(['Launch price']);
@@ -1027,13 +1028,16 @@ describe('PlanPage', () => {
       expect(el.querySelector('.buy [role="note"], .caution [role="note"], .includes [role="note"]')).toBeNull();
     });
 
-    it('CR14_AC3 before buying the size panel has the common sizes only, no Start building and no cut list or part sizes', async () => {
+    it('CR15_AC1 CR15_AC3 before buying the full size panel shows and build details stay hidden', async () => {
       await paidPage();
 
       const settings = el.querySelector('app-plan-settings')!;
       expect(settings.querySelector('.size-grid')).not.toBeNull();
-      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan to size it to your space.');
-      expect(settings.querySelector('.stepper, .more, fieldset')).toBeNull();
+      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan for the cut list and build steps at this size.');
+      expect(settings.querySelector('.stepper')).not.toBeNull();
+      expect(settings.querySelector('.more')).not.toBeNull();
+      expect(texts('.dimensions dt')).toEqual(['Wide', 'Tall', 'Deep']);
+      expect(viewer()!.showPartDimensions()).toBe(false);
       expect(el.querySelector('a.start, .steps a')).toBeNull();
       expect(el.querySelector('[href$="/build"]')).toBeNull();
       expect(el.querySelector('#cut, .cut-list, [aria-labelledby="cutb-h"]')).toBeNull(); // the cut list lives on the build page
@@ -1067,7 +1071,7 @@ describe('PlanPage', () => {
     it('CR14_AC5 the buy button sends nothing and says Coming in a later release', async () => {
       await paidPage();
 
-      press('Buy the plan · $10.00');
+      press('Buy the plan · $7.50');
 
       expect(clean(el.querySelector('.buy-message')!)).toBe('Coming in a later release');
       http.expectNone((r) => r.method !== 'GET' || /buy|checkout|stripe/i.test(r.url)); // afterEach verifies nothing else is out
@@ -1087,7 +1091,7 @@ describe('PlanPage', () => {
       expect(el.querySelector('app-plan-settings .preview-note')).toBeNull();
       expect(clean(el.querySelector('a.start')!)).toBe('Start building →');
       expect(el.querySelector('.steps a')).not.toBeNull();
-      expect(buttons()).not.toContain('Buy the plan · $10.00');
+      expect(buttons()).not.toContain('Buy the plan · $7.50');
 
       press('Sample owned'); // and back
       expect(el.querySelector('.buy-button')).not.toBeNull();
@@ -1099,7 +1103,7 @@ describe('PlanPage', () => {
 
       expect(el.querySelector('.owned-toggle')).toBeNull();
       for (const selector of ['.buy', '.corrections', '.caution', '.includes']) expect(el.querySelector(selector), selector).toBeNull();
-      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview: no sizing, no Build
+      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview
       expect(el.querySelector('a.start, .steps a')).toBeNull();
     });
   });
@@ -1119,8 +1123,8 @@ describe('PlanPage', () => {
   describe('CR-13 tools, ready to build, finishing, questions, more plans, share and the PDF box', () => {
     const headings = () => [...el.querySelectorAll('main h2')].map(clean);
     const tag = (section: string) => el.querySelector(`${section} [role="note"]`);
-    const other = (id: string, name: string, price: number | null): PlanSummary =>
-      ({ ...plans[0], id, name, summary: `About ${name}.`, access: price === null ? 'free' : 'paid', price }) as PlanSummary;
+    const other = (id: string, name: string, priceCents: number | null): PlanSummary =>
+      ({ ...plans[0], id, name, summary: `About ${name}.`, access: priceCents === null ? 'free' : 'paid', priceCents, priceNowCents: priceCents }) as PlanSummary;
     const withoutContent = { ...detail, tools: undefined, finishing: undefined, questions: undefined };
     const withContent: PlanDetail = {
       ...detail,
@@ -1194,21 +1198,21 @@ describe('PlanPage', () => {
     });
 
     it('CR13_AC4 More plans shows the other live plans with their names, words and prices, up to three, in the list order', async () => {
-      const list = [plans[0], other('a', 'Plan A', 10), { ...other('soon', 'Not yet', 5), status: 'coming' } as PlanSummary, other('b', 'Plan B', null), other('c', 'Plan C', 15), other('d', 'Plan D', 20)];
+      const list = [plans[0], other('a', 'Plan A', 1000), { ...other('soon', 'Not yet', 500), status: 'coming' } as PlanSummary, other('b', 'Plan B', null), other('c', 'Plan C', 1500), other('d', 'Plan D', 2000)];
       await open('/tote-wall', list);
       answer('tote-wall');
       const cards = [...el.querySelectorAll('[aria-labelledby="more-h"] li')];
       const parts = (card: Element) => [...card.querySelectorAll('.need, .type-dimension, h3, p, a')].map(clean);
       expect(cards.map(parts)).toEqual([
-        ['Paid plan', '$10', 'Plan A', 'About Plan A.', 'See the plan →'],
+        ['Paid plan', '$10.00', 'Plan A', 'About Plan A.', 'See the plan →'],
         ['Plan B', 'About Plan B.', 'See the plan →'], // free: no price row
-        ['Paid plan', '$15', 'Plan C', 'About Plan C.', 'See the plan →'],
+        ['Paid plan', '$15.00', 'Plan C', 'About Plan C.', 'See the plan →'],
       ]);
       expect(cards[0].querySelector('a')!.getAttribute('href')).toBe('/a');
     });
 
     it('CR13_AC4 More plans is not drawn when no other plan is live', async () => {
-      await open('/tote-wall', [plans[0], { ...other('soon', 'Not yet', 5), status: 'coming' } as PlanSummary]);
+      await open('/tote-wall', [plans[0], { ...other('soon', 'Not yet', 500), status: 'coming' } as PlanSummary]);
       answer('tote-wall');
       expect(headings()).not.toContain('More plans');
     });

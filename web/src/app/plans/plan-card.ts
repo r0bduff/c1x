@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 import type { Extent, Part, PlanSummary } from '../api/models';
 import { PlansService } from '../core/plans.service';
+import { money } from '../shopping/shopping-state';
 import { PartsViewer } from '../viewer/parts-viewer';
 import { areaName } from './areas';
 
@@ -29,9 +30,11 @@ export class PlanCard {
 
   protected readonly path = computed(() => this.plans.pagePath(this.plan()));
   protected readonly free = computed(() => this.plan().access === 'free');
-  protected readonly pill = computed(() =>
-    this.free() ? (this.form() === 'plans' ? 'Free plan' : 'Free') : `$${this.plan().price}`,
-  );
+  protected readonly pill = computed(() => {
+    if (this.free()) return this.form() === 'plans' ? 'Free plan' : 'Free';
+    const cents = this.plan().priceNowCents;
+    return cents == null ? '' : money(cents);
+  });
   protected readonly area = computed(() => areaName(this.plan().area));
   protected readonly nameId = computed(() => `plan-card-${this.plan().id}`);
 

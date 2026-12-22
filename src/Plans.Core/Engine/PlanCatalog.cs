@@ -168,11 +168,26 @@ public sealed class PlanCatalog : IPlanCatalog
         if (string.IsNullOrWhiteSpace(identity.Time) || identity.Time.Length > PlanIdentity.MaxTimeLength)
             yield return $"Time needs 1 to {PlanIdentity.MaxTimeLength} characters (is {identity.Time?.Length ?? 0}).";
 
-        if (identity.Access == PlanAccess.Free && identity.Price is not null)
-            yield return $"A free plan has no price (is {identity.Price}).";
+        if (identity.Access == PlanAccess.Free && identity.PriceCents is not null)
+            yield return $"A free plan has no price (is {identity.PriceCents} cents).";
 
-        if (identity.Access == PlanAccess.Paid && identity.Price is not (>= 1 and <= PlanIdentity.MaxPrice))
-            yield return $"A paid plan needs a price of 1 to {PlanIdentity.MaxPrice} dollars (is {identity.Price?.ToString() ?? "missing"}).";
+        if (identity.Access == PlanAccess.Paid && identity.PriceCents is not (>= PlanIdentity.MinPriceCents and <= PlanIdentity.MaxPriceCents))
+            yield return $"A paid plan needs a price of {PlanIdentity.MinPriceCents} to {PlanIdentity.MaxPriceCents} cents (is {identity.PriceCents?.ToString() ?? "missing"}).";
+
+        if (!Enum.IsDefined(identity.Build))
+            yield return "Build must be FirstBuild or BuiltAndTested.";
+
+        if (identity.WallHung && identity.Caution is null)
+            yield return "A wall-hung plan needs a Caution.";
+
+        if (identity.Caution is { } caution && (string.IsNullOrWhiteSpace(caution.Title)
+            || caution.Items is not { Count: >= 1 and <= PlanCaution.MaxItems }
+            || caution.Items.Any(string.IsNullOrWhiteSpace)))
+            yield return $"Caution needs a title and 1 to {PlanCaution.MaxItems} nonempty items.";
+
+        if (identity.Includes.Any(item => string.IsNullOrWhiteSpace(item.Text)
+            || (item.Count is null && string.IsNullOrWhiteSpace(item.Figure))))
+            yield return "Includes needs a figure and a text in every entry.";
     }
 
     /// <summary>CR-17 Req 2: announced plans are teasers: the same identity checks, always coming, never sharing an id.</summary>

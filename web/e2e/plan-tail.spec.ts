@@ -14,8 +14,8 @@ const search = changed.map(([k, v]) => `${k}=${v}`).join('&');
 /** The plans list with two more live plans after this one, so More plans has something to show. */
 const withOthers = [
   ...plans,
-  { ...plans[0], id: 'power-wall', name: 'Power tool and battery wall', summary: 'A wall rack for drills and their batteries.', access: 'paid', price: 10 },
-  { ...plans[0], id: 'bench', name: 'File cabinet workbench', summary: 'A shop counter built around old desk cabinets.', access: 'paid', price: 15 },
+  { ...plans[0], id: 'power-wall', name: 'Power tool and battery wall', summary: 'A wall rack for drills and their batteries.', access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' },
+  { ...plans[0], id: 'bench', name: 'File cabinet workbench', summary: 'A shop counter built around old desk cabinets.', access: 'paid', priceCents: 1500, priceNowCents: 1500 },
 ];
 
 async function open(page: Page, path = '/tote-wall') {
@@ -59,7 +59,7 @@ test('CR13_AC7 the sections stack in the board order with nothing sideways and 4
   }
   await expect(page.locator('[aria-labelledby="more-h"] li')).toHaveCount(2);
   await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('Paid plan');
-  await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('$10');
+  await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('$7.50');
   expect(await page.locator('body').innerText()).not.toMatch(/coming soon/i);
 
   // Every control in the new sections is at least 44 px tall.

@@ -315,7 +315,7 @@
               <h3 class="display">Your next build</h3>
               <ul>
                 @for (p of nextBuilds(); track p.id) {
-                  <li><strong>{{ p.name }}</strong>, ${{ p.price }}. {{ p.summary }}</li>
+                  <li><strong>{{ p.name }}</strong>{{ p.priceNowCents == null ? '' : ', ' + money(p.priceNowCents) }}. {{ p.summary }}</li>
                 }
               </ul>
               <a class="btn btn-orange" routerLink="/plans">See the plans</a>

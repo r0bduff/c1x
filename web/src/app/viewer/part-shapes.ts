@@ -2,7 +2,7 @@
  * Turns one API part into three.js objects (EP-Model-Viewer/ST-02). No plan knowledge: everything
  * comes from the part's generic fields (docs/requirements/EP-Plan-Engine/paper-test.md §5.6).
  * No WebGL here, so unit tests can build parts and measure them.
- * Only parts-scene.ts imports this file, lazily, so three.js stays out of the first download.
+ * The viewer loads this file lazily, so three.js stays out of the first download.
  * A container's shape is in container-shape.ts (CR-12).
  */
 import * as THREE from 'three';
@@ -94,6 +94,21 @@ function thicknessAxis(part: Part): Axis {
   return AXES.find((a) => part.orientation[a] === 'thickness') ?? 'z';
 }
 
+/** The turn applied to the blank in the finished pose, also used to undo it in the pile. */
+export function turnQuaternion(part: Part): THREE.Quaternion {
+  const turn = new THREE.Quaternion();
+  if (!part.rotation) return turn;
+
+  const { run, rise, about = 'thickness' } = part.rotation;
+  const axis = AXES.find((a) => part.orientation[a] === about)!;
+  const from = about === 'thickness' ? part.faceAxes.u
+    : AXES.find((a) => part.orientation[a] === (about === 'length' ? 'width' : 'thickness'))!;
+  // Positive right-handed turns go X to Y about Z, Y to Z about X, and Z to X about Y.
+  const positiveFrom: Record<Axis, Axis> = { x: 'y', y: 'z', z: 'x' };
+  const sign = from === positiveFrom[axis] ? 1 : -1;
+  return turn.setFromAxisAngle(UNIT[axis], sign * Math.atan2(rise, run));
+}
+
 /** An outlined mesh: the shape's faces plus graphite edge lines. */
 function solid(geometry: THREE.BufferGeometry, material: THREE.Material, look: Look): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
@@ -121,7 +136,7 @@ function extrudedBlank(part: Part, axis: Axis): THREE.BufferGeometry {
 
 /**
  * Builds one part, ready to add to the model. The returned group sits at the part's centre
- * (`min + size / 2`); what's inside is turned about the thickness axis when the part has a rotation.
+ * (`min + size / 2`); what's inside is turned about the selected part axis when the part has a rotation.
  */
 export function buildPart(part: Part, look: Look): THREE.Group {
   const holder = new THREE.Group();
@@ -143,12 +158,7 @@ export function buildPart(part: Part, look: Look): THREE.Group {
   }
 
   const mesh = solid(extrudedBlank(part, axis), bodyMaterial(look, part.appearance), look);
-  if (part.rotation) {
-    const theta = Math.atan2(part.rotation.rise, part.rotation.run);
-    // three.js turns a positive angle about Y from Z toward X, so the one axis whose faces go
-    // X then Z turns the other way (paper test §5.6 item 2).
-    mesh.rotation[axis] = axis === 'y' ? -theta : theta;
-  }
+  if (part.rotation) mesh.quaternion.copy(turnQuaternion(part));
   holder.add(mesh);
   return holder;
 }

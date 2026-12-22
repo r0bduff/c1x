@@ -1,6 +1,12 @@
 using System.Text.Json;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Tests.ToteWall;
+using Plans.Core.Engine;
+using Plans.Core.Inputs;
+using Plans.Core.Reference;
+using Plans.Core.Results;
+using Plans.Core.Tests.Engine;
+using Plans.Core.Tests.Results;
 
 namespace Plans.Api.Tests;
 
@@ -21,7 +27,7 @@ public class ToteWallFixtureTests
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     [Fact]
-    public async Task CR31_AC4_ST02_Req7_TheDefaultBuildAddsOnlyEmptyMotionLists()
+    public async Task CR36_AC4_CR31_AC4_ST02_Req7_TheDefaultBuildMatchesTheRecording()
     {
         // The default build is TW-GC-01: no inputs at all.
         await AssertFixture("tote-wall-default.json", "{}", expectedBays: 4, expectedRows: 5);
@@ -94,6 +100,32 @@ public class ToteWallFixtureTests
         var inputs = plan.GetProperty("showcase").EnumerateArray().Single(p => p.Str("name") == preset).GetProperty("inputs");
         var response = await client.PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{inputs.GetRawText()}} }""");
         await CheckOrRecord(fileName, response);
+    }
+
+    [Fact]
+    public async Task CR36_AC6_RecordTheGoldenTurnsForTheViewer()
+    {
+        using var app = new ApiFactory { Plans = [new TurnFixturePlan()] };
+        var response = await app.CreateClient().PostJson("/api/v1/plans/test-shelf/configure", "{}");
+        Assert.Equal("ok", response.Str("outcome"));
+        Assert.Equal(["length", "width"], response.Items("parts").Select(p => p.GetProperty("rotation").Str("about")));
+        await CheckOrRecord("turned-parts.json", response);
+    }
+
+    private sealed class TurnFixturePlan : IPlanGenerator
+    {
+        public PlanIdentity Identity { get; } = new TestShelfPlan().Identity;
+        public InputSchema Schema { get; } = new([]);
+        public IReadOnlyList<string> StockIds { get; } = ["2x4"];
+
+        public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference) => [];
+
+        public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
+        {
+            var board = TurnGoldenTests.PartFrom("PE-GC-62");
+            var stile = TurnGoldenTests.PartFrom("PE-GC-63") with { Min = new Vec3(board.Size.X + 2m, 0m, 0m) };
+            return TurnGoldenTests.ResultFor(board, stile);
+        }
     }
 
     private static string GoldenInputs(string id) =>

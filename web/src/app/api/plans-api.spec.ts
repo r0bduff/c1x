@@ -15,7 +15,7 @@ const summary: PlanSummary = {
   category: 'storage',
   summary: 'A shelf made up for the tests.',
   area: 'workshop',
-  price: null,
+  build: 'builtAndTested',
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',
@@ -41,6 +41,8 @@ const detail: PlanDetail = {
   showcase: [{ name: 'Small', inputs: { width: '24' } }],
   views: [],
   commonSizes: [],
+  priceNotes: [],
+  includes: [],
 };
 
 /** One part: a turned brace with a clipped corner. */
