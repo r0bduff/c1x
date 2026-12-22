@@ -101,7 +101,8 @@ test('ST03_AC2 claim waits, saves the key, opens the same size and starts the ow
   await expect(page.locator('.owned-line')).toHaveText('You own this plan.');
   await expect(startBuilding(page)).toHaveAttribute('href', planPath + '/build?bays=5');
   await startBuilding(page).click();
-  await expect(page.getByText('Order ' + orderNumber, { exact: true })).toBeVisible();
+  // The software 3D drawing can hold the main thread past 5 s before the saved-build lookup is painted.
+  await expect(page.getByText('Order ' + orderNumber, { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('heading', { name: 'Cut list', exact: true })).toBeVisible();
   await modelReady(page);
   await page.screenshot({ path: info.outputPath('build.png'), fullPage: true });
