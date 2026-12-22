@@ -94,6 +94,22 @@ test('BG_ST07_AC3 reduced motion jumps to the new camera direction', async ({ pa
   expectView(await direction(canvas), stepView);
 });
 
+test('BG_ST07 Start over on step 1 turns the camera back to the default view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(planPath + '/build/steps');
+  await openViewer(page, '.stage canvas');
+  await page.keyboard.press('ArrowRight');
+  await page.reload(); // back at step 1 with the pick-up prompt
+  const canvas = await openViewer(page, '.stage canvas');
+  const front = page.getByRole('button', { name: 'Front', exact: true });
+  await front.press('Enter');
+  await expect(front).toHaveAttribute('aria-pressed', 'true');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(front).toHaveAttribute('aria-pressed', 'false');
+  expectView(await direction(canvas), build.defaultView);
+});
+
 test('BG_ST07_AC5 the player turns to step views and back to default, and stills use their step views', async ({ page }, info) => {
   await page.route(configure, (route) => route.fulfill({ json: viewed }));
   await page.goto(planPath + '/build/steps');

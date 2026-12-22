@@ -347,6 +347,24 @@ describe('EP-Builds-and-Guide ST-07 exploded pose', () => {
     expect(stage.cameraFraming).toEqual(frameOf(small.extent!));
   });
 
+  it('BG_ST07 Watch it build eases an exploded model back together instead of jumping', () => {
+    const { model, stage } = setup();
+    stage.setParts(small.parts, small.extent, 0);
+    stage.tick(3000);
+    stage.setPose('exploded', 3000);
+    stage.tick(4000);
+    const before = model.children.map((holder) => holder.position.clone());
+    expect(stage.watch(small.steps, 4000)).toBe(true);
+    stage.setPose('assembled', 4000);
+    stage.tick(4000);
+    model.children.forEach((holder, i) => expect(holder.position.distanceTo(before[i])).toBeLessThan(EPS));
+    stage.tick(4600);
+    expect(stage.explosion).toBe(0);
+    stage.finish();
+    stage.tick(4700);
+    expectDrawn(model, small.parts);
+  });
+
   it('BG_ST07_AC3 reduced motion jumps to the exploded pose and back on the next draw', () => {
     const { model, stage } = setup(true);
     stage.setParts(small.parts, small.extent, 0);

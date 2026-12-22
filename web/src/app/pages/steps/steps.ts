@@ -175,7 +175,7 @@ export class StepsPage {
     const key = this.key();
     if (key) clearStored(key);
     this.done.set(new Set());
-    this.view.set(null);
+    this.show(null); // already on step 1, no step change would turn the camera back
     this.at.set(0);
     this.resume.set(null);
   }

@@ -60,7 +60,7 @@ The plan and build overview share an exploded pose that follows the engine's off
 
 The player and the build guide's step stills use the step view when it is available and the plan default otherwise. The player's Reset view button returns to the current step's view. The Home model, plan cards, overview models, and finish still start at the plan default. The player uses the shared 0.6-second ease-out for camera changes and shows the end state immediately with reduced motion.
 
-During the exploded pose, dimension and limit overlays are hidden because they describe the assembled build. Container pull-out resumes when assembled. Watch it build starts from the assembled pose.
+During the exploded pose, dimension and limit overlays are hidden because they describe the assembled build. Container pull-out resumes when assembled. Watch it build eases the parts back together as it starts.
 
 - AC1 and AC6 are covered by the lettered still and missing-offset Playwright checks. AC1 loads TW-GC-01 by ID.
 - AC2 to AC4 are covered by the timed offset, reduced-motion, and projected-box stage tests. Playwright also checks the pill at both viewport sizes and the camera jump with reduced motion.

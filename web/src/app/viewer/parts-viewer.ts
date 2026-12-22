@@ -534,7 +534,6 @@ export class PartsViewer {
     }
     this.close();
     this.activePose.set('assembled');
-    this.scene?.setPose('assembled', false);
     this.caption.set('');
     const limit = this.watchLimit();
     this.limited = limit !== null && limit < this.steps().length;
