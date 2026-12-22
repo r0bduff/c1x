@@ -35,7 +35,8 @@ This change is complete when the Support form sends through ST-11 with the spam 
 3. **Paid plans section** in Legal (board text) shows when any paid plan is in the plans list (PA-D10).
 4. **Footer** per the board; "Get my plans back" to `/resend`.
 5. **Phones first.** Checked at 375 × 812 with touch and 1280 × 800.
-6. Not in this change: final legal wording review (release plan item 73).
+6. **No PDF yet.** The boards' PDF lines are left out of Legal and Privacy (Paid plans: "and the PDF for your own builds"; Email and Privacy: asking for a PDF emails it and keeps your email), because nothing makes a PDF before 0.7.0. EP-Builds-and-Guide ST-13 puts them back with the working PDF box.
+7. Not in this change: final legal wording review (release plan item 73).
 
 ## Assumptions
 - The `Support`, `Legal` and `Footer` boards are in `docs/design/revised/` (copied 2026-12-19 from the "C1X site, revised" artifact).
