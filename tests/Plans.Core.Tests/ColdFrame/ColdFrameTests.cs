@@ -281,6 +281,18 @@ public class ColdFrameTests
         Assert.Equal(["overallLength", "overallDepth"], summary.Values.Where(s => s.IsHeadline).Select(s => s.Key));
     }
 
+    [Fact]
+    public void ST01_Req10_TheDefaultBuildsGlanceIsFrD18s() =>
+        Assert.Equal(
+            [
+                new("size", "96 x 45 9/16"),
+                new("height", "22 front, 33 back"),
+                new("bed", "11 deep"),
+                new("lids", "2 x 47 3/4 wide, 13.8 degree slope"),
+                new("roof", "26 in corrugated polycarbonate panels"),
+            ],
+            Result("FR-GC-01").Glance);
+
     [Theory]
     [MemberData(nameof(BuildableCases))]
     public void ST01_AC10_TheResultPassesTheCheckersAndTwoPanelPiecesComeFromEachPanel(string id)
