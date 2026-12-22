@@ -3,7 +3,7 @@ using Plans.Core.Tests.FileCabinetWorkbench;
 
 namespace Plans.Api.Tests;
 
-/// <summary>EP-File-Cabinet-Workbench/ST-01 through the real API, registered by <c>AddPlans()</c>.</summary>
+/// <summary>EP-File-Cabinet-Workbench/ST-01 and ST-02 through the real API, registered by <c>AddPlans()</c>.</summary>
 public class FileCabinetWorkbenchApiTests
 {
     private static ApiFactory App() => new()
@@ -63,5 +63,30 @@ public class FileCabinetWorkbenchApiTests
 
         Assert.Equal("ok", configured.Str("outcome"));
         Assert.True(configured.GetProperty("locked").GetBoolean());
+    }
+
+    [Fact]
+    public async Task ST02_AC12_TheDetailAndConfigureCarryThePlansContent()
+    {
+        using var app = App();
+        var client = app.CreateClient();
+        var plan = await client.GetJson("/api/v1/plans/file-cabinet-workbench");
+
+        Assert.Equal("workbench", plan.Str("shortName"));
+        Assert.Equal(
+            [
+                "Circular saw and a straight guide|required", "Miter saw|helpful", "Drill and driver|required",
+                "Pocket hole jig|required", "Countersink bit|required", "Router and a flush-trim bit|required",
+                "J-roller|required", "Paint roller or brush|required", "Level and square|required",
+                "Hammer and a nail set|required", "Wrench or socket set|required", "Clamps|helpful",
+            ],
+            plan.Items("tools").Select(t => $"{t.Str("name")}|{t.Str("needed")}"));
+        Assert.Equal(["Ease the trim", "Seal the plywood", "Seal the bottom"], plan.Items("finishing").Select(f => f.Str("title")));
+        Assert.Equal(8, plan.Items("questions").Length);
+
+        var configured = await client.PostJson("/api/v1/plans/file-cabinet-workbench/configure", "{}");
+        var result = configured.GetProperty("result");
+        Assert.Equal(["people", "time", "skill"], result.Items("glance").Select(g => g.Str("key")));
+        Assert.NotEmpty(result.Items("assembly"));
     }
 }

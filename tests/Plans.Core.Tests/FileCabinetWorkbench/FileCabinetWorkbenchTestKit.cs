@@ -29,7 +29,16 @@ public static class FileCabinetWorkbenchTestKit
             InMemoryReferenceDataProvider.TwoByFour,
             foot ?? Board(FileCabinetWorkbenchV1.FootStock, 3.5m, 3.5m, 96m),
             trim ?? Board(FileCabinetWorkbenchV1.TrimStock, 0.75m, 1.5m, 96m),
-        ]);
+        ], hardware: Hardware);
+
+    private static readonly HardwareSpec[] Hardware =
+    [
+        .. new[]
+        {
+            "wall-screw", "pocket-screw-1-1-4in", "wood-screw-1-1-4in", "wood-screw-1-5-8in", "wood-screw-2in",
+            "brad-1-1-4in", "contact-cement", "wood-glue", "saw-bolt",
+        }.Select(code => new HardwareSpec(code, null, InMemoryReferenceDataProvider.PricedOffer(100))),
+    ];
 
     public static ConfigureResult Configure(
         IReadOnlyDictionary<string, string> raw, IReferenceDataProvider? data = null, bool owned = true) =>
