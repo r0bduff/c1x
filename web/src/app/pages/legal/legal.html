@@ -1,17 +1,20 @@
 <main class="page-narrow text-page">
   <header class="text-page-head">
     <span class="type-label eyebrow">The fine print</span>
-    <h1 class="display display-xl">Legal</h1>
+    <h1 class="display display-xl">Legal and privacy</h1>
     <span class="text-page-meta">Last updated: {{ updated }}</span>
-    <p class="intro">The rules for using C1X, in plain words. How C1X handles your data is on the <a routerLink="/privacy">Privacy page</a>.</p>
+    <p class="intro">The rules for using C1X, in plain words, and how your data is kept.</p>
     <nav class="jump-pills" aria-label="On this page">
       <a class="jump-pill" routerLink="/legal" fragment="safety">Safety</a>
       <a class="jump-pill" routerLink="/legal" fragment="terms">Terms</a>
-      @if (health.showDrafts()) {
+      @if (paid()) {
         <a class="jump-pill" routerLink="/legal" fragment="paid">Paid plans</a>
+      }
+      @if (health.showDrafts()) {
         <a class="jump-pill" routerLink="/legal" fragment="store-links">Store links</a>
         <a class="jump-pill" routerLink="/legal" fragment="email">Email</a>
       }
+      <a class="jump-pill" routerLink="/legal" fragment="privacy">Privacy</a>
       <a class="jump-pill" routerLink="/legal" fragment="contact">Contact</a>
     </nav>
   </header>
@@ -46,18 +49,16 @@
     <p>We may update these terms. The date at the top shows the latest version. These terms are governed by the laws of the State of Kansas.</p>
   </section>
 
-  <app-draft-section [sample]="true">
-    <ng-template>
-      <section class="text-page-section" id="paid" aria-labelledby="paid-h">
-        <h2 id="paid-h">Paid plans</h2>
-        <p>The tote wall is free, at any size. Other plans cost {{ formatMoney(500) }} to {{ formatMoney(1500) }}, paid once, with no subscription. Before you buy, you can size a paid plan, turn it in 3D, and see its tools and the names of its steps. Buying unlocks the cut list, the shopping list, every build step in full and the PDF for your own builds.</p>
-        <h3>Payments</h3>
-        <p>Stripe sells paid plans for C1X, through Stripe Managed Payments, so Stripe is the seller of record. It takes the payment, charges any sales tax and sends the receipt, and C1X never sees your card number. For now, plans can be bought from the US and Canada only.</p>
-        <h3>Refunds</h3>
-        <p>If a plan you bought won’t open, has a mistake, or isn’t what you expected, email within 30 days and you’ll get a full refund. To ask about a purchase, email <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
-      </section>
-    </ng-template>
-  </app-draft-section>
+  @if (paid()) {
+  <section class="text-page-section" id="paid" aria-labelledby="paid-h">
+    <h2 id="paid-h">Paid plans</h2>
+    <p>The tote wall is free, at any size. Other plans cost {{ formatMoney(500) }} to {{ formatMoney(1500) }}, paid once, with no subscription. Before you buy, you can size a paid plan, turn it in 3D, and see its tools and the names of its steps. Buying unlocks the cut list, the shopping list and every build step in full.</p>
+    <h3>Payments</h3>
+    <p>Stripe sells paid plans for C1X, through Stripe Managed Payments, so Stripe is the seller of record. It takes the payment, charges any sales tax and sends the receipt, and C1X never sees your card number. For now, plans can be bought from the US and Canada only.</p>
+    <h3>Refunds</h3>
+    <p>If a plan you bought won’t open, has a mistake, or isn’t what you expected, ask within 30 days and you’ll get a full refund: use the <a routerLink="/support">Support</a> form and pick Request a refund, from the email you paid with. Once a plan is refunded, its link stops opening it.</p>
+  </section>
+  }
 
   <app-draft-section [sample]="true">
     <ng-template>
@@ -73,10 +74,28 @@
     <ng-template>
       <section class="text-page-section" id="email" aria-labelledby="email-h">
         <h2 id="email-h">Email</h2>
-        <p>C1X emails you when you ask: saving a build emails you its link, and asking for a PDF emails you the PDF. It also keeps an email list, only for people who opt in at the end of a build. Every list email has an unsubscribe link, and one click takes you off. To ask about an email, write to <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
+        <p>C1X emails you when you ask: saving a build emails you its link. It also keeps an email list, only for people who opt in at the end of a build. Every list email has an unsubscribe link, and one click takes you off. To ask about an email, write to <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
       </section>
     </ng-template>
   </app-draft-section>
+
+  <section class="text-page-section" id="privacy" aria-labelledby="privacy-h">
+    <h2 id="privacy-h">Privacy</h2>
+    <p>C1X has no accounts, no passwords and no ad trackers, and never sells or shares your email address.</p>
+    <p>I count visits with Umami, which runs on my own server at stats.cutonce.build. It sets no cookies and doesn't follow you to other sites. It also makes heat maps of where people click and scroll on a page, so I can find what's confusing and fix it. It doesn't record visits or what you type. C1X uses no advertising cookies.</p>
+    <h3>What C1X keeps</h3>
+    <ul class="text-list">
+      <li>Your email address, when you buy a plan or start the free plan’s build.</li>
+      <li>A code tied to that email and what you bought or saved, which the links in your emails carry.</li>
+      <li>Your build progress and the size you chose, so you can pick up on any device.</li>
+      <li>This browser keeps your email and that code too, so your plans open here without asking again.</li>
+    </ul>
+    <p>Giving an email to save a build doesn’t put you on the email list. That’s a separate opt-in at the end of a build. Stripe handles payments as the seller of record, and C1X never sees your card number.</p>
+    <h3>How long, and deleting it</h3>
+    <p>When you buy or save a build, C1X stores your email, what you bought and your saved builds (size and progress). They’re kept until you ask for them to be deleted on the <a routerLink="/support">Support</a> page, from that email address. Deleting removes your builds and links, and keeps the order with your email taken off. You can ask there what C1X holds about you, too.</p>
+    <p>The site is hosted on a server I run, behind Cloudflare. Server logs are kept for 60 days. Fonts load from Google Fonts, so Google sees your IP address when a page loads.</p>
+    <p>Shopping lists link to Home Depot and Lowe’s, which set their own cookies when you click through. C1X keeps no record of your clicks. C1X isn’t meant for children under 13.</p>
+  </section>
 
   <app-contact-section />
 </main>

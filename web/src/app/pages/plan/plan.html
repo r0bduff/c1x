@@ -240,11 +240,6 @@
           />
         }
         @if (paid()) {
-          @if (health.showDrafts()) {
-            <p class="corrections">
-              Any fixes to this plan are listed on <a [routerLink]="['/corrections']" [fragment]="planId()">Corrections</a>.
-            </p>
-          }
           @if (owned()) {
             @if (!claimOrder()) {
               <section class="buy card" aria-label="Your plan">

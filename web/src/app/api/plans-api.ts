@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
+import type { SupportReply, SupportRequest } from './models';
 import type { paths } from './schema';
 
 /** The 200 body the API description gives for a path and method. */
@@ -51,6 +52,14 @@ export class PlansApi {
 
   plansBack(email: string): Observable<string> {
     return this.http.post('/api/v1/plans-back', { email }, { responseType: 'text' });
+  }
+
+  supportConfig(): Observable<OkBody<'/api/v1/support/config', 'get'>> {
+    return this.http.get<OkBody<'/api/v1/support/config', 'get'>>('/api/v1/support/config');
+  }
+
+  sendSupport(request: SupportRequest): Observable<SupportReply> {
+    return this.http.post<SupportReply>('/api/v1/support', request);
   }
 
   /** One plan: its identity, inputs, catalog options and showcase builds. */

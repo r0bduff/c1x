@@ -1,16 +1,16 @@
 import { Component } from '@angular/core';
 
-/** The one place the "Last updated" date lives, for Legal and Privacy. Set it to the day the page goes live (CR-14 req 2). */
-export const LAST_UPDATED = 'December 16, 2026';
+/** The one place the "Last updated" date lives, for Legal and privacy. Set it to the day the page goes live (CR-14 req 2). */
+export const LAST_UPDATED = 'December 22, 2026';
 
-/** The three addresses and what each is for (SS-D7, SS-D15). Legal, Privacy and Support all list these. */
+/** The three addresses and what each is for (SS-D7, SS-D15). Legal and Support both list these. */
 export const CONTACTS = [
   { address: 'support@cutonce.build', purpose: 'Questions, something wrong in a plan, or a bug' },
   { address: 'robert@cutonce.build', purpose: 'Feedback, ideas for plans, or anything personal' },
   { address: 'info@cutonce.build', purpose: 'General and business questions' },
 ];
 
-/** The Contact section both fine-print pages end with (CR-14): each address its own 44 px row, its purpose beside it. */
+/** The Contact section Legal ends with (CR-14): each address its own 44 px row, its purpose beside it. */
 @Component({
   selector: 'app-contact-section',
   template: `

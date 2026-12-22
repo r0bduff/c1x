@@ -90,6 +90,7 @@ test('CR09_AC3 the shopping estimate and the UAT terms price range show cents', 
   await expect(page.locator('.bar-amount')).toHaveText('About $142.34');
   await shopping.screenshot({ path: info.outputPath('cr09-shopping.png') });
 
+  await servePaidPlan(page); // the Paid plans section shows when a paid plan is listed (EP-Paid-Plans/ST-05)
   await page.goto('/legal');
   const paidTerms = page.locator('#paid');
   await expect(paidTerms).toContainText('Other plans cost $5.00 to $15.00');
