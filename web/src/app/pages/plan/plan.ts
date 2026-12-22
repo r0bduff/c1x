@@ -162,7 +162,7 @@ export class PlanPage {
   protected readonly paid = computed(() => this.priceNowCents() != null);
   /** UAT's "Sample owned" switch: the only way to see the after-buying page until 0.7.0 knows who owns what (req 9). */
   protected readonly owned = signal(false);
-  /** A paid plan the visitor hasn't bought: common sizes only, two steps of Watch it build, no Build link (req 3, 4). */
+  /** A paid plan the visitor hasn't bought: two steps of Watch it build and no Build link (CR-14 reqs 3, 4). */
   protected readonly preview = computed(() => this.paid() && !this.owned());
   protected readonly priceText = computed(() => {
     const cents = this.priceNowCents();
