@@ -43,6 +43,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeDto"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plans": {
         parameters: {
             query?: never;
@@ -88,7 +134,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
                 path: {
                     id: string;
                 };
@@ -136,7 +184,9 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
                 path: {
                     id: string;
                 };
@@ -333,13 +383,14 @@ export interface components {
             steps: components["schemas"]["AssemblyStepDto"][];
             summary: components["schemas"]["SummaryValueDto"][];
             extent: null | components["schemas"]["ExtentDto"];
-            boardLayout: components["schemas"]["StockBoardsDto"][];
+            boardLayout?: null | components["schemas"]["StockBoardsDto"][];
             buyList: components["schemas"]["BuyLineDto"][];
             shopping: null | components["schemas"]["ShoppingDto"];
             pivots?: components["schemas"]["PivotDto"][];
             slides?: components["schemas"]["SlideDto"][];
             glance?: null | components["schemas"]["GlanceFactDto"][];
             assembly?: null | components["schemas"]["AssemblyNoteDto"][];
+            locked?: null | boolean;
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -517,6 +568,13 @@ export interface components {
         };
         /** @enum {string} */
         InputNoticeKind: "snapped" | "clamped" | "invalid" | "ignored";
+        MeDto: {
+            plans: components["schemas"]["MePlanDto"][];
+        };
+        MePlanDto: {
+            planId: string;
+            orderNumber: string;
+        };
         /** @enum {string} */
         NumberUnit: "in" | "count";
         OrientationDto: {
@@ -612,6 +670,7 @@ export interface components {
             tools?: null | components["schemas"]["PlanToolDto"][];
             finishing?: null | components["schemas"]["FinishingNoteDto"][];
             questions?: null | components["schemas"]["PlanQuestionDto"][];
+            owned?: null | boolean;
         };
         PlanIncludeDto: {
             figure: string;

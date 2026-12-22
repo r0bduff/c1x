@@ -72,8 +72,12 @@ public sealed record ConfigureResponseDto
     /// </summary>
     public required ExtentDto? Extent { get; init; }
 
-    /// <summary>The boards to buy of each stock and how to cut each board (EP-Cut-Optimizer/ST-01). Empty when <c>invalid</c>.</summary>
-    public required IReadOnlyList<StockBoardsDto> BoardLayout { get; init; }
+    /// <summary>
+    /// The boards to buy of each stock and how to cut each board (EP-Cut-Optimizer/ST-01). Empty when <c>invalid</c>;
+    /// absent from a locked preview.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StockBoardsDto>? BoardLayout { get; init; }
 
     /// <summary>One line per stock and length for the whole build (EP-Cut-Optimizer/ST-01 Req 5). Empty when <c>invalid</c>.</summary>
     public required IReadOnlyList<BuyLineDto> BuyList { get; init; }
@@ -95,6 +99,13 @@ public sealed record ConfigureResponseDto
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<AssemblyNoteDto>? Assembly { get; init; }
 
+    /// <summary>
+    /// Paid plans only (EP-Paid-Plans/ST-01): true when this device doesn't own the plan, so a model is the locked
+    /// preview: part sizes, positions and cuts to the nearest 1/2", no board layout and no step words.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Locked { get; init; }
+
     /// <exception cref="ArgumentException">The result is <see cref="ConfigureOutcome.NotFound"/>: that's a 404, with no body to map.</exception>
     public static ConfigureResponseDto From(ConfigureResult result, StoresOptions stores)
     {
@@ -102,6 +113,7 @@ public sealed record ConfigureResponseDto
             throw new ArgumentException("A NotFound result has no response body; return 404 instead.", nameof(result));
 
         var model = result.Result;
+        var preview = result.Locked == true && model is not null;
         return new()
         {
             Plan = new(result.Plan.Id, result.Plan.Version),
@@ -112,14 +124,15 @@ public sealed record ConfigureResponseDto
             Validation = [.. result.Validation.Select(ValidationMessageDto.From)],
             Checks = [.. result.Checks.Select(CheckDto.From)],
             Reference = ReferenceSnapshotDto.From(result.Reference),
-            Parts = model is null ? [] : [.. model.Parts.Select(PartDto.From)],
+            Parts = model is null ? [] : [.. model.Parts.Select(p => preview ? PartDto.Preview(p) : PartDto.From(p))],
             Pivots = model is null ? [] : [.. model.Pivots.Select(p => new PivotDto(p.Id, p.Axis, Vec3Dto.From(p.Origin), p.OpenAngle))],
             Slides = model is null ? [] : [.. model.Slides.Select(s => new SlideDto(s.Id, s.Axis, s.OpenDistance))],
             Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
-            Extent = model?.Extent is { } extent ? ExtentDto.From(extent) : null,
-            BoardLayout = result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
+            Extent = result.Extent is { } extent ? ExtentDto.From(extent) : null,
+            BoardLayout = preview ? null : result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
+            Locked = result.Locked,
             BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
             Shopping = result.Shopping is { } shopping ? ShoppingDto.From(shopping, stores) : null,
             Glance = model is { Glance.Count: > 0 }

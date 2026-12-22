@@ -87,6 +87,14 @@ public sealed record ConfigureResult
     /// <summary>What to buy, with prices and store links (CR-25); present only when <see cref="Outcome"/> is <see cref="ConfigureOutcome.Ok"/>.</summary>
     public ShoppingList? Shopping { get; init; }
 
+    /// <summary>
+    /// For a paid plan, whether this is the locked preview's answer (EP-Paid-Plans/ST-01); null for a free plan.
+    /// </summary>
+    public bool? Locked { get; init; }
+
+    /// <summary>The true overall size, measured before a locked preview rounds the parts. Null without a result.</summary>
+    public PlanExtent? Extent { get => field ?? Result?.Extent; init; }
+
     /// <summary>No such plan or version.</summary>
     public static ConfigureResult NotFound() =>
         new(ConfigureOutcome.NotFound, null, NoInputs, [], [], null, null);

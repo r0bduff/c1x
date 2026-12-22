@@ -40,7 +40,7 @@ const feet = (inches: number) => (inches % 12 === 0 ? `${inches / 12} ft` : `${i
 
 /** Where a part number's pieces are cut: its stock and board numbers, and how many come from each board. */
 function fromBoards(result: ConfigureResponse, partNumber: string): string {
-  for (const stock of result.boardLayout) {
+  for (const stock of result.boardLayout ?? []) {
     const boards: number[] = [];
     let per = 0;
     stock.boards.forEach((board, i) => {

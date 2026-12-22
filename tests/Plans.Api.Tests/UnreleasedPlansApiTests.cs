@@ -7,7 +7,7 @@ using Plans.Core.Tests.ToteWall;
 
 namespace Plans.Api.Tests;
 
-/// <summary>EP-Plan-Engine/CR-20: the live site serves only released plans; UAT can be set to show the rest.</summary>
+/// <summary>EP-Plan-Engine/CR-20 (released means live since EP-Paid-Plans/ST-01): the live site serves only released plans; UAT can be set to show the rest.</summary>
 public class UnreleasedPlansApiTests
 {
     private static ApiFactory Real(bool showUnreleased = false) => new()
@@ -15,7 +15,7 @@ public class UnreleasedPlansApiTests
         Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), ShowUnreleased = showUnreleased,
     };
 
-    private static ApiFactory PaidShelf(bool showUnreleased) => new() { Plans = [new TestShelfPlan(paid: true)], ShowUnreleased = showUnreleased };
+    private static ApiFactory PaidShelf(bool showUnreleased) => new() { Plans = [new TestShelfPlan(paid: true, coming: true)], ShowUnreleased = showUnreleased };
 
     /// <summary>The body with the id swapped for a marker and the per-request trace id dropped.</summary>
     private static async Task<string> Body(HttpResponseMessage response, string id)
@@ -58,7 +58,7 @@ public class UnreleasedPlansApiTests
     }
 
     [Fact]
-    public async Task CR20_AC3_ALivePaidPlanIsNotListedAndAnswers404OnTheLiveSettings()
+    public async Task CR20_AC3_AComingPaidPlanIsNotListedAndAnswers404OnTheLiveSettings()
     {
         using var app = PaidShelf(showUnreleased: false);
         var client = app.CreateClient();
@@ -74,7 +74,7 @@ public class UnreleasedPlansApiTests
     }
 
     [Fact]
-    public async Task CR20_AC4_ALivePaidPlanIsListedAsNotReleasedAndConfiguresWhenUnreleasedPlansAreShown()
+    public async Task CR20_AC4_AComingPaidPlanIsListedAsNotReleasedAndConfiguresWhenUnreleasedPlansAreShown()
     {
         using var app = PaidShelf(showUnreleased: true);
         var client = app.CreateClient();

@@ -70,6 +70,17 @@ public sealed record PartDto
     public required string WidthText { get; init; }
     public required string ThicknessText { get; init; }
 
+    /// <summary>
+    /// A part of a locked preview: its blank is already rounded, but a turned part's computed extent isn't, so
+    /// <c>size</c> is rounded here too.
+    /// </summary>
+    public static PartDto Preview(Part part)
+    {
+        static decimal Half(decimal inches) => Math.Round(inches * 2, MidpointRounding.AwayFromZero) / 2;
+        var size = part.Size;
+        return From(part) with { Size = new(Half(size.X), Half(size.Y), Half(size.Z)) };
+    }
+
     public static PartDto From(Part part) => new()
     {
         Id = part.Id,

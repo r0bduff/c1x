@@ -41,13 +41,17 @@ public sealed class PlanEngine
     /// Configures plan <paramref name="planId"/> at <paramref name="version"/> (the latest when
     /// null) from the inputs exactly as the browser sent them.
     /// </summary>
+    /// <remarks>
+    /// The paid check (EP-Paid-Plans/ST-01, PA-D1): unless <paramref name="owned"/>, a paid plan answers with the
+    /// locked preview. Leaving it out is safe: nothing gets a paid plan's cut sizes by forgetting to ask.
+    /// </remarks>
     /// <returns>
     /// <see cref="ConfigureOutcome.NotFound"/> for an unknown plan or version;
     /// <see cref="ConfigureOutcome.Invalid"/> when the plan's validation found an error (no result);
     /// otherwise <see cref="ConfigureOutcome.Ok"/> with the result.
     /// </returns>
     /// <exception cref="InvalidOperationException">The reference data lacks the plan's default tote or a declared stock (a deployment bug).</exception>
-    public ConfigureResult Configure(string planId, int? version, RawInputs raw)
+    public ConfigureResult Configure(string planId, int? version, RawInputs raw, bool owned = false)
     {
         ArgumentNullException.ThrowIfNull(planId);
         ArgumentNullException.ThrowIfNull(raw);
@@ -66,6 +70,7 @@ public sealed class PlanEngine
         var (inputs, notices) = InputNormalizer.Normalize(plan.Schema, raw, options);
         var canonical = inputs.ToCanonical();
         var inputText = inputs.ToInchText();
+        bool? locked = plan.Identity.Access == PlanAccess.Paid ? !owned : null;
 
         // 4. Look up the specs the plan will use: the snapshot (PE-D12).
         var reference = ResolveReference(plan, canonical);
@@ -77,18 +82,29 @@ public sealed class PlanEngine
         if (checks.Any(m => m is null))
             throw new InvalidOperationException($"{plan.Identity}: Validate returned a null message.");
         if (checks.Any(m => m.Severity == ValidationSeverity.Error))
-            return ConfigureResult.Invalid(plan.Identity, canonical, notices, checks, reference) with { InputText = inputText };
+            return ConfigureResult.Invalid(plan.Identity, canonical, notices, checks, reference) with { InputText = inputText, Locked = locked };
 
         // 6. Generate.
         var result = plan.Generate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
         result = WithLetters(plan, result);
         var layout = BoardLayouter.Build(result.Parts, reference);
+        var shopping = ShoppingListBuilder.Build(plan.Identity.Id, plan.Shopping, layout, result, reference, _referenceData);
+        var extent = result.Extent;
+        if (locked == true)
+        {
+            // What to buy stays; how to cut it doesn't.
+            result = LockedPreview.Of(result);
+            layout = layout with { Stocks = [] };
+        }
+
         return ConfigureResult.Ok(plan.Identity, canonical, notices, checks, reference, result) with
         {
             InputText = inputText,
             Layout = layout,
-            Shopping = ShoppingListBuilder.Build(plan.Identity.Id, plan.Shopping, layout, result, reference, _referenceData),
+            Shopping = shopping,
+            Extent = extent,
+            Locked = locked,
         };
     }
 
