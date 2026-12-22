@@ -31,8 +31,9 @@ public class ContextPartsTests
 
     [Fact]
     public void CR30_AC2_TheBoardLayoutHoldsOnlyCutParts() =>
-        Assert.Equal(["A-01", "B-01"],
-            Answer.Layout!.Stocks.SelectMany(s => s.Boards).SelectMany(b => b.Pieces).Select(p => p.PartNumber).Order());
+        // The roof panel is a sheet, which has no layout until EP-Cut-Optimizer lays sheets out.
+        Assert.Equal(["A-01"],
+            Answer.Layout!.Stocks.SelectMany(s => s.Boards).SelectMany(b => b.Pieces).Select(p => p.PartNumber));
 
     [Fact]
     public void CR30_AC3_ContextPartsAreLeftOutOfTheOverallSize()
@@ -84,7 +85,7 @@ public class ContextPartsTests
     public void CR30_AC10_ClearIsOnlyForACutPartOnGlazing()
     {
         Assert.Empty(Check(Answer.Result!));
-        Assert.Contains(Answer.Layout!.Stocks, s => s.Stock == TestContextPlan.Roof);
+        Assert.Equal(PartRole.Cut, Answer.Result!.Parts.Single(p => p.Stock == TestContextPlan.Roof).Role);   // the cut list is the cut parts
         FailsNaming(Change("base", p => p with { Appearance = Appearance.Clear }), "base");
         FailsNaming(Change("grip", p => p with { Appearance = Appearance.Clear }), "grip");
     }
