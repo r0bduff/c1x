@@ -1,3 +1,5 @@
+using Plans.Core.Results;
+
 namespace Plans.Core.Engine;
 
 /// <summary>Whether a plan can be configured yet (design doc §5.1).</summary>
@@ -55,6 +57,9 @@ public sealed record PlanIdentity
 
     /// <summary>Display name, e.g. "Tote storage wall".</summary>
     public required string Name { get; init; }
+
+    /// <summary>Direction from the model centre toward the camera. The viewer sets the distance.</summary>
+    public Vec3 DefaultView { get; init; } = new(0.6m, 0.35m, 1m);
 
     public required PlanStatus Status { get; init; }
 

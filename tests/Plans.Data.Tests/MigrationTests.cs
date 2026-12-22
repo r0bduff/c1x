@@ -23,6 +23,6 @@ public class MigrationTests
         using var db = new PlansDbContext(
             new DbContextOptionsBuilder<PlansDbContext>().UseNpgsql("Host=unused.invalid;Database=none").Options);
 
-        Assert.Equal(["InitialReferenceData", "SheetStock", "AddMoreTotePresets", "ShoppingPrices", "TotePresetPrices", "PeopleAndPurchases"], db.Database.GetMigrations().Select(m => m[(m.IndexOf('_') + 1)..]));
+        Assert.Equal(["InitialReferenceData", "SheetStock", "AddMoreTotePresets", "ShoppingPrices", "TotePresetPrices", "ZeroSixStock", "PeopleAndPurchases"], db.Database.GetMigrations().Select(m => m[(m.IndexOf('_') + 1)..]));
     }
 }

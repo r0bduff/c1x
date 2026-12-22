@@ -16,7 +16,10 @@ public sealed class HardwareProduct : IReferenceRow
     /// <summary>Items in one box; null when it is bought by the piece.</summary>
     public int? BoxSize { get; init; }
 
-    /// <summary>Price guess in cents for one box (or one piece when there is no box size).</summary>
+    /// <summary>
+    /// Price guess in cents for one box (or one piece when there is no box size). 0 means no price (only
+    /// <c>foam-weatherstrip</c>, CR-37): a NULL would break the previous release's read on rollback (PE-D18).
+    /// </summary>
     public required int PriceCents { get; init; }
 
     public required string HomeDepotUrl { get; init; }

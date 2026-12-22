@@ -20,6 +20,13 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
 {
     private static readonly decimal[] SeededLengths = [96m, 120m, 144m, 192m]; // PE-D17
 
+    private static readonly string[] SeededStockIds =
+    [
+        "1x2", "2x4", "2x4-treated", "4x4", "birch-plywood-3-4", "cedar-1x2", "cedar-1x6", "cedar-2x2", "cedar-2x4",
+        "hardboard-1-4", "laminate", "mdf-3-4", "pegboard-1-4", "plywood-1-2", "plywood-1-4", "plywood-3-4",
+        "poly-corrugated-6ft", "poly-corrugated-8ft",
+    ];
+
     [DockerFact]
     public async Task ST07_AC1_AppStartOnAFreshDatabaseAppliesMigrationsAndSeeds()
     {
@@ -32,16 +39,16 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
             // The app's own provider serves the seeded rows.
             var provider = app.Services.GetRequiredService<IReferenceDataProvider>();
             Assert.Equal(["greenmade-27", "hdx-27", "commander-27", "members-mark-27"], provider.ActiveTotes().Select(t => t.Id));
-            Assert.Equal(["2x4", "2x4-treated", "hardboard-1-4", "pegboard-1-4", "plywood-1-2", "plywood-1-4", "plywood-3-4"], provider.ActiveStock().Select(s => s.Id));
+            Assert.Equal(SeededStockIds, provider.ActiveStock().Select(s => s.Id));
         }
 
         await using var db = Context(connectionString);
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.Equal(db.Database.GetMigrations(), await db.Database.GetAppliedMigrationsAsync());
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(7, await Count(connectionString, "lumber_stock"));
-        Assert.Equal(13, await Count(connectionString, "lumber_stock_lengths"));
-        Assert.Equal(3, await Count(connectionString, "hardware_products"));
+        Assert.Equal(18, await Count(connectionString, "lumber_stock"));
+        Assert.Equal(24, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(17, await Count(connectionString, "hardware_products"));
     }
 
     [DockerFact]
@@ -55,7 +62,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         }
 
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(13, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(24, await Count(connectionString, "lumber_stock_lengths"));
     }
 
     [DockerFact]
@@ -180,7 +187,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.True(treated.Treated);
         Assert.Equal(SeededLengths, treated.LengthsAvailable);
 
-        Assert.Equal(["2x4", "2x4-treated", "hardboard-1-4", "pegboard-1-4", "plywood-1-2", "plywood-1-4", "plywood-3-4"], provider.ActiveStock().Select(s => s.Id));
+        Assert.Equal(SeededStockIds, provider.ActiveStock().Select(s => s.Id));
     }
 
     [DockerFact]
@@ -226,6 +233,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("text NOT NULL", columns[("lumber_stock", "kind")]);
         Assert.Equal("numeric(8,4) NOT NULL", columns[("lumber_stock", "actual_width")]);
         Assert.Equal("boolean NOT NULL", columns[("lumber_stock", "treated")]);
+        Assert.Equal("boolean NOT NULL", columns[("lumber_stock", "glazing")]);
         Assert.Equal("boolean NOT NULL", columns[("lumber_stock", "retired")]);
         Assert.Equal("timestamp with time zone NOT NULL", columns[("lumber_stock", "created_at")]);
 
@@ -249,7 +257,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("date NOT NULL", columns[("hardware_products", "price_checked_on")]);
         Assert.Equal("timestamp with time zone NOT NULL", columns[("hardware_products", "created_at")]);
 
-        Assert.Equal(16 + 3 + 8 + 2 + 5 + 7, columns.Count); // tote 16+3, stock 8, lengths 2+5, hardware 7; nothing else
+        Assert.Equal(16 + 3 + 9 + 2 + 5 + 7, columns.Count); // tote 16+3, stock 9, lengths 2+5, hardware 7; nothing else
     }
 
     [DockerFact]

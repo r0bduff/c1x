@@ -1,6 +1,8 @@
 // EP-Plan-Page/CR-12: the shopping list and the estimate bar, in a real browser at phone (375 x 812, touch) and
 // desktop (1280 x 800). The sums and the storage are tested in plan.spec.ts; here: layout, targets, the bar's places.
 import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from './fixtures';
 
 test.describe.configure({ timeout: 60_000 }); // software WebGL (parts-viewer.spec.ts)
@@ -34,6 +36,23 @@ test('CR12_AC1 the list is in the page without sideways scroll, with 44 px targe
   else expect(Math.abs(price.y + price.height / 2 - (item.y + item.height / 2))).toBeLessThan(item.height);
 
   await list.screenshot({ path: `test-results/shots/${info.project.name}-plan-shopping.png` });
+});
+
+test('CR37_AC6 a line with no price shows its feet and link, no price box, and leaves the estimate alone', async ({ page }, info) => {
+  const build = JSON.parse(readFileSync(join(__dirname, '../src/testing/fixtures/tote-wall-default.json'), 'utf8'));
+  const materials = build.shopping.groups[0].lines;
+  materials.push({ ...materials.at(-1), id: 'foam-weatherstrip', item: 'Foam weatherstrip', use: 'Lid seal', quantity: 18, unit: 'ft', priceEach: null });
+  await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: build }));
+  await open(page);
+
+  const row = page.locator('app-shopping-list tbody tr', { hasText: 'Foam weatherstrip' });
+  await row.scrollIntoViewIfNeeded();
+  await expect(row.locator('td.qty')).toHaveText('18 ft');
+  await expect(row.locator('input')).toHaveCount(0);
+  await expect(row.locator('td.total')).toHaveText('');
+  await expect(row.locator('td.link a')).toBeVisible();
+  await expect(page.locator('app-shopping-list .amount')).toHaveText('About $142');
+  await page.locator('app-shopping-list').screenshot({ path: `test-results/shots/${info.project.name}-plan-shopping-no-price.png` });
 });
 
 test('CR12_AC2 the store switch changes the links', async ({ page }) => {
