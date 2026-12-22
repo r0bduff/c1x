@@ -7,7 +7,7 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/{testFilePath}-snapshots/{arg}-{projectName}{ext}',
   // Playwright's default is half the cores: 12 browsers on a 24-core PC, pinning the CPU and making the
   // timing tests flaky. 2 per run because the loop's agents test at once. CI keeps the default (1 on a 2-core runner); `--workers=N` still overrides.
-  workers: process.env['CI'] ? undefined : 4,
+  workers: process.env['CI'] ? undefined : 2,
   forbidOnly: !!process.env['CI'],
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
