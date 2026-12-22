@@ -16,7 +16,13 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     // No host name resolves, so anything the fixtures miss can't reach the network (AC4).
-    launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND'] },
+    launchOptions: {
+      args: [
+        '--host-resolver-rules=MAP * ~NOTFOUND',
+        // Local Windows runs draw the 3D viewer on the graphics card, not the CPU.
+        ...(process.platform === 'win32' && !process.env['CI'] ? ['--use-angle=d3d11', '--enable-gpu'] : []),
+      ],
+    },
   },
   projects: [
     // Pixel 7 brings touch, the mobile viewport behaviour and a mobile user agent.

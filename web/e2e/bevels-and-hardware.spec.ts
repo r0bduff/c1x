@@ -3,6 +3,9 @@ import { modelPixels, preserveModelFrame, settled, showView } from './helpers';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 
+// Screenshots are recorded with CPU drawing, as in CI; the graphics card shades edges differently.
+test.use({ launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND'] } });
+
 async function servePlan(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/api/v1/plans/tote-wall/configure', (route) =>
