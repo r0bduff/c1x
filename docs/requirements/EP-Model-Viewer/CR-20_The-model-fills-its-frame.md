@@ -43,7 +43,7 @@ This change is complete when every viewer places its camera by the fit rule belo
 
 ## Acceptance criteria
 1. **CR-20.AC1** Given the default file cabinet workbench response at 1280 × 800 on the plan page, at the start view, then the start angle is unchanged and the camera is at the closest distance the fit rule allows (a 1% shorter distance breaks the 6% inset), which draws the extent about 56% of the frame's width, or slightly less where the dimension labels need the room (MV-D20), and every corner and dimension label is inside the frame with the 6% inset.
-2. **CR-20.AC2** Given the same at 375 × 812 with touch, then the projected width is at least 70% of the frame's width and nothing is outside the inset.
+2. **CR-20.AC2** Given the same at 375 × 812 with touch, then the camera fits the workbench dynamically so the workbench, dimension line ends and whole size labels stay inside the inset (MV-D22).
 3. **CR-20.AC3** Given a drag viewer auto-spinning, at yaws every 15 degrees round a full turn, then every corner and shown dimension label is inside the frame.
 4. **CR-20.AC4** Given the Home hero with the default tote wall and with the default workbench at 1280 × 800 and 375 × 812, then the camera is closer than the sphere rule's distance, and at the sway range's ends and middle nothing is outside the frame.
 5. **CR-20.AC5** Given the user has dragged the model, when they keep dragging, then the camera distance doesn't change; when they change a size, then it refits.
