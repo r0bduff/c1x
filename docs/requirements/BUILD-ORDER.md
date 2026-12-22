@@ -98,6 +98,6 @@ Checked 2026-12-15 against the code on `release/0.4.0` and Robert's pricing deci
 - **Full price comes on the first of two triggers** (Robert, 2026-12-15: "Either trigger"): Robert's own build of the plan, or 5 customer builds. Until share-your-build exists (after 1.0) customer builds are counted by hand from the build-photo email (release plan item 78), so the plan data needs a status Robert can flip without a code change to the generator.
 - **"Built N times" has no home before 1.0.** It counts approved share-your-build entries, and "Show us your build" waits for after 1.0 (EP-Site-Shell/ST-09). At 1.0 only the two badges show.
 - **The footer says "Free."** EP-Site-Shell/ST-05's tagline "Woodworking plans, sized to you. Free. No account." stops being true when paid plans go on sale. The money epic changes it (proposed: drop "Free."; "No account" stays true until accounts arrive after 1.0) in the same release that turns on checkout.
-- **The tip jar stays visible** (Robert, 2026-12-15: "not hidden. I'll get a link for it eventually"). The coffee card stays as built (HA ST-02) until he sets the tip link; EP-Home-and-About CR-08 is withdrawn.
+- **(Replaced 2026-12-22: the tip jar is out of scope, EP-Home-and-About CR-11, HA-D17.)** The tip jar stays visible (Robert, 2026-12-15: "not hidden. I'll get a link for it eventually"). The coffee card stays as built (HA ST-02) until he sets the tip link; EP-Home-and-About CR-08 is withdrawn.
 - **Email sender** (Robert, 2026-12-15): `donotreply@cutonce.build` sends unlock links, resends and sign-up mail.
 

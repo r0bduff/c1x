@@ -36,7 +36,7 @@ Only items that move, merge or close are listed; everything else stays where the
 |---|---|---|---|
 | CR-12 privacy names the traffic stats | no release | 0.4 | The Legal page says "no analytics" while Umami runs on every page |
 | DF-003, DF-004 | 0.5 / after 1.0 | 0.4 | Bugs in built stories; Robert's rule is fix, don't park |
-| Tip card "The tip jar opens soon." (HA-D8) | 0.4 | Stays visible as built (Robert, 2026-12-15) | CR-08 withdrawn; Robert adds the tip link when he has it |
+| Tip card "The tip jar opens soon." (HA-D8) | 0.4 | Removed in 0.6 (Robert, 2026-12-22: out of scope) | EP-Home-and-About CR-11, HA-D17 |
 | 9 Product rules file | no card | Done: [PRODUCT-RULES.md](../PRODUCT-RULES.md) | Docs only, so no UAT deploy |
 | #213 catalogue facts + 21 tote brands | no release / 0.5 | 0.5, EP-Plan-Engine CR-34 and EP-Plan-Page CR-11 | Tote brand rows wait on Robert's measurements |
 | 12 Step camera, exploded offsets | 0.5 | 0.6 (BG ST-06) | Used first by the exploded view |
@@ -97,7 +97,7 @@ These merges and moves remove about 25 cards across 0.5 to 1.0 if all are taken,
 - Approved moves: the cutting diagram to 0.6 (BG ST-11, Cut-Optimizer ST-02), the server PDF to 0.7, the story stick after 1.0, the photo email into the finish line, one 0.7 plan-card change, the 1.0 test purchase as a QA run, and one 0.6 angled-cut change covering common woodworking angles, not just 45°.
 - Email sender: `donotreply@cutonce.build` (unlock links, resends, sign-up).
 - Umami is self-hosted; session recording is off, heat maps only (SS CR-12 copy updated).
-- The tip jar stays visible as built; HA CR-08 withdrawn.
+- The tip jar is out of scope (Robert, 2026-12-22); EP-Home-and-About CR-11 removes it in 0.6.
 - Workbench spec: the concept model built from his bench photos (`c1x-research/concept-models/src/models/file-cabinet-bench.js`, pedestals 14¾ × 24 × 27½ in, his pick on 2026-12-14). The plan still takes the user's own pedestal measurements.
 - Tote brand presets: Robert, "give it your best guess". HDX, Commander and Member's Mark ship in 0.5.0 as listing sizes, marked unverified, with an estimated lip height, until a measured row replaces each (TW-D17, EP-Tote-Wall CR-11).
 
