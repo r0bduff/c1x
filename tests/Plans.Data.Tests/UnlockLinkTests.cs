@@ -157,6 +157,7 @@ public sealed class UnlockLinkTests(PostgresFixture postgres)
         }
 
         using var client = app.CreateClient();
+        await AssertAcceptedAsync(client, "bad\0@example.test");
         await AssertAcceptedAsync(client, Other);
         Assert.False(smtp.HasConnection);
         await AssertAcceptedAsync(client, Buyer);

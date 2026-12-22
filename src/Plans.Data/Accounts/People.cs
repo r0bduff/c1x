@@ -15,7 +15,7 @@ public sealed class People(IDbContextFactory<PlansDbContext> contexts)
     public static string? NormalizeEmail(string? email)
     {
         var normal = email?.Trim().ToLowerInvariant();
-        if (normal is null || normal.Length > MaxEmailLength)
+        if (normal is null || normal.Length > MaxEmailLength || normal.Contains('\0'))
             return null;
 
         var parts = normal.Split('@');
