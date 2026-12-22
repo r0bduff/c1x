@@ -3,7 +3,6 @@ using System.Text.Json;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.AspNetCore.WebUtilities;
 using Plans.Api.Configuration;
 using Plans.Api.Contracts;
 using Plans.Api.Email;
@@ -57,7 +56,7 @@ public sealed class BuildsController(
         if (request.Query?.Length > MaxQueryLength)
             return Invalid("query", "That address is too long.");
 
-        var values = Values(request.Query, plan.Schema);
+        var values = BuildSize.Values(request.Query, plan.Schema);
         var configured = engine.Configure(identity.Id, identity.Version, new RawInputs { Values = values }, owned: true);
         if (configured.Outcome != ConfigureOutcome.Ok)
         {
@@ -123,7 +122,7 @@ public sealed class BuildsController(
         if (Encoding.UTF8.GetByteCount(json) > MaxProgressBytes)
             return Invalid("progress", "Progress is limited to 8 KB.");
 
-        var values = Values(build.Query, plan.Schema);
+        var values = BuildSize.Values(build.Query, plan.Schema);
         var steps = engine.Configure(build.PlanId, build.Version, new RawInputs { Values = values }, owned: true)
             .Result?.Steps ?? [];
         // done holds step numbers; last is the step player's position, one past the end once finished.
@@ -134,12 +133,6 @@ public sealed class BuildsController(
         return NoContent();
     }
 
-    /// <summary>The query's inputs for this plan, first value of each; anything else in the address is left out.</summary>
-    private static Dictionary<string, string> Values(string? query, InputSchema schema) =>
-        QueryHelpers.ParseQuery(query)
-            .Where(pair => schema.Inputs.Any(input => input.Key == pair.Key) && !string.IsNullOrWhiteSpace(pair.Value[0]))
-            .ToDictionary(pair => pair.Key, pair => pair.Value[0]!, StringComparer.Ordinal);
-
     private async Task EmailAsync(Person person, SavedBuild build, string planName, PlanResult result)
     {
         if (configuration.SiteUrl() is not { } siteUrl)
@@ -148,11 +141,8 @@ public sealed class BuildsController(
             return;
         }
 
-        var size = string.Join(" · ", result.Summary.OfType<SingleSummaryValue>()
-            .Where(s => s.Unit != SummaryUnit.Feet)   // board footage is shopping, not size
-            .Select(s => $"{DisplayText.For(s.Value, s.Unit)} {s.Label.ToLowerInvariant()}"));
         var url = await links.IssueAsync(person, build, siteUrl);
-        emailSender.SendAfterResponse(Response, person, EmailTemplates.SavedBuild(new(planName, size, url)));
+        emailSender.SendAfterResponse(Response, person, EmailTemplates.SavedBuild(new(planName, BuildSize.Text(result), url)));
         logger.LogInformation("Build saved for person {PersonId}.", person.Id);
     }
 

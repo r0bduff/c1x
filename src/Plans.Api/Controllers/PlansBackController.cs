@@ -5,6 +5,7 @@ using Plans.Api.Configuration;
 using Plans.Api.Contracts;
 using Plans.Api.Email;
 using Plans.Core.Engine;
+using Plans.Core.Inputs;
 using Plans.Data.Accounts;
 
 namespace Plans.Api.Controllers;
@@ -12,7 +13,7 @@ namespace Plans.Api.Controllers;
 [ApiController]
 [Route("api/v1/plans-back")]
 public sealed class PlansBackController(
-    Links links, IPlanCatalog catalog, EmailSender emailSender, IConfiguration configuration,
+    Links links, IPlanCatalog catalog, PlanEngine engine, EmailSender emailSender, IConfiguration configuration,
     PartitionedRateLimiter<string> emailLimit, ILogger<PlansBackController> logger) : ControllerBase
 {
     [HttpPost]
@@ -39,7 +40,12 @@ public sealed class PlansBackController(
             var rows = issued.Select(item =>
             {
                 var plan = item.Version is { } version ? catalog.Get(item.PlanId, version) : catalog.Get(item.PlanId);
-                return new PlanEmailLink(plan?.Identity.Name ?? item.PlanId, item.Detail, item.Url);
+                // A build's row shows its size (ST-04 Req 5); its id only if it no longer configures.
+                var build = plan is null || item.Query is null ? null
+                    : engine.Configure(item.PlanId, item.Version,
+                        new RawInputs { Values = BuildSize.Values(item.Query, plan.Schema) }, owned: true).Result;
+                return new PlanEmailLink(plan?.Identity.Name ?? item.PlanId,
+                    build is null ? item.Detail : BuildSize.Text(build), item.Url);
             }).ToArray();
             emailSender.SendAfterResponse(Response, person, EmailTemplates.PlansBack(rows));
             logger.LogInformation("Recovery links issued for person {PersonId}.", person.Id);
