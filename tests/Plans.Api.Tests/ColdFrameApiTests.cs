@@ -23,4 +23,18 @@ public class ColdFrameApiTests
         Assert.Equal("beginner-plus", plan.Str("skill"));
         Assert.True(plan.GetProperty("released").GetBoolean());
     }
+
+    [Fact]
+    public async Task ST02_AC8_ThePlanDetailCarriesThePlansContent()
+    {
+        using var app = new ApiFactory { Plans = [], KeepRegisteredPlans = true, ReferenceData = ColdFrameTestKit.ReferenceData() };
+        using var client = app.CreateClient();
+        var plan = await client.GetJson("/api/v1/plans/cold-frame");
+
+        Assert.Equal("cold frame", plan.Str("shortName"));
+        Assert.Equal(8, plan.Items("tools").Length);
+        Assert.All(plan.Items("tools"), t => Assert.NotEmpty(t.Str("use")!));
+        Assert.NotEmpty(plan.Items("finishing"));
+        Assert.Equal(5, plan.Items("questions").Length);
+    }
 }

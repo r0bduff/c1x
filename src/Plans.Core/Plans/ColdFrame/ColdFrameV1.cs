@@ -2,6 +2,7 @@ using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
 using Plans.Core.Results;
+using Plans.Core.Shopping;
 
 namespace Plans.Core.Plans.ColdFrame;
 
@@ -37,14 +38,26 @@ public sealed class ColdFrameV1 : IPlanGenerator
     private const decimal MinSlope = 7.1m;   // the panel maker's least pitch (FR-D13)
     private const decimal MaxSlope = 25m;
 
+    /// <summary>The default view, used by every step without its own.</summary>
+    internal static readonly Vec3 View = new(0.75m, 0.55m, 1m);
+
     public PlanIdentity Identity { get; } = new()
     {
-        DefaultView = new(0.75m, 0.55m, 1m),
+        DefaultView = View,
         Id = Id, Version = 1, Name = "Cold frame raised bed", Status = PlanStatus.Live,
         Access = PlanAccess.Paid, PriceCents = 1000, Build = PlanBuild.FirstBuild, Category = "Garden", Position = 4,
         Summary = "A cedar raised bed with a cold frame on top, sized in whole boards and whole roof panels, with lids that prop open on warm days.",
         Area = PlanArea.GardenAndYard, Skill = PlanSkill.BeginnerPlus, Time = "One weekend",
     };
+
+    public string ShortName => "cold frame";
+    public IReadOnlyList<PlanTool> Tools => ColdFrameContent.Tools;
+    public IReadOnlyList<FinishingNote> Finishing => ColdFrameContent.Finishing;
+    public IReadOnlyList<PlanQuestion> Questions => ColdFrameContent.Questions;
+
+    /// <summary>The hinges are called out on the shopping list (ST-02 Req 3).</summary>
+    public ShoppingText Shopping { get; } =
+        ShoppingText.Default with { Uses = new Dictionary<string, string> { ["strap-hinge"] = "The lid hinges" } };
 
     public InputSchema Schema { get; } = new(
     [
@@ -111,7 +124,7 @@ public sealed class ColdFrameV1 : IPlanGenerator
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
-        return ColdFrameGenerator.Build(new ColdFrameGeometry(inputs, reference));
+        return ColdFrameGenerator.Build(new ColdFrameGeometry(inputs, reference), PartLetters);
     }
 
     private static ShowcasePreset Preset(string name, string lids, string panel, string rise) => new()
