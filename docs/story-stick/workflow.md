@@ -97,7 +97,11 @@ Also there when you need them: `status`, `hotfix`, `revert-story`, `update-requi
 `plan`, `create-story`, `defect` and `cut-release` start it when there's Ready work; starting it
 again is harmless (running workers are left alone). It runs **workers**, each in its own worktree
 under `.uat/loop/<worker>/`, so they never touch your checkout. Each step is a **fresh headless
-session** using `claude -p` or `codex exec`.
+session** using `claude -p` or `codex exec`, with one exception: a sent-back card resumes the session
+that built it (`claude --resume`, `codex exec resume`) and is told why it came back. That needs the
+same worker, provider and model, so other builders leave the card for its owner while the owner is
+running. Without a match, or if the resume fails, it gets a fresh session. The saved id
+(`.uat/loop/session-<card>`) is deleted when the card merges or is parked.
 
 - **`build-1` … `build-N`** (`loop.builders`, default 2) build in parallel: a sent-back card
   (In progress, no `Claimed by`) first, then the first **Ready** card (not blocked, no `question`

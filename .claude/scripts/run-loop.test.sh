@@ -30,6 +30,18 @@ check "bounded fallback" "$(deferred=11 next_step demo)" "review 11"
 check "no delay for a paused peer" "$(paused=codex next_step demo)" "review 11"
 check "Codex prefers Opus PR" "$(PROVIDER=codex WORKER=codex-review next_step demo)" "review 11"
 
+# A sent-back card waits for the builder that can resume it, unless that builder can't.
+eval "$(sed -n '/^owner_will_resume() {/,/^}/p' "$1")"
+alive() { [ -n "$1" ]; }; worker_pid() { echo "${up-1}"; }
+echo "claude build-1 m s" > "$STATE/session-7"; echo why > "$STATE/why-7"
+owns() { WORKER="${1:-build-2}" owner_will_resume 7 && echo yes || echo no; }
+check "running owner keeps its card" "$(owns)" yes
+check "owner does not skip itself" "$(owns build-1)" no
+check "stopped owner releases it" "$(up='' owns)" no
+check "paused provider releases it" "$(paused=claude owns)" no
+rm "$STATE/why-7"; check "not sent back, nothing to wait for" "$(owns)" no
+rm "$STATE/session-7"
+
 # Simulate head changes between the end of CI and the final merge lock.
 pr_state() { echo "$state"; }
 gh() { echo merged; }

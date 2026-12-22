@@ -96,7 +96,8 @@ if [ -n "${FAKE_LIMIT_ONCE:-}" ] && [ ! -f "$FAKE_S/limited" ]; then   # stop mi
   touch "$FAKE_S/limited"; echo "half done" > half.txt
   echo "{\"result\":\"Claude AI usage limit reached|$(( $(date +%s) + 2 ))\",\"session_id\":\"sess-42\",\"modelUsage\":{}}"; exit 1
 fi
-case "$*" in *"--resume sess-42"*) git add half.txt; git commit -qm "Finish after the limit. Card: #4"; echo '{"result":"done","modelUsage":{}}'; exit 0 ;; esac
+case "$*" in *--resume*) [ "${FAKE_RESUME:-}" != fail ] || { echo "No conversation found" >&2; exit 1; } ;; esac
+[ -f half.txt ] && case "$*" in *"--resume sess-42"*) git add half.txt; git commit -qm "Finish after the limit. Card: #4"; echo '{"result":"done","modelUsage":{}}'; exit 0 ;; esac
 case "$prompt" in
   /review-code*) pr="${prompt#/review-code }"; pr="${pr%% *}"
      if [ "${FAKE_BARRIER:-}" = 1 ]; then
@@ -113,7 +114,7 @@ case "$prompt" in
        mkdir -p .uat; printf '## What changes\nIt works.\n' > .uat/pr-body.md
      fi ;;
 esac
-jq -nc --arg r "${FAKE_RESULT:-done}" '{result:$r, modelUsage:{}}'
+jq -nc --arg r "${FAKE_RESULT:-done}" --arg s "${FAKE_SESSION:-}" '{result:$r, modelUsage:{}} + (if $s == "" then {} else {session_id:$s} end)'
 EOF
 chmod +x "$S/board.sh" "$S/bin/gh" "$S/claude"
 cat > "$S/codex" <<'EOF'
@@ -121,6 +122,7 @@ cat > "$S/codex" <<'EOF'
 [ "$1" = login ] && exit 0
 echo "$*" >> "$FAKE_S/codex-calls"
 prompt="$(cat)"; prompt="${prompt##*$'\n'}"
+[[ "${FAKE_RESUME:-}" == fail && "$*" == *" resume "* ]] && { echo "$*" >> "$FAKE_S/claude-calls"; echo "no such session" >&2; exit 1; }
 echo '{"type":"thread.started","thread_id":"sess-42"}'
 args=()
 [[ "$*" == *"resume sess-42"* ]] && args=(--resume sess-42)
@@ -266,8 +268,9 @@ ok "a card stranded by a dead worker is rebuilt on top of its unpushed commit"
 
 # 10. A review whose answer only mentions the usage limit is not a limit stop. GitHub refuses the
 #     merge 3 times, so the card stays In review; the next pass merges without a second review.
+resumes="$(grep -c -- '--resume' "$S/claude-calls")"
 STORY_STICK_MAX_STEPS=1 FAKE_MERGE=no FAKE_RESULT=$'Fixed it.\nThe old code missed "usage limit reached" lines.' loop review
-[ "$(grep -c -- '--resume' "$S/claude-calls")" = 1 ] || fail "a review mentioning the usage limit was treated as a limit stop"
+[ "$(grep -c -- '--resume' "$S/claude-calls")" = "$resumes" ] || fail "a review mentioning the usage limit was treated as a limit stop"
 pr=101; [ "$(state $pr)" = open ] && [ "$(B get 4 Status)" = "In review" ] || fail "refused merge left #4 $(B get 4 Status)"  # #4 reviews first (lowest number)
 reviews=$(grep -c '^-p /review-code' "$S/claude-calls")
 STORY_STICK_MAX_STEPS=1 loop review
@@ -300,4 +303,36 @@ if [ "$normal" = Sonnet ]; then
   grep -- '--model claude-opus' "$S/claude-calls" | grep -qE -- '--effort (high|xhigh|max)' && fail "Opus ran above medium"
   ok "sessions run on the 5.6 models, Opus never above medium, and an old CLI is refused"
 fi
+# 12. A sent-back card goes back into the session that built it.
+rm -rf "$S/board"/* "$S/questions" "$S"/labels-* "$S"/pr/* .uat/loop/sent-back-* .uat/loop/session-* .uat/loop/why-*
+export FAKE_SESSION=sess-7 STORY_STICK_MAX_STEPS=1
+id=sess-7; [ "$normal" = Sol ] && id=sess-42
+calls() { tail -n +$((mark + 1)) "$S/claude-calls"; }
+mark_calls() { mark="$(wc -l < "$S/claude-calls")"; }
+bounce() { rm -f .uat/loop/sent-back-20; FAKE_CI=failure loop review; [ "$(B get 20 Status)" = "In progress" ] || fail "not sent back"; mark_calls; }
+B set 20 Size S; B status 20 ready; loop build-1
+grep -qx "${STORY_STICK_PROVIDER:-claude} build-1 [^ ]* $id" .uat/loop/session-20 || fail "session not saved: $(cat .uat/loop/session-20 2>&1)"
+bounce
+mkdir -p .uat/loop/build-1/lock; echo $$ > .uat/loop/build-1/lock/pid
+loop build-2; rm -rf .uat/loop/build-1/lock
+[ -z "$(calls)" ] && [ "$(B get 20 Status)" = "In progress" ] || fail "another builder took a card its running owner can resume"
+loop build-1
+calls | grep -q -- "resume $id" && calls | grep -q 'was sent back' || fail "sent-back card didn't resume: $(calls)"
+[ "$(B get 20 Status)" = "In review" ] && [ ! -f .uat/loop/why-20 ] || fail "resumed build left '$(B get 20 Status)'"
+ok "a sent-back card resumes its builder's session"
+bounce; FAKE_RESUME=fail loop build-1
+grep -q "couldn't resume session $id" "$S/out" && calls | grep -q 'Build card' && [ "$(B get 20 Status)" = "In review" ] || fail "failed resume didn't fall back"
+ok "a session that can't be resumed is replaced by a fresh one"
+bounce; loop build-2
+calls | grep -q 'Build card' && ! calls | grep -q -- "resume $id" || fail "another worker resumed the session"
+ok "only the worker that built a card resumes it"
+bounce; B set 20 Model Opus; B set 20 Model Astra; loop build-2
+! calls | grep -q -- "resume $id" || fail "resumed across a model change"
+ok "a changed model starts a fresh session"
+loop review
+[ "$(B get 20 Status)" = "In UAT" ] && [ ! -f .uat/loop/session-20 ] || fail "session kept after the merge"
+B set 21 Size S; B status 21 ready; loop build-1; [ -f .uat/loop/session-21 ] || fail "no session for #21"
+FAKE_CI=failure STORY_STICK_SEND_BACKS=1 loop review
+grep -qx 21 "$S/questions" && [ ! -f .uat/loop/session-21 ] && [ ! -f .uat/loop/why-21 ] || fail "session kept after parking"
+ok "merge and park delete the saved session"
 echo "all flow checks passed"
