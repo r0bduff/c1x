@@ -73,6 +73,9 @@ const AXES: Axis[] = ['x', 'y', 'z'];
 /** The two axes a turn about the key axis moves, in the order a positive turn carries the first toward the second. */
 const TURNS: Record<Axis, [Axis, Axis]> = { x: ['y', 'z'], y: ['z', 'x'], z: ['x', 'y'] };
 const LOOKS = ['lumber', 'lumber-treated', 'sheet'];
+/** MDF and laminate are sheet goods (CR-19). */
+const paintOf = (look: string): Paint =>
+  look === 'mdf' || look === 'laminate' ? 'sheet' : LOOKS.includes(look) ? (look as Paint) : 'lumber';
 
 /** A tilt out of the blank's face plane (CR-36). */
 function tiltOf(part: Part) {
@@ -163,7 +166,7 @@ export function layoutDrawing(
     right,
     floor,
     shapes: [
-      ...cut.map((p) => shape(p, LOOKS.includes(p.appearance) ? (p.appearance as Paint) : 'lumber')),
+      ...cut.map((p) => shape(p, paintOf(p.appearance))),
       ...reference.map((p) => shape(p, 'reference')),
     ],
     slopeNotes: [...new Set([...cut, ...reference].flatMap((p) => {
