@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { AssemblyStep, Extent, Part, Vec3 } from '../api/models';
 import { Dimension, FOV, VIEW_SECONDS, cameraDistance, dimensionLines, ease } from './framing';
 import { ModelStage } from './model-stage';
+import { clampZoom, ORBIT_SPEED, startView, tiltBy } from './orbit';
 import { Look, createLook } from './part-shapes';
 import { Move, ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
 
@@ -24,13 +25,13 @@ type LimitAxis = 'x' | 'y';
 const LIMIT_AXES: LimitAxis[] = ['x', 'y'];
 
 const AUTO_SPIN = 0.18; // radians per second
-const START_ANGLE = -0.5;
+const START = startView(null);
 // The hero (EP-Home-and-About/ST-04) sways around the three-quarter front view instead of spinning, and a drag or the
 // scroll can turn it only this far either way, so the front and the handle on the right edge stay in view.
 const SWAY = 0.25; // radians either side of the start angle
 const SWAY_RATE = 0.5; // radians per second of the sway's own cycle
 const TURN_LIMIT = 0.6; // radians either side, from drags and scrolling together
-const PRESETS: Record<ViewerPreset, number> = { iso: -0.5, front: 0, side: -Math.PI / 2, top: 0 };
+const PRESETS: Record<ViewerPreset, number> = { iso: START.yaw, front: 0, side: -Math.PI / 2, top: 0 };
 const DIMENSIONS: Dimension[] = ['width', 'height', 'depth'];
 // Which dimension lines each view shows (ST-09): the ones that lie across the view, not along the line of sight.
 const SHOWN: Record<ViewerPreset, Dimension[]> = {
@@ -58,6 +59,9 @@ export interface PartsScene {
   setOpen(open: boolean): void;
   setView(preset: ViewerPreset): void;
   setDirection(direction: Vec3 | null, animate?: boolean): void;
+  resetView(direction: Vec3 | null): void;
+  zoomBy(factor: number): void;
+  cameraDistance(): { distance: number; fitted: number } | null;
   setPose(pose: ViewerPose, animate?: boolean): void;
   cameraDirection(): Vec3;
   project(point: Vec3): { x: number; y: number };
@@ -117,6 +121,7 @@ export function createPartsScene(
   tap: TapTarget,
   limitLabels: Record<LimitAxis, HTMLElement>,
   stepCamera: boolean,
+  zoomControls?: { element(): HTMLElement | undefined; changed(target: number): void },
 ): PartsScene {
   const still = mode === 'still';
   // A still lands its build in one frame, whatever the person's motion setting.
@@ -264,7 +269,7 @@ export function createPartsScene(
     if (!f) return;
     model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
     // Pull back far enough to keep the whole build in frame at any aspect ratio (narrow screens pull back).
-    const dist = cameraDistance(f.radius, camera.aspect);
+    const dist = cameraDistance(f.radius, camera.aspect) * zoom;
     camera.position.set(0, f.centre.y + dist * Math.sin(elevation), dist * Math.cos(elevation));
     camera.rotation.x = -elevation;
   }
@@ -277,25 +282,27 @@ export function createPartsScene(
     camera.updateProjectionMatrix();
     place();
   }
+  // Rotation: slow auto-spin, plus drag (both modes) and scroll (hero), eased toward the target.
+  let angle = START.yaw;
+  let extra = 0;
+  let touched = stepCamera;
+  let elevation = START.elevation;
+  let cameraMove: { yaw: number; elevation: number; to: number; start: number } | undefined;
+  let zoom = START.zoom;
+  let zoomTarget = zoom;
+  let zoomMove: { from: number; start: number; seconds: number } | undefined;
   const resizeObserver = new ResizeObserver(fit);
   resizeObserver.observe(canvas);
   fit();
-
-  // Rotation: slow auto-spin, plus drag (both modes) and scroll (hero), eased toward the target.
-  let angle = START_ANGLE;
-  let extra = 0;
-  let touched = stepCamera;
-  const startElevation = Math.atan(0.29);
-  let elevation = startElevation;
-  let cameraMove: { yaw: number; elevation: number; to: number; start: number } | undefined;
 
   // The rig supplies the horizontal turn and the camera supplies the elevation.
   function setDirection(direction: Vec3 | null, animate = false): void {
     view = 'iso';
     extra = 0;
-    const horizontal = direction ? Math.hypot(direction.x, direction.z) : 0;
-    const yaw = direction && (horizontal || direction.y) ? -Math.atan2(direction.x, direction.z) : START_ANGLE;
-    const pitch = direction && (horizontal || direction.y) ? Math.atan2(direction.y, horizontal) : startElevation;
+    orient(startView(direction), animate);
+  }
+
+  function orient({ yaw, elevation: pitch }: ReturnType<typeof startView>, animate: boolean): void {
     if (animate && !reduced) {
       const from = rig.rotation.y;
       const delta = yaw - from;
@@ -308,6 +315,30 @@ export function createPartsScene(
       place();
     }
   }
+
+  function stopSpin(): void {
+    if (touched) return;
+    touched = true;
+    angle = rig.rotation.y;
+  }
+
+  function zoomTo(target: number, seconds = 0): void {
+    stopSpin();
+    if (target !== zoomTarget) zoomControls?.changed(target);
+    zoomTarget = target;
+    zoomMove = !reduced && seconds && zoom !== target
+      ? { from: zoom, start: performance.now(), seconds }
+      : undefined;
+    if (!zoomMove) zoom = target;
+  }
+
+  function resetView(direction: Vec3 | null): void {
+    const start = startView(direction);
+    zoomTo(start.zoom, VIEW_SECONDS);
+    view = 'iso';
+    extra = 0;
+    orient(start, true);
+  }
   function cameraDirection(): Vec3 {
     return {
       x: -Math.sin(rig.rotation.y) * Math.cos(elevation),
@@ -316,8 +347,7 @@ export function createPartsScene(
     };
   }
   let lastScrollY: number | null = null;
-  let dragging = false;
-  let dragX = 0;
+  let drag: { id: number; x: number; y: number; start: { x: number; y: number } | null } | null = null;
   let idleUntil = 0; // hero: auto-spin waits until this time after a drag
   let offsetX = 0;
   let targetScale = 1;
@@ -337,7 +367,6 @@ export function createPartsScene(
   const corner = new THREE.Vector3();
   const partBox = new THREE.Box3();
   let pulledId: string | null = null;
-  let downAt: { x: number; y: number } | null = null;
 
   function pickAt(e: PointerEvent): string | null {
     const r = canvas.getBoundingClientRect();
@@ -372,49 +401,73 @@ export function createPartsScene(
     return b;
   }
 
-  // The pop-up sits beside the part, on the side with room, and follows it as it slides and turns. On a phone the
-  // page's CSS ignores these and docks it as a bottom sheet.
+  let controls: { left: number; top: number; bottom: number; right: number } | null = null;
+  function clearControls(x: number, y: number, w: number, h: number) {
+    if (!controls || x >= controls.right || x + w <= controls.left || y >= controls.bottom || y + h <= controls.top) {
+      return { x, y };
+    }
+    const left = controls.left - w - 4;
+    const below = controls.bottom + 4;
+    return left >= 0 && (below + h > canvas.clientHeight || x - left < below - y)
+      ? { x: left, y }
+      : { x, y: below };
+  }
+
+  // The pop-up follows the part as it slides and turns. On a phone CSS docks it as a bottom sheet.
   function placePopup(): void {
     const b = pulledId && screenBox(pulledId);
     if (!b) return;
     const { offsetWidth: w, offsetHeight: h } = tap.popup;
     const gap = 8;
-    const x = b.right + gap + w <= canvas.clientWidth ? b.right + gap : Math.max(b.left - gap - w, 0);
-    const y = Math.min(Math.max((b.top + b.bottom) / 2 - h / 2, 0), Math.max(canvas.clientHeight - h, 0));
+    const side = b.right + gap + w <= canvas.clientWidth ? b.right + gap : Math.max(b.left - gap - w, 0);
+    const middle = Math.min(Math.max((b.top + b.bottom) / 2 - h / 2, 0), Math.max(canvas.clientHeight - h, 0));
+    const { x, y } = clearControls(side, middle, w, h);
     tap.popup.style.setProperty('--popup-x', `${x}px`);
     tap.popup.style.setProperty('--popup-y', `${y}px`);
   }
 
   const onDown = (e: PointerEvent) => {
+    if (!e.isPrimary || e.button !== 0) return;
     hover(null); // a drag swings the hovered part away; the glow shouldn't follow it
-    dragging = true;
-    touched = true;
-    dragX = e.clientX;
-    // Only the main button or first finger can make a tap: not a right-click, and not the second finger of a pinch.
-    downAt = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+    if (mode === 'drag') stopSpin();
+    const { clientX: x, clientY: y } = e;
+    drag = { id: e.pointerId, x, y, start: { x, y } };
     canvas.style.cursor = 'grabbing';
     canvas.setPointerCapture(e.pointerId);
   };
   const onMove = (e: PointerEvent) => {
-    if (!dragging) {
+    if (!drag) {
       if (mode === 'drag' && e.pointerType === 'mouse' && !stage.watching && stage.explosion === 0) hover(pickAt(e));
       return;
     }
-    // Once it has gone past the slop it is a drag, even if it ends back where it began.
-    if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) >= TAP_SLOP) downAt = null;
-    turn((e.clientX - dragX) * 0.01);
-    dragX = e.clientX;
+    if (drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (mode === 'drag' && drag.start) {
+      if (Math.hypot(dx, dy) < TAP_SLOP) return;
+      // Leave a vertical touch to the browser until it cancels this pointer for page scroll.
+      if (e.pointerType === 'touch' && Math.abs(dy) >= Math.abs(dx)) return;
+      drag.start = null;
+      takeOrbit();
+    }
+    turn(dx * ORBIT_SPEED);
+    if (mode === 'drag' && e.pointerType !== 'touch' && dy) elevation = tiltBy(elevation, dy);
+    drag.x = e.clientX;
+    drag.y = e.clientY;
     idleUntil = performance.now() + 3000;
   };
-  const onUp = () => {
-    dragging = false;
+  const endDrag = () => {
+    drag = null;
     canvas.style.cursor = 'grab';
     idleUntil = performance.now() + 3000;
   };
+  const onCancel = (e: PointerEvent) => {
+    if (drag?.id === e.pointerId) endDrag();
+  };
   const onRelease = (e: PointerEvent) => {
-    onUp();
-    const start = downAt;
-    downAt = null;
+    if (drag?.id !== e.pointerId) return;
+    const start = drag.start;
+    endDrag();
     if (mode !== 'drag' || !start || stage.watching || stage.explosion > 0 || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
     const hit = pickAt(e);
     const next = hit === pulledId ? null : hit; // the same one again puts it back
@@ -428,16 +481,66 @@ export function createPartsScene(
     canvas.style.cursor = id ? 'pointer' : 'grab';
   }
 
-  // pan-y: on phones a vertical swipe still scrolls the page; only sideways drags turn the model.
+  function takeOrbit(): void {
+    stopSpin();
+    if (!cameraMove) return;
+    angle = rig.rotation.y;
+    extra = 0;
+    cameraMove = undefined;
+  }
+
+  // Use touch events for a pair so a non-passive listener can take the gesture before the browser pans.
+  // A single touch still uses pointer events and the browser's pan-y behaviour.
+  function touchPair(touches: TouchList) {
+    if (touches.length !== 2) return null;
+    const [a, b] = [touches[0], touches[1]];
+    return { y: (a.clientY + b.clientY) / 2, span: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) };
+  }
+  let pair: ReturnType<typeof touchPair> = null;
+  const onTouchChange = (e: TouchEvent) => {
+    if (e.targetTouches.length >= 2) {
+      endDrag(); // neither finger can become a tap, even if the other lifts first
+      if (mode === 'drag' && e.cancelable) e.preventDefault();
+    }
+    pair = touchPair(e.targetTouches);
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    const next = touchPair(e.targetTouches);
+    if (!pair || !next) return;
+    e.preventDefault();
+    takeOrbit();
+    if (pair.span && next.span && pair.span !== next.span) zoomTo(clampZoom(zoom * pair.span / next.span));
+    if (pair.y !== next.y) elevation = tiltBy(elevation, next.y - pair.y);
+    pair = next;
+  };
+  const onWheel = (e: WheelEvent) => {
+    if (!stage.framing || !e.deltaY || !e.cancelable) return;
+    const notches = e.deltaY / (e.deltaMode === 1 ? 3 : e.deltaMode === 2 ? 1 : 100);
+    const target = clampZoom(zoom * Math.pow(1.1, notches));
+    if (target === zoom) return; // let the page scroll once the camera reaches this end
+    e.preventDefault();
+    zoomTo(target);
+  };
+
+  // pan-y: a vertical swipe with one finger still scrolls the page.
   // A still takes no input at all, so none of this is set up for it.
+  const frameElement = canvas.parentElement ?? canvas;
   if (!still) {
     canvas.style.touchAction = 'pan-y';
     canvas.style.cursor = 'grab';
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onRelease);
-    canvas.addEventListener('pointercancel', onUp); // the browser took the touch to scroll the page: not a tap
+    canvas.addEventListener('pointercancel', onCancel);
+    canvas.addEventListener('lostpointercapture', onCancel);
     canvas.addEventListener('pointerleave', onLeave);
+    canvas.addEventListener('touchstart', onTouchChange, { passive: mode !== 'drag' });
+  }
+  if (mode === 'drag') {
+    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+    canvas.addEventListener('touchend', onTouchChange);
+    canvas.addEventListener('touchcancel', onTouchChange);
+    frameElement.addEventListener('wheel', onWheel, { passive: false });
   }
   if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -490,13 +593,18 @@ export function createPartsScene(
       elevation = THREE.MathUtils.lerp(move.elevation, move.to, k);
       if (k === 1) cameraMove = undefined;
     }
+    if (zoomMove) {
+      const progress = ease((now - zoomMove.start) / (1000 * zoomMove.seconds));
+      zoom = THREE.MathUtils.lerp(zoomMove.from, zoomTarget, progress);
+      if (progress === 1) zoomMove = undefined;
+    }
     tellCaption();
     easeLimits();
     place();
 
     let target = angle + extra;
     if (mode === 'hero') {
-      if (!reduced && !paused && !dragging && !stage.watching && now > idleUntil) phase += dt * SWAY_RATE;
+      if (!reduced && !paused && !drag && !stage.watching && now > idleUntil) phase += dt * SWAY_RATE;
       if (!reduced) target += SWAY * Math.sin(phase);
     } else if (!reduced && !touched) angle += dt * AUTO_SPIN;
     // Reduced motion lands every move at once, like the scale below; the easing is per frame, so on a slow
@@ -508,6 +616,11 @@ export function createPartsScene(
     const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
     rig.scale.setScalar(Math.max(scale, 0.001));
     renderer.render(scene, camera);
+    const group = zoomControls?.element();
+    controls = group?.offsetWidth ? {
+      left: group.offsetLeft, right: group.offsetLeft + group.offsetWidth,
+      top: group.offsetTop, bottom: group.offsetTop + group.offsetHeight,
+    } : null;
     placeLabels();
     placePopup();
     placeFollow();
@@ -575,9 +688,10 @@ export function createPartsScene(
     onScreen.copy(at).project(camera);
     const halfW = label.offsetWidth / 2;
     const halfH = label.offsetHeight / 2;
-    const x = Math.min(Math.max(((onScreen.x + 1) / 2) * canvas.clientWidth, halfW), canvas.clientWidth - halfW);
-    const y = Math.min(Math.max(((1 - onScreen.y) / 2) * canvas.clientHeight, halfH), canvas.clientHeight - halfH);
-    label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    const centreX = Math.min(Math.max(((onScreen.x + 1) / 2) * canvas.clientWidth, halfW), canvas.clientWidth - halfW);
+    const centreY = Math.min(Math.max(((1 - onScreen.y) / 2) * canvas.clientHeight, halfH), canvas.clientHeight - halfH);
+    const { x, y } = clearControls(centreX - halfW, centreY - halfH, halfW * 2, halfH * 2);
+    label.style.transform = `translate(${x + halfW}px, ${y + halfH}px) translate(-50%, -50%)`;
     label.style.opacity = String(rig.scale.x); // fades with the model when it's scaled away
   }
 
@@ -634,6 +748,16 @@ export function createPartsScene(
     },
     setLimits,
     setDirection,
+    resetView,
+    zoomBy(factor) {
+      zoomTo(clampZoom(zoomTarget * factor), 0.3);
+    },
+    cameraDistance() {
+      const f = stage.cameraFraming;
+      if (!f) return null;
+      const fitted = cameraDistance(f.radius, camera.aspect);
+      return { fitted, distance: Math.hypot(camera.position.y - f.centre.y, camera.position.z) };
+    },
     cameraDirection,
     project({ x, y, z }) {
       camera.updateMatrixWorld();
@@ -646,7 +770,7 @@ export function createPartsScene(
     },
     setView(preset) {
       cameraMove = undefined;
-      elevation = preset === 'top' ? Math.atan2(0.98, 0.2) : startElevation;
+      elevation = preset === 'top' ? Math.atan2(0.98, 0.2) : START.elevation;
       touched = true;
       extra = 0;
       angle = PRESETS[preset];
@@ -662,8 +786,14 @@ export function createPartsScene(
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onRelease);
-      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('pointercancel', onCancel);
+      canvas.removeEventListener('lostpointercapture', onCancel);
       canvas.removeEventListener('pointerleave', onLeave);
+      canvas.removeEventListener('touchstart', onTouchChange);
+      canvas.removeEventListener('touchmove', onTouchMove);
+      canvas.removeEventListener('touchend', onTouchChange);
+      canvas.removeEventListener('touchcancel', onTouchChange);
+      frameElement.removeEventListener('wheel', onWheel);
       stage.dispose();
       DIMENSIONS.forEach((d) => lines[d].geometry.dispose());
       box?.group.traverse((o) => {

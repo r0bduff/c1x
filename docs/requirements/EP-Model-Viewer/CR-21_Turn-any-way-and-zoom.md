@@ -67,4 +67,8 @@ This change is complete when, on the plan page, the build page and the step play
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+- The plan, build guide and step player share the same mouse and touch camera controls. The step player's existing Reset view chip restores the current step's camera and the fitted distance. Front, Side and Top still set the camera direction. The plan's Updating cue now sits at the bottom right.
+- Zoom is a multiplier of the viewer's fitted distance. This branch still uses the sphere fit, so it follows the story's fallback until CR-20 lands. Wheel input uses 100 pixels or three lines per approximate notch and returns to page scrolling at the limit. A changed plan size preserves the camera direction and zoom multiplier while updating the default for Reset.
+- The viewer keeps projected measurements and the part pop-up clear of the zoom buttons. The Home hero and print stills keep their original controls and camera behaviour.
+- `web/e2e/orbit.spec.ts` covers AC1–AC10 by ID on the phone and desktop Chromium projects. It also checks keyboard and print behaviour on the build page and captures the three drag viewers at both sizes. `web/src/app/viewer/orbit.spec.ts` covers AC1, AC4 and AC5 with the tilt and zoom clamps and reset targets. Physical-device coverage remains for UAT.
