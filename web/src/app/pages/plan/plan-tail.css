@@ -151,7 +151,7 @@ p {
   margin-top: auto;
 }
 
-/* "Required", "Helpful" and "Paid plan": the words carry the meaning. */
+/* "Required" and "Helpful": the words carry the meaning. */
 .need {
   display: inline-flex;
   align-items: center;

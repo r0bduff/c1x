@@ -1,6 +1,25 @@
-<a class="card" [class.free]="free()" [class.featured]="featured()" [routerLink]="path()" [attr.aria-labelledby]="nameId()">
+<a class="card" [class.free]="free()" [class.featured]="featured()" [routerLink]="path()" [attr.aria-labelledby]="nameId()"
+   [attr.aria-describedby]="free() ? null : nameId() + '-pricing ' + nameId() + '-action'">
   <div class="picture">
-    <span class="pill" [class.pill-free]="free()">{{ pill() }}</span>
+    @if (free()) {
+      <div class="labels"><span class="pill pill-free">{{ form() === 'plans' ? 'Free plan' : 'Free' }}</span></div>
+    } @else {
+      <div class="labels" [id]="nameId() + '-pricing'">
+        @if (price()) {
+          <span class="pill">
+            <span>{{ price() }}</span>
+            @if (fullPrice()) {
+              <del><span class="sr-only">was </span>{{ fullPrice() }}</del>
+            }
+          </span>
+        }
+        @if (plan().build === 'firstBuild') {
+          <span class="status">First build</span>
+        } @else if (plan().build === 'builtAndTested') {
+          <span class="status quiet">Built and tested</span>
+        }
+      </div>
+    }
     @if (build(); as shown) {
       <app-parts-viewer
         mode="still"
@@ -19,15 +38,17 @@
     }
     @if (level() === 2) {
       <h2 class="display name" [id]="nameId()">{{ plan().name }}</h2>
-    } @else {
+    } @else if (level() === 3) {
       <h3 class="display name" [id]="nameId()">{{ plan().name }}</h3>
+    } @else {
+      <h4 class="display name" [id]="nameId()">{{ plan().name }}</h4>
     }
     <p class="blurb">{{ plan().summary }}</p>
     @if (form() === 'plans') {
       <span class="facts">{{ plan().skillText }} · {{ plan().time }}</span>
     }
-    <span class="btn look" [class.btn-orange]="free()" [class.btn-outline]="!free()">
-      {{ free() ? 'Plan your build' : 'See the plan' }} <span aria-hidden="true">→</span>
+    <span class="btn look" [class.btn-orange]="free()" [class.btn-outline]="!free()" [id]="free() ? null : nameId() + '-action'">
+      {{ action() }} <span aria-hidden="true">→</span>
     </span>
   </div>
 </a>

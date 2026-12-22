@@ -1,7 +1,7 @@
 import { Component, computed, inject, effect, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { money } from '../../shopping/shopping-state';
+import { PlanCard } from '../../plans/plan-card';
 import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
 import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
@@ -23,12 +23,11 @@ import { buyRows, cutRows, mailto, stepCards, type StepCard } from './build-data
  */
 @Component({
   selector: 'app-build',
-  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard, CutDiagram],
+  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard, CutDiagram, PlanCard],
   templateUrl: './build.html',
   styleUrl: './build.css',
 })
 export class BuildPage {
-  protected readonly money = money;
   private readonly source = injectBuildSource();
   private readonly progress = injectSavedProgress(this.source);
   protected readonly health = this.source.health;

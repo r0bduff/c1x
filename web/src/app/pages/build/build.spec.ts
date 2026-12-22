@@ -440,8 +440,12 @@ describe('BuildPage', () => {
   it('ST02 "Your next build" lists up to two live paid plans as the list sends them', async () => {
     const paid = (id: string, priceCents: number): PlanSummary => ({ ...plans[0], id, name: `Plan ${id}`, access: 'paid', priceCents, priceNowCents: priceCents, summary: `About ${id}` });
     await open('/tote-wall/build', build, [...plans, paid('a', 1000), paid('b', 1500), paid('c', 2000), { ...paid('d', 500), status: 'coming' }]);
-    expect([...el.querySelectorAll('.next li')].map((li) => text(li))).toEqual(['Plan a, $10.00. About a', 'Plan b, $15.00. About b']);
-    expect(text(el.querySelector('.next a'))).toBe('See the plans');
+    await harness.fixture.whenStable();
+    for (const id of ['a', 'b']) http.expectOne(`/api/v1/plans/${id}/configure`).flush(build);
+    const cards = [...el.querySelectorAll('.next app-plan-card')];
+    expect(cards.map((card) => text(card.querySelector('h4')))).toEqual(['Plan a', 'Plan b']);
+    expect(cards.map((card) => text(card.querySelector('.look')))).toEqual(['Unlock · $10.00 →', 'Unlock · $15.00 →']);
+    expect(text(el.querySelector('.next > a'))).toBe('See the plans');
   });
 
   it('ST02_AC7 with reduced motion every step still is a still: drawn once, never played', async () => {

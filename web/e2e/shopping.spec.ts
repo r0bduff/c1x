@@ -51,7 +51,7 @@ test('CR37_AC6 a line with no price shows its feet and link, no price box, and l
   await expect(row.locator('input')).toHaveCount(0);
   await expect(row.locator('td.total')).toHaveText('');
   await expect(row.locator('td.link a')).toBeVisible();
-  await expect(page.locator('app-shopping-list .amount')).toHaveText('About $142');
+  await expect(page.locator('app-shopping-list .amount')).toHaveText('About $142.34');
   await page.locator('app-shopping-list').screenshot({ path: `test-results/shots/${info.project.name}-plan-shopping-no-price.png` });
 });
 
@@ -71,7 +71,7 @@ test('CR12_AC3 a changed price moves the line total and the estimate', async ({ 
   await box.fill('0');
   await box.press('Tab');
   await expect(page.locator('app-shopping-list td.total').first()).toHaveText(/\$0\.00/);
-  await expect(page.locator('app-shopping-list .amount')).toHaveText('About $42');
+  await expect(page.locator('app-shopping-list .amount')).toHaveText('About $41.54');
 });
 
 test('CR12_AC7 phone: the bar shows once the model is scrolled off and hides while a size input has focus', async ({ page, isMobile }, info) => {
@@ -85,7 +85,7 @@ test('CR12_AC7 phone: the bar shows once the model is scrolled off and hides whi
   const at = (await bar.boundingBox())!;
   expect(Math.round(at.y + at.height)).toBe(812); // fixed to the bottom
   await expect(bar).toContainText('Your estimate');
-  await expect(bar).toContainText('About $142');
+  await expect(bar).toContainText('About $142.34');
   await page.screenshot({ path: `test-results/shots/${info.project.name}-plan-estimate-bar.png` });
 
   const input = page.locator('app-plan-settings input').first();

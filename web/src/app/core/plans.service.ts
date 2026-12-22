@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, of, shareReplay } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { Observable, catchError, map, of, shareReplay, startWith, switchMap } from 'rxjs';
 import { PlansApi } from '../api/plans-api';
 import type { ConfigureResponse, PlanSummary } from '../api/models';
+import { DeviceKey } from './device-key';
 
 /**
  * The one list of plans the site shows (EP-Site-Shell/ST-03): the header, the Plans menu and the
@@ -11,6 +13,7 @@ import type { ConfigureResponse, PlanSummary } from '../api/models';
 @Injectable({ providedIn: 'root' })
 export class PlansService {
   private readonly api = inject(PlansApi);
+  private readonly device = inject(DeviceKey);
   private readonly builds = new Map<string, Observable<ConfigureResponse | null>>();
 
   /**
@@ -20,6 +23,16 @@ export class PlansService {
   readonly plans$ = this.api.list().pipe(
     catchError(() => of<PlanSummary[]>([])),
     shareReplay(1),
+  );
+
+  /** Paid cards share one lookup. Storing a key after a purchase refreshes the list. */
+  readonly ownedPlanIds$ = toObservable(this.device.stored).pipe(
+    switchMap(() => this.device.read() ? this.api.me().pipe(
+      map(({ plans }) => plans.map(({ planId }) => planId)),
+      catchError(() => of<string[]>([])),
+      startWith([] as string[]),
+    ) : of<string[]>([])),
+    shareReplay({ bufferSize: 1, refCount: true }),
   );
 
   /**
