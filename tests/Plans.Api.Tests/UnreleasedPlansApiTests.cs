@@ -13,6 +13,7 @@ public class UnreleasedPlansApiTests
     private static ApiFactory Real(bool showUnreleased = false) => new()
     {
         Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), ShowUnreleased = showUnreleased,
+        Announced = [ComingSoon.Plan],
     };
 
     private static ApiFactory PaidShelf(bool showUnreleased) => new() { Plans = [new TestShelfPlan(paid: true, coming: true)], ShowUnreleased = showUnreleased };
@@ -31,12 +32,12 @@ public class UnreleasedPlansApiTests
         using var app = Real();
         var plans = (await app.CreateClient().GetJson("/api/v1/plans")).EnumerateArray().ToList();
 
-        Assert.Equal(["tote-wall", "file-cabinet-workbench", "cold-frame"], plans.Select(p => p.Str("id")));
+        Assert.Equal(["tote-wall", "drill-battery-wall", "file-cabinet-workbench", "cold-frame"], plans.Select(p => p.Str("id")));
         Assert.All(plans, plan => Assert.True(plan.GetProperty("released").GetBoolean()));
     }
 
     [Theory]
-    [InlineData("drill-battery-wall")]
+    [InlineData(ComingSoon.Id)]
     public async Task CR20_AC2_AnAnnouncedPlanAnswersExactlyLikeAnUnknownIdOnTheLiveSettings(string id)
     {
         using var app = Real();
@@ -88,7 +89,7 @@ public class UnreleasedPlansApiTests
     }
 
     [Theory]
-    [InlineData("drill-battery-wall")]
+    [InlineData(ComingSoon.Id)]
     public async Task CR20_AC5_AnnouncedPlansStayOffEvenWhenUnreleasedPlansAreShown(string id)
     {
         using var app = Real(showUnreleased: true);

@@ -1,6 +1,7 @@
 using Plans.Core.Engine;
 using Plans.Core.Plans.ColdFrame;
 using Plans.Core.Plans.FileCabinetWorkbench;
+using Plans.Core.Plans.PowerWall;
 using Plans.Core.Plans.ToteWall;
 
 namespace Plans.Api.Configuration;
@@ -24,12 +25,8 @@ public static class PlansServiceCollectionExtensions
         // Real plans go here, one line per version.
         services.AddSingleton<IPlanGenerator, ToteWallV1>();
         services.AddSingleton<IPlanGenerator, FileCabinetWorkbenchV1>();
+        services.AddSingleton<IPlanGenerator, PowerWallV1>();
         services.AddSingleton<IPlanGenerator, ColdFrameV1>();
-
-        // Announced plans go here, one line each.
-        services.AddSingleton(Announced("drill-battery-wall", "Power tool and battery wall",
-            "Drills hang by the handle, with chargers and spare batteries on a shelf above.",
-            position: 2, PlanArea.GarageAndHome, priceCents: 1000, PlanSkill.BeginnerPlus, "One day"));
 
         services.AddSingleton<IPlanCatalog>(sp => new PlanCatalog(
             sp.GetServices<IPlanGenerator>(), sp.GetServices<PlanIdentity>(),
@@ -40,12 +37,4 @@ public static class PlansServiceCollectionExtensions
         services.AddOptions<StoresOptions>().BindConfiguration("Stores");
         return services;
     }
-
-    private static PlanIdentity Announced(
-        string id, string name, string summary, int position, PlanArea area, int priceCents, PlanSkill skill, string time) => new()
-    {
-        Id = id, Version = 1, Name = name, Status = PlanStatus.Coming, Access = PlanAccess.Paid,
-        Category = "Storage", Summary = summary, Position = position,
-        Area = area, PriceCents = priceCents, Build = PlanBuild.FirstBuild, Skill = skill, Time = time,
-    };
 }
