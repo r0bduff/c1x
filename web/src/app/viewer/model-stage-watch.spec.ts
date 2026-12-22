@@ -206,12 +206,12 @@ describe('Watch it build keeps to the design timings and frames the pile (CR-16)
 
   it('CR16_AC1 the camera takes in the pile as well as the build', () => {
     const { stage, now } = setup();
-    const before = stage.framing!.radius;
+    const before = stage.framing!.hold.max.z;
 
     stage.watch(wall.steps, now);
     run(stage, now, 1.5);
 
-    expect(stage.framing!.radius).toBeGreaterThan(before);
+    expect(stage.framing!.hold.max.z).toBeGreaterThan(before);
     expect(stage.framing!.max.z).toBeGreaterThan(frameOf(wall.extent!).max.z);
   });
 });

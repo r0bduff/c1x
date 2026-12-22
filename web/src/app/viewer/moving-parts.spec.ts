@@ -5,6 +5,7 @@ import type { AssemblyStep, Extent, Part, Pivot, Slide } from '../api/models';
 import recorded from '../../testing/fixtures/moving-parts.json';
 import tote from '../../testing/fixtures/tote-wall-default.json';
 import { LEAD_SECONDS } from './build-watch';
+import { frameOf } from './framing';
 import { ModelStage } from './model-stage';
 import { poseMover, sweptExtent } from './moving-parts';
 import { createLook } from './part-shapes';
@@ -190,7 +191,7 @@ describe('CR-17 moving parts', () => {
     const swept = sweptExtent(extent, parts, moves);
     expect(swept.min.y + swept.size.y).toBeGreaterThan(27); // the lid's far edge, past straight up
     expect(swept.min.z + swept.size.z).toBeCloseTo(30.5); // the drawer out: 1 in, 15 deep, 14.5 of travel
-    expect(stage.framing!.radius).toBeCloseTo(Math.hypot(swept.size.x, swept.size.y, swept.size.z) / 2);
+    expect(stage.framing!.hold).toEqual(frameOf(swept).hold);
     expect(stage.framing!.max).toEqual({ x: 24, y: 13, z: 16 });
   });
 });

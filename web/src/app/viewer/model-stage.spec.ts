@@ -300,7 +300,7 @@ describe('ModelStage update in mid-animation', () => {
       expect(biggestStep(last, now)).toBeLessThanOrEqual(limit + 0.01);
       const f = stage.framing!;
       expect(Math.abs(f.centre.x - lastFraming.centre.x)).toBeLessThanOrEqual(limit);
-      expect(Math.abs(f.radius - lastFraming.radius)).toBeLessThanOrEqual(limit);
+      expect(Math.abs(f.hold.max.x - lastFraming.hold.max.x)).toBeLessThanOrEqual(limit);
       last = now;
       lastFraming = clone(f);
     }
