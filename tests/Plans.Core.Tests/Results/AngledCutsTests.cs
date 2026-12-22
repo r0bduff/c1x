@@ -254,15 +254,19 @@ public class AngledCutsTests
         Assert.Single(Check(one, Board(0.75m, 3.5m, 48m, flippedBevel) with { Id = "strip-2" }));
     }
 
-    [Fact]
-    public void CR29_AC11_ARotationFromAPitchIsTheSameAsOneFromRunAndRise()
+    [Theory]
+    [InlineData(PartDimension.Thickness)]
+    [InlineData(PartDimension.Length)]
+    [InlineData(PartDimension.Width)]
+    public void CR29_AC11_ARotationFromAPitchIsTheSameAsOneFromRunAndRise(PartDimension about)
     {
-        var fromPitch = new InPlaneRotation(Slope.FromPitch(3m, 12m));
-
-        Assert.Equal(new InPlaneRotation(12m, 3m), fromPitch);
+        var fromPitch = new InPlaneRotation(Slope.FromPitch(3m, 12m), about);
+        var fromRunAndRise = new InPlaneRotation(12m, 3m, about);
         var part = Board(1.5m, 3.5m, 48m);
+
+        Assert.Equal(fromRunAndRise, fromPitch);
         Assert.Equal(
-            (part with { Rotation = new InPlaneRotation(12m, 3m) }).Size,
+            (part with { Rotation = fromRunAndRise }).Size,
             (part with { Rotation = fromPitch }).Size);
     }
 

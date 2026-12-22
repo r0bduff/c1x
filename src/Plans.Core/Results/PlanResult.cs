@@ -139,8 +139,8 @@ public sealed record PlanResult
 
     /// <summary>
     /// The true overall size of the build (CR-11): the box that holds every part's finished shape,
-    /// cut and reference alike. A turned part counts by its finished outline, not by its bounding
-    /// box (which includes the waste cut off its ends), so this can be smaller than the union of
+    /// cut and reference alike. A part turned about thickness counts by its clipped outline, so
+    /// this can be smaller than the union of
     /// the parts' <see cref="Part.Min"/> and <see cref="Part.Size"/>. Moving parts are measured in
     /// their generated closed pose. <c>null</c> when there are no parts.
     /// </summary>

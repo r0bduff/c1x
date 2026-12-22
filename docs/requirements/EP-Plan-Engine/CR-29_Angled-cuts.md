@@ -87,6 +87,8 @@ This change is complete when a plan can put a bevel at any angle from 1/2 to 45 
 ## Implementation notes
 Built on `story/EP-Plan-Engine/CR-29`.
 
+The release merge combines CR-36's turn axis with CR-29's cut angle fields in the configure response. A turn built from a slope can specify any of the three axes and defaults to thickness. The AC11 test compares pitch and rise/run turns about each axis.
+
 **What was built** (all in `src/Plans.Core/Results/` unless said)
 - `Slope.cs`: `Slope` with `FromRiseRun`, `FromPitch`, `FromDegrees`. `InPlaneRotation` also takes a `Slope`.
 - `Cut.cs`: the `Bevel` cut and `LongFace`. `Clip.EndCut(corner, slope, width, orientation)` makes a full-width end cut from a slope and keeps the pitch.

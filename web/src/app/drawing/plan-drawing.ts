@@ -47,6 +47,9 @@ import { canDraw, layoutDrawing } from './drawing-layout';
             </g>
           }
         </svg>
+        @for (note of d.slopeNotes; track note) {
+          <p class="slope-note">{{ note }}</p>
+        }
       } @else {
         <p class="empty">Nothing to draw yet.</p>
       }
@@ -123,6 +126,11 @@ import { canDraw, layoutDrawing } from './drawing-layout';
     }
     .over text {
       fill: var(--error-ink);
+    }
+    .slope-note {
+      margin: 0 0 4px;
+      font: 12px/16px var(--font-mono);
+      color: var(--graphite);
     }
     .empty {
       margin: 0;

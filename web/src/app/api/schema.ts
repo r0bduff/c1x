@@ -682,6 +682,7 @@ export interface components {
             run: number;
             /** Format: double */
             rise: number;
+            about?: components["schemas"]["PartDimension"];
         };
         ShoppingDto: {
             groups: components["schemas"]["ShoppingGroupDto"][];

@@ -2888,7 +2888,8 @@
       },
       "rotation": {
         "run": 7646.6875000,
-        "rise": 8453.5312500
+        "rise": 8453.5312500,
+        "about": "thickness"
       },
       "cuts": [
         {
@@ -2946,7 +2947,8 @@
       },
       "rotation": {
         "run": 4644.62500,
-        "rise": 7477.87500
+        "rise": 7477.87500,
+        "about": "thickness"
       },
       "cuts": [
         {

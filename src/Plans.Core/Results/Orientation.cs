@@ -48,7 +48,7 @@ public sealed record Orientation
         : Y == dimension ? Axis.Y
         : Axis.Z;
 
-    /// <summary>The world axis the part's thickness runs along (the axis a turned part turns about).</summary>
+    /// <summary>The world axis the part's thickness runs along.</summary>
     public Axis ThicknessAxis => AxisOf(PartDimension.Thickness);
 
     /// <summary>The two world axes other than the thickness axis, in X → Y → Z order: the part's u and v.</summary>

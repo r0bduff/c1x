@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import type { Axis, AssemblyStep, Part } from '../api/models';
+import { turnQuaternion } from './part-shapes';
 
 const AXES: Axis[] = ['x', 'y', 'z'];
 const UNIT: Record<Axis, THREE.Vector3> = {
@@ -80,13 +81,7 @@ function laidFlat(part: Part): THREE.Quaternion {
     new THREE.Matrix4().set(rows[0].x, rows[0].y, rows[0].z, 0, rows[1].x, rows[1].y, rows[1].z, 0, rows[2].x, rows[2].y, rows[2].z, 0, 0, 0, 0, 1);
   if (matrix().determinant() < 0) rows[1].negate(); // a board turned over is the same board; a mirror isn't a rotation
   const q = new THREE.Quaternion().setFromRotationMatrix(matrix());
-  if (part.rotation) {
-    // part-shapes.ts turns the drawn shape about the thickness axis (Y the other way); cancel that turn.
-    const axis = along('thickness');
-    const theta = Math.atan2(part.rotation.rise, part.rotation.run);
-    const shape = new THREE.Quaternion().setFromAxisAngle(UNIT[axis], axis === 'y' ? -theta : theta);
-    q.multiply(shape.invert());
-  }
+  if (part.rotation) q.multiply(turnQuaternion(part).invert());
   return q;
 }
 
