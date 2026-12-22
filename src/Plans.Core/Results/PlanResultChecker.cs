@@ -300,6 +300,12 @@ public static class PlanResultChecker
             var (faceU, faceV) = part.FaceSize;
             foreach (var cut in part.Cuts)
             {
+                if (part.Rotation is { About: not PartDimension.Thickness } && cut is not Clip)
+                {
+                    problems.Add(new(CheckRule.CutsWithinFace, $"Part '{part.Id}' can only have clips when turned about length or width."));
+                    continue;
+                }
+
                 var why = cut switch
                 {
                     Hole hole => HoleProblem(hole, faceU, faceV),
@@ -388,21 +394,18 @@ public static class PlanResultChecker
     }
 
     /// <summary>
-    /// The lowest world Y of a part. Not turned: <c>Min.Y</c>. Turned (CR-A): the lowest corner of
-    /// the finished outline, i.e. the blank's four corners with each clipped corner replaced by its
-    /// clip's two end points, turned about the blank's centre (<c>Min + Size / 2</c>).
+    /// The lowest world Y of the turned outline, or <c>Min.Y</c> if the turn leaves Y fixed.
     /// </summary>
     private static decimal LowestY(Part part)
     {
-        if (part.Rotation is null || part.Orientation.ThicknessAxis == Axis.Y)
+        if (part.Rotation is not { } rotation || part.Orientation.AxisOf(rotation.About) == Axis.Y)
         {
             // A part turned about Y stays level: its whole outline is at Min.Y.
             return part.Min.Y;
         }
 
-        // Y is a face axis here (the thickness axis isn't Y, checked above).
-        var yIsU = part.FaceAxes.U == Axis.Y;
-        return FinishedOutline.TurnedPoints(part, part.Rotation).Min(point => yIsU ? point.U : point.V);
+        var yIsU = rotation.Plane(part.Orientation).U == Axis.Y;
+        return FinishedOutline.TurnedPoints(part, rotation).Min(point => yIsU ? point.U : point.V);
     }
 
     // ---- 2.7 (CR-C) ---------------------------------------------------------------------------
@@ -483,10 +486,11 @@ public static class PlanResultChecker
 
     private static void CheckContainerHints(PlanResult result, List<ResultProblem> problems)
     {
-        foreach (var part in result.Parts.Where(p => p.ContainerHints is not null && p.Orientation.ThicknessAxis != Axis.Y))
+        foreach (var part in result.Parts.Where(p => p.ContainerHints is not null
+            && (p.Orientation.ThicknessAxis != Axis.Y || p.Rotation is not null)))
         {
             problems.Add(new(CheckRule.ContainerHintsUpright,
-                $"Part '{part.Id}' has container hints but its height (thickness) runs along {part.Orientation.ThicknessAxis}, not Y."));
+                $"Part '{part.Id}' has container hints and must stand upright without a turn."));
         }
     }
 

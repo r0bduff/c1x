@@ -284,6 +284,7 @@ export class ModelStage {
     for (const p of this.parts) {
       if (!p.pile) continue;
       p.pile = undefined;
+      p.begin = -Infinity; // landed: an arrival that play cut short must not start again
       p.holder.visible = true;
       p.holder.quaternion.identity();
       p.holder.scale.set(1, 1, 1);
