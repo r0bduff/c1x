@@ -32,12 +32,16 @@ test('CR19_AC7 the test plan draws its tools and new looks within 3 seconds', as
   const canvas = page.locator('section.model canvas');
   await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toHaveAttribute('data-ready', '');
-  await Promise.all(files);
-  expect(Date.now() - start).toBeLessThan(3000);
-
+  await Promise.all(files.map(async (response) => (await response).finished()));
   await page.addStyleTag({ content: 'app-env-banner { position: static !important; }' });
   await showView(page, '3D');
-  expect(await modelPixels(canvas)).toMatchSnapshot({ name: 'tools-and-looks.png', maxDiffPixelRatio: 0.001 });
+  // Time the actual frame we compare. Response headers can arrive while both tools are still boxes.
+  const frame = await canvas.evaluate(async (el: HTMLCanvasElement) => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    return el.toDataURL().split(',')[1];
+  });
+  expect(Date.now() - start).toBeLessThan(3000);
+  expect(Buffer.from(frame, 'base64')).toMatchSnapshot({ name: 'tools-and-looks.png', maxDiffPixelRatio: 0.001 });
   await page.screenshot({ path: info.outputPath('plan-view.png') });
   expect([...asked].sort()).toEqual(TOOLS);
 
