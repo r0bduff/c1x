@@ -110,12 +110,14 @@ describe('PlanPage', () => {
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    // Outside the settings (ST-02): Share link (ST-06), its panel's Close and Copy link, then the tote pop-up's Close: no Save design
+    // Outside the settings (ST-02): Share link (ST-06), its panel's Close and Copy link, then the hidden pop-up Close of the
+    // model and of How it goes together's viewer: no Save design
     // (CR-09), no 3D / Front / Side (PP-D10)
     expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual([
       'Share link',
       '×',
       'Copy link',
+      '×',
       '×',
       'Home Depot', // the shopping list's store switch (CR-12)
       "Lowe's",
@@ -663,7 +665,7 @@ describe('PlanPage', () => {
       expect(clean(cell('time')!.querySelector('.value')!)).toBe(detail.time);
       expect(clean(cell('skill')!.querySelector('.value')!)).toBe(detail.skillText);
       expect(clean(cell('holds')!.querySelector('.value')!)).toBe('20 Totes');
-      expect(el.querySelector('.glance [role="note"], .exploded')).toBeNull();
+      expect(el.querySelector('.glance [role="note"]')).toBeNull();
     });
 
     it('CR27_AC2 Holds uses the summary values marked by the plan', async () => {

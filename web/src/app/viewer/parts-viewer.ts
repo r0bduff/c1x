@@ -130,8 +130,8 @@ interface Popup {
       position: absolute;
       display: grid;
       place-items: center;
-      min-width: 28px;
-      height: 28px;
+      min-width: 24px;
+      height: 24px;
       border-radius: var(--radius-pill);
       background: var(--blade);
       color: var(--paper);
