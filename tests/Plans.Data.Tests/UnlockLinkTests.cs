@@ -165,7 +165,8 @@ public sealed class UnlockLinkTests(PostgresFixture postgres)
         var text = TestSmtpServer.ReadPart(message, "plain");
         Assert.Contains(first.OrderNumber, text);
         Assert.Contains(second.OrderNumber, text);
-        Assert.Contains(build.Id, text);
+        Assert.Contains(" wide · 20 totes · ", text);   // the build's size, not its id (ST-04 Req 5)
+        Assert.DoesNotContain(build.Id, text);
         var tokens = Regex.Matches(text, $"{Regex.Escape(SiteUrl)}/unlock/([A-Za-z0-9_-]{{43}})")
             .Select(match => match.Groups[1].Value).ToArray();
         Assert.Equal(3, tokens.Distinct().Count());
