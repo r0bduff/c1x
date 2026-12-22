@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.Extensions.Options;
 using Plans.Api.Configuration;
 using Plans.Api.Email;
+using Plans.Api.Support;
 using Plans.Core.Engine;
 using Plans.Data;
 
@@ -33,12 +34,17 @@ builder.Services.AddPlans();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddHostedService(services => services.GetRequiredService<EmailSender>());
+builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(5))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 // Which build this is (version, commit, built-at), reported by GET /api/v1/health
 // (EP-Release-Pipeline/ST-01).
 builder.Services.AddSingleton(BuildInfo.FromAssembly(typeof(Program).Assembly));
 
 var app = builder.Build();
+
+if (!describingApi && string.IsNullOrWhiteSpace(app.Configuration[TurnstileVerifier.SecretKeySetting]))
+    app.Logger.LogInformation("The support spam check is skipped because TURNSTILE_SECRET_KEY is unset.");
 
 // An unexpected failure (a bug) is a 500 with a ProblemDetails body, never a bare error.
 app.UseExceptionHandler();
@@ -70,7 +76,7 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(AppEnvironm
 // where you use `ng serve` instead).
 app.UseStaticFiles();
 
-// Only endpoints that opt in (configure) are limited.
+// Only endpoints that opt in are limited.
 app.UseRateLimiter();
 
 app.MapControllers();

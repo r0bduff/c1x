@@ -15,6 +15,8 @@ services:
       SMTP_USER: "${SMTP_USER:-}"
       SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
       MAIL_FROM: "${MAIL_FROM:-Cut Once <donotreply@cutonce.build>}"
+      TURNSTILE_SITE_KEY: "${TURNSTILE_SITE_KEY:-}"
+      TURNSTILE_SECRET_KEY: "${TURNSTILE_SECRET_KEY:-}"
     depends_on:
       db:
         condition: service_healthy

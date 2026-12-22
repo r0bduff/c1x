@@ -271,13 +271,18 @@ public sealed class EmailTests
         }
     }
 
-    private sealed class TestSmtpServer : IDisposable
+    internal sealed class TestSmtpServer : IDisposable
     {
         private readonly TcpListener listener = new(IPAddress.Loopback, 0);
+        private readonly string recipient;
         public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
         public bool HasConnection => listener.Pending();
 
-        public TestSmtpServer() => listener.Start();
+        public TestSmtpServer(string recipient = "buyer@example.test")
+        {
+            this.recipient = recipient;
+            listener.Start();
+        }
 
         public async Task<string> ReceiveAsync(bool refuse = false)
         {
@@ -314,7 +319,7 @@ public sealed class EmailTests
                     recipients.Add(line);
                 if (line == "DATA")
                 {
-                    Assert.Equal("RCPT TO:<buyer@example.test>", Assert.Single(recipients));
+                    Assert.Equal($"RCPT TO:<{recipient}>", Assert.Single(recipients));
                     await writer.WriteLineAsync("354 End with dot".AsMemory(), ct);
                     while (await reader.ReadLineAsync(ct) is { } data && data != ".")
                         message.Append(data).Append('\n');
