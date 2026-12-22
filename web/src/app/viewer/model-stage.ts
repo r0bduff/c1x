@@ -69,16 +69,20 @@ interface Leaving {
   holder: THREE.Group;
   begin: number;
   /** This part's own copies of the materials, so fading it doesn't fade the shared ones. */
-  fades: THREE.Material[];
+  fades: { material: THREE.Material; opacity: number }[];
 }
 
 /** Seconds each part waits before arriving: by build step, then as listed, so the last one lands at `total`. */
 function arrivalDelays(list: Part[], total: number): number[] {
-  const order = list.map((_, i) => i).sort((a, b) => (list[a].step ?? 0) - (list[b].step ?? 0) || a - b);
+  const order = list.map((_, i) => i).sort((a, b) => list[a].step! - list[b].step! || a - b);
   const spread = Math.max(total - PART_SECONDS, 0) / Math.max(list.length - 1, 1);
   const delays: number[] = [];
   order.forEach((i, rank) => (delays[i] = rank * spread));
   return delays;
+}
+
+function buildsInStep(part: Part): boolean {
+  return part.role !== 'context' && part.step != null;
 }
 
 export class ModelStage {
@@ -188,7 +192,7 @@ export class ModelStage {
     if (first) this.clear();
     const old = new Map(this.parts.map((p) => [p.id, p]));
     // A part that hasn't started arriving yet (an update came straight after the last) arrives again.
-    const entering = list.filter((p) => !old.get(p.id)?.holder.visible);
+    const entering = list.filter((p) => buildsInStep(p) && !old.get(p.id)?.holder.visible);
     const waits = arrivalDelays(entering, first ? LOAD_SECONDS : CHANGE_SECONDS);
     const delays = new Map(entering.map((p, i) => [p.id, waits[i]]));
     const oldNodes = this.nodes;
@@ -198,7 +202,7 @@ export class ModelStage {
 
     const next = list.map((part): OnStage => {
       const holder = buildPart(part, this.look);
-      const node = this.nodes.get(part.movesWith ?? '')?.node;
+      const node = part.role === 'context' ? undefined : this.nodes.get(part.movesWith ?? '')?.node;
       (node ?? this.model).add(holder);
       const stage: OnStage = {
         id: part.id,
@@ -208,10 +212,11 @@ export class ModelStage {
         motion: motionFor(part),
         begin: t + (delays.get(part.id) ?? 0),
         // A pulled-out part that a change replaces starts here again, and its morph eases it back.
-        reach: part.appearance === 'container' ? part.size.z * SLIDE_SHARE : 0,
+        reach: part.appearance === 'container' && part.role !== 'hardware' && part.role !== 'context' ? part.size.z * SLIDE_SHARE : 0,
         slide: { now: 0, from: 0, to: 0, begin: 0 },
       };
       const before = old.get(part.id);
+      if (!buildsInStep(part)) return stage;
       if (before?.holder.visible) {
         // Carry on from where the shape is drawn now, whatever it was doing: no jump (ST-07 requirement 3).
         // The new shape is drawn in the old shape's box and eases to its own size, so the end is exact.
@@ -241,7 +246,7 @@ export class ModelStage {
     // What was there: a kept part's old drawing is replaced; a gone part fades if it was showing.
     const kept = new Set(list.map((p) => p.id));
     for (const p of this.parts) {
-      if (!kept.has(p.id) && p.holder.visible) {
+      if (!kept.has(p.id) && p.holder.visible && buildsInStep(p.part)) {
         if (p.holder.parent !== this.model) this.model.attach(p.holder); // fades where it is, open or not
         this.leaving.push(this.fade(p.holder, t));
       } else this.release(p.holder);
@@ -252,7 +257,7 @@ export class ModelStage {
     this.prune();
 
     this.explodedFrame = undefined;
-    if (list.some((p) => p.explode != null)) {
+    if (list.some((p) => p.role !== 'context' && p.explode != null)) {
       const boxes = new THREE.Box3();
       // Context parts (a wall, studs) never widen the frame (CR-30), the same as the server's extent.
       for (const { min, size, explode } of list.filter((p) => p.role !== 'context')) {
@@ -295,7 +300,7 @@ export class ModelStage {
     }
     this.placeParts(now);
     for (const { part, holder } of this.parts) {
-      if (!part.explode || this.explosion === 0) continue;
+      if (part.role === 'context' || !part.explode || this.explosion === 0) continue;
       holder.position.x += part.explode.x * this.explosion;
       holder.position.y += part.explode.y * this.explosion;
       holder.position.z += part.explode.z * this.explosion;
@@ -328,7 +333,7 @@ export class ModelStage {
         h.position.z += s.now;
         continue;
       }
-      const k = this.reduced ? 1 : ease((t - p.begin) / PART_SECONDS);
+      const k = this.reduced || !buildsInStep(p.part) ? 1 : ease((t - p.begin) / PART_SECONDS);
       h.visible = k > 0;
       h.position.copy(p.home);
       h.position.z += s.now;
@@ -348,7 +353,7 @@ export class ModelStage {
     const done = this.leaving.filter((l) => (t - l.begin) / CHANGE_SECONDS >= 1);
     for (const l of this.leaving) {
       const opacity = 1 - ease((t - l.begin) / CHANGE_SECONDS);
-      l.fades.forEach((m) => (m.opacity = opacity));
+      l.fades.forEach((fade) => (fade.material.opacity = fade.opacity * opacity));
     }
     if (done.length) {
       this.leaving = this.leaving.filter((l) => !done.includes(l));
@@ -370,9 +375,11 @@ export class ModelStage {
    */
   watch(steps: AssemblyStep[], now: number, total = steps.length): boolean {
     const extent = this.extent;
-    const movers = this.parts.filter((p) => steps.some((s) => s.number === p.part.step));
-    // A step that only works on parts still plays (its first two steps may all be cutting, CR-14), so nothing starts only when no step does either.
-    const nothing = movers.length === 0 && !steps.some((s) => (s.worksOn ?? []).length > 0);
+    const staged = this.parts.filter((p) => buildsInStep(p.part));
+    const movers = staged.filter((p) => steps.some((s) => s.number === p.part.step));
+    const plan = watchSteps(steps, staged.map((p) => p.part), total);
+    // Work-only steps still play, including the cutting steps at the start of a build (CR-14).
+    const nothing = !plan.some((s) => s.added.length || s.works.length);
     if (this.reduced || this.show || !extent || !this.framing || nothing) return false;
     const t = now / 1000;
     this.unhover();
@@ -381,7 +388,6 @@ export class ModelStage {
     const start = t + this.swingLeft(t);
     const moving = movers.map((p) => p.part);
     const pile = pileFor(moving, extent);
-    const plan = watchSteps(steps, moving, total); // `total`: the captions name the whole build when only its first steps play (CR-14)
     const leaves = new Map<string, number>();
     plan.forEach((s) => s.added.forEach((a) => leaves.set(a.id, s.start + a.delay)));
     movers.forEach((p) => (p.pile = pile.places.get(p.id)));
@@ -498,7 +504,7 @@ export class ModelStage {
   pick(ray: THREE.Raycaster): string | null {
     const owner = new Map<THREE.Object3D, OnStage>();
     for (const p of this.parts) {
-      if (p.holder.visible) p.holder.traverse((o) => (o as THREE.Mesh).isMesh && owner.set(o, p));
+      if (p.part.role !== 'context' && p.holder.visible) p.holder.traverse((o) => (o as THREE.Mesh).isMesh && owner.set(o, p));
     }
     const hit = ray.intersectObjects([...owner.keys()], false)[0];
     const part = hit && owner.get(hit.object);
@@ -557,20 +563,20 @@ export class ModelStage {
 
   /** Swap a part's materials for its own transparent copies and keep it drawn while it fades. */
   private fade(holder: THREE.Group, begin: number): Leaving {
-    const fades: THREE.Material[] = [];
+    const fades: Leaving['fades'] = [];
     holder.traverse((o) => {
       if (!(o instanceof THREE.Mesh || o instanceof THREE.LineSegments)) return;
       const copy = (o.material as THREE.Material).clone();
       copy.transparent = true;
       copy.depthWrite = false;
       o.material = copy;
-      fades.push(copy);
+      fades.push({ material: copy, opacity: copy.opacity });
     });
     return { holder, begin, fades };
   }
 
   /** Take a part off the stage and free what only it used. Container pieces are shared, so `prune` frees those. */
-  private release(holder: THREE.Group, fades: THREE.Material[] = []): void {
+  private release(holder: THREE.Group, fades: Leaving['fades'] = []): void {
     const shared = new Set<THREE.BufferGeometry>();
     this.look.shapes.forEach((pieces) => pieces.forEach((p) => shared.add(p.geometry)));
     holder.traverse((o) => {
@@ -578,7 +584,7 @@ export class ModelStage {
         o.geometry.dispose();
       }
     });
-    fades.forEach((m) => m.dispose());
+    fades.forEach(({ material }) => material.dispose());
     holder.removeFromParent();
   }
 

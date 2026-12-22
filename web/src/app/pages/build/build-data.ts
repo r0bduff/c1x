@@ -158,7 +158,7 @@ export interface StepGuide {
 /** The parts a step adds (their own `step`) and works on (`worksOn`), once each. */
 function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
   const works = new Set(step.worksOn ?? []);
-  return parts.filter((p) => p.step === step.number || works.has(p.id));
+  return parts.filter((p) => p.role !== 'context' && p.step != null && (p.step === step.number || works.has(p.id)));
 }
 
 /**
@@ -168,8 +168,9 @@ function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
 function stillAt(step: AssemblyStep, parts: Part[]): Part[] {
   const mine = new Set(stepParts(step, parts).map((p) => p.id));
   return parts
-    .filter((p) => mine.has(p.id) || p.step === null || (p.step > 0 && p.step < step.number))
-    .map((p) => (mine.has(p.id) && p.appearance !== 'container' ? { ...p, appearance: 'reference-accent' as const } : p));
+    .filter((p) => mine.has(p.id) || p.role === 'context' || p.step == null || (p.step > 0 && p.step < step.number))
+    .map((p) => (mine.has(p.id) && p.appearance !== 'container' && p.appearance !== 'clear'
+      ? { ...p, appearance: 'reference-accent' as const } : p));
 }
 
 /**
