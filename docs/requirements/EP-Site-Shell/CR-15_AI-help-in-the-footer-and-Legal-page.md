@@ -48,4 +48,14 @@ This change is complete when every page's footer carries the AI line with its li
 None. Robert chose the footer, the wording and "our team" on 2026-12-17.
 
 ## Implementation notes
-(filled in by the build agent)
+
+The shared footer shows the approved AI disclosure after the safety line. The new link uses the same small type, underline and 44 px phone target as Safety notes. The disclosure sits beside the safety line at desktop width and below it on a phone.
+
+The Legal page adds “How C1X is made” between “What you can do” and “No guarantees.” The existing fragment scrolling handles `/legal#ai` and accounts for the sticky UAT banner. The jump pills and existing Legal copy are unchanged. The change covers the footer and Legal page only.
+
+- **CR-15.AC1** `CR15_AC1` checks the footer wording and link on phone and desktop and checks for horizontal overflow at 360 px. `ST05_AC5` checks touch target heights.
+- **CR-15.AC2** `CR15_AC2` and the existing ST-05 tests check the safety copy and destination.
+- **CR-15.AC3** `CR15_AC3` follows the footer link and opens the address directly, checking the wording and where the page lands at both sizes.
+- **CR-15.AC4** `CR15_AC4` checks the existing Legal headings and pills alongside the ST-06 and CR-14 regression tests. The Legal template diff adds only the new heading and paragraph.
+
+Playwright saves phone and desktop screenshots in `web/test-results/shots/` with the suffixes `-cr15-footer.png` and `-cr15-legal.png`.

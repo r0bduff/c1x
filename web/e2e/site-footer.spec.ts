@@ -73,3 +73,27 @@ test('ST05_AC6 the footer has no "Show us your build"', async ({ page }) => {
   await page.goto('/about');
   await expect(page.locator('footer.site-footer')).not.toContainText(/show us your build/i);
 });
+
+test('CR15_AC1 the footer discloses AI help and fits a narrow phone', async ({ page, isMobile }, info) => {
+  await page.goto('/about');
+  const footer = page.locator('footer.site-footer');
+  const notice = footer.locator('.bottom p').filter({ hasText: 'Designed by our team' });
+  const link = notice.getByRole('link', { name: 'How we use AI', exact: true });
+  await expect(notice).toHaveText('Designed by our team, built and maintained with the help of AI. How we use AI');
+  await expect(link).toHaveAttribute('href', '/legal#ai');
+  await link.scrollIntoViewIfNeeded();
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  await footer.screenshot({ path: `test-results/shots/${info.project.name}-cr15-footer.png` });
+
+  if (isMobile) {
+    await page.setViewportSize({ width: 360, height: 812 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  }
+});
+
+test('CR15_AC2 the footer keeps the safety wording and link', async ({ page }) => {
+  await page.goto('/about');
+  const safety = page.locator('footer.site-footer .bottom .safety');
+  await expect(safety).toHaveText('Build safely: check every measurement and anchor tall builds. Safety notes');
+  await expect(safety.getByRole('link', { name: 'Safety notes', exact: true })).toHaveAttribute('href', '/legal#safety');
+});
