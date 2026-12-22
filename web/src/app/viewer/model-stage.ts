@@ -199,7 +199,8 @@ export class ModelStage {
     this.explodedFrame = undefined;
     if (list.some((p) => p.explode != null)) {
       const boxes = new THREE.Box3();
-      for (const { min, size, explode } of list) {
+      // Context parts (a wall, studs) never widen the frame (CR-30), the same as the server's extent.
+      for (const { min, size, explode } of list.filter((p) => p.role !== 'context')) {
         const corner = new THREE.Vector3(min.x, min.y, min.z);
         if (explode) corner.add(new THREE.Vector3(explode.x, explode.y, explode.z));
         boxes.expandByPoint(corner);

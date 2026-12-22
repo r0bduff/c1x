@@ -26,7 +26,7 @@ public class ContextPartsApiTests
         // AC3 and AC5 on the wire: the studs don't widen the build, and the drill adds no shopping line.
         Assert.Equal(48m, response.GetProperty("extent").GetProperty("size").GetProperty("x").GetDecimal());
         var lines = response.GetProperty("shopping").Items("groups").Single().Items("lines").Select(l => l.Str("id"));
-        Assert.Equal(["2x4@96", "SCR-158"], lines.Order(StringComparer.Ordinal));
+        Assert.Equal(["2x4@96", "SCR-158", "poly-corrugated-8ft@96"], lines.Order(StringComparer.Ordinal));
     }
 
     [Fact]

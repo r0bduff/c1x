@@ -376,6 +376,18 @@ describe('EP-Builds-and-Guide ST-07 exploded pose', () => {
     expectDrawn(model, small.parts);
   });
 
+  it('CR30_AC3 context parts do not widen the exploded frame', () => {
+    const frameWith = (parts: Part[]) => {
+      const { stage } = setup(true);
+      stage.setPose('exploded', 0);
+      stage.setParts(parts, small.extent, 0);
+      return stage.cameraFraming;
+    };
+    const studs: Part = { ...small.parts[0], id: 'studs', role: 'context', step: null, min: { x: -200, y: 0, z: -4 }, size: { x: 400, y: 96, z: 4 } };
+
+    expect(frameWith([...small.parts, studs])).toEqual(frameWith(small.parts));
+  });
+
   it('BG_ST07_AC4 the camera fits all exploded boxes at phone and desktop proportions', () => {
     const { stage } = setup(true);
     stage.setPose('exploded', 0);

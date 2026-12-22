@@ -30,10 +30,14 @@ public class ContextPartsTests
     public void CR30_TheTestPlanPassesTheCheck() => Assert.Empty(Check(Answer.Result!));
 
     [Fact]
-    public void CR30_AC2_TheBoardLayoutHoldsOnlyCutParts() =>
-        // The roof panel is a sheet, which has no layout until EP-Cut-Optimizer lays sheets out.
+    public void CR30_AC2_TheBoardLayoutHoldsOnlyCutParts()
+    {
         Assert.Equal(["A-01"],
             Answer.Layout!.Stocks.SelectMany(s => s.Boards).SelectMany(b => b.Pieces).Select(p => p.PartNumber));
+        // The clear roof panel is on the sheet layout like any sheet part (Req 3, AC10).
+        Assert.Equal(["B-01"],
+            Answer.Layout.Sheets.SelectMany(s => s.Sheets).SelectMany(s => s.Strips).SelectMany(s => s.Parts).Select(p => p.PartNumber));
+    }
 
     [Fact]
     public void CR30_AC3_ContextPartsAreLeftOutOfTheOverallSize()

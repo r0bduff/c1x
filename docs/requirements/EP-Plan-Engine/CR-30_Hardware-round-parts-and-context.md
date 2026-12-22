@@ -69,8 +69,12 @@ This change is complete when a plan can return hardware, round and context parts
 - `Clear` fails when the checker has no reference data, because the stock can't be shown to be glazing. Plan tests pass the reference data.
 - A hardware part with a step is listed in that step's part numbers, like a cut part (rule 2.7).
 
+**Added in review**
+- EP-Cut-Optimizer/ST-02 merged first, so a clear panel is on the sheet layout and has a shopping line; the AC1 and AC2 tests check it.
+- The exploded view (EP-Builds-and-Guide/ST-07) leaves context parts out of its camera frame, like the overall size.
+- The build page and step player count a group once in a step's parts list (AC5).
+
 **Not done**
-- AC10 and Req 3 say a clear panel is on the sheet layout. No sheet layout exists yet (`BoardLayout.cs` leaves sheets to EP-Cut-Optimizer), so a sheet part gets no layout, buy line or shopping line. This change doesn't alter that.
 - Drawing the new shapes and looks is EP-Model-Viewer CR-18. Until then they draw as wood-coloured boxes, and the 2D drawing leaves hardware and context out.
 
 **AC → test**
