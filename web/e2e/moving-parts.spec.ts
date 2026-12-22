@@ -18,6 +18,8 @@ async function openPage(page: Page, reduced = false) {
     route.fulfill({ path: join(__dirname, '../src/testing/fixtures/moving-parts.json') }),
   );
   await page.goto('/tote-wall');
+  // The UAT bar sticks to the top and would sit over the canvas pictures the in-frame check reads.
+  await page.addStyleTag({ content: 'app-env-banner { position: static !important; }' });
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded();
   const canvas = page.locator('section.model canvas[data-ready]');
   await canvas.scrollIntoViewIfNeeded();
@@ -97,6 +99,22 @@ test('CR17_AC6: Watch it build from the open pose closes the moving parts first'
 
   await expect(open(page)).toBeVisible();
   expect(await placesOf(canvas)).toEqual(closed);
+});
+
+test('CR17_AC2 the build page has the same button under its model', async ({ page }, info) => {
+  await page.route('**/api/v1/plans/tote-wall/configure', (route) =>
+    route.fulfill({ path: join(__dirname, '../src/testing/fixtures/moving-parts.json') }),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no spin, so the picture settles
+  await page.goto('/tote-wall/build');
+  const canvas = page.locator('section.model canvas[data-ready]');
+  await page.locator('section.model canvas').scrollIntoViewIfNeeded();
+  await expect(canvas).toBeVisible();
+  expect((await open(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await open(page).click();
+  await expect(page.locator('section.model').getByRole('button', { name: 'Close', exact: true })).toBeVisible();
+  await settled(canvas);
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-moving-build.png` });
 });
 
 test('CR17_AC4: the tote wall has no Open button', async ({ page }) => {
