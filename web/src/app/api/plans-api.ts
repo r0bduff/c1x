@@ -41,6 +41,18 @@ export class PlansApi {
     return this.http.get<OkBody<'/api/v1/me', 'get'>>('/api/v1/me');
   }
 
+  checkUnlock(token: string): Observable<OkBody<'/api/v1/unlock/check', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/unlock/check', 'post'>>('/api/v1/unlock/check', { token });
+  }
+
+  confirmUnlock(token: string, email: string): Observable<OkBody<'/api/v1/unlock/confirm', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/unlock/confirm', 'post'>>('/api/v1/unlock/confirm', { token, email });
+  }
+
+  plansBack(email: string): Observable<string> {
+    return this.http.post('/api/v1/plans-back', { email }, { responseType: 'text' });
+  }
+
   /** One plan: its identity, inputs, catalog options and showcase builds. */
   get(id: string): Observable<OkBody<'/api/v1/plans/{id}', 'get'>> {
     const url = planUrl(id);

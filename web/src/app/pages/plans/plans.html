@@ -18,6 +18,37 @@
       </div>
     }
   </header>
+  @if (mine(); as my) {
+    <section class="mine" aria-labelledby="my-plans">
+      <div class="mine-head">
+        <h2 id="my-plans" class="display">My plans</h2>
+        <p>On this device. New phone? <a routerLink="/resend">Get my plans back</a></p>
+      </div>
+      <ul>
+        @for (plan of my.plans; track plan.orderNumber) {
+          <li>
+            <a class="mine-card" [routerLink]="plan.path">
+              <span class="type-label mine-state">Owned</span>
+              <h3 class="display">{{ plan.name }}</h3>
+              <span class="mine-action">Open the plan →</span>
+            </a>
+          </li>
+        }
+        @for (build of my.builds; track build.buildId) {
+          <li>
+            <a class="mine-card" [routerLink]="build.path" [queryParams]="build.inputs">
+              <span class="type-label mine-state">{{ build.free ? 'Building · free' : 'Building' }}</span>
+              <h3 class="display">{{ build.name }}</h3>
+              @if (build.size | async; as size) {
+                <span class="type-dimension">{{ size }}</span>
+              }
+              <span class="mine-action">Pick up at step {{ build.last }} →</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
   @if (filterable()) {
     <p class="showing type-dimension" aria-live="polite">{{ showing() }}</p>
   }
