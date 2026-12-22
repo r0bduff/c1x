@@ -70,6 +70,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),
   },
   {
+    path: ':planId/build/save',
+    title: 'Save your build · Cut Once',
+    loadComponent: () => import('./pages/save-build/save-build').then((m) => m.SaveBuildPage),
+  },
+  {
     // A plan's build page (EP-Builds-and-Guide/ST-01). It decides for itself whether it is live: a 404 in production until the plan's answer has step captions and a board layout.
     path: ':planId/build',
     loadComponent: () => import('./pages/build/build').then((m) => m.BuildPage),

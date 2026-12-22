@@ -5,7 +5,8 @@ export interface Stored {
   have: string[];
   done?: number[];
   last?: number;
-  [other: string]: unknown;
+  updated?: number;
+  buildId?: string;
 }
 
 export function readStored(key: string | null): Stored {
@@ -22,19 +23,6 @@ export function writeStored(key: string, value: Stored): void {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // shortcut: a full or blocked store loses the ticks on reload; the page still works.
-  }
-}
-
-/** Merge a change into what's kept, so the build page and the player never overwrite each other's fields. */
-export function updateStored(key: string, change: Partial<Stored>): void {
-  writeStored(key, { ...readStored(key), ...change });
-}
-
-export function clearStored(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // nothing kept to clear
   }
 }
 

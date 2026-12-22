@@ -12,6 +12,7 @@ import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
 import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
 import invalidJson from '../../../testing/fixtures/tote-wall-lip-invalid.json';
+import { answerSavedBuild } from '../../../testing/saved-build';
 import { HealthService } from '../../core/health.service';
 import { BuildPage } from './build';
 import { cutDiagrams } from '../../drawing/cut-diagrams';
@@ -87,6 +88,8 @@ describe('BuildPage', () => {
     const call = http.expectOne('/api/v1/plans/tote-wall/configure');
     if (result === 'down') call.flush('down', { status: 502, statusText: 'Bad Gateway' });
     else call.flush(result);
+    harness.detectChanges();
+    if (result !== 'down') answerSavedBuild(http, result, detail);
     harness.detectChanges();
     return call.request.body;
   }
@@ -500,6 +503,8 @@ describe('BuildPage', () => {
     http.expectOne('/api/v1/plans').flush(plans);
     http.expectOne('/api/v1/plans/tote-wall').flush(wallHung);
     http.expectOne('/api/v1/plans/tote-wall/configure').flush(anchored);
+    harness.detectChanges();
+    answerSavedBuild(http, anchored, wallHung);
     harness.detectChanges();
   }
 

@@ -2,7 +2,7 @@
 import { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
-const routes = ['/', '/tote-wall'];
+const routes = ['/', '/tote-wall', '/tote-wall/build/save'];
 
 async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
