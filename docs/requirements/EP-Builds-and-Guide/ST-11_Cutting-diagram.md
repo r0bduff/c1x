@@ -44,3 +44,19 @@ None.
 
 ## Implementation notes
 Moved out of ST-01 (Req 9, Req 11, AC4, AC7) by Robert's 2026-12-15 call, with no change to their content.
+
+**Built (front end):**
+- `web/src/app/drawing/cut-diagrams.ts` turns `boardLayout` and `sheetLayout` into shapes; `cut-diagram.ts` (`app-cut-diagram`) draws them for the build page and the home page's FIG_02.
+- `buildLive` takes either layout. The build page's section and its print tip now show in production; `drafts/samples/diagram.ts` is deleted.
+
+**Choices the story left open:**
+- A ripped piece's length is written once under the piece; its strips carry the letter only. A piece too short for "letter · length" does the same.
+- An offcut too small to write in is named on the dimension line under the board or sheet.
+- The layout sends lengths as numbers, so `inchText` (`length/length.ts`) writes them the way the engine's `InchFormatter` does. The saw kerf (1/8") is a constant in `cut-diagrams.ts`; a ripped piece's strip width comes from `parts`, and the board's from the response's stock catalog.
+- Offcut lengths follow the engine's `leftover` (kerfs between pieces only), for sheets too, so the real offcut is up to one kerf shorter.
+- Home: when the default build can't be drawn, FIG_02 shows the same "taking a break" line as FIG_01 (the old fixed picture always showed).
+- The stock is drawn to scale along its length. A board's width is not to scale, so strips stay readable.
+
+**Proof:** AC1 `build.spec.ts` ST11_AC1 and `length.spec.ts`; AC2 ST11_AC2; AC3 `home.spec.ts` and `home-explainer.spec.ts` ST11_AC3; AC4 ST11_AC4; AC5 ST11_AC5 (unit and e2e); AC6 ST11_AC6; AC7 ST11_AC7. No recorded response has sheets, so AC2 and AC7 use a sheet layout written in the test.
+
+The production print tip directs builders to the labelled dimensions because the diagram is scaled to fit. The ST11_AC5 browser test checks that wording. ST11_AC1 and ST11_AC6 read their expected board layout directly from the recorded tote wall fixture. The configure response type allows the board layout to be absent.

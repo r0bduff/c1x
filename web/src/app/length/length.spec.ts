@@ -1,7 +1,13 @@
 // EP-Configurator/ST-07: lengths drawn as built-up fractions, from the story's Examples table.
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Length, builtUp } from './length';
+import { Length, builtUp, inchText } from './length';
+
+describe('inchText', () => {
+  it('ST11_AC1 writes a number of inches as the engine does', () => {
+    expect([81.5, 30, 1.6875, 0.5, 0, 1.96875, 2.25].map(inchText)).toEqual(['81 1/2"', '30"', '1 11/16"', '1/2"', '0"', '2"', '2 1/4"']);
+  });
+});
 
 @Component({ imports: [Length], template: `<app-length [text]="text" />` })
 class Host {
