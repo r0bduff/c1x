@@ -38,9 +38,8 @@ Rule Robert set on Dec 14: **restore his original unless the change is clearly b
 | The "C1X site" design artifact is final and wins over `docs/design/` and the handoff zip. Pills and 32 px corners; ignore its older square-corner tokens file. | Dec 11–12 | §1, §3.4 |
 | Phones first: one breakpoint at 900 px, 44 px touch targets, no sideways scroll at 360 or 375 px, vertical swipes always scroll the page. | Dec 7 | Rule 9, §12, checklist 8 |
 | Drawing style: dimensions orange 1.5 px with 45° end ticks and a `type-dimension` label on a paper gap; cut parts `--pine` with 1 px `--graphite` lines; reference parts (totes) dashed outlines, no fill; over-limit lines `--cut-red` with the word "over"; labels 12 px at every size. | Dec 11–12 | §9.2 |
-| Header: Home, Plans (with menu), About, then the orange "Plan your build" button. Footer: C1X banner and tagline, "Buy me a coffee", Plans / Site / Legal columns, safety line. Phone menu opens under the header bar. | Dec 11–12 | §6 |
+| Header: Home, Plans (with menu), About, then the orange "Plan your build" button. Footer: C1X banner and tagline, Plans / Site / Legal columns, safety line. Phone menu opens under the header bar. | Dec 11–12 | §6 |
 | Max height and max width only warn, never block (PP-D13, TW-D32, TW-D33). | Dec 12 | §7.2, §9.3 |
-| Tip link: never a placeholder. Until the link exists, the button is replaced by the line "The tip jar opens soon." (HA-D8). | Dec 12 | §6, §8.1 |
 | Payments: Stripe (Managed Payments). Any Lemon Squeezy wording is out of date. | Dec 12 | §10 |
 | Paid plans are a **product page, then a build page**: the product page has the 3D model, sizes, a what-you-get checklist, price and Buy; the build page opens after purchase with the cut list, shopping list and steps. No locks, no cut sizes before buying. | Dec 14 | §10 |
 
@@ -134,7 +133,7 @@ Layout:
 |---|---|---|
 | `--radius-sm` | 12 | Inputs, selects, popovers, issue rows, small canvases |
 | `--radius-md` | 24 | Cards, panels, tables, inner sheets, caution boxes |
-| `--radius-lg` | 32 | Frames: model frame (desktop), bands, blade tip card, featured plan cards |
+| `--radius-lg` | 32 | Frames: model frame (desktop), bands, blade card, featured plan cards |
 | `--radius-tab` | 22 | Folder tabs (top corners only) |
 | `--radius-pill` | 999 | Buttons, nav, toggles, chips, badges |
 | `--radius-item` | 16 | Rows inside a card: common-size buttons, dropdown rows, photo slots, small grid boxes (EP-Site-Shell ST-02 already proposes this) |
@@ -204,7 +203,7 @@ The designs and the live site have no hover, pressed or disabled styles. These f
 - **Plans dropdown:** 360 wide, `--paper`, 1px hairline, radius 24, padding 8. Rows min-height 52, padding 0 14, radius 16 (`--radius-item`), plan name Barlow Condensed 800 22 uppercase, price chip on the right. Footer row "All plans →". Escape closes; chevron button has `aria-expanded`.
 - **Header (phone, < 900):** bar 64 tall, padding 0 16, paper, hairline bottom; logo 112; quiet Menu pill (44, icon 18). The menu opens **under the header and pushes content down** (SS-D4), not as a full-screen sheet.
 - **Skip link** first in the page: blade pill, 44, paper text, shown on focus.
-- **Footer:** C1X banner and one-line tagline; "Buy me a coffee" outline (Compact), or the line "The tip jar opens soon." while there is no tip link; Plans / Site / Legal columns with `type-label` orange-ink headings and links 16 px, min-height 44; bottom bar 14/20 graphite with "About store links", the safety line and © in mono 12.
+- **Footer:** C1X banner and one-line tagline; Plans / Site / Legal columns with `type-label` orange-ink headings and links 16 px, min-height 44; bottom bar 14/20 graphite with "About store links", the safety line and © in mono 12.
 - **Phase stepper (Plan → Build):** current: `--blade` pill, paper text, 24 px orange disc with the number (mono 12). Done: `--paper-tint` pill, 24 px paper disc with ✓. Connector 28 × 2 `--border-strong`.
 - **In-page outline (Build):** sticky 220 px column on desktop; links min-height 44, padding 0 12, pill, 15 px, hover tint. On phones it becomes a sticky horizontal pill row on `--paper-tint`.
 
@@ -247,7 +246,7 @@ One line, 14/20 graphite: "C1X earns a small commission from these store links."
 | **Home plan card** | as card, overflow hidden; media drafting grid 4:3; price chip top-left over the media; body padding 24; title Barlow Condensed 800 32; orange "Plan your build →" Standard | The three 1.0 plans on Home |
 | **Coming-later card** | as card, radius 24, padding 20; dashed "Coming later" chip + price in mono; title 800 28; outline "See the concept in 3D →" | Future plans only (garage, woodshop, garden…). **Never** for the three 1.0 plans, which are for sale. No orange on these. |
 | **Band** | `--paper-tint`, radius 32, padding 40 (phone 24 16) | One wide call to action inside a page (email the PDF) |
-| **Blade card** | `--blade`, paper text, radius 32, padding 32 | The coffee card (anchor `#coffee`, orange "Buy me a coffee"; with no tip link the button is replaced by "The tip jar opens soon.", never a placeholder) |
+| **Blade card** | `--blade`, paper text, radius 32, padding 32 | Dark slabs (Unlock card, estimate bar) |
 | **Caution box** | white, border-left 4px `--orange`, padding 20 24 (in step text: tint fill, radius 24, 20 px orange triangle) | Something to check before acting |
 | **Promise line** | border-left 4px orange, padding-left 16, 18/28 600 | One sentence the reader should remember |
 
@@ -435,7 +434,6 @@ Robert approved the system with these defaults. They are decisions now.
 | Q4 | Button hover: outline/quiet get a tint fill, primary gets a 1px ink border. OK? | Yes |
 | Q5 | One selected look for choice buttons: the common-size buttons use a 2px orange border on the free plan and 2px black on paid plans. | 2px ink everywhere (orange is kept for actions) |
 | Q6 | Build page warnings box (3 short warnings with triangles): keep it, given you rejected a Checks section? | Keep it, inline and only when a warning applies |
-| Q7 | ~~Tip anchor and label~~ | **Settled by your earlier decisions:** `#coffee`, "Buy me a coffee", and "The tip jar opens soon." until the link exists |
 | Q8 | ~~Payment provider~~ | **Settled:** Stripe (Managed Payments), decided Dec 12. The Legal page's Lemon Squeezy line is out of date. |
 | Q9 | Icon stroke: 2 px everywhere? | Yes |
 | Q10 | Your Dec 6 "C1X" design system page: keep it as the brand-only page and use this one as the full system, or retire it? | Keep both; this one links back |
