@@ -55,4 +55,26 @@ This change is complete when any plan whose response has pivots or slides shows 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**What was built** (all in `web/`)
+- `viewer/moving-parts.ts` (new): where a pivot's or slide's node sits part of the way open, the 0.9 s ease-in-out, and the box round the whole swing.
+- `viewer/model-stage.ts`: one node per pivot and slide, with the parts that name it in `movesWith` under it. Closed is no transform, so the arrival, morph, build and exploded maths are unchanged. A plan with none gets no nodes.
+- `viewer/parts-viewer.ts`: `pivots` and `slides` inputs, `toggleOpen`, `canOpen`. `pages/plan` and `pages/build` pass the two lists and show the Open or Close pill under the model.
+- Fixture `src/testing/fixtures/moving-parts.json`: the endpoint's response for the engine's test plan (`MovingPartsTests`, a hinged lid and a drawer), recorded once.
+
+**Decisions the story left open**
+- **Dimension lines when open** stay around the closed build and read the engine's sizes, which are the closed pose's (CR-31 req 4). The viewer has no open size to show and does no size maths of its own. An open lid or drawer can cross or hide a line or its label.
+- **Framing** takes in 12 poses along the way, not only the two ends, because a lid that opens past upright rises above both.
+- **Pressing Exploded or Watch it build while open** closes first and then starts. Pressing Open while exploded reassembles first and then opens. The button is hidden while a build plays.
+- **A new build** closes the parts while it morphs.
+
+**Not done**
+- The home opener and the step player have no button; they draw the parts closed. Home shows only the first live plan, which has no moving parts.
+- Not tried on a real plan (no plan with pivots or slides is in the catalog yet) or on Safari/iPhone.
+
+**Tests that prove each AC**
+- AC1: `CR17_AC1 …` in `viewer/moving-parts.spec.ts` and `e2e/moving-parts.spec.ts`.
+- AC2, AC3: `CR17_AC2 …` (90 degree pivot about x, slide, lid and drawer together) in `viewer/moving-parts.spec.ts`; `CR17_AC1 AC2 AC3 AC7 …` and `CR17_AC2 …` (build page) in `e2e/moving-parts.spec.ts`.
+- AC4: `CR17_AC4 …` in both.
+- AC5: `CR17_AC5 …` in both.
+- AC6: `CR17_AC6 …` in both.
+- AC7: `e2e/moving-parts.spec.ts` runs at 375 × 812 with touch and at 1280 × 800, with in-frame checks on the way and when open.

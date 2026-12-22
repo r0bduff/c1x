@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import type { AssemblyStep, Extent, Part } from '../api/models';
 import { FLIGHT_SECONDS, LEAD_SECONDS, Placement, TAIL_SECONDS, WatchStep, pileFor, watchSteps } from './build-watch';
 import { Framing, VIEW_SECONDS, blend, ease, frameOf } from './framing';
-import type { ViewerPose } from './viewer-types';
+import { MOVE_SECONDS, easeInOut, poseMover, sweptExtent } from './moving-parts';
+import type { Move, ViewerPose } from './viewer-types';
 import { Look, Motion, buildPart, motionFor } from './part-shapes';
 
 const PART_SECONDS = 0.55; // one part's arrival
@@ -103,6 +104,14 @@ export class ModelStage {
   private pose: ViewerPose = 'assembled';
   private poseMove?: { from: number; begin: number };
   explosion = 0;
+  /** The pivots' and slides' nodes (CR-17), by id; the parts that ride on one hang under it. */
+  private nodes = new Map<string, { node: THREE.Group; move: Move }>();
+  /** How far open the moving parts are drawn (0 closed, 1 open), where they are headed, and the move under way. */
+  private openness = 0;
+  private openTo = 0;
+  private swing?: { from: number; begin: number };
+  /** Where the camera and lines belong for this build, once any easing is done. */
+  private target?: Framing;
 
   get cameraFraming(): Framing | undefined {
     return this.framing && this.explodedFrame && this.explosion > 0
@@ -113,12 +122,45 @@ export class ModelStage {
   setPose(pose: ViewerPose, now: number, animate = true): void {
     if (pose === this.pose && animate) return;
     this.pose = pose;
+    if (pose === 'exploded') this.setOpen(false, now); // the exploded view starts from closed (CR-17)
     if (!animate || this.reduced || this.parts.length === 0) {
       this.poseMove = undefined;
       this.explosion = pose === 'exploded' ? 1 : 0;
     } else {
-      this.poseMove = { from: this.explosion, begin: now / 1000 };
+      this.poseMove = { from: this.explosion, begin: now / 1000 + this.swingLeft(now / 1000) };
     }
+  }
+
+  /** True while the moving parts are on their way (or waiting to set off). */
+  get moving(): boolean {
+    return !!this.swing;
+  }
+
+  /** Opens or closes every pivot and slide together, about 0.9 s eased; with reduced motion it jumps (CR-17). */
+  setOpen(open: boolean, now: number): void {
+    if (open) this.setPose('assembled', now);
+    const to = open ? 1 : 0;
+    if (to === this.openTo) return;
+    this.openTo = to;
+    // Already there: Open was taken back while it still waited for the exploded parts, so there is nothing to wait for.
+    if (this.reduced || this.nodes.size === 0 || this.openness === to) {
+      this.openness = to;
+      this.swing = undefined;
+      this.poseNodes();
+      return;
+    }
+    // Opening out of the exploded view waits for the parts to come back together first.
+    const wait = open && this.poseMove ? Math.max(this.poseMove.begin + VIEW_SECONDS - now / 1000, 0) : 0;
+    this.swing = { from: this.openness, begin: now / 1000 + wait };
+  }
+
+  /** Seconds until the moving parts get where they are headed. */
+  private swingLeft(t: number): number {
+    return this.swing ? Math.max(this.swing.begin + MOVE_SECONDS - t, 0) : 0;
+  }
+
+  private poseNodes(): void {
+    this.nodes.forEach(({ node, move }) => poseMover(node, move, this.openness));
   }
   /** The caption for the step playing: empty before the first step and after play. */
   caption = '';
@@ -136,7 +178,7 @@ export class ModelStage {
   ) {}
 
   /** `now` is in milliseconds, as performance.now() gives. No parts or no extent clears the stage (MV-D5). */
-  setParts(list: Part[], extent: Extent | null, now: number): void {
+  setParts(list: Part[], extent: Extent | null, now: number, moves: Move[] = []): void {
     this.unhover(); // the highlighted holders are about to be replaced
     this.finish(now); // a new build ends play, with every part back in place to morph from
     this.extent = extent;
@@ -149,10 +191,15 @@ export class ModelStage {
     const entering = list.filter((p) => !old.get(p.id)?.holder.visible);
     const waits = arrivalDelays(entering, first ? LOAD_SECONDS : CHANGE_SECONDS);
     const delays = new Map(entering.map((p, i) => [p.id, waits[i]]));
+    const oldNodes = this.nodes;
+    this.nodes = new Map(moves.map((move) => [move.id, { node: new THREE.Group(), move }]));
+    this.nodes.forEach(({ node }) => this.model.add(node));
+    this.poseNodes();
 
     const next = list.map((part): OnStage => {
       const holder = buildPart(part, this.look);
-      this.model.add(holder);
+      const node = this.nodes.get(part.movesWith ?? '')?.node;
+      (node ?? this.model).add(holder);
       const stage: OnStage = {
         id: part.id,
         part,
@@ -179,6 +226,10 @@ export class ModelStage {
         };
         const offset = before.part.explode;
         if (offset) stage.from.centre.addScaledVector(new THREE.Vector3(offset.x, offset.y, offset.z), -this.explosion);
+        // A part on an open pivot or slide is drawn through its node: carry its place from the old node to the new one.
+        const oldNode = oldNodes.get(before.part.movesWith ?? '')?.node;
+        if (oldNode) stage.from.centre.applyMatrix4(oldNode.matrix);
+        if (node) stage.from.centre.applyMatrix4(node.matrix.clone().invert());
         holder.scale.copy(stage.from.size).divide(rest.size);
         holder.position.copy(stage.from.centre).sub(rest.offset.clone().multiply(holder.scale));
       } else {
@@ -190,10 +241,14 @@ export class ModelStage {
     // What was there: a kept part's old drawing is replaced; a gone part fades if it was showing.
     const kept = new Set(list.map((p) => p.id));
     for (const p of this.parts) {
-      if (!kept.has(p.id) && p.holder.visible) this.leaving.push(this.fade(p.holder, t));
-      else this.release(p.holder);
+      if (!kept.has(p.id) && p.holder.visible) {
+        if (p.holder.parent !== this.model) this.model.attach(p.holder); // fades where it is, open or not
+        this.leaving.push(this.fade(p.holder, t));
+      } else this.release(p.holder);
     }
+    oldNodes.forEach(({ node }) => node.removeFromParent());
     this.parts = next;
+    this.setOpen(false, now); // a new build closes what was open, as it morphs (CR-17)
     this.prune();
 
     this.explodedFrame = undefined;
@@ -208,7 +263,13 @@ export class ModelStage {
       }
       this.explodedFrame = frameOf({ ...extent, min: boxes.min, size: boxes.getSize(new THREE.Vector3()) });
     }
-    const target = frameOf(extent);
+    let target = frameOf(extent);
+    if (moves.length) {
+      // The camera holds every pose (CR-17); the dimension lines stay on the closed build's extent, as the engine says it.
+      const { centre, radius } = frameOf(sweptExtent(extent, list, moves));
+      target = { ...target, centre, radius };
+    }
+    this.target = target;
     if (first || !this.framing) {
       this.framing = target;
       this.change = undefined;
@@ -225,6 +286,12 @@ export class ModelStage {
       const k = ease((now / 1000 - this.poseMove.begin) / VIEW_SECONDS);
       this.explosion = THREE.MathUtils.lerp(this.poseMove.from, target, k);
       if (k === 1) this.poseMove = undefined;
+    }
+    if (this.swing) {
+      const k = (now / 1000 - this.swing.begin) / MOVE_SECONDS;
+      this.openness = THREE.MathUtils.lerp(this.swing.from, this.openTo, easeInOut(k));
+      this.poseNodes();
+      if (k >= 1) this.swing = undefined;
     }
     this.placeParts(now);
     for (const { part, holder } of this.parts) {
@@ -310,17 +377,19 @@ export class ModelStage {
     const t = now / 1000;
     this.unhover();
     this.pull(null, now); // a pulled-out container slides back while the pile forms
+    this.setOpen(false, now); // moving parts close before step 1 shows (CR-17)
+    const start = t + this.swingLeft(t);
     const moving = movers.map((p) => p.part);
     const pile = pileFor(moving, extent);
     const plan = watchSteps(steps, moving, total); // `total`: the captions name the whole build when only its first steps play (CR-14)
     const leaves = new Map<string, number>();
     plan.forEach((s) => s.added.forEach((a) => leaves.set(a.id, s.start + a.delay)));
     movers.forEach((p) => (p.pile = pile.places.get(p.id)));
-    this.show = { steps: plan, begin: t, leaves, lit: new Map(), glows: new Map() };
+    this.show = { steps: plan, begin: start, leaves, lit: new Map(), glows: new Map() };
     this.caption = '';
     // The camera takes in the pile as well as the build.
     const size = { x: pile.max.x - pile.min.x, y: pile.max.y - pile.min.y, z: pile.max.z - pile.min.z };
-    this.change = { from: this.framing, to: frameOf({ ...extent, min: pile.min, size }), begin: t };
+    this.change = { from: this.framing, to: frameOf({ ...extent, min: pile.min, size }), begin: start };
     return true;
   }
 
@@ -342,10 +411,10 @@ export class ModelStage {
       p.holder.position.copy(p.home);
       p.holder.position.z += p.slide.now;
     }
-    if (!this.extent) return;
-    if (this.framing && now !== undefined) this.change = { from: this.framing, to: frameOf(this.extent), begin: now / 1000 };
+    if (!this.target) return;
+    if (this.framing && now !== undefined) this.change = { from: this.framing, to: this.target, begin: now / 1000 };
     else {
-      this.framing = frameOf(this.extent);
+      this.framing = this.target;
       this.change = undefined;
     }
   }
@@ -478,7 +547,11 @@ export class ModelStage {
     this.leaving.forEach((l) => this.release(l.holder, l.fades));
     this.parts = [];
     this.leaving = [];
-    this.framing = this.change = this.explodedFrame = undefined;
+    this.nodes.forEach(({ node }) => node.removeFromParent());
+    this.nodes = new Map();
+    this.openness = this.openTo = 0;
+    this.swing = undefined;
+    this.framing = this.change = this.explodedFrame = this.target = undefined;
     this.prune();
   }
 

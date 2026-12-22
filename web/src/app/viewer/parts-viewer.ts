@@ -14,11 +14,11 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import type { AssemblyStep, Axis, Extent, Part, Vec3 } from '../api/models';
+import type { AssemblyStep, Axis, Extent, Part, Pivot, Slide, Vec3 } from '../api/models';
 import { Length } from '../length/length';
 import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
-import { ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
+import { Move, ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
 
 /** What the pop-up says about a pulled-out container: its name and its three sizes, as the API's texts. */
 interface Popup {
@@ -269,6 +269,12 @@ export class PartsViewer {
   /** The page has a build guide to point to: with reduced motion the caption says where every step is (ST-02 req 5). */
   readonly guide = input(false);
   readonly showPartDimensions = input(true);
+  /** The response's pivots and slides (CR-17). With any, the page can offer Open and Close. */
+  readonly pivots = input<Pivot[]>();
+  readonly slides = input<Slide[]>();
+  private readonly moves = computed<Move[]>(() => [...(this.pivots() ?? []), ...(this.slides() ?? [])]);
+  /** The moving parts are open, or opening. */
+  readonly opened = signal(false);
   /** Watch it build plays only this many steps, then says to buy the plan for the rest (CR-14); null plays them all. */
   readonly watchLimit = input<number | null>(null);
   /** The last play stopped short at `watchLimit`, so the line after it says why. */
@@ -281,6 +287,8 @@ export class PartsViewer {
   private readonly drawn = signal(false);
   /** The 3D model is up and has steps to show: the page may offer Watch it build. */
   readonly canWatch = computed(() => this.drawn() && !this.empty() && this.steps().length > 0);
+  /** The 3D model is up and has parts that move: the page may offer Open and Close (CR-17). */
+  readonly canOpen = computed(() => this.drawn() && !this.empty() && this.moves().length > 0 && !this.watching());
 
   /** `still` mode: the finished drawing as an image, once it has been taken. */
   protected readonly picture = signal<{
@@ -342,6 +350,7 @@ export class PartsViewer {
         if (!Array.isArray(detail?.parts)) return;
         this.labelled.set(detail.extent);
         this.close();
+        this.opened.set(false);
         this.scene?.setParts(detail.parts, detail.extent);
       });
       // For browser tests only: the 3D / Front / Side buttons are gone from the page (EP-Plan-Page/ST-01), so a
@@ -380,9 +389,10 @@ export class PartsViewer {
     effect(() => {
       const parts = this.empty() ? [] : this.parts();
       const extent = this.extent(); // read before the guard so an extent change always re-runs this
+      const moves = this.moves();
       if (!this.near()) return;
       if (this.picture()) return; // shortcut: a still isn't redrawn; no card changes its build, so give it a new viewer if one ever does
-      if (this.scene) this.scene.setParts(parts, extent);
+      if (this.scene) this.scene.setParts(parts, extent, moves);
       else if (parts.length > 0) void this.start();
     });
     // A new build replaces the parts, so whatever was pulled out goes back (ST-10).
@@ -392,6 +402,7 @@ export class PartsViewer {
       this.steps();
       untracked(() => {
         this.close();
+        this.shut(); // and closes what was open (CR-17)
         this.watching.set(false); // a new build ends play: the scene has already put every part in place
         this.limited = false; // a build changed mid-play isn't "stopped short"
         this.caption.set('');
@@ -454,7 +465,7 @@ export class PartsViewer {
       // Whatever the inputs are by now, not when we started.
       scene.setDirection(this.direction());
       scene.setPose(this.activePose(), false);
-      scene.setParts(this.empty() ? [] : this.parts(), this.extent());
+      scene.setParts(this.empty() ? [] : this.parts(), this.extent(), this.moves());
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
       scene.setPaused(this.paused());
@@ -528,6 +539,7 @@ export class PartsViewer {
   toggleWatch(): void {
     if (this.watching()) return this.scene?.endWatch();
     if (!this.canWatch()) return;
+    this.shut(); // the build starts from closed (CR-17)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.caption.set(`Reduced motion is on, so this shows the finished build.${this.guide() ? ' Every step is in the build guide.' : ''}`);
       return;
@@ -541,7 +553,24 @@ export class PartsViewer {
   }
 
   togglePose(): void {
-    if (this.canExplode()) this.activePose.update((pose) => pose === 'assembled' ? 'exploded' : 'assembled');
+    if (!this.canExplode()) return;
+    this.shut(); // the exploded view starts from closed (CR-17); the scene waits for it
+    this.activePose.update((pose) => pose === 'assembled' ? 'exploded' : 'assembled');
+  }
+
+  /** The page's Open and Close button (CR-17): every pivot and slide together. */
+  toggleOpen(): void {
+    if (!this.canOpen()) return;
+    const open = !this.opened();
+    this.close();
+    if (open) this.activePose.set('assembled');
+    this.opened.set(open);
+    this.scene?.setOpen(open);
+  }
+
+  private shut(): void {
+    this.opened.set(false);
+    this.scene?.setOpen(false);
   }
 
   /** Closes the pop-up and slides what was pulled out back in. */

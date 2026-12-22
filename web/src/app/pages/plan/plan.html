@@ -75,6 +75,8 @@
                 [failed]="!result()"
                 [limits]="limits()"
                 [steps]="result()?.steps ?? []"
+                [pivots]="result()?.pivots"
+                [slides]="result()?.slides"
                 [guide]="showBuild()"
                 [watchLimit]="preview() ? 2 : null"
                 [showPartDimensions]="!preview()"
@@ -89,8 +91,11 @@
             <span class="type-label updating" role="status">{{ updating() ? 'Updating' : '' }}</span>
           </div>
           @if (viewer(); as v) {
-            @if (v.canWatch() || v.canExplode()) {
+            @if (v.canWatch() || v.canExplode() || v.canOpen()) {
               <div class="watch">
+                @if (v.canOpen()) {
+                  <button type="button" class="btn btn-compact btn-outline" (click)="v.toggleOpen()">{{ v.opened() ? 'Close' : 'Open' }}</button>
+                }
                 @if (v.canExplode()) {
                   <button
                     type="button"
