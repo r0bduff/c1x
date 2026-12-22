@@ -75,6 +75,7 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-34](CR-34_Catalogue-facts-for-any-plan.md) | Catalogue facts written out for any plan's choices (→ ST-07, ST-08; #213), for release 0.5.0 | Back end | Backlog |
 | [CR-36](CR-36_Turn-about-any-axis.md) | One turn about any of a part's three axes (→ ST-03, CR-A), for release 0.6.0 | Back end | Backlog |
 | [CR-37](CR-37_Stock-and-prices-for-the-0.6-plans.md) | Stock and price rows for the 0.6 plans (→ ST-07, CR-23, CR-25), for release 0.6.0 | Back end | Backlog |
+| [CR-38](CR-38_Looks-and-shapes-for-bought-things.md) | Looks and shapes for bought things and sheet tops (→ ST-03, CR-30), for release 0.6.0 | Back end | Ready (Robert's UAT review, 2026-12-22) |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 
