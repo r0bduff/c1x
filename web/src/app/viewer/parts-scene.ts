@@ -117,6 +117,7 @@ export function createPartsScene(
   tap: TapTarget,
   limitLabels: Record<LimitAxis, HTMLElement>,
   stepCamera: boolean,
+  tool: Look['tool'],
 ): PartsScene {
   const still = mode === 'still';
   // A still lands its build in one frame, whatever the person's motion setting.
@@ -139,7 +140,7 @@ export function createPartsScene(
   rig.add(model);
   scene.add(rig);
 
-  const look: Look = createLook();
+  const look: Look = createLook(tool);
   const dimensionMaterial = new THREE.LineBasicMaterial({ color: COLORS.dimension });
 
   const stage = new ModelStage(model, look, reduced);
@@ -417,12 +418,21 @@ export function createPartsScene(
     downAt = null;
     if (mode !== 'drag' || !start || stage.watching || stage.explosion > 0 || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
     const hit = pickAt(e);
+    if (hit && stage.isTool(hit)) {
+      if (pulledId) {
+        pull(null);
+        tap.picked(null);
+      }
+      hover(hit); // the whole tool glows until the next press
+      return;
+    }
     const next = hit === pulledId ? null : hit; // the same one again puts it back
     if (next === pulledId) return; // nothing out, nothing hit
     pull(next);
     tap.picked(next);
   };
-  const onLeave = () => hover(null);
+  // A finger "leaves" the moment it lifts, which would take a tapped tool's glow straight off.
+  const onLeave = (e: PointerEvent) => e.pointerType === 'mouse' && hover(null);
   function hover(id: string | null): void {
     stage.hover(id);
     canvas.style.cursor = id ? 'pointer' : 'grab';

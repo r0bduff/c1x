@@ -18,6 +18,7 @@ import type { AssemblyStep, Axis, Extent, Part, Pivot, Slide, Vec3 } from '../ap
 import { Length } from '../length/length';
 import type { Dimension } from './framing';
 import type { PartsScene } from './parts-scene';
+import { ToolStore } from './tool-store';
 import { Move, ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
 
 /** What the pop-up says about a pulled-out container: its name and its three sizes, as the API's texts. */
@@ -319,6 +320,7 @@ export class PartsViewer {
   protected readonly limitAxes = ['x', 'y'] as const;
   private readonly limitLabel = viewChildren<ElementRef<HTMLElement>>('limitLabel');
   private scene?: PartsScene;
+  private readonly tools = inject(ToolStore);
   private preset?: ViewerPreset;
   private starting = false;
   private destroyed = false;
@@ -391,6 +393,7 @@ export class PartsViewer {
       const extent = this.extent(); // read before the guard so an extent change always re-runs this
       const moves = this.moves();
       if (!this.near()) return;
+      untracked(() => void this.loadTools(parts));
       if (this.picture()) return; // shortcut: a still isn't redrawn; no card changes its build, so give it a new viewer if one ever does
       if (this.scene) this.scene.setParts(parts, extent, moves);
       else if (parts.length > 0) void this.start();
@@ -438,6 +441,8 @@ export class PartsViewer {
     this.starting = true;
     try {
       const { createPartsScene } = await import('./parts-scene');
+      // A still is drawn once, so its tools' files have to be in first.
+      if (this.mode() === 'still') await this.loadTools(this.parts());
       if (this.destroyed) return;
       const labels = Object.fromEntries(
         this.dimensions.map((d, i) => [d, this.dimension()[i].nativeElement]),
@@ -461,6 +466,7 @@ export class PartsViewer {
         },
         { x, y },
         this.cameraStep() !== null,
+        (id) => this.tools.get(id),
       );
       // Whatever the inputs are by now, not when we started.
       scene.setDirection(this.direction());
@@ -510,6 +516,10 @@ export class PartsViewer {
     } finally {
       this.starting = false;
     }
+  }
+
+  private loadTools(parts: Part[]): Promise<unknown> {
+    return Promise.all(parts.flatMap((p) => (p.tool ? [this.tools.load(p.tool)] : [])));
   }
 
   /** The API's text for a dimension, with " in" added if it came without a unit. */

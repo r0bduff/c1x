@@ -67,4 +67,24 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**What was built** (all in `web/`)
+- `viewer/tool-store.ts` (new): fetches a tool file once per visit (in-flight requests shared). A failed request isn't kept, so a later build asks again.
+- `viewer/tool-shapes.ts` (new): draws a tool from its file (box, cylinder, rounded, profile), turned to its facing. The holder always holds the footprint outline; inside it is the model, or the footprint box until the file arrives.
+- `viewer/model-stage.ts` swaps the box for the model when the file arrives, keeping a step or hover highlight. `viewer/part-shapes.ts` has the new looks and lets a reference part wear `metal`.
+- `drawing/drawing-layout.ts`: `mdf` and `laminate` get the `sheet` paint. A tool was already drawn as its footprint box in the `reference` paint.
+
+**Decisions the story left open**
+- **Tap on a tool** (requirement 4): the whole tool glows until the next press. Nothing slides and no pop-up shows (labels on tools are out of scope). Before this, only containers answered a tap.
+- **Still drawings** (build guide): a still is drawn once, so it waits for its tool files. If a request fails, the still shows the footprint box.
+- **Geometry** is built once per tool and version in each 3D view (the guide's stills are separate views); the downloaded file is shared by all of them.
+- **Screenshots:** the tools stand on the recorded plan's sheets and boxes and hide most of them, so a second top view shows the four new looks alone (`new-looks-*.png`).
+
+**Not done**
+- Requirement 7's default workbench isn't built yet (EP-File-Cabinet-Workbench CR-03); the 3 s limit is checked on the recorded test plan, on a desktop PC, not a real phone.
+
+**Tests that prove each AC** (`viewer/cr19-tools.spec.ts` unless said)
+- AC1: `CR19_AC1 …` there (one request, one geometry build) and in `web/e2e/cr19-tools.spec.ts` (a guide page with several viewers).
+- AC2: `CR19_AC2 …` ×2 (the vac facing `+x`; every facing inside its blank).
+- AC3: `CR19_AC3 …`. AC4: `CR19_AC4 …` ×2 (step player; Watch it build). AC5: `CR19_AC5 …`. AC6: `CR19_AC6 …` ×2 (3D colours; flat drawing).
+- AC7: `CR19_AC7 …` in `web/e2e/cr19-tools.spec.ts`, phone and desktop, snapshots committed.
+- AC8: the existing tote wall screenshot tests, unchanged.
