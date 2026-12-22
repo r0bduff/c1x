@@ -1,11 +1,13 @@
 ---
 name: build
-description: "Workflow: take the next Ready card in the open release (or a sent-back one), build its approved story file exactly as written on story/<EP>/<ST-NN> or fix/DF-NNN, test what the card touches, fill in the implementation notes, open the PR into the release branch with anything odd under Notes for Robert, and move the card to In review."
+description: "Workflow: take the next Ready card in the open release (or a sent-back one), build its approved story file exactly as written on story/<EP>/<ST-NN> or fix/DF-NNN, test what the card touches, fill in the implementation notes, open the PR into the release branch with anything odd under Notes for Robert, and move the card to In review. Use when building a C1X card by hand, or as the build step the loop runs."
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
 Shaped on DevStride's `build-item` (MIT): hard floors first, one verdict, and each step run by
-invoking the skill it names. **Invoke those skills by name; never re-spell their commands.**
+invoking the skill it names. **Invoke those skills by name; never re-spell their commands.** The
+rationalizations table and the checklist follow Addy Osmani's agent-skills (MIT) and Anthropic's
+skill-authoring guidance.
 
 Arguments: $ARGUMENTS — a card number, or nothing for the next one in the open release. The loop may
 pass up to 3 numbers: a **batch** (see below).
@@ -45,6 +47,17 @@ Say it first, then the recap.
 - **State from the source, never memory.** The card, its spec and the release come from `gh`,
   `board.sh` and the release branch, read now.
 - **Receipts, not claims** (`rules.md`). A check that didn't run is "not run".
+
+## Common rationalizations
+
+| The thought | What to do instead |
+|---|---|
+| "This wording looks wrong, I should ask first." | Build it as written; one line under Notes for Robert. |
+| "I'd design this differently." | Build the story's design; note the better one if it matters. |
+| "This AC seems unneeded." | Build and test it anyway. |
+| "While I'm here, I'll tidy this up." | Out of scope: a follow-up card, or leave it. |
+| "Two readings, so I'll ask." | Ask only if they build different data, URLs, money or security; else take the plainer one and note it. |
+| "Let me run the whole suite to be safe." | `run-checks` scopes it; the wide pass is UAT. |
 
 ## Who runs which steps
 
@@ -115,11 +128,19 @@ The card's ACs and the code it changed, nothing wider. The full click-through ha
 
 ### 7. Implementation notes
 
-Look over your diff first (`git diff --name-only origin/release/<version>...HEAD`): every file is in
-your lane and on step 4's list, or its reason goes in the notes. Then fill the story file's
-`## Implementation notes` on this branch: what was built, each choice the story left open, anything
-not done and why, and the tests that prove each AC. A defect: fill `## Fix notes` and set
-`Fixed in build` to "pending UAT". Commit.
+Fill the story file's `## Implementation notes` on this branch: what was built, each choice the
+story left open, anything not done and why, and the tests that prove each AC. A defect: fill
+`## Fix notes` and set `Fixed in build` to "pending UAT". Then go down this checklist;
+anything you can't tick is fixed before step 8:
+
+```text
+- [ ] every AC on step 4's list is built and has its named test (or a stated manual check)
+- [ ] every file in `git diff --name-only origin/release/<version>...HEAD` is in my lane and on the list
+- [ ] no requirement text, golden-case value or decision changed (only the notes section)
+- [ ] run-checks says CHECKS: PASS on the last commit
+- [ ] anything odd I built as written is listed for Notes for Robert
+- [ ] committed; every message ends with Card: #<n>
+```
 
 ### 8. Open the PR
 
