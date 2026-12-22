@@ -11,12 +11,16 @@ public sealed class TestWallHungPlan : IPlanGenerator
 {
     public const string Id = "test-wall-hung";
 
-    public PlanIdentity Identity { get; } = new()
+    public PlanIdentity Identity { get; init; } = new()
     {
         Id = Id, Version = 1, Name = "Test wall-hung plan", Status = PlanStatus.Live,
-        Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+        Access = PlanAccess.Free, Build = PlanBuild.BuiltAndTested, Category = "Test", Summary = "Test plan.", Position = 1,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day", WallHung = true,
+        Caution = new("Check first", ["Check that the build spans at least two studs."]),
     };
+
+    /// <summary>False unless a test wants a drill on the backer: three boxes that are shown, not cut.</summary>
+    public bool ShowsADrill { get; init; }
 
     public InputSchema Schema { get; } = new(
     [
@@ -46,6 +50,7 @@ public sealed class TestWallHungPlan : IPlanGenerator
         [
             SampleResults.Lumber("backer", "B-01", inputs.GetNumber("width")!.Value,
                 SampleResults.FlatInXY, new Vec3(0, 0, 0), 1),
+            .. ShowsADrill ? SampleResults.Drill(1).Select(box => box with { Step = 2 }) : [],
         ],
         Steps =
         [

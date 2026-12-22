@@ -66,7 +66,6 @@ public class AnnouncedPlansApiTests
     private static void AssertToteWallFacts(System.Text.Json.JsonElement plan)
     {
         Assert.Equal("garage-and-home", plan.Str("area"));
-        Assert.Equal(System.Text.Json.JsonValueKind.Null, plan.GetProperty("price").ValueKind);
         Assert.Equal("beginner", plan.Str("skill"));
         Assert.Equal("Beginner", plan.Str("skillText"));
         Assert.Equal("One weekend", plan.Str("time"));

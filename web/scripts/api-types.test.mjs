@@ -10,11 +10,26 @@ import { fileURLToPath } from 'node:url';
 const src = fileURLToPath(new URL('../src/', import.meta.url));
 const generated = join(src, 'app', 'api', 'schema.ts');
 
-const apiNames = new Set(
-  Object.keys(
-    JSON.parse(readFileSync(join(src, 'app', 'api', 'openapi.json'), 'utf8')).components.schemas,
-  ).flatMap((name) => [name, name.replace(/Dto$/, '')]),
-);
+const schemas = JSON.parse(readFileSync(join(src, 'app', 'api', 'openapi.json'), 'utf8')).components.schemas;
+const apiNames = new Set(Object.keys(schemas).flatMap((name) => [name, name.replace(/Dto$/, '')]));
+
+test('CR33_AC6 the OpenAPI document describes cents, build state and buy panel facts', () => {
+  assert.deepEqual(schemas.PlanBuild.enum, ['firstBuild', 'builtAndTested']);
+  for (const schema of [schemas.PlanSummaryDto, schemas.PlanDetailDto]) {
+    assert.equal('price' in schema.properties, false);
+    assert.ok(schema.required.includes('build'));
+    assert.equal(schema.properties.build.$ref, '#/components/schemas/PlanBuild');
+    for (const field of ['priceCents', 'priceNowCents']) {
+      assert.ok(schema.properties[field].type.includes('integer'));
+      assert.equal(schema.required.includes(field), false);
+    }
+  }
+  assert.equal(schemas.PlanDetailDto.properties.priceNotes.type, 'array');
+  assert.equal(schemas.PlanDetailDto.properties.includes.items.$ref, '#/components/schemas/PlanIncludeDto');
+  assert.ok(JSON.stringify(schemas.PlanDetailDto.properties.caution).includes('#/components/schemas/PlanCaution'));
+  assert.deepEqual(Object.keys(schemas.PlanIncludeDto.properties), ['figure', 'text']);
+  assert.deepEqual(Object.keys(schemas.PlanCaution.properties), ['title', 'items']);
+});
 
 /** Names declared in `source` that copy an API type's name without pointing at the generated one. */
 export function copies(source) {
