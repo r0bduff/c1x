@@ -7,7 +7,7 @@ public class AnnouncedPlanTests
 {
     private static PlanIdentity Announced(string id, int position, string summary = "Plan being drawn up now.") => new()
     {
-        Id = id, Version = 1, Name = id, Status = PlanStatus.Coming, Access = PlanAccess.Paid, Price = 10,
+        Id = id, Version = 1, Name = id, Status = PlanStatus.Coming, Access = PlanAccess.Paid, PriceCents = 1000, Build = PlanBuild.FirstBuild,
         Category = "Storage", Summary = summary, Position = position,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };
@@ -107,44 +107,45 @@ public class AnnouncedPlanTests
     public void CR24_AC3_APaidPlanListsItsPriceAndAFreePlanHasNone()
     {
         var catalog = new PlanCatalog([
-            Live("paid-plan", 2, i => i with { Access = PlanAccess.Paid, Price = 10 }),
-            Live("free-plan", 1, i => i with { Access = PlanAccess.Free, Price = null })], showUnreleased: true);
+            Live("paid-plan", 2, i => i with { Access = PlanAccess.Paid, PriceCents = 1000 }),
+            Live("free-plan", 1, i => i with { Access = PlanAccess.Free, PriceCents = null })], showUnreleased: true);
 
         var listed = catalog.Listed();
         Assert.Equal(["free-plan", "paid-plan"], listed.Select(p => p.Id));
-        Assert.Equal([null, 10], listed.Select(p => p.Price));
+        Assert.Equal([null, 1000], listed.Select(p => p.PriceCents));
     }
 
     [Fact]
-    public void CR24_AC4_APaidPlanWithNoPriceFailsStartupNamingThePlan()
+    public void CR33_AC4_APaidPlanWithNoPriceFailsStartupNamingThePlan()
     {
-        var message = Startup([Live("paid-plan", 1, i => i with { Access = PlanAccess.Paid, Price = null })]);
+        var message = Startup([Live("paid-plan", 1, i => i with { Access = PlanAccess.Paid, PriceCents = null })]);
 
-        Assert.Contains("paid-plan@1: A paid plan needs a price of 1 to 999 dollars (is missing)", message, StringComparison.Ordinal);
+        Assert.Contains("paid-plan@1: A paid plan needs a price of 100 to 99900 cents (is missing)", message, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void CR24_AC4_AFreePlanWithAPriceFailsStartupNamingThePlan()
+    public void CR33_AC4_AFreePlanWithAPriceFailsStartupNamingThePlan()
     {
-        var message = Startup([Live("free-plan", 1, i => i with { Access = PlanAccess.Free, Price = 5 })]);
+        var message = Startup([Live("free-plan", 1, i => i with { Access = PlanAccess.Free, PriceCents = 500 })]);
 
-        Assert.Contains("free-plan@1: A free plan has no price (is 5)", message, StringComparison.Ordinal);
+        Assert.Contains("free-plan@1: A free plan has no price (is 500 cents)", message, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1000)]
-    public void CR24_AC4_APriceOutsideOneTo999FailsStartup(int price)
+    [InlineData(50)]
+    [InlineData(100_000)]
+    public void CR33_AC4_APriceOutsideTheAllowedRangeFailsStartup(int price)
     {
-        Assert.Contains("A paid plan needs a price of 1 to 999 dollars", Startup([], Announced("alpha-bin", 2) with { Price = price }), StringComparison.Ordinal);
+        Assert.Contains("alpha-bin (announced): A paid plan needs a price of 100 to 99900 cents",
+            Startup([], Announced("alpha-bin", 2) with { PriceCents = price }), StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData(1)]
-    [InlineData(999)]
-    public void CR24_AC4_PricesOf1And999Pass(int price)
+    [InlineData(100)]
+    [InlineData(99_900)]
+    public void CR33_AC4_PricesAtTheLimitsPass(int price)
     {
-        _ = new PlanCatalog([], [Announced("alpha-bin", 2) with { Price = price }]);
+        _ = new PlanCatalog([], [Announced("alpha-bin", 2) with { PriceCents = price }]);
     }
 
     [Theory]
@@ -162,6 +163,38 @@ public class AnnouncedPlanTests
 
         Assert.Contains("alpha-bin (announced): Time needs 1 to 40 characters (is 41)",
             Startup([], Announced("alpha-bin", 2) with { Time = new string('x', 41) }), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CR33_AC9_WallHungPlanWithoutCautionFailsStartupNamingThePlan()
+    {
+        var message = Startup([Live("wall-rack", 1, identity => identity with { WallHung = true })]);
+
+        Assert.Contains("wall-rack@1: A wall-hung plan needs a Caution.", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CR33_TheCatalogRejectsAnUnknownBuildAndTooManyCautionItems()
+    {
+        var message = Startup([Live("wall-rack", 1, identity => identity with
+        {
+            Build = default,
+            WallHung = true,
+            Caution = new("Check first", ["One", "Two", "Three", "Four", "Five", "Six"]),
+        })]);
+
+        Assert.Contains("wall-rack@1: Build must be FirstBuild or BuiltAndTested.", message, StringComparison.Ordinal);
+        Assert.Contains("wall-rack@1: Caution needs a title and 1 to 5 nonempty items.", message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("", "steps")]
+    [InlineData("21", " ")]
+    public void CR33_Req6_ABlankIncludesEntryFailsStartupNamingThePlan(string figure, string text)
+    {
+        var message = Startup([Live("shelf", 1, identity => identity with { Includes = [new(figure, text)] })]);
+
+        Assert.Contains("shelf@1: Includes needs a figure and a text in every entry.", message, StringComparison.Ordinal);
     }
 
     [Fact]

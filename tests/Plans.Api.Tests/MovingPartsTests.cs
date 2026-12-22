@@ -137,7 +137,7 @@ public class MovingPartsTests
         public PlanIdentity Identity { get; } = new()
         {
             Id = "moving-parts", Version = 1, Name = "Moving parts", Status = PlanStatus.Live,
-            Access = PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+            Access = PlanAccess.Free, Build = PlanBuild.BuiltAndTested, Category = "Test", Summary = "Test plan.", Position = 1,
             Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
         };
 

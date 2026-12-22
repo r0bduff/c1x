@@ -94,10 +94,10 @@
     <ul class="grid more">
       @for (plan of others(); track plan.id) {
         <li class="tile">
-          @if (plan.price != null) {
+          @if (plan.priceNowCents != null) {
             <div class="tile-head">
               <span class="need">Paid plan</span>
-              <span class="type-dimension">${{ plan.price }}</span>
+              <span class="type-dimension">{{ money(plan.priceNowCents) }}</span>
             </div>
           }
           <h3 class="display" [id]="'more-' + plan.id">{{ plan.name }}</h3>

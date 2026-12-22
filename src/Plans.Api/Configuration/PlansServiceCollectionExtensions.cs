@@ -25,10 +25,10 @@ public static class PlansServiceCollectionExtensions
         // Announced plans go here, one line each.
         services.AddSingleton(Announced("drill-battery-wall", "Power tool and battery wall",
             "Drills hang by the handle, with chargers and spare batteries on a shelf above.",
-            position: 2, PlanArea.GarageAndHome, price: 10, PlanSkill.BeginnerPlus, "One day"));
+            position: 2, PlanArea.GarageAndHome, priceCents: 1000, PlanSkill.BeginnerPlus, "One day"));
         services.AddSingleton(Announced("file-cabinet-workbench", "File cabinet workbench",
             "Old desk cabinets become a shop counter, with a miter saw station if you want one.",
-            position: 3, PlanArea.Workshop, price: 15, PlanSkill.BeginnerPlus, "One to two weekends"));
+            position: 3, PlanArea.Workshop, priceCents: 1500, PlanSkill.BeginnerPlus, "One to two weekends"));
 
         services.AddSingleton<IPlanCatalog>(sp => new PlanCatalog(
             sp.GetServices<IPlanGenerator>(), sp.GetServices<PlanIdentity>(),
@@ -41,10 +41,10 @@ public static class PlansServiceCollectionExtensions
     }
 
     private static PlanIdentity Announced(
-        string id, string name, string summary, int position, PlanArea area, int price, PlanSkill skill, string time) => new()
+        string id, string name, string summary, int position, PlanArea area, int priceCents, PlanSkill skill, string time) => new()
     {
         Id = id, Version = 1, Name = name, Status = PlanStatus.Coming, Access = PlanAccess.Paid,
         Category = "Storage", Summary = summary, Position = position,
-        Area = area, Price = price, Skill = skill, Time = time,
+        Area = area, PriceCents = priceCents, Build = PlanBuild.FirstBuild, Skill = skill, Time = time,
     };
 }

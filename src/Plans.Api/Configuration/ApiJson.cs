@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Plans.Core.Engine;
 
 namespace Plans.Api.Configuration;
 
@@ -34,6 +35,8 @@ public static class ApiJson
             "Inches" => "in",
             "Feet" => "ft",
             "SquareFeet" => "sqft",
+            nameof(PlanBuild.FirstBuild) => "firstBuild",
+            nameof(PlanBuild.BuiltAndTested) => "builtAndTested",
             _ => KebabCaseLower.ConvertName(name),
         };
     }

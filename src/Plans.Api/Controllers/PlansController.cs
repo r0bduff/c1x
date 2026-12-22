@@ -29,7 +29,7 @@ public class PlansController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public ActionResult<PlanDetailDto> Get(string id) =>
         catalog.Get(id) is { } plan
-            ? Ok(PlanDetailDto.From(plan, referenceData))
+            ? Ok(PlanDetailDto.From(plan, referenceData, engine))
             : PlanNotFound(id, version: null);
 
     /// <summary>

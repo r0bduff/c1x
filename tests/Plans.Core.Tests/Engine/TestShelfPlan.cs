@@ -65,7 +65,7 @@ public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGen
     public PlanIdentity Identity { get; } = new()
     {
         Id = Id, Version = version, Name = "Test shelf", Status = PlanStatus.Live,
-        Access = paid ? PlanAccess.Paid : PlanAccess.Free, Price = paid ? 10 : null, Category = "Test", Summary = "Test plan.", Position = 1,
+        Access = paid ? PlanAccess.Paid : PlanAccess.Free, PriceCents = paid ? 1000 : null, Build = PlanBuild.BuiltAndTested, Category = "Test", Summary = "Test plan.", Position = 1,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };
 

@@ -107,7 +107,7 @@
               <ul>
                 @for (p of nextBuilds(); track p.id) {
                   <li>
-                    <strong>{{ p.name }}</strong>, ${{ p.price }}. {{ p.summary }}
+                    <span><strong>{{ p.name }}</strong>{{ p.priceNowCents == null ? '' : ', ' + money(p.priceNowCents) }}. {{ p.summary }}</span>
                     <a class="btn btn-outline" [routerLink]="['/', p.id]">See the plan</a>
                   </li>
                 }
