@@ -8,7 +8,8 @@ and **desktop** (1280 × 800). No back end and no network: `fixtures.ts` answers
 
 ```bash
 npx playwright install chromium   # once per machine
-npm run e2e                       # build, then both sizes
+node e2e/affected.mjs             # what your commits can affect, using the last build (GitHub runs the same list)
+npm run e2e                       # everything, both sizes: once per release, not per change
 npx playwright test --project=phone -g "sideways"   # one size / one test, using the last build
 ```
 
@@ -36,5 +37,7 @@ shows in a fallback font.
    `isMobile` argument for size-specific checks.
 3. A new API call needs a recorded response in `src/testing/fixtures/` and a line in the `api` list
    in `fixtures.ts`. An unlisted call fails the test and names itself.
-4. A new route goes in `routes` in `smoke.spec.ts`, which gives it the console, header,
-   sideways-scroll and 44px checks.
+4. A new route goes in `routes` in `smoke.spec.ts`, which gives it the console, header and
+   sideways-scroll checks. That file has 60 seconds in all, so nothing else goes in it.
+5. A new test file, page or folder goes in `AREAS` in `affected.mjs`, which decides when each test runs. A web
+   script test fails until it's there.

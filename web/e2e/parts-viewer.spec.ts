@@ -1,7 +1,7 @@
 // EP-Model-Viewer/ST-02: the viewer in a real browser (WebGL, touch, resizing).
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { settled, showView, swipe } from './helpers';
+import { DRAW_LIMIT, settled, showView, swipe } from './helpers';
 
 // Software WebGL is slow when every test runs at once, and these take many screenshots. Reduced motion
 // lands the model's turn and shift at once (parts-scene.ts), so the picture settles in a couple of shots.
@@ -106,5 +106,5 @@ test('CR12_AC7 phone: /tote-wall draws the default build, every container shaped
   await page.goto('/tote-wall');
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(readyCanvas(page)).toBeVisible();
-  expect(Date.now() - start).toBeLessThan(3000); // fixtures.ts fails the test on any console error
+  expect(Date.now() - start).toBeLessThan(DRAW_LIMIT); // fixtures.ts fails the test on any console error
 });

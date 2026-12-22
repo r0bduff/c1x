@@ -94,6 +94,11 @@
       "paths": "^web/"
     },
     {
+      "name": "affected browser tests",
+      "command": "node web/e2e/affected.mjs",
+      "paths": "^web/"
+    },
+    {
       "name": "release scripts",
       "command": "node --test .github/scripts/",
       "paths": "^\\.github/scripts/"
