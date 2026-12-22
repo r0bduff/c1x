@@ -67,6 +67,7 @@ This change is complete when any part with a bevel, a cylinder shape, the metal 
 
 - Front is the positive side of the thickness axis before the part's turn. The bevel uses the slope from the response. The new geometry path uses `polyclip-ts` to intersect the finished profile with each face of the bevel.
 - The recorded configure response combines the engine's context test plan with the PE-GC-58 bevel loaded by ID. The same response has a short assembly with the roof in step 2. The original release had screenshot capture tests but no tracked pixel baselines. The tote wall snapshots were captured from the release code before the viewer changes.
+- The sent-back browser checks differed on text and on thin edges after the browser scaled the phone image. The pixel checks keep the settled WebGL frame readable in the test browser and capture it directly. They keep the 0.1% pixel tolerance, while the page captures still show the complete interface. The tote wall baselines were recaptured from release commit `5740940` and then compared against the story build.
 
 **Proof**
 

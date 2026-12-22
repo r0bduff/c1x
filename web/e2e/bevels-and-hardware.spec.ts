@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { settled, showView } from './helpers';
+import { modelPixels, preserveModelFrame, settled, showView } from './helpers';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 
@@ -12,6 +12,7 @@ async function servePlan(page: Page) {
 
 test('CR18_AC6 CR18_AC7 the test plan draws in 3 seconds with glazing, hardware and context', async ({ page }, info) => {
   await servePlan(page);
+  await preserveModelFrame(page);
   const start = Date.now();
   await page.goto('/tote-wall');
   const canvas = page.locator('section.model canvas');
@@ -21,13 +22,11 @@ test('CR18_AC6 CR18_AC7 the test plan draws in 3 seconds with glazing, hardware 
 
   await page.addStyleTag({ content: 'app-env-banner { position: static !important; }' });
   await showView(page, '3D');
-  await settled(canvas);
-  await expect(canvas).toHaveScreenshot('glazing-and-hardware.png', { maxDiffPixelRatio: 0.001 });
+  expect(await modelPixels(canvas)).toMatchSnapshot({ name: 'glazing-and-hardware.png', maxDiffPixelRatio: 0.001 });
   await page.screenshot({ path: info.outputPath('plan-view.png') });
 
   await showView(page, 'Side');
-  await settled(canvas);
-  await expect(canvas).toHaveScreenshot('cleat-side.png', { maxDiffPixelRatio: 0.001 });
+  expect(await modelPixels(canvas)).toMatchSnapshot({ name: 'cleat-side.png', maxDiffPixelRatio: 0.001 });
 });
 
 test('CR18_AC8 the guide and player show the test plan by step', async ({ page }, info) => {
