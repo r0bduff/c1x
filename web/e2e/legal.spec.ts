@@ -147,6 +147,7 @@ for (const environment of ['UAT', 'Production']) {
     await expect(page.locator('#paid').getByRole('link', { name: 'Support' })).toHaveAttribute('href', '/support');
     await expect(page.locator('.jump-pill', { hasText: 'Paid plans' })).toBeVisible();
     await expect(page.locator('footer .tagline')).not.toContainText('Free.');
+    await expect(page.locator('main')).not.toContainText('PDF'); // Req 6: nothing makes a PDF before 0.7.0
     await page.screenshot({ path: `test-results/shots/${info.project.name}-legal-${environment}.png`, fullPage: true });
   });
 }

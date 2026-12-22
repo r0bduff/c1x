@@ -56,6 +56,7 @@ This change is complete when the Support form sends through ST-11 with the spam 
 - `/legal` is "Legal and privacy", with the Privacy section live in every environment. `/privacy` redirects to `/legal#privacy`; the Privacy and Corrections pages, the old `/legal#privacy` guard and the plan page's "listed on Corrections" line are removed.
 - Paid plans on Legal is no longer a draft section: it shows when the plans list has a paid plan.
 - Footer per the board.
+- Req 6: the boards' PDF lines are left out of Paid plans, Email and Privacy (checked by `ST05_AC4`).
 
 **Decisions the story left open.**
 - The Privacy section keeps the traffic-stats paragraph word for word (EP-Site-Shell/CR-12, heat maps included) in place of the board's one sentence about Umami.
@@ -64,6 +65,6 @@ This change is complete when the Support form sends through ST-11 with the spam 
 - "Last updated" is December 22, 2026.
 - `DF005_AC1` used the footer's plan link, which is gone; it now drives the router with a new address.
 
-**Not done.** Verified-when 1 (UAT send, Mailpit) and the real Turnstile widget need the deploy; tests use a stand-in for Turnstile's script. Store links and Email on Legal are still UAT-only draft sections, and the Email one still describes emailing a saved build's link and a PDF. The Privacy section doesn't name Turnstile: for the legal wording review (release plan item 73).
+**Not done.** Verified-when 1 (UAT send, Mailpit) and the real Turnstile widget need the deploy; tests use a stand-in for Turnstile's script. Store links and Email on Legal are still UAT-only draft sections. The Privacy section doesn't name Turnstile: for the legal wording review (release plan item 73).
 
 **Tests.** AC1: `ST05_AC1` in `e2e/support.spec.ts` (one post, with the token, done line) and `support-form.spec.ts` (server's message, network error, fresh token). AC2: `ST05_AC2` in `e2e/support.spec.ts`. AC3: `ST05_AC3` in `e2e/fine-print.spec.ts`, `e2e/legal.spec.ts` and `fine-print.spec.ts`. AC4: `ST05_AC4` in `e2e/legal.spec.ts`; the footer's wording in `site-footer.spec.ts` and `e2e/site-footer.spec.ts`.
