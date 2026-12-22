@@ -34,6 +34,9 @@
     <None Include="..\..\docs\requirements\EP-Power-Wall\golden-cases.json"
           Link="GoldenCases\EP-Power-Wall.json"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\requirements\EP-Cold-Frame\golden-cases.json"
+          Link="GoldenCases\EP-Cold-Frame.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

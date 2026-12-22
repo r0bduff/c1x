@@ -183,7 +183,7 @@ public class OpenApiTests
         var role = Schema(document, "PartRole");
         Assert.Equal("string", role.Str("type"));
         Assert.Equal(["cut", "reference", "hardware", "context"], role.Items("enum").Select(e => e.GetString()));
-        Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
+        Assert.Equal(["in", "count", "sqft", "ft", "degrees", "cubic-feet"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
     }
 
     [Fact]
@@ -281,7 +281,7 @@ public class OpenApiTests
     {
         var document = await Document();
 
-        Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
+        Assert.Equal(["in", "count", "sqft", "ft", "degrees", "cubic-feet"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
         foreach (var name in new[] { "SummaryValueDtoSingleSummaryValueDto", "SummaryCellDtoNumberCellDto" })
         {
             var text = Schema(document, name).GetProperty("properties").GetProperty("text").Str("description");
