@@ -3,7 +3,7 @@ using Plans.Core.Inputs;
 
 namespace Plans.Core.Tests.Engine;
 
-/// <summary>EP-Plan-Engine/CR-20: the catalog serves only released plans, unless it is built to show the rest (UAT).</summary>
+/// <summary>EP-Plan-Engine/CR-20 (released means live since EP-Paid-Plans/ST-01): the catalog serves only released plans, unless it is built to show the rest (UAT).</summary>
 public class UnreleasedPlansTests
 {
     private static PlanIdentity Announced() => new()
@@ -15,16 +15,16 @@ public class UnreleasedPlansTests
 
     [Theory]
     [InlineData(PlanStatus.Live, PlanAccess.Free, true)]
-    [InlineData(PlanStatus.Live, PlanAccess.Paid, false)]
+    [InlineData(PlanStatus.Live, PlanAccess.Paid, true)]
     [InlineData(PlanStatus.Coming, PlanAccess.Free, false)]
     [InlineData(PlanStatus.Coming, PlanAccess.Paid, false)]
-    public void CR20_Req1_ReleasedMeansLiveAndFree(PlanStatus status, PlanAccess access, bool released) =>
+    public void CR20_Req1_ReleasedMeansLive(PlanStatus status, PlanAccess access, bool released) =>
         Assert.Equal(released, new TestShelfPlan().Identity with { Status = status, Access = access } is { IsReleased: true });
 
     [Fact]
-    public void CR20_AC3_ALivePaidPlanIsNotListedOrFoundOnTheLiveSettings()
+    public void CR20_AC3_AComingPaidPlanIsNotListedOrFoundOnTheLiveSettings()
     {
-        var catalog = new PlanCatalog([new TestShelfPlan(paid: true)]);
+        var catalog = new PlanCatalog([new TestShelfPlan(paid: true, coming: true)]);
 
         Assert.Empty(catalog.Listed());
         Assert.Empty(catalog.List());
@@ -33,9 +33,9 @@ public class UnreleasedPlansTests
     }
 
     [Fact]
-    public void CR20_AC4_ALivePaidPlanIsListedAndFoundWhenUnreleasedPlansAreShown()
+    public void CR20_AC4_AComingPaidPlanIsListedAndFoundWhenUnreleasedPlansAreShown()
     {
-        var catalog = new PlanCatalog([new TestShelfPlan(paid: true)], showUnreleased: true);
+        var catalog = new PlanCatalog([new TestShelfPlan(paid: true, coming: true)], showUnreleased: true);
 
         Assert.Equal(["test-shelf"], catalog.Listed().Select(p => p.Id));
         Assert.NotNull(catalog.Get("test-shelf"));
@@ -55,7 +55,7 @@ public class UnreleasedPlansTests
     [Fact]
     public void CR20_Req2_EachVersionIsCheckedOnItsOwn()
     {
-        var catalog = new PlanCatalog([new TestShelfPlan(1), new TestShelfPlan(2, paid: true)]);
+        var catalog = new PlanCatalog([new TestShelfPlan(1), new TestShelfPlan(2, paid: true, coming: true)]);
 
         // The released v1 stays served (list, detail, configure); the paid v2 is never reached.
         Assert.Equal(1, catalog.Get("test-shelf")!.Identity.Version);
@@ -68,7 +68,7 @@ public class UnreleasedPlansTests
     [Fact]
     public void CR20_Req5_TheEngineAnswersNotFoundForAnUnreleasedPlan()
     {
-        var engine = new PlanEngine(new PlanCatalog([new TestShelfPlan(paid: true)]), InMemoryReferenceDataProvider.Default());
+        var engine = new PlanEngine(new PlanCatalog([new TestShelfPlan(paid: true, coming: true)]), InMemoryReferenceDataProvider.Default());
 
         Assert.Equal(ConfigureOutcome.NotFound, engine.Configure("test-shelf", null, RawInputs.Empty).Outcome);
         Assert.Equal(ConfigureOutcome.NotFound, engine.Configure("test-shelf", 1, RawInputs.Empty).Outcome);

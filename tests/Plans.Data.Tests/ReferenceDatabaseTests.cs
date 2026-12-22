@@ -257,7 +257,19 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("date NOT NULL", columns[("hardware_products", "price_checked_on")]);
         Assert.Equal("timestamp with time zone NOT NULL", columns[("hardware_products", "created_at")]);
 
-        Assert.Equal(16 + 3 + 9 + 2 + 5 + 7, columns.Count); // tote 16+3, stock 9, lengths 2+5, hardware 7; nothing else
+        // EP-Paid-Plans/ST-01's people, devices, purchases and links.
+        Assert.Equal("character varying(254) NOT NULL", columns[("people", "email")]);
+        Assert.Equal("bytea NOT NULL", columns[("devices", "key_hash")]);
+        Assert.Equal("bigint NULL", columns[("devices", "person_id")]);
+        Assert.Equal("bigint NULL", columns[("purchases", "person_id")]);
+        Assert.Equal("text NULL", columns[("purchases", "email")]);
+        Assert.Equal("integer NOT NULL", columns[("purchases", "amount_cents")]);
+        Assert.Equal("timestamp with time zone NULL", columns[("purchases", "refunded_at")]);
+        Assert.Equal("bytea NOT NULL", columns[("links", "token_hash")]);
+        Assert.Equal("bigint NULL", columns[("links", "purchase_id")]);
+
+        // tote 16+3, stock 9, lengths 2+5, hardware 7, people 3, devices 5, purchases 10, links 8; nothing else
+        Assert.Equal(16 + 3 + 9 + 2 + 5 + 7 + 3 + 5 + 10 + 8, columns.Count);
     }
 
     [DockerFact]

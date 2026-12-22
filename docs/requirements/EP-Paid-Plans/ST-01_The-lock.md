@@ -68,4 +68,35 @@ This change is complete when, for a paid plan, a request from a device that does
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built**
+- The lock is in `PlanEngine` (PA-D1): `Configure(..., owned: false)` answers a paid plan with the locked preview unless told the device owns it, so a later caller (the PDF) that forgets to ask gets the preview. `LockedPreview` does the rounding and strips step words; the locked result holds no board or sheet layout (the story's `sheets` is `sheetLayout` in the API).
+- `IsReleased` now means live (PA-D12).
+- `people`, `devices`, `purchases`, `links` (migration `PeopleAndPurchases`), with `People` and `Devices` in `Plans.Data/Accounts`.
+- `GET /api/v1/me`; `locked` and `owned` on paid plans only, so a free plan's answers are unchanged.
+
+**Decisions the story left open**
+- A locked size never rounds below 1/2 in: a part under 1/4 in thick would otherwise round to nothing. Positions round to the nearest 1/2 in with no floor.
+- Turns and bevels keep their angle as a slope over 1 to three places, because a plan's own rise and run can be real part sizes. Hinge origins, slide distances and exploded offsets round to the nearest 1/2 in like positions (changed in review; they were exact).
+- Invalid inputs on an unowned paid plan answer as before, plus `locked: true`.
+- The device key is read from the request, not bound as an action parameter: MVC logs arguments at Trace level.
+- `boardLayout` is now optional in the OpenAPI document, so two lines in `web/` (`plan-top.ts`, `build-data.ts`) accept it being absent. No screen changes.
+- `ImmutabilityTests` leaves `Accounts/` out of its no-update, no-delete scan and instead checks that folder never names a reference table.
+- CR-20's tests used a live paid plan to stand for "not released"; they now use a `Coming` one.
+
+**Not done**
+- The three paid plans aren't in production yet: they are still announcements, and each is served once its own story registers it as live.
+- Nothing issues a key to a browser or sends it (ST-02, ST-03, ST-07, ST-09). `Devices.IssueAsync` and `People.FindOrCreateAsync` have no endpoint yet.
+- The database tests need Docker, which wasn't running on the build machine: they run in CI.
+
+**Tests**
+| AC | Test |
+|---|---|
+| AC1 | `PaidLockApiTests.ST01_AC1_*`, `LockedPreviewTests.ST01_AC1_*` |
+| AC2 | `PaidLockDatabaseTests.ST01_AC2_*` |
+| AC3 | `PaidLockDatabaseTests.ST01_AC3_*`, `PaidLockApiTests.ST01_AC3_*` |
+| AC4 | `PaidLockDatabaseTests.ST01_AC4_*` |
+| AC5 | `PaidLockApiTests.ST01_AC5_*`, `ToteWallFixtureTests` |
+| AC6 | `PaidLockApiTests.ST01_AC6_*` |
+| AC7 | `PaidLockDatabaseTests.ST01_AC7_*` |
+| AC8 | `PaidLockDatabaseTests.ST01_AC8_*`, `PaidLockApiTests.ST01_AC8_*` |
+| AC9 | `PaidLockDatabaseTests.ST01_AC9_*` |

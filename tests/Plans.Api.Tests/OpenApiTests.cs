@@ -117,7 +117,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "defaultView", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent", "boardLayout", "buyList", "shopping"],
+            ["plan", "outcome", "defaultView", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent", "buyList", "shopping"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
@@ -128,6 +128,23 @@ public class OpenApiTests
         // A malformed body's 400 says which field was wrong, in "errors".
         var badRequest = responses.GetProperty("400").GetProperty("content").GetProperty("application/problem+json").GetProperty("schema");
         Assert.Equal("ValidationProblemDetails", RefName(badRequest));
+    }
+
+    [Fact]
+    public async Task ST01_Req7_TheDocumentDescribesTheLockTheKeyAndMe()
+    {
+        var document = await Document();
+        var paths = document.GetProperty("paths");
+
+        foreach (var (path, verb) in new[] { ("/api/v1/plans/{id}", "get"), ("/api/v1/plans/{id}/configure", "post"), ("/api/v1/me", "get") })
+            Assert.Contains(paths.GetProperty(path).GetProperty(verb).Items("parameters"),
+                p => p.Str("name") == "X-Device-Key" && p.Str("in") == "header");
+        foreach (var (schema, property) in new[] { ("ConfigureResponseDto", "locked"), ("ConfigureResponseDto", "boardLayout"), ("PlanDetailDto", "owned") })
+        {
+            Assert.True(Schema(document, schema).GetProperty("properties").TryGetProperty(property, out _), property);
+            Assert.DoesNotContain(property, Required(Schema(document, schema)));
+        }
+        Assert.Equal(["planId", "orderNumber"], Required(Schema(document, "MePlanDto")));
     }
 
     [Theory]

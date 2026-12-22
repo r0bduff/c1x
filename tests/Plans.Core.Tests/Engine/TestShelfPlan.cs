@@ -11,9 +11,9 @@ namespace Plans.Core.Tests.Engine;
 /// being a real plan. A bookshelf sized for totes: two sides (the left one with a cord hole),
 /// <c>shelves</c> shelves spaced one tote height plus 1" apart, screws, two steps, a headline
 /// width and a table of shelf heights. Warns over 36" wide, refuses over 44".
-/// <c>paid</c> makes it a live paid plan (CR-20). Public so the API tests (ST-08) can register it too.
+/// <c>paid</c> makes it a paid plan and <c>coming</c> an unreleased one (CR-20). Public so the API tests (ST-08) can register it too.
 /// </summary>
-public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGenerator
+public sealed class TestShelfPlan(int version = 1, bool paid = false, bool coming = false) : IPlanGenerator
 {
     public const string Id = "test-shelf";
     public const string Stock = "1x12";
@@ -64,7 +64,7 @@ public sealed class TestShelfPlan(int version = 1, bool paid = false) : IPlanGen
 
     public PlanIdentity Identity { get; } = new()
     {
-        Id = Id, Version = version, Name = "Test shelf", Status = PlanStatus.Live,
+        Id = Id, Version = version, Name = "Test shelf", Status = coming ? PlanStatus.Coming : PlanStatus.Live,
         Access = paid ? PlanAccess.Paid : PlanAccess.Free, PriceCents = paid ? 1000 : null, Build = PlanBuild.BuiltAndTested, Category = "Test", Summary = "Test plan.", Position = 1,
         Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
     };

@@ -26,6 +26,44 @@
         }
       }
     },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plans": {
       "get": {
         "tags": [
@@ -58,6 +96,13 @@
             "name": "id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Device-Key",
+            "in": "header",
             "schema": {
               "type": "string"
             }
@@ -97,6 +142,13 @@
             "name": "id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Device-Key",
+            "in": "header",
             "schema": {
               "type": "string"
             }
@@ -668,7 +720,6 @@
           "steps",
           "summary",
           "extent",
-          "boardLayout",
           "buyList",
           "shopping"
         ],
@@ -751,7 +802,10 @@
             ]
           },
           "boardLayout": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "$ref": "#/components/schemas/StockBoardsDto"
             }
@@ -810,6 +864,12 @@
             "items": {
               "$ref": "#/components/schemas/AssemblyNoteDto"
             }
+          },
+          "locked": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -1575,6 +1635,35 @@
         ],
         "type": "string"
       },
+      "MeDto": {
+        "required": [
+          "plans"
+        ],
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MePlanDto"
+            }
+          }
+        }
+      },
+      "MePlanDto": {
+        "required": [
+          "planId",
+          "orderNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          }
+        }
+      },
       "NumberUnit": {
         "enum": [
           "in",
@@ -2014,6 +2103,12 @@
             "items": {
               "$ref": "#/components/schemas/PlanQuestionDto"
             }
+          },
+          "owned": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -3073,6 +3168,9 @@
   "tags": [
     {
       "name": "Health"
+    },
+    {
+      "name": "Me"
     },
     {
       "name": "Plans"
