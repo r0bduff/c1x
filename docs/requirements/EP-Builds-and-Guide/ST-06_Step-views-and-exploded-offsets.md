@@ -59,3 +59,4 @@ The default lives on the versioned plan identity, so configure includes it even 
 - AC4 is covered by `ST06_AC4_AZeroViewFailsTheSharedStepCheck` for both a plan and a step.
 - AC5 is covered by the existing tote wall golden and geometry tests, `ST06_AC5_ExplodeOffsetsDoNotChangeTheExtent`, and the exact-match response tests. Removing the added fields reproduces the eight previous configure fixtures.
 - AC6 is covered by `ST06_AC6_OpenApiDescribesTheCameraDirectionsAndExplodeOffset`, the API client generation check and the web build.
+- Sent back after CI failed `ST04_AC5` (garage mode) on desktop. It passed 30 of 30 local repeats at both sizes and reads none of the new fields. The likely cause is a slow build page on the CI runner, so the test now waits up to 15 s for the page after its reload.
