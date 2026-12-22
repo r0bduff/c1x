@@ -19,7 +19,7 @@
         @if (result()) {
           <button type="button" class="btn btn-outline btn-compact" (click)="print()">Print this page</button>
           @if (hasLayout()) {
-            <span class="print-tip">Printing the cutting diagram? Set the scale to 100%, not "Fit to page", so the lengths come out true.</span>
+            <span class="print-tip">Print at 100%. Use the labelled dimensions. The diagram is not full size.</span>
           }
         }
       </div>

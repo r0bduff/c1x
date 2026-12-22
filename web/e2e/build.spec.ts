@@ -74,6 +74,7 @@ test('DF007_AC2 the cutting diagram print tip shows where the diagram does; ST11
   await page.goto('/tote-wall/build');
   await expect(page.getByRole('button', { name: 'Print this page' })).toBeVisible();
   await expect(page.locator('#diagram svg').first()).toBeVisible();
+  await expect(page.locator('.print-tip')).toContainText('The diagram is not full size.');
   await expect(page.locator('.print-tip')).toHaveCount(1);
 });
 
