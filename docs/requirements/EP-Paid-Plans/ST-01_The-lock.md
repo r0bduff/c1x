@@ -76,7 +76,7 @@ This change is complete when, for a paid plan, a request from a device that does
 
 **Decisions the story left open**
 - A locked size never rounds below 1/2 in: a part under 1/4 in thick would otherwise round to nothing. Positions round to the nearest 1/2 in with no floor.
-- Turned parts keep their exact turn (`rotation`), and hinge origins and slide distances stay exact: they are not sizes, positions or cut numbers of a part.
+- Turns and bevels keep their angle as a slope over 1 to three places, because a plan's own rise and run can be real part sizes. Hinge origins, slide distances and exploded offsets round to the nearest 1/2 in like positions (changed in review; they were exact).
 - Invalid inputs on an unowned paid plan answer as before, plus `locked: true`.
 - The device key is read from the request, not bound as an action parameter: MVC logs arguments at Trace level.
 - `boardLayout` is now optional in the OpenAPI document, so two lines in `web/` (`plan-top.ts`, `build-data.ts`) accept it being absent. No screen changes.
@@ -91,7 +91,7 @@ This change is complete when, for a paid plan, a request from a device that does
 **Tests**
 | AC | Test |
 |---|---|
-| AC1 | `PaidLockApiTests.ST01_AC1_*` |
+| AC1 | `PaidLockApiTests.ST01_AC1_*`, `LockedPreviewTests.ST01_AC1_*` |
 | AC2 | `PaidLockDatabaseTests.ST01_AC2_*` |
 | AC3 | `PaidLockDatabaseTests.ST01_AC3_*`, `PaidLockApiTests.ST01_AC3_*` |
 | AC4 | `PaidLockDatabaseTests.ST01_AC4_*` |

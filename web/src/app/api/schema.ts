@@ -582,6 +582,8 @@ export interface components {
         };
         /** @enum {string} */
         InputNoticeKind: "snapped" | "clamped" | "invalid" | "ignored";
+        /** @enum {string} */
+        LongFace: "front" | "back";
         MeDto: {
             plans: components["schemas"]["MePlanDto"][];
         };
@@ -589,8 +591,6 @@ export interface components {
             planId: string;
             orderNumber: string;
         };
-        /** @enum {string} */
-        LongFace: "front" | "back";
         /** @enum {string} */
         NumberUnit: "in" | "count";
         OrientationDto: {
