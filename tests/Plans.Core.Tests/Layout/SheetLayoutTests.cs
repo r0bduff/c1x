@@ -23,9 +23,9 @@ public class SheetLayoutTests
         [.. sizes.Select((size, i) => SampleResults.Lumber($"{stock}{i}", $"S-{i:00}", size.Length, SampleResults.AlongX_FlatOnFloor, new Vec3(0, 0, 0), 1)
             with { Stock = stock, Width = size.Width })];
 
-    private static BoardLayout Layout(IEnumerable<Part> parts) => BoardLayouter.Build([.. parts], new ReferenceValues([],
+    private static BoardLayout Layout(IEnumerable<Part> parts, bool crosscutFirst = false) => BoardLayouter.Build([.. parts], new ReferenceValues([],
         new[] { Sheet(Plywood), Sheet(Pegboard), Sheet(Glazed, glazing: true), Sheet(Poly, 26m, glazing: true) }
-            .Select(s => KeyValuePair.Create(s.Id, s))));
+            .Select(s => KeyValuePair.Create(s.Id, s))), crosscutFirst);
 
     /// <summary>Each sheet as its strips: <c>width[part=across x along]</c>, with T when turned.</summary>
     private static string Describe(BoardLayout layout) => string.Join(" / ", layout.Sheets.SelectMany(stock => stock.Sheets.Select(sheet =>
@@ -40,6 +40,37 @@ public class SheetLayoutTests
         Assert.Equal(
             "plywood-3-4: 24[S-00=24x30, S-01=24x30, S-02=24x30] / plywood-3-4: 24[S-03=24x30, S-04=24x30, S-05=24x30]",
             Describe(Layout(Parts(Plywood, Times(6, 24, 30)))));
+    }
+
+    [Fact]
+    public void CR03_AC3_DefaultLayoutKeepsTheST02StripsAndCutsAlong()
+    {
+        var layout = Layout(Parts(Plywood, (10, 22), (24, 30)));
+        Assert.Equal(SheetCutDirection.Along, Assert.Single(layout.Sheets).CutFirst);
+        Assert.Equal("plywood-3-4: 24[S-01=24x30, S-00=10x22]", Describe(layout));
+    }
+
+    [Fact]
+    public void CR03_Req2_AStripGoesOnTheFirstSheetWithRoomAndAPieceJoinsTheFirstStripStarted()
+    {
+        // The 20" strip needs sheet 2; the later 7" strip still fits sheet 1. The last piece matches both, and the 20" strip came first.
+        Assert.Equal("plywood-3-4: 48[S-00=48x48] + 40[S-01=40x48] + 7[S-03=7x25] / plywood-3-4: 20[S-02=20x30, S-04=20x7T]",
+            Describe(Layout(Parts(Plywood, (48, 48), (40, 48), (20, 30), (7, 25), (7, 20)), crosscutFirst: true)));
+    }
+
+    [Fact]
+    public void CR03_GlazingStaysAlongWhenThePlanAsksForCrosscutFirst()
+    {
+        var layout = Layout(Parts(Glazed, (10, 22), (24, 30)), crosscutFirst: true);
+        Assert.Equal(SheetCutDirection.Along, Assert.Single(layout.Sheets).CutFirst);
+    }
+
+    [Fact]
+    public void CR03_Req4_PartsSharingABlankMustAgreeOnIt()
+    {
+        var parts = Parts(Plywood, (3.5m, 28), (3.5m, 28));
+        Assert.Throws<InvalidOperationException>(() => Layout(parts.Select((p, i) =>
+            p with { PartNumber = "S-00", SheetBlank = new SheetBlank("cleats", 6.5m + i, 28) })));
     }
 
     [Fact]

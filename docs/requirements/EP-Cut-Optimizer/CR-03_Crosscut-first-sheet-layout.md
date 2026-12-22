@@ -31,4 +31,7 @@ ST-02 always rips strips along the sheet's length. That stays the default, so no
 4. **CR-03.AC4** Given the committed OpenAPI document, then it describes `cutFirst` and the generated client compiles.
 
 ## Implementation notes
-(filled in by the build agent)
+- Plans opt in through `IPlanGenerator.CrosscutSheetsFirst`. Each sheet stock reports its actual direction. OpenAPI allows older payloads to omit the field, which implies the previous lengthwise layout. Narrower stock uses its own width as an additional fit limit, and glazing keeps the ST-02 grain-preserving layout.
+- Parts from the same blank share a `SheetBlank` ID, dimensions, part number and letter within their stock. The blank enters the sheet layout at its first member's position in plan order. The original parts still drive the cut list and build model.
+- `CR03_AC1_…` and `CR03_AC2_…` configure test plans and compare the complete layout and buy count to PW-GC-01 and PW-GC-06. `CR03_AC3_…` checks the default ST-02 layout. `CR03_AC4_…` checks both OpenAPI documents, and the web build compiles the generated client.
+- The sheet drawing and Power Wall generator are covered by their own cards.

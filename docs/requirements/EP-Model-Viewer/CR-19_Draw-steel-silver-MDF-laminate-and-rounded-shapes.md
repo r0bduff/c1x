@@ -80,7 +80,7 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 - **Screenshots:** the tools stand on the recorded plan's sheets and boxes and hide most of them, so a second top view shows the four new looks alone (`new-looks-*.png`).
 
 **Not done**
-- Requirement 7's default workbench isn't built yet (EP-File-Cabinet-Workbench CR-03); the 3 s limit is checked on the recorded test plan, on a desktop PC, not a real phone.
+- Requirement 7 isn't proven on a real phone. The committed 3 s check uses the recorded test plan. The review timed the default workbench by hand, on a desktop PC with instant downloads: about 0.8 s, and 3.3 to 3.7 s with the processor slowed 4 times (one cold run took 5.9 s). The tote wall takes 3.0 to 3.3 s slowed the same way.
 
 **Tests that prove each AC** (`viewer/cr19-tools.spec.ts` unless said)
 - AC1: `CR19_AC1 …` there (one request, one geometry build) and in `web/e2e/cr19-tools.spec.ts` (a guide page with several viewers).

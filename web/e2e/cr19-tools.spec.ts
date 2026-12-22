@@ -102,7 +102,7 @@ test('CR19 tapping a tool highlights the whole tool', async ({ page, isMobile },
   const canvas = page.locator('section.model canvas');
   await canvas.scrollIntoViewIfNeeded();
   await expect(canvas).toHaveAttribute('data-ready', '');
-  await Promise.all(files);
+  await Promise.all(files.map(async (response) => (await response).finished()));
   await turn(canvas, 'Front', 0);
   const before = await settled(canvas);
 
@@ -114,5 +114,6 @@ test('CR19 tapping a tool highlights the whole tool', async ({ page, isMobile },
   if (isMobile) await canvas.tap({ position: at });
   else await canvas.click({ position: at });
   expect((await settled(canvas)).equals(before)).toBe(false);
+  await expect(page.getByRole('dialog')).toBeHidden(); // a glow only: the container pop-up would change the picture too
   await canvas.screenshot({ path: info.outputPath('vac-highlighted.png') });
 });

@@ -45,4 +45,10 @@ This change is complete when the workbench is listed, shown and charged at $15.0
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+The workbench identity now marks the plan as built and tested. The catalog and checkout use the existing pricing rule to return and charge $15.00, and the detail returns an empty price note list.
+
+- AC1 uses `CR04_AC1_TheListAndDetailShowTheBuiltAndTestedWorkbenchAtFullPrice` against the registered plan.
+- AC2 uses `CR04_AC2_WorkbenchCheckoutAsksStripeForFullPrice` with the fake Stripe client.
+- AC3 uses `CR04_AC3_ThePowerToolWallKeepsItsFirstBuildPrice` against the wall's announced plan identity. The wall has no public catalog entry yet, and the cold frame has no registration in this release branch.
+
+The visual checks on the UAT card, plan page and buy button are pending deployment.

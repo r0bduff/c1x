@@ -69,7 +69,6 @@ test('ST03_AC3 the last step reads Finish and leads to the finished screen', asy
   await expect(page.locator('.nav .btn-orange')).toContainText('Finish');
   await page.locator('.nav .btn-orange').click();
   await expect(page.locator('h1')).toContainText('Finished: your ');
-  await expect(page.locator('app-coffee-card')).toBeVisible();
   await expect(page.locator('.stamp')).toContainText('Built for:');
   await settled(page.locator('app-parts-viewer canvas'));
   await page.screenshot({ path: `test-results/shots/${info.project.name}-steps-finished.png` });

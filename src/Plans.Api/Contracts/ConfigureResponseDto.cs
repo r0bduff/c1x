@@ -205,17 +205,23 @@ public sealed record BoardPieceDto(string PartNumber, decimal Length, int Parts)
 /// <summary>The sheets of one stock, all <c>width</c> × <c>length</c> inches.</summary>
 public sealed record StockSheetsDto(string Stock, decimal Width, decimal Length, int SheetCount, IReadOnlyList<CutSheetDto> Sheets)
 {
+    /// <summary>The first cut direction. Older payloads without it use the lengthwise layout.</summary>
+    public SheetCutDirection CutFirst { get; init; } = SheetCutDirection.Along;
+
     public static StockSheetsDto From(StockSheets stock) =>
-        new(stock.Stock, stock.Width, stock.Length, stock.Sheets.Count, [.. stock.Sheets.Select(CutSheetDto.From)]);
+        new(stock.Stock, stock.Width, stock.Length, stock.Sheets.Count, [.. stock.Sheets.Select(CutSheetDto.From)])
+        {
+            CutFirst = stock.CutFirst,
+        };
 }
 
-/// <summary>One sheet: its strips in rip order, each running along the sheet's length.</summary>
+/// <summary>One sheet: its strips in cutting order.</summary>
 public sealed record CutSheetDto(IReadOnlyList<SheetStripDto> Strips)
 {
     public static CutSheetDto From(CutSheet sheet) => new([.. sheet.Strips.Select(SheetStripDto.From)]);
 }
 
-/// <summary>One ripped strip and the parts crosscut from it, in order.</summary>
+/// <summary>One strip and the parts cut from it, in order.</summary>
 public sealed record SheetStripDto(decimal Width, IReadOnlyList<SheetPartDto> Parts)
 {
     public static SheetStripDto From(SheetStrip strip) => new(strip.Width, [.. strip.Parts.Select(SheetPartDto.From)]);

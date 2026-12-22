@@ -31,6 +31,7 @@
         <div class="model">
           <app-parts-viewer
             mode="drag"
+            [zoomHidden]="resume() !== null"
             [parts]="parts()"
             [direction]="step()?.view ?? r.defaultView"
             [cameraStep]="at()"
@@ -127,7 +128,6 @@
               </ul>
             </section>
           }
-          <app-coffee-card />
         }
         <p class="stamp"><span>Built for:</span> {{ stamp() }}</p>
       </section>

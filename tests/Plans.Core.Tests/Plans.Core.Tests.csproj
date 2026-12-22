@@ -31,6 +31,9 @@
     <None Include="..\..\docs\requirements\EP-File-Cabinet-Workbench\golden-cases.json"
           Link="GoldenCases\EP-File-Cabinet-Workbench.json"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\requirements\EP-Power-Wall\golden-cases.json"
+          Link="GoldenCases\EP-Power-Wall.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
