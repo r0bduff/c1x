@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Plans.Api.Configuration;
 using Plans.Api.Email;
 using Plans.Api.Payments;
+using Plans.Api.Support;
 using Plans.Core.Engine;
 using Plans.Data;
 
@@ -33,6 +34,8 @@ builder.Services.AddPlansData(describingApi
 builder.Services.AddPlans();
 builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddHostedService(services => services.GetRequiredService<EmailSender>());
+builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(5))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 // Stripe (EP-Paid-Plans/ST-02). No request logging: a session id in an address can claim a purchase.
 builder.Services.AddHttpClient<StripeApi>(client =>
@@ -46,6 +49,9 @@ builder.Services.AddHttpClient<StripeApi>(client =>
 builder.Services.AddSingleton(BuildInfo.FromAssembly(typeof(Program).Assembly));
 
 var app = builder.Build();
+
+if (!describingApi && string.IsNullOrWhiteSpace(app.Configuration[TurnstileVerifier.SecretKeySetting]))
+    app.Logger.LogInformation("The support spam check is skipped because TURNSTILE_SECRET_KEY is unset.");
 
 // An unexpected failure (a bug) is a 500 with a ProblemDetails body, never a bare error.
 app.UseExceptionHandler();

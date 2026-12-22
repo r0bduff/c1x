@@ -23,8 +23,7 @@ public sealed class ConfigureRateLimitOptions
 }
 
 /// <summary>
-/// Rate limiting for the configure endpoint only (ST-08 Req 4, design doc §5.6), so the engine
-/// can't be scraped by brute force. Fixed window per client IP; over the limit → 429.
+/// Fixed window rate limits per client IP for endpoints that opt in. Over the limit → 429.
 /// </summary>
 public static class ConfigureRateLimit
 {
@@ -39,6 +38,9 @@ public static class ConfigureRateLimit
     /// <summary>10 and 30 a minute per network address (EP-Paid-Plans/ST-02 Req 2, 4).</summary>
     public const string CheckoutPolicy = "checkout";
     public const string ClaimPolicy = "claim";
+
+    /// <summary><c>POST /api/v1/support</c>: 5 an hour per network address (EP-Paid-Plans/ST-11 Req 6).</summary>
+    public const string SupportPolicy = "support";
 
     /// <summary>Set by Cloudflare to the visitor's IP; the tunnel is the only way in (CLAUDE.md §4.11).</summary>
     public const string ClientIpHeader = "CF-Connecting-IP";
@@ -70,12 +72,13 @@ public static class ConfigureRateLimit
             limiter.AddPolicy(PlansBackPolicy, http => FixedWindow(ClientKey(http), 3, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(CheckoutPolicy, http => FixedWindow(ClientKey(http), 10, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(ClaimPolicy, http => FixedWindow(ClientKey(http), 30, TimeSpan.FromMinutes(1)));
-            limiter.AddPolicy(MePolicy,http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
+            limiter.AddPolicy(MePolicy, http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 60,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
+            limiter.AddPolicy(SupportPolicy, http => FixedWindow(ClientKey(http), 5, TimeSpan.FromHours(1)));
         });
 
         return services;
@@ -85,13 +88,15 @@ public static class ConfigureRateLimit
     /// Who is calling: the <c>CF-Connecting-IP</c> header when it holds an IP address, otherwise
     /// the connection's remote address. Written in normal form, so one address is one key.
     /// </summary>
-    internal static string ClientKey(HttpContext http)
+    internal static string ClientKey(HttpContext http) => ClientAddress(http) ?? "unknown";
+
+    internal static string? ClientAddress(HttpContext http)
     {
         var header = http.Request.Headers[ClientIpHeader].ToString().Trim();
         if (IPAddress.TryParse(header, out var forwarded))
             return forwarded.ToString();
 
-        return http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return http.Connection.RemoteIpAddress?.ToString();
     }
 
     private static RateLimitPartition<string> FixedWindow(string key, int permits, TimeSpan window) =>

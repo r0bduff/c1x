@@ -34,6 +34,12 @@ In the Stripe dashboard, each environment's webhook endpoint is `<SITE_URL>/api/
 
 **UAT, homelab agent.** Add a Cloudflare Access application for the path `c1x-uat.duffhome.net/api/v1/stripe/webhook` with a Bypass policy, so Stripe can reach it. Bypass that one path only; the app only accepts POST there and checks Stripe's signature.
 
+## Support form
+
+- Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in the UAT and live environment files. The site key is public and the secret key is for server-side verification.
+- Leave both empty for local runs. The app logs once at start-up when it skips verification because the secret key is unset.
+- Support emails use the outgoing email settings above. `Support__To` overrides the app's default recipient, `support@cutonce.build`.
+
 ## Recovering plans and supporting a buyer
 
 Set `SITE_URL` to the public origin for each environment. Recovery emails use it to build links, so the UAT origin belongs in the UAT configuration and the live origin belongs in production.
