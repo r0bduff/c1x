@@ -369,6 +369,32 @@ public class FileCabinetWorkbenchTests
         Assert.Null(FileCabinetWorkbenchV1.SawShelfTooLow(7m, 7m));
     }
 
+    /// <summary>Req 5: real stock never reaches most of these answers, so small stock proves each one.</summary>
+    [Fact]
+    public void ST01_Req5_AnOversizePartBlamesTheInputThatMadeIt()
+    {
+        Assert.Equal(
+            ["SHEET_PART_TOO_BIG|cabinetDepth|A,B,C"],
+            Refusals(ReferenceData(plywood: Sheet("birch-plywood-3-4", 0.71875m, 20m, 96m))));
+        Assert.Equal(
+            ["SHEET_PART_TOO_BIG|cabinetHeight|A,D", "SHEET_PART_TOO_BIG|cabinetsPerUnit|B,C"],
+            Refusals(ReferenceData(plywood: Sheet("birch-plywood-3-4", 0.71875m, 24m, 27m))));
+        Assert.Contains(
+            "SHEET_PART_TOO_BIG|stationWidth|E,G",
+            Refusals(ReferenceData(mdf: Sheet("mdf-3-4", 0.75m, 25m, 29m), laminate: Sheet("laminate", 0.0625m, 25m, 29m))));
+        Assert.Equal(
+            ["BOARD_TOO_LONG|cabinetsPerUnit|M", "BOARD_TOO_LONG|stationWidth|N", "BOARD_TOO_LONG|cabinetDepth|T"],
+            Refusals(ReferenceData(trim: Board("1x2", 0.75m, 1.5m, 24m))));
+
+        static List<string> Refusals(InMemoryReferenceDataProvider data)
+        {
+            var result = Configure(InputsOf("FC-GC-01"), data);
+            Assert.Null(result.Result);
+            return [.. result.Validation.Select(m =>
+                $"{m.Code}|{m.InputKey}|" + string.Join(",", Regex.Matches(m.Message, @"\(([A-Z]+)\)").Select(x => x.Groups[1].Value)))];
+        }
+    }
+
     [Fact]
     public void ST01_AC15_FeetTrimAndBandFollowTheirStockRows()
     {
@@ -483,12 +509,21 @@ public class FileCabinetWorkbenchTests
         Assert.Equal("Bevel both ends at 45°", CutNotes.For(Get(parts, "u1-trim-front")));
         Assert.Equal("Bevel one end at 45°", CutNotes.For(Get(parts, "u1-trim-left")));
         Assert.Null(CutNotes.For(Get(parts, "station-band")));
+
+        // Long points on the outer face (Req 7), and square where halves meet.
+        Assert.Equal(["UMin Front", "UMax Front"], Miters(Get(parts, "u1-trim-front")));
+        Assert.Equal(["VMax Back"], Miters(Get(parts, "u1-trim-left")));
+        Assert.Equal(["VMax Front"], Miters(Get(parts, "u1-trim-right")));
+        Assert.Equal(["UMin Front"], Miters(Get(Parts("FC-GC-10"), "u1-trim-front-1")));
+        Assert.Equal(["UMax Front"], Miters(Get(Parts("FC-GC-10"), "u1-trim-front-2")));
+
+        static IEnumerable<string> Miters(Part part) => part.Cuts.Cast<Bevel>().Select(b => $"{b.Edge} {b.LongFace}");
     }
 
     [Fact]
     public void KindsThatComeOutTheSameSizeShareTheEarlierNumberAndLetter()
     {
-        // Two 12 1/16" cabinets make a box top exactly as wide as a 26 1/2" cabinet's side is tall (27 1/2").
+        // Two 12 9/16" cabinets make a box top exactly as wide as a 26 9/16" cabinet's side is tall (27 9/16").
         var result = Configure(new Dictionary<string, string>
         {
             ["cabinetWidth"] = "12.5625", ["cabinetHeight"] = "26.5625", ["cabinetsPerUnit"] = "2", ["layout"] = "one-unit",
@@ -517,6 +552,10 @@ public class FileCabinetWorkbenchTests
                 ["cabinetsPerUnit"] = $"{cabinets}", ["layout"] = layout, ["baseHeight"] = baseHeight,
                 ["stationWidth"] = station, ["sawDrop"] = drop,
             });
+
+            // Refused only when the box is wider than an 8 ft sheet.
+            var tooWide = (width == "15" && cabinets == 7) || (width == "18" && cabinets >= 6);
+            Assert.Equal(tooWide ? ConfigureOutcome.Invalid : ConfigureOutcome.Ok, result.Outcome);
             if (result.Result is { } built)
                 problems.AddRange(PlanResultChecker.Check(built, result.Reference).Select(p => p.Message));
         }

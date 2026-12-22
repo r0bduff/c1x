@@ -16,15 +16,16 @@ public static class FileCabinetWorkbenchTestKit
         LengthsAvailable = lengths, Offers = InMemoryReferenceDataProvider.PricedAt(lengths),
     };
 
-    private static StockSpec Sheet(string id, decimal thickness) =>
-        Board(id, thickness, 48m, 96m) with { Kind = StockKind.Sheet };
+    public static StockSpec Sheet(string id, decimal thickness, decimal width = 48m, decimal length = 96m) =>
+        Board(id, thickness, width, length) with { Kind = StockKind.Sheet };
 
-    public static InMemoryReferenceDataProvider ReferenceData(StockSpec? foot = null, StockSpec? trim = null) =>
+    public static InMemoryReferenceDataProvider ReferenceData(
+        StockSpec? foot = null, StockSpec? trim = null, StockSpec? plywood = null, StockSpec? mdf = null, StockSpec? laminate = null) =>
         new([InMemoryReferenceDataProvider.Greenmade27],
         [
-            Sheet(FileCabinetWorkbenchV1.PlywoodStock, 0.71875m),
-            Sheet(FileCabinetWorkbenchV1.MdfStock, 0.75m),
-            Sheet(FileCabinetWorkbenchV1.LaminateStock, 0.0625m),
+            plywood ?? Sheet(FileCabinetWorkbenchV1.PlywoodStock, 0.71875m),
+            mdf ?? Sheet(FileCabinetWorkbenchV1.MdfStock, 0.75m),
+            laminate ?? Sheet(FileCabinetWorkbenchV1.LaminateStock, 0.0625m),
             InMemoryReferenceDataProvider.TwoByFour,
             foot ?? Board(FileCabinetWorkbenchV1.FootStock, 3.5m, 3.5m, 96m),
             trim ?? Board(FileCabinetWorkbenchV1.TrimStock, 0.75m, 1.5m, 96m),
