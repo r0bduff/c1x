@@ -23,6 +23,7 @@
           [class.gone]="drawing()"
           [parts]="shown()?.answer?.parts ?? []"
           [extent]="shown()?.answer?.extent ?? null"
+          [direction]="shown()?.answer?.defaultView ?? null"
           [failed]="!shown()"
           mode="hero"
           [paused]="paused()"

@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
-import type { Extent, Part, PlanSummary } from '../api/models';
+import type { Extent, Part, PlanSummary, Vec3 } from '../api/models';
 import { PlansService } from '../core/plans.service';
 import { money } from '../shopping/shopping-state';
 import { PartsViewer } from '../viewer/parts-viewer';
@@ -42,9 +42,9 @@ export class PlanCard {
   protected readonly build = toSignal(
     toObservable(this.plan).pipe(
       switchMap((plan) => this.plans.defaultBuild(plan.id)),
-      map((answer): { parts: Part[]; extent: Extent } | null =>
+      map((answer): { parts: Part[]; extent: Extent; defaultView: Vec3 } | null =>
         answer?.outcome === 'ok' && answer.parts.length && answer.extent
-          ? { parts: answer.parts, extent: answer.extent }
+          ? { parts: answer.parts, extent: answer.extent, defaultView: answer.defaultView }
           : null,
       ),
     ),
