@@ -123,6 +123,7 @@ export interface StepCard {
   people: number;
   check: string | null;
   caution: string | null;
+  anchor: boolean;
   /** The parts it adds or works on, a row per part number. */
   uses: UseRow[];
   /** Where it sits: its phase, its place in it, and whether it opens the phase. */
@@ -190,6 +191,8 @@ export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[
       people: s.people ?? 1,
       check: s.check ?? null,
       caution: s.caution ?? null,
+      /** Fastens the build to the wall: badge and required tick (ST-10). */
+      anchor: !!s.anchor,
       // In letter order (A to Z, then AA), parts with no letter last.
       uses: [...groups.values()]
         .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: g.length }))

@@ -77,6 +77,10 @@ export class StepsPage {
   protected readonly garage = injectGarage();
   protected readonly finished = computed(() => this.at() >= this.steps().length);
   protected readonly step = computed(() => this.steps()[this.at()]);
+  protected readonly detail = this.source.detail;
+  protected readonly ticked = computed(() => this.done().has(this.step()?.number ?? -1));
+  /** An unticked anchoring step holds Next (ST-10); with the pick-up prompt open, Next only takes the offer. */
+  protected readonly gated = computed(() => this.resume() === null && !!this.step()?.anchor && !this.ticked());
   /** "Show finished" is on: the whole build, not the build up to this step. */
   protected readonly showAll = signal(false);
   protected readonly parts = computed(() => (this.finished() || this.showAll() ? (this.result()?.parts ?? []) : (this.step()?.still ?? [])));
@@ -155,13 +159,19 @@ export class StepsPage {
   protected next(): void {
     const prompt = this.resume();
     if (prompt !== null) return this.go(prompt);
+    if (this.gated()) return;
     const step = this.step();
-    const key = this.key();
-    if (step && key) {
-      this.done.update((d) => new Set(d).add(step.number));
-      updateStored(key, { done: [...this.done()] });
-    }
+    if (step) this.finish(step.number, true);
     this.go(this.at() + 1);
+  }
+
+  protected finish(n: number, done: boolean): void {
+    const next = new Set(this.done());
+    if (done) next.add(n);
+    else next.delete(n);
+    this.done.set(next);
+    const key = this.key();
+    if (key) updateStored(key, { done: [...next] });
   }
 
   /** "Start over" (req 3): after a confirm, forget this build's progress and begin at step 1. */
