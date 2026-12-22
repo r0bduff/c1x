@@ -71,7 +71,7 @@ This story is complete when configuring any valid power tool wall returns every 
 
 ## Assumptions
 - CR-36 turns a part about its length axis by a run and rise, and a turned part with no cuts passes the checker. If it can't, stop and ask.
-- CR-29 gives the cleats' 45 degree bevel and lets both cleats share CL-01; CR-30 gives cylinders and the hardware, context and reference roles; CR-32 gives the stud inputs, `STUDS_TOO_FEW`, the free wall warning and the wall-hung notice; CR-37 seeds `1x2` and every hardware code ST-02 names; EP-Cut-Optimizer ST-02 lays out the sheets.
+- CR-29 gives the cleats' 45 degree bevel and lets both cleats share CL-01; CR-30 gives cylinders and the hardware, context and reference roles; CR-32 gives the stud inputs, `STUDS_TOO_FEW`, the free wall warning and the wall-hung notice; CR-37 seeds `1x2` and every hardware code ST-02 names; EP-Cut-Optimizer ST-02 lays out the sheets, and CR-03 adds crosscut first: this plan asks for it and marks its two cleats as one piece, listing sheet pieces in the order C, A, B, F, D, E, G, H (PW-D45).
 - The bit cases' clear lid needs the shared see-through look; until the 0.6 cards give it, draw the lid in the plain body look and say so in the PR.
 
 ## Acceptance criteria
@@ -93,7 +93,7 @@ This story is complete when configuring any valid power tool wall returns every 
 16. **ST-01.AC16** Given each `ok` golden case, then the sheet layout's plywood sheet count equals `expected.sheets.count`; given PW-GC-01, then the shopping list has no reference group and its lines are the plywood, the 1x2 and the hardware codes in `expected.hardware`, each with a price and both store links; given PW-GC-10, then `WIDTH_EXCEEDED` is a warning with key `freeWall` and the build is valid.
 
 ## Questions
-None for this story. PW-D45 (how the sheet is broken down) changes only ST-02's steps 3 to 5.
+None for this story.
 
 ## Implementation notes
 (filled in by the build agent)
