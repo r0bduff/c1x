@@ -57,6 +57,7 @@ It is also the first real test of sheet stock (EP-Plan-Engine CR-23), the sheet 
 |---|---|---|---|---|
 | [ST-01](ST-01_Inputs-generator-and-golden-cases.md) | File cabinet workbench inputs, parts and golden cases | Back end | L | Backlog (golden cases recomputed at 23/32, 2026-12-16) |
 | [ST-02](ST-02_Build-steps.md) | File cabinet workbench build steps | Back end | M | Backlog (after ST-01) |
+| [CR-03](CR-03_Cabinets-last-stiffer-saw-shelf-laminate-cut-size.md) | Cabinets go in last, a stiffer saw shelf, the laminate's cut size | Back end | S | Draft: waits on Robert's saw shelf pick; Req 4 waits on an engine trim allowance |
 
 ## Questions for Robert
 Settled 2026-12-15 (FC-D25): Robert pointed to his Dec 14 pedestal size and left the rest to Claude. The 23/32 recompute and the 0.6.0 dev review's section D are answered in FC-D26 to FC-D37 (2026-12-16), each a Claude's call he can overturn at review. His notes on the 3D draft (2026-12-17 and 2026-12-18) are in FC-D38 to FC-D52: his own cabinets are the default, and the top, feet, toe kick and base height follow his bench. Nothing waits on him.
