@@ -223,7 +223,10 @@
           "sheet",
           "container",
           "reference-body",
-          "reference-accent"
+          "reference-accent",
+          "metal",
+          "wall",
+          "clear"
         ],
         "type": "string"
       },
@@ -390,7 +393,8 @@
       },
       "BuyKindDto": {
         "enum": [
-          "board"
+          "board",
+          "sheet"
         ],
         "type": "string"
       },
@@ -416,6 +420,13 @@
           "count": {
             "type": "integer",
             "format": "int32"
+          },
+          "width": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -805,6 +816,15 @@
               "$ref": "#/components/schemas/BuyLineDto"
             }
           },
+          "sheetLayout": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StockSheetsDto"
+            }
+          },
           "shopping": {
             "oneOf": [
               {
@@ -1032,6 +1052,20 @@
           "length": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "CutSheetDto": {
+        "required": [
+          "strips"
+        ],
+        "type": "object",
+        "properties": {
+          "strips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetStripDto"
+            }
           }
         }
       },
@@ -1680,6 +1714,7 @@
           "cuts",
           "appearance",
           "assemble",
+          "shape",
           "step",
           "group",
           "containerHints",
@@ -1752,8 +1787,14 @@
           "assemble": {
             "$ref": "#/components/schemas/AssembleStyle"
           },
+          "shape": {
+            "$ref": "#/components/schemas/PartShape"
+          },
           "step": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "group": {
@@ -1808,7 +1849,16 @@
       "PartRole": {
         "enum": [
           "cut",
-          "reference"
+          "reference",
+          "hardware",
+          "context"
+        ],
+        "type": "string"
+      },
+      "PartShape": {
+        "enum": [
+          "box",
+          "cylinder"
         ],
         "type": "string"
       },
@@ -2340,6 +2390,56 @@
           }
         }
       },
+      "SheetPartDto": {
+        "required": [
+          "partNumber",
+          "width",
+          "length",
+          "turned"
+        ],
+        "type": "object",
+        "properties": {
+          "partNumber": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "turned": {
+            "type": "boolean"
+          },
+          "letter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SheetStripDto": {
+        "required": [
+          "width",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetPartDto"
+            }
+          }
+        }
+      },
       "ShoppingDto": {
         "required": [
           "groups",
@@ -2528,6 +2628,39 @@
           "sheet"
         ],
         "type": "string"
+      },
+      "StockSheetsDto": {
+        "required": [
+          "stock",
+          "width",
+          "length",
+          "sheetCount",
+          "sheets"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "sheetCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CutSheetDto"
+            }
+          }
+        }
       },
       "StockSpecDto": {
         "required": [

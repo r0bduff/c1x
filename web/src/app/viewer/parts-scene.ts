@@ -4,11 +4,11 @@
  * stays out of the first download and only loads when a viewer is about to appear.
  */
 import * as THREE from 'three';
-import type { AssemblyStep, Extent, Part } from '../api/models';
-import { Dimension, FOV, cameraDistance, dimensionLines } from './framing';
+import type { AssemblyStep, Extent, Part, Vec3 } from '../api/models';
+import { Dimension, FOV, VIEW_SECONDS, cameraDistance, dimensionLines, ease } from './framing';
 import { ModelStage } from './model-stage';
 import { Look, createLook } from './part-shapes';
-import { ViewerLimit, ViewerMode, ViewerPreset } from './viewer-types';
+import { Move, ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
 
 // three.js needs numbers, not CSS variables. Each matches a brand token (web/src/styles/c1x-tokens.css).
 const COLORS = {
@@ -53,8 +53,14 @@ export interface PartsScene {
    * The parts to draw and the engine's extent of them: the camera and the dimension lines follow the extent.
    * The first build arrives part by part; a later one morphs from what is there, by part id (ST-07).
    */
-  setParts(parts: Part[], extent: Extent | null): void;
+  setParts(parts: Part[], extent: Extent | null, moves?: Move[]): void;
+  /** Opens or closes the parts on pivots and slides (CR-17). */
+  setOpen(open: boolean): void;
   setView(preset: ViewerPreset): void;
+  setDirection(direction: Vec3 | null, animate?: boolean): void;
+  setPose(pose: ViewerPose, animate?: boolean): void;
+  cameraDirection(): Vec3;
+  project(point: Vec3): { x: number; y: number };
   /** The size limits to draw as a box behind the model (ST-08); none (or only depth) clears it. */
   setLimits(limits: ViewerLimit[]): void;
   /** `still` mode: the finished build as a PNG data URL, drawn once at the 3D view. Call it before `dispose`. */
@@ -110,6 +116,7 @@ export function createPartsScene(
   labels: Record<Dimension, HTMLElement>,
   tap: TapTarget,
   limitLabels: Record<LimitAxis, HTMLElement>,
+  stepCamera: boolean,
 ): PartsScene {
   const still = mode === 'still';
   // A still lands its build in one frame, whatever the person's motion setting.
@@ -139,7 +146,7 @@ export function createPartsScene(
   // The orange dimension lines just outside the build, each with end ticks: three segments of two points and
   // four tick points, moved as the framing eases.
   let view: ViewerPreset = 'iso';
-  const shows = (d: Dimension) => (still || stage.watching ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
+  const shows = (d: Dimension) => (still || stage.watching || stage.moving || stage.explosion > 0 ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
   const lines = {} as Record<Dimension, DrawnLine>;
   for (const d of DIMENSIONS) {
     const points = new THREE.BufferAttribute(new Float32Array(18), 3);
@@ -197,13 +204,14 @@ export function createPartsScene(
   function placeLimits(): void {
     const f = stage.framing;
     for (const a of LIMIT_AXES) limitLabels[a].style.visibility = 'hidden'; // placeLimitLabels shows the ones in view
-    if (!f || limits.length === 0 || stage.watching) {
+    if (!f || limits.length === 0 || stage.watching || stage.explosion > 0) {
       if (box) box.group.visible = false; // no box is built for a plan with no limits
       return;
     }
     box ??= buildBox();
-    const left = f.centre.x - (shown.x ?? f.max.x - f.min.x) / 2;
-    const right = f.centre.x + (shown.x ?? f.max.x - f.min.x) / 2;
+    const middle = (f.min.x + f.max.x) / 2; // the closed build's middle: moving parts can shift the camera's centre
+    const left = middle - (shown.x ?? f.max.x - f.min.x) / 2;
+    const right = middle + (shown.x ?? f.max.x - f.min.x) / 2;
     const bottom = f.min.y;
     const top = shown.y ?? f.max.y;
     const z = f.min.z;
@@ -232,9 +240,9 @@ export function createPartsScene(
   }
   const limitAt: Record<LimitAxis, THREE.Vector3> = { x: new THREE.Vector3(), y: new THREE.Vector3() };
 
-  function setParts(list: Part[], extent: Extent | null): void {
+  function setParts(list: Part[], extent: Extent | null, moves?: Move[]): void {
     pulledId = null; // the stage's new parts start in place; the page closes its pop-up itself
-    stage.setParts(list, extent, performance.now());
+    stage.setParts(list, extent, performance.now(), moves);
     place();
   }
 
@@ -242,8 +250,8 @@ export function createPartsScene(
   // extent (finished outlines), not the parts' boxes: a braced part's box includes waste cut off its ends
   // (MV-D11). It eases to a new build's, so the camera centres and refits as the model changes (ST-07).
   function place(): void {
-    const f = stage.framing;
-    const drawn = f && dimensionLines(f);
+    const f = stage.cameraFraming;
+    const drawn = stage.framing && dimensionLines(stage.framing);
     for (const d of DIMENSIONS) {
       lines[d].object.visible = !!drawn && shows(d); // nothing to draw: no stand-in geometry (MV-D5)
       if (!drawn) continue;
@@ -257,10 +265,8 @@ export function createPartsScene(
     model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
     // Pull back far enough to keep the whole build in frame at any aspect ratio (narrow screens pull back).
     const dist = cameraDistance(f.radius, camera.aspect);
-    // The top view looks nearly straight down (a little forward, so the camera's up stays defined).
-    if (view === 'top') camera.position.set(0, f.centre.y + dist * 0.98, dist * 0.2);
-    else camera.position.set(0, f.centre.y + dist * 0.29, dist);
-    camera.lookAt(0, f.centre.y, 0);
+    camera.position.set(0, f.centre.y + dist * Math.sin(elevation), dist * Math.cos(elevation));
+    camera.rotation.x = -elevation;
   }
 
   function fit(): void {
@@ -278,7 +284,37 @@ export function createPartsScene(
   // Rotation: slow auto-spin, plus drag (both modes) and scroll (hero), eased toward the target.
   let angle = START_ANGLE;
   let extra = 0;
-  let touched = false;
+  let touched = stepCamera;
+  const startElevation = Math.atan(0.29);
+  let elevation = startElevation;
+  let cameraMove: { yaw: number; elevation: number; to: number; start: number } | undefined;
+
+  // The rig supplies the horizontal turn and the camera supplies the elevation.
+  function setDirection(direction: Vec3 | null, animate = false): void {
+    view = 'iso';
+    extra = 0;
+    const horizontal = direction ? Math.hypot(direction.x, direction.z) : 0;
+    const yaw = direction && (horizontal || direction.y) ? -Math.atan2(direction.x, direction.z) : START_ANGLE;
+    const pitch = direction && (horizontal || direction.y) ? Math.atan2(direction.y, horizontal) : startElevation;
+    if (animate && !reduced) {
+      const from = rig.rotation.y;
+      const delta = yaw - from;
+      angle = from + Math.atan2(Math.sin(delta), Math.cos(delta));
+      cameraMove = { yaw: from, elevation, to: pitch, start: performance.now() };
+    } else {
+      cameraMove = undefined;
+      angle = rig.rotation.y = yaw;
+      elevation = pitch;
+      place();
+    }
+  }
+  function cameraDirection(): Vec3 {
+    return {
+      x: -Math.sin(rig.rotation.y) * Math.cos(elevation),
+      y: Math.sin(elevation),
+      z: Math.cos(rig.rotation.y) * Math.cos(elevation),
+    };
+  }
   let lastScrollY: number | null = null;
   let dragging = false;
   let dragX = 0;
@@ -361,7 +397,7 @@ export function createPartsScene(
   };
   const onMove = (e: PointerEvent) => {
     if (!dragging) {
-      if (mode === 'drag' && e.pointerType === 'mouse' && !stage.watching) hover(pickAt(e));
+      if (mode === 'drag' && e.pointerType === 'mouse' && !stage.watching && stage.explosion === 0) hover(pickAt(e));
       return;
     }
     // Once it has gone past the slop it is a drag, even if it ends back where it began.
@@ -379,7 +415,7 @@ export function createPartsScene(
     onUp();
     const start = downAt;
     downAt = null;
-    if (mode !== 'drag' || !start || stage.watching || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
+    if (mode !== 'drag' || !start || stage.watching || stage.explosion > 0 || Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_SLOP) return;
     const hit = pickAt(e);
     const next = hit === pulledId ? null : hit; // the same one again puts it back
     if (next === pulledId) return; // nothing out, nothing hit
@@ -448,6 +484,12 @@ export function createPartsScene(
     if (!visible || document.hidden) return;
 
     stage.tick(now);
+    const move = cameraMove;
+    const k = move ? ease((now - move.start) / (1000 * VIEW_SECONDS)) : 1;
+    if (move) {
+      elevation = THREE.MathUtils.lerp(move.elevation, move.to, k);
+      if (k === 1) cameraMove = undefined;
+    }
     tellCaption();
     easeLimits();
     place();
@@ -459,7 +501,9 @@ export function createPartsScene(
     } else if (!reduced && !touched) angle += dt * AUTO_SPIN;
     // Reduced motion lands every move at once, like the scale below; the easing is per frame, so on a slow
     // (software) renderer it would keep the picture changing for seconds after the model is up.
-    rig.rotation.y = reduced ? target : rig.rotation.y + (target - rig.rotation.y) * 0.08;
+    rig.rotation.y = move
+      ? THREE.MathUtils.lerp(move.yaw, target, k)
+      : reduced ? target : rig.rotation.y + (target - rig.rotation.y) * 0.08;
     rig.position.x = reduced ? offsetX : rig.position.x + (offsetX - rig.position.x) * 0.1;
     const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
     rig.scale.setScalar(Math.max(scale, 0.001));
@@ -549,6 +593,9 @@ export function createPartsScene(
 
   return {
     setParts,
+    setOpen(open) {
+      stage.setOpen(open, performance.now());
+    },
     snapshot() {
       stage.tick(performance.now());
       place();
@@ -584,7 +631,20 @@ export function createPartsScene(
       return b && { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
     },
     setLimits,
+    setDirection,
+    cameraDirection,
+    project({ x, y, z }) {
+      camera.updateMatrixWorld();
+      model.localToWorld(edgeAt.set(x, y, z)).project(camera);
+      return { x: (edgeAt.x + 1) * 50, y: (1 - edgeAt.y) * 50 };
+    },
+    setPose(pose, animate) {
+      stage.setPose(pose, performance.now(), animate);
+      if (pose === 'exploded') hover(null);
+    },
     setView(preset) {
+      cameraMove = undefined;
+      elevation = preset === 'top' ? Math.atan2(0.98, 0.2) : startElevation;
       touched = true;
       extra = 0;
       angle = PRESETS[preset];

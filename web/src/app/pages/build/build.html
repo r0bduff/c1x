@@ -46,11 +46,29 @@
           <app-parts-viewer
             [parts]="r.parts"
             [extent]="r.extent"
+            [direction]="r.defaultView"
+            [pivots]="r.pivots"
+            [slides]="r.slides"
             mode="drag"
             label="3D model of the finished build. Drag to turn it."
           />
           <span class="type-label frame-hint">Drag to turn</span>
         </div>
+        @if (viewer(); as v) {
+          @if (v.canOpen()) {
+            <button type="button" class="btn btn-compact btn-outline pose-control noprint" (click)="v.toggleOpen()">{{ v.opened() ? 'Close' : 'Open' }}</button>
+          }
+          @if (v.canExplode()) {
+            <button
+              type="button"
+              class="btn btn-compact pose-control noprint"
+              [class.btn-outline]="!v.exploded()"
+              [class.btn-black]="v.exploded()"
+              [attr.aria-pressed]="v.exploded()"
+              (click)="v.togglePose()"
+            >{{ v.exploded() ? 'Assembled' : 'Exploded' }}</button>
+          }
+        }
         @if (viewer()?.cannotDraw()) {
           <p class="no-gl">Every number on this page is still right.</p>
         }
@@ -252,6 +270,7 @@
                       <div class="still-frame">
                         <app-parts-viewer
                           [parts]="s.still"
+                          [direction]="s.view ?? r.defaultView"
                           [extent]="r.extent"
                           mode="still"
                           [eager]="true"
@@ -300,7 +319,7 @@
         <h2 id="finish-h" class="display display-md">Finish line</h2>
         <figure class="finish-still">
           <div class="finish-frame">
-            <app-parts-viewer [parts]="r.parts" [extent]="r.extent" mode="still" [eager]="true" label="Your finished build in 3D." />
+            <app-parts-viewer [parts]="r.parts" [extent]="r.extent" [direction]="r.defaultView" mode="still" [eager]="true" label="Your finished build in 3D." />
           </div>
         </figure>
         <app-draft-section [live]="null" [sample]="finishSample">

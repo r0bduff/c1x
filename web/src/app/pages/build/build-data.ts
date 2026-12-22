@@ -1,5 +1,5 @@
 // What the build page draws, worked out from the configure response (EP-Builds-and-Guide/ST-01). Nothing here names a plan.
-import type { AssemblyStep, ConfigureResponse, Part } from '../../api/models';
+import type { AssemblyStep, ConfigureResponse, Part, Vec3 } from '../../api/models';
 import { CONTACTS } from '../fine-print/fine-print';
 import { commonName } from '../plan/plan-top';
 
@@ -79,21 +79,27 @@ export function cutRows(result: ConfigureResponse | null): CutRow[] {
     .sort((a, b) => a.letter.length - b.letter.length || a.letter.localeCompare(b.letter));
 }
 
-/** "Do you have everything?": the boards to buy, then the hardware. The shopping list's `use` words are the detail when it has them. */
+/**
+ * "Do you have everything?": the boards and sheets to buy, then the hardware. The shopping list's `use` words are the
+ * detail when it has them, and a sheet goes by its shopping name, which says its size ("3/4 plywood 4x8 ft sheet").
+ */
 export function buyRows(result: ConfigureResponse | null): BuyRow[] {
   if (!result) return [];
-  const use = new Map((result.shopping?.groups ?? []).flatMap((g) => g.lines.map((l) => [l.id, l.use ?? ''] as const)));
+  const lines = new Map((result.shopping?.groups ?? []).flatMap((g) => g.lines.map((l) => [l.id, l] as const)));
   return [
-    ...result.buyList.map((b) => ({
-      id: `board:${b.stock}:${b.length}`,
-      item: `${stockName(b.stock)} × ${feet(b.length)}`,
-      detail: use.get(b.stock) ?? '',
-      qty: `× ${b.count}`,
-    })),
+    ...result.buyList.map((b) => {
+      const line = lines.get(`${b.stock}@${b.length}`); // the server's id for a stock at a length
+      return {
+        id: `board:${b.stock}:${b.length}`,
+        item: (b.kind === 'sheet' && line?.item) || `${stockName(b.stock)} × ${feet(b.length)}`,
+        detail: line?.use ?? '',
+        qty: `× ${b.count}`,
+      };
+    }),
     ...result.hardware.map((h) => ({
       id: `hardware:${h.code}`,
       item: h.name,
-      detail: h.note ?? use.get(h.code) ?? '',
+      detail: h.note ?? lines.get(h.code)?.use ?? '',
       qty: `× ${h.quantity}${h.unit === 'ft' ? ' ft' : ''}`,
     })),
   ];
@@ -135,6 +141,7 @@ export interface StepCard {
   first: boolean;
   /** What its still draws: the build so far, the step's own parts in the orange look. */
   still: Part[];
+  view: Vec3 | null;
 }
 
 export interface PhaseChip {
@@ -161,7 +168,7 @@ function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
 function stillAt(step: AssemblyStep, parts: Part[]): Part[] {
   const mine = new Set(stepParts(step, parts).map((p) => p.id));
   return parts
-    .filter((p) => mine.has(p.id) || (p.step > 0 && p.step < step.number))
+    .filter((p) => mine.has(p.id) || p.step === null || (p.step > 0 && p.step < step.number))
     .map((p) => (mine.has(p.id) && p.appearance !== 'container' ? { ...p, appearance: 'reference-accent' as const } : p));
 }
 
@@ -194,8 +201,9 @@ export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[
       /** Fastens the build to the wall: badge and required tick (ST-10). */
       anchor: !!s.anchor,
       // In letter order (A to Z, then AA), parts with no letter last.
+      // A group of parts (a hinge's two leaves) is one item, as the server counts it (CR-30).
       uses: [...groups.values()]
-        .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: g.length }))
+        .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: new Set(g.map((p) => p.group ?? p.id)).size }))
         .sort((a, b) => (a.letter ? 0 : 1) - (b.letter ? 0 : 1) || (a.letter?.length ?? 0) - (b.letter?.length ?? 0) || (a.letter ?? '').localeCompare(b.letter ?? '')),
       phaseId: phase.id,
       phaseLabel: phase.label,
@@ -204,6 +212,7 @@ export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[
       of: phase.count,
       first: place === 1,
       still: stillAt(s, parts),
+      view: s.view ?? null,
     };
   });
   return { phases, steps: cards };
