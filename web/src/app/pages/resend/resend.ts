@@ -1,21 +1,27 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { PlansApi } from '../../api/plans-api';
 
-/**
- * Resend my unlock link (EP-Site-Shell/CR-14): a draft page (SS-D18, route guarded by `draftRoute`). Pressing the
- * button only shows the confirmation; nothing is sent. The 0.7.0 resend card posts the address and removes the flag.
- */
 @Component({
   selector: 'app-resend',
   imports: [RouterLink],
   templateUrl: './resend.html',
-  styleUrl: './resend.css',
+  styleUrl: '../recovery.css',
 })
 export class Resend {
-  protected readonly sent = signal(false);
+  private readonly api = inject(PlansApi);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly state = signal<'ask' | 'sending' | 'done' | 'error'>('ask');
 
-  protected send(event: Event): void {
-    event.preventDefault(); // the form's own validation has already run
-    this.sent.set(true);
+  protected send(event: Event, email: string): void {
+    event.preventDefault();
+    if (this.state() === 'sending' || this.state() === 'done') return;
+
+    this.state.set('sending');
+    this.api.plansBack(email).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.state.set('done'),
+      error: (error) => this.state.set(error.status === 0 ? 'error' : 'done'),
+    });
   }
 }

@@ -102,7 +102,7 @@ describe('SiteFooter', () => {
 
   it('ST05_AC3 Site, Help and Legal go where the story says', async () => {
     const el = await render([]);
-    expect(items(column(el, 'Site'))).toEqual([['Home', '/'], ['About', '/about']]);
+    expect(items(column(el, 'Site'))).toEqual([['Home', '/'], ['About', '/about'], ['Get my plans back', '/resend']]);
     expect(items(column(el, 'Help'))).toEqual([
       ['Support', '/support'],
       ['support@cutonce.build', 'mailto:support@cutonce.build'],
@@ -119,10 +119,9 @@ describe('SiteFooter', () => {
     expect(items(column(el, 'Legal')).map(([, href]) => href)).toEqual(['/legal#safety', '/legal#terms', '/privacy']);
   });
 
-  it('CR14_AC5 UAT adds Resend my unlock link and Corrections to the Legal column', async () => {
+  it('CR14_AC5 UAT adds Corrections to the Legal column', async () => {
     const el = await render([], { environment: 'UAT', version: '0.5.0-rc.1' });
     expect(items(column(el, 'Legal')).slice(3)).toEqual([
-      ['Resend my unlock link', '/resend'],
       ['Corrections', '/corrections'],
     ]);
   });

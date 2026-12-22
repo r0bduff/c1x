@@ -210,7 +210,7 @@ test('ST03_AC5 the buy panel shows current and full prices and the plan facts', 
   await expect(page.locator('.price-notes li')).toHaveText(paidDetail.priceNotes);
   await expect(page.locator('.caution li')).toHaveText(paidDetail.caution.items);
   await expect(page.locator('.includes li')).toContainText('build steps');
-  const resend = page.getByRole('link', { name: 'Get my plans back' });
+  const resend = page.locator('.buy').getByRole('link', { name: 'Get my plans back' });
   await expect(resend).toHaveAttribute('href', '/resend');
   await expect(page.locator('.buy [aria-label="Sample data"], .caution [aria-label="Sample data"], .includes [aria-label="Sample data"]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);

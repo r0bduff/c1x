@@ -22,10 +22,19 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/privacy/privacy').then((m) => m.Privacy),
   },
   {
-    path: 'resend', // a draft page (CR-14, SS-D18): 404 in production until the resend card wires it
-    title: 'Resend my unlock link · Cut Once',
-    canMatch: [draftRoute],
+    path: 'resend',
+    title: 'Get my plans back · Cut Once',
     loadComponent: () => import('./pages/resend/resend').then((m) => m.Resend),
+  },
+  {
+    path: 'unlock/:token',
+    title: 'Confirm your email · Cut Once',
+    loadComponent: () => import('./pages/unlock/unlock').then((m) => m.Unlock),
+  },
+  {
+    path: 'unlock',
+    title: 'Confirm your email · Cut Once',
+    loadComponent: () => import('./pages/unlock/unlock').then((m) => m.Unlock),
   },
   {
     path: 'corrections', // a draft page (CR-14, SS-D18): 404 in production until the corrections list exists

@@ -79,6 +79,7 @@ export const test = base.extend<{ noErrors: void }>({
         }
         if (url.pathname.startsWith('/api/')) {
           const call = `${route.request().method()} ${url.pathname}`;
+          if (call === 'GET /api/v1/me') return route.fulfill({ json: { plans: [], builds: [] } });
           if (api[call]) return route.fulfill({ path: join(recorded, api[call]) });
           if (call === 'POST /api/v1/plans/tote-wall/configure') {
             const body = route.request().postDataJSON();
