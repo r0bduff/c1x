@@ -248,6 +248,78 @@ describe('StepsPage', () => {
     });
   });
 
+  describe('ST-10 wall-hung plans', () => {
+    const wallHung = { ...detail, wallHung: true, wallHungNotice: 'The notice, as the server sends it.' } as PlanDetail;
+    const anchored = { ...build, steps: build.steps.map((s) => ({ ...s, anchor: s.number === 7 })) };
+    const at = cards.findIndex((c) => c.number === 7);
+    const next = () => el.querySelector<HTMLButtonElement>('.nav .btn-orange')!;
+    const box = () => el.querySelector<HTMLInputElement>('.anchor-tick input')!;
+    const finished = () => JSON.parse(localStorage.getItem(progressKey(anchored, {}))!).done as number[];
+
+    async function openWallHung() {
+      harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/tote-wall/build/steps');
+      el = harness.routeNativeElement!;
+      http.expectOne('/api/v1/plans').flush(plans);
+      http.expectOne('/api/v1/plans/tote-wall').flush(wallHung);
+      http.expectOne('/api/v1/plans/tote-wall/configure').flush(anchored);
+      harness.detectChanges();
+    }
+    async function openAtAnchor() {
+      await openWallHung();
+      for (let i = 0; i < at; i++) click('Next');
+    }
+
+    it('ST10_AC1 ST10_AC4 the anchoring step shows the badge, and the notice word for word under its tick box', async () => {
+      await openAtAnchor();
+      expect(clean(el.querySelector('.anchor-badge')!)).toBe('Into the studs');
+      expect(clean(el.querySelector('.anchor-tick + .wall-notice')!)).toBe(wallHung.wallHungNotice);
+    });
+
+    it('ST10_AC2 Next, the arrow key and a swipe stay put until the box is ticked; Back still moves', async () => {
+      await openAtAnchor();
+      expect(next().getAttribute('aria-disabled')).toBe('true');
+      expect(clean(el.querySelector(`#${next().getAttribute('aria-describedby')}`)!)).toContain("I checked it's in the studs");
+      next().click();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      const card = el.querySelector('.card')!;
+      card.dispatchEvent(new PointerEvent('pointerdown', { clientX: 300, clientY: 400 }));
+      card.dispatchEvent(new PointerEvent('pointerup', { clientX: 100, clientY: 400 }));
+      harness.detectChanges();
+      expect(title()).toBe(cards[at].title);
+
+      box().click();
+      harness.detectChanges();
+      expect(next().getAttribute('aria-disabled')).toBe('false');
+      expect(finished()).toContain(7);
+      box().click(); // unticked again: not finished, held again
+      harness.detectChanges();
+      expect(finished()).not.toContain(7);
+      expect(next().getAttribute('aria-disabled')).toBe('true');
+      click('Back');
+      expect(title()).toBe(cards[at - 1].title);
+      click('Next');
+      box().click();
+      harness.detectChanges();
+      click('Next');
+      expect(title()).toBe(cards[at + 1].title);
+    });
+
+    it('ST10_AC3 with steps 1 to 6, 8 and 9 finished and anchoring step 7 not ticked, it offers "Pick up at step 7?"', async () => {
+      localStorage.setItem(progressKey(anchored, {}), JSON.stringify({ have: [], done: [1, 2, 3, 4, 5, 6, 8, 9] }));
+      await openWallHung();
+      expect(clean(el.querySelector('.resume-q')!)).toBe('Pick up at step 7?');
+    });
+
+    it('ST10_AC5 the tote wall has no badge, gate or notice', async () => {
+      await open();
+      for (let i = 0; i < cards.length; i++) {
+        expect(el.querySelector('.anchor-badge, .anchor-tick, .wall-notice, [aria-disabled="true"].btn-orange')).toBeNull();
+        click(i === cards.length - 1 ? 'Finish' : 'Next');
+      }
+    });
+  });
+
   it('ST03 without the Screen Wake Lock API nothing shows and nothing breaks', async () => {
     await open();
     expect(el.querySelector('.player')).not.toBeNull();

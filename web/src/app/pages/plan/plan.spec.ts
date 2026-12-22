@@ -1108,6 +1108,18 @@ describe('PlanPage', () => {
     });
   });
 
+  it('ST10_AC4 a wall-hung plan shows its notice word for word under the settings', async () => {
+    await open('/tote-wall');
+    answer('tote-wall', { ...detail, wallHung: true, wallHungNotice: 'The notice, as the server sends it.' } as PlanDetail);
+    expect(clean(el.querySelector('app-plan-settings ~ .wall-notice')!)).toBe('The notice, as the server sends it.');
+  });
+
+  it('ST10_AC5 the tote wall shows no wall notice', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+    expect(el.querySelector('.wall-notice')).toBeNull();
+  });
+
   describe('CR-13 tools, ready to build, finishing, questions, more plans, share and the PDF box', () => {
     const headings = () => [...el.querySelectorAll('main h2')].map(clean);
     const tag = (section: string) => el.querySelector(`${section} [role="note"]`);

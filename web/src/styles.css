@@ -1,6 +1,30 @@
 /* Global styles: every component sees these. Brand tokens load first so everything else can use var(--orange) etc. */
 @import './styles/c1x-tokens.css';
 
+/* Wall-hung plans (EP-Builds-and-Guide/ST-10): the anchoring step's badge and the server's notice. */
+.anchor-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--orange);
+  border-radius: var(--radius-pill);
+  background: var(--orange);
+  color: black;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wall-notice {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-left: 4px solid var(--orange);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+}
+
 /* The UAT build banner's one-line height (EP-Release-Pipeline/ST-04), until the banner measures
    itself: 8 + 20 + 8 px text box + 3 px rule. Without a banner the header offset stays 0. */
 :root:has(app-env-banner) {
