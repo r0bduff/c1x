@@ -4,6 +4,8 @@ namespace Plans.Core.Engine;
 public enum PlanIncludeCount
 {
     Steps,
+
+    /// <summary>The parts you cut; totes, tools and other reference parts don't count.</summary>
     Parts,
 }
 

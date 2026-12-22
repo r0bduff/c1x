@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
+using Plans.Core.Results;
 
 namespace Plans.Api.Contracts;
 
@@ -97,7 +98,7 @@ public sealed record PlanDetailDto(
         return [.. identity.Includes.Select(item => new PlanIncludeDto(item.Count switch
         {
             PlanIncludeCount.Steps => build!.Steps.Count.ToString(CultureInfo.InvariantCulture),
-            PlanIncludeCount.Parts => build!.Parts.Count.ToString(CultureInfo.InvariantCulture),
+            PlanIncludeCount.Parts => build!.Parts.Count(part => part.Role == PartRole.Cut).ToString(CultureInfo.InvariantCulture),
             null => item.Figure!,
             _ => throw new InvalidOperationException($"{identity}: Includes has an unknown count."),
         }, item.Text))];

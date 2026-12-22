@@ -184,6 +184,10 @@ public sealed class PlanCatalog : IPlanCatalog
             || caution.Items is not { Count: >= 1 and <= PlanCaution.MaxItems }
             || caution.Items.Any(string.IsNullOrWhiteSpace)))
             yield return $"Caution needs a title and 1 to {PlanCaution.MaxItems} nonempty items.";
+
+        if (identity.Includes.Any(item => string.IsNullOrWhiteSpace(item.Text)
+            || (item.Count is null && string.IsNullOrWhiteSpace(item.Figure))))
+            yield return "Includes needs a figure and a text in every entry.";
     }
 
     /// <summary>CR-17 Req 2: announced plans are teasers: the same identity checks, always coming, never sharing an id.</summary>

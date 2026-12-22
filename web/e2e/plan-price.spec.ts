@@ -60,6 +60,6 @@ test('CR33_AC1 the build guide and finished step show the price charged now', as
   for (let i = 1; i < build.steps.length; i++) await page.keyboard.press('ArrowRight');
   await expect(next).toContainText('Finish');
   await next.click();
-  await expect(page.locator('.next li')).toContainText('$7.50');
+  await expect(page.locator('.next li > span')).toContainText(`${paid.name}, $7.50.`); // one run of text, not two lines
   await page.locator('.next').screenshot({ path: `test-results/shots/${info.project.name}-cr33-steps.png` });
 });

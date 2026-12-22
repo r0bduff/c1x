@@ -17,7 +17,7 @@ public class PlanPricingApiTests
         return new()
         {
             ShowUnreleased = true,
-            Plans = [new TestWallHungPlan { Identity = plan.Identity with
+            Plans = [new TestWallHungPlan { ShowsADrill = true, Identity = plan.Identity with
             {
                 Access = PlanAccess.Paid,
                 PriceCents = price,
@@ -103,7 +103,8 @@ public class PlanPricingApiTests
 
         var items = detail.Items("includes").ToDictionary(item => item.Str("text"), item => item.Str("figure"));
         Assert.Equal(configured.Items("steps").Length.ToString(CultureInfo.InvariantCulture), items["steps"]);
-        Assert.Equal(configured.Items("parts").Length.ToString(CultureInfo.InvariantCulture), items["parts"]);
+        Assert.Equal(4, configured.Items("parts").Length); // the backer and the drill's three boxes
+        Assert.Equal("1", items["parts"]); // only the backer is cut
         Assert.Equal("PDF", items["printable plan"]);
 
         var caution = detail.GetProperty("caution");

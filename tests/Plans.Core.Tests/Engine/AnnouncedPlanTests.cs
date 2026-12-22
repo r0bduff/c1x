@@ -187,6 +187,16 @@ public class AnnouncedPlanTests
         Assert.Contains("wall-rack@1: Caution needs a title and 1 to 5 nonempty items.", message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("", "steps")]
+    [InlineData("21", " ")]
+    public void CR33_Req6_ABlankIncludesEntryFailsStartupNamingThePlan(string figure, string text)
+    {
+        var message = Startup([Live("shelf", 1, identity => identity with { Includes = [new(figure, text)] })]);
+
+        Assert.Contains("shelf@1: Includes needs a figure and a text in every entry.", message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void CR24_AC4_AnAreaOrSkillOutsideTheListsFailsStartup()
     {
