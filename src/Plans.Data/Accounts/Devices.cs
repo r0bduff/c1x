@@ -20,9 +20,8 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
     /// <summary>A new device, joined to <paramref name="personId"/> when given; returns its key.</summary>
     public async Task<string> IssueAsync(long? personId = null)
     {
-        var key = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(KeyBytes));
         await using var db = await contexts.CreateDbContextAsync();
-        db.Devices.Add(new Device { KeyHash = Hash(key), PersonId = personId });
+        var key = Add(db, personId);
         await db.SaveChangesAsync();
         return key;
     }
@@ -34,9 +33,8 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
         if (key is null || key.Length != KeyLength)
             return null;
 
-        var hash = Hash(key);
         await using var db = await contexts.CreateDbContextAsync();
-        var device = await db.Devices.SingleOrDefaultAsync(d => d.KeyHash == hash);
+        var device = await FindAsync(db, key);
         var now = DateTimeOffset.UtcNow;
         if (device is not null && now - device.LastSeenAt >= TimeSpan.FromHours(1))
         {
@@ -50,7 +48,12 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
     /// <summary>The unrefunded purchases of this device's person, newest first.</summary>
     public async Task<IReadOnlyList<Purchase>> PurchasesAsync(string? key)
     {
-        if (await ResolveAsync(key) is not { PersonId: { } personId })
+        return await PurchasesForAsync(await ResolveAsync(key));
+    }
+
+    public async Task<IReadOnlyList<Purchase>> PurchasesForAsync(Device? device)
+    {
+        if (device?.PersonId is not { } personId)
             return [];
 
         await using var db = await contexts.CreateDbContextAsync();
@@ -63,6 +66,32 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
     /// <summary>Whether this device owns the plan, any version (PA-D2), by a purchase that isn't refunded (PA-D18).</summary>
     public async Task<bool> OwnsAsync(string? key, string planId) =>
         (await PurchasesAsync(key)).Any(p => p.PlanId == planId);
+
+    public async Task<IReadOnlyList<SavedBuild>> BuildsForAsync(Device? device, string[] accessiblePlans)
+    {
+        if (device is null || accessiblePlans.Length == 0)
+            return [];
+
+        await using var db = await contexts.CreateDbContextAsync();
+        return await db.Builds.AsNoTracking()
+            .Where(b => (b.DeviceId == device.Id || b.PersonId == device.PersonId) && accessiblePlans.Contains(b.PlanId))
+            .OrderByDescending(b => b.UpdatedAt).ThenByDescending(b => b.Id).Take(20).ToListAsync();
+    }
+
+    internal static string Add(PlansDbContext db, long? personId)
+    {
+        var key = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(KeyBytes));
+        db.Devices.Add(new Device { KeyHash = Hash(key), PersonId = personId });
+        return key;
+    }
+
+    internal static Task<Device?> FindAsync(PlansDbContext db, string? key)
+    {
+        if (key is null || key.Length != KeyLength)
+            return Task.FromResult<Device?>(null);
+        var hash = Hash(key);
+        return db.Devices.SingleOrDefaultAsync(d => d.KeyHash == hash);
+    }
 
     private static byte[] Hash(string key) => SHA256.HashData(Encoding.UTF8.GetBytes(key));
 }

@@ -26,6 +26,7 @@ public sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) : D
     public DbSet<Purchase> Purchases => Set<Purchase>();
 
     public DbSet<Link> Links => Set<Link>();
+    public DbSet<SavedBuild> Builds => Set<SavedBuild>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlansDbContext).Assembly);

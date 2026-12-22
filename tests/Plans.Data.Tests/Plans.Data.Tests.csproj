@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="..\Plans.Api.Tests\Infrastructure\TestSmtpServer.cs" Link="Infrastructure\TestSmtpServer.cs" />
   </ItemGroup>
 
   <!-- Data is what's under test; Api is referenced so AC1 can start the real app (Program.cs).

@@ -74,6 +74,10 @@ namespace Plans.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("BuildId")
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("build_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -101,6 +105,13 @@ namespace Plans.Data.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("token_hash");
 
+                    b.PrimitiveCollection<DateTimeOffset[]>("WrongAttemptTimes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone[]")
+                        .HasColumnName("wrong_attempt_times")
+                        .HasDefaultValueSql("'{}'::timestamptz[]");
+
                     b.Property<int>("WrongTries")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -109,6 +120,9 @@ namespace Plans.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_links");
+
+                    b.HasIndex("BuildId")
+                        .HasDatabaseName("ix_links_build_id");
 
                     b.HasIndex("PersonId")
                         .HasDatabaseName("ix_links_person_id");
@@ -220,6 +234,70 @@ namespace Plans.Data.Migrations
                         .HasDatabaseName("ix_purchases_stripe_session_id");
 
                     b.ToTable("purchases", (string)null);
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.SavedBuild", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long?>("DeviceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("device_id");
+
+                    b.Property<long>("PersonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("person_id");
+
+                    b.Property<string>("PlanId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("plan_id");
+
+                    b.Property<string>("Progress")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("progress");
+
+                    b.Property<string>("Query")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("query");
+
+                    b.Property<byte[]>("QueryHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("query_hash");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_builds");
+
+                    b.HasIndex("DeviceId")
+                        .HasDatabaseName("ix_builds_device_id");
+
+                    b.HasIndex("PersonId", "PlanId", "QueryHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_builds_person_plan_query_hash");
+
+                    b.ToTable("builds", (string)null);
                 });
 
             modelBuilder.Entity("Plans.Data.Reference.HardwareProduct", b =>
@@ -1164,6 +1242,12 @@ namespace Plans.Data.Migrations
 
             modelBuilder.Entity("Plans.Data.Accounts.Link", b =>
                 {
+                    b.HasOne("Plans.Data.Accounts.SavedBuild", null)
+                        .WithMany()
+                        .HasForeignKey("BuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_links_builds");
+
                     b.HasOne("Plans.Data.Accounts.Person", null)
                         .WithMany()
                         .HasForeignKey("PersonId")
@@ -1185,6 +1269,22 @@ namespace Plans.Data.Migrations
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_purchases_people");
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.SavedBuild", b =>
+                {
+                    b.HasOne("Plans.Data.Accounts.Device", null)
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_builds_devices");
+
+                    b.HasOne("Plans.Data.Accounts.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_builds_people");
                 });
 
             modelBuilder.Entity("Plans.Data.Reference.LumberStockLength", b =>
