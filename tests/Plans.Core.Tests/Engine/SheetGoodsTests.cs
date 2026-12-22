@@ -10,10 +10,10 @@ namespace Plans.Core.Tests.Engine;
 public class SheetGoodsTests
 {
     /// <summary>3/4 plywood as seeded: real thickness 23/32, one 48 × 96 in sheet.</summary>
-    internal static readonly StockSpec Plywood = new()
+    public static readonly StockSpec Plywood = new()
     {
         Id = TestSheetPlan.Stock, DisplayName = "3/4 plywood", ActualThickness = 0.71875m, ActualWidth = 48m,
-        Treated = false, Kind = StockKind.Sheet, LengthsAvailable = [96m],
+        Treated = false, Kind = StockKind.Sheet, LengthsAvailable = [96m], Offers = InMemoryReferenceDataProvider.PricedAt(96m),
     };
 
     private static ConfigureResult Configure(TestSheetPlan plan, string length, string width, StockSpec? sheet = null) =>
@@ -22,6 +22,16 @@ public class SheetGoodsTests
 
     private static IReadOnlyList<ResultProblem> Problems(ConfigureResult configured) =>
         PlanResultChecker.Check(configured.Result!, configured.Reference);
+
+    // Generated without the engine, which refuses to lay out a part that fits no sheet (ST-02) before a check could name it.
+    private static IReadOnlyList<ResultProblem> GeneratedProblems(string length, string width, StockSpec sheet)
+    {
+        var plan = new TestSheetPlan();
+        var reference = new ReferenceValues([], [KeyValuePair.Create(sheet.Id, sheet)]);
+        var raw = new RawInputs { Values = new Dictionary<string, string> { ["length"] = length, ["width"] = width } };
+        var (inputs, _) = InputNormalizer.Normalize(plan.Schema, raw, CatalogOptions.Empty);
+        return PlanResultChecker.Check(plan.Generate(inputs, reference), reference);
+    }
 
     [Fact]
     public void CR23_AC2_APartCutFromPlywoodConfiguresWithThatStock()
@@ -50,7 +60,7 @@ public class SheetGoodsTests
     {
         var halfSheet = Plywood with { LengthsAvailable = [24m] };   // 48 wide by 24 long
 
-        Assert.Equal(fits, Problems(Configure(new TestSheetPlan(), length, width, halfSheet)).Count == 0);
+        Assert.Equal(fits, GeneratedProblems(length, width, halfSheet).Count == 0);
     }
 
     [Theory]
@@ -59,7 +69,7 @@ public class SheetGoodsTests
     [InlineData("100", "10")]  // longer than the sheet
     public void CR23_AC3_APartTooBigForItsSheetFailsTheCheckNamingThePart(string length, string width)
     {
-        var problem = Assert.Single(Problems(Configure(new TestSheetPlan(), length, width)));
+        var problem = Assert.Single(GeneratedProblems(length, width, Plywood));
 
         Assert.Equal(CheckRule.SheetFit, problem.Rule);
         Assert.Contains("'panel'", problem.Message);

@@ -8,7 +8,8 @@
 import * as THREE from 'three';
 import type { AssemblyStep, Extent, Part } from '../api/models';
 import { FLIGHT_SECONDS, LEAD_SECONDS, Placement, TAIL_SECONDS, WatchStep, pileFor, watchSteps } from './build-watch';
-import { Framing, blend, frameOf } from './framing';
+import { Framing, VIEW_SECONDS, blend, ease, frameOf } from './framing';
+import type { ViewerPose } from './viewer-types';
 import { Look, Motion, buildPart, motionFor } from './part-shapes';
 
 const PART_SECONDS = 0.55; // one part's arrival
@@ -20,8 +21,6 @@ const HOVER_GLOW = 0xf47a3c; // --orange
 const STEP_GLOW = 0.4; // how strongly the parts of the current step glow while a build plays (CR-16)
 const LIFT: Record<Motion, number> = { grow: 4, drop: 14, 'slide-in': 3 }; // inches a part rises on its way into place
 const APPROACH = 20; // inches a sliding part comes in from the front
-
-const ease = (k: number) => 1 - Math.pow(1 - Math.min(Math.max(k, 0), 1), 3);
 
 interface OnStage {
   id: string;
@@ -100,6 +99,27 @@ export class ModelStage {
     glows: Map<THREE.Material, THREE.MeshStandardMaterial>;
   };
   private extent: Extent | null = null;
+  private explodedFrame?: Framing;
+  private pose: ViewerPose = 'assembled';
+  private poseMove?: { from: number; begin: number };
+  explosion = 0;
+
+  get cameraFraming(): Framing | undefined {
+    return this.framing && this.explodedFrame && this.explosion > 0
+      ? blend(this.framing, this.explodedFrame, this.explosion)
+      : this.framing;
+  }
+
+  setPose(pose: ViewerPose, now: number, animate = true): void {
+    if (pose === this.pose && animate) return;
+    this.pose = pose;
+    if (!animate || this.reduced || this.parts.length === 0) {
+      this.poseMove = undefined;
+      this.explosion = pose === 'exploded' ? 1 : 0;
+    } else {
+      this.poseMove = { from: this.explosion, begin: now / 1000 };
+    }
+  }
   /** The caption for the step playing: empty before the first step and after play. */
   caption = '';
 
@@ -157,6 +177,8 @@ export class ModelStage {
           centre: before.holder.position.clone().add(was.offset.clone().multiply(before.holder.scale)),
           size: was.size.clone().multiply(before.holder.scale),
         };
+        const offset = before.part.explode;
+        if (offset) stage.from.centre.addScaledVector(new THREE.Vector3(offset.x, offset.y, offset.z), -this.explosion);
         holder.scale.copy(stage.from.size).divide(rest.size);
         holder.position.copy(stage.from.centre).sub(rest.offset.clone().multiply(holder.scale));
       } else {
@@ -174,6 +196,17 @@ export class ModelStage {
     this.parts = next;
     this.prune();
 
+    this.explodedFrame = undefined;
+    if (list.some((p) => p.explode != null)) {
+      const boxes = new THREE.Box3();
+      for (const { min, size, explode } of list) {
+        const corner = new THREE.Vector3(min.x, min.y, min.z);
+        if (explode) corner.add(new THREE.Vector3(explode.x, explode.y, explode.z));
+        boxes.expandByPoint(corner);
+        boxes.expandByPoint(corner.add(new THREE.Vector3(size.x, size.y, size.z)));
+      }
+      this.explodedFrame = frameOf({ ...extent, min: boxes.min, size: boxes.getSize(new THREE.Vector3()) });
+    }
     const target = frameOf(extent);
     if (first || !this.framing) {
       this.framing = target;
@@ -186,6 +219,22 @@ export class ModelStage {
 
   /** Call once a frame, before drawing. */
   tick(now: number): void {
+    const target = this.pose === 'exploded' ? 1 : 0;
+    if (this.poseMove) {
+      const k = ease((now / 1000 - this.poseMove.begin) / VIEW_SECONDS);
+      this.explosion = THREE.MathUtils.lerp(this.poseMove.from, target, k);
+      if (k === 1) this.poseMove = undefined;
+    }
+    this.placeParts(now);
+    for (const { part, holder } of this.parts) {
+      if (!part.explode || this.explosion === 0) continue;
+      holder.position.x += part.explode.x * this.explosion;
+      holder.position.y += part.explode.y * this.explosion;
+      holder.position.z += part.explode.z * this.explosion;
+    }
+  }
+
+  private placeParts(now: number): void {
     const t = now / 1000;
     for (const p of this.parts) {
       const h = p.holder;
@@ -213,7 +262,8 @@ export class ModelStage {
       }
       const k = this.reduced ? 1 : ease((t - p.begin) / PART_SECONDS);
       h.visible = k > 0;
-      h.position.z = p.home.z + s.now;
+      h.position.copy(p.home);
+      h.position.z += s.now;
       if (p.motion === 'grow') {
         // Scale about the floor (y = 0), so a part that starts above the floor rises with it.
         h.scale.y = Math.max(k, 0.001);
@@ -427,7 +477,7 @@ export class ModelStage {
     this.leaving.forEach((l) => this.release(l.holder, l.fades));
     this.parts = [];
     this.leaving = [];
-    this.framing = this.change = undefined;
+    this.framing = this.change = this.explodedFrame = undefined;
     this.prune();
   }
 

@@ -18,13 +18,13 @@ const summaryOf = (r: { summary: { kind: string; text?: string; label: string }[
 async function open(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, not mid-animation
   await page.goto('/tote-wall');
-  const canvas = page.locator('app-parts-viewer canvas');
+  const canvas = page.locator('section.model app-parts-viewer canvas');
   await canvas.scrollIntoViewIfNeeded();
-  await expect(page.locator('app-parts-viewer canvas[data-ready]')).toBeVisible();
+  await expect(page.locator('section.model app-parts-viewer canvas[data-ready]')).toBeVisible();
   // From here on, note it if the model ever goes: its quiet message shows or its canvas is hidden.
   await page.evaluate(() => {
     const blanked = () =>
-      !!document.querySelector('app-parts-viewer .empty, app-parts-viewer canvas[hidden], app-parts-viewer:not(:has(canvas))');
+      !!document.querySelector('section.model app-parts-viewer .empty, section.model app-parts-viewer canvas[hidden], section.model app-parts-viewer:not(:has(canvas))');
     const w = window as unknown as { blanked: boolean };
     w.blanked = blanked();
     new MutationObserver(() => (w.blanked ||= blanked())).observe(document.body, { subtree: true, childList: true, attributes: true });
@@ -61,7 +61,7 @@ test('ST03_AC7 an answer the engine cannot build keeps the last model, dimmed, w
   await expect(page.getByText('Showing your last working design')).toBeVisible();
   await expect(page.locator(`[data-key="${error.inputKey}"] .error`)).toHaveText(error.message);
   await expect(page.locator('.summary')).toHaveText(summaryOf(first));
-  await expect(page.locator('app-parts-viewer canvas')).toBeVisible();
+  await expect(page.locator('section.model app-parts-viewer canvas')).toBeVisible();
   expect(await blanked(page)).toBe(false);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
 

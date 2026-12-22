@@ -15,11 +15,11 @@ async function open(page: Page, answer: object) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: answer }));
   await page.goto('/tote-wall');
-  await page.locator('app-parts-viewer canvas').scrollIntoViewIfNeeded();
-  await expect(page.locator('app-parts-viewer canvas[data-ready]')).toBeVisible();
+  await page.locator('section.model app-parts-viewer canvas').scrollIntoViewIfNeeded();
+  await expect(page.locator('section.model app-parts-viewer canvas[data-ready]')).toBeVisible();
 }
 
-const labels = (page: Page) => page.locator('app-parts-viewer .limit');
+const labels = (page: Page) => page.locator('section.model app-parts-viewer .limit');
 const shot = (page: Page, name: string, info: { project: { name: string } }) =>
   page.locator('.frame').screenshot({ path: `test-results/shots/${info.project.name}-${name}.png` });
 

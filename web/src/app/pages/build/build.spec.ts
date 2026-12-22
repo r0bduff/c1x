@@ -212,6 +212,17 @@ describe('BuildPage', () => {
     const rows = buyRows(build);
     expect(rows.map((r) => r.qty)).toEqual([...build.buyList.map((b) => `× ${b.count}`), ...build.hardware.map((h) => `× ${h.quantity}`)]);
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
+    expect(rows[0]).toMatchObject({ item: '2x4 × 8 ft', detail: 'Uprights, rails and braces' });
+  });
+
+  it('ST01 a sheet to buy goes by its shopping name, not as a board', () => {
+    const line = { ...build.shopping!.groups[0].lines[0], id: 'plywood-3-4@96', item: '3/4 plywood 4x8 ft sheet', use: 'Panels' };
+    const rows = buyRows({
+      ...build,
+      buyList: [{ stock: 'plywood-3-4', kind: 'sheet', width: 48, length: 96, count: 2 }],
+      shopping: { ...build.shopping!, groups: [{ ...build.shopping!.groups[0], lines: [line] }] },
+    });
+    expect(rows[0]).toMatchObject({ item: '3/4 plywood 4x8 ft sheet', detail: 'Panels', qty: '× 2' });
   });
 
   // ---- ST-02: steps, finish line and printing ----

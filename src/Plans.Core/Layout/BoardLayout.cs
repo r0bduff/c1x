@@ -3,10 +3,11 @@ using Plans.Core.Results;
 
 namespace Plans.Core.Layout;
 
-/// <summary>What a buy-list line is bought as (ST-02 adds sheets to the same list).</summary>
+/// <summary>What a buy-list line is bought as.</summary>
 public enum BuyKind
 {
     Board,
+    Sheet,
 }
 
 /// <summary>
@@ -25,30 +26,48 @@ public sealed record Board(IReadOnlyList<BoardPiece> Pieces, decimal Leftover);
 public sealed record StockBoards(string Stock, decimal BoardLength, IReadOnlyList<Board> Boards);
 
 /// <summary>One line of the shopping list: <paramref name="Count"/> of <paramref name="Stock"/> at <paramref name="Length"/>.</summary>
-public sealed record BuyLine(string Stock, BuyKind Kind, decimal Length, int Count);
+public sealed record BuyLine(string Stock, BuyKind Kind, decimal Length, int Count)
+{
+    /// <summary>A sheet's width, so its size is <c>Width × Length</c>; null for a board.</summary>
+    public decimal? Width { get; init; }
+}
 
-/// <summary>The boards to buy and how to cut each one (ST-01 Req 5).</summary>
-public sealed record BoardLayout(IReadOnlyList<StockBoards> Stocks, IReadOnlyList<BuyLine> BuyList);
+/// <summary>The boards to buy and how to cut each one (ST-01 Req 5), the sheets beside them (ST-02 Req 5).</summary>
+public sealed record BoardLayout(IReadOnlyList<StockBoards> Stocks, IReadOnlyList<BuyLine> BuyList)
+{
+    /// <summary>Empty when the plan has no sheet parts.</summary>
+    public IReadOnlyList<StockSheets> Sheets { get; init; } = [];
+}
 
 /// <summary>
-/// The plan-agnostic board layout (ST-01): first-fit, longest piece first, with the saw kerf
-/// between pieces. Same parts in, same layout out: no randomness (Req 4).
+/// The plan-agnostic layout: boards (ST-01) first-fit, longest piece first, with the saw kerf
+/// between pieces; sheets (ST-02) by <see cref="SheetLayouter"/>. Same parts in, same layout out:
+/// no randomness (Req 4).
 /// </summary>
 public static class BoardLayouter
 {
     /// <summary>The saw kerf (Req 2): between pieces on a board and between the parts of a rip.</summary>
     public const decimal Kerf = 0.125m;
 
-    /// <exception cref="InvalidOperationException">A part is longer than any board sold in its stock (a plan bug).</exception>
+    /// <exception cref="InvalidOperationException">A part is longer than any board sold in its stock, or too big for one sheet (a plan bug).</exception>
     public static BoardLayout Build(IReadOnlyList<Part> parts, ReferenceValues reference)
     {
         var stocks = new List<StockBoards>();
+        var sheets = new List<StockSheets>();
+        var buyList = new List<BuyLine>();
 
         foreach (var byStock in parts.Where(p => p.Role == PartRole.Cut).GroupBy(p => p.Stock).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
-            // Sheets (CR-23) are laid out by ST-02.
-            if (!reference.Stock.TryGetValue(byStock.Key, out var spec) || spec.Kind != StockKind.Board || spec.LengthsAvailable.Count == 0)
+            if (!reference.Stock.TryGetValue(byStock.Key, out var spec) || spec.LengthsAvailable.Count == 0)
                 continue;
+
+            if (spec.Kind == StockKind.Sheet)
+            {
+                var sheetStock = SheetLayouter.Build(spec, byStock);
+                sheets.Add(sheetStock);
+                buyList.Add(new(spec.Id, BuyKind.Sheet, sheetStock.Length, sheetStock.Sheets.Count) { Width = sheetStock.Width });
+                continue;
+            }
 
             var longest = byStock.Max(p => p.Length);
             var boardLength = spec.LengthsAvailable.Order().Cast<decimal?>().FirstOrDefault(length => length >= longest)
@@ -77,9 +96,10 @@ public static class BoardLayouter
             }
 
             stocks.Add(new(spec.Id, boardLength, [.. boards.Select(b => new Board(b.Pieces, boardLength - b.Used))]));
+            buyList.Add(new(spec.Id, BuyKind.Board, boardLength, boards.Count));
         }
 
-        return new(stocks, [.. stocks.Select(s => new BuyLine(s.Stock, BuyKind.Board, s.BoardLength, s.Boards.Count))]);
+        return new(stocks, buyList) { Sheets = sheets };
     }
 
     /// <summary>
