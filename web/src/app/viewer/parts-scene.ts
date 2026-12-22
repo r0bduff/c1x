@@ -548,7 +548,9 @@ export function createPartsScene(
   function placeLabels(): void {
     camera.updateMatrixWorld();
     blockers.length = 0;
-    model.traverseVisible((o) => (o as THREE.Mesh).isMesh && blockers.push(o));
+    model.traverseVisible((o) => {
+      if ((o as THREE.Mesh).isMesh && !o.userData['context']) blockers.push(o);
+    });
     for (const d of DIMENSIONS) {
       const label = labels[d];
       if (!stage.framing || !shows(d)) {
