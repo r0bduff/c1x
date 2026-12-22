@@ -14,7 +14,7 @@ import movingJson from '../src/testing/fixtures/moving-parts.json';
 import { startView } from '../src/app/viewer/orbit';
 import { corners, reach, sphereDistance, widthShare } from '../src/testing/project';
 import { expect, test } from './fixtures';
-import { giveModel, modelBounds, modelPixels, preserveModelFrame, settled } from './helpers';
+import { giveModel, modelBounds, settled } from './helpers';
 
 test.describe.configure({ timeout: 90_000 }); // software WebGL in CI, like the other viewer specs
 
@@ -24,7 +24,6 @@ const moving = movingJson as unknown as ConfigureResponse;
 
 async function drawn(page: Page, path: string, reduced = true): Promise<Locator> {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
-  await preserveModelFrame(page);
   // The recorded list has only the tote wall; a plan's page is a 404 unless the list has it.
   if (path === '/file-cabinet-workbench') {
     await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [...plans, workbenchPlan] }));
@@ -128,11 +127,13 @@ for (const [name, path] of [
   ['tote-wall', '/tote-wall'],
   ['workbench', '/file-cabinet-workbench'],
 ] as const) {
-  test(`CR20_AC7 the ${name} plan page draws within 3 seconds and matches its screenshot`, async ({ page }) => {
+  // No pixel comparison (Robert, 2026-12-22): the fit follows the labels' size, so it differs with the machine's fonts.
+  test(`CR20_AC7 the ${name} plan page draws within 3 seconds`, async ({ page }, info) => {
     const start = Date.now();
     const canvas = await drawn(page, path);
     expect(Date.now() - start).toBeLessThan(3000);
-    expect(await modelPixels(canvas)).toMatchSnapshot({ name: `${name}.png`, maxDiffPixelRatio: 0.001 });
+    await settled(canvas);
+    await page.screenshot({ path: `test-results/shots/${info.project.name}-cr20-${name}.png` });
   });
 }
 
@@ -225,7 +226,7 @@ test('CR20_AC8 Open and Close refit on a plan with moving parts', async ({ page 
   await page.locator('.watch').getByRole('button', { name: 'Open', exact: true }).click();
   const open = await look(canvas);
   expect(open.distance).toBeGreaterThan(closed);
-  const b = await modelBounds(canvas, await modelPixels(canvas));
+  const b = await modelBounds(canvas, await settled(canvas));
   expect(Math.min(b.x0, b.y0)).toBeGreaterThan(0);
   expect(Math.max(b.x1, b.y1)).toBeLessThan(1);
   expect(moving.pivots!.length).toBeGreaterThan(0);
