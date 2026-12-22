@@ -311,20 +311,17 @@
             <p class="finish-lead">{{ f.lead }}</p>
           </ng-template>
         </app-draft-section>
-        <div class="finish-grid">
-          @if (nextBuilds().length) {
-            <div class="card next">
-              <h3 class="display">Your next build</h3>
-              <ul>
-                @for (p of nextBuilds(); track p.id) {
-                  <li><app-plan-card [plan]="p" [level]="4" /></li>
-                }
-              </ul>
-              <a class="btn btn-orange" routerLink="/plans">See the plans</a>
-            </div>
-          }
-          <app-coffee-card />
-        </div>
+        @if (nextBuilds().length) {
+          <div class="card next">
+            <h3 class="display">Your next build</h3>
+            <ul>
+              @for (p of nextBuilds(); track p.id) {
+                <li><app-plan-card [plan]="p" [level]="4" /></li>
+              }
+            </ul>
+            <a class="btn btn-orange" routerLink="/plans">See the plans</a>
+          </div>
+        }
         <p class="photo"><a class="report" [href]="photo()">Built it? Send a photo</a></p>
       </section>
     } @else {

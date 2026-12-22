@@ -2,7 +2,6 @@ import { Component, computed, inject, effect, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { PlanCard } from '../../plans/plan-card';
-import { CoffeeCard } from '../../about/coffee-card';
 import { DraftSection } from '../../drafts/draft-section';
 import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { TOOLS_SAMPLE } from '../../drafts/samples/tools';
@@ -23,7 +22,7 @@ import { buyRows, cutRows, mailto, stepCards, type StepCard } from './build-data
  */
 @Component({
   selector: 'app-build',
-  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard, CutDiagram, PlanCard],
+  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CutDiagram, PlanCard],
   templateUrl: './build.html',
   styleUrl: './build.css',
 })

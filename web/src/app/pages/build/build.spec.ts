@@ -446,11 +446,9 @@ describe('BuildPage', () => {
     expect(text(el.querySelector('.print-only'))).toBe(window.location.href);
   });
 
-  it('ST02_AC6 the finish line draws the coffee card as Home and About builds it', async () => {
+  it('CR11_AC1 the finish line has no coffee card', async () => {
     await open('/tote-wall/build');
-    const card = el.querySelector('#finish app-coffee-card')!;
-    expect(text(card.querySelector('h2'))).toBe('Fueled by coffee.');
-    expect(text(card)).toContain('The tip jar opens soon.'); // no tip link yet
+    expect(el.querySelector('#coffee, app-coffee-card')).toBeNull();
     expect(el.querySelector('.next')).toBeNull(); // only a free plan is live: no "Your next build"
   });
 
@@ -498,11 +496,10 @@ describe('BuildPage', () => {
     expect(el.querySelector('#finish .draft [role="note"]')).not.toBeNull();
   });
 
-  it('ST02 production draws no finish caption or lead (drafts until CR-27) but keeps the still and the coffee card', async () => {
+  it('ST02 production draws no finish caption or lead (drafts until CR-27) but keeps the still', async () => {
     await open('/tote-wall/build');
     expect(el.querySelector('.finish-lead')).toBeNull();
     expect(el.querySelector('.finish-still')).not.toBeNull();
-    expect(el.querySelector('#finish app-coffee-card')).not.toBeNull();
   });
 
   it('ST02_AC9 "Built it? Send a photo" is a mailto to the support address with the plan name in the subject and the page address in the body', async () => {
