@@ -127,6 +127,17 @@ public class CheckoutApiTests
     }
 
     [Fact]
+    public async Task ST02_Req2_WhenStripeCannotBeReachedCheckoutAnswers502()
+    {
+        using var app = App(new FakeStripe { Down = true }, Paid());
+        using var client = app.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(Checkout, new { query = "" });
+
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+    }
+
+    [Fact]
     public async Task ST02_Req5_WithNoKeysCheckoutAndTheWebhookAnswer503AndHealthPasses()
     {
         using var app = App(new FakeStripe(), Paid(), keys: false);

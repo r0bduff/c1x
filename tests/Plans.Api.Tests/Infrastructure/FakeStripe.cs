@@ -25,6 +25,9 @@ public sealed class FakeStripe : HttpMessageHandler
     /// <summary>The JSON of the session with <see cref="SessionId"/>; null when Stripe has none.</summary>
     public string? Session { get; set; }
 
+    /// <summary>Stripe can't be reached.</summary>
+    public bool Down { get; set; }
+
     public static string Sign(string body, DateTimeOffset? at = null, string secret = WebhookSecret)
     {
         var time = (at ?? DateTimeOffset.UtcNow).ToUnixTimeSeconds();
@@ -46,6 +49,9 @@ public sealed class FakeStripe : HttpMessageHandler
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        if (Down)
+            throw new HttpRequestException("down");
+
         Headers = (request.Headers.GetValues("Stripe-Version").Single(), request.Headers.Authorization!.ToString());
         var path = request.RequestUri!.AbsolutePath;
         if (request.Method == HttpMethod.Post)

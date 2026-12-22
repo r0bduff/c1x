@@ -118,6 +118,12 @@ public sealed class CheckoutTests(PostgresFixture postgres)
             Assert.Null((await db.Links.SingleAsync()).RevokedAt);
         }
 
+        // Stripe can't be reached to find the session: a failure, so it sends the refund again.
+        app.Stripe.Down = true;
+        using (var unreachable = await Send(client, RefundEvent(whole: true)))
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, unreachable.StatusCode);
+        app.Stripe.Down = false;
+
         await Deliver(client, RefundEvent(whole: true));
         Assert.False(await app.Owns(key));
         await using var after = app.Db();
