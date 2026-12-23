@@ -1,3 +1,4 @@
+using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Layout;
 using Plans.Core.Results;
@@ -71,33 +72,22 @@ internal static class PowerWallSteps
         var frontMark = g.ChargerShelfBackBottom - y0 - (g.Depth - t) * G.ShelfRise / G.ShelfRun;
         var topMark = g.TopShelfUnderside - y0;
 
-        var steps = new List<AssemblyStep>();
+        var defs = new List<StepDef>();
+        var layouts = new Dictionary<string, List<Part>>();
+        var anchored = "";
         void Add(
             string phase, string title, string caption, string? check = null, string? caution = null,
             Func<Part, bool>? worksOn = null, (string Code, int Count)? screws = null, bool glue = false,
             Vec3? view = null, int people = 1, bool anchor = false, List<Part>? layout = null)
         {
-            var number = steps.Count + 1;
-            steps.Add(new AssemblyStep
+            defs.Add(new(phase, title, caption)
             {
-                Number = number,
-                TitleKey = $"power-wall-{number}",
-                Title = title,
-                Phase = phase,
-                Caption = caption,
-                Check = check,
-                Caution = caution,
-                View = view,
-                People = people,
-                Anchor = anchor,
-                Layout = layout,
-                PartNumbers = [.. parts.Where(p => p.Step == number).Select(p => p.PartNumber).Distinct()],
-                WorksOn = worksOn is null ? [] : [.. parts.Where(worksOn).Select(p => p.Id)],
-                HardwareCodes = [.. glue ? [Glue] : Array.Empty<string>(), .. screws is { } x ? [x.Code] : Array.Empty<string>()],
-                HardwareCounts = screws is { } c
-                    ? new Dictionary<string, int> { [c.Code] = c.Count }
-                    : new Dictionary<string, int>(),
+                Check = check, Caution = caution, WorksOn = worksOn, View = view, People = people,
+                Uses = glue ? [Glue] : [],
+                Hardware = screws is { } counted ? [counted] : [],
             });
+            if (anchor) anchored = title;
+            if (layout is not null) layouts[title] = layout;
         }
 
         bool SheetPart(Part p) => p.Role == PartRole.Cut && p.Stock == PowerWallV1.PlywoodStock;
@@ -190,14 +180,14 @@ internal static class PowerWallSteps
             "Slide each tool in from the front: drills and impact drivers sit upright on their heads, chuck toward the wall; multi-tools and grinders hang by the battery foot. Set the chargers and spare packs on the charger shelf against the lip, cords out through the side hole, and cases on top.",
             caution: "Take the battery off a tool before you hang it. Check the rack sits tight on its cleat before you load it.");
 
-        int Total(string code) => steps.Sum(step => step.HardwareCounts.GetValueOrDefault(code));
-
-        return (steps,
-        [
+        // The parts carry their step's number: every step applies to every build.
+        var (steps, _, hardware) = StepListBuilder.Build(parts,
+            defs.Select((d, i) => d with { Key = $"power-wall-{i + 1}", Adds = p => p.Step == i + 1 }),
             new(Glue, "Wood glue, 8 fl oz bottle", 1, HardwareUnit.Each),
-            new(LongScrew, "#8 x 1 5/8\" wood screws", Total(LongScrew), HardwareUnit.Each),
-            new(ShortScrew, "#8 x 1 1/4\" wood screws", Total(ShortScrew), HardwareUnit.Each),
-            new(WallScrew, "1/4 x 3 1/2\" flat-head structural screws", Total(WallScrew), HardwareUnit.Each),
-        ]);
+            new(LongScrew, "#8 x 1 5/8\" wood screws", 0, HardwareUnit.Each),
+            new(ShortScrew, "#8 x 1 1/4\" wood screws", 0, HardwareUnit.Each),
+            new(WallScrew, "1/4 x 3 1/2\" flat-head structural screws", 0, HardwareUnit.Each));
+
+        return ([.. steps.Select(x => x with { Anchor = x.Title == anchored, Layout = layouts.GetValueOrDefault(x.Title) })], hardware);
     }
 }
