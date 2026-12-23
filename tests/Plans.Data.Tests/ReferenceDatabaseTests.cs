@@ -265,6 +265,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("text NULL", columns[("purchases", "email")]);
         Assert.Equal("integer NOT NULL", columns[("purchases", "amount_cents")]);
         Assert.Equal("timestamp with time zone NULL", columns[("purchases", "refunded_at")]);
+        Assert.Equal("timestamp with time zone NULL", columns[("purchases", "payment_failed_at")]);
         Assert.Equal("bytea NOT NULL", columns[("links", "token_hash")]);
         Assert.Equal("bigint NULL", columns[("links", "purchase_id")]);
 

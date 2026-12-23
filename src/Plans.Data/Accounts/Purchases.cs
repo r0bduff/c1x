@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Plans.Data.Accounts;
 
-/// <summary>Records paid checkouts and opens the purchase on the paying device (EP-Paid-Plans/ST-02).</summary>
+/// <summary>Records finished checkouts and opens the purchase on the paying device (EP-Paid-Plans/ST-02).</summary>
 public sealed class Purchases(IDbContextFactory<PlansDbContext> contexts, TimeProvider clock)
 {
     /// <summary>Crockford base32, which already leaves out I, L, O and U (PA-D11).</summary>

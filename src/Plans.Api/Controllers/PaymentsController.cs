@@ -90,7 +90,8 @@ public sealed partial class PaymentsController(
         var subject = json.RootElement.GetProperty("data").GetProperty("object");
         return StripeApi.Text(json.RootElement, "type") switch
         {
-            "checkout.session.completed" => await Paid(subject),
+            "checkout.session.completed" or "checkout.session.async_payment_succeeded" => await Completed(subject),
+            "checkout.session.async_payment_failed" => await Failed(subject),
             "charge.refunded" => await Refunded(subject),
             _ => Ok(),
         };
@@ -112,7 +113,7 @@ public sealed partial class PaymentsController(
             return await IsAwaitingStripe(sessionId) ? Accepted() : NoPurchase();
 
         // No person means they asked to be deleted (PA-D21).
-        if (purchase.RefundedAt is not null || purchase.PersonId is null
+        if (purchase.RefundedAt is not null || purchase.PaymentFailedAt is not null || purchase.PersonId is null
             || clock.GetUtcNow() - purchase.CreatedAt >= ClaimWindow)
             return NoPurchase();
 
@@ -138,11 +139,12 @@ public sealed partial class PaymentsController(
             && clock.GetUtcNow() - DateTimeOffset.FromUnixTimeSeconds(session.GetProperty("created").GetInt64()) < ClaimWindow;
     }
 
-    private async Task<IActionResult> Paid(JsonElement session)
+    private async Task<IActionResult> Completed(JsonElement session)
     {
         // A session without our plan id isn't from this site's checkout.
-        // "no_payment_required" is a promotion code that took the price to nothing (PA-D25).
-        if (StripeApi.Text(session, "payment_status") is not ("paid" or "no_payment_required")
+        // "no_payment_required" is a promotion code that took the price to nothing (PA-D25); "unpaid" is a slow
+        // payment still clearing, which opens the plan at once (PA-D28).
+        if (StripeApi.Text(session, "payment_status") is not ("paid" or "no_payment_required" or "unpaid")
             || PlanOf(session) is not { } planId)
             return Ok();
 
@@ -169,6 +171,33 @@ public sealed partial class PaymentsController(
             var name = catalog.Get(planId)?.Identity.Name ?? planId;
             emailSender.SendAfterResponse(Response, person, EmailTemplates.Purchase(new(name, purchase.OrderNumber, link)));
             logger.LogInformation("Purchase {OrderNumber} recorded.", purchase.OrderNumber);
+        }
+
+        return Ok();
+    }
+
+    /// <summary>A slow payment didn't clear: the plan locks again and the buyer gets one email (PA-D28).</summary>
+    private async Task<IActionResult> Failed(JsonElement session)
+    {
+        if (PlanOf(session) is null)
+            return Ok();
+
+        // Failed before the completed event landed: answer with a failure, so Stripe sends this again.
+        if (configuration.SiteUrl() is not { } siteUrl
+            || await purchases.FindAsync(session.GetProperty("id").GetString()!) is not { } purchase)
+            return Unavailable();
+
+        // Read first: once the purchase is closed, a retry sends nothing. A deleted person gets no email (PA-D21).
+        var person = purchase.PersonId is { } personId ? await people.FindAsync(personId) : null;
+        if (!await links.FailPurchaseAsync(purchase.Id))
+            return Ok();
+
+        logger.LogInformation("Purchase {OrderNumber} closed: its payment failed.", purchase.OrderNumber);
+        if (person is not null)
+        {
+            var name = catalog.Get(purchase.PlanId)?.Identity.Name ?? purchase.PlanId;
+            emailSender.SendAfterResponse(Response, person, EmailTemplates.PaymentFailed(
+                new(name, purchase.OrderNumber, new Uri(siteUrl, $"/{purchase.PlanId}"))));
         }
 
         return Ok();

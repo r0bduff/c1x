@@ -37,7 +37,6 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         await using var app = await Start(smtp);
         using var client = app.CreateClient();
 
-        await Deliver(client, PaidEvent(paymentStatus: "unpaid"));
         await Deliver(client, """{"type":"customer.created","data":{"object":{}}}""");
         var responses = await Task.WhenAll(Send(client, PaidEvent()), Send(client, PaidEvent()));
         Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
@@ -215,6 +214,125 @@ public sealed class CheckoutTests(PostgresFixture postgres)
     }
 
     [DockerFact]
+    public async Task CR15_AC1_AC2_ACheckoutStillClearingOpensThePlanAndClearingChangesNothing()
+    {
+        using var smtp = new TestSmtpServer();
+        await using var app = await Start(smtp);
+        using var client = app.CreateClient();
+
+        await Deliver(client, PaidEvent("unpaid"));
+        var message = TestSmtpServer.ReadPart(await smtp.ReceiveAsync(), "plain");
+        var key = await ClaimKey(client);
+        Assert.True(await app.Owns(key));
+
+        await Deliver(client, SucceededEvent());
+
+        Assert.True(await app.Owns(key));
+        await using var db = app.Db();
+        var purchase = await db.Purchases.SingleAsync();
+        Assert.Contains(purchase.OrderNumber, message);
+        Assert.Null(purchase.PaymentFailedAt);
+        Assert.Null((await db.Links.SingleAsync()).RevokedAt);
+        await Task.Delay(200);
+        Assert.False(smtp.HasConnection);
+    }
+
+    [DockerFact]
+    public async Task CR15_Req2_ASuccessThatArrivesFirstRecordsThePurchaseOnce()
+    {
+        using var smtp = new TestSmtpServer();
+        await using var app = await Start(smtp);
+        using var client = app.CreateClient();
+
+        await Deliver(client, SucceededEvent());
+        await smtp.ReceiveAsync();
+        await Deliver(client, PaidEvent("unpaid"));
+
+        Assert.True(await app.Owns(await ClaimKey(client)));
+        await using var db = app.Db();
+        Assert.Single(await db.Purchases.ToListAsync());
+        await Task.Delay(200);
+        Assert.False(smtp.HasConnection);
+    }
+
+    [DockerFact]
+    public async Task CR15_AC3_AC4_AC6_AFailedPaymentLocksThePlanForGoodAndSendsOneEmail()
+    {
+        using var smtp = new TestSmtpServer();
+        await using var app = await Start(smtp);
+        using var client = app.CreateClient();
+        await Deliver(client, PaidEvent("unpaid"));
+        await smtp.ReceiveAsync();
+        var key = await ClaimKey(client);
+
+        var responses = await Task.WhenAll(Send(client, FailedEvent()), Send(client, FailedEvent()));
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        await Deliver(client, FailedEvent());
+        var raw = await smtp.ReceiveAsync();
+
+        // Neither a repeat of the completed event nor a late success reopens it.
+        await Deliver(client, PaidEvent("unpaid"));
+        await Deliver(client, SucceededEvent());
+
+        Assert.False(await app.Owns(key));
+        using (var gone = await Claim(client, Session))
+            Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+        await using var db = app.Db();
+        var purchase = await db.Purchases.SingleAsync();
+        Assert.NotNull(purchase.PaymentFailedAt);
+        Assert.Null(purchase.RefundedAt);
+        Assert.NotNull((await db.Links.SingleAsync()).RevokedAt);
+        Assert.Contains("Subject: Your Test shelf payment didn't go through", raw);
+        var message = TestSmtpServer.ReadPart(raw, "plain");
+        Assert.Contains($"Your bank didn't complete the payment for order {purchase.OrderNumber}, so the plan is locked again.", message);
+        Assert.Contains($"Open the plan page: {FakeStripe.SiteUrl}/test-shelf", message);
+        await Task.Delay(200);
+        Assert.False(smtp.HasConnection);
+
+        // Get my plans back leaves it out too.
+        var (_, recovered) = await app.Services.GetRequiredService<Links>()
+            .RecoverAsync(Buyer, new Uri(FakeStripe.SiteUrl));
+        Assert.Empty(recovered);
+    }
+
+    [DockerFact]
+    public async Task CR15_AC5_AFailureBeforeItsPurchaseIsRetriedThenLocksThePlan()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+
+        using (var early = await Send(client, FailedEvent()))
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, early.StatusCode);
+        await Deliver(client, PaidEvent("unpaid"));
+        var key = await ClaimKey(client);
+        Assert.True(await app.Owns(key));
+
+        await Deliver(client, FailedEvent());
+        Assert.False(await app.Owns(key));
+    }
+
+    [DockerFact]
+    public async Task CR15_AC7_BuyingAgainAfterAFailureOpensThePlan()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+        await Deliver(client, PaidEvent("unpaid"));
+        var key = await ClaimKey(client);
+        await Deliver(client, FailedEvent());
+
+        client.DefaultRequestHeaders.Add(Devices.Header, key);
+        using (var checkout = await client.PostAsJsonAsync(Checkout, new { query = "" }))
+            Assert.Equal(HttpStatusCode.OK, checkout.StatusCode);
+        await Deliver(client, PaidEvent(session: "cs_test_again"));
+        using (var claimed = await Claim(client, "cs_test_again"))
+            Assert.Equal(HttpStatusCode.OK, claimed.StatusCode);
+
+        // The first order's failure sent again doesn't touch the second.
+        await Deliver(client, FailedEvent());
+        Assert.True(await app.Owns(key));
+    }
+
+    [DockerFact]
     public async Task ST02_Req7_NoEmailKeyTokenOrSecretIsLogged()
     {
         await using var app = await Start();
@@ -237,14 +355,20 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         });
     }
 
-    private static string PaidEvent(string paymentStatus = "paid", int amount = 750) =>
-        "{\"type\":\"checkout.session.completed\",\"data\":{\"object\":"
-        + SessionJson(paymentStatus, "complete", DateTimeOffset.UtcNow, amount) + "}}";
+    private static string PaidEvent(
+        string paymentStatus = "paid", int amount = 750, string type = "completed", string session = Session) =>
+        "{\"type\":\"checkout.session." + type + "\",\"data\":{\"object\":"
+        + SessionJson(paymentStatus, "complete", DateTimeOffset.UtcNow, amount, session) + "}}";
 
-    private static string SessionJson(string paymentStatus, string status, DateTimeOffset created, int amount = 750) =>
+    private static string SucceededEvent() => PaidEvent(type: "async_payment_succeeded");
+
+    private static string FailedEvent() => PaidEvent("unpaid", type: "async_payment_failed");
+
+    private static string SessionJson(
+        string paymentStatus, string status, DateTimeOffset created, int amount = 750, string session = Session) =>
         JsonSerializer.Serialize(new
         {
-            id = Session, status, payment_status = paymentStatus, created = created.ToUnixTimeSeconds(),
+            id = session, status, payment_status = paymentStatus, created = created.ToUnixTimeSeconds(),
             amount_total = amount, currency = "usd", customer_details = new { email = "Buyer@Example.test" },
             metadata = new { planId = "test-shelf" },
         });
@@ -267,6 +391,12 @@ public sealed class CheckoutTests(PostgresFixture postgres)
 
     private static Task<HttpResponseMessage> Claim(HttpClient client, string sessionId) =>
         client.PostAsJsonAsync("/api/v1/purchases/claim", new { sessionId });
+
+    private static async Task<string> ClaimKey(HttpClient client)
+    {
+        using var claimed = await Claim(client, Session);
+        return (await claimed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!;
+    }
 
     private async Task<App> Start(TestSmtpServer? smtp = null, TestClock? clock = null) =>
         new(await postgres.CreateEmptyDatabaseAsync(), smtp, clock);

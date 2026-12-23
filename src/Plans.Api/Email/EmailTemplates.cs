@@ -4,7 +4,7 @@ namespace Plans.Api.Email;
 
 public sealed record EmailContent(string Subject, string Text, string? Html);
 
-/// <summary>A purchase (order number) or a saved build (configure size summary), with its issued unlock URL.</summary>
+/// <summary>A purchase (order number) or a saved build (configure size summary), with its issued unlock URL (a failed payment: the plan page).</summary>
 public sealed record PlanEmailLink(string PlanName, string Detail, Uri Url);
 
 public static class EmailTemplates
@@ -28,6 +28,20 @@ public static class EmailTemplates
             {PasteableLink(url)}
             <p>{Keep}</p>
             <p>{Receipt}</p>
+            """);
+    }
+
+    public static EmailContent PaymentFailed(PlanEmailLink purchase)
+    {
+        const string heading = "Your payment didn't go through";
+        var lead = $"Your bank didn't complete the payment for order {purchase.Detail}, so the plan is locked again. You can buy it again any time. Your saved sizes are still here.";
+        var url = WebUrl(purchase.Url);
+        return Wrap($"Your {purchase.PlanName} payment didn't go through", heading,
+            $"{lead}\n\nOpen the plan page: {url}",
+            $"""
+            <p>{Encode(lead)}</p>
+            {Button("Open the plan page", url)}
+            {PasteableLink(url)}
             """);
     }
 
