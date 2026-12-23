@@ -33,4 +33,11 @@ All sizes in inches, house coordinates (Y up). Pieces are plywood thickness `t` 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Built in `Plans.Core/Plans/PowerWall`: new `PowerWallLayouts.cs`, and `PowerWallSteps.cs` gives steps 3, 4 and 5 their `Layout`. No API contract or `web/` change.
+
+**Choices the story left open**
+- Gaps between strips and pieces are 0.6 and are only for seeing them apart. Offcut sizes are the real leftover, with a 1/8 saw cut taken off for each strip or piece.
+- A part narrower than its strip (rip first only) is drawn at its own width along the strip's first edge; the sliver beside it is not drawn.
+- Step 4's pieces carry no slots or cord hole (not cut yet). Step 5's cleats keep their 45 degree bevel, long face on the floor.
+
+**Tests** (`tests/Plans.Core.Tests/PowerWall/PowerWallStepsTests.cs`): `CR01_AC1` to `CR01_AC5`, one per criterion. `ST02_Req2_EveryValidRack...` now also checks that no layout pieces overlap on any rack size in its sweep.
