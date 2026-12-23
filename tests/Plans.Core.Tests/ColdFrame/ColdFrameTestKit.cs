@@ -34,7 +34,7 @@ public static class ColdFrameTestKit
         new(code, box, InMemoryReferenceDataProvider.PricedOffer(cents));
 
     public static ConfigureResult Configure(IReadOnlyDictionary<string, string> raw) =>
-        new PlanEngine(new PlanCatalog([new ColdFrameV1()]), ReferenceData())
+        new PlanEngine(new PlanCatalog([new ColdFrameV1()], released: [ColdFrameV1.Id]), ReferenceData())
             .Configure(ColdFrameV1.Id, version: null, new RawInputs { Values = raw }, owned: true);
 
     private static readonly JsonElement Golden = GoldenCases.Load("EP-Cold-Frame");
