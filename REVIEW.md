@@ -18,6 +18,9 @@ rules from `CLAUDE.md` and `docs/requirements/README.md`. Keep it short; it appl
 - **Phones first.** Front-end changes work at 375×812 with touch (44px targets, no hover-only
   controls, vertical swipes scroll) and at 1280×800, with Playwright tests at both.
 - **No secrets in the repo.** Keys, tokens and connection strings come from the environment.
+- **Money code.** A change touching checkout, the webhook, the lock, device keys, links, saved builds,
+  the support form or email is also checked against every rule in `docs/requirements/README.md`
+  "Money code". A broken one is a must-fix.
 
 ## What must fix means here
 
