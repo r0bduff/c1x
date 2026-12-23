@@ -15,6 +15,7 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 ### Scope changes
 - 2026-12-19, Robert ("Next release has working paid plans"; PA-D12): the money work planned here (the lock, Stripe checkout and webhook, emailed links, the buy panel, plan cards with cents, the test purchase) moved to 0.6.0. 0.7.0 keeps the PDF and the free PDF's email gate (PA-D19: "PDF in 0.7"). Release plan item 43's order number on the PDF stays here (ST-08); its build-page half is in 0.6.0 (EP-Paid-Plans ST-03).
 - 2026-12-22, review of 0.7.0 against the repo after 0.6.0's money work: ST-08 and ST-09 updated for the 0.6.0 lock, saved builds, sheet layouts, cut notes and the three paid plans; ST-12 (the "email the PDF" endpoint EP-Paid-Plans ST-04 handed on) and ST-13 (the PDF box, drawn as a draft by EP-Plan-Page CR-13) written.
+- 2026-12-22, Robert: ST-09 draws a step's own pieces laid out when the step has a layout (EP-Plan-Engine CR-40, added to 0.6.0 after the review above), so the PDF matches the step player.
 
 ## Build order
 1. ST-08, the PDF endpoint and builder.
