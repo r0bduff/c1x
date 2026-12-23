@@ -166,22 +166,9 @@ public class FileCabinetWorkbenchTests
         var cut = parts.Where(p => p.Role == PartRole.Cut).ToList();
         var reference = parts.Where(p => p.Role == PartRole.Reference).ToList();
 
-        for (var i = 0; i < cut.Count; i++)
-        {
-            for (var j = i + 1; j < cut.Count; j++)
-            {
-                if (!Overlaps(cut[i], cut[j]))
-                    continue;
-
-                // Only the mitered front corners share a blank: a square as thick as the trim.
-                var (a, b) = (cut[i], cut[j]);
-                Assert.True(a.Cuts.Count > 0 && b.Cuts.Count > 0, $"{a.Id} overlaps {b.Id}");
-                Assert.Equal(a.Thickness, Math.Min(Max(a).X, Max(b).X) - Math.Max(a.Min.X, b.Min.X));
-                Assert.Equal(a.Thickness, Math.Min(Max(a).Z, Max(b).Z) - Math.Max(a.Min.Z, b.Min.Z));
-            }
-
-            Assert.All(reference, r => Assert.False(Overlaps(cut[i], r), $"{cut[i].Id} overlaps {r.Id}"));
-        }
+        // Cut against cut is the shared rule (CR-43); it covers cut parts only, so the gear is asked pair by pair.
+        Assert.DoesNotContain(PlanResultChecker.Check(result.Result), p => p.Rule == CheckRule.Overlap);
+        Assert.All(cut, c => Assert.All(reference, r => Assert.False(PartOverlap.Between(c, r), $"{c.Id} overlaps {r.Id}")));
 
         foreach (var unit in new[] { "u1", "u2" })
         {
@@ -223,10 +210,6 @@ public class FileCabinetWorkbenchTests
             Assert.Equal(mdf.Min.Z, laminate.Min.Z);
             Assert.Equal(trims.Max(t => Max(t).Z), Max(laminate).Z);
         }
-
-        static bool Overlaps(Part a, Part b) =>
-            a.Min.X < Max(b).X && b.Min.X < Max(a).X && a.Min.Y < Max(b).Y && b.Min.Y < Max(a).Y
-            && a.Min.Z < Max(b).Z && b.Min.Z < Max(a).Z;
     }
 
     [Fact]

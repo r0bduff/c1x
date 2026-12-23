@@ -68,13 +68,15 @@ export const savedAs = (page: Page, planId: string) =>
     progress: { have: [], done: [], last: 0 },
   }] } }));
 
-export const test = base.extend<{ noErrors: void; savedToteBuild: boolean }>({
+export const test = base.extend<{ noErrors: void; savedToteBuild: boolean; expectedError: string }>({
   // The existing guide and player tests start with their build already saved. Gate tests opt out.
   savedToteBuild: [true, { option: true }],
+  // For a test that makes the server fail on purpose: the browser's own console line for it, e.g. 'status of 503'.
+  expectedError: ['', { option: true }],
   noErrors: [
-    async ({ context, page, baseURL, savedToteBuild }, use) => {
+    async ({ context, page, baseURL, savedToteBuild, expectedError }, use) => {
       const errors: string[] = [];
-      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on('console', (m) => m.type() === 'error' && !(expectedError && m.text().includes(expectedError)) && errors.push(m.text()));
       page.on('pageerror', (e) => errors.push(e.message));
 
       await context.route('**/*', (route) => {

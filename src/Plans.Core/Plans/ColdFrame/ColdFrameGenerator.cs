@@ -286,7 +286,7 @@ internal static class ColdFrameGenerator
         return
         [
             Value("overallLength", "Long", g.Width, SummaryUnit.Inches, headline: true),
-            Value("overallDepth", "Deep", g.Depth, SummaryUnit.Inches, headline: true),
+            Value("overallDepth", "Box depth", g.Depth, SummaryUnit.Inches, headline: true),
             Value("bedDepth", "Bed", g.BedTop, SummaryUnit.Inches),
             Value("frontHeight", "Front", g.FrontHeight, SummaryUnit.Inches),
             Value("backHeight", "Back", g.BackHeight, SummaryUnit.Inches),
@@ -305,7 +305,6 @@ internal static class ColdFrameGenerator
 
         return
         [
-            new("size", $"{In(g.Width)} x {In(g.Depth)}"),
             new("height", $"{In(g.FrontHeight)} front, {In(g.BackHeight)} back"),
             new("bed", $"{In(g.BedTop)} deep"),
             new("holds", string.Create(CultureInfo.InvariantCulture, $"{g.SoilCubicFeet:0.#} cu ft of soil")),

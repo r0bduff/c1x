@@ -67,7 +67,7 @@ async function form(page: Page) {
   await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
     route.fulfill({
       contentType: 'text/javascript',
-      body: "window.turnstile = { render(el, o) { el.textContent = 'Success'; el.dataset.size = o.size; o.callback('test-token'); return 'w'; }, reset() {}, remove() {} };",
+      body: "window.turnstile = { render(el, o) { el.textContent = 'Success'; el.dataset.size = o.size; this.pass = o.callback; o.callback('test-token'); return 'w'; }, reset() { this.pass('fresh-token'); }, remove() {} };",
     }),
   );
   await page.route('**/api/v1/support', (route) => {
@@ -121,4 +121,41 @@ test('ST05_AC2 a refund shows the plan select, listing only released paid plans,
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByRole('status')).toBeVisible();
   expect(posts).toMatchObject([{ topic: 'refund', planId: 'cold-frame' }]);
+});
+
+test.describe('when the send fails', () => {
+test.use({ expectedError: 'status of 503' });
+
+test('CR14_AC5 a failed send keeps every field, shows the server words, and a second try sends', async ({ page }) => {
+  const posts = await form(page);
+  const words = "That didn't send. Your message is still here. Try again in a minute.";
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  // Added after form()'s route, so it answers the first post; fallback() hands the second one back to it.
+  let failed: unknown;
+  await page.route('**/api/v1/support', async (route) => {
+    if (failed) return route.fallback();
+    failed = route.request().postDataJSON();
+    await held;
+    return route.fulfill({ status: 503, contentType: 'application/problem+json', body: JSON.stringify({ detail: words }) });
+  });
+  await page.getByLabel('What is it about?').selectOption('refund');
+  await page.getByLabel('Your email').fill('buyer@example.com');
+  await page.getByLabel('Message').fill('It did not open.');
+  const send = page.getByRole('button', { name: 'Send' });
+  await send.click();
+  await expect(send).toBeDisabled();
+  release();
+
+  await expect(page.getByRole('status')).toHaveText(words);
+  await expect(page.getByLabel('What is it about?')).toHaveValue('refund');
+  await expect(page.getByLabel('Your email')).toHaveValue('buyer@example.com');
+  await expect(page.getByLabel('Plan you bought')).toHaveValue('cold-frame');
+  await expect(page.getByLabel('Message')).toHaveValue('It did not open.');
+  await shot(page, 'support-failed');
+  await send.click();
+  await expect(page.getByRole('status')).toHaveText('Sent. The reply comes from support@cutonce.build, usually within a couple of days.');
+  expect(failed).toMatchObject({ turnstileToken: 'test-token' });
+  expect(posts).toMatchObject([{ message: 'It did not open.', turnstileToken: 'fresh-token' }]);
+});
 });
