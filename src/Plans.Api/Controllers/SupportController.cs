@@ -26,12 +26,13 @@ public class SupportController(
     [ProducesResponseType<SupportSubmissionDto>(StatusCodes.Status202Accepted, "application/json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
     public async Task<ActionResult<SupportSubmissionDto>> Submit(SupportRequest request, CancellationToken cancellationToken)
     {
         if (request.Topic is not ("question" or "refund"))
             return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Choose a question or a refund request.");
 
-        // SmtpClient fails on many non-ASCII Reply-To addresses, so the message would be lost after the 202.
+        // SmtpClient fails on many non-ASCII Reply-To addresses, so the message could never be sent.
         if (!MailAddress.TryCreate(request.Email, out var visitor) || visitor.Address != request.Email || !Ascii.IsValid(request.Email))
             return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Enter a valid email address.");
 
@@ -54,7 +55,9 @@ public class SupportController(
 
             {request.Message}
             """;
-        sender.SendAfterResponse(Response, configuration["Support:To"]!, new EmailContent(subject, text, null), visitor.Address);
+        if (!await sender.TrySendAsync(configuration["Support:To"]!, new EmailContent(subject, text, null), visitor.Address))
+            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
+                detail: "That didn't send. Your message is still here. Try again in a minute.");
         return Accepted(new SupportSubmissionDto("Sent. The reply comes from support@cutonce.build, usually within a couple of days."));
     }
 }

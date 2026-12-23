@@ -314,7 +314,6 @@ public class ColdFrameTests
     public void ST01_Req10_TheDefaultBuildsGlanceIsFrD18s() =>
         Assert.Equal(
             [
-                new("size", "96 x 45 9/16"),
                 new("height", "22 front, 33 back"),
                 new("bed", "11 deep"),
                 new("holds", "24.1 cu ft of soil"),
@@ -324,6 +323,33 @@ public class ColdFrameTests
             ],
             Result("FR-GC-01").Glance);
 
+    [Fact]
+    public void CR02_AC1_TheCommonSizesAreTheThreeBedsInOrder() =>
+        Assert.Equal(
+            [("4 ft bed", "1 lid", "lids=1"), ("8 ft bed", "2 lids", "lids=2"), ("12 ft bed", "3 lids", "lids=3")],
+            new ColdFrameV1().CommonSizes.Select(s =>
+                (s.Name, s.Label, string.Join(',', s.Inputs.Select(i => $"{i.Key}={i.Value}")))));
+
+    [Fact]
+    public void CR02_AC2_EveryCommonSizeConfiguresWithNoErrors() =>
+        Assert.All(new ColdFrameV1().CommonSizes, size =>
+        {
+            var configured = ColdFrameTestKit.Configure(size.Inputs);
+            Assert.NotNull(configured.Result);
+            Assert.DoesNotContain(configured.Validation, v => v.Severity == ValidationSeverity.Error);
+        });
+
+    [Fact]
+    public void CR02_AC3_NoSizeFactIsSentAndTheBoxDepthSaysSo()
+    {
+        var result = Result("FR-GC-01");
+        var depth = result.Summary.OfType<SingleSummaryValue>().Single(v => v.Key == "overallDepth");
+
+        Assert.DoesNotContain(result.Glance, f => f.Key == "size");
+        Assert.Equal("Box depth", depth.Label);
+        Near(Number(Expected("FR-GC-01").GetProperty("summary"), "overallDepth"), depth.Value);
+    }
+
     [Theory]
     [MemberData(nameof(BuildableCases))]
     public void ST01_AC10_TheResultPassesTheCheckersAndTwoPanelPiecesComeFromEachPanel(string id)
@@ -332,7 +358,7 @@ public class ColdFrameTests
         var configured = Configured(id);
         var result = configured.Result!;
 
-        Assert.Empty(PlanResultChecker.Check(result, configured.Reference, plan.Identity));
+        Assert.Empty(PlanResultChecker.Check(result, configured.Reference, plan.Identity, MeantToOverlap));
         Assert.Empty(LetterCheck.Problems(plan, [result]));
 
         var panelStock = configured.Reference.Stock[$"poly-corrugated-{InputsOf(id)["panel"]}ft"];

@@ -48,6 +48,9 @@ public enum CheckRule
 
     /// <summary>(CR-30) Shape, look and step fit the part's role.</summary>
     RoleRules,
+
+    /// <summary>(CR-43) Two cut parts may touch but not take up the same space.</summary>
+    Overlap,
 }
 
 /// <summary>One thing wrong with a <see cref="PlanResult"/>.</summary>
@@ -67,9 +70,13 @@ public static class PlanResultChecker
     /// </summary>
     public const decimal FloorTolerance = 1e-20m;
 
-    /// <summary>Checks the generated result. Supply its plan identity to check the default view and wall-hung wording.</summary>
+    /// <summary>
+    /// Checks the generated result. Supply its plan identity to check the default view and wall-hung wording.
+    /// <paramref name="meantToOverlap"/> is the pairs of part ids a plan's test allows to share space (CR-43 Req 3).
+    /// </summary>
     public static IReadOnlyList<ResultProblem> Check(
-        PlanResult result, ReferenceValues? reference = null, PlanIdentity? identity = null)
+        PlanResult result, ReferenceValues? reference = null, PlanIdentity? identity = null,
+        IReadOnlyCollection<(string, string)>? meantToOverlap = null)
     {
         ArgumentNullException.ThrowIfNull(result);
 
@@ -89,7 +96,26 @@ public static class PlanResultChecker
         CheckSheetFit(result, reference, problems);                       // CR-23
         CheckMovement(result, problems);                                  // CR-31
         CheckRoles(result, reference, problems);                          // CR-30
+        CheckOverlaps(result, meantToOverlap ?? [], problems);            // CR-43
         return problems.AsReadOnly();
+    }
+
+    private static void CheckOverlaps(
+        PlanResult result, IReadOnlyCollection<(string, string)> allowed, List<ResultProblem> problems)
+    {
+        var cuts = result.Parts.Where(p => p.Role == PartRole.Cut)
+            .Select(p => (p.Id, Solid: new PartOverlap.Solid(p))).ToList();
+        for (var i = 0; i < cuts.Count; i++)
+        {
+            for (var j = i + 1; j < cuts.Count; j++)
+            {
+                if (PartOverlap.Between(cuts[i].Solid, cuts[j].Solid)
+                    && !allowed.Contains((cuts[i].Id, cuts[j].Id)) && !allowed.Contains((cuts[j].Id, cuts[i].Id)))
+                {
+                    problems.Add(new(CheckRule.Overlap, $"Parts '{cuts[i].Id}' and '{cuts[j].Id}' overlap."));
+                }
+            }
+        }
     }
 
     private static void CheckRoles(PlanResult result, ReferenceValues? reference, List<ResultProblem> problems)
