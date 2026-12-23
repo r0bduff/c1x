@@ -62,24 +62,24 @@ internal static class PowerWallLayouts
         return parts;
     }
 
-    /// <summary>Step 5: the two cleats wide face down, bevels facing, and the lip beyond them.</summary>
+    /// <summary>Step 5: the two cleats as they come off the saw, slopes parallel, and the lip beyond them.</summary>
     public static List<Part> Cleats(IReadOnlyList<Part> parts)
     {
         Part Find(string id) => parts.Single(p => p.Id == id);
 
-        // Flat: the face's v runs along Z, and the back face, which keeps the long point, is the one on the floor.
-        Part Cleat(string id, decimal z, SlotEdge edge)
+        // Flat: the face's v runs along Z and the front face is up. One saw cut makes both slopes, so the long faces are opposite.
+        Part Cleat(string id, decimal z, SlotEdge edge, LongFace longFace)
         {
             var cleat = Find(id);
             return cleat with
             {
                 Min = new(0, 0, z), Orientation = PowerWallGenerator.Flat, SheetBlank = null,
-                Cuts = [.. cleat.Cuts.Cast<Bevel>().Select(b => b with { Edge = edge, LongFace = LongFace.Back })],
+                Cuts = [.. cleat.Cuts.Cast<Bevel>().Select(b => b with { Edge = edge, LongFace = longFace })],
             };
         }
 
-        var first = Cleat("unit-cleat", Start, SlotEdge.VMax);
-        var second = Cleat("wall-cleat", Start + first.Width + CleatGap, SlotEdge.VMin);
+        var first = Cleat("unit-cleat", Start, SlotEdge.VMax, LongFace.Front);
+        var second = Cleat("wall-cleat", Start + first.Width + CleatGap, SlotEdge.VMin, LongFace.Back);
         var lip = Find("lip") with
         {
             Min = new(0, 0, second.Min.Z + second.Width + LipGap), Orientation = PowerWallGenerator.Flat, Rotation = null,

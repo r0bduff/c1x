@@ -343,9 +343,11 @@ public class PowerWallStepsTests
             var built = result.Parts.Single(b => b.Id == p.Id);
             Assert.Equal((built.Length, built.Width, built.Thickness), (p.Length, p.Width, p.Thickness));
             var bevel = Assert.IsType<Bevel>(Assert.Single(p.Cuts));
-            Assert.Equal((((Bevel)built.Cuts[0]).Slope, LongFace.Back), (bevel.Slope, bevel.LongFace));
+            Assert.Equal(((Bevel)built.Cuts[0]).Slope, bevel.Slope);
         });
-        Assert.Equal([SlotEdge.VMax, SlotEdge.VMin], layout.Take(2).Select(p => ((Bevel)p.Cuts[0]).Edge));
+        // One saw cut makes both slopes, so they run parallel: the long faces are opposite.
+        Assert.Equal([(SlotEdge.VMax, LongFace.Front), (SlotEdge.VMin, LongFace.Back)],
+            layout.Take(2).Select(p => (Bevel)p.Cuts[0]).Select(b => (b.Edge, b.LongFace)));
         Assert.Equal(0.8m, layout[1].Min.Z - (layout[0].Min.Z + layout[0].Size.Z));
         Assert.Equal(3m, layout[2].Min.Z - (layout[1].Min.Z + layout[1].Size.Z));
         AssertFlatAndApart(layout);
