@@ -29,4 +29,8 @@ To make the lids seal at the rafters and to say what the frame holds, because th
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- Each rafter has parts `foam-rafter-{j}-1` (under the left lid) and `-2` (right); FR-D15 and ST-01's parts table now name them.
+- The foam total still comes from the strips' own lengths, so Req 2's formula needs no separate code.
+- The `holds` fact is in the cold frame's glance list; the web page already swaps it into the Holds cell, so no `web/` change.
+- Golden `foam-weatherstrip`: 24, 20, 35 and 29 ft (FR-GC-01, 03, 04, 06). The golden cases hold no cost that includes foam (it has no price).
+- Proof: `CR01_AC1_…` and `CR01_AC4_…` (`ColdFrameTests`), `CR01_AC2_…` and `CR01_AC3_…` (`ColdFrameStepsTests`); AC4 also rests on `ST01_AC4` (cut list) and `ST01_AC10` (sheet count).
