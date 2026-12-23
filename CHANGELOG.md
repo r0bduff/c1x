@@ -6,11 +6,10 @@ into the GitHub Release. How releases work: [docs/requirements/releases/](docs/r
 
 ## [0.6.0]
 
-- **Three new plans to buy.** The power tool and battery wall, the file cabinet workbench and the cold frame. Size one before you buy, then unlock it on Stripe's checkout.
-- **Your plans stay yours.** An emailed link opens them on any device, Get my plans back sends it again, and My plans keeps your size and your place in the steps.
-- **A fuller build guide.** A cutting diagram, cut notes, an exploded view and step camera views, and steps that lay the pieces flat.
-- **A better 3D model.** Doors and lids open, angled cuts and hardware are drawn, and you can turn it any way and zoom.
-- **Prices to the cent,** and a support form on the site.
+- **A fuller tote wall guide.** A cutting diagram, cut notes, an exploded view and step camera views.
+- **A better 3D model.** Turn it any way and zoom.
+- **Your plan stays yours.** Give your email to start building, and an emailed link picks up your size and your place on another device.
+- **A support form** on the site.
 
 ## [0.5.0]
 
