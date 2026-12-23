@@ -21,7 +21,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
 
   <!-- Traffic stats (Umami). data-domains keeps UAT and local runs out of the numbers. -->
-  <script defer src="https://stats.cutonce.build/script.js" data-website-id="d867f973-c38c-414f-a4c8-f6733bcdd81a" data-domains="www.cutonce.build"></script>
+  <!-- Keeps emailed link tokens and checkout session ids out of the stats. While the address still holds one,
+       nothing is sent: the recorder reads the live address and starts only after the first reply. -->
+  <script>
+    function hidePrivateAddress(type, payload) {
+      if (/\/unlock\/[^/?#]|[?&]session_id=/.test(location.href)) return;
+      var clean = function (url) {
+        return url && url.replace(/\/unlock\/[^/?#]+/, '/unlock').replace(/([?&])session_id=[^&#]*&?/, '$1').replace(/[?&]$/, '');
+      };
+      return Object.assign({}, payload, { url: clean(payload.url), referrer: clean(payload.referrer) });
+    }
+  </script>
+  <script defer src="https://stats.cutonce.build/script.js" data-website-id="d867f973-c38c-414f-a4c8-f6733bcdd81a" data-domains="www.cutonce.build" data-before-send="hidePrivateAddress"></script>
   <script defer src="https://stats.cutonce.build/recorder.js" data-website-id="d867f973-c38c-414f-a4c8-f6733bcdd81a" data-domains="www.cutonce.build"></script>
 </head>
 <body>

@@ -115,6 +115,22 @@ A golden case is a worked example with known-correct answers: exact inputs and e
     - If the story can't be built as written (one of rule 4's forks), ask; don't iterate on guesses.
 11. **Every page carries the traffic-stats tag** (Robert, 2026-12-12). The two Umami `<script>` tags for `stats.cutonce.build` (`script.js` and `recorder.js`) sit in the `<head>` of `web/src/index.html`, and a web unit test guards it. Never remove it. Any new HTML page served outside the Angular app gets the same tags.
 
+## Money code
+
+The review step checks every rule here on any change that touches checkout, the Stripe webhook, the lock, device keys, emailed links, saved builds, the support form or email (EP-Paid-Plans/ST-06). A broken rule is a must-fix.
+
+1. **The price comes only from the catalog.** Nothing the browser sends sets or changes it.
+2. **Webhook signatures are verified** before the body is acted on.
+3. **Purchases are keyed by the Stripe session id**, so a repeated event or claim records nothing twice.
+4. **Nothing private leaks:** no card data, device key, link token, checkout session id, secret or email address in logs, addresses, traffic stats or error messages. Two addresses hold one by design: the emailed link `/unlock/{token}`, which the page takes out of the address bar at once (PA-D14, PA-D15), and Stripe's return address, which holds the session id until the purchase is claimed (ST-02). The stats tag must never send either.
+5. **Keys and tokens are stored hashed.**
+6. **Secrets come only from the environment.**
+7. **Every paid endpoint goes through the one lock** (PA-D1).
+8. **A device sees only what PA-D18 allows.**
+9. **Every endpoint that takes an email answers the same** whether or not the address is known.
+10. **Rate limits** on checkout, claim, confirm, plans back, save build and support.
+11. **Tests cover each rule** the change touches.
+
 ## Phones first
 
 Robert, 2026-12-07: C1X will be used on phones more than desktops. So for every front-end story:
