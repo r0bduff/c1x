@@ -27,10 +27,11 @@ This change is complete when, in production, the tote wall's PDF box downloads t
 1. On UAT, on the tote wall at its default size, typing an email and pressing "Email it" shows the board's "On its way to …" line; the email is in Mailpit; "Download the PDF" then downloads straight away.
 2. On a fresh browser, "Download the PDF" with no email asks for one; after typing it, the PDF downloads and the email also arrives.
 3. After the test purchase, the power tool wall's box downloads its PDF, and "Email it to me" sends it to the buyer with no email field shown.
+4. In a second fresh browser, the same email and size with "Download the PDF" shows "We've emailed it to you. Check your inbox." and the PDF is in Mailpit. After confirming that email's link there, the download works.
 
 ## Requirements
 1. **Free plan.** The box as the board draws it, with its email field.
-   - **Download the PDF** calls ST-08. On 200 the file downloads and the box shows "Your PDF is downloading: this size, the shopping list, the cut list and the build steps." On 403 `PDF_NEEDS_EMAIL`: with an email in the field, it calls ST-12 (which saves this size to that email), stores any `deviceKey` it answers, then calls ST-08 again; with an empty field, it shows "Enter your email to get the PDF." and focuses the field.
+   - **Download the PDF** calls ST-08. On 200 the file downloads and the box shows "Your PDF is downloading: this size, the shopping list, the cut list and the build steps." On 403 `PDF_NEEDS_EMAIL`: with an email in the field, it calls ST-12 (which saves this size to that email), stores any `deviceKey` it answers, then calls ST-08 again, once. If that also answers 403 (this size was already saved with that email on another device, PA-D18), it shows "We've emailed it to you. Check your inbox." and doesn't ask for the email again; with an empty field, it shows "Enter your email to get the PDF." and focuses the field.
    - **Email it** calls ST-12 with the field's email, stores any `deviceKey`, and shows "On its way to {email}: the PDF and the link to this build." An invalid email shows the board's "Enter an email address like name@example.com."
    - A changed size needs the email again for its first download, because each size is its own saved build (ST-08 Req 1).
 2. **Paid plan, owned.** The box without the email field: "Download the PDF" calls ST-08; the email button reads "Email it to me" and calls ST-12 with no email, then shows "On its way to the email you bought with: the PDF and the link to this build."
@@ -51,6 +52,7 @@ This change is complete when, in production, the tote wall's PDF box downloads t
 5. **ST-13.AC5** Given an owned paid plan, then the box has no email field and "Email it to me" calls ST-12 with no email.
 6. **ST-13.AC6** Given a paid plan that isn't owned, then the PDF box isn't drawn.
 7. **ST-13.AC7** Given the Legal page with a paid plan released, then its Paid plans section names the PDF, and the Privacy section says a PDF request keeps the email.
+8. **ST-13.AC8** Given an email typed and ST-08 answering 403 both before and after ST-12, when "Download the PDF" is pressed, then ST-12 is called once, ST-08 twice, and the "We've emailed it to you. Check your inbox." line shows, at 375 × 812 and 1280 × 800.
 
 ## Questions
 (none)
