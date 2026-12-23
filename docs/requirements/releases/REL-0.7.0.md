@@ -39,10 +39,10 @@ Added 2026-12-23 (Robert, after the review of UAT and the code). They don't depe
 
 ## Added by Robert, 2026-12-23
 They don't depend on the PDF.
-1. [EP-Site-Shell](../EP-Site-Shell/epic.md) ST-16 then ST-17 ("Show us your build", with 50% off another plan). ST-16 comes after EP-Paid-Plans CR-14.
+1. [EP-Site-Shell](../EP-Site-Shell/epic.md) ST-16, ST-18, ST-17, then ST-19 ("Show us your build", with an emailed code for 50% off the next purchase). ST-16 comes after EP-Paid-Plans CR-14.
 2. [EP-Home-and-About](../EP-Home-and-About/epic.md) CR-12 ("First build" becomes the New project discount), at any point.
 
-**Robert, before UAT of ST-16, and again in live before release:** make the 50% off coupon in Stripe (ST-16's handoff).
+**Robert, before UAT of ST-18, and again in live before release:** if the Stripe key is a restricted one, let it write coupons and promotion codes (ST-18's handoff). The server makes the coupon itself.
 
 ## QA
 On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought power tool wall's PDF with its order number (ST-08, ST-12), a browser that hasn't bought it getting no PDF, every PDF email in Mailpit, and the default PDF of each released plan opened and compared with its build page.

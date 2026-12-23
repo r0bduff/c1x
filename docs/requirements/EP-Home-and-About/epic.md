@@ -25,7 +25,7 @@ The first things a visitor sees are the home page, the list of plans and the Abo
 ## Non-goals
 - Header, footer, the Plans menu, brand tokens, the www.cutonce.build switch, Legal, support and 404 pages: **EP-Site-Shell** (sibling epic).
 - The plan page and its form, share link and Checks: the Plan page epic. The elevation figure itself: the Drawings part 1 epic.
-- "Show us your build" (1.1): hidden until then, so Home and About carry no link to it.
+- The "Show us your build" page: EP-Site-Shell ST-16 to ST-19 (0.7.0), which add the links on Home and About.
 - Referral links (0.13; the tip jar is out of scope, HA-D17), SEO, analytics, link previews (0.11, 0.12).
 - The real cutting diagram on Home (0.5, Cut layout): FIG_02 stays an example until then.
 - Filtering or searching plans, categories on screen (there are three plans).

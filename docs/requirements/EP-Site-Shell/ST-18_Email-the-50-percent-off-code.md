@@ -1,0 +1,71 @@
+# ST-18: Email a one-use 50% off code as soon as a build is sent
+
+| Field | Value |
+|---|---|
+| Epic | EP-Site-Shell |
+| Type | Story |
+| Agent | Back end |
+| Size | M |
+| Release | 0.7.0 |
+| Depends on | ST-16 (the endpoint) |
+| Design refs | SS-D22, SS-D23, SS-D24; EP-Paid-Plans PA-D7 (codes in checkout), ST-04 (emails); `docs/deployment.md` "Payments (Stripe)" |
+
+## Intent
+To thank a builder by email the moment they show us a build, with a code for 50% off their next purchase that works once, without Robert making codes by hand.
+
+## What changes
+- **ST-16's send** also makes a code in Stripe, then emails it to the builder.
+- **New table** of who has sent which plan, so a plan earns one code per person.
+- **`StripeApi`** gains one call: make a promotion code.
+
+## Already built, kept as is
+The code box in checkout, the email look, and the email queue that tries again for 10 minutes (ST-04 Req 1).
+
+## Definition of done
+This change is complete when sending a build puts a working one-use code in the builder's inbox, and sending the same plan again can't make a second one.
+
+## Verified when
+1. On UAT, sending a tote wall build puts two emails in Mailpit: the photos to support@, and the thank-you with a code to the builder.
+2. A test purchase on UAT with that code charges half and opens the plan. A second purchase with the same code is refused.
+3. Sending the tote wall again from that email is refused, and Stripe's sandbox has one code for it.
+
+## Requirements
+1. **The code.** A Stripe promotion code for 50% off one purchase, limited to one use, on any paid plan, New project prices included. Stripe picks the letters. No end date.
+2. **The coupon behind it** has one fixed id, `show-us-your-build-50` (50% off, once). If Stripe doesn't have it, the server makes it, so nobody sets it up by hand in the sandbox or in live.
+3. **One per person per plan.** The table holds the person, the plan, the code and when it was sent, unique on person and plan. It goes when the person is deleted. A different plan earns another code.
+4. **Order of work**, so nobody is thanked without a code and no try makes two:
+   1. Check the form (ST-16). Already sent for this person and plan: 409 "You've already shown us this one. Your code is in your email."
+   2. Make the code, or take the one saved by an earlier try. The request to Stripe carries an idempotency key made from the row, so a repeat returns the same code.
+   3. Send Robert's email (ST-16 Req 8), with one more line: "Code sent: {code}".
+   4. Mark it sent, queue the thank-you, answer 202 "Thanks for showing us your build! Your code is on its way to {hidden email}."
+   
+   If step 2 or 3 fails, the answer is 503 with CR-14's words, no thank-you goes, and trying again finishes the job with the same code.
+5. **The thank-you email**, in the look of the other emails, to the email in ST-16 Req 2. Subject "Your 50% off code from Cut Once". Heading "Thanks for showing us your build". Text: "Here's your code for 50% off your next purchase: {code}. Enter it at checkout. It works once, on any plan." Button "See the plans" to `/plans`. Then: "If we show your review, we'll say you got a discount for sending it." The code is large, in text that can be copied.
+6. **`GET /api/v1/share-your-build`** marks each plan that has already been sent.
+7. **Same for everyone.** The rating and the words change nothing about the code.
+8. **No Stripe key** (local runs): 503, and the log says why. The code is never logged.
+9. **`docs/deployment.md`** says the Stripe key needs to write coupons and promotion codes.
+10. Not in this change: checking photos before the code goes, taking a code back after a refund, reminders, and codes that end. Robert can turn any code off in Stripe.
+
+## Assumptions
+- Checkout already allows promotion codes together with Managed Payments, but no real one has been used. If Verified 2 fails, stop and tell Robert before ST-17 is built.
+
+## Acceptance criteria
+1. **ST-18.AC1** Given a valid form, then Stripe is asked for one promotion code with a limit of one use, and two emails go out: Robert's with the code in it, and the builder's with Req 5's words.
+2. **ST-18.AC2** Given the coupon is missing in Stripe, then it is made once at 50% and the code is made after it. Given it exists, it isn't made again.
+3. **ST-18.AC3** Given the same person and plan again, then 409, no email and no new code. Given another plan of theirs, then a new code.
+4. **ST-18.AC4** Given two sends at the same moment, then one code exists.
+5. **ST-18.AC5** Given Stripe doesn't answer, then 503 and no email at all.
+6. **ST-18.AC6** Given Robert's email fails, then 503 and no thank-you. Trying again uses the same code and sends both.
+7. **ST-18.AC7** Given ratings of 1 and 5, then both get the same email and discount.
+8. **ST-18.AC8** Given the person is deleted, then their rows are gone.
+9. **ST-18.AC9** Given any outcome, then the logs hold no code and no address.
+
+## Handoff to Robert (Stripe)
+If the Stripe key on a server is a restricted one, it needs "write" on Coupons and Promotion Codes, in the sandbox before UAT and in live before release. A full secret key needs nothing.
+
+## Questions
+(none)
+
+## Implementation notes
+(filled in by the build agent)

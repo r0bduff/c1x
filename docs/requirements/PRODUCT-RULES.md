@@ -37,4 +37,4 @@ Release plan to 1.0, item 9. Kept short on purpose: the reasons live in the deci
 22. **The PDF is built on the server.** (Robert, 2026-12-14)
 23. **Email list is opt-in only**, with one-click unsubscribe. (Robert, 2026-12-14)
 24. **Traffic stats: Umami** on every page (agent rule 11). (Robert)
-25. **50% off another plan for a finished build.** Photos and an honest review through "Show us your build", from any plan, earn a one-use code. The reward never depends on the review being good. (Robert, 2026-12-23; EP-Site-Shell SS-D22)
+25. **A code for 50% off the next purchase, for a finished build.** Photos and an honest review through "Show us your build", of a plan the sender bought or saved, earn a code that works once, emailed at once. One per person per plan. The reward never depends on the review being good. (Robert, 2026-12-23; EP-Site-Shell SS-D22 to SS-D24)
