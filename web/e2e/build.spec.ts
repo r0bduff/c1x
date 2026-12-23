@@ -1,6 +1,8 @@
 // EP-Builds-and-Guide/ST-01: the build page in a real browser at phone (375 x 812, touch) and desktop (1280 x 800).
 // The fixtures answer as UAT (health.json), so the draft sections show here. Screenshots: test-results/shots/<size>-build.png.
 import type { Page } from '@playwright/test';
+import powerWall from '../../docs/requirements/EP-Power-Wall/golden-cases.json';
+import recorded from '../src/testing/fixtures/tote-wall-default.json';
 import { expect, test } from './fixtures';
 
 async function open(page: Page, path = '/tote-wall/build') {
@@ -84,6 +86,22 @@ test('ST11_AC1 ST11_AC6 the diagram draws boards and ripped rails, scrolling in 
   await expect(diagram.locator('text', { hasText: 'A · 81 1/2"' }).first()).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
   await diagram.screenshot({ path: `test-results/shots/${info.project.name}-build-diagram.png` });
+});
+
+test('CR14_AC1 a sheet cut across first draws its strips upright, inside the screen', async ({ page, isMobile }, info) => {
+  const { sheets } = powerWall.cases.find((c) => c.id === 'PW-GC-01')!.expected as unknown as {
+    sheets: { stock: string; cutFirst: string; layout: unknown[] };
+  };
+  const sheetLayout = [
+    { stock: sheets.stock, cutFirst: sheets.cutFirst, width: 48, length: 96, sheetCount: 1, sheets: sheets.layout.map((strips) => ({ strips })) },
+  ];
+  // The recorded tote wall build with the power wall's golden sheet and no boards: no recorded answer has sheets.
+  await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: { ...recorded, boardLayout: [], sheetLayout } }));
+  await open(page);
+  const diagram = page.locator('#diagram');
+  await expect(diagram.locator('text[transform]', { hasText: 'C · 27"' })).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
+  await diagram.screenshot({ path: `test-results/shots/${info.project.name}-build-diagram-across.png` });
 });
 
 test('CR27_AC1 Before you start shows the plan tools and People fact without Sample tags', async ({ page }) => {

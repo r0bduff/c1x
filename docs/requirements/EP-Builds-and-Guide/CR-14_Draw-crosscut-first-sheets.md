@@ -22,4 +22,11 @@ To draw a sheet the way it is cut, so the power tool wall's diagram matches its 
 2. **CR-14.AC2** Given a response cut `along`, then the drawing is unchanged.
 
 ## Implementation notes
-(filled in by the build agent)
+**Built (front end):** `web/src/app/drawing/cut-diagrams.ts` places strips and parts the other way round when the stock's `cutFirst` is `across`: strips follow one another along the 96" length and parts run down each strip across the 48" width. The sheet stays drawn 8 ft wide. `along`, or no `cutFirst`, draws as before.
+
+**Choices the story left open:**
+- A part or offcut that is taller than it is wide in an `across` sheet has its label written up the drawing, along its strip.
+- A part's label still reads "letter · length × width", length being the side along its strip.
+- Offcuts too small to write in are named on the dimension line as before; when that line is too wide for the drawing they wrap onto lines under it. This applies to boards and sheets alike, and only to lines that ran off the drawing.
+
+**Proof:** AC1 `cut-diagrams.spec.ts` CR14_AC1 (PW-GC-01's layout) and `build.spec.ts` CR14_AC1 at phone and desktop; AC2 CR14_AC2 (PW-GC-06's layout) and the ST-11 tests, unchanged.
