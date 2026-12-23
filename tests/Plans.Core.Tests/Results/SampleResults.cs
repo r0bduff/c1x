@@ -45,7 +45,7 @@ internal static class SampleResults
         Length = 21.25m,
         Width = 10m,
         Thickness = 0.75m,
-        Min = new Vec3(120m, 0m, 0m),
+        Min = new Vec3(id == "side-left" ? 120m : 121m, 0m, 0m),
         Orientation = Upright,
         Cuts = cuts?.ToList() ?? [.. PanelCuts()],
         Appearance = Appearance.Sheet,

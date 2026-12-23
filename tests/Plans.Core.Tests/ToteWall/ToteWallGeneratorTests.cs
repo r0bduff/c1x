@@ -208,12 +208,10 @@ public class ToteWallGeneratorTests
     [Fact]
     public void ST02_AC5_NoTwoCutPartsOverlapInVolume()
     {
-        var cuts = Build("TW-GC-01").Parts.Where(p => p.Role == PartRole.Cut).ToList();
-        Assert.Equal(56, cuts.Count);
+        var result = Build("TW-GC-01");
+        Assert.Equal(56, result.Parts.Count(p => p.Role == PartRole.Cut));
 
-        for (var i = 0; i < cuts.Count; i++)
-            for (var j = i + 1; j < cuts.Count; j++)
-                Assert.False(Overlap(cuts[i], cuts[j]), $"{cuts[i].Id} overlaps {cuts[j].Id}");
+        Assert.DoesNotContain(PlanResultChecker.Check(result), p => p.Rule == CheckRule.Overlap);
     }
 
     [Fact]
@@ -221,8 +219,14 @@ public class ToteWallGeneratorTests
     {
         var braces = Build("TW-GC-01").Parts.Where(p => p.PartNumber == "X-01").OrderBy(p => p.Id).ToList();
 
-        Assert.True(BoxOverlap(braces[0], braces[1]), "the blanks' bounding boxes should overlap (the waste ends)");
-        Assert.False(Overlap(braces[0], braces[1]), "the finished shapes must not");
+        Assert.True(PartOverlap.Between(Box(braces[0]), Box(braces[1])), "the blanks' bounding boxes should overlap (the waste ends)");
+        Assert.False(PartOverlap.Between(braces[0], braces[1]), "the finished shapes must not");
+
+        static Part Box(Part part) => part with
+        {
+            Rotation = null, Cuts = [], Length = part.Size.X, Width = part.Size.Y, Thickness = part.Size.Z,
+            Orientation = new(PartDimension.Length, PartDimension.Width, PartDimension.Thickness),
+        };
     }
 
     [Fact]
@@ -730,28 +734,9 @@ public class ToteWallGeneratorTests
         _ => v.ToString()!,
     };
 
-    // ---- overlap (finished shapes) ----------------------------------------------------------------
+    // ---- finished outlines ------------------------------------------------------------------------
 
     private readonly record struct Pt(double X, double Y);
-
-    private static bool Overlap(Part a, Part b)
-    {
-        if (a.Rotation is null && b.Rotation is null)
-            return BoxOverlap(a, b);
-
-        // A turned part lies in the XY plane (thickness along Z): compare Z ranges, then its real outline.
-        if (!Positive(Math.Min((double)(a.Min.Z + a.Size.Z), (double)(b.Min.Z + b.Size.Z)) - Math.Max((double)a.Min.Z, (double)b.Min.Z)))
-            return false;
-
-        return ConvexOverlap(Outline(a), Outline(b));
-    }
-
-    private static bool BoxOverlap(Part a, Part b) =>
-        Positive(Math.Min((double)(a.Min.X + a.Size.X), (double)(b.Min.X + b.Size.X)) - Math.Max((double)a.Min.X, (double)b.Min.X))
-        && Positive(Math.Min((double)(a.Min.Y + a.Size.Y), (double)(b.Min.Y + b.Size.Y)) - Math.Max((double)a.Min.Y, (double)b.Min.Y))
-        && Positive(Math.Min((double)(a.Min.Z + a.Size.Z), (double)(b.Min.Z + b.Size.Z)) - Math.Max((double)a.Min.Z, (double)b.Min.Z));
-
-    private static bool Positive(double overlap) => overlap > Tolerance;
 
     /// <summary>A part's finished outline in the XY plane: a box, or a turned blank with its clipped corners.</summary>
     private static List<Pt> Outline(Part part)
@@ -783,31 +768,5 @@ public class ToteWallGeneratorTests
                 return new Pt(centre.X + du * cos - dv * sin, centre.Y + du * sin + dv * cos);
             })
             .ToList();
-    }
-
-    /// <summary>Separating-axis test for two convex shapes; touching edges don't count as overlap.</summary>
-    private static bool ConvexOverlap(IReadOnlyList<Pt> a, IReadOnlyList<Pt> b)
-    {
-        foreach (var shape in new[] { a, b })
-        {
-            for (var i = 0; i < shape.Count; i++)
-            {
-                var (p, q) = (shape[i], shape[(i + 1) % shape.Count]);
-                var axis = new Pt(-(q.Y - p.Y), q.X - p.X);
-                var length = Math.Sqrt(axis.X * axis.X + axis.Y * axis.Y);
-                var (aMin, aMax) = Project(a, axis, length);
-                var (bMin, bMax) = Project(b, axis, length);
-                if (Math.Min(aMax, bMax) - Math.Max(aMin, bMin) <= Tolerance)
-                    return false;
-            }
-        }
-
-        return true;
-    }
-
-    private static (double Min, double Max) Project(IReadOnlyList<Pt> shape, Pt axis, double length)
-    {
-        var values = shape.Select(p => (p.X * axis.X + p.Y * axis.Y) / length).ToList();
-        return (values.Min(), values.Max());
     }
 }
