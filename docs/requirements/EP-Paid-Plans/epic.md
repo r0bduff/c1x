@@ -46,6 +46,7 @@ Every plan but the tote wall is paid, and 0.6.0 puts the first three on sale: th
 | ST-10 | [The free plan's email step and progress that follows you](ST-10_Email-step-and-saved-progress.md) | Front end | M | 0.6.0 |
 | ST-05 | [Support form, Legal and privacy, and the footer go live](ST-05_Resend-corrections-legal-and-footer.md) | Front end | S | 0.6.0 |
 | ST-06 | [Money rules and a test purchase](ST-06_Payment-rules-and-test-purchase.md) | Back end | S | 0.6.0 |
+| CR-12 | [Send the build link again on a second device](CR-12_Send-the-link-again.md) (→ ST-09, ST-10) | Back end | S | 0.7.0 |
 
 Rows are in build order. ST-01 first; ST-07, ST-04, ST-09 and ST-11 then in any order; ST-02 after ST-01 and ST-04. Each front-end story needs its back-end stories: ST-03 needs ST-02; ST-08 needs ST-07; ST-10 needs ST-09; ST-05 needs ST-11. ST-06 last. EP-Plan-Engine CR-33 (prices with cents) comes before ST-02; EP-Home-and-About CR-09 (plan cards with prices and the Owned state) lands in the same release.
 

@@ -162,7 +162,9 @@ export function createPartsScene(
   // The orange dimension lines just outside the build, each with end ticks: three segments of two points and
   // four tick points, moved as the framing eases.
   let view: ViewerPreset = 'iso';
-  const shows = (d: Dimension) => (still || stage.watching || stage.moving || stage.explosion > 0 ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
+  // An extent with no size words is a step's own layout (EP-Builds-and-Guide/CR-16): no lines, and nothing to tap.
+  let unmeasured = false;
+  const shows = (d: Dimension) => (still || unmeasured || stage.watching || stage.moving || stage.explosion > 0 ? false : mode === 'hero' ? d === 'width' : SHOWN[view].includes(d));
   const lines = {} as Record<Dimension, DrawnLine>;
   for (const d of DIMENSIONS) {
     const points = new THREE.BufferAttribute(new Float32Array(18), 3);
@@ -258,6 +260,7 @@ export function createPartsScene(
 
   function setParts(list: Part[], extent: Extent | null, moves?: Move[]): void {
     pulledId = null; // the stage's new parts start in place; the page closes its pop-up itself
+    unmeasured = !!extent && !extent.widthText;
     stage.setParts(list, extent, performance.now(), moves);
     place();
   }
@@ -426,7 +429,7 @@ export function createPartsScene(
     const r = canvas.getBoundingClientRect();
     pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     picker.setFromCamera(pointer, camera);
-    return stage.pick(picker);
+    return unmeasured ? null : stage.pick(picker);
   }
 
   function pull(id: string | null): void {

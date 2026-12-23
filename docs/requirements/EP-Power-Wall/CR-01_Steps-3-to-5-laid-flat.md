@@ -19,7 +19,7 @@ All sizes in inches, house coordinates (Y up). Pieces are plywood thickness `t` 
 1. **Step 3, the sheet cut into strips.** Crosscut first: one piece per strip, strip width along x and 48 along z, side by side from x = 0 with a 0.6 gap; then the unused rest of the 96 as one offcut.
 2. **Step 4, the strips cut to length.** Each strip's pieces in order along z from 40, piece length along z, 0.6 gap, each with its letter; an offcut fills what is left of the strip's 48.
 3. **Rip-first racks** (wider than 48", PW-D45): the same with x and z swapped: strips 96 along x, stacked along z from 40, pieces in order along x.
-4. **Step 5, cleats and lip.** The two cleats as the rack's own cleat parts (same length and 45 degree bevels), laid wide face down, their bevels facing across a 0.8 gap; then the lip (1x2) 3 beyond them along z. Each carries its letter.
+4. **Step 5, cleats and lip.** The two cleats as the rack's own cleat parts (same length and 45 degree bevels), laid flat as they come off the saw (first cleat wide face up, second wide face down, so the slopes are parallel and fit back together as the step's check says), their bevels facing across a 0.8 gap; then the lip (1x2) 3 beyond them along z. Each carries its letter.
 5. Offcuts use the context look. Views stay as ST-02 Req 6 sets them. No other step, caption, part, cut list, price or golden size changes.
 
 ## Acceptance criteria
@@ -33,4 +33,11 @@ All sizes in inches, house coordinates (Y up). Pieces are plywood thickness `t` 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Built in `Plans.Core/Plans/PowerWall`: new `PowerWallLayouts.cs`, and `PowerWallSteps.cs` gives steps 3, 4 and 5 their `Layout`. No API contract or `web/` change.
+
+**Choices the story left open**
+- Gaps between strips and pieces are 0.6 and are only for seeing them apart. Offcut sizes are the real leftover, with a 1/8 saw cut taken off for each strip or piece.
+- A part narrower than its strip (rip first only) is drawn at its own width along the strip's first edge; the sliver beside it is not drawn.
+- Step 4's pieces carry no slots or cord hole (not cut yet). Step 5's cleats keep their 45 degree bevel, slopes parallel (Req 4, corrected in review: both wide face down would not fit back together).
+
+**Tests** (`tests/Plans.Core.Tests/PowerWall/PowerWallStepsTests.cs`): `CR01_AC1` to `CR01_AC5`, one per criterion. `ST02_Req2_EveryValidRack...` now also checks that no layout pieces overlap on any rack size in its sweep.

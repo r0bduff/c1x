@@ -75,7 +75,7 @@ internal static class PowerWallSteps
         void Add(
             string phase, string title, string caption, string? check = null, string? caution = null,
             Func<Part, bool>? worksOn = null, (string Code, int Count)? screws = null, bool glue = false,
-            Vec3? view = null, int people = 1, bool anchor = false)
+            Vec3? view = null, int people = 1, bool anchor = false, List<Part>? layout = null)
         {
             var number = steps.Count + 1;
             steps.Add(new AssemblyStep
@@ -90,6 +90,7 @@ internal static class PowerWallSteps
                 View = view,
                 People = people,
                 Anchor = anchor,
+                Layout = layout,
                 PartNumbers = [.. parts.Where(p => p.Step == number).Select(p => p.PartNumber).Distinct()],
                 WorksOn = worksOn is null ? [] : [.. parts.Where(worksOn).Select(p => p.Id)],
                 HardwareCodes = [.. glue ? [Glue] : Array.Empty<string>(), .. screws is { } x ? [x.Code] : Array.Empty<string>()],
@@ -113,19 +114,20 @@ internal static class PowerWallSteps
         Add("Cut", "Cut the sheet into strips", rip,
             check: "Each strip measures the same at both ends.",
             caution: "Use a straight edge clamped to the sheet as a saw guide. Many stores will make these cuts for you if you bring the list.",
-            worksOn: SheetPart, view: Laid);
+            worksOn: SheetPart, view: Laid, layout: PowerWallLayouts.Strips(g, sheets));
 
         Add("Cut", "Cut the strips into parts", cutToLength,
             check: narrower
                 ? "Every part matches its length and width on the cut list."
                 : "Parts cut from the same strip are exactly the same width.",
-            worksOn: SheetPart, view: Laid);
+            worksOn: SheetPart, view: Laid, layout: PowerWallLayouts.Pieces(g, sheets));
 
         Add("Cut", "Rip the cleats, cut the lip",
             $"On the {F(G.CleatStrip)} cleat strip (G), mark {F(G.CleatWidth)} in from one edge. Tilt the saw blade to 45 degrees and rip along the mark: the two halves are both cleats, each with one sloped edge. Cut the lip (J) from a 1x2, {F(iw)} long.",
             check: "Lay the two cleats sloped edge to sloped edge: they should fit back together into the flat strip.",
             caution: "Bevel rip: use the fence and a push stick, or a circular saw with a rip guide. Keep hands clear of the blade line.",
-            worksOn: p => p.Id is "unit-cleat" or "wall-cleat" or "lip", view: Bevel);
+            worksOn: p => p.Id is "unit-cleat" or "wall-cleat" or "lip", view: Bevel,
+            layout: PowerWallLayouts.Cleats(parts));
 
         Add("Shape", "Drill the slot holes",
             $"Draw each slot's centre line square in from the front edge of the bottom (A): the first {F(g.Pitch / 2)} from the left end, then every {F(g.Pitch)}. Mark each line {F(G.SlotDepth - G.SlotWidth / 2)} in from the front edge. With scrap clamped underneath so the back face doesn't splinter, drill a {F(G.SlotWidth)} hole on each mark.",
