@@ -5,7 +5,18 @@
  */
 import * as THREE from 'three';
 import type { AssemblyStep, Extent, Part, Vec3 } from '../api/models';
-import { Dimension, FOV, VIEW_SECONDS, cameraDistance, dimensionLines, ease } from './framing';
+import {
+  Dimension,
+  FOV,
+  Framing,
+  LabelSize,
+  SWAY,
+  TURN_LIMIT,
+  VIEW_SECONDS,
+  dimensionLines,
+  ease,
+  fitDistance,
+} from './framing';
 import { ModelStage } from './model-stage';
 import { clampZoom, ORBIT_SPEED, startView, tiltBy } from './orbit';
 import { Look, createLook } from './part-shapes';
@@ -28,9 +39,7 @@ const AUTO_SPIN = 0.18; // radians per second
 const START = startView(null);
 // The hero (EP-Home-and-About/ST-04) sways around the three-quarter front view instead of spinning, and a drag or the
 // scroll can turn it only this far either way, so the front and the handle on the right edge stay in view.
-const SWAY = 0.25; // radians either side of the start angle
 const SWAY_RATE = 0.5; // radians per second of the sway's own cycle
-const TURN_LIMIT = 0.6; // radians either side, from drags and scrolling together
 const PRESETS: Record<ViewerPreset, number> = { iso: START.yaw, front: 0, side: -Math.PI / 2, top: 0 };
 const DIMENSIONS: Dimension[] = ['width', 'height', 'depth'];
 // Which dimension lines each view shows (ST-09): the ones that lie across the view, not along the line of sight.
@@ -61,6 +70,7 @@ export interface PartsScene {
   setDirection(direction: Vec3 | null, animate?: boolean): void;
   resetView(direction: Vec3 | null): void;
   zoomBy(factor: number): void;
+  /** How far the camera sits from what it looks at, and the fit's own distance (zoom 1), in inches. */
   cameraDistance(): { distance: number; fitted: number } | null;
   setPose(pose: ViewerPose, animate?: boolean): void;
   cameraDirection(): Vec3;
@@ -255,7 +265,7 @@ export function createPartsScene(
   // Put the build, the dimension lines and the camera where the stage's framing says. The framing is the engine's
   // extent (finished outlines), not the parts' boxes: a braced part's box includes waste cut off its ends
   // (MV-D11). It eases to a new build's, so the camera centres and refits as the model changes (ST-07).
-  function place(): void {
+  function place(step = false): void {
     const f = stage.cameraFraming;
     const drawn = stage.framing && dimensionLines(stage.framing);
     for (const d of DIMENSIONS) {
@@ -267,15 +277,54 @@ export function createPartsScene(
       lines[d].middle.set((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
     }
     placeLimits();
-    if (!f) return;
+    if (!f) {
+      distance = undefined; // the next build is framed at once
+      return;
+    }
     model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
-    // Pull back far enough to keep the whole build in frame at any aspect ratio (narrow screens pull back).
-    const dist = cameraDistance(f.radius, camera.aspect) * zoom;
-    camera.position.set(0, f.centre.y + dist * Math.sin(elevation), dist * Math.cos(elevation));
+    const want = refit(f);
+    // Eases there with the frames, by the same share the turn does. A framing that is growing (a new size, Exploded,
+    // Open) already eases, so the camera backs off quicker than that and no part leaves the frame on the way.
+    // The zoom (CR-21) multiplies the fit.
+    if (distance === undefined || reduced) distance = want;
+    else if (step) distance += (want - distance) * (f !== framed && want > distance ? 0.3 : 0.08);
+    framed = f;
+    const away = distance * zoom;
+    camera.position.set(0, f.centre.y + away * Math.sin(elevation), away * Math.cos(elevation));
     camera.rotation.x = -elevation;
   }
 
+  // The camera's distance at zoom 1 (CR-20): as close as the fit rule allows. `wanted` is worked out again only when
+  // something it depends on changes (`fittedFor`, and the view while following it); `distance` eases to it.
+  let distance: number | undefined;
+  let framed: Framing | undefined;
+  let wanted = 0;
+  let fittedFor = '';
+  let fittedView = '';
+  function refit(f: Framing): number {
+    // A drag viewer that spins by itself (or moves to a step's view) follows the yaw it is drawn at. Once someone
+    // takes over, turning and tilting (CR-21) hold it until the build, the frame or the view button changes.
+    const yawNow = mode === 'drag' && (cameraMove || (!reduced && !touched)) ? rig.rotation.y : undefined;
+    const sizes: Partial<Record<Dimension, LabelSize>> = {};
+    for (const d of DIMENSIONS) {
+      if (stage.framing && shows(d)) {
+        sizes[d] = { w: labels[d].offsetWidth / (canvas.clientWidth || 1), h: labels[d].offsetHeight / (canvas.clientHeight || 1) };
+      }
+    }
+    const key = JSON.stringify([f, camera.aspect, offsetX, sizes]);
+    const viewNow = `${yawNow} ${elevation}`;
+    if (key !== fittedFor || (yawNow !== undefined && viewNow !== fittedView)) {
+      const reach = SWAY + TURN_LIMIT;
+      const at = yawNow ?? angle + extra;
+      wanted = fitDistance(f, camera.aspect, elevation, mode === 'hero' ? [angle - reach, angle + reach] : [at, at], sizes, offsetX);
+      fittedFor = key;
+      fittedView = viewNow;
+    }
+    return wanted;
+  }
+
   function fit(): void {
+    distance = undefined; // a new frame size is framed at once
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
@@ -304,6 +353,7 @@ export function createPartsScene(
   }
 
   function orient({ yaw, elevation: pitch }: ReturnType<typeof startView>, animate: boolean): void {
+    fittedFor = ''; // a new view is fitted afresh
     if (animate && !reduced) {
       const from = rig.rotation.y;
       const delta = yaw - from;
@@ -313,6 +363,7 @@ export function createPartsScene(
       cameraMove = undefined;
       angle = rig.rotation.y = yaw;
       elevation = pitch;
+      distance = undefined;
       place();
     }
   }
@@ -321,6 +372,8 @@ export function createPartsScene(
     if (touched) return;
     touched = true;
     angle = rig.rotation.y;
+    // It stays where it is from here, unless it is still well on its way to another fit (an exploded view, a new size).
+    if (distance !== undefined && Math.abs(wanted - distance) < 0.05 * wanted) wanted = distance;
   }
 
   function zoomTo(target: number, seconds = 0): void {
@@ -494,6 +547,7 @@ export function createPartsScene(
   function takeOrbit(): void {
     stopSpin();
     if (!cameraMove) return;
+    if (distance !== undefined) wanted = distance; // grabbed mid-move: it stays where it is
     angle = rig.rotation.y;
     extra = 0;
     cameraMove = undefined;
@@ -601,7 +655,10 @@ export function createPartsScene(
     const k = move ? ease((now - move.start) / (1000 * VIEW_SECONDS)) : 1;
     if (move) {
       elevation = THREE.MathUtils.lerp(move.elevation, move.to, k);
-      if (k === 1) cameraMove = undefined;
+      if (k === 1) {
+        cameraMove = undefined;
+        fittedFor = ''; // fit the view it arrived at
+      }
     }
     if (zoomMove) {
       const progress = ease((now - zoomMove.start) / (1000 * zoomMove.seconds));
@@ -610,7 +667,6 @@ export function createPartsScene(
     }
     tellCaption();
     easeLimits();
-    place();
 
     let target = angle + extra;
     if (mode === 'hero') {
@@ -625,6 +681,7 @@ export function createPartsScene(
     rig.position.x = reduced ? offsetX : rig.position.x + (offsetX - rig.position.x) * 0.1;
     const scale = reduced ? targetScale : rig.scale.x + (targetScale - rig.scale.x) * 0.15;
     rig.scale.setScalar(Math.max(scale, 0.001));
+    place(true); // after the turn, so the fit is for the yaw being drawn
     renderer.render(scene, camera);
     const group = zoomControls?.element();
     controls = group?.offsetWidth ? {
@@ -768,9 +825,8 @@ export function createPartsScene(
     },
     cameraDistance() {
       const f = stage.cameraFraming;
-      if (!f) return null;
-      const fitted = cameraDistance(f.radius, camera.aspect);
-      return { fitted, distance: Math.hypot(camera.position.y - f.centre.y, camera.position.z) };
+      if (!f || distance === undefined) return null;
+      return { fitted: distance, distance: Math.hypot(camera.position.y - f.centre.y, camera.position.z) };
     },
     cameraDirection,
     project({ x, y, z }) {
@@ -789,6 +845,7 @@ export function createPartsScene(
       extra = 0;
       angle = PRESETS[preset];
       view = preset;
+      fittedFor = '';
       place();
     },
     dispose() {

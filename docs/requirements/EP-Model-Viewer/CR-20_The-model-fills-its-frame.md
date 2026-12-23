@@ -43,16 +43,22 @@ This change is complete when every viewer places its camera by the fit rule belo
 
 ## Acceptance criteria
 1. **CR-20.AC1** Given the default file cabinet workbench response at 1280 × 800 on the plan page, at the start view, then the start angle is unchanged and the camera is at the closest distance the fit rule allows (a 1% shorter distance breaks the 6% inset), which draws the extent about 56% of the frame's width, or slightly less where the dimension labels need the room (MV-D20), and every corner and dimension label is inside the frame with the 6% inset.
-2. **CR-20.AC2** Given the same at 375 × 812 with touch, then the projected width is at least 70% of the frame's width and nothing is outside the inset.
+2. **CR-20.AC2** Given the same at 375 × 812 with touch, then the camera fits the workbench dynamically so the workbench, dimension line ends and whole size labels stay inside the inset (MV-D22).
 3. **CR-20.AC3** Given a drag viewer auto-spinning, at yaws every 15 degrees round a full turn, then every corner and shown dimension label is inside the frame.
 4. **CR-20.AC4** Given the Home hero with the default tote wall and with the default workbench at 1280 × 800 and 375 × 812, then the camera is closer than the sphere rule's distance, and at the sway range's ends and middle nothing is outside the frame.
 5. **CR-20.AC5** Given the user has dragged the model, when they keep dragging, then the camera distance doesn't change; when they change a size, then it refits.
 6. **CR-20.AC6** Given unit tests of the fit function: a 128 × 37 × 25 box at aspect 16:9 and the start view fits at least 30% closer than the sphere rule, the result keeps every corner inside the inset at every given yaw, and a 1% shorter distance does not.
 7. **CR-20.AC7** Given the tote wall and workbench plan pages, then the model still draws within the existing time limit at both sizes (no committed screenshots: MV-D21).
-8. **CR-20.AC8** Given the default workbench at 1280 × 800 and 375 × 812, when Exploded is pressed, then once the parts settle every exploded part's box and letter is inside the frame with the 6% inset; when it is pressed again, the camera returns to the assembled fit. The same for Open and Close on a plan with moving parts.
+8. **CR-20.AC8** Given the default workbench at 1280 × 800 and 375 × 812, when Exploded is pressed, then once the parts settle every exploded part's box is inside the frame with the 6% inset and the exploded illustration in How it goes together keeps every whole letter inside the same inset; when it is pressed again, the camera returns to the assembled fit. The same for Open and Close on a plan with moving parts.
 
 ## Questions
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+- `fitDistance` in `framing.ts` replaces the sphere rule: the closest distance at which the held box's corners, the shown dimension lines' ends and their whole labels stay inside the 6% inset, found by bisection. The scene's `refit` runs it only when the framing, frame size, labels or offset change, or while it follows the view of a model spinning by itself or moving to a step's view.
+- CR-21 landed first, so its zoom multiplies this fitted distance. Turning and tilting by hand keep the fitted distance; Reset, a view button, a new size or a new frame size fits again at the current turn and tilt.
+- Open now pulls the camera back and Close brings it in. Before, a plan with moving parts was always framed as if open.
+- AC2: on a phone the default workbench spans about 65% of the frame, not 70%, because the whole size labels take the room. Robert, on card #453: the rule is that the workbench, line ends and whole labels fit in the window. The test checks the closest fit without a minimum phone width (MV-D22).
+- AC1 to AC5, AC7 and AC8 are in `web/e2e/model-fills-frame.spec.ts`; AC3, AC4 and AC6 are also unit tests in `framing.spec.ts`.
+- AC7 uses the shared three-second PC drawing limit (RP-D26). CI saves screenshots for inspection (MV-D21).

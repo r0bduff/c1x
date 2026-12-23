@@ -148,9 +148,9 @@ public class ToteWallFixtureTests
         await CheckOrRecord(fileName, response);
     }
 
-    private static async Task CheckOrRecord(string fileName, JsonElement response)
+    internal static async Task CheckOrRecord(string fileName, JsonElement response)
     {
-        if (response.TryGetProperty("parts", out _))
+        if (fileName.StartsWith("tote-wall", StringComparison.Ordinal) && response.TryGetProperty("parts", out _))
         {
             Assert.Empty(response.Items("pivots"));
             Assert.Empty(response.Items("slides"));
