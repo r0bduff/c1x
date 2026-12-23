@@ -136,7 +136,14 @@ test('DF009 no box round the saw and vac, and no MDF through the saw shelf lamin
   await settled(canvas);
   await canvas.screenshot({ path: info.outputPath('workbench.png') });
 
-  const shelf = bench.parts.filter((p: { id: string }) => ['station-shelf', 'station-laminate'].includes(p.id));
+  // The MDF is cut down to the laminate's own height range: its lower edge is rightly brown, and would be counted.
+  const byId = (id: string) => bench.parts.find((p: { id: string }) => p.id === id);
+  const laminate = byId('station-laminate');
+  const mdf = byId('station-shelf');
+  const shelf = [
+    { ...mdf, thickness: laminate.thickness, min: { ...mdf.min, y: laminate.min.y }, size: { ...mdf.size, y: laminate.size.y } },
+    laminate,
+  ];
   await giveModel(canvas, { parts: shelf, extent: { ...bench.extent, size: { x: 128, y: 34, z: 25 } } });
   for (const [view, yaw] of [['Top', 0], ['3D', 0.5]] as const) {
     await turn(canvas, view, yaw);
