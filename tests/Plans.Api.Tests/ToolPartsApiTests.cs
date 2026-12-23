@@ -129,7 +129,7 @@ public class ToolPartsApiTests
     public async Task CR38_TheLockedPreviewKeepsThePublicToolFootprint()
     {
         var paid = new TestToolPlan(PlanAccess.Paid);
-        using var app = new ApiFactory { Plans = [paid], ReferenceData = Data };
+        using var app = new ApiFactory { Plans = [paid], ReferenceData = Data, Released = paid.Identity.Id };
         var response = await app.CreateClient().PostJson($"/api/v1/plans/{paid.Identity.Id}/configure", "{}");
         Assert.True(response.GetProperty("locked").GetBoolean());
         var vac = Assert.Single(response.Items("parts"), p => p.Str("id") == "vac");

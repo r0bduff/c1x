@@ -35,7 +35,7 @@ public class LockedPreviewTests
                 Slides = [new("drawer", Axis.Z, 17.3125m)],
             },
         };
-        return new PlanEngine(new PlanCatalog([plan]), InMemoryReferenceDataProvider.Default())
+        return new PlanEngine(new PlanCatalog([plan], released: ["paid-stub"]), InMemoryReferenceDataProvider.Default())
             .Configure("paid-stub", null, RawInputs.Empty, owned).Result!;
     }
 
@@ -69,7 +69,7 @@ public class LockedPreviewTests
             StockIds = [TestSheetPlan.Stock],
             Result = new() { Parts = [Side with { Stock = TestSheetPlan.Stock }] },
         };
-        var layout = new PlanEngine(new PlanCatalog([plan]), new InMemoryReferenceDataProvider([], [SheetGoodsTests.Plywood]))
+        var layout = new PlanEngine(new PlanCatalog([plan], released: ["paid-sheet"]), new InMemoryReferenceDataProvider([], [SheetGoodsTests.Plywood]))
             .Configure("paid-sheet", null, RawInputs.Empty, owned).Layout!;
 
         Assert.Equal(owned ? 1 : 0, layout.Sheets.Count);
