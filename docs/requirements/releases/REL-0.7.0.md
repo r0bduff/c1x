@@ -28,6 +28,8 @@ First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan
 
 EP-Paid-Plans CR-12 can be built at any point after DF-010.
 
+Two defects from the 0.6.0 release review are in this release (Robert, 2026-12-23): [DF-011](../defects/DF-011_Display-name-email-skips-mail-limit.md) at any point, and [DF-012](../defects/DF-012_Second-email-locks-bought-plan.md) after DF-010.
+
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
 ## Fixes from the readiness review
@@ -57,6 +59,8 @@ On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought pow
 | Defect | Severity | Found in build | Status |
 |---|---|---|---|
 | [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) | Major | 0.6.0 on UAT | Open |
+| [DF-011](../defects/DF-011_Display-name-email-skips-mail-limit.md) | Minor | 0.6.0 release review | Open |
+| [DF-012](../defects/DF-012_Second-email-locks-bought-plan.md) | Major | 0.6.0 release review | Open |
 
 ## Sign-off
 Robert approves build `0.7.0-rc.<n>` on <date>.
