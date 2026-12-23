@@ -116,3 +116,48 @@ test('CR19 tapping a tool highlights the whole tool', async ({ page, isMobile },
   await expect(page.getByRole('dialog')).toBeHidden(); // a glow only: the container pop-up would change the picture too
   await canvas.screenshot({ path: info.outputPath('vac-highlighted.png') });
 });
+
+// DF-009: the recorded workbench is a locked preview, so its sizes are rounded to 1/2" and the saw shelf's laminate
+// and MDF end at the same height.
+const bench = JSON.parse(readFileSync(join(__dirname, '../src/testing/fixtures/file-cabinet-workbench-default.json'), 'utf8'));
+
+test('DF009 no box round the saw and vac, and no MDF through the saw shelf laminate', async ({ page }, info) => {
+  await servePlan(page);
+  const files = TOOLS.map((id) => page.waitForResponse(`**/api/v1/tools/${id}`));
+  await page.goto('/tote-wall');
+  const canvas = page.locator('section.model canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(canvas).toHaveAttribute('data-ready', '');
+  await page.addStyleTag({ content: 'app-env-banner { position: static !important; }' });
+
+  await giveModel(canvas, bench);
+  await Promise.all(files.map(async (response) => (await response).finished()));
+  await turn(canvas, '3D', 0.5);
+  await settled(canvas);
+  await canvas.screenshot({ path: info.outputPath('workbench.png') });
+
+  const shelf = bench.parts.filter((p: { id: string }) => ['station-shelf', 'station-laminate'].includes(p.id));
+  await giveModel(canvas, { parts: shelf, extent: { ...bench.extent, size: { x: 128, y: 34, z: 25 } } });
+  for (const [view, yaw] of [['Top', 0], ['3D', 0.5]] as const) {
+    await turn(canvas, view, yaw);
+    const picture = await settled(canvas);
+    await canvas.screenshot({ path: info.outputPath(`saw-shelf-${view}.png`) });
+    expect(await mdfPixels(page, picture), `${view}: MDF-brown pixels`).toBeLessThan(20);
+  }
+});
+
+/** How many pixels are the MDF's brown: neither the dark laminate, the pale page, nor an orange dimension line. */
+const mdfPixels = (page: Page, picture: Buffer) =>
+  page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      if (r - b > 40 && g - b >= 0.45 * (r - b) && r < 215) count++;
+    }
+    return count;
+  }, picture.toString('base64'));
