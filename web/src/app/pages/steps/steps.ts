@@ -78,7 +78,11 @@ export class StepsPage {
   protected readonly gated = computed(() => this.resume() === null && !!this.step()?.anchor && !this.ticked());
   /** "Show finished" is on: the whole build, not the build up to this step. */
   protected readonly showAll = signal(false);
-  protected readonly parts = computed(() => (this.finished() || this.showAll() ? (this.result()?.parts ?? []) : (this.step()?.still ?? [])));
+  /** The step's own parts, drawn instead of the build (CR-16); null draws the build. */
+  protected readonly layout = computed(() => (this.finished() || this.showAll() ? null : (this.step()?.layout ?? null)));
+  protected readonly parts = computed(
+    () => this.layout()?.parts ?? (this.finished() || this.showAll() ? (this.result()?.parts ?? []) : (this.step()?.still ?? [])),
+  );
   protected readonly label = computed(() => `Step ${this.at() + 1} of ${this.steps().length}`);
   /** Said to screen readers each time the screen changes. */
   protected readonly announce = computed(() => (this.finished() ? `Finished: your ${this.name()}` : `${this.label()}: ${this.step()?.title}`));
