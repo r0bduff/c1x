@@ -45,6 +45,11 @@
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- What each released plan version holds fixed (CR-42). -->
+  <ItemGroup>
+    <None Include="Recordings\released-plans.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Architecture tests read Core's project files to check they reference nothing. -->
   <ItemGroup>
     <None Include="..\..\src\Plans.Core\Plans.Core.csproj"
