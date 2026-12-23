@@ -11,6 +11,20 @@ public class FileCabinetWorkbenchApiTests
         Plans = [], KeepRegisteredPlans = true, ReferenceData = FileCabinetWorkbenchTestKit.ReferenceData(),
     };
 
+    // EP-Model-Viewer/CR-20: the browser and framing tests' recording of the default workbench (MV-D8).
+    // Re-record as ToteWallFixtureTests says, with --filter FileCabinetWorkbenchApiTests.
+    [Fact]
+    public async Task CR20_TheDefaultWorkbenchFixturesAreWhatTheEndpointReturns()
+    {
+        using var app = App();
+        using var client = app.CreateClient();
+
+        await ToteWallFixtureTests.CheckOrRecord("file-cabinet-workbench-plan.json",
+            await client.GetJson("/api/v1/plans/file-cabinet-workbench"));
+        await ToteWallFixtureTests.CheckOrRecord("file-cabinet-workbench-default.json",
+            await client.PostJson("/api/v1/plans/file-cabinet-workbench/configure", "{}"));
+    }
+
     [Fact]
     public async Task ST01_AC1_TheLiveListHoldsTheWorkbenchAsAReleasedPaidPlan()
     {

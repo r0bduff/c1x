@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import biggerJson from '../../testing/fixtures/tote-wall-5x5.json';
 import defaultJson from '../../testing/fixtures/tote-wall-default.json';
 import type { ConfigureResponse, Part } from '../api/models';
-import { FOV, cameraDistance, frameOf } from './framing';
+import { FOV, fitDistance, frameOf } from './framing';
 import { ModelStage } from './model-stage';
 import { createLook } from './part-shapes';
 
@@ -169,7 +169,7 @@ describe('ModelStage framing', () => {
     for (const axis of ['x', 'y', 'z'] as const) {
       expect(Math.abs(end.centre[axis] - want.centre[axis]), axis).toBeLessThan(0.01);
     }
-    expect(end.radius).toBeCloseTo(want.radius, 6);
+    expect(end.hold).toEqual(want.hold);
     expect(end.min).toEqual(want.min); // the dimension lines are drawn from these
     expect(end.max).toEqual(want.max);
   });
@@ -183,7 +183,7 @@ describe('ModelStage framing', () => {
     run(stage, done, 1.5);
 
     expect(stage.framing).toEqual(frameOf(small.extent!));
-    expect(stage.framing!.radius).toBeLessThan(frameOf(big.extent!).radius);
+    expect(stage.framing!.hold.max.x).toBeLessThan(frameOf(big.extent!).hold.max.x);
   });
 });
 
@@ -212,7 +212,7 @@ describe('ModelStage keeps the model in view', () => {
         for (let frame = 0; frame < 60; frame++) {
           stage.tick((at += FRAME));
           const f = stage.framing!;
-          const distance = cameraDistance(f.radius, width / height);
+          const distance = fitDistance(f, width / height, Math.atan(0.29), [0, Math.PI * 2]);
           camera.position.set(0, f.centre.y + distance * 0.29, distance); // as the scene places it
           camera.lookAt(0, f.centre.y, 0);
           camera.updateMatrixWorld();
@@ -300,7 +300,7 @@ describe('ModelStage update in mid-animation', () => {
       expect(biggestStep(last, now)).toBeLessThanOrEqual(limit + 0.01);
       const f = stage.framing!;
       expect(Math.abs(f.centre.x - lastFraming.centre.x)).toBeLessThanOrEqual(limit);
-      expect(Math.abs(f.radius - lastFraming.radius)).toBeLessThanOrEqual(limit);
+      expect(Math.abs(f.hold.max.x - lastFraming.hold.max.x)).toBeLessThanOrEqual(limit);
       last = now;
       lastFraming = clone(f);
     }
@@ -402,7 +402,9 @@ describe('EP-Builds-and-Guide ST-07 exploded pose', () => {
     const direction = new THREE.Vector3(small.defaultView.x, small.defaultView.y, small.defaultView.z).normalize();
     for (const aspect of [375 / 812, 1280 / 800]) {
       const camera = new THREE.PerspectiveCamera(FOV, aspect, 1, 4000);
-      camera.position.copy(centre).addScaledVector(direction, cameraDistance(f.radius, aspect));
+      const elevation = Math.asin(direction.y);
+      const yaw = -Math.atan2(direction.x, direction.z);
+      camera.position.copy(centre).addScaledVector(direction, fitDistance(f, aspect, elevation, [yaw, yaw]));
       camera.lookAt(centre);
       camera.updateMatrixWorld();
       for (const { min, size } of explodedParts) {
