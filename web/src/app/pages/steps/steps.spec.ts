@@ -2,6 +2,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
@@ -12,6 +13,7 @@ import plansJson from '../../../testing/fixtures/plans.json';
 import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
 import { answerSavedBuild } from '../../../testing/saved-build';
 import { HealthService } from '../../core/health.service';
+import { PartsViewer } from '../../viewer/parts-viewer';
 import { progressKey, stepCards } from '../build/build-data';
 import { designQuery } from '../plan/plan-top';
 import { StepsPage } from './steps';
@@ -70,6 +72,38 @@ describe('StepsPage', () => {
     answerSavedBuild(http, result, shown);
     harness.detectChanges();
   }
+
+  const model = () => harness.routeDebugElement!.query(By.directive(PartsViewer)).componentInstance as PartsViewer;
+  const sheet = { ...build.parts[0], id: 'sheet', role: 'context' as const, step: null, appearance: 'lumber' as const, min: { x: 2, y: 0, z: 3 }, size: { x: 96, y: 0.75, z: 48 } };
+  const withLayout: ConfigureResponse = {
+    ...build,
+    steps: build.steps.map((s, i) => (i === 1 ? { ...s, layout: [sheet, { ...sheet, id: 'offcut', min: { x: 100, y: 0, z: 3 } }] } : s)),
+  };
+
+  it('CR16_AC1 a step with a layout shows only the layout parts, solid, framed by their own box with no size words', async () => {
+    await open(undefined, withLayout);
+    click('Next');
+    expect(model().parts().map((p) => [p.id, p.role])).toEqual([['layout:sheet', 'cut'], ['layout:offcut', 'cut']]);
+    expect(model().extent()).toEqual({ min: { x: 2, y: 0, z: 3 }, size: { x: 194, y: 0.75, z: 48 }, widthText: '', heightText: '', depthText: '' });
+  });
+
+  it('CR16_AC2 the next and previous steps, and a jump, show the build with no layout part', async () => {
+    await open(undefined, withLayout);
+    const shows = (n: number) => {
+      expect(model().parts()).toEqual(stepCards(withLayout).steps[n].still);
+      expect(model().extent()).toEqual(build.extent);
+    };
+    click('Next');
+    click('Next');
+    shows(2);
+    click('Back');
+    click('Back');
+    shows(0);
+    click('Next');
+    el.querySelectorAll<HTMLElement>('.phase')[1].click();
+    harness.detectChanges();
+    shows(cards.findIndex((c) => c.phaseId === 'phase-2'));
+  });
 
   it('ST03_AC1 the player opens at step 1 of the response with its text', async () => {
     await open();

@@ -1,5 +1,5 @@
 // What the build page draws, worked out from the configure response (EP-Builds-and-Guide/ST-01). Nothing here names a plan.
-import type { AssemblyStep, ConfigureResponse, Part, Vec3 } from '../../api/models';
+import type { AssemblyStep, ConfigureResponse, Extent, Part, Vec3 } from '../../api/models';
 import { CONTACTS } from '../fine-print/fine-print';
 import { commonName } from '../plan/plan-top';
 
@@ -145,6 +145,8 @@ export interface StepCard {
   /** What its still draws: the build so far, the step's own parts in the orange look. */
   still: Part[];
   view: Vec3 | null;
+  /** The step's own parts, which the player draws instead of the build (CR-16); null draws the build. */
+  layout: { parts: Part[]; extent: Extent } | null;
 }
 
 export interface PhaseChip {
@@ -174,6 +176,20 @@ function stillAt(step: AssemblyStep, parts: Part[]): Part[] {
     .filter((p) => mine.has(p.id) || p.role === 'context' || p.step == null || (p.step > 0 && p.step < step.number))
     .map((p) => (mine.has(p.id) && p.appearance !== 'container' && p.appearance !== 'clear'
       ? { ...p, appearance: 'reference-accent' as const } : p));
+}
+
+/**
+ * A step's own layout (CR-16) and the box around it. The response marks these parts context, which the viewer would
+ * ghost, so they are given back a solid role; their ids are marked so nothing morphs between them and the build.
+ * The box has no size words, so the viewer draws it with no dimension lines.
+ */
+function layoutAt(layout: Part[]): { parts: Part[]; extent: Extent } {
+  const parts = layout.map((p) => ({ ...p, id: `layout:${p.id}`, role: p.appearance === 'metal' ? ('reference' as const) : ('cut' as const) }));
+  const low = (k: 'x' | 'y' | 'z') => Math.min(...parts.map((p) => p.min[k]));
+  const high = (k: 'x' | 'y' | 'z') => Math.max(...parts.map((p) => p.min[k] + p.size[k]));
+  const min = { x: low('x'), y: low('y'), z: low('z') };
+  const size = { x: high('x') - min.x, y: high('y') - min.y, z: high('z') - min.z };
+  return { parts, extent: { min, size, widthText: '', heightText: '', depthText: '' } };
 }
 
 /**
@@ -216,6 +232,7 @@ export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[
       of: phase.count,
       first: place === 1,
       still: stillAt(s, parts),
+      layout: s.layout?.length ? layoutAt(s.layout) : null,
       view: s.view ?? null,
     };
   });

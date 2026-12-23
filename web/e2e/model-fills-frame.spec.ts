@@ -149,6 +149,7 @@ for (const [name, build] of [
     const canvas = await drawn(page, '/', false);
     await expect(canvas.locator('..').locator('.dimension').first()).toBeVisible();
     await expect.poll(async () => (await modelBounds(canvas)).x1).toBeGreaterThan(0);
+    await page.waitForTimeout(2500); // the build arrives over 2 s, its last parts dropping in from above the frame
     // It sways all the time, so look a few times over part of a sway.
     for (let i = 0; i < 4; i++) {
       const b = await modelBounds(canvas);

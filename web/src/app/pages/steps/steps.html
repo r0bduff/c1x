@@ -35,8 +35,8 @@
             [parts]="parts()"
             [direction]="step()?.view ?? r.defaultView"
             [cameraStep]="at()"
-            [extent]="r.extent"
-            [label]="finished() ? 'Your finished build in 3D.' : 'The build at ' + label().toLowerCase() + ' in 3D: built so far in wood, new parts in orange.'"
+            [extent]="layout()?.extent ?? r.extent"
+            [label]="finished() ? 'Your finished build in 3D.' : layout() ? label() + ': its own pieces in 3D.' : 'The build at ' + label().toLowerCase() + ' in 3D: built so far in wood, new parts in orange.'"
           />
           <button
             type="button"
