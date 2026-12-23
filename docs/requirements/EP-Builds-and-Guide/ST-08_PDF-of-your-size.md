@@ -7,7 +7,7 @@
 | Agent | Back end |
 | Size | M |
 | Release | 0.7.0 |
-| Depends on | EP-Plan-Engine CR-20 (released check), CR-21, CR-22, CR-25, CR-27, CR-29 and CR-39 (cut notes and their configure field), CR-30, CR-36; EP-Cut-Optimizer ST-01, ST-02; EP-Paid-Plans ST-01 (the lock, device keys and order numbers) and ST-09 (saved builds), all built in 0.6.0 |
+| Depends on | EP-Plan-Engine CR-20 (released check), CR-21, CR-22, CR-25, CR-27, CR-29 and CR-39 (cut notes and their configure field), CR-30, CR-36; EP-Cut-Optimizer ST-01, ST-02; EP-Paid-Plans ST-01 (the lock, device keys and order numbers) and ST-09 (saved builds), all built in 0.6.0; [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan) |
 | Design refs | Release plan item 35 (the PDF ships in 1.0 as the print pack, Robert 2026-12-14); `docs/design/revised/Plan.dc.html` ("Get this sized plan as a PDF"); `Build.dc.html` (what a printed build page holds); foundational decision 10 (the PDF is its own endpoint); EP-Paid-Plans PA-D1 (one lock), PA-D4 (the PDF is withheld from the preview), PA-D17, PA-D18 (device keys, what a device may see), PA-D19 (the free PDF needs an email, Robert 2026-12-18) |
 
 ## Intent
@@ -33,7 +33,7 @@ This change is complete when a device that has saved a tote wall build, or owns 
 1. **Endpoint.** `POST /api/v1/plans/{id}/pdf` with configure's body and the device's `X-Device-Key`. It runs the same pipeline, then builds the PDF. Answers, in this order:
    1. 404 for anything CR-20 doesn't release (the same catalog check, so it can't be forgotten).
    2. **Paid plan:** the device must own it (`devices.OwnsAsync`, as configure asks); otherwise 404, as EP-Paid-Plans ST-09 answers for a paid plan the device doesn't own. Configure is called with `owned: true` only after that check, so a forgotten check still gets the locked preview, never a full PDF (PA-D1, PA-D4).
-   3. **Free plan:** the device may see a saved build of this plan whose query hash matches this build (EP-Paid-Plans ST-09 Req 1 and Req 3, PA-D18, PA-D19); otherwise 403 with code `PDF_NEEDS_EMAIL`, which the plan page answers by asking for an email (ST-13).
+   3. **Free plan:** the device may see a saved build of this plan, at any size (EP-Paid-Plans ST-09 Req 3, PA-D18, PA-D19, PA-D30); otherwise 403 with code `PDF_NEEDS_EMAIL`, which the plan page answers by asking for an email (ST-13).
    4. 400 with configure's error body when the build has a blocking error.
    5. 200 `application/pdf` with `Content-Disposition: attachment; filename="cutonce-{plan id}.pdf"`.
    The same limits as configure's (`ConfigureRateLimit`) apply.
@@ -51,6 +51,7 @@ This change is complete when a device that has saved a tote wall build, or owns 
 
 ## Assumptions
 - The PDF is made on each request and not cached; caches are after 1.0.
+- Making a PDF never changes the saved build, whatever size it is for (PA-D30).
 - Requiring a saved build for the free PDF is the email gate of PA-D19: the email that saved the build is the one the PDF is tied to.
 
 ## Acceptance criteria
@@ -61,8 +62,8 @@ This change is complete when a device that has saved a tote wall build, or owns 
 5. **ST-08.AC5** Given TW-GC-01, then the cover shows the overall size and the page address with the query the plan page would build.
 6. **ST-08.AC6** Given a device that owns the power tool wall, when its default PDF is requested, then the cover shows that purchase's order number and the wall-hung notice, the cut list shows its cut notes, and the cutting diagram holds its sheet layout; the tote wall's cover shows no order number.
 7. **ST-08.AC7** Given the CI runner, then the default PDF of each released plan builds in under 3 s.
-8. **ST-08.AC8** Given a paid plan and a device that doesn't own it (or no device key), then it answers 404 and no PDF; given the tote wall and a device with no saved build of that size, then it answers 403 `PDF_NEEDS_EMAIL`.
-9. **ST-08.AC9** Given a device that saved TW-GC-01, when it asks for a different size, then it answers 403 `PDF_NEEDS_EMAIL`.
+8. **ST-08.AC8** Given a paid plan and a device that doesn't own it (or no device key), then it answers 404 and no PDF; given the tote wall and a device with no saved build of it, then it answers 403 `PDF_NEEDS_EMAIL`.
+9. **ST-08.AC9** Given a device that saved TW-GC-01, when it asks for a different size, then it answers 200 with that size's PDF, and the saved build keeps its size and progress.
 
 ## Questions
 (none)

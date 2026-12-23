@@ -25,7 +25,7 @@ The first things a visitor sees are the home page, the list of plans and the Abo
 ## Non-goals
 - Header, footer, the Plans menu, brand tokens, the www.cutonce.build switch, Legal, support and 404 pages: **EP-Site-Shell** (sibling epic).
 - The plan page and its form, share link and Checks: the Plan page epic. The elevation figure itself: the Drawings part 1 epic.
-- "Show us your build" (1.1): hidden until then, so Home and About carry no link to it.
+- The "Show us your build" page: EP-Site-Shell ST-16 to ST-19 (0.7.0), which add the links on Home and About.
 - Referral links (0.13; the tip jar is out of scope, HA-D17), SEO, analytics, link previews (0.11, 0.12).
 - The real cutting diagram on Home (0.5, Cut layout): FIG_02 stays an example until then.
 - Filtering or searching plans, categories on screen (there are three plans).
@@ -60,6 +60,7 @@ Story IDs in those epics are not known yet; "Depends on" lines name the epic and
 | [CR-09](CR-09_Plan-cards-for-paid-plans.md) | Plan cards for paid plans: prices with cents and first-build badges (→ CR-07), for release 0.7.0 | Front end | S | Backlog |
 | [CR-10](CR-10_About-story-in-Roberts-words.md) | About story in Robert's words (→ ST-02), for release 0.5.0 | Front end | XS | Backlog |
 | [CR-11](CR-11_Remove-the-tip-jar.md) | Remove the tip jar (→ ST-02, ST-06, EP-Builds-and-Guide/ST-02, ST-03), for release 0.6.0 | Front end | S | Ready (Robert, 2026-12-22) |
+| [CR-12](CR-12_New-project-discount.md) | "First build" becomes the New project discount (→ CR-09, EP-Plan-Engine CR-33), for release 0.7.0 | Front end | XS | Not filed yet |
 
 Build order: EP-Plan-Engine/CR-17 → ST-01 → ST-03; ST-02 and ST-04 can run alongside; ST-05 once the elevation figure exists; ST-06 last. No golden cases: this epic has no calculations (figure numbers are checked against EP-Tote-Wall TW-GC-01).
 

@@ -63,7 +63,7 @@ Notes:
 - **Progress key.** `c1x-steps:<plan id>@<version>?<the address query>` (ST-04). Not a build id: there are no build records in 1.0.
 - **The story stick** (ST-05 and EP-Plan-Engine CR-28) moved after 1.0 (Robert, 2026-12-15: "i dont really think the tote wall requires it anyway"). ST-01's link to it stays undrawn until then.
 - **The cutting diagram** moved to 0.6.0 (Robert, 2026-12-15): ST-01 draws a UAT-only sample in its place in 0.5.0 and ST-11 draws the real one, on the build page and Home.
-- **ST-08, ST-09, ST-12 and ST-13, the PDF (0.7.0).** `POST /api/v1/plans/{id}/pdf` with the same inputs as configure; QuestPDF's license is checked before merge. It answers 404 for anything CR-20 doesn't release, asks EP-Paid-Plans ST-01's ownership question for a paid plan, and for the free plan needs a saved build of that size, which is its email gate (PA-D19). ST-12 emails it from `donotreply@cutonce.build`; ST-13 turns the plan page's PDF box on. The PDF stays on the plan page only (board `EmailGate`).
+- **ST-08, ST-09, ST-12 and ST-13, the PDF (0.7.0).** `POST /api/v1/plans/{id}/pdf` with the same inputs as configure; QuestPDF's license is checked before merge. It answers 404 for anything CR-20 doesn't release, asks EP-Paid-Plans ST-01's ownership question for a paid plan, and for the free plan needs a saved build of it, at any size (PA-D30), which is its email gate (PA-D19). ST-12 emails it from `donotreply@cutonce.build`; ST-13 turns the plan page's PDF box on. The PDF stays on the plan page only (board `EmailGate`).
 - **Merged in, not separate:** the tip card, the photo email link and the print stylesheet ride in ST-02.
 
 ## 0.6.0 and 0.7.0 work in other epics (written 2026-12-15)

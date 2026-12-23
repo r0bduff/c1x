@@ -67,6 +67,7 @@ Written by the engine thread, approved by Robert. This epic builds against fixtu
 | [CR-13](CR-13_Plan-page-tools-finishing-questions-and-share.md) | Plan page: PDF box (draft), tools, ready to build, finishing, questions, more plans, share (→ ST-01, CR-09) | Front end | 0.5.0 |
 | [CR-14](CR-14_Paid-plan-preview-and-buy-panel.md) | Paid plan preview and buy panel, UAT-only until 0.7.0 wires the buy (→ ST-01, CR-10, CR-11) | Front end | 0.5.0 |
 | [CR-15](CR-15_Size-a-paid-plan-before-buying.md) | Size a paid plan before buying: the preview gets the plan's own size controls (→ CR-14) | Front end | 0.6.0 |
+| [CR-16](CR-16_At-a-glance-fits-long-words.md) | At a glance fits long words (→ CR-10) | Front end | 0.7.0 |
 
 [EP-Configurator ST-07](../EP-Configurator/ST-07_Fractions-on-screen.md) (fractions drawn as fractions) is already written and stays where it is; ST-03 uses its display step.
 
