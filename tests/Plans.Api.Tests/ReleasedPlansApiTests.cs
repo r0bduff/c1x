@@ -160,10 +160,7 @@ public class ReleasedPlansApiTests
     [Fact]
     public void CR45_AC7_TheLiveComposeFilePassesPlansReleasedAndItIsEmptyWhenUnset()
     {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "Plans.sln")))
-            folder = folder.Parent;
-        var compose = File.ReadAllText(Path.Combine(folder!.FullName, "deploy", "docker-compose.yml"));
+        var compose = File.ReadAllText(Path.Combine(ToteWallFixtureTests.RepositoryRoot(), "deploy", "docker-compose.yml"));
 
         Assert.Matches(new Regex(@"^\s+Plans__Released: ""\$\{PLANS_RELEASED:-\}""", RegexOptions.Multiline), compose);
     }
