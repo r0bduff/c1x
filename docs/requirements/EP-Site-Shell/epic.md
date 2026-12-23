@@ -40,7 +40,7 @@ Every page of the 0.4.0 site sits inside the same frame: a header with the Plans
 ## Already decided
 - The artifact is the design source of truth and is newer than `docs/design/` and the handoff zip (Robert, 2026-12-11); where they differ, the artifact wins (SS-D1).
 - Production is `www.cutonce.build`; UAT stays `c1x-uat.duffhome.net` (Robert, 2026-12-12; SS-D2).
-- "Show us your build" stays hidden until 1.1 (Robert's release plan).
+- "Show us your build" was hidden until 1.1; it now ships in 0.7.0 (Robert, 2026-12-23; SS-D21).
 - Contact addresses `support@`, `robert@` and `info@cutonce.build` forward to Robert's Gmail through Cloudflare Email Routing (set up).
 
 ## Stories
@@ -62,6 +62,8 @@ Every page of the 0.4.0 site sits inside the same frame: a header with the Plans
 | [CR-13](CR-13_Groundwork-for-the-new-pages.md) | Groundwork for the new pages: design system tokens, garage mode theme, UAT-only drafts (→ ST-02) | Front end | S | ST-02 |
 | [CR-14](CR-14_Legal-Privacy-Resend-and-Corrections-pages.md) | Legal and Privacy pages to the revised design; Resend and Corrections pages as drafts (→ ST-05, ST-06, CR-12) | Front end | M | CR-12, CR-13 |
 | [CR-15](CR-15_AI-help-in-the-footer-and-Legal-page.md) | The footer and Legal page say the site is made with AI help (→ ST-05, CR-14). 0.6.0 | Front end | XS | none |
+| [ST-16](ST-16_Take-in-a-build.md) | Take in a finished build and email it to support. 0.7.0 | Back end | M | EP-Paid-Plans CR-14 |
+| [ST-17](ST-17_Show-us-your-build-page.md) | The "Show us your build" page, with 50% off another plan (replaces ST-09). 0.7.0 | Front end | M | ST-16 |
 
 No golden cases: the epic has no computed values.
 

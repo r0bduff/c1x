@@ -27,7 +27,7 @@ Release plan to 1.0, item 9. Kept short on purpose: the reasons live in the deci
 
 ## Paid plans
 16. **Launch list: 14 plans, all at 1.0.** Tote wall (free, always); power tool and battery wall ($10); file cabinet workbench ($15); fold-down bench; table saw outfeed; router table cabinet; shop vac cart; entryway locker wall; cold frame; covered garden bed; compost bin; firewood rack; arch trellis; birdhouse. Price bands: small $5, standard $10, large $15, plus 3-plan bundles. (Robert, 2026-12-13 to 2026-12-15)
-17. **First-build price.** A plan Robert hasn't built himself sells at half price, with cents (for example $7.50). It goes to full price after Robert's own build or 5 customer builds, whichever comes first. This applies to wall-hung plans too. Prices are stored with cents. (Robert, 2026-12-15)
+17. **New project discount** (called the first-build price before 0.7.0). A plan Robert hasn't built himself sells at half price, with cents (for example $7.50). It goes to full price after Robert's own build or 5 customer builds, whichever comes first. This applies to wall-hung plans too. Prices are stored with cents. (Robert, 2026-12-15; renamed 2026-12-23)
 18. **Stripe Managed Payments** sells every plan as seller of record and handles sales tax; US and Canada first. (Robert, 2026-12-12)
 19. **Product page, then build page.** Before buying, a paid plan's page lets a visitor size the model with the plan's own size controls, common sizes first, what's in the plan, the buy card, tools, finishing and questions, and nothing reads as locked. After buying, it opens the same plan page the free plan has, with the build guide. (Robert, 2026-12-14, 2026-12-15 and 2026-12-16; EP-Plan-Page CR-14, CR-15)
 20. **The lock is on the server.** An unpaid visitor's browser never receives, at any size, a paid plan's cut sizes, dimension labels, full shopping list, step text past the sample, story stick or PDF. A screenshot of a preview gives away no buildable number except the overall size. Unreleased plans never leave the server. (Writing guide §2; EP-Plan-Engine CR-20; EP-Paid-Plans ST-01, release 0.6)
@@ -37,3 +37,4 @@ Release plan to 1.0, item 9. Kept short on purpose: the reasons live in the deci
 22. **The PDF is built on the server.** (Robert, 2026-12-14)
 23. **Email list is opt-in only**, with one-click unsubscribe. (Robert, 2026-12-14)
 24. **Traffic stats: Umami** on every page (agent rule 11). (Robert)
+25. **50% off another plan for a finished build.** Photos and an honest review through "Show us your build", from any plan, earn a one-use code. The reward never depends on the review being good. (Robert, 2026-12-23; EP-Site-Shell SS-D22)

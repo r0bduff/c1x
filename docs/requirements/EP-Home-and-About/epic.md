@@ -60,6 +60,7 @@ Story IDs in those epics are not known yet; "Depends on" lines name the epic and
 | [CR-09](CR-09_Plan-cards-for-paid-plans.md) | Plan cards for paid plans: prices with cents and first-build badges (→ CR-07), for release 0.7.0 | Front end | S | Backlog |
 | [CR-10](CR-10_About-story-in-Roberts-words.md) | About story in Robert's words (→ ST-02), for release 0.5.0 | Front end | XS | Backlog |
 | [CR-11](CR-11_Remove-the-tip-jar.md) | Remove the tip jar (→ ST-02, ST-06, EP-Builds-and-Guide/ST-02, ST-03), for release 0.6.0 | Front end | S | Ready (Robert, 2026-12-22) |
+| [CR-12](CR-12_New-project-discount.md) | "First build" becomes the New project discount (→ CR-09, EP-Plan-Engine CR-33), for release 0.7.0 | Front end | XS | Not filed yet |
 
 Build order: EP-Plan-Engine/CR-17 → ST-01 → ST-03; ST-02 and ST-04 can run alongside; ST-05 once the elevation figure exists; ST-06 last. No golden cases: this epic has no calculations (figure numbers are checked against EP-Tote-Wall TW-GC-01).
 
