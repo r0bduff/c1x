@@ -29,4 +29,18 @@ To draw a step's own layout when it has one, so a builder sees the plywood flat 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** When a step has `layout`, the step player draws those parts instead of the build, from the step's view, framed by the box around them (`build-data.ts`, `steps.ts`). The response marks layout parts `context` (CR-40), which the viewer draws as a ghost wall, so the player gives them back a solid role (`cut`, or `reference` for metal) and keeps their appearance, shape and cuts. Their ids are prefixed so nothing morphs between a layout and the build. The box carries no size words, which tells the scene to draw no dimension lines and take no taps (`parts-scene.ts`). No plan is named.
+
+**Choices the story left open.**
+- "Show finished" on a layout step shows the finished build while it is on.
+- The finished size's dimension lines are hidden on a layout step, since they are not the layout's size.
+- The build page's step pictures are unchanged: this change request is the step player only.
+- Zoom the person chose stays from step to step, as before.
+- The screen reader label on a layout step is "Step N of M: its own pieces in 3D."
+
+**Not done.** No plan sends a layout yet (CR-40 req 6), so the browser tests add one to the recorded tote wall answer.
+
+**Tests.**
+- CR-16.AC1: `steps.spec.ts` (unit) `CR16_AC1`; `e2e/steps.spec.ts` `CR16_AC1 CR16_AC3` (phone at 390 px and desktop).
+- CR-16.AC2: unit `CR16_AC2` (Next, Back, phase jump); e2e `CR16_AC2` (steps 1 and 3 look the same with and without a layout step between).
+- CR-16.AC3: e2e `CR16_AC1 CR16_AC3` (every layout part, including a block at each far corner, lands inside the canvas); screenshots `web/test-results/shots/*-steps-layout.png`.
