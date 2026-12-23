@@ -103,4 +103,18 @@ This story is complete when configuring any valid cold frame returns every part 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `Plans.Core/Plans/ColdFrame/` (`ColdFrameV1`, `ColdFrameGeometry`, `ColdFrameGenerator`), registered in `AddPlans()`. Fourth in the plans list, first-build price (FR-D20: half price until built).
+
+**Where it differs from the story.**
+- The soil has **no step** (requirement 7 says step 20). The engine refuses a context part with a step (CR-30 requirement 4, and AC10's check), so it is shown all the time and step 20 lists only the prop sticks.
+- Two summary units were missing from the engine for FR-D18: `degrees` and `cubic-feet`. Added with their display text and the regenerated API client.
+- The shared letter check (`LetterCheck`, a test helper) treated hardware and context parts as needing letters. It now expects letters on cut parts only, as the engine does.
+
+**Choices the story left open.**
+- The engine has one context look (`wall`), so the soil uses it. The viewer draws all hardware as metal, so the foam and closure strips are not yet dark and light.
+- Each hinge's T leaf is flush with the top of the back rail, which keeps it above the hinge line as the lid opens.
+- Closure strips are centred on their end rails.
+
+**Tests.** `ST01_AC1` in `ColdFrameApiTests`; `ST01_AC2` to `AC13` in `ColdFrameTests` (golden cases loaded by ID); `ST01_AC14` in `ColdFrameStockTests` (existing stock unchanged is `ZeroSixStockTests`, which needs Postgres and runs in CI).
+
+**Not done** (ST-02): step words, hardware lines, plan content.

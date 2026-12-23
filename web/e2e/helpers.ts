@@ -1,6 +1,9 @@
 // Steps more than one browser test needs.
 import type { Locator, Page } from '@playwright/test';
 
+/** The 3-second limit to draw a model. GitHub's machines draw on the CPU, so only a PC run holds it (RP-D26). */
+export const DRAW_LIMIT = process.env['CI'] ? Infinity : 3000;
+
 /** Waits until the picture stops changing, then returns it. */
 export async function settled(canvas: Locator): Promise<Buffer> {
   let last = await canvas.screenshot();
@@ -11,27 +14,6 @@ export async function settled(canvas: Locator): Promise<Buffer> {
     last = next;
   }
   throw new Error('the model never stopped moving');
-}
-
-/** Keep the last WebGL frame readable even after the browser has painted the page. */
-export async function preserveModelFrame(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
-      apply(getContext, canvas, [kind, options]) {
-        return Reflect.apply(getContext, canvas, [
-          kind,
-          kind === 'webgl2' ? { ...options, preserveDrawingBuffer: true } : options,
-        ]);
-      },
-    });
-  });
-}
-
-/** Read the settled model without resampling it or including the page's font overlays. */
-export async function modelPixels(canvas: Locator): Promise<Buffer> {
-  await settled(canvas);
-  const png = await canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL().split(',')[1]);
-  return Buffer.from(png, 'base64');
 }
 
 /**
@@ -48,7 +30,7 @@ export const giveModel = (canvas: Locator, build: { parts: unknown; extent: unkn
  * Turns the drawn model to a preset view, as the 3D / Front / Side buttons did before EP-Plan-Page/ST-01 took them
  * off the page: PartsViewer listens for this event on its canvas. Like the buttons, it stops the spin.
  */
-export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
+export const showView = (page: Page, preset: '3D' | 'Front' | 'Side' | 'Top') =>
   page
     .locator('app-parts-viewer canvas')
     .first()
@@ -56,6 +38,7 @@ export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
       '3D': 'iso',
       Front: 'front',
       Side: 'side',
+      Top: 'top',
     }[preset]);
 
 /**

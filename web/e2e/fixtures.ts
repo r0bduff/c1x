@@ -13,6 +13,8 @@ const api: Record<string, string> = {
   'GET /api/v1/health': 'health.json',
   'GET /api/v1/plans': 'plans.json',
   'GET /api/v1/plans/tote-wall': 'tote-wall-plan.json',
+  'GET /api/v1/plans/file-cabinet-workbench': 'file-cabinet-workbench-plan.json',
+  'POST /api/v1/plans/file-cabinet-workbench/configure': 'file-cabinet-workbench-default.json',
 };
 
 /** The tote wall's showcase builds (ST-08), by name; the default build is what a configure call with no inputs returns. */

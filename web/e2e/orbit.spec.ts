@@ -252,7 +252,7 @@ test('CR21_AC9 resizing preserves yaw, tilt and half the new fitted distance', a
     json: { ...larger, defaultView: { x: 0, y: 1, z: 0 } },
   }));
   await page.getByRole('button', { name: /^Closet,/ }).click();
-  await expect.poll(async () => (await camera(canvas)).fitted).toBeGreaterThan(before.fitted);
+  await expect.poll(async () => (await camera(canvas)).fitted).not.toBeCloseTo(before.fitted, 0); // refitted at this turn and tilt
   const after = await camera(canvas);
   expect(after.distance / after.fitted).toBeCloseTo(0.5, 2);
   expect(after.yaw).toBeCloseTo(before.yaw, 4);

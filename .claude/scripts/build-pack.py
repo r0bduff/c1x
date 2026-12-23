@@ -22,7 +22,7 @@ for k, name in re.findall(r"`([A-Z]{2})` = ([A-Za-z-]+)", (REQ / "README.md").re
 
 RULES_CARD = """## Rules for this session (the full text is in docs/requirements/README.md "Agent rules" and docs/story-stick/rules.md; open them only if a rule here is unclear)
 - Build only what this story says; anything else is a follow-up (rules.md, Follow-ups).
-- Never change requirement text, golden-case expected values or decisions; only `## Implementation notes` (defects: `## Fix notes`). If one looks wrong or a choice is Robert's: record-decision and stop.
+- Never change requirement text, golden-case expected values or decisions; only `## Implementation notes` (defects: `## Fix notes`). Build the approved story as written: anything odd goes under Dev Notes in the PR. Stop (record-decision) only at a genuine fork: a contradiction, a missing requirement that changes data, URLs, money or security, a technical blocker, or checks red after three fixes.
 - Layers: Plans.Core references nothing; Core never touches EF or ASP.NET. Back end stays out of web/ except the generated client in web/src/app/api/.
 - Each AC gets a test named after it (ST02_AC3_...); golden cases are loaded from golden-cases.json by ID, never copied.
 - Front end: phone first (375x812 touch, then 1280x800), Playwright at both sizes, screenshots of every screen touched; 44px targets, no hover-only controls.

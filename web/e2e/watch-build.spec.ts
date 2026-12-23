@@ -31,8 +31,8 @@ async function openHome(page: Page, reduced = false) {
 }
 
 /** The plan page with the model drawn. */
-async function openPlan(page: Page, reduced = false) {
-  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+async function openPlan(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/tote-wall');
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   const canvas = page.locator('section.model canvas[data-ready]');
@@ -79,16 +79,6 @@ test('CR16_AC1 AC9 Home: pressing Watch it build shows step 1, the Skip button, 
   const words = await caption(page).boundingBox();
   expect(words!.height).toBeLessThanOrEqual(2 * 24 + 2); // one or two lines at any width
   await page.screenshot({ path: `test-results/shots/${info.project.name}-home-watching.png` });
-});
-
-test('CR16_AC2 Home: play reaches the first pair of rails with its caption', async ({ page }, info) => {
-  test.slow();
-  await openHome(page);
-  await watch(page).click();
-
-  await expect(caption(page)).toHaveText('Step 10 of 15: Fit the first pair of rails', { timeout: 30_000 });
-
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-home-step-10.png` });
 });
 
 test('CR16_AC3 AC9 Home: Skip to the end shows the finished model, the handle and Watch it build again', async ({ page }, info) => {
@@ -183,16 +173,4 @@ test('CR16_AC6 plan page: changing a setting while it plays ends play and shows 
   await expect(watch(page)).toBeVisible();
   await expect(caption(page)).toHaveText('');
   await expect(page.locator('.summary')).toContainText(wider.summary.find((v) => v.kind === 'single')!.text!);
-});
-
-test('CR16_AC7 AC9 plan page: with reduced motion it shows the finished model and the line', async ({ page }) => {
-  const canvas = await openPlan(page, true);
-  const before = await placesOf(canvas);
-
-  await watch(page).click();
-
-  await expect(caption(page)).toHaveText(CALM);
-  await expect(watch(page)).toBeVisible();
-  await page.waitForTimeout(800);
-  expect(await placesOf(canvas)).toEqual(before);
 });

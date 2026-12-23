@@ -3597,7 +3597,7 @@
           },
           "text": {
             "type": "string",
-            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft)."
+            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft)."
           }
         }
       },
@@ -3623,7 +3623,9 @@
           "in",
           "count",
           "sqft",
-          "ft"
+          "ft",
+          "degrees",
+          "cubic-feet"
         ],
         "type": "string"
       },
@@ -3677,7 +3679,7 @@
           },
           "text": {
             "type": "string",
-            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft)."
+            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft)."
           },
           "key": {
             "type": "string"

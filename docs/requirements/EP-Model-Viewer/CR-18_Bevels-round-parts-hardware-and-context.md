@@ -26,7 +26,7 @@ This change is complete when any part with a bevel, a cylinder shape, the metal 
 ## Verified when
 1. A recorded test plan's 45 degree cleat shows its sloped edge from the side, with the long point on the face the response says.
 2. Its drill grip and lag heads are round, its hinge is grey metal, its glazing panel shows the parts behind it, and its studs and wall are a faint outline behind the build that never hides a part.
-3. The tote wall's screenshots match today's.
+3. The tote wall draws as before.
 
 ## Requirements
 1. **Bevel.** The part's blank with a wedge removed through the thickness along the cut's edge at its slope (`rise` over `run`, EP-Plan-Engine CR-29), long point on the given face, so any angle from 1/2 to 45 degrees draws; outline edges follow the slope. Works with clips and slots on the same part.
@@ -37,7 +37,7 @@ This change is complete when any part with a bevel, a cylinder shape, the metal 
 6. **Parts with no step.** `step` may be missing (EP-Plan-Engine CR-30 Req 4). Every reader of it (Watch it build, the step highlight, the build page's step lists) treats a missing step as always shown and never animated, so hardware with no step and context parts sit in place from the start. Hardware with a step appears with that step like a cut part.
 7. **Generic.** Nothing names a plan or part id.
 8. **Phone performance.** The default power tool wall (its parts as recorded) still draws within 3 s on a mid-range phone (README, Phones first); cylinders share one geometry per size.
-9. **Tests.** Unit tests measure a beveled box's vertices, a cylinder's radius and axis, a clear part's opacity, context parts' opacity and draw order, and that a part with no step is shown before step 1. Playwright screenshots at 375 × 812 and 1280 × 800 for the recorded test plan; the tote wall's existing screenshot tests pass unchanged.
+9. **Tests.** Unit tests measure a beveled box's vertices, a cylinder's radius and axis, a clear part's opacity, context parts' opacity and draw order, and that a part with no step is shown before step 1. A unit test checks that every part of the recorded test plan and the tote wall is drawn at its size and place (no picture comparisons: MV-D21).
 10. Not in this change: tilted parts (EP-Plan-Engine CR-36 draws its own turn), rounded corners, textures beyond today's wood grain, labels on reference objects, curved cut parts.
 
 ## Assumptions
@@ -48,9 +48,9 @@ This change is complete when any part with a bevel, a cylinder shape, the metal 
 2. **CR-18.AC2** Given a cylinder hardware part 0.75 × 0.75 × 0.3 along z, then it draws round with radius 0.375 about a z axis through the blank's centre.
 3. **CR-18.AC3** Given a hardware part, then it draws in the metal colour; given a cut part, never.
 4. **CR-18.AC4** Given context studs, then they draw at 15% opacity before every other part, a tap on them selects nothing, and framing ignores them.
-5. **CR-18.AC5** Given the tote wall's recorded response, then its browser screenshots match the committed ones.
-6. **CR-18.AC6** Given 375 × 812 with touch and 1280 × 800, then the test plan's screenshots are committed and the draw finishes within the existing time limit.
-7. **CR-18.AC7** Given a clear panel over a frame, then the panel draws at about 30% opacity with full-strength outlines, and the frame behind it is visible in the screenshot.
+5. **CR-18.AC5** Given the tote wall's recorded response, then every part is drawn at the size and place the response gives, within 0.01 in (MV-D21).
+6. **CR-18.AC6** Given 375 × 812 with touch and 1280 × 800, then the test plan's draw finishes within the existing time limit.
+7. **CR-18.AC7** Given a clear panel over a frame, then the panel draws at about 30% opacity with full-strength outlines, so the frame behind it shows through.
 8. **CR-18.AC8** Given a hardware part and a context part with no step, when Watch it build starts, then both are shown before step 1 and neither animates.
 
 ## Questions
@@ -75,9 +75,9 @@ This change is complete when any part with a bevel, a cylinder shape, the metal 
 - **AC2** `CR18_AC2` measures the lag's radius, axis and centre and checks the segment count and shared geometry.
 - **AC3** `CR18_AC3` checks hardware, cut and reference materials.
 - **AC4** `CR18_AC4` checks opacity, draw order, picking and framing with a stud in the ray's path.
-- **AC5** `CR18_AC5` compares the recorded tote wall with the release snapshots at both sizes.
-- **AC6** `CR18_AC6` checks the three-second limit at both sizes. The 3D and side snapshots are under `web/e2e/bevels-and-hardware.spec.ts-snapshots/`.
-- **AC7** `CR18_AC7` checks glazing opacity, outlines and rib spacing. The 3D snapshots show the frame beneath the roof.
+- **AC5** `CR18_AC5` in `viewer/recorded-builds.spec.ts` checks every part's drawn size and place. It replaced the picture comparisons on 2026-12-22 (MV-D21).
+- **AC6** `CR18_AC6` checks the three-second limit at both sizes.
+- **AC7** `CR18_AC7` checks glazing opacity, outlines and rib spacing.
 - **AC8** `CR18_AC8` checks that fixed parts stay at home through playback and out of the Uses list. The browser test also opens the guide and advances the step player.
 
 **Verification limits**

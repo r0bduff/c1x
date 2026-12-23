@@ -1,8 +1,14 @@
-// EP-Model-Viewer/ST-05: first checks of every page, run once as `phone` and once as `desktop`.
+// EP-Model-Viewer/ST-05: one quick look at every page, once as `phone` and once as `desktop`. It runs for site-wide
+// changes and must end within 60 seconds (affected.mjs), so a page gets one load here and no 3D or story checks.
 import { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
-const routes = ['/', '/tote-wall', '/tote-wall/build/save'];
+const routes = [
+  '/', '/plans', '/tote-wall', '/tote-wall/build', '/tote-wall/build/steps', '/tote-wall/build/save',
+  '/about', '/support', '/legal', '/resend', '/unlock',
+];
+/** Pages whose every button and link is checked for size here. The others have links inside sentences, and check their own buttons. */
+const allTargets = ['/', '/tote-wall', '/tote-wall/build/save'];
 
 async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
@@ -33,37 +39,20 @@ const smallTargets = (within: Page | Locator) =>
   );
 
 for (const path of routes) {
-  test.describe(path, () => {
-    test('ST05_AC2 loads with no console errors', async ({ page }) => {
-      await open(page, path); // fixtures.ts fails the test on any console error
-    });
-
-    test('ST05_AC2 header shows the phone menu on a phone, the pill bar on desktop', async ({
-      page,
-      isMobile,
-    }) => {
-      await open(page, path);
-      const header = page.locator('app-site-header header');
-      await expect(header.getByRole('button', { name: 'Menu' })).toBeVisible({ visible: isMobile });
-      await expect(header.getByRole('navigation', { name: 'Main' })).toBeVisible({
-        visible: !isMobile,
-      });
-    });
-
-    test('ST05_AC2 no sideways scroll at 375 and 360', async ({ page, isMobile }) => {
-      test.skip(!isMobile, 'phone only');
-      for (const width of [375, 360]) {
-        await page.setViewportSize({ width, height: 812 });
-        await open(page, path);
-        expect(await sidewaysScroll(page), `extra width at ${width}`).toBe(0);
-      }
-    });
-
-    test('ST05_AC2 every button and link is at least 44 × 44', async ({ page, isMobile }) => {
-      test.skip(!isMobile, 'phone only');
-      await open(page, path);
-      expect(await smallTargets(page)).toEqual([]);
-    });
+  test(`ST05_AC2 ${path} loads with no console errors, shows its header and has no sideways scroll`, async ({
+    page,
+    isMobile,
+  }) => {
+    await open(page, path); // fixtures.ts fails the test on any console error
+    const header = page.locator('app-site-header header');
+    await expect(header.getByRole('button', { name: 'Menu' })).toBeVisible({ visible: isMobile });
+    await expect(header.getByRole('navigation', { name: 'Main' })).toBeVisible({ visible: !isMobile });
+    if (!isMobile) return;
+    if (allTargets.includes(path)) expect(await smallTargets(page)).toEqual([]);
+    for (const width of [375, 360]) {
+      await page.setViewportSize({ width, height: 812 });
+      expect(await sidewaysScroll(page), `extra width at ${width}`).toBe(0);
+    }
   });
 }
 

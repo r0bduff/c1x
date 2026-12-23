@@ -12,6 +12,7 @@ import { Framing, VIEW_SECONDS, blend, ease, frameOf } from './framing';
 import { MOVE_SECONDS, easeInOut, poseMover, sweptExtent } from './moving-parts';
 import type { Move, ViewerPose } from './viewer-types';
 import { Look, Motion, buildPart, motionFor } from './part-shapes';
+import { arrived } from './tool-shapes';
 
 const PART_SECONDS = 0.55; // one part's arrival
 const LOAD_SECONDS = 2; // a first build: first part starting to last part landed
@@ -105,6 +106,8 @@ export class ModelStage {
   };
   private extent: Extent | null = null;
   private explodedFrame?: Framing;
+  /** What the camera holds with the moving parts open: every pose from closed to open (CR-17, CR-20). */
+  private openFrame?: Framing;
   private pose: ViewerPose = 'assembled';
   private poseMove?: { from: number; begin: number };
   explosion = 0;
@@ -118,9 +121,11 @@ export class ModelStage {
   private target?: Framing;
 
   get cameraFraming(): Framing | undefined {
-    return this.framing && this.explodedFrame && this.explosion > 0
-      ? blend(this.framing, this.explodedFrame, this.explosion)
-      : this.framing;
+    if (!this.framing) return undefined;
+    if (this.explodedFrame && this.explosion > 0) return blend(this.framing, this.explodedFrame, this.explosion);
+    // A lid can reach furthest part of the way, so the frame has opened fully by a quarter of the move.
+    if (this.openFrame && this.openness > 0) return blend(this.framing, this.openFrame, Math.min(this.openness * 4, 1));
+    return this.framing;
   }
 
   setPose(pose: ViewerPose, now: number, animate = true): void {
@@ -268,11 +273,12 @@ export class ModelStage {
       }
       this.explodedFrame = frameOf({ ...extent, min: boxes.min, size: boxes.getSize(new THREE.Vector3()) });
     }
-    let target = frameOf(extent);
+    const target = frameOf(extent);
+    this.openFrame = undefined;
     if (moves.length) {
-      // The camera holds every pose (CR-17); the dimension lines stay on the closed build's extent, as the engine says it.
-      const { centre, radius } = frameOf(sweptExtent(extent, list, moves));
-      target = { ...target, centre, radius };
+      // Open, the camera holds every pose (CR-17); the dimension lines stay on the closed build's extent, as the engine says it.
+      const { centre, hold } = frameOf(sweptExtent(extent, list, moves));
+      this.openFrame = { ...target, centre, hold };
     }
     this.target = target;
     if (first || !this.framing) {
@@ -298,12 +304,24 @@ export class ModelStage {
       this.poseNodes();
       if (k >= 1) this.swing = undefined;
     }
+    this.fillTools();
     this.placeParts(now);
     for (const { part, holder } of this.parts) {
       if (part.role === 'context' || !part.explode || this.explosion === 0) continue;
       holder.position.x += part.explode.x * this.explosion;
       holder.position.y += part.explode.y * this.explosion;
       holder.position.z += part.explode.z * this.explosion;
+    }
+  }
+
+  /** A tool whose file has arrived takes its box's place (CR-19 requirement 2), highlighted as the box was. */
+  private fillTools(): void {
+    for (const p of this.parts) {
+      if (!arrived(p.holder, p.part, this.look)) continue;
+      this.show?.lit.delete(p.id); // `advance` lights the new meshes this same frame
+      if (this.hovered?.id !== p.id) continue;
+      this.unhover();
+      this.hover(p.id);
     }
   }
 
@@ -500,7 +518,12 @@ export class ModelStage {
     }
   }
 
-  /** The id of the container the ray hits first, or null when it hits nothing or something that isn't one. */
+  /** A tool highlights when tapped or pointed at, but doesn't slide out (CR-19 requirement 4). */
+  isTool(id: string): boolean {
+    return this.parts.some((p) => p.id === id && p.part.shape === 'tool');
+  }
+
+  /** The id of the container or tool the ray hits first, or null when it hits nothing or something that is neither. */
   pick(ray: THREE.Raycaster): string | null {
     const owner = new Map<THREE.Object3D, OnStage>();
     for (const p of this.parts) {
@@ -508,7 +531,7 @@ export class ModelStage {
     }
     const hit = ray.intersectObjects([...owner.keys()], false)[0];
     const part = hit && owner.get(hit.object);
-    return part && part.reach > 0 ? part.id : null;
+    return part && (part.reach > 0 || part.part.shape === 'tool') ? part.id : null;
   }
 
   /** The holder drawn for this part id, if it is on stage. */
@@ -516,7 +539,7 @@ export class ModelStage {
     return this.parts.find((p) => p.id === id)?.holder;
   }
 
-  /** A faint glow on the container under the pointer (null: none), so people see it can be tapped. */
+  /** A faint glow on the container or tool under the pointer (null: none), so people see it can be tapped. */
   hover(id: string | null): void {
     if (id === (this.hovered?.id ?? null)) return;
     this.unhover();
@@ -557,7 +580,7 @@ export class ModelStage {
     this.nodes = new Map();
     this.openness = this.openTo = 0;
     this.swing = undefined;
-    this.framing = this.change = this.explodedFrame = this.target = undefined;
+    this.framing = this.change = this.explodedFrame = this.openFrame = this.target = undefined;
     this.prune();
   }
 
