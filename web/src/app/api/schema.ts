@@ -1260,6 +1260,7 @@ export interface components {
             orientation: components["schemas"]["OrientationDto"];
             rotation: null | components["schemas"]["RotationDto"];
             cuts: components["schemas"]["CutDto"][];
+            cutNote?: null | string;
             appearance: components["schemas"]["Appearance"];
             assemble: components["schemas"]["AssembleStyle"];
             shape: components["schemas"]["PartShape"];
