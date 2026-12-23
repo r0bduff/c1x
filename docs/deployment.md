@@ -16,7 +16,7 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 
 ## Outgoing email
 
-- `SMTP_HOST` is the SMTP server. Leave it empty to skip sending. The app logs this once at start-up.
+- `SMTP_HOST` is the SMTP server. Leave it empty to skip sending. The app logs this once at start-up, and the support form answers 503.
 - `SMTP_PORT` defaults to `587`. The app uses STARTTLS on ports `587` and `2587` or whenever credentials are set.
 - Set `SMTP_USER` and `SMTP_PASSWORD` together for authenticated SMTP. Keep credentials in the VM's environment file.
 - `MAIL_FROM` defaults to `Cut Once <donotreply@cutonce.build>`.

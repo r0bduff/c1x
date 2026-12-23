@@ -43,7 +43,8 @@ public class ColdFrameStepsTests
         Assert.Equal(["K-02"], steps[19].PartNumbers);
         Assert.Contains("soil", steps[19].WorksOn);
         Assert.All(EveryBuild(), built =>
-            Assert.Empty(PlanResultChecker.Check(built.Result!, built.Reference, new ColdFrameV1().Identity)));
+            Assert.Empty(PlanResultChecker.Check(
+                built.Result!, built.Reference, new ColdFrameV1().Identity, ColdFrameTestKit.MeantToOverlap)));
     }
 
     [Fact]
