@@ -160,7 +160,7 @@ internal static class ColdFrameSteps
                 Check = "Measure the diagonals again. They should still match within 1/8\".",
             },
             new(15, "seal-edges", "Box", "Seal the top edges",
-                $"Stick foam weatherstrip along the top edges of the front wall and both sides{(joints > 0 ? " and on each rafter" : "")}, about {feet} ft in all, so the lids seal when closed.")
+                $"Stick foam weatherstrip along the top edges of the front wall and both sides{(joints > 0 ? " and on each rafter, two strips" : "")}, about {feet} ft in all, so the lids seal when closed.")
             {
                 Hardware = [(Foam, feet)],
             },

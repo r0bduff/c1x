@@ -317,6 +317,7 @@ public class ColdFrameTests
                 new("size", "96 x 45 9/16"),
                 new("height", "22 front, 33 back"),
                 new("bed", "11 deep"),
+                new("holds", "24.1 cu ft of soil"),
                 new("lids", "2 x 47 3/4 wide, 13.8 degree slope"),
                 new("roof", "26 in corrugated polycarbonate panels"),
                 new("skill", "Beginner plus", "New skills: angled cuts on a board and fitting roof panels"),
@@ -350,6 +351,36 @@ public class ColdFrameTests
 
         var sheets = configured.Layout.Sheets.Single(s => s.Stock == panelStock.Id);
         Assert.Equal(result.Pivots.Count, sheets.Sheets.Count);
+    }
+
+    [Theory]
+    [MemberData(nameof(BuildableCases))]
+    public void CR01_AC1_TwoFoamStripsPerRafterEachUnderALidAndNoneInTheGap(string id)
+    {
+        var parts = Parts(id);
+        var lids = (int)Number(Expected(id).GetProperty("summary"), "lidCount");
+        var strips = parts.Where(p => p.Id.StartsWith("foam-rafter-")).ToList();
+        var frames = parts.Where(p => p.PartNumber is "L-01" or "L-02").GroupBy(p => p.MovesWith)
+            .Select(g => (From: g.Min(p => p.Min.X), To: g.Max(p => p.Min.X + p.Size.X))).ToList();
+
+        Assert.Equal(2 * (lids - 1), strips.Count);
+        Assert.All(strips, strip => Assert.Single(frames, f => strip.Min.X >= f.From && strip.Min.X + strip.Size.X <= f.To));
+        foreach (var centre in Expected(id).GetProperty("checks").GetProperty("jointCentres").EnumerateArray().Select(c => c.GetDecimal()))
+        {
+            // One strip each side, starting at the gap's edge, 1/4" from the joint centre.
+            Assert.Single(strips, s => Math.Abs(s.Min.X + s.Size.X - (centre - 0.25m)) < 0.001m);
+            Assert.Single(strips, s => Math.Abs(s.Min.X - (centre + 0.25m)) < 0.001m);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(BuildableCases))]
+    public void CR01_AC4_TheRafterStripsChangeNoExtent(string id)
+    {
+        // The cut list is ST01_AC4's golden check and the sheet count ST01_AC10's.
+        var result = Result(id);
+
+        Assert.Equal((result with { Parts = [.. result.Parts.Where(p => !p.Id.StartsWith("foam-rafter-"))] }).Extent, result.Extent);
     }
 
     [Fact]
