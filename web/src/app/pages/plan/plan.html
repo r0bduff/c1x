@@ -268,7 +268,7 @@
               }
               <button type="button" class="btn btn-orange buy-button" [disabled]="!canBuy()" (click)="buy()">Buy the plan · {{ priceText() }}</button>
               <p class="buy-message" role="status">{{ buyMessage() }}</p>
-              <p class="fine">Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.</p>
+              <p class="fine">Stripe sells the plan for C1X and handles the payment and any sales tax. If the plan isn't what you expected, email within 30 days for a full refund.</p>
               <p class="fine">Already bought? <a routerLink="/resend">Get my plans back</a></p>
             </section>
           }

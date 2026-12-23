@@ -46,6 +46,15 @@ public sealed class EmailTests
     }
 
     [Fact]
+    public async Task CR16_AC3_PurchaseNamesTheCardStatementInBothParts()
+    {
+        var message = await DeliverAsync(EmailTemplates.Purchase(Purchase));
+        const string words = "Your card statement will show LINK.COM* CUT ONCE. Your receipt comes separately from Link";
+        Assert.Contains(words, TestSmtpServer.ReadPart(message, "plain"));
+        Assert.Contains(words, TestSmtpServer.ReadPart(message, "html"));
+    }
+
+    [Fact]
     public async Task CR15_AC3_PaymentFailedSaysThePlanIsLockedAgainAndLinksThePlanPage()
     {
         var page = new Uri("https://cutonce.example/power-tool-wall");

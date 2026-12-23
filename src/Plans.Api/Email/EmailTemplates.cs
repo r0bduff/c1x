@@ -10,7 +10,7 @@ public sealed record PlanEmailLink(string PlanName, string Detail, Uri Url);
 public static class EmailTemplates
 {
     private const string Keep = "Keep this email. Every fix to a plan is free, and the same link always opens the newest version.";
-    private const string Receipt = "Your receipt comes separately from Link, the checkout Stripe runs for Cut Once. Within 30 days, ask for a full refund on the Support page.";
+    private const string Receipt = "Your card statement will show LINK.COM* CUT ONCE. Your receipt comes separately from Link, the checkout Stripe runs for Cut Once. Within 30 days, ask for a full refund on the Support page.";
     private const string Support = "Questions? Use the Support page at cutonce.build/support. Replies to this address aren't read.";
     private const string SupportHtml = "Questions? Use the Support page at <a href=\"https://www.cutonce.build/support\" style=\"color:#a84a1a\">cutonce.build/support</a>. Replies to this address aren't read.";
     private const string Mono = "font-family:monospace;color:#55575b;overflow-wrap:anywhere";
