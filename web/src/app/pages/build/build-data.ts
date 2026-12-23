@@ -6,6 +6,8 @@ import { commonName } from '../plan/plan-top';
 export interface CutRow {
   letter: string;
   name: string;
+  /** How to cut it when an end or edge is angled (the part's `cutNote`); empty otherwise. */
+  note: string;
   count: number;
   length: string;
   thickness: string;
