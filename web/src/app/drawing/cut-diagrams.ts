@@ -26,6 +26,8 @@ export interface Label {
   y: number;
   text: string;
   size: number;
+  /** Written up the drawing, along a strip that runs across the sheet. */
+  turn?: boolean;
 }
 
 export interface Drawing {
@@ -44,6 +46,9 @@ export interface Drawing {
 
 const feet = (inches: number) => (inches % 12 === 0 ? `${inches / 12} ft` : inchText(inches));
 const fits = (text: string, size: number, width: number) => text.length * size * CHAR <= width - 4;
+
+/** The room a label has along and across the way it is written. */
+const room = ({ w, h }: Box, turn: boolean) => (turn ? { long: h, short: w } : { long: w, short: h });
 
 /** Diagonal lines filling a box, as one path (no SVG pattern ids, which break under a base href). */
 function hatch({ x, y, w, h }: Box): string {
@@ -166,40 +171,56 @@ function sheetDrawings(result: ConfigureResponse): Drawing[] {
       const unlabelled: string[] = [];
       let hatched = '';
       let cuts = '';
+      // Cut first across (CR-14): strips run across the sheet's width and follow one another along its length.
+      const turned = stock.cutFirst === 'across';
+      const [run, span] = turned ? [stock.width, stock.length] : [stock.length, stock.width];
+      /** Where something lies, from how far it is along its strip and across the strips. */
+      const place = (along: number, over: number, length: number, width: number): Box => {
+        const [x, y, w, h] = turned ? [over, along, width, length] : [along, over, length, width];
+        return { x: X + x * scale, y: TOP + y * scale, w: w * scale, h: h * scale };
+      };
+      /** A straight cut from one point to another, in the same two distances. */
+      const cut = (along: number, over: number, toAlong: number, toOver: number) => {
+        const a = place(along, over, 0, 0);
+        const b = place(toAlong, toOver, 0, 0);
+        cuts += `M${a.x} ${a.y}` + (a.y === b.y ? `H${b.x}` : `V${b.y}`);
+      };
       let across = 0;
       const offcut = (box: Box, length: number, width: number) => {
         hatched += hatch(box);
         const size = `${inchText(length)} × ${inchText(width)}`;
         const text = `offcut ${size}`;
-        if (box.h >= 16 && fits(text, 12, box.w)) labels.push({ x: box.x + box.w / 2, y: box.y + box.h / 2, text, size: 12 });
+        const turn = turned && box.h > box.w;
+        const { long, short } = room(box, turn);
+        if (short >= 16 && fits(text, 12, long)) labels.push({ x: box.x + box.w / 2, y: box.y + box.h / 2, text, size: 12, turn });
         else unlabelled.push(size);
       };
       for (const strip of sheet.strips) {
-        const y = TOP + across * scale;
         let at = 0;
         for (const part of strip.parts) {
-          const box = { x: X + at * scale, y, w: part.length * scale, h: part.width * scale };
+          const box = place(at, across, part.length, part.width);
           const letter = part.letter ?? part.partNumber;
           const text = `${letter} · ${inchText(part.length)} × ${inchText(part.width)}`;
           words.push(`${letter} at ${inchText(part.length)} by ${inchText(part.width)}`);
           boxes.push(box);
           // shortcut: a very small part gets very small print; add a key under the sheet if a plan cuts such.
-          const size = Math.max(6, Math.min(13, (box.w - 4) / (text.length * CHAR), box.h * 0.8));
-          labels.push({ x: box.x + box.w / 2, y: y + box.h / 2, text, size });
-          // A part narrower than its strip leaves waste below it.
+          const turn = turned && box.h > box.w;
+          const { long, short } = room(box, turn);
+          const size = Math.max(6, Math.min(13, (long - 4) / (text.length * CHAR), short * 0.8));
+          labels.push({ x: box.x + box.w / 2, y: box.y + box.h / 2, text, size, turn });
+          // A part narrower than its strip leaves waste beside it.
           const spare = strip.width - part.width - KERF;
-          if (spare > 0) offcut({ x: box.x, y: y + (part.width + KERF) * scale, w: box.w, h: spare * scale }, part.length, spare);
+          if (spare > 0) offcut(place(at, across + part.width + KERF, part.length, spare), part.length, spare);
           at += part.length + KERF;
-          const end = box.x + box.w + (KERF / 2) * scale;
-          if (at - KERF < stock.length) cuts += `M${end} ${y}V${y + strip.width * scale}`;
+          if (at - KERF < run) cut(at - KERF / 2, across, at - KERF / 2, across + strip.width);
         }
-        const left = stock.length - at + KERF;
-        if (left > KERF) offcut({ x: X + at * scale, y, w: Math.max(0, WIDE - at * scale), h: strip.width * scale }, left, strip.width);
+        const left = run - at + KERF;
+        if (left > KERF) offcut(place(at, across, Math.max(0, run - at), strip.width), left, strip.width);
         across += strip.width + KERF;
-        if (across - KERF < stock.width) cuts += `M${X} ${TOP + (across - KERF / 2) * scale}H${X + WIDE}`;
+        if (across - KERF < span) cut(0, across - KERF / 2, run, across - KERF / 2);
       }
-      const wide = stock.width - across + KERF;
-      if (wide > KERF) offcut({ x: X, y: TOP + across * scale, w: WIDE, h: Math.max(0, high - across * scale) }, stock.length, wide);
+      const wide = span - across + KERF;
+      if (wide > KERF) offcut(place(0, across, run, Math.max(0, span - across)), run, wide);
       const size = `${feet(stock.length)} × ${feet(stock.width)}`;
       const partNumbers = sheet.strips.flatMap((s) => s.parts.map((p) => p.partNumber));
       const head = `${names(partNumbers, result.parts)} · ${spec?.displayName ?? stock.stock.replace(/-/g, ' ')} · × ${count}`;

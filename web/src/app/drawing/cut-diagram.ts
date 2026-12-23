@@ -24,7 +24,7 @@ import { cutDiagrams } from './cut-diagrams';
           }
           <path class="cut-line" [attr.d]="d.cuts" />
           @for (l of d.labels; track $index) {
-            <text [attr.x]="l.x" [attr.y]="l.y" [attr.font-size]="l.size">{{ l.text }}</text>
+            <text [attr.x]="l.x" [attr.y]="l.y" [attr.font-size]="l.size" [attr.transform]="l.turn ? 'rotate(-90 ' + l.x + ' ' + l.y + ')' : null">{{ l.text }}</text>
           }
           <path class="dim-line" [attr.d]="'M20 ' + d.dim.y + 'H620M16 ' + (d.dim.y + 4) + 'l8 -8M616 ' + (d.dim.y + 4) + 'l8 -8'" />
           <rect class="dim-gap" [attr.x]="d.dim.x - d.dim.text.length * 4 - 8" [attr.y]="d.dim.y - 8" [attr.width]="d.dim.text.length * 8 + 16" height="16" />
