@@ -1,3 +1,4 @@
+using Plans.Core.Engine;
 using Plans.Core.Results;
 using Plans.Core.Units;
 using G = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchGeometry;
@@ -14,30 +15,19 @@ internal static class FileCabinetWorkbenchSteps
         MidScrew = "wood-screw-1-5-8in", LongScrew = "wood-screw-2in", Brad = "brad-1-1-4in", Cement = "contact-cement",
         Glue = "wood-glue", SawBolt = "saw-bolt";
 
-    private static readonly Dictionary<string, string> HardwareNames = new()
-    {
-        [WallScrew] = "1/4 x 3 1/2 in flat-head structural screws",
-        [PocketScrew] = "#8 x 1 1/4 in coarse-thread pocket screws",
-        [ShortScrew] = "#8 x 1 1/4 in flat-head wood screws",
-        [MidScrew] = "#8 x 1 5/8 in flat-head wood screws",
-        [LongScrew] = "#8 x 2 in flat-head wood screws",
-        [Brad] = "1 1/4 in brad nails (18 gauge)",
-        [Cement] = "Contact cement",
-        [Glue] = "Wood glue",
-        [SawBolt] = "5/16 x 3 in hex bolt with two flat washers and a nylon lock nut",
-    };
-
-    /// <summary>One step before numbering; <see cref="When"/> false leaves it out.</summary>
-    private sealed record Def(string Phase, string Title, string Caption)
-    {
-        public bool When { get; init; } = true;
-        public Func<Part, bool>? Adds { get; init; }
-        public Func<Part, bool>? WorksOn { get; init; }
-        public (string Code, int Count)[] Hardware { get; init; } = [];
-        public string? Check { get; init; }
-        public string? Caution { get; init; }
-        public int People { get; init; } = 1;
-    }
+    /// <summary>In the order the hardware list shows them.</summary>
+    private static readonly HardwareItem[] Items =
+    [
+        new(WallScrew, "1/4 x 3 1/2 in flat-head structural screws", 0, HardwareUnit.Each),
+        new(PocketScrew, "#8 x 1 1/4 in coarse-thread pocket screws", 0, HardwareUnit.Each),
+        new(Glue, "Wood glue", 0, HardwareUnit.Each),
+        new(LongScrew, "#8 x 2 in flat-head wood screws", 0, HardwareUnit.Each),
+        new(ShortScrew, "#8 x 1 1/4 in flat-head wood screws", 0, HardwareUnit.Each),
+        new(Brad, "1 1/4 in brad nails (18 gauge)", 0, HardwareUnit.Each),
+        new(Cement, "Contact cement", 0, HardwareUnit.Each),
+        new(MidScrew, "#8 x 1 5/8 in flat-head wood screws", 0, HardwareUnit.Each),
+        new(SawBolt, "5/16 x 3 in hex bolt with two flat washers and a nylon lock nut", 0, HardwareUnit.Each),
+    ];
 
     public static (List<AssemblyStep> Steps, List<Part> Parts, List<HardwareItem> Hardware) Build(G g, IReadOnlyList<Part> parts)
     {
@@ -105,8 +95,7 @@ internal static class FileCabinetWorkbenchSteps
 
         // The second unit takes the first's, without the one bottle of glue (FC-D37).
         (string, int)[] secondHardware = [.. new[] { frameHardware, footHardware, sideHardware, stripHardware, topHardware, baseHardware, mdfHardware, trimHardware }
-            .SelectMany(h => h).Where(h => h.Item1 != Glue && h.Item2 > 0)
-            .GroupBy(h => h.Item1).Select(h => (h.Key, h.Sum(x => x.Item2)))];
+            .SelectMany(h => h).Where(h => h.Item1 != Glue)];
 
         // ---- captions that change with the build (requirement 3) ----
         var half = d == G.MinBoxDepth ? "in half, " : "";      // only the shallowest box is half a sheet deep
@@ -157,7 +146,7 @@ internal static class FileCabinetWorkbenchSteps
         var free = g.CabinetDepth < d ? $" Each leaves {Cut(d - g.CabinetDepth)} free at the back." : "";
 
         // ---- the steps in order (requirement 1) ----
-        List<Def> defs =
+        List<StepDef> defs =
         [
             new("Prepare", "Measure your cabinets",
                 $"Measure every cabinet and use the largest: {Cut(g.CabinetWidth)} wide, {Cut(g.CabinetDepth)} deep and {Cut(g.CabinetHeight)} tall. Same numbers? Carry on.")
@@ -327,45 +316,19 @@ internal static class FileCabinetWorkbenchSteps
             },
         ];
 
-        // ---- number them ----
-        var kept = defs.Where(x => x.When).ToList();
-        int NumberOf(string title) => kept.FindIndex(x => x.Title == title) + 1;
+        var (steps, numbered, hardware) = StepListBuilder.Build(parts,
+            defs.Select(x => x with { Key = x.Title.ToLowerInvariant().Replace(' ', '-'), View = FileCabinetWorkbenchV1.View }),
+            Items);
 
-        var stepOf = new Dictionary<string, int>(StringComparer.Ordinal);
-        var steps = new List<AssemblyStep>();
-        foreach (var (def, number) in kept.Select((x, i) => (x, i + 1)))
-        {
-            var added = def.Adds is null ? [] : parts.Where(def.Adds).ToList();
-            foreach (var part in added)
-                stepOf[part.Id] = number;
-
-            var hardware = def.Hardware.Where(h => h.Count > 0).ToDictionary(h => h.Code, h => h.Count);
-            steps.Add(new AssemblyStep
+        // Only the second unit's words name other steps.
+        int NumberOf(string title) => steps.First(x => x.Title == title).Number;
+        return (
+            [.. steps.Select(x => x with
             {
-                Number = number,
-                TitleKey = def.Title.ToLowerInvariant().Replace(' ', '-'),
-                Title = def.Title,
-                View = FileCabinetWorkbenchV1.View,
-                PartNumbers = [.. added.Select(p => p.PartNumber).Distinct().Order(StringComparer.Ordinal)],
-                HardwareCodes = [.. hardware.Keys],
-                HardwareCounts = hardware,
-                Phase = def.Phase,
-                // Only the second unit's words name other steps.
-                Caption = def.Title == "Build the second unit"
-                    ? $"Build the second unit the same way, steps {NumberOf("Build the base frame")} to {NumberOf("Slide in the cabinets")}, with another {(n > 1 ? $"{n} cabinets" : "cabinet")}."
-                    : def.Caption,
-                Check = def.Check,
-                Caution = def.Caution,
-                People = def.People,
-                WorksOn = def.WorksOn is null ? [] : [.. parts.Where(def.WorksOn).Select(p => p.Id)],
-            });
-        }
-
-        var totals = steps.SelectMany(s => s.HardwareCounts)
-            .GroupBy(h => h.Key)
-            .Select(h => new HardwareItem(h.Key, HardwareNames[h.Key], h.Sum(x => x.Value), HardwareUnit.Each))
-            .ToList();
-
-        return (steps, [.. parts.Select(p => p with { Step = stepOf[p.Id] })], totals);
+                PartNumbers = [.. x.PartNumbers.Order(StringComparer.Ordinal)],
+                Caption = x.Title != "Build the second unit" ? x.Caption
+                    : $"Build the second unit the same way, steps {NumberOf("Build the base frame")} to {NumberOf("Slide in the cabinets")}, with another {(n > 1 ? $"{n} cabinets" : "cabinet")}.",
+            })],
+            numbered, hardware);
     }
 }

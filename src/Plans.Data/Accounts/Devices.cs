@@ -45,7 +45,7 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
         return device;
     }
 
-    /// <summary>The unrefunded purchases this device may open (PA-D18), newest first.</summary>
+    /// <summary>The purchases this device may open (PA-D18), without refunded and failed ones (PA-D28), newest first.</summary>
     public async Task<IReadOnlyList<Purchase>> PurchasesAsync(string? key)
     {
         return await PurchasesForAsync(await ResolveAsync(key));
@@ -59,14 +59,14 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
         await using var db = await contexts.CreateDbContextAsync();
         // Its person's, and any it paid for (PA-D25). A deleted person's orders have no person: never match on null.
         return await db.Purchases.AsNoTracking()
-            .Where(p => p.RefundedAt == null
+            .Where(p => p.RefundedAt == null && p.PaymentFailedAt == null
                 && ((device.PersonId != null && p.PersonId == device.PersonId)
                     || db.DevicePurchases.Any(g => g.DeviceId == device.Id && g.PurchaseId == p.Id)))
             .OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
             .ToListAsync();
     }
 
-    /// <summary>Whether this device owns the plan, any version (PA-D2), by a purchase that isn't refunded (PA-D18).</summary>
+    /// <summary>Whether this device owns the plan, any version (PA-D2), by a purchase that isn't refunded or failed (PA-D18).</summary>
     public async Task<bool> OwnsAsync(string? key, string planId) =>
         (await PurchasesAsync(key)).Any(p => p.PlanId == planId);
 

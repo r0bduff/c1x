@@ -57,6 +57,7 @@ internal sealed class PurchaseConfiguration : IEntityTypeConfiguration<Purchase>
         purchase.Property(p => p.StripeSessionId).HasColumnName("stripe_session_id");
         purchase.Property(p => p.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
         purchase.Property(p => p.RefundedAt).HasColumnName("refunded_at");
+        purchase.Property(p => p.PaymentFailedAt).HasColumnName("payment_failed_at");
 
         purchase.HasIndex(p => p.OrderNumber).IsUnique().HasDatabaseName("ix_purchases_order_number");
         purchase.HasIndex(p => p.StripeSessionId).IsUnique().HasDatabaseName("ix_purchases_stripe_session_id");

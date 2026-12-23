@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Plans.Data.Accounts;
 
-/// <summary>Records paid checkouts and opens the purchase on the paying device (EP-Paid-Plans/ST-02).</summary>
+/// <summary>Records finished checkouts and opens the purchase on the paying device (EP-Paid-Plans/ST-02).</summary>
 public sealed class Purchases(IDbContextFactory<PlansDbContext> contexts, TimeProvider clock)
 {
     /// <summary>Crockford base32, which already leaves out I, L, O and U (PA-D11).</summary>
@@ -14,6 +14,16 @@ public sealed class Purchases(IDbContextFactory<PlansDbContext> contexts, TimePr
     {
         await using var db = await contexts.CreateDbContextAsync();
         return await db.Purchases.AsNoTracking().SingleOrDefaultAsync(p => p.StripeSessionId == stripeSessionId);
+    }
+
+    /// <summary>The number of the person's newest order that still opens the plan; null when none does.</summary>
+    public async Task<string?> OpenOrderAsync(long personId, string planId)
+    {
+        await using var db = await contexts.CreateDbContextAsync();
+        return await db.Purchases
+            .Where(p => p.PersonId == personId && p.PlanId == planId && p.RefundedAt == null && p.PaymentFailedAt == null)
+            .OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
+            .Select(p => p.OrderNumber).FirstOrDefaultAsync();
     }
 
     /// <summary>

@@ -46,6 +46,21 @@ public sealed class EmailTests
     }
 
     [Fact]
+    public async Task CR15_AC3_PaymentFailedSaysThePlanIsLockedAgainAndLinksThePlanPage()
+    {
+        var page = new Uri("https://cutonce.example/power-tool-wall");
+        var message = await DeliverAsync(EmailTemplates.PaymentFailed(Purchase with { Url = page }));
+        Assert.Contains("Subject: Your Power & Tool Wall payment didn't go through", message);
+        var text = TestSmtpServer.ReadPart(message, "plain");
+        var html = TestSmtpServer.ReadPart(message, "html");
+        const string words = "Your bank didn't complete the payment for order C1X-7K4Q2M, so the plan is locked again. You can buy it again any time. Your saved sizes are still here.";
+        Assert.Contains(words, text);
+        Assert.Contains(words, WebUtility.HtmlDecode(html));
+        AssertLink(text, html, "Open the plan page", page);
+        AssertFooter(text, html);
+    }
+
+    [Fact]
     public async Task ST04_AC2_SavedBuildSendsSizeSummaryAndUnlockLink()
     {
         var message = await DeliverAsync(EmailTemplates.SavedBuild(Build));
@@ -228,7 +243,7 @@ public sealed class EmailTests
             entries.Writer.TryWrite(formatter(state, exception) + exception);
     }
 
-    private sealed class RetryClock : TimeProvider
+    internal sealed class RetryClock : TimeProvider
     {
         private readonly Channel<RetryTimer> timers = Channel.CreateUnbounded<RetryTimer>();
         private long ticks;

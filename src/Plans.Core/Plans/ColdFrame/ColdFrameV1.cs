@@ -102,6 +102,14 @@ public sealed class ColdFrameV1 : IPlanGenerator
         Preset("12 ft, 3 lids, tall back", "3", "8", "3"),
     ];
 
+    /// <summary>The sizes a visitor starts from on the plan page (CR-02); only the lids, so the rest is kept.</summary>
+    public IReadOnlyList<CommonSize> CommonSizes { get; } =
+    [
+        Size("4 ft bed", "1 lid", "1"),
+        Size("8 ft bed", "2 lids", "2"),
+        Size("12 ft bed", "3 lids", "3"),
+    ];
+
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
         ArgumentNullException.ThrowIfNull(inputs);
@@ -126,6 +134,9 @@ public sealed class ColdFrameV1 : IPlanGenerator
         ArgumentNullException.ThrowIfNull(reference);
         return ColdFrameGenerator.Build(new ColdFrameGeometry(inputs, reference), PartLetters);
     }
+
+    private static CommonSize Size(string name, string label, string lids) =>
+        new() { Name = name, Label = label, Inputs = new Dictionary<string, string> { [Keys.Lids] = lids } };
 
     private static ShowcasePreset Preset(string name, string lids, string panel, string rise) => new()
     {
