@@ -396,6 +396,7 @@ td[data-label]::before {
 .name {
   flex-direction: column;
   justify-content: flex-start;
+  gap: 2px;
   font-size: 16px;
   line-height: 22px;
 }
