@@ -13,7 +13,6 @@ public class UnreleasedPlansApiTests
     private static ApiFactory Real(bool showUnreleased = false) => new()
     {
         Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), ShowUnreleased = showUnreleased,
-        Announced = [ComingSoon.Plan],
     };
 
     private static ApiFactory PaidShelf(bool showUnreleased) => new() { Plans = [new TestShelfPlan(paid: true, coming: true)], ShowUnreleased = showUnreleased };
@@ -37,23 +36,26 @@ public class UnreleasedPlansApiTests
     }
 
     [Theory]
-    [InlineData(ComingSoon.Id)]
-    public async Task CR20_AC2_AnAnnouncedPlanAnswersExactlyLikeAnUnknownIdOnTheLiveSettings(string id)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CR41_AC1_BothSettingsListTheSamePlansAsBefore(bool showUnreleased)
     {
-        using var app = Real();
-        var client = app.CreateClient();
-        var unknown = new string('x', id.Length);
+        using var app = Real(showUnreleased);
+        var plans = (await app.CreateClient().GetJson("/api/v1/plans")).EnumerateArray();
 
-        var detail = await client.GetAsync($"/api/v1/plans/{id}");
-        var detailUnknown = await client.GetAsync($"/api/v1/plans/{unknown}");
-        var configure = await client.PostAsJsonAsync($"/api/v1/plans/{id}/configure", new { });
-        var configureUnknown = await client.PostAsJsonAsync($"/api/v1/plans/{unknown}/configure", new { });
+        Assert.Equal(["tote-wall", "drill-battery-wall", "file-cabinet-workbench", "cold-frame"], plans.Select(p => p.Str("id")));
+    }
 
-        Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, configure.StatusCode);
-        Assert.Equal(await Body(detailUnknown, unknown), await Body(detail, id));
-        Assert.Equal(await Body(configureUnknown, unknown), await Body(configure, id));
-        Assert.Equal(detailUnknown.Content.Headers.ContentType, detail.Content.Headers.ContentType);
+    [Fact]
+    public async Task CR41_AC2_AComingPlanIs404OnTheLiveSettingsAndListedUnreleasedOnUat()
+    {
+        using var live = PaidShelf(showUnreleased: false);
+        using var uat = PaidShelf(showUnreleased: true);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await live.CreateClient().GetAsync("/api/v1/plans/test-shelf")).StatusCode);
+        var listed = Assert.Single((await uat.CreateClient().GetJson("/api/v1/plans")).EnumerateArray());
+        Assert.Equal("test-shelf", listed.Str("id"));
+        Assert.False(listed.GetProperty("released").GetBoolean());
     }
 
     [Fact]
@@ -86,20 +88,6 @@ public class UnreleasedPlansApiTests
         Assert.False(listed.GetProperty("released").GetBoolean());
         Assert.False(detail.GetProperty("released").GetBoolean());
         Assert.Equal("ok", configured.Str("outcome"));
-    }
-
-    [Theory]
-    [InlineData(ComingSoon.Id)]
-    public async Task CR20_AC5_AnnouncedPlansStayOffEvenWhenUnreleasedPlansAreShown(string id)
-    {
-        using var app = Real(showUnreleased: true);
-        var client = app.CreateClient();
-
-        var list = await client.GetJson("/api/v1/plans");
-
-        Assert.DoesNotContain(id, list.EnumerateArray().Select(p => p.Str("id")));
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/v1/plans/{id}")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync($"/api/v1/plans/{id}/configure", new { })).StatusCode);
     }
 
     [Theory]

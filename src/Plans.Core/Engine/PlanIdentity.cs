@@ -109,7 +109,7 @@ public sealed record PlanIdentity
     /// </summary>
     public bool IsReleased => Status == PlanStatus.Live;
 
-    /// <summary>Where the plan sits in the plans list, live and announced together; lowest first (CR-17).</summary>
+    /// <summary>Where the plan sits in the plans list; lowest first (CR-17).</summary>
     public required int Position { get; init; }
 
     /// <summary><c>id@version</c>, e.g. <c>tote-wall@1</c>: how plans are named in messages and logs.</summary>

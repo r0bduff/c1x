@@ -28,28 +28,17 @@ public sealed class PlanCatalog : IPlanCatalog
     /// registered twice, a schema that fails its self-check (ST-04), a catalog ref to a catalog
     /// the engine can't serve (<see cref="ReferenceCatalogs"/>), bad showcase presets (CR-10) or bad views (CR-15).
     /// </exception>
-    public PlanCatalog(IEnumerable<IPlanGenerator> plans, IEnumerable<PlanIdentity>? announced = null, bool showUnreleased = false,
+    public PlanCatalog(IEnumerable<IPlanGenerator> plans, bool showUnreleased = false,
         IEnumerable<string>? released = null)
     {
         _showUnreleased = showUnreleased;
         _released = new HashSet<string>(released ?? [], StringComparer.Ordinal);
         ArgumentNullException.ThrowIfNull(plans);
         var registered = plans.ToList();
-        var teasers = (announced ?? []).ToList();
 
         var problems = new List<string>();
         foreach (var plan in registered)
             problems.AddRange(ProblemsWith(plan).Select(problem => $"{Name(plan)}: {problem}"));
-
-        foreach (var teaser in teasers)
-        {
-            var name = teaser is null ? "(unnamed announced plan)" : $"{teaser.Id} (announced)";
-            var found = teaser is null ? ["the plan itself is null."] : AnnouncedProblems(teaser, registered);
-            problems.AddRange(found.Select(problem => $"{name}: {problem}"));
-        }
-
-        foreach (var repeated in teasers.Where(t => t is not null).GroupBy(t => t.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
-            problems.Add($"{repeated.Key} (announced): announced more than once.");
 
         foreach (var duplicate in registered
             .Where(p => p?.Identity is not null)
@@ -65,7 +54,6 @@ public sealed class PlanCatalog : IPlanCatalog
         foreach (var versions in registered.GroupBy(p => p.Identity.Id, StringComparer.Ordinal))
             _byId[versions.Key] = [.. versions.OrderByDescending(p => p.Identity.Version)];
 
-        // CR-24, CR-20 Req 3: announced plans have no generator, so they are never listed or served.
         _listed = [.. List().Select(plan => plan.Identity)
             .OrderBy(identity => identity.Position).ThenBy(identity => identity.Id, StringComparer.Ordinal)];
     }
@@ -195,19 +183,6 @@ public sealed class PlanCatalog : IPlanCatalog
         if (identity.Includes.Any(item => string.IsNullOrWhiteSpace(item.Text)
             || (item.Count is null && string.IsNullOrWhiteSpace(item.Figure))))
             yield return "Includes needs a figure and a text in every entry.";
-    }
-
-    /// <summary>CR-17 Req 2: announced plans are teasers: the same identity checks, always coming, never sharing an id.</summary>
-    private static IEnumerable<string> AnnouncedProblems(PlanIdentity teaser, List<IPlanGenerator> registered)
-    {
-        foreach (var problem in IdentityProblems(teaser))
-            yield return problem;
-
-        if (teaser.Status != PlanStatus.Coming)
-            yield return "An announced plan must have status Coming.";
-
-        if (registered.Any(p => p?.Identity?.Id == teaser.Id))
-            yield return $"Id \"{teaser.Id}\" is already used by a registered plan.";
     }
 
     /// <summary>

@@ -100,7 +100,7 @@ public class ToteWallApiTests
         using var app = App();
         var plans = await app.CreateClient().GetJson("/api/v1/plans");
 
-        var plan = plans.EnumerateArray().First();   // CR-17: the announced plans follow it
+        var plan = plans.EnumerateArray().First();   // CR-17: it sorts first by position
         Assert.Equal("tote-wall", plan.Str("id"));
         Assert.Equal(1, plan.GetProperty("version").GetInt32());
         Assert.Equal("Tote storage wall", plan.Str("name"));
