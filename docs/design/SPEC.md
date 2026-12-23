@@ -64,21 +64,17 @@ Layout approved.
 
 ## Show us your build (`/share`), see `mockups/share-your-build.mockup.html`
 
-- **Left column (max 480px):** eyebrow "BUILT ONE?", H1 "SHOW US YOUR BUILD" (64px), one paragraph, then a "How it will look" preview card: a white `--radius-lg` card with a 4:3 photo slot, star rating, the quote, and "[First name L.] · Tote Wall · 5 × 5" in mono. Below it: "Every submission is read before it goes up…"
-- **Right column:** a `--blade` folder (same shape as the configurator's) with a `--blade` "Your build" tab in `--paper` text, holding the form on a `--paper` sheet:
-  - Photos: a dashed `--radius-md` drop zone, up to 3 files (JPG, PNG or HEIC), and three preview slots.
-  - Which plan (select, required) and Your build link (prefilled from the configurator's URL).
-  - "How did it go?": a 5-star rating built as 5 buttons with `aria-pressed`, filled stars in `--orange`.
-  - Tell us about it (textarea, required).
-  - Name to show (first name and last initial, required) and Where you built it (optional).
-  - Email (required, never shown) and Instagram or other handle (optional, for credit).
-  - Consent on a `--paper-tint` panel: "I took these photos and they're mine to share." (required); "C1X can show my photos, name and review on this site and its social accounts. I can ask for them to come down at any time." (required); "Email me when new plans are ready." (optional).
-  - An orange pill "Share my build".
-- **Backend (not designed yet):** for launch, the form can simply email the submission to Robert for manual approval. Never publish anything automatically. Reviews and photos only go up once approved, and fake reviews are never seeded.
+Approved by Robert, 2026-12-23. The words and rules are in EP-Site-Shell ST-17 (the page) and ST-19 (the offer around the site).
+
+- **Opener:** the drafting grid behind the header, like Home. Eyebrow, H1 (104px, 64px on phones), lead, and steps 01 to 03 with mono numbers in `--orange-ink`.
+- **Ticket:** a white card with a `--blade` border and `--radius-md` corners, tilted 2 degrees (straight on phones). "50% off" in Barlow Condensed 800, 96px, over a dashed tear line and a mono stub. The offer card on Home and the finish line uses the same one at 280px wide.
+- **Form:** one 760px column of three white cards, each with a black numbered badge. Three square photo boxes, five `--orange` stars, consents on a `--paper-tint` panel, then an orange pill "Send my build" with the note under it.
+- **Other screens:** send failed, thank you, no plans, all sent. All use the same opener.
+- **Only notes for the reader:** the mockup's top bar and its orange dashed outlines.
 
 ## Reading the mockups
 
-`mockups/*.mockup.html` were exported from the design canvas. They're the source of truth for spacing, sizes and copy, written as inline-styled HTML. Ignore the design tool's own plumbing: the `<x-dc>`, `<helmet>`, `<sc-for>`, `<sc-if>` and `<dc-import>` tags, the `{{ … }}` holes, the `DCLogic` class, links ending `.dc.html` (they're the routes above), and `/_blob/…` URLs (the logos in `brand/` and the three.js npm package). Hex values in them map one-to-one to tokens; use the tokens.
+`mockups/*.mockup.html` were exported from the design canvas, except `share-your-build`, a plain page you can open and click through. They're the source of truth for spacing, sizes and copy, written as inline-styled HTML. Ignore the design tool's own plumbing: the `<x-dc>`, `<helmet>`, `<sc-for>`, `<sc-if>` and `<dc-import>` tags, the `{{ … }}` holes, the `DCLogic` class, links ending `.dc.html` (they're the routes above), and `/_blob/…` URLs (the logos in `brand/` and the three.js npm package). Hex values in them map one-to-one to tokens; use the tokens.
 
 ## Out of scope for now
 

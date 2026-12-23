@@ -20,13 +20,31 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 - 2026-12-23, the coordinator, under Robert's go-ahead to push things along: on a second device that may not open the saved build, the PDF is emailed and the page says to check the inbox (ST-12, ST-13); follow-up #437 joins 0.7.0 as EP-Paid-Plans CR-12.
 
 ## Build order
+First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan): the PDF's email gate, EP-Paid-Plans CR-12 and CR-13 rely on it.
+
 1. ST-08, the PDF endpoint and builder.
 2. ST-09 and ST-12, in either order.
 3. ST-13, the plan page's box, last, since it needs both endpoints.
 
-EP-Paid-Plans CR-12 can be built at any point.
+EP-Paid-Plans CR-12 can be built at any point after DF-010.
 
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
+
+## Fixes from the readiness review
+Added 2026-12-23 (Robert, after the review of UAT and the code). They don't depend on the PDF and can be built beside it, in this order where it matters:
+1. [EP-Plan-Engine](../EP-Plan-Engine/epic.md) CR-41 (remove "coming soon" plans, correct the project notes), first.
+2. EP-Plan-Engine CR-42 (a released plan never changes), then CR-44 (one shared way to number steps), which relies on it. CR-43 (one overlap check) at any point.
+3. [EP-Paid-Plans](../EP-Paid-Plans/epic.md) CR-13 (saved builds keep their version), CR-14 (the support form says "Sent" only when it is), CR-15 (open the plan while a slow payment clears).
+4. [EP-Plan-Page](../EP-Plan-Page/epic.md) CR-16 (At a glance fits long words), [EP-Cold-Frame](../EP-Cold-Frame/epic.md) CR-02 and [EP-Power-Wall](../EP-Power-Wall/epic.md) CR-02 (common sizes and wording).
+
+**Robert, before UAT of CR-15:** add the two new payment events to both webhook endpoints in the Stripe dashboard.
+
+## Added by Robert, 2026-12-23
+They don't depend on the PDF.
+1. [EP-Site-Shell](../EP-Site-Shell/epic.md) ST-16, ST-18, ST-17, then ST-19 ("Show us your build", with an emailed code for 50% off the next purchase). ST-16 comes after EP-Paid-Plans CR-14.
+2. [EP-Home-and-About](../EP-Home-and-About/epic.md) CR-12 ("First build" becomes the New project discount), at any point.
+
+**Robert, before UAT of ST-18, and again in live before release:** if the Stripe key is a restricted one, let it write coupons and promotion codes (ST-18's handoff). The server makes the coupon itself.
 
 ## QA
 On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought power tool wall's PDF with its order number (ST-08, ST-12), a browser that hasn't bought it getting no PDF, every PDF email in Mailpit, and the default PDF of each released plan opened and compared with its build page.
@@ -38,6 +56,7 @@ On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought pow
 ## Defects found
 | Defect | Severity | Found in build | Status |
 |---|---|---|---|
+| [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) | Major | 0.6.0 on UAT | Open |
 
 ## Sign-off
 Robert approves build `0.7.0-rc.<n>` on <date>.
