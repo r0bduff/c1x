@@ -4,7 +4,7 @@
 |---|---|
 | Version | 0.7.0 |
 | Status | Planned |
-| Branch | `release/0.7.0` (cut from `main` once 0.6.0 is released) |
+| Branch | `release/0.7.0` |
 | Previous release | 0.6.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.6.0`) |
 | Released | – (date, commit) |
 
