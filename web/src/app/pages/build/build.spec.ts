@@ -159,6 +159,20 @@ describe('BuildPage', () => {
     expect(rail.from).toMatch(/· 6 per board$/);
   });
 
+  it('CR15_AC1 a row shows its part\'s cut note under the name', async () => {
+    const note = 'Miter both ends at 22 1/2°, parallel';
+    await open('/tote-wall/build', { ...build, parts: build.parts.map((p) => (p.letter === 'C' ? { ...p, cutNote: note } : p)) });
+    const row = [...el.querySelectorAll('.cut tbody tr')].find((r) => clean(r.querySelector('th')!) === 'C')!;
+    expect(clean(row.querySelector('.name .cut-note')!)).toBe(note);
+  });
+
+  it('CR15_AC2 TW-GC-01 shows a note on the braces only, and the rest of the cut list is as before', () => {
+    const before = cutRows({ ...build, parts: build.parts.map((p) => ({ ...p, cutNote: undefined })) });
+    const rows = cutRows(build);
+    expect(rows.filter((r) => r.note).map((r) => r.letter)).toEqual(['E']);
+    expect(rows.map((r) => ({ ...r, note: '' }))).toEqual(before);
+  });
+
   /** A sheet-only answer: one sheet cut twice, two parts on a strip with offcut beside and below them (AC2, AC7). */
   const sheetsOnly = (): ConfigureResponse => {
     const sheet = {

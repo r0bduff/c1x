@@ -169,7 +169,7 @@
                 @for (row of cut(); track row.letter) {
                   <tr>
                     <th scope="row" class="letter type-dimension">{{ row.letter }}</th>
-                    <td class="name">{{ row.name }}</td>
+                    <td class="name">{{ row.name }}@if (row.note) {<span class="cut-note">{{ row.note }}</span>}</td>
                     <td class="num" data-label="Qty">{{ row.count }}</td>
                     <td class="num" data-label="Length"><app-length [text]="row.length" /></td>
                     <td class="section" data-label="Section"><app-length [text]="row.thickness" /> × <app-length [text]="row.width" /></td>

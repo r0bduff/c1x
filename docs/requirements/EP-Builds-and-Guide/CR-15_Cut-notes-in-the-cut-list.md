@@ -30,10 +30,20 @@ This change is complete when every cut list row whose part has a `cutNote` shows
 
 ## Acceptance criteria
 1. **CR-15.AC1** Given a configure response where part C has `cutNote` "Miter both ends at 22 1/2°, parallel", then row C shows that text under its name.
-2. **CR-15.AC2** Given TW-GC-01's response, then no row shows a note and the cut list matches its earlier snapshot.
+2. **CR-15.AC2** Given TW-GC-01's response, then only the brace row (E) shows a note, its `cutNote`, and the cut list is otherwise as before.
 
 ## Questions
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end only): `cutRows` gives each row a `note` (the first part's `cutNote`, else empty); the cut list draws it under the name in 14 px graphite, and nothing when empty. The name cell stacks on phones so the note sits under the name.
+
+**Choices**
+- *AC2 as first written was false:* TW-GC-01's braces have mitered ends and the response sends their `cutNote`, so row E shows it (requirement 1). The AC line is corrected.
+- The note is drawn as the server words it, fractions as plain text: it is a sentence, not a single length.
+- *Print:* no new style; the note is part of its row.
+
+**Proof by AC**
+- AC1: `CR15_AC1` (`build/build.spec.ts`, and `e2e/build.spec.ts` at both sizes).
+- AC2: `CR15_AC2` (same two files).
+- Requirement 3 (print): the browser test checks the note shows under print media.

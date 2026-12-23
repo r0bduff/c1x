@@ -6,6 +6,8 @@ import { commonName } from '../plan/plan-top';
 export interface CutRow {
   letter: string;
   name: string;
+  /** How to cut it when an end or edge is angled (the part's `cutNote`); empty otherwise. */
+  note: string;
   count: number;
   length: string;
   thickness: string;
@@ -70,6 +72,7 @@ export function cutRows(result: ConfigureResponse | null): CutRow[] {
     .map(([partNumber, parts]) => ({
       letter: parts[0].letter!,
       name: commonName(parts.map((p) => p.name)),
+      note: parts[0].cutNote ?? '',
       count: parts.length,
       length: parts[0].lengthText,
       thickness: parts[0].thicknessText,
