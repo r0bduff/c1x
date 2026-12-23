@@ -17,8 +17,6 @@ public static class PlansServiceCollectionExtensions
     /// Each real plan is added here by its own epic, one line per version, e.g.
     /// <c>services.AddSingleton&lt;IPlanGenerator, ToteWallV1&gt;();</c>. Nothing else in the API
     /// names a plan.
-    /// Plans announced but not built (CR-17) are added as <see cref="PlanIdentity"/> with status
-    /// Coming; building one means registering it as a plan and removing its announcement.
     /// </remarks>
     public static IServiceCollection AddPlans(this IServiceCollection services)
     {
@@ -44,7 +42,7 @@ public static class PlansServiceCollectionExtensions
             .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Distinct(StringComparer.Ordinal).ToList();
         var plans = services.GetServices<IPlanGenerator>().ToList();
-        var catalog = new PlanCatalog(plans, services.GetServices<PlanIdentity>(),
+        var catalog = new PlanCatalog(plans,
             // CR-20 Req 4: UAT sets Plans__ShowUnreleased; the live stack never does.
             showUnreleased: configuration.GetValue<bool>("Plans:ShowUnreleased"), released: released);
 
