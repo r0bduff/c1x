@@ -1,0 +1,48 @@
+.recovery { display: flex; flex-direction: column; gap: var(--space-24); padding-block: var(--space-64) 120px; }
+
+p, h1, h2 { margin: 0; }
+
+h1 { font-size: clamp(44px, 7vw, 72px); line-height: 0.95; }
+
+.eyebrow { color: var(--orange-ink); }
+
+.lead { font-size: 20px; line-height: 30px; color: var(--graphite); max-width: 640px; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-24) clamp(16px, 3vw, 24px);
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+
+h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
+
+form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
+
+.field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+
+label { font-size: 15px; line-height: 22px; font-weight: 600; }
+
+.card .btn { width: 100%; box-sizing: border-box; align-self: flex-start; }
+button:disabled { cursor: wait; opacity: 0.7; }
+@media (min-width: 900px) {
+  .card .btn { width: auto; }
+}
+
+.done { padding: var(--space-12) var(--space-16); border-radius: var(--radius-sm); background: var(--paper-tint); font-size: 15px; line-height: 22px; }
+.problem { color: var(--error-ink); }
+
+.more { display: flex; flex-direction: column; gap: var(--space-8); }
+
+.more p { font-size: 17px; line-height: 26px; color: var(--graphite); }
+
+.back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--orange-ink); }
+
+/* A link inside a sentence keeps a 44 px touch area (see .text-page p a in styles.css). */
+.more p a, .done a { position: relative; font-weight: 600; }
+.more p a::after, .done a::after { content: ''; position: absolute; inset: -14px -4px; }

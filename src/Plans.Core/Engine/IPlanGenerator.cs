@@ -25,6 +25,12 @@ public interface IPlanGenerator
     /// </summary>
     IReadOnlyList<string> StockIds { get; }
 
+    /// <summary>Request crosscut-first layout for this plan's sheet stocks (CR-03).</summary>
+    bool CrosscutSheetsFirst => false;
+
+    /// <summary>Every fixed tool id the plan may place or use for measurements.</summary>
+    IReadOnlyList<string> ToolIds => [];
+
     /// <summary>
     /// Optional example builds, in the order to show them (CR-10): at most
     /// <see cref="ShowcasePreset.MaxPerPlan"/>. A plan that declares none needn't mention this.
@@ -69,6 +75,12 @@ public interface IPlanGenerator
     /// </summary>
     /// <remarks>Declare it on the class that lists <see cref="IPlanGenerator"/>, as for <see cref="Showcase"/>.</remarks>
     ShoppingText Shopping => ShoppingText.Default;
+
+    // Optional CR-27 copy for the plan detail. Configure copy belongs to PlanResult.
+    string? ShortName => null;
+    IReadOnlyList<PlanTool> Tools => [];
+    IReadOnlyList<FinishingNote> Finishing => [];
+    IReadOnlyList<PlanQuestion> Questions => [];
 
     /// <summary>
     /// The plan's own checks, as data (PE-D14): never throw for bad input. Every check, in the

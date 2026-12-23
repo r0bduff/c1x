@@ -9,10 +9,16 @@ public enum ShoppingUnit
 {
     Each,
     Box,
+
+    /// <summary>A length needed, in whole feet (<c>ft</c>), sold however the store sells it (CR-37).</summary>
+    Feet,
 }
 
-/// <summary>One thing to buy: <paramref name="Quantity"/> of it at <paramref name="PriceEach"/> cents, with where to buy it.</summary>
-public sealed record ShoppingLine(string Id, string Item, string? Use, int Quantity, ShoppingUnit Unit, int PriceEach, IReadOnlyList<StoreLink> Links);
+/// <summary>
+/// One thing to buy: <paramref name="Quantity"/> of it at <paramref name="PriceEach"/> cents (null: no price, left out
+/// of the estimate), with where to buy it.
+/// </summary>
+public sealed record ShoppingLine(string Id, string Item, string? Use, int Quantity, ShoppingUnit Unit, int? PriceEach, IReadOnlyList<StoreLink> Links);
 
 /// <summary>A titled run of lines: <c>materials</c> (bought) or <c>reference</c> (held, not cut, like totes).</summary>
 public sealed record ShoppingGroup(string Key, string Title, string? Note, IReadOnlyList<ShoppingLine> Lines);
@@ -22,7 +28,7 @@ public sealed record ShoppingList(IReadOnlyList<ShoppingGroup> Groups)
 {
     public const string MaterialsKey = "materials";
 
-    public int Estimate => Groups.Where(g => g.Key == MaterialsKey).SelectMany(g => g.Lines).Sum(l => l.Quantity * l.PriceEach);
+    public int Estimate => Groups.Where(g => g.Key == MaterialsKey).SelectMany(g => g.Lines).Sum(l => l.Quantity * (l.PriceEach ?? 0));
 }
 
 /// <summary>
@@ -40,9 +46,13 @@ public sealed record ShoppingText(string ReferenceTitle, string? ReferenceNote, 
 /// </summary>
 public static class ShoppingListBuilder
 {
+    /// <summary>The only item allowed no price: its line shows the feet needed and the store links (CR-37 Req 3).</summary>
+    public const string FeetNeededCode = "foam-weatherstrip";
+
     /// <exception cref="InvalidOperationException">
     /// A stock length, hardware code or reference item has no price or no store link in the reference
-    /// data. The message names it, so a plan's tests fail before it ships a line with no price (Req 6).
+    /// data (<see cref="FeetNeededCode"/> needs only the links). The message names it, so a plan's tests fail before
+    /// it ships a line with no price (Req 6).
     /// </exception>
     public static ShoppingList Build(string planId, ShoppingText text, BoardLayout layout, PlanResult result,
         ReferenceValues reference, IReferenceDataProvider data)
@@ -60,6 +70,12 @@ public static class ShoppingListBuilder
         foreach (var item in result.Hardware)
         {
             var spec = data.HardwareById(item.Code);
+            if (item is { Code: FeetNeededCode, Unit: HardwareUnit.Feet } && spec is { Offer.Links.Count: > 0 })
+            {
+                materials.Add(new(item.Code, item.Name, UseOf(item.Code), item.Quantity, ShoppingUnit.Feet, null, spec.Offer.Links));
+                continue;
+            }
+
             var offer = Priced(planId, $"hardware \"{item.Code}\"", spec?.Offer);
             materials.Add(spec!.BoxSize is { } size
                 ? new(item.Code, $"{item.Name}, box of {size}", UseOf(item.Code), (item.Quantity + size - 1) / size, ShoppingUnit.Box, offer.PriceCents, offer.Links)

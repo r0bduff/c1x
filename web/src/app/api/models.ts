@@ -14,13 +14,18 @@ export type ConfigureResponse = Schemas['ConfigureResponseDto'];
 export type Part = Schemas['PartDto'];
 /** One build step: its number, title and the parts it works on. A part says which step adds it (EP-Plan-Engine CR-21). */
 export type AssemblyStep = Schemas['AssemblyStepDto'];
+export type Pivot = Schemas['PivotDto'];
+export type Slide = Schemas['SlideDto'];
 /** The whole build's size from the finished parts (EP-Plan-Engine CR-11): what the viewer frames and labels. */
 export type Extent = Schemas['ExtentDto'];
-/** A union: narrow on `kind` (`hole`, `slot`, `clip`). */
+/** A union: narrow on `kind` (`hole`, `slot`, `clip`, `bevel`). */
 export type Cut = Schemas['CutDto'];
 export type AssembleStyle = Schemas['AssembleStyle'];
 export type Axis = Schemas['Axis'];
 export type Vec3 = Schemas['Vec3Dto'];
+/** A library tool's stored model, and one piece of it (EP-Plan-Engine CR-38). */
+export type ToolFile = Schemas['ToolFile'];
+export type ToolPiece = Schemas['ToolPiece'];
 export type Health = Schemas['HealthDto'];
 /** One flat drawing a plan can be shown as: its title, direction and what it shows (EP-Plan-Engine CR-15). */
 export type PlanView = Schemas['PlanViewDto'];
@@ -43,3 +48,5 @@ export type Shopping = Schemas['ShoppingDto'];
 export type ShoppingLine = Schemas['ShoppingLineDto'];
 /** One start-from size a plan offers: its name, a label, and the inputs it sets (EP-Plan-Engine CR-26). */
 export type CommonSize = Schemas['CommonSizeDto'];
+export type SupportRequest = Schemas['SupportRequest'];
+export type SupportReply = Schemas['SupportSubmissionDto'];

@@ -223,15 +223,11 @@ h1 {
   order: 3;
 }
 
-/* A paid plan (CR-14): the corrections line follows the size panel; the buy panel, Check first box and What's in the plan follow it. */
-.corrections {
-  order: 2;
-  margin: 0;
-  color: var(--graphite);
-}
+/* A paid plan (CR-14): the buy panel, Check first box and What's in the plan follow the size panel. */
 
 .buy,
 .caution,
+.wall-notice,
 .includes {
   order: 3;
 }
@@ -277,16 +273,27 @@ h1 {
 }
 
 /* A link in a line of text: padding makes its touch area 44 px tall without moving the lines. */
-.corrections a,
 .buy .fine a {
   padding-block: 14px;
   color: var(--ink);
   font-weight: 600;
 }
 
-.owned-toggle[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+.prices del {
+  color: var(--graphite);
+}
+
+.claim-note {
+  margin: 0 0 var(--space-16);
+  font-weight: 600;
 }
 
 .caution {
@@ -413,7 +420,7 @@ h1 {
 .updating {
   position: absolute;
   right: var(--space-24);
-  top: 20px;
+  bottom: 20px;
   color: var(--graphite);
   pointer-events: none;
 }
@@ -522,10 +529,9 @@ h1 {
 }
 
 .exploded {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   aspect-ratio: 5 / 4;
+  overflow: hidden;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-item);
   color: var(--graphite);

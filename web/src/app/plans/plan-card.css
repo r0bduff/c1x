@@ -44,11 +44,20 @@
   }
 }
 
-.pill {
+.labels {
   position: absolute;
   z-index: 1;
-  left: 16px;
-  top: 16px;
+  inset: 16px 16px auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-flex;
+  gap: var(--space-8);
   padding: 4px 12px;
   border: 1px solid var(--ink);
   border-radius: var(--radius-pill);
@@ -56,6 +65,23 @@
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 18px;
+  color: var(--ink);
+}
+
+.pill del {
+  color: var(--graphite);
+}
+
+.status {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--orange);
+  color: var(--on-orange);
+  font: 12px/16px var(--font-mono);
+}
+
+.status.quiet {
+  background: var(--paper-tint);
   color: var(--ink);
 }
 

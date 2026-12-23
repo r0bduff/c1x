@@ -1,34 +1,19 @@
-import { Component, computed, inject, linkedSignal, effect, viewChild } from '@angular/core';
+import { Component, computed, inject, effect, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import type { PlanDetail } from '../../api/models';
-import { CoffeeCard } from '../../about/coffee-card';
+import { PlanCard } from '../../plans/plan-card';
 import { DraftSection } from '../../drafts/draft-section';
-import { DIAGRAM_SAMPLE, type DiagramBoard } from '../../drafts/samples/diagram';
 import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
-import { TOOLS_SAMPLE, type Tool } from '../../drafts/samples/tools';
+import { TOOLS_SAMPLE } from '../../drafts/samples/tools';
+import { CutDiagram } from '../../drawing/cut-diagram';
 import { Length } from '../../length/length';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { NotFound } from '../not-found/not-found';
 import { glanceCells, kickerText } from '../plan/plan-top';
 import { injectBuildSource } from './build-source';
-import { injectGarage, readStored, updateStored } from './progress';
-import { buyRows, cutRows, mailto, progressKey, stepCards, type StepCard } from './build-data';
-
-/** The plan detail, plus the `tools` field EP-Plan-Engine/CR-27 adds before the generated client has it. */
-type Detail = PlanDetail & { tools?: Tool[] };
-
-/** What the board draws of a sample board: each piece's place along the 600-wide board (x from 20), cuts between them. */
-function drawBoard(b: DiagramBoard) {
-  const scale = 600 / b.length;
-  let at = 20;
-  const pieces = b.pieces.map((p) => {
-    const piece = { letter: p.letter, x: at, w: p.length * scale };
-    at += piece.w;
-    return piece;
-  });
-  return { ...b, pieces, offX: (at + 620) / 2, cutAt: pieces.map((p) => p.x + p.w).filter((x) => x < 620) };
-}
+import { injectGarage } from './progress';
+import { injectSavedProgress } from './saved-progress';
+import { buyRows, cutRows, mailto, stepCards, type StepCard } from './build-data';
 
 /**
  * The build page every live plan uses (EP-Builds-and-Guide/ST-01): `/:planId/build` makes the plan page's configure call
@@ -37,25 +22,28 @@ function drawBoard(b: DiagramBoard) {
  */
 @Component({
   selector: 'app-build',
-  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CoffeeCard],
+  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CutDiagram, PlanCard],
   templateUrl: './build.html',
   styleUrl: './build.css',
 })
 export class BuildPage {
   private readonly source = injectBuildSource();
+  private readonly progress = injectSavedProgress(this.source);
   protected readonly health = this.source.health;
   protected readonly viewer = viewChild(PartsViewer);
-  protected readonly diagram = DIAGRAM_SAMPLE.map(drawBoard);
   protected readonly toolsSample = TOOLS_SAMPLE;
   protected readonly finishSample = FINISH_SAMPLE;
 
   /** What the page shows: nothing yet, the 404, or the build (its answer may be a failed one). */
-  protected readonly page = this.source.page;
+  protected readonly page = this.progress.page;
   protected readonly detail = this.source.detail;
+  protected readonly orderNumber = computed(() =>
+    this.progress.me()?.plans.find((plan) => plan.planId === this.detail()?.id)?.orderNumber,
+  );
   private readonly answer = this.source.answer;
-  protected readonly result = this.source.result;
+  protected readonly result = this.progress.result;
   /** The checks of an invalid answer: all the failed page shows. */
-  protected readonly failedChecks = computed(() => this.answer()?.checks ?? []);
+  protected readonly failedChecks = computed(() => (this.source.result() ? [] : (this.answer()?.checks ?? [])));
   private readonly card = this.source.card;
   protected readonly planId = this.source.planId;
   protected readonly name = this.source.name;
@@ -66,7 +54,7 @@ export class BuildPage {
   protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
   protected readonly buy = computed(() => buyRows(this.result()));
   protected readonly cut = computed(() => cutRows(this.result()));
-  protected readonly tools = computed(() => (this.detail() as Detail | null)?.tools);
+  protected readonly tools = computed(() => this.detail()?.tools);
   /** The steps the response captions, in phases; null when it has none, so UAT shows the sample (req 8). */
   protected readonly guide = computed(() => {
     const guide = stepCards(this.result());
@@ -75,22 +63,12 @@ export class BuildPage {
   protected readonly stepsSample = computed(() => stepCards(this.result(), STEPS_SAMPLE));
   /** The next paid plans that are live, as the plans list sends them (req 4); none draws no card. */
   protected readonly nextBuilds = this.source.nextBuilds;
+  /** The cutting diagram draws when the response sends a layout (ST-11 req 6). */
+  protected readonly hasLayout = computed(() => !!(this.result()?.boardLayout?.length || this.result()?.sheetLayout?.length));
   protected readonly hasHardware = computed(() => (this.result()?.hardware.length ?? 0) > 0);
 
-  // "Do you have everything?": ticks are kept on this device under the build's progress key (ST-04 req 1).
-  private readonly key = computed(() => {
-    const result = this.result();
-    return result ? progressKey(result, this.query()) : null;
-  });
-  protected readonly have = linkedSignal<string | null, Set<string>>({
-    source: this.key,
-    computation: (key) => new Set(readStored(key).have),
-  });
-  /** Step numbers finished, from a tick here or Next in the player (req 2). */
-  protected readonly done = linkedSignal<string | null, Set<number>>({
-    source: this.key,
-    computation: (key) => new Set(readStored(key).done ?? []),
-  });
+  protected readonly have = computed(() => new Set(this.progress.build()?.local().have));
+  protected readonly done = computed(() => new Set(this.progress.build()?.local().done));
   protected readonly garage = injectGarage();
   protected readonly haveCount = computed(() => {
     const got = this.buy().filter((b) => this.have().has(b.id)).length;
@@ -110,17 +88,13 @@ export class BuildPage {
   protected toggle(id: string): void {
     const next = new Set(this.have());
     if (!next.delete(id)) next.add(id);
-    this.have.set(next);
-    const key = this.key();
-    if (key) updateStored(key, { have: [...next] });
+    this.progress.build()?.change({ have: [...next] });
   }
 
   protected tick(n: number): void {
     const next = new Set(this.done());
     if (!next.delete(n)) next.add(n);
-    this.done.set(next);
-    const key = this.key();
-    if (key) updateStored(key, { done: [...next] });
+    this.progress.build()?.change({ done: [...next] });
   }
 
   /** How many of a phase's steps are finished, for its chip (req 4). */

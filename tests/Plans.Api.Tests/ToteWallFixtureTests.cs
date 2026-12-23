@@ -1,6 +1,12 @@
 using System.Text.Json;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Tests.ToteWall;
+using Plans.Core.Engine;
+using Plans.Core.Inputs;
+using Plans.Core.Reference;
+using Plans.Core.Results;
+using Plans.Core.Tests.Engine;
+using Plans.Core.Tests.Results;
 
 namespace Plans.Api.Tests;
 
@@ -21,7 +27,7 @@ public class ToteWallFixtureTests
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     [Fact]
-    public async Task ST02_Req7_TheDefaultBuildFixtureIsWhatTheEndpointReturnsForNoInputs()
+    public async Task CR36_AC4_CR31_AC4_ST02_Req7_TheDefaultBuildMatchesTheRecording()
     {
         // The default build is TW-GC-01: no inputs at all.
         await AssertFixture("tote-wall-default.json", "{}", expectedBays: 4, expectedRows: 5);
@@ -96,6 +102,32 @@ public class ToteWallFixtureTests
         await CheckOrRecord(fileName, response);
     }
 
+    [Fact]
+    public async Task CR36_AC6_RecordTheGoldenTurnsForTheViewer()
+    {
+        using var app = new ApiFactory { Plans = [new TurnFixturePlan()] };
+        var response = await app.CreateClient().PostJson("/api/v1/plans/test-shelf/configure", "{}");
+        Assert.Equal("ok", response.Str("outcome"));
+        Assert.Equal(["length", "width"], response.Items("parts").Select(p => p.GetProperty("rotation").Str("about")));
+        await CheckOrRecord("turned-parts.json", response);
+    }
+
+    private sealed class TurnFixturePlan : IPlanGenerator
+    {
+        public PlanIdentity Identity { get; } = new TestShelfPlan().Identity;
+        public InputSchema Schema { get; } = new([]);
+        public IReadOnlyList<string> StockIds { get; } = ["2x4"];
+
+        public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference) => [];
+
+        public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
+        {
+            var board = TurnGoldenTests.PartFrom("PE-GC-62");
+            var stile = TurnGoldenTests.PartFrom("PE-GC-63") with { Min = new Vec3(board.Size.X + 2m, 0m, 0m) };
+            return TurnGoldenTests.ResultFor(board, stile);
+        }
+    }
+
     private static string GoldenInputs(string id) =>
         JsonSerializer.Serialize(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(id)));
 
@@ -116,8 +148,14 @@ public class ToteWallFixtureTests
         await CheckOrRecord(fileName, response);
     }
 
-    private static async Task CheckOrRecord(string fileName, JsonElement response)
+    internal static async Task CheckOrRecord(string fileName, JsonElement response)
     {
+        if (fileName.StartsWith("tote-wall", StringComparison.Ordinal) && response.TryGetProperty("parts", out _))
+        {
+            Assert.Empty(response.Items("pivots"));
+            Assert.Empty(response.Items("slides"));
+        }
+
         var path = Path.Combine(RepositoryRoot(), "web", "src", "testing", "fixtures", fileName);
         // Always LF, so the files read the same on Windows and in CI (indented JSON uses the machine's newline).
         var recorded = JsonSerializer.Serialize(response, Indented).Replace("\r\n", "\n") + "\n";
@@ -137,7 +175,7 @@ public class ToteWallFixtureTests
     }
 
     /// <summary>The folder holding <c>Plans.sln</c>, found by walking up from the test's output folder.</summary>
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {

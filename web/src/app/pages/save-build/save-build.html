@@ -1,0 +1,32 @@
+@if (source.page() === 'missing' || source.card()?.access === 'paid') {
+  <app-not-found />
+} @else if (source.page() && source.card()) {
+  <main class="page-narrow recovery">
+    <p class="type-label eyebrow">{{ source.name() }} · free plan</p>
+    <h1 class="display">Save your build</h1>
+    @if (source.result()) {
+      <p class="lead">Enter your email to start the build guide. Your size and your progress are saved to it, and we email you a link so you can pick up on any phone or computer.</p>
+      <section class="card" aria-labelledby="size-h">
+        <h2 id="size-h">Your build</h2>
+        <p class="size">{{ source.stamp() }}</p>
+        <form novalidate (submit)="save($event, email.value)">
+          <div class="field">
+            <label for="save-email">Your email</label>
+            <input #email id="save-email" class="input" type="email" name="email" required autocomplete="email"
+              placeholder="you@example.com" aria-describedby="save-help save-error" [attr.aria-invalid]="invalid()"
+              (input)="clearError()">
+            <p id="save-help" class="hint">This saves your build. It doesn't join you to a mailing list; that's a separate choice at the end of a build.</p>
+          </div>
+          <button type="submit" class="btn btn-orange" [disabled]="sending()">Start building →</button>
+          <p id="save-error" class="problem" role="alert">{{ error() }}</p>
+        </form>
+      </section>
+      <div class="more">
+        <p>Already saved a build on another device? <a routerLink="/resend">Get my plans back</a>. How your email is kept is in <a routerLink="/legal" fragment="privacy">Legal and privacy</a>.</p>
+      </div>
+    } @else {
+      <p class="lead">This size can't be built yet. Go back to the plan to check your settings.</p>
+    }
+    <p><a class="back" [routerLink]="['/', source.planId()]" [queryParams]="source.query()">← Back to the plan</a></p>
+  </main>
+}

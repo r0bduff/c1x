@@ -4,7 +4,6 @@ description: "Workflow: in a fresh session, review the next In review PR against
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
-Adapted from DevStride's review gate (MIT): review first, merge once, people keep their decisions.
 
 Arguments: $ARGUMENTS — a card number or a PR number (GitHub numbers issues and PRs in one sequence, so
 `gh issue view <n>` tells which), then optionally the tier (`light`, `standard`, `full`; default `full`),
@@ -24,9 +23,9 @@ The loop picks the tier, model and effort before the session starts (`review_tie
 
 | Tier | When | Model, effort | Code review |
 |---|---|---|---|
-| `light` | Size XS/S, diff only in `web/` or docs | sonnet, medium | none: read the diff yourself |
-| `standard` | everything else | sonnet, medium | ponytail review subagent |
-| `full` | Opus card, Size L/XL, or `src/Plans.Api/`, config, workflows, deploy, `.claude/` touched | opus, high | ponytail review subagent |
+| `light` | Size XS/S, diff only in `web/` or docs | Opus, low | none: read the diff yourself |
+| `standard` | everything else | Opus, low (XS/S) or medium | ponytail review subagent |
+| `full` | Opus card, Size L/XL, or `src/Plans.Api/`, config, workflows, deploy, `.claude/` touched | Opus, medium | ponytail review subagent |
 
 Every tier checks the acceptance criteria, and `security-check` still runs whenever review-code's
 triggers match. No tier builds locally, deploys or smoke-checks: CI proves the build, each merge

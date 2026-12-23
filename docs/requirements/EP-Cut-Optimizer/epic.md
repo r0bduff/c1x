@@ -33,3 +33,4 @@ The front-end pieces that read the layout: the cut list with letters (EP-Builds-
 |---|---|---|---|
 | [ST-01](ST-01_Boards-to-buy-and-how-to-cut-them.md) | Boards to buy and how to cut each one, for release 0.5.0 | Back end | Backlog |
 | [ST-02](ST-02_Sheets-to-buy.md) | Sheets to buy, from a simple strip layout, for release 0.6.0 | Back end | Backlog (needs ST-01, EP-Plan-Engine/CR-23) |
+| [CR-03](CR-03_Crosscut-first-sheet-layout.md) | A plan can have its sheets cut across first, for release 0.6.0 (→ ST-02) | Back end | Backlog |

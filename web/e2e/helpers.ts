@@ -1,6 +1,9 @@
 // Steps more than one browser test needs.
 import type { Locator, Page } from '@playwright/test';
 
+/** The 3-second limit to draw a model. GitHub's machines draw on the CPU, so only a PC run holds it (RP-D26). */
+export const DRAW_LIMIT = process.env['CI'] ? Infinity : 3000;
+
 /** Waits until the picture stops changing, then returns it. */
 export async function settled(canvas: Locator): Promise<Buffer> {
   let last = await canvas.screenshot();
@@ -27,7 +30,7 @@ export const giveModel = (canvas: Locator, build: { parts: unknown; extent: unkn
  * Turns the drawn model to a preset view, as the 3D / Front / Side buttons did before EP-Plan-Page/ST-01 took them
  * off the page: PartsViewer listens for this event on its canvas. Like the buttons, it stops the spin.
  */
-export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
+export const showView = (page: Page, preset: '3D' | 'Front' | 'Side' | 'Top') =>
   page
     .locator('app-parts-viewer canvas')
     .first()
@@ -35,6 +38,7 @@ export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
       '3D': 'iso',
       Front: 'front',
       Side: 'side',
+      Top: 'top',
     }[preset]);
 
 /**
@@ -45,7 +49,7 @@ export const showView = (page: Page, preset: '3D' | 'Front' | 'Side') =>
  */
 export async function modelBounds(canvas: Locator, picture?: Buffer) {
   // A picture already taken (settled() returns one) saves a screenshot: about 1 s each on CI (CR-14).
-  const png = (picture ?? (await canvas.screenshot())).toString('base64');
+  const png = (picture ?? (await canvas.screenshot({ style: 'app-parts-viewer .zoom { visibility: hidden; }' }))).toString('base64');
   return canvas.page().evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));

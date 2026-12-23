@@ -311,6 +311,21 @@
   background: var(--paper-tint);
 }
 
+.anchor-tick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.anchor-tick input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--orange);
+}
+
 .next ul {
   display: flex;
   flex-direction: column;
@@ -343,7 +358,8 @@
 }
 
 /* A step with a caution: Next comes after it, never over it, so it can't be pressed past unread (DF-007). */
-.player:has(.caution) .nav {
+.player:has(.caution) .nav,
+.player:has(.anchor-tick) .nav {
   position: static;
 }
 

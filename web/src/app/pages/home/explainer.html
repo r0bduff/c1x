@@ -68,41 +68,15 @@
           </dl>
         </div>
         <div class="half-fig">
-          <app-figure-frame [number]="2" caption="cutting diagram · red dashes are your cuts">
-            <!-- A fixed example until the cut layout ships (EP-Cut-Optimizer). -->
-            <svg
-              class="cuts"
-              viewBox="0 0 480 150"
-              role="img"
-              aria-label="Cutting diagram: one board cut into uprights and one board ripped, then cut into rails. Red dashes mark the cuts."
-            >
-              <g class="board">
-                <rect x="8" y="14" width="464" height="40" rx="3" />
-                <rect x="8" y="94" width="464" height="40" rx="3" />
-                <line x1="8" y1="114" x2="472" y2="114" class="rip" />
-              </g>
-              <g class="cut">
-                <line x1="164" y1="8" x2="164" y2="60" />
-                <line x1="320" y1="8" x2="320" y2="60" />
-                <line x1="136" y1="88" x2="136" y2="140" />
-                <line x1="264" y1="88" x2="264" y2="140" />
-                <line x1="392" y1="88" x2="392" y2="140" />
-              </g>
-              <g class="name">
-                <text x="86" y="34">Upright</text>
-                <text x="242" y="34">Upright</text>
-                <text x="396" y="34" class="off">Offcut</text>
-                <text x="72" y="104">Rail</text>
-                <text x="200" y="104">Rail</text>
-                <text x="328" y="104">Rail</text>
-                <text x="432" y="104" class="off">Offcut</text>
-                <text x="72" y="124">Rail</text>
-                <text x="200" y="124">Rail</text>
-                <text x="328" y="124">Rail</text>
-                <text x="432" y="124" class="off">Offcut</text>
-              </g>
-            </svg>
-          </app-figure-frame>
+          @if (cuts() !== undefined) {
+            <app-figure-frame [number]="2" caption="cutting diagram · red dashes are your cuts">
+              @if (cuts(); as c) {
+                <app-cut-diagram [result]="c" />
+              } @else {
+                <p class="break">The drawing is taking a break.</p>
+              }
+            </app-figure-frame>
+          }
         </div>
       </div>
     </div>

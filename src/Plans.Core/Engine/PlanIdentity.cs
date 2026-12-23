@@ -1,3 +1,5 @@
+using Plans.Core.Results;
+
 namespace Plans.Core.Engine;
 
 /// <summary>Whether a plan can be configured yet (design doc §5.1).</summary>
@@ -15,6 +17,13 @@ public enum PlanAccess
 {
     Free,
     Paid,
+}
+
+/// <summary>Whether a plan has been built and tested (CR-33).</summary>
+public enum PlanBuild
+{
+    FirstBuild = 1,
+    BuiltAndTested,
 }
 
 /// <summary>Where a plan's project lives; the front end shows the display name (CR-24).</summary>
@@ -49,6 +58,9 @@ public sealed record PlanIdentity
     /// <summary>Display name, e.g. "Tote storage wall".</summary>
     public required string Name { get; init; }
 
+    /// <summary>Direction from the model centre toward the camera. The viewer sets the distance.</summary>
+    public Vec3 DefaultView { get; init; } = new(0.6m, 0.35m, 1m);
+
     public required PlanStatus Status { get; init; }
 
     public required PlanAccess Access { get; init; }
@@ -61,12 +73,28 @@ public sealed record PlanIdentity
 
     public const int MaxSummaryLength = 140;
 
+    /// <summary>True when the build hangs from the wall (CR-32).</summary>
+    public bool WallHung { get; init; }
+
+    public const string WallHungNotice =
+        "Check that your wall, studs and fasteners can hold this build and everything you put on it. C1X doesn't rate or promise how much any build holds.";
+
     public required PlanArea Area { get; init; }
 
-    /// <summary>Whole US dollars, 1 to <see cref="MaxPrice"/>; null for a free plan, required for a paid one (CR-24).</summary>
-    public int? Price { get; init; }
+    /// <summary>Full price in US cents, required for paid plans and null for free plans (CR-33).</summary>
+    public int? PriceCents { get; init; }
 
-    public const int MaxPrice = 999;
+    public const int MinPriceCents = 100;
+    public const int MaxPriceCents = 99_900;
+
+    public required PlanBuild Build { get; init; }
+
+    /// <summary>What the catalog charges now. First-build prices round half a cent up.</summary>
+    public int? PriceNowCents => Build == PlanBuild.FirstBuild ? (PriceCents + 1) / 2 : PriceCents;
+
+    public IReadOnlyList<PlanInclude> Includes { get; init; } = [];
+
+    public PlanCaution? Caution { get; init; }
 
     public required PlanSkill Skill { get; init; }
 
@@ -76,10 +104,10 @@ public sealed record PlanIdentity
     public const int MaxTimeLength = 40;
 
     /// <summary>
-    /// CR-20 Req 1: released means live and free. A paid plan never is, even when live, until the 0.7
-    /// checkout work replaces this rule. Only released plans are served on the live site.
+    /// Released means live (EP-Paid-Plans/ST-01, PA-D12). Only released plans are served on the live site; what a
+    /// paid one gives away is the paid check's job (<see cref="PlanEngine"/>).
     /// </summary>
-    public bool IsReleased => Status == PlanStatus.Live && Access == PlanAccess.Free;
+    public bool IsReleased => Status == PlanStatus.Live;
 
     /// <summary>Where the plan sits in the plans list, live and announced together; lowest first (CR-17).</summary>
     public required int Position { get; init; }

@@ -7,15 +7,16 @@ using Plans.Core.Tests.ToteWall;
 
 namespace Plans.Api.Tests;
 
-/// <summary>EP-Plan-Engine/CR-20: the live site serves only released plans; UAT can be set to show the rest.</summary>
+/// <summary>EP-Plan-Engine/CR-20 (released means live since EP-Paid-Plans/ST-01): the live site serves only released plans; UAT can be set to show the rest.</summary>
 public class UnreleasedPlansApiTests
 {
     private static ApiFactory Real(bool showUnreleased = false) => new()
     {
         Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), ShowUnreleased = showUnreleased,
+        Announced = [ComingSoon.Plan],
     };
 
-    private static ApiFactory PaidShelf(bool showUnreleased) => new() { Plans = [new TestShelfPlan(paid: true)], ShowUnreleased = showUnreleased };
+    private static ApiFactory PaidShelf(bool showUnreleased) => new() { Plans = [new TestShelfPlan(paid: true, coming: true)], ShowUnreleased = showUnreleased };
 
     /// <summary>The body with the id swapped for a marker and the per-request trace id dropped.</summary>
     private static async Task<string> Body(HttpResponseMessage response, string id)
@@ -26,19 +27,17 @@ public class UnreleasedPlansApiTests
     }
 
     [Fact]
-    public async Task CR20_AC1_TheLiveListHoldsOnlyTheToteWallAsReleased()
+    public async Task CR20_AC1_TheLiveListHoldsOnlyReleasedPlans()
     {
         using var app = Real();
-        var plans = await app.CreateClient().GetJson("/api/v1/plans");
+        var plans = (await app.CreateClient().GetJson("/api/v1/plans")).EnumerateArray().ToList();
 
-        var plan = Assert.Single(plans.EnumerateArray());
-        Assert.Equal("tote-wall", plan.Str("id"));
-        Assert.True(plan.GetProperty("released").GetBoolean());
+        Assert.Equal(["tote-wall", "drill-battery-wall", "file-cabinet-workbench", "cold-frame"], plans.Select(p => p.Str("id")));
+        Assert.All(plans, plan => Assert.True(plan.GetProperty("released").GetBoolean()));
     }
 
     [Theory]
-    [InlineData("drill-battery-wall")]
-    [InlineData("file-cabinet-workbench")]
+    [InlineData(ComingSoon.Id)]
     public async Task CR20_AC2_AnAnnouncedPlanAnswersExactlyLikeAnUnknownIdOnTheLiveSettings(string id)
     {
         using var app = Real();
@@ -58,7 +57,7 @@ public class UnreleasedPlansApiTests
     }
 
     [Fact]
-    public async Task CR20_AC3_ALivePaidPlanIsNotListedAndAnswers404OnTheLiveSettings()
+    public async Task CR20_AC3_AComingPaidPlanIsNotListedAndAnswers404OnTheLiveSettings()
     {
         using var app = PaidShelf(showUnreleased: false);
         var client = app.CreateClient();
@@ -74,7 +73,7 @@ public class UnreleasedPlansApiTests
     }
 
     [Fact]
-    public async Task CR20_AC4_ALivePaidPlanIsListedAsNotReleasedAndConfiguresWhenUnreleasedPlansAreShown()
+    public async Task CR20_AC4_AComingPaidPlanIsListedAsNotReleasedAndConfiguresWhenUnreleasedPlansAreShown()
     {
         using var app = PaidShelf(showUnreleased: true);
         var client = app.CreateClient();
@@ -90,8 +89,7 @@ public class UnreleasedPlansApiTests
     }
 
     [Theory]
-    [InlineData("drill-battery-wall")]
-    [InlineData("file-cabinet-workbench")]
+    [InlineData(ComingSoon.Id)]
     public async Task CR20_AC5_AnnouncedPlansStayOffEvenWhenUnreleasedPlansAreShown(string id)
     {
         using var app = Real(showUnreleased: true);
@@ -122,7 +120,7 @@ public class UnreleasedPlansApiTests
         Assert.Equal(configureA.ToString(), configureB.ToString());
         Assert.Equal((await a.GetJson("/api/v1/plans")).ToString(), (await b.GetJson("/api/v1/plans")).ToString());
         Assert.True(detailB.GetProperty("released").GetBoolean());
-        Assert.True(Assert.Single((await b.GetJson("/api/v1/plans")).EnumerateArray()).GetProperty("released").GetBoolean());
+        Assert.All((await b.GetJson("/api/v1/plans")).EnumerateArray(), plan => Assert.True(plan.GetProperty("released").GetBoolean()));
     }
 
     [Fact]

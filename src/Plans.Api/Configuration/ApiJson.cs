@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Plans.Core.Engine;
 
 namespace Plans.Api.Configuration;
 
@@ -23,7 +24,7 @@ public static class ApiJson
     /// <summary>
     /// Enum values as lowercase strings: kebab-case (<c>lumber-treated</c>, <c>slide-in</c>,
     /// <c>catalog-ref</c>, as PE-D8 writes them), except units, which use the short names their
-    /// stories give them (<c>in</c>, <c>ft</c>, <c>sqft</c>; ST-03, ST-04).
+    /// stories give them (<c>in</c>, <c>ft</c>, <c>sqft</c>; ST-03, ST-04). Later units are kebab-case like the rest.
     /// </summary>
     private sealed class EnumNames : JsonNamingPolicy
     {
@@ -34,6 +35,8 @@ public static class ApiJson
             "Inches" => "in",
             "Feet" => "ft",
             "SquareFeet" => "sqft",
+            nameof(PlanBuild.FirstBuild) => "firstBuild",
+            nameof(PlanBuild.BuiltAndTested) => "builtAndTested",
             _ => KebabCaseLower.ConvertName(name),
         };
     }

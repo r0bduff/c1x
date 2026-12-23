@@ -1,18 +1,16 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { PlanCard } from '../../plans/plan-card';
 import type { PlanDetail } from '../../api/models';
 import { PlansService } from '../../core/plans.service';
 import { DraftSection } from '../../drafts/draft-section';
-import { FINISHING_SAMPLE, type FinishingNote } from '../../drafts/samples/finishing';
-import { QUESTIONS_SAMPLE, type Question } from '../../drafts/samples/questions';
-import { TOOLS_SAMPLE, type Tool } from '../../drafts/samples/tools';
+import { FINISHING_SAMPLE } from '../../drafts/samples/finishing';
+import { QUESTIONS_SAMPLE } from '../../drafts/samples/questions';
+import { TOOLS_SAMPLE } from '../../drafts/samples/tools';
 import { ShareLink } from '../../share/share-link';
 
-/** The plan detail, plus the fields EP-Plan-Engine/CR-27 adds before the generated client has them. */
-type Detail = PlanDetail & { tools?: Tool[]; finishing?: FinishingNote[]; questions?: Question[] };
-
-const filled = <T>(list: T[] | undefined): T[] | null => (list?.length ? list : null);
+const filled = <T>(list: T[] | null | undefined): T[] | null => (list?.length ? list : null);
 
 /** The most other plans More plans shows. */
 const MORE_PLANS = 3;
@@ -24,7 +22,7 @@ const MORE_PLANS = 3;
  */
 @Component({
   selector: 'app-plan-tail',
-  imports: [RouterLink, DraftSection, ShareLink],
+  imports: [RouterLink, DraftSection, ShareLink, PlanCard],
   templateUrl: './plan-tail.html',
   styleUrl: './plan-tail.css',
 })
@@ -43,10 +41,9 @@ export class PlanTail {
   protected readonly finishingSample = FINISHING_SAMPLE;
   protected readonly questionsSample = QUESTIONS_SAMPLE;
   // An empty list is not "has it": the sample or nothing shows until the plan sends something.
-  private readonly content = computed(() => this.detail() as Detail | null);
-  protected readonly tools = computed(() => filled(this.content()?.tools));
-  protected readonly finishing = computed(() => filled(this.content()?.finishing));
-  protected readonly questions = computed(() => filled(this.content()?.questions));
+  protected readonly tools = computed(() => filled(this.detail()?.tools));
+  protected readonly finishing = computed(() => filled(this.detail()?.finishing));
+  protected readonly questions = computed(() => filled(this.detail()?.questions));
 
   /** Up to three other live plans, in the list's order. */
   private readonly list = toSignal(this.plans.plans$, { initialValue: [] });

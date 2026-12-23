@@ -17,7 +17,8 @@ public static class DisplayText
     public const string SummaryTextDescription =
         "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); " +
         "ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); " +
-        "count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft).";
+        "count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); " +
+        "degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft).";
 
     public static string Inches(decimal inches) => InchFormatter.Format(inches);
 
@@ -36,6 +37,10 @@ public static class DisplayText
         SummaryUnit.SquareFeet =>
             Math.Round(value, 1, MidpointRounding.AwayFromZero).ToString("0.0", CultureInfo.InvariantCulture) + " sq ft",
         SummaryUnit.Feet => InchFormatter.Format(value * 12, LengthStyle.Size),
+        SummaryUnit.Degrees =>
+            Math.Round(value, 1, MidpointRounding.AwayFromZero).ToString("0.#", CultureInfo.InvariantCulture) + "°",
+        SummaryUnit.CubicFeet =>
+            Math.Round(value, 1, MidpointRounding.AwayFromZero).ToString("0.0", CultureInfo.InvariantCulture) + " cu ft",
         _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Not a summary unit."),
     };
 }

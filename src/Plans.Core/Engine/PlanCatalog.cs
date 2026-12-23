@@ -20,14 +20,19 @@ public sealed class PlanCatalog : IPlanCatalog
     // CR-20 Req 4: UAT only. When false, a plan that isn't released isn't there at all.
     private readonly bool _showUnreleased;
 
+    // CR-45: the paid plans switched on by id (Plans:Released).
+    private readonly HashSet<string> _released;
+
     /// <exception cref="InvalidOperationException">
     /// A plan is broken: an id that isn't kebab-case, a version below 1, an <c>id@version</c>
     /// registered twice, a schema that fails its self-check (ST-04), a catalog ref to a catalog
     /// the engine can't serve (<see cref="ReferenceCatalogs"/>), bad showcase presets (CR-10) or bad views (CR-15).
     /// </exception>
-    public PlanCatalog(IEnumerable<IPlanGenerator> plans, IEnumerable<PlanIdentity>? announced = null, bool showUnreleased = false)
+    public PlanCatalog(IEnumerable<IPlanGenerator> plans, IEnumerable<PlanIdentity>? announced = null, bool showUnreleased = false,
+        IEnumerable<string>? released = null)
     {
         _showUnreleased = showUnreleased;
+        _released = new HashSet<string>(released ?? [], StringComparer.Ordinal);
         ArgumentNullException.ThrowIfNull(plans);
         var registered = plans.ToList();
         var teasers = (announced ?? []).ToList();
@@ -87,7 +92,9 @@ public sealed class PlanCatalog : IPlanCatalog
     }
 
     // CR-20 Req 5: the one place the released check lives, so no endpoint can forget it.
-    private bool Served(IPlanGenerator plan) => _showUnreleased || plan.Identity.IsReleased;
+    // CR-45 Req 1: a live paid plan also needs its id switched on.
+    private bool Served(IPlanGenerator plan) => _showUnreleased
+        || (plan.Identity.IsReleased && (plan.Identity.Access == PlanAccess.Free || _released.Contains(plan.Identity.Id)));
 
     private static IEnumerable<string> ProblemsWith(IPlanGenerator plan)
     {
@@ -131,6 +138,9 @@ public sealed class PlanCatalog : IPlanCatalog
                 yield return $"StockIds lists \"{repeated.Key}\" more than once.";
         }
 
+        if (plan.Questions.Count > PlanQuestion.MaxPerPlan)
+            yield return $"Questions has {plan.Questions.Count} entries; the most is {PlanQuestion.MaxPerPlan}.";
+
         foreach (var problem in ShowcaseProblems(plan))
             yield return problem;
 
@@ -165,11 +175,26 @@ public sealed class PlanCatalog : IPlanCatalog
         if (string.IsNullOrWhiteSpace(identity.Time) || identity.Time.Length > PlanIdentity.MaxTimeLength)
             yield return $"Time needs 1 to {PlanIdentity.MaxTimeLength} characters (is {identity.Time?.Length ?? 0}).";
 
-        if (identity.Access == PlanAccess.Free && identity.Price is not null)
-            yield return $"A free plan has no price (is {identity.Price}).";
+        if (identity.Access == PlanAccess.Free && identity.PriceCents is not null)
+            yield return $"A free plan has no price (is {identity.PriceCents} cents).";
 
-        if (identity.Access == PlanAccess.Paid && identity.Price is not (>= 1 and <= PlanIdentity.MaxPrice))
-            yield return $"A paid plan needs a price of 1 to {PlanIdentity.MaxPrice} dollars (is {identity.Price?.ToString() ?? "missing"}).";
+        if (identity.Access == PlanAccess.Paid && identity.PriceCents is not (>= PlanIdentity.MinPriceCents and <= PlanIdentity.MaxPriceCents))
+            yield return $"A paid plan needs a price of {PlanIdentity.MinPriceCents} to {PlanIdentity.MaxPriceCents} cents (is {identity.PriceCents?.ToString() ?? "missing"}).";
+
+        if (!Enum.IsDefined(identity.Build))
+            yield return "Build must be FirstBuild or BuiltAndTested.";
+
+        if (identity.WallHung && identity.Caution is null)
+            yield return "A wall-hung plan needs a Caution.";
+
+        if (identity.Caution is { } caution && (string.IsNullOrWhiteSpace(caution.Title)
+            || caution.Items is not { Count: >= 1 and <= PlanCaution.MaxItems }
+            || caution.Items.Any(string.IsNullOrWhiteSpace)))
+            yield return $"Caution needs a title and 1 to {PlanCaution.MaxItems} nonempty items.";
+
+        if (identity.Includes.Any(item => string.IsNullOrWhiteSpace(item.Text)
+            || (item.Count is null && string.IsNullOrWhiteSpace(item.Figure))))
+            yield return "Includes needs a figure and a text in every entry.";
     }
 
     /// <summary>CR-17 Req 2: announced plans are teasers: the same identity checks, always coming, never sharing an id.</summary>

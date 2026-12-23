@@ -10,9 +10,9 @@ const tote = plans[0];
 const more = (id: string, name: string, area: string, extra = {}) => ({ ...tote, id, name, area, ...extra });
 const fourPlans = [
   tote,
-  more('second-plan', 'Second plan', 'garage-and-home', { access: 'paid', price: 10 }),
-  more('third-plan', 'Third plan', 'workshop', { access: 'paid', price: 5 }),
-  more('fourth-plan', 'Fourth plan', 'garden-and-yard', { access: 'paid', price: 5 }),
+  more('second-plan', 'Second plan', 'garage-and-home', { access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' }),
+  more('third-plan', 'Third plan', 'workshop', { access: 'paid', priceCents: 500, priceNowCents: 500 }),
+  more('fourth-plan', 'Fourth plan', 'garden-and-yard', { access: 'paid', priceCents: 500, priceNowCents: 500 }),
 ];
 
 /** Opens /plans with the API listing `list`; every plan's default build is the recorded TW-GC-01. */
@@ -87,11 +87,11 @@ test('ST03_AC3 the area buttons show counts and pressing one shows only that are
   await expect(buttons.nth(2)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('CR07_AC3 a paid plan has an outline price pill and "See the plan"', async ({ page }) => {
+test('CR09_AC1 a paid plan has an outline price pill and an Unlock label', async ({ page }) => {
   await open(page, fourPlans);
   const card = page.locator('app-plan-card').nth(1);
-  await expect(card.getByText('$10', { exact: true })).toBeVisible();
-  await expect(card.getByText('See the plan')).toBeVisible();
+  await expect(card.getByText('$7.50', { exact: true })).toBeVisible();
+  await expect(card.getByText('Unlock · $7.50')).toBeVisible();
 });
 
 test('ST01_AC3 the default build is asked for once per plan, however many readers want it', async ({ page }) => {

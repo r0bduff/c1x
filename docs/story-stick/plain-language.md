@@ -1,6 +1,5 @@
 # Plain-language output — how every skill talks to Robert
 
-Adapted from DevStride's `plain-language-output.md` (MIT, see THIRD_PARTY_NOTICES.md).
 Every skill reads this once per run and applies it to every message, issue body, PR comment,
 recap and release note. Technical accuracy stays; jargon goes.
 

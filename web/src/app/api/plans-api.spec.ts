@@ -15,7 +15,7 @@ const summary: PlanSummary = {
   category: 'storage',
   summary: 'A shelf made up for the tests.',
   area: 'workshop',
-  price: null,
+  build: 'builtAndTested',
   skill: 'beginner',
   skillText: 'Beginner',
   time: 'One day',
@@ -41,12 +41,15 @@ const detail: PlanDetail = {
   showcase: [{ name: 'Small', inputs: { width: '24' } }],
   views: [],
   commonSizes: [],
+  priceNotes: [],
+  includes: [],
 };
 
 /** One part: a turned brace with a clipped corner. */
 const configured: ConfigureResponse = {
   plan: { id: 'test-shelf', version: 1 },
   outcome: 'ok',
+  defaultView: { x: 0.6, y: 0.35, z: 1 },
   inputs: { width: '30' },
   inputText: { width: '30' },
   notices: [],
@@ -69,9 +72,10 @@ const configured: ConfigureResponse = {
       min: { x: 0, y: 0, z: 0 },
       orientation: { x: 'length', y: 'width', z: 'thickness' },
       rotation: { run: 4, rise: 3 },
-      cuts: [{ kind: 'clip', corner: 'u-min-v-max', du: 2, dv: 1.5 }],
+      cuts: [{ kind: 'clip', corner: 'u-min-v-max', du: 2, dv: 1.5, angleText: '53.1°' }],
       appearance: 'lumber-treated',
       assemble: 'slide-in',
+      shape: 'box',
       step: 1,
       group: null,
       containerHints: null,

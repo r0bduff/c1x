@@ -14,6 +14,12 @@ public enum SummaryUnit
 
     /// <summary><c>ft</c>, e.g. the board length to buy (CR-09); written in feet and inches (CR-13).</summary>
     Feet,
+
+    /// <summary><c>degrees</c>, e.g. a lid's slope; written to 0.1.</summary>
+    Degrees,
+
+    /// <summary><c>cubic-feet</c>, e.g. soil to fill a bed; written to 0.1.</summary>
+    CubicFeet,
 }
 
 /// <summary>
@@ -55,6 +61,9 @@ public sealed record SingleSummaryValue : SummaryValue
     public decimal Value { get; }
 
     public SummaryUnit Unit { get; }
+
+    /// <summary>Include this number in the plan page's Holds cell.</summary>
+    public bool ShowInHolds { get; init; }
 
     internal override string Kind => "single";
 }

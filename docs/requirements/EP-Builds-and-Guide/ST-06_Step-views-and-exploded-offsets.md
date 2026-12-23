@@ -11,7 +11,7 @@
 | Design refs | Release plan items 12 and 27; revised design `Plan.dc.html` (How it goes together still), `StepPlayer.dc.html`; concept models in `c1x-research/concept-models/` (each model sets an explode offset per part and a camera direction) |
 
 ## Intent
-To let a plan say where the camera looks for each step and how far each part moves out in the exploded view, so the step player and the exploded view (ST-07) can show every plan well with no plan code in `web/`, because a generic viewer can't guess which side of a fold-down bench shows the hinge.
+To let a plan say where the camera looks for each step and how far each part moves out in the exploded view, so the step player and the exploded view (ST-07) can show every plan well with no plan code in `web/`, because a generic viewer can't guess which side of a cold frame shows the lid hinges.
 
 ## What changes
 - **EP-Plan-Engine ST-03** defined a part's position and size. A part gains an optional **`explode`** offset.
@@ -33,7 +33,7 @@ This change is complete when a plan can declare a default camera view, a view pe
 3. **Explode offset.** A part may carry `Explode`, a vector in inches added to its position in the exploded view only. It changes nothing else: not the extent, not the cut list, not a check. Reference and context parts may carry one too. A part without one stays put.
 4. **Check.** The shared step check (CR-21) also fails, naming the step or the plan, when a view is (0, 0, 0). Offsets need no check.
 5. **Tote wall.** The tote wall declares default view (0.6, 0.35, 1); explode (0, 0, 8) on every rail, (0, 0, −8) on every brace, (0, 0, 20) on every tote; uprights and every other part stay put. Its steps carry no views of their own. Robert may change these numbers in review; they are display hints, not golden values.
-6. **API.** The configure response gains `defaultView` `{ x, y, z }`; parts gain optional `explode` `{ x, y, z }`; steps gain optional `view`. The OpenAPI document and the generated client follow.
+6. **API.** The configure response gains `defaultView` `{ x, y, z }`; parts gain optional `explode` `{ x, y, z }`; steps gain optional `view`. The OpenAPI document and the generated client follow. The build may also re-record the tote wall responses in `web/src/testing/fixtures/` in this card, so the exact-match tests stay in place (Robert, 2026-12-21); only the new fields may differ.
 7. Not in this change: drawing the exploded view or moving the camera (ST-07), animations between views, per-step zoom.
 
 ## Assumptions
@@ -51,4 +51,13 @@ This change is complete when a plan can declare a default camera view, a view pe
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+The configure response now carries the plan's default camera direction, optional step overrides and optional part offsets. The tote wall declares offsets on rails, braces and totes. The viewer work is in ST-07.
+
+The default lives on the versioned plan identity, so configure includes it even when validation prevents the model from being generated. The shared result checker takes that identity for its default-view check and checks step directions even when captions are absent. Directions and offsets reuse the engine's decimal vector.
+
+- AC1 through AC3 are covered by the `ST06_AC1` through `ST06_AC3` tests in `StepViewsApiTests`.
+- AC4 is covered by `ST06_AC4_AZeroViewFailsTheSharedStepCheck` for both a plan and a step.
+- AC5 is covered by the existing tote wall golden and geometry tests, `ST06_AC5_ExplodeOffsetsDoNotChangeTheExtent`, and the exact-match response tests. Removing the added fields reproduces the eight previous configure fixtures.
+- AC6 is covered by `ST06_AC6_OpenApiDescribesTheCameraDirectionsAndExplodeOffset`, the API client generation check and the web build.
+- After bringing in the release changes, re-recorded the turned-parts configure fixture. Its only change is the inherited default camera direction. The exact-match test still checks the entire response.
+- The garage-mode browser test now uses Playwright's retrying attribute assertions on the document root. After reload it checks both the saved button state and the dark theme. It still checks the player and print behavior.

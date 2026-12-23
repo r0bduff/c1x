@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Save Your Build · Tote Storage Wall · Cut Once</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Barlow:wght@400;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#a84a1a}a:hover{color:#000}
+button{font:inherit}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:100%;background:#fbfbf8;color:#000;font-family:'Barlow',system-ui,sans-serif">
+<dc-import name="Header" current="plan" hint-size="100%,80px"></dc-import>
+<main id="main" tabindex="-1" style="max-width:760px;margin:0 auto;padding:64px clamp(16px,4vw,32px) 120px;outline:none;display:flex;flex-direction:column;gap:24px">
+<p style="margin:0;font-size:13px;line-height:16px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#a84a1a">Tote storage wall · free plan</p>
+<h1 style="margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(44px,7vw,72px);line-height:.95">Save your build</h1>
+<p style="margin:0;font-size:20px;line-height:30px;color:#55575b;max-width:640px">Enter your email to start the build guide. Your size and your progress are saved to it, and we email you a link so you can pick up on any phone or computer.</p>
+<section aria-labelledby="eg-h" style="background:#fff;border:1px solid #d9d7d0;border-radius:24px;padding:24px clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:16px;box-sizing:border-box;min-width:0">
+<h2 id="eg-h" style="margin:0;font-size:18px;line-height:24px;font-weight:600">Your build</h2>
+<p style="margin:0;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:15px;line-height:22px">4 bays × 5 rows · 91½ in wide × 84½ in tall · free-standing</p>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="eg-email" style="font-size:15px;line-height:22px;font-weight:600">Your email</label>
+<input id="eg-email" type="email" required autocomplete="email" placeholder="you@example.com" value="{{email}}" onChange="{{setEmail}}" aria-invalid="{{bad}}" aria-describedby="eg-help eg-msg" style="font:inherit;font-size:16px;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8a8c90;border-radius:12px;background:#fff;color:#000;width:100%">
+<p id="eg-help" style="margin:0;font-size:14px;line-height:20px;color:#55575b">This saves your build. It doesn't join you to a mailing list; that's a separate choice at the end of a build.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<sc-if value="{{ok}}" hint-placeholder-val="{{false}}"><a href="Build.dc.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;background:#f47a3c;color:#000">Start building →</a></sc-if><sc-if value="{{notOk}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{needEmail}}" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;white-space:nowrap;border:0;background:#f47a3c;color:#000;cursor:pointer">Start building →</button></sc-if>
+</div>
+<p id="eg-msg" role="alert" style="margin:0;font-size:15px;line-height:22px;color:#b3261e;font-weight:600">{{msg}}</p>
+</section>
+<p style="margin:0;font-size:17px;line-height:26px;color:#55575b">Already saved a build on another device? <a href="Resend.dc.html" style="font-weight:600">Get my plans back</a>. How your email is kept is in <a href="Legal.dc.html#privacy" style="font-weight:600">Legal and privacy</a>.</p>
+<p style="margin:0;font-size:15px;line-height:22px"><a href="Plan.dc.html" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:#a84a1a">← Back to the plan</a></p>
+</main>
+<dc-import name="Footer" hint-size="100%,580px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { email: '', msg: '' }; }
+  renderVals() {
+    // Design stand-in. The real step saves progress and the size choices (as a hash) to this email and emails a hash link (site map, Dec 18).
+    // No email, no build guide (Robert, Dec 18). The PDF is only on the plan page, behind its own email box.
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.state.email.trim());
+    const need = () => this.setState({ msg: 'Enter your email first, like name@example.com. The build guide needs it.' });
+    return { email: this.state.email, ok, notOk: !ok, bad: String(!!this.state.msg), msg: this.state.msg,
+      setEmail: (e) => this.setState({ email: e.target.value, msg: '' }),
+      needEmail: need };
+  }
+}
+</script>
+</body>
+</html>

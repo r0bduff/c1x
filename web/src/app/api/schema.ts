@@ -4,6 +4,146 @@
  */
 
 export interface paths {
+    "/api/v1/builds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveBuildRequest"];
+                    "text/json": components["schemas"]["SaveBuildRequest"];
+                    "application/*+json": components["schemas"]["SaveBuildRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SaveBuildDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BuildProgressDto"];
+                    "text/json": components["schemas"]["BuildProgressDto"];
+                    "application/*+json": components["schemas"]["BuildProgressDto"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -37,6 +177,258 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeDto"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plans/{id}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CheckoutRequest"];
+                    "text/json": components["schemas"]["CheckoutRequest"];
+                    "application/*+json": components["schemas"]["CheckoutRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CheckoutDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Bad Gateway */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ClaimRequest"];
+                    "text/json": components["schemas"]["ClaimRequest"];
+                    "application/*+json": components["schemas"]["ClaimRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClaimDto"];
+                    };
+                };
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plans-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlansBackRequest"];
+                    "text/json": components["schemas"]["PlansBackRequest"];
+                    "application/*+json": components["schemas"]["PlansBackRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -88,7 +480,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
                 path: {
                     id: string;
                 };
@@ -136,7 +530,9 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
                 path: {
                     id: string;
                 };
@@ -193,14 +589,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportConfigDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SupportRequest"];
+                    "text/json": components["schemas"]["SupportRequest"];
+                    "application/*+json": components["schemas"]["SupportRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportSubmissionDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ToolFile"];
+                    };
+                };
+                /** @description Not Modified */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unlock/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UnlockConfirmRequest"];
+                    "text/json": components["schemas"]["UnlockConfirmRequest"];
+                    "application/*+json": components["schemas"]["UnlockConfirmRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnlockConfirmDto"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnlockLockoutDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unlock/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UnlockCheckRequest"];
+                    "text/json": components["schemas"]["UnlockCheckRequest"];
+                    "application/*+json": components["schemas"]["UnlockCheckRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnlockCheckDto"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnlockLockoutDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent";
+        Appearance: "lumber" | "lumber-treated" | "sheet" | "container" | "reference-body" | "reference-accent" | "metal" | "wall" | "clear" | "mdf" | "laminate" | "bright-metal";
         /** @enum {string} */
         AssembleStyle: "grow" | "drop" | "slide-in";
+        AssemblyNoteDto: {
+            letters: string[];
+            text: string;
+        };
         AssemblyStepDto: {
             /** Format: int32 */
             number: number;
@@ -209,12 +869,15 @@ export interface components {
             partNumbers: string[];
             hardwareCodes: string[];
             phase?: null | string;
+            view?: null | components["schemas"]["Vec3Dto"];
             caption?: null | string;
             check?: null | string;
             caution?: null | string;
             /** Format: int32 */
             people?: number;
             worksOn?: string[];
+            anchor?: boolean;
+            layout?: null | components["schemas"]["PartDto"][];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
@@ -231,8 +894,14 @@ export interface components {
             parts: number;
             letter?: null | string;
         };
+        BuildProgressDto: {
+            have: string[];
+            done: number[];
+            /** Format: int32 */
+            last: number;
+        };
         /** @enum {string} */
-        BuyKindDto: "board";
+        BuyKindDto: "board" | "sheet";
         BuyLineDto: {
             stock: string;
             kind: components["schemas"]["BuyKindDto"];
@@ -240,6 +909,8 @@ export interface components {
             length: number;
             /** Format: int32 */
             count: number;
+            /** Format: double */
+            width?: null | number;
         };
         CatalogChoiceDto: {
             id: string;
@@ -281,11 +952,25 @@ export interface components {
             valueText: string;
             label: string;
         };
+        CheckoutDto: {
+            url: string;
+        };
+        CheckoutRequest: {
+            query?: null | string;
+        };
         /** @enum {string} */
         CheckStatus: "ok" | "warn" | "fail";
         ChoiceOptionDto: {
             value: string;
             label: string;
+        };
+        ClaimDto: {
+            planId: string;
+            orderNumber: string;
+            deviceKey?: null | string;
+        };
+        ClaimRequest: {
+            sessionId?: null | string;
         };
         /** @enum {string} */
         ClipCorner: "u-min-v-min" | "u-min-v-max" | "u-max-v-min" | "u-max-v-max";
@@ -313,6 +998,7 @@ export interface components {
         ConfigureResponseDto: {
             plan: components["schemas"]["PlanRefDto"];
             outcome: components["schemas"]["ConfigureOutcomeDto"];
+            defaultView: components["schemas"]["Vec3Dto"];
             inputs: {
                 [key: string]: string;
             };
@@ -328,9 +1014,15 @@ export interface components {
             steps: components["schemas"]["AssemblyStepDto"][];
             summary: components["schemas"]["SummaryValueDto"][];
             extent: null | components["schemas"]["ExtentDto"];
-            boardLayout: components["schemas"]["StockBoardsDto"][];
+            boardLayout?: null | components["schemas"]["StockBoardsDto"][];
             buyList: components["schemas"]["BuyLineDto"][];
+            sheetLayout?: null | components["schemas"]["StockSheetsDto"][];
             shopping: null | components["schemas"]["ShoppingDto"];
+            pivots?: components["schemas"]["PivotDto"][];
+            slides?: components["schemas"]["SlideDto"][];
+            glance?: null | components["schemas"]["GlanceFactDto"][];
+            assembly?: null | components["schemas"]["AssemblyNoteDto"][];
+            locked?: null | boolean;
         };
         ContainerHintsDto: {
             /** Format: double */
@@ -342,7 +1034,18 @@ export interface components {
             /** Format: double */
             bottomInsetZ: number;
         };
-        CutDto: components["schemas"]["CutDtoHoleDto"] | components["schemas"]["CutDtoSlotDto"] | components["schemas"]["CutDtoClipDto"];
+        CutDto: components["schemas"]["CutDtoHoleDto"] | components["schemas"]["CutDtoSlotDto"] | components["schemas"]["CutDtoClipDto"] | components["schemas"]["CutDtoBevelDto"];
+        CutDtoBevelDto: {
+            /** @enum {string} */
+            kind: "bevel";
+            edge: components["schemas"]["SlotEdge"];
+            /** Format: double */
+            rise: number;
+            /** Format: double */
+            run: number;
+            longFace: components["schemas"]["LongFace"];
+            angleText: string;
+        };
         CutDtoClipDto: {
             /** @enum {string} */
             kind: "clip";
@@ -351,6 +1054,7 @@ export interface components {
             du: number;
             /** Format: double */
             dv: number;
+            angleText: string;
         };
         CutDtoHoleDto: {
             /** @enum {string} */
@@ -373,6 +1077,9 @@ export interface components {
             /** Format: double */
             length: number;
         };
+        CutSheetDto: {
+            strips: components["schemas"]["SheetStripDto"][];
+        };
         ExtentDto: {
             min: components["schemas"]["Vec3Dto"];
             size: components["schemas"]["Vec3Dto"];
@@ -383,6 +1090,15 @@ export interface components {
         FaceAxesDto: {
             u: components["schemas"]["Axis"];
             v: components["schemas"]["Axis"];
+        };
+        FinishingNoteDto: {
+            title: string;
+            text: string;
+        };
+        GlanceFactDto: {
+            key: string;
+            value: string;
+            note?: null | string;
         };
         HardwareItemDto: {
             code: string;
@@ -500,6 +1216,26 @@ export interface components {
         /** @enum {string} */
         InputNoticeKind: "snapped" | "clamped" | "invalid" | "ignored";
         /** @enum {string} */
+        LongFace: "front" | "back";
+        MeBuildDto: {
+            buildId: string;
+            planId: string;
+            /** Format: int32 */
+            version: number;
+            query: string;
+            progress: components["schemas"]["BuildProgressDto"];
+            /** Format: date-time */
+            updated: string;
+        };
+        MeDto: {
+            plans: components["schemas"]["MePlanDto"][];
+            builds: components["schemas"]["MeBuildDto"][];
+        };
+        MePlanDto: {
+            planId: string;
+            orderNumber: string;
+        };
+        /** @enum {string} */
         NumberUnit: "in" | "count";
         OrientationDto: {
             x: components["schemas"]["PartDimension"];
@@ -525,12 +1261,18 @@ export interface components {
             orientation: components["schemas"]["OrientationDto"];
             rotation: null | components["schemas"]["RotationDto"];
             cuts: components["schemas"]["CutDto"][];
+            cutNote?: null | string;
             appearance: components["schemas"]["Appearance"];
             assemble: components["schemas"]["AssembleStyle"];
+            shape: components["schemas"]["PartShape"];
+            tool?: null | string;
+            facing?: null | components["schemas"]["ToolFacing"];
             /** Format: int32 */
-            step: number;
+            step: null | number;
             group: null | string;
             containerHints: null | components["schemas"]["ContainerHintsDto"];
+            movesWith?: null | string;
+            explode?: null | components["schemas"]["Vec3Dto"];
             size: components["schemas"]["Vec3Dto"];
             faceAxes: components["schemas"]["FaceAxesDto"];
             lengthText: string;
@@ -538,11 +1280,29 @@ export interface components {
             thicknessText: string;
         };
         /** @enum {string} */
-        PartRole: "cut" | "reference";
+        PartRole: "cut" | "reference" | "hardware" | "context";
+        /** @enum {string} */
+        PartShape: "box" | "cylinder" | "tool";
+        PivotDto: {
+            id: string;
+            axis: components["schemas"]["Axis"];
+            origin: components["schemas"]["Vec3Dto"];
+            /**
+             * Format: double
+             * @description Signed opening angle in degrees by the right-hand rule, from -180 to 180, excluding zero.
+             */
+            openAngle: number;
+        };
         /** @enum {string} */
         PlanAccess: "free" | "paid";
         /** @enum {string} */
         PlanArea: "garage-and-home" | "workshop" | "garden-and-yard";
+        /** @enum {string} */
+        PlanBuild: "firstBuild" | "builtAndTested";
+        PlanCaution: {
+            title: string;
+            items: string[];
+        };
         PlanDetailDto: {
             id: string;
             /** Format: int32 */
@@ -553,8 +1313,7 @@ export interface components {
             category: string;
             summary: string;
             area: components["schemas"]["PlanArea"];
-            /** Format: int32 */
-            price: null | number;
+            build: components["schemas"]["PlanBuild"];
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
@@ -565,11 +1324,36 @@ export interface components {
             showcase: components["schemas"]["ShowcasePresetDto"][];
             views: components["schemas"]["PlanViewDto"][];
             commonSizes: components["schemas"]["CommonSizeDto"][];
+            priceNotes: string[];
+            includes: components["schemas"]["PlanIncludeDto"][];
+            /** Format: int32 */
+            priceCents?: null | number;
+            /** Format: int32 */
+            priceNowCents?: null | number;
+            caution?: null | components["schemas"]["PlanCaution"];
+            wallHung?: boolean;
+            wallHungNotice?: null | string;
+            shortName?: null | string;
+            tools?: null | components["schemas"]["PlanToolDto"][];
+            finishing?: null | components["schemas"]["FinishingNoteDto"][];
+            questions?: null | components["schemas"]["PlanQuestionDto"][];
+            owned?: null | boolean;
+        };
+        PlanIncludeDto: {
+            figure: string;
+            text: string;
+        };
+        PlanQuestionDto: {
+            question: string;
+            answer: string;
         };
         PlanRefDto: {
             id: string;
             /** Format: int32 */
             version: number;
+        };
+        PlansBackRequest: {
+            email?: null | string;
         };
         /** @enum {string} */
         PlanSkill: "beginner" | "beginner-plus" | "intermediate";
@@ -585,12 +1369,21 @@ export interface components {
             category: string;
             summary: string;
             area: components["schemas"]["PlanArea"];
-            /** Format: int32 */
-            price: null | number;
+            build: components["schemas"]["PlanBuild"];
             skill: components["schemas"]["PlanSkill"];
             skillText: string;
             time: string;
             released: boolean;
+            /** Format: int32 */
+            priceCents?: null | number;
+            /** Format: int32 */
+            priceNowCents?: null | number;
+        };
+        PlanToolDto: {
+            name: string;
+            use: string;
+            needed: components["schemas"]["ToolNeed"];
+            cheaper?: null | string;
         };
         PlanViewDto: {
             id: string;
@@ -623,6 +1416,34 @@ export interface components {
             run: number;
             /** Format: double */
             rise: number;
+            about?: components["schemas"]["PartDimension"];
+        };
+        SaveBuildDto: {
+            buildId: string;
+            deviceKey?: null | string;
+        };
+        SaveBuildRequest: {
+            email?: null | string;
+            planId?: null | string;
+            /** Format: int32 */
+            version?: null | number;
+            query?: null | string;
+        };
+        /** @enum {string} */
+        SheetCutDirection: "along" | "across";
+        SheetPartDto: {
+            partNumber: string;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            length: number;
+            turned: boolean;
+            letter?: null | string;
+        };
+        SheetStripDto: {
+            /** Format: double */
+            width: number;
+            parts: components["schemas"]["SheetPartDto"][];
         };
         ShoppingDto: {
             groups: components["schemas"]["ShoppingGroupDto"][];
@@ -644,16 +1465,25 @@ export interface components {
             quantity: number;
             unit: components["schemas"]["ShoppingUnitDto"];
             /** Format: int32 */
-            priceEach: number;
+            priceEach: null | number;
             links: components["schemas"]["StoreLinkDto"][];
         };
         /** @enum {string} */
-        ShoppingUnitDto: "each" | "box";
+        ShoppingUnitDto: "each" | "box" | "ft";
         ShowcasePresetDto: {
             name: string;
             inputs: {
                 [key: string]: string;
             };
+        };
+        SlideDto: {
+            id: string;
+            axis: components["schemas"]["Axis"];
+            /**
+             * Format: double
+             * @description Signed nonzero opening distance in inches.
+             */
+            openDistance: number;
         };
         /** @enum {string} */
         SlotEdge: "u-min" | "u-max" | "v-min" | "v-max";
@@ -667,6 +1497,17 @@ export interface components {
         };
         /** @enum {string} */
         StockKind: "board" | "sheet";
+        StockSheetsDto: {
+            stock: string;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            length: number;
+            /** Format: int32 */
+            sheetCount: number;
+            sheets: components["schemas"]["CutSheetDto"][];
+            cutFirst?: components["schemas"]["SheetCutDirection"];
+        };
         StockSpecDto: {
             id: string;
             displayName: string;
@@ -677,6 +1518,7 @@ export interface components {
             treated: boolean;
             lengthsAvailable: number[];
             kind: components["schemas"]["StockKind"];
+            glazing: boolean;
         };
         StoreLinkDto: {
             store: string;
@@ -689,7 +1531,7 @@ export interface components {
             /** Format: double */
             value: number;
             unit: components["schemas"]["SummaryUnit"];
-            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
+            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft). */
             text: string;
         };
         SummaryCellDtoTextCellDto: {
@@ -698,7 +1540,7 @@ export interface components {
             text: string;
         };
         /** @enum {string} */
-        SummaryUnit: "in" | "count" | "sqft" | "ft";
+        SummaryUnit: "in" | "count" | "sqft" | "ft" | "degrees" | "cubic-feet";
         SummaryValueDto: components["schemas"]["SummaryValueDtoSingleSummaryValueDto"] | components["schemas"]["SummaryValueDtoTableSummaryValueDto"];
         SummaryValueDtoSingleSummaryValueDto: {
             /** @enum {string} */
@@ -706,7 +1548,8 @@ export interface components {
             /** Format: double */
             value: number;
             unit: components["schemas"]["SummaryUnit"];
-            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft). */
+            showInHolds?: boolean;
+            /** @description The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2"); ft = feet and inches, from the value times 12 (8', 10' 6", 7' 1/2"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft). */
             text: string;
             key: string;
             label: string;
@@ -720,6 +1563,66 @@ export interface components {
             key: string;
             label: string;
             isHeadline: boolean;
+        };
+        SupportConfigDto: {
+            turnstileSiteKey: string;
+        };
+        SupportRequest: {
+            topic: string;
+            email: string;
+            planId?: null | string;
+            message: string;
+            turnstileToken?: null | string;
+        };
+        SupportSubmissionDto: {
+            message: string;
+        };
+        /** @enum {unknown} */
+        ToolFacing: "+z" | "-z" | "+x" | "-x" | null;
+        ToolFile: {
+            id: string;
+            /** Format: int32 */
+            version: number;
+            name: string;
+            notes: string;
+            footprint: components["schemas"]["ToolFootprint"];
+            origin?: null | string;
+            points?: null | {
+                [key: string]: number[];
+            };
+            pieces: components["schemas"]["ToolPiece"][];
+        };
+        ToolFootprint: {
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            height: number;
+            /** Format: double */
+            depth: number;
+        };
+        /** @enum {string} */
+        ToolNeed: "required" | "helpful";
+        ToolPiece: {
+            id: string;
+            shape: string;
+            min: number[];
+            size: number[];
+            color: string;
+            /** Format: double */
+            metalness?: null | number;
+            /** Format: double */
+            roughness?: null | number;
+            /** Format: double */
+            opacity?: null | number;
+            /** Format: double */
+            radius?: null | number;
+            axis?: null | string;
+            profile?: null | components["schemas"]["ToolProfile"];
+        };
+        ToolProfile: {
+            plane: string;
+            points: number[][];
+            holes: number[][][];
         };
         ToteOptionDto: {
             id: string;
@@ -755,6 +1658,23 @@ export interface components {
             /** Format: double */
             rimThickness: number;
             verified: boolean;
+        };
+        UnlockCheckDto: {
+            joined: boolean;
+        };
+        UnlockCheckRequest: {
+            token?: null | string;
+        };
+        UnlockConfirmDto: {
+            matched?: null | boolean;
+            deviceKey?: null | string;
+        };
+        UnlockConfirmRequest: {
+            token?: null | string;
+            email?: null | string;
+        };
+        UnlockLockoutDto: {
+            message: string;
         };
         ValidationMessageDto: {
             severity: components["schemas"]["ValidationSeverity"];

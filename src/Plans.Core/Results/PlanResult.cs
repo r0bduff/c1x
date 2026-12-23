@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace Plans.Core.Results;
 
 /// <summary>Unit a hardware quantity is counted in.</summary>
@@ -28,6 +30,9 @@ public sealed record AssemblyStep
 
     public required string Title { get; init; }
 
+    /// <summary>Camera direction for this step. Null uses the plan's default view.</summary>
+    public Vec3? View { get; init; }
+
     /// <summary>Part numbers installed in this step; may be empty (e.g. "attach to the wall").</summary>
     public IReadOnlyList<string> PartNumbers
     {
@@ -41,6 +46,9 @@ public sealed record AssemblyStep
         get => _hardwareCodes;
         init => _hardwareCodes = Immutable.Copy(value);
     }
+
+    /// <summary>How many of each code this step uses, for a plan that counts them. Not sent by the API.</summary>
+    public IReadOnlyDictionary<string, int> HardwareCounts { get; init; } = ReadOnlyDictionary<string, int>.Empty;
 
     /// <summary>Phase title, 1 to 3 words ("Cut", "Frames"); steps of one phase are consecutive (CR-21). Null until the plan declares phases.</summary>
     public string? Phase { get; init; }
@@ -57,11 +65,27 @@ public sealed record AssemblyStep
     /// <summary>How many people the step needs, 1 or 2 (CR-21).</summary>
     public int People { get; init; } = 1;
 
+    /// <summary>Whether this step fastens a wall-hung build to the wall (CR-32).</summary>
+    public bool Anchor { get; init; }
+
     /// <summary>Ids of parts the step works on without installing them (a cut, a mark, a test fit) (CR-21).</summary>
     public IReadOnlyList<string> WorksOn
     {
         get => _worksOn;
         init => _worksOn = Immutable.Copy(value);
+    }
+
+    private readonly IReadOnlyList<Part>? _layout;
+
+    /// <summary>
+    /// Parts drawn instead of the build for this step only (CR-40), e.g. plywood laid flat while it is cut. Null draws
+    /// the build. They are never counted or checked as parts, so each is kept as a context part with no step or movement.
+    /// </summary>
+    public IReadOnlyList<Part>? Layout
+    {
+        get => _layout;
+        init => _layout = value is null ? null : Immutable.Copy(value.Select(p =>
+            p with { Role = PartRole.Context, Step = null, Explode = null, MovesWith = null }));
     }
 }
 
@@ -81,6 +105,10 @@ public sealed record PlanResult
     private readonly IReadOnlyList<HardwareItem> _hardware = [];
     private readonly IReadOnlyList<AssemblyStep> _steps = [];
     private readonly IReadOnlyList<SummaryValue> _summary = [];
+    private readonly IReadOnlyList<Pivot> _pivots = [];
+    private readonly IReadOnlyList<Slide> _slides = [];
+    private readonly IReadOnlyList<GlanceFact> _glance = [];
+    private readonly IReadOnlyList<AssemblyNote> _assembly = [];
 
     public IReadOnlyList<Part> Parts
     {
@@ -106,13 +134,40 @@ public sealed record PlanResult
         init => _summary = Immutable.Copy(value);
     }
 
+    public IReadOnlyList<Pivot> Pivots
+    {
+        get => _pivots;
+        init => _pivots = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<Slide> Slides
+    {
+        get => _slides;
+        init => _slides = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<GlanceFact> Glance
+    {
+        get => _glance;
+        init => _glance = Immutable.Copy(value);
+    }
+
+    public IReadOnlyList<AssemblyNote> Assembly
+    {
+        get => _assembly;
+        init => _assembly = Immutable.Copy(value);
+    }
+
     /// <summary>
     /// The true overall size of the build (CR-11): the box that holds every part's finished shape,
-    /// cut and reference alike. A turned part counts by its finished outline, not by its bounding
-    /// box (which includes the waste cut off its ends), so this can be smaller than the union of
-    /// the parts' <see cref="Part.Min"/> and <see cref="Part.Size"/>. <c>null</c> when there are no parts.
+    /// cut, reference and hardware alike; context parts (CR-30) are left out. A part turned about
+    /// thickness counts by its clipped outline, so this can be smaller than the union of
+    /// the parts' <see cref="Part.Min"/> and <see cref="Part.Size"/>. Moving parts are measured in
+    /// their generated closed pose. <c>null</c> when there are no parts to measure.
     /// </summary>
-    public PlanExtent? Extent => Parts.Count == 0 ? null : PlanExtent.Union(Parts.Select(FinishedOutline.BoundsOf));
+    public PlanExtent? Extent => Parts.All(p => p.Role == PartRole.Context)
+        ? null
+        : PlanExtent.Union(Parts.Where(p => p.Role != PartRole.Context).Select(FinishedOutline.BoundsOf));
 
     /// <summary>
     /// How many of a part number the build has (CR-B): each distinct <see cref="Part.Group"/> counts

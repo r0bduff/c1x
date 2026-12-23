@@ -14,11 +14,13 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import type { AssemblyStep, Axis, Extent, Part } from '../api/models';
+import type { AssemblyStep, Axis, Extent, Part, Pivot, Slide, Vec3 } from '../api/models';
 import { Length } from '../length/length';
 import type { Dimension } from './framing';
+import { MAX_ZOOM, MIN_ZOOM } from './orbit';
 import type { PartsScene } from './parts-scene';
-import { ViewerLimit, ViewerMode, ViewerPreset } from './viewer-types';
+import { ToolStore } from './tool-store';
+import { Move, ViewerLimit, ViewerMode, ViewerPose, ViewerPreset } from './viewer-types';
 
 /** What the pop-up says about a pulled-out container: its name and its three sizes, as the API's texts. */
 interface Popup {
@@ -49,8 +51,19 @@ interface Popup {
   template: `
     <canvas #canvas role="img" [attr.aria-label]="label()" [hidden]="empty() || !!picture()"></canvas>
     <!-- A still (card pictures) is kept as this image once drawn, and its canvas is hidden with the drawing surface freed. -->
-    @if (picture(); as src) {
-      <img class="still" [src]="src" [alt]="label()" />
+    @if (picture(); as still) {
+      @if (still.letters.length) {
+        <div class="still-frame">
+          <div class="labelled-still" [style.--still-ratio]="still.ratio">
+            <img class="still" [src]="still.src" [alt]="label()" />
+            @for (part of still.letters; track part.letter) {
+              <span class="part-letter" aria-hidden="true" [style.left.%]="part.x" [style.top.%]="part.y">{{ part.letter }}</span>
+            }
+          </div>
+        </div>
+      } @else {
+        <img class="still" [src]="still.src" [alt]="label()" />
+      }
     }
     <!-- The scene moves each onto its dimension line (width, height, depth, in that order) and hides the ones
          that aren't showing. Hidden from screen readers: the page's summary says the same. -->
@@ -67,13 +80,32 @@ interface Popup {
     <div #popup class="popup" role="dialog" [attr.aria-label]="open()?.name" [hidden]="!open()">
       <div class="popup-text">
         <b class="type-body">{{ open()?.name }}</b>
-        <span class="type-dimension"
-          ><app-length [text]="open()?.wide ?? ''" /> wide × <app-length [text]="open()?.deep ?? ''" /> deep ×
-          <app-length [text]="open()?.tall ?? ''" /> tall</span
-        >
+        @if (showPartDimensions()) {
+          <span class="type-dimension"
+            ><app-length [text]="open()?.wide ?? ''" /> wide × <app-length [text]="open()?.deep ?? ''" /> deep ×
+            <app-length [text]="open()?.tall ?? ''" /> tall</span
+          >
+        }
       </div>
       <button type="button" class="popup-close" aria-label="Close" (click)="close()">&times;</button>
     </div>
+    @if (mode() === 'drag' && drawn() && !empty() && !zoomHidden()) {
+      <div #zoomGroup class="zoom" role="group" aria-label="Zoom">
+        <button type="button" aria-label="Zoom in" [disabled]="zoomTarget() <= minZoom"
+          [attr.aria-disabled]="zoomTarget() <= minZoom" (click)="zoomBy(0.8)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M9 3v12" /></svg>
+        </button>
+        <button type="button" aria-label="Zoom out" [disabled]="zoomTarget() >= maxZoom"
+          [attr.aria-disabled]="zoomTarget() >= maxZoom" (click)="zoomBy(1.25)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12" /></svg>
+        </button>
+        @if (cameraStep() === null) {
+          <button type="button" aria-label="Reset view" (click)="resetView()">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3v5h5M2.3 8a6.7 6.7 0 1 1 1.3 5.2" /></svg>
+          </button>
+        }
+      </div>
+    }
     <!-- Whatever the page puts inside: an element named #follow rides the build's right edge (see below). -->
     <ng-content />
     @if (empty()) {
@@ -100,6 +132,31 @@ interface Popup {
       width: 100%;
       height: 100%;
       object-fit: contain;
+    }
+    .still-frame {
+      position: absolute;
+      inset: 0;
+      container-type: size;
+      display: grid;
+      place-items: center;
+    }
+    .labelled-still {
+      position: relative;
+      width: min(100cqw, calc(var(--still-ratio) * 100cqh));
+      aspect-ratio: var(--still-ratio);
+    }
+    .part-letter {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      background: var(--blade);
+      color: var(--paper);
+      font: 13px var(--font-mono);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
     }
     .dimension,
     .limit {
@@ -166,6 +223,48 @@ interface Popup {
     .popup-close:hover {
       background: var(--hairline);
     }
+    .zoom {
+      position: absolute;
+      top: var(--space-12);
+      right: var(--space-12);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+    }
+    .zoom button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-pill);
+      background: var(--paper-tint);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .zoom button:enabled:hover {
+      background: var(--surface-raised);
+    }
+    .zoom button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .zoom svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (min-width: 900px) {
+      .zoom { flex-direction: row; }
+    }
+    @media print {
+      .zoom { display: none; }
+    }
     /* A phone: a bottom sheet over the lower canvas, inside a 360 px screen. */
     @media (max-width: 599.98px) {
       .popup {
@@ -197,6 +296,19 @@ export class PartsViewer {
   /** True when the parts couldn't be loaded: shows the quiet message instead of the model. */
   readonly failed = input(false);
   readonly mode = input<ViewerMode>('hero');
+  readonly direction = input<Vec3 | null>(null);
+  private readonly drawDirection = computed(() => this.direction(), {
+    equal: (a, b) => a?.x === b?.x && a?.y === b?.y && a?.z === b?.z,
+  });
+  /** A step player stays on its view until a drag or the next step. */
+  readonly cameraStep = input<number | null>(null);
+  readonly zoomHidden = input(false);
+  readonly pose = input<ViewerPose>('assembled');
+  readonly labelParts = input(false);
+  private readonly hasOffsets = computed(() => this.parts().some((part) => part.explode != null));
+  protected readonly activePose = linkedSignal<ViewerPose>(() => this.hasOffsets() ? this.pose() : 'assembled');
+  readonly exploded = computed(() => this.activePose() === 'exploded');
+  readonly canExplode = computed(() => this.drawn() && !this.empty() && this.hasOffsets() && !this.watching());
   /** Text for screen readers, since the canvas itself has no words. */
   readonly label = input('3D model');
   /** Sideways shift in inches. */
@@ -218,6 +330,13 @@ export class PartsViewer {
   readonly eager = input(false);
   /** The page has a build guide to point to: with reduced motion the caption says where every step is (ST-02 req 5). */
   readonly guide = input(false);
+  readonly showPartDimensions = input(true);
+  /** The response's pivots and slides (CR-17). With any, the page can offer Open and Close. */
+  readonly pivots = input<Pivot[]>();
+  readonly slides = input<Slide[]>();
+  private readonly moves = computed<Move[]>(() => [...(this.pivots() ?? []), ...(this.slides() ?? [])]);
+  /** The moving parts are open, or opening. */
+  readonly opened = signal(false);
   /** Watch it build plays only this many steps, then says to buy the plan for the rest (CR-14); null plays them all. */
   readonly watchLimit = input<number | null>(null);
   /** The last play stopped short at `watchLimit`, so the line after it says why. */
@@ -227,12 +346,22 @@ export class PartsViewer {
   readonly watching = signal(false);
   /** The step's caption while a build plays; after a press with reduced motion, the line saying nothing plays. */
   readonly caption = signal('');
-  private readonly drawn = signal(false);
+  protected readonly drawn = signal(false);
+  protected readonly minZoom = MIN_ZOOM;
+  protected readonly maxZoom = MAX_ZOOM;
+  protected readonly zoomTarget = signal(1);
   /** The 3D model is up and has steps to show: the page may offer Watch it build. */
   readonly canWatch = computed(() => this.drawn() && !this.empty() && this.steps().length > 0);
+  /** The 3D model is up and has parts that move: the page may offer Open and Close (CR-17). */
+  readonly canOpen = computed(() => this.drawn() && !this.empty() && this.moves().length > 0 && !this.watching());
 
   /** `still` mode: the finished drawing as an image, once it has been taken. */
-  protected readonly picture = signal<string | null>(null);
+  protected readonly picture = signal<{
+    src: string;
+    ratio: number;
+    letters: { letter: string; x: number; y: number }[];
+    direction: Vec3;
+  } | null>(null);
   private readonly noDrawing = signal(false);
   /**
    * The drawing couldn't start (no WebGL, or three.js didn't download) or was lost: the same quiet message, and a page
@@ -250,11 +379,13 @@ export class PartsViewer {
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly popup = viewChild.required<ElementRef<HTMLElement>>('popup');
+  private readonly zoomGroup = viewChild<ElementRef<HTMLElement>>('zoomGroup');
   protected readonly dimensions: Dimension[] = ['width', 'height', 'depth'];
   private readonly dimension = viewChildren<ElementRef<HTMLElement>>('dimension');
   protected readonly limitAxes = ['x', 'y'] as const;
   private readonly limitLabel = viewChildren<ElementRef<HTMLElement>>('limitLabel');
   private scene?: PartsScene;
+  private readonly tools = inject(ToolStore);
   private preset?: ViewerPreset;
   private starting = false;
   private destroyed = false;
@@ -269,8 +400,8 @@ export class PartsViewer {
       // An eager viewer draws at once: a page that prints its stills can't wait for them to scroll into view.
       if (this.eager()) this.near.set(true);
       const nearScreen = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return;
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return; // several changes can arrive at once
           nearScreen.disconnect();
           this.near.set(true);
         },
@@ -286,6 +417,7 @@ export class PartsViewer {
         if (!Array.isArray(detail?.parts)) return;
         this.labelled.set(detail.extent);
         this.close();
+        this.opened.set(false);
         this.scene?.setParts(detail.parts, detail.extent);
       });
       // For browser tests only: the 3D / Front / Side buttons are gone from the page (EP-Plan-Page/ST-01), so a
@@ -300,10 +432,19 @@ export class PartsViewer {
         this.canvas().nativeElement.dataset['at'] = at ? `${at.x},${at.y}` : '';
       });
 
+      // For browser tests: the direction actually drawn, including for a still whose scene has been freed.
+      this.canvas().nativeElement.addEventListener('c1x:camera', () => {
+        const direction = this.scene?.cameraDirection() ?? this.picture()?.direction;
+        this.canvas().nativeElement.dataset['direction'] = direction ? JSON.stringify(direction) : '';
+        const distance = this.scene?.cameraDistance();
+        if (distance) this.canvas().nativeElement.dataset['distance'] = JSON.stringify(distance);
+      });
+
       // Anything outside the model and its pop-up closes the pop-up; so does Escape. (A tap inside the model is the scene's.)
       const away = (e: PointerEvent) => {
         const target = e.target as Node;
-        if (this.open() && target !== this.canvas().nativeElement && !this.popup().nativeElement.contains(target)) this.close();
+        if (this.open() && target !== this.canvas().nativeElement && !this.popup().nativeElement.contains(target)
+          && !this.zoomGroup()?.nativeElement.contains(target)) this.close();
       };
       const escape = (e: KeyboardEvent) => e.key === 'Escape' && this.open() && this.close();
       document.addEventListener('pointerdown', away);
@@ -318,9 +459,11 @@ export class PartsViewer {
     effect(() => {
       const parts = this.empty() ? [] : this.parts();
       const extent = this.extent(); // read before the guard so an extent change always re-runs this
+      const moves = this.moves();
       if (!this.near()) return;
+      untracked(() => void this.loadTools(parts));
       if (this.picture()) return; // shortcut: a still isn't redrawn; no card changes its build, so give it a new viewer if one ever does
-      if (this.scene) this.scene.setParts(parts, extent);
+      if (this.scene) this.scene.setParts(parts, extent, moves);
       else if (parts.length > 0) void this.start();
     });
     // A new build replaces the parts, so whatever was pulled out goes back (ST-10).
@@ -330,9 +473,24 @@ export class PartsViewer {
       this.steps();
       untracked(() => {
         this.close();
+        this.shut(); // and closes what was open (CR-17)
         this.watching.set(false); // a new build ends play: the scene has already put every part in place
         this.limited = false; // a build changed mid-play isn't "stopped short"
         this.caption.set('');
+      });
+    });
+    effect(() => {
+      const direction = this.drawDirection();
+      const step = this.cameraStep();
+      this.preset = undefined;
+      // A configurator response can update the default used by Reset without turning the user's camera.
+      if (this.mode() !== 'drag' || step !== null) this.scene?.setDirection(direction, step !== null);
+    });
+    effect(() => {
+      const pose = this.activePose();
+      untracked(() => {
+        this.close();
+        this.scene?.setPose(pose);
       });
     });
     effect(() => this.scene?.setOffsetX(this.offsetX()));
@@ -352,6 +510,8 @@ export class PartsViewer {
     this.starting = true;
     try {
       const { createPartsScene } = await import('./parts-scene');
+      // A still is drawn once, so its tools' files have to be in first.
+      if (this.mode() === 'still') await this.loadTools(this.parts());
       if (this.destroyed) return;
       const labels = Object.fromEntries(
         this.dimensions.map((d, i) => [d, this.dimension()[i].nativeElement]),
@@ -374,9 +534,17 @@ export class PartsViewer {
           lost: () => this.noDrawing.set(true),
         },
         { x, y },
+        this.cameraStep() !== null,
+        (id) => this.tools.get(id),
+        this.mode() === 'drag' ? {
+          element: () => this.zoomGroup()?.nativeElement,
+          changed: (target) => this.zoomTarget.set(target),
+        } : undefined,
       );
       // Whatever the inputs are by now, not when we started.
-      scene.setParts(this.empty() ? [] : this.parts(), this.extent());
+      scene.setDirection(this.direction());
+      scene.setPose(this.activePose(), false);
+      scene.setParts(this.empty() ? [] : this.parts(), this.extent(), this.moves());
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
       scene.setPaused(this.paused());
@@ -386,7 +554,27 @@ export class PartsViewer {
       if (this.mode() === 'still') {
         // Nothing waits between creating the scene and freeing it, so a page of stills holds one drawing surface at a time.
         try {
-          this.picture.set(scene.snapshot());
+          const canvas = this.canvas().nativeElement;
+          const src = scene.snapshot();
+          const letters = new Map<string, { letter: string; x: number; y: number }>();
+          if (this.labelParts()) {
+            for (const { letter, role, min, size, explode } of this.parts()) {
+              if (!letter || role !== 'cut' || letters.has(letter)) continue;
+              const offset = this.exploded() ? explode : null;
+              const at = scene.project({
+                x: min.x + size.x / 2 + (offset?.x ?? 0),
+                y: min.y + size.y / 2 + (offset?.y ?? 0),
+                z: min.z + size.z / 2 + (offset?.z ?? 0),
+              });
+              letters.set(letter, { letter, ...at });
+            }
+          }
+          this.picture.set({
+            src,
+            ratio: (canvas.clientWidth || 1) / (canvas.clientHeight || 1),
+            letters: [...letters.values()],
+            direction: scene.cameraDirection(),
+          });
         } finally {
           scene.dispose();
         }
@@ -401,6 +589,10 @@ export class PartsViewer {
     } finally {
       this.starting = false;
     }
+  }
+
+  private loadTools(parts: Part[]): Promise<unknown> {
+    return Promise.all(parts.flatMap((p) => (p.tool ? [this.tools.load(p.tool)] : [])));
   }
 
   /** The API's text for a dimension, with " in" added if it came without a unit. */
@@ -430,15 +622,38 @@ export class PartsViewer {
   toggleWatch(): void {
     if (this.watching()) return this.scene?.endWatch();
     if (!this.canWatch()) return;
+    this.shut(); // the build starts from closed (CR-17)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.caption.set(`Reduced motion is on, so this shows the finished build.${this.guide() ? ' Every step is in the build guide.' : ''}`);
       return;
     }
     this.close();
+    this.activePose.set('assembled');
     this.caption.set('');
     const limit = this.watchLimit();
     this.limited = limit !== null && limit < this.steps().length;
     this.scene?.watch(this.limited ? this.steps().slice(0, limit!) : this.steps(), this.steps().length);
+  }
+
+  togglePose(): void {
+    if (!this.canExplode()) return;
+    this.shut(); // the exploded view starts from closed (CR-17); the scene waits for it
+    this.activePose.update((pose) => pose === 'assembled' ? 'exploded' : 'assembled');
+  }
+
+  /** The page's Open and Close button (CR-17): every pivot and slide together. */
+  toggleOpen(): void {
+    if (!this.canOpen()) return;
+    const open = !this.opened();
+    this.close();
+    if (open) this.activePose.set('assembled');
+    this.opened.set(open);
+    this.scene?.setOpen(open);
+  }
+
+  private shut(): void {
+    this.opened.set(false);
+    this.scene?.setOpen(false);
   }
 
   /** Closes the pop-up and slides what was pulled out back in. */
@@ -453,9 +668,18 @@ export class PartsViewer {
   }
 
   /** Turns the model to a preset view (a browser test does it through the canvas's c1x:set-view event). */
-  setView(preset: ViewerPreset): void {
-    this.preset = preset;
+  setView(preset: ViewerPreset | null): void {
+    this.preset = preset ?? undefined;
     this.close();
-    this.scene?.setView(preset);
+    if (preset) this.scene?.setView(preset);
+    else this.resetView();
+  }
+
+  protected resetView(): void {
+    this.scene?.resetView(this.direction());
+  }
+
+  protected zoomBy(factor: number): void {
+    this.scene?.zoomBy(factor);
   }
 }

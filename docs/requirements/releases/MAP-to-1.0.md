@@ -21,7 +21,7 @@ Combined card review, 2026-12-15. Applied on Robert's go-ahead the same day (the
 | Grooves, dados, stepped rabbets (50, 52, 0.8), birdsmouth notches (65, 0.9), half laps (67, 0.9) | One recessed-cut change in 0.8, reused by 0.9 | The engine has three cut kinds today (Hole, Slot, Clip); add the family once |
 | Catalogue facts (#213), tote brands (21), tool presets (49), bird presets (69) | #213 in 0.5 (EP-Plan-Engine CR-34, shown by EP-Plan-Page CR-11) with the tote brand rows; later presets are data rows | One mechanism, three data sets |
 | Server PDF (35) and the order number on it (43, 0.7) | PDF in 0.7 (BG ST-08); the plan page's PDF box is a UAT-only draft from 0.5 (PP CR-13) | Built once with the lock and order number in place |
-| Plan cards: cents prices, first-build price and badge, test-built stamp (75), Unlock button (72), 3D on paid cards (74) | One plan-card change in 0.7, with the paid preview (44) | Cards already changed in 0.4 (CR-07); avoids two more reworks |
+| Plan cards: cents prices, first-build price and badge, test-built stamp (75), Unlock button (72), 3D on paid cards (74) | One plan-card change in 0.6 (EP-Home-and-About CR-09, moved from 0.7 with the money work), with the paid preview (44) | Cards already changed in 0.4 (CR-07); avoids two more reworks |
 | Test purchase in 0.7 (45) and again at 1.0 (81) | 45 is the card; 81 is a QA checklist run | 81 changes no code |
 | Photo email link (78) and email sign-up (79), 0.10 | 78 in 0.5's finish line (BG ST-02); 79 with the email sender | A mailto needs no back end; customer build counts start from it |
 | Size panel warnings (19), common sizes (20) and wording bugs #191, #198, #241 | DF-003 fixes the text in 0.4; PP CR-11 shows checks and sizes in 0.5, fed by PE CR-26 | The board-length error already shows in 0.4 |
@@ -36,7 +36,7 @@ Only items that move, merge or close are listed; everything else stays where the
 |---|---|---|---|
 | CR-12 privacy names the traffic stats | no release | 0.4 | The Legal page says "no analytics" while Umami runs on every page |
 | DF-003, DF-004 | 0.5 / after 1.0 | 0.4 | Bugs in built stories; Robert's rule is fix, don't park |
-| Tip card "The tip jar opens soon." (HA-D8) | 0.4 | Stays visible as built (Robert, 2026-12-15) | CR-08 withdrawn; Robert adds the tip link when he has it |
+| Tip card "The tip jar opens soon." (HA-D8) | 0.4 | Removed in 0.6 (Robert, 2026-12-22: out of scope) | EP-Home-and-About CR-11, HA-D17 |
 | 9 Product rules file | no card | Done: [PRODUCT-RULES.md](../PRODUCT-RULES.md) | Docs only, so no UAT deploy |
 | #213 catalogue facts + 21 tote brands | no release / 0.5 | 0.5, EP-Plan-Engine CR-34 and EP-Plan-Page CR-11 | Tote brand rows wait on Robert's measurements |
 | 12 Step camera, exploded offsets | 0.5 | 0.6 (BG ST-06) | Used first by the exploded view |
@@ -49,19 +49,22 @@ Only items that move, merge or close are listed; everything else stays where the
 | 24 Timing test | 0.5 | AC in Cut Optimizer ST-01 | The layout is the heaviest new work in configure |
 | 28 + 60 Angled cuts | 0.6, 0.9 | 0.6, one change | Same cut math |
 | 34 Garage mode | 0.6 | 0.5, theme in SS CR-13, switch in BG ST-04 | A token swap |
-| 35 Server PDF | 0.6 | 0.7 (BG ST-08); the plan page's PDF box is a 0.5 draft | Order number and lock arrive in 0.7 |
+| 35 Server PDF | 0.6 | 0.7 (BG ST-08, ST-09, ST-12 email, ST-13 the plan page's box); the box is a 0.5 draft | The lock and order numbers arrive in 0.6, so the PDF is built once on top of them |
 | 36, 37 Print styles, end-of-build tip | 0.6 | 0.5, inside BG ST-02 | A few lines each |
 | 38 Story stick | 0.6 | After 1.0 (BG ST-05, PE CR-28; Robert, 2026-12-15) | Only the tote wall uses it, and Robert doesn't think it needs one |
-| 44, 46 Paid preview, resend page | 0.7 | Front end 0.5 as UAT-only drafts (PP CR-14, SS CR-14); wired in 0.7 | Built from the boards once; 0.7 only wires the buy and the email |
+| 44, 46 Paid preview, resend page | 0.7 | Front end 0.5 as UAT-only drafts (PP CR-14, SS CR-14); wired in 0.6 (EP-Paid-Plans, PA-D12) | Built from the boards once; 0.7 only wires the buy and the email |
 | 11, 13, 14, 17 At a glance, how it goes together, tools, finishing, questions | 0.5, 0.6 | Page sections 0.5 (PP CR-10, CR-13); content 0.6 (PE CR-27) | Sections show samples on UAT until the plan sends its words |
 | 47 Region note | 0.7 | Inside checkout | One line of copy |
 | 50, 52, 65, 67 (half laps) Recessed cuts | 0.8, 0.9 | 0.8, one change | One cut family |
 | 53 Plywood cutting diagram | 0.8 | Closed into 23 (0.6, BG ST-11) | Same diagram |
 | 55 Round holes and ports | 0.8 | 0.8, smaller | Holes exist in the engine; only display is new |
 | 57 Face frames and doors | 0.8 | 0.8, smaller | Doors swing with 0.6 moving parts |
-| 59, 60, 61 Outdoor lumber, angles, panels | 0.9 | 0.9, smaller | Treated boards, clipped corners and sheet stock exist |
+| 59, 60, 61 Outdoor lumber, angles, panels | 0.9 | 0.9, smaller; the cold frame's cedar, polycarbonate and outdoor hardware move to 0.6 (EP-Plan-Engine CR-37, 2026-12-16) | Treated boards, clipped corners and sheet stock exist |
+| Cold frame (generator, steps, tilted lids, glazing) | 0.9 | 0.6 (EP-Cold-Frame, EP-Plan-Engine CR-36, CR-30's `Clear` look; dev review and Robert, 2026-12-16: "Cold frame in 0.6") | It replaces the fold-down bench in 0.6 |
+| 39 to 46 Money: payment review rules, lock, checkout, webhook, links, paid preview, test purchase, Get my plans back | 0.7 | 0.6 (EP-Paid-Plans, EP-Plan-Engine CR-33, EP-Home-and-About CR-09; Robert, 2026-12-18) | "Next release has working paid plans"; the PDF stays in 0.7 (PA-D19) |
+| Fold-down bench | 0.6 | 0.8 (EP-Fold-Down-Bench) | It needs parent pivots and a plan generated open, which 0.6's moving parts (CR-31) no longer have |
 | 71 Grouped by area | 0.10 | Closed | The Plans page already filters by area |
-| 72, 74, 75 Unlock button, 3D cards, badges | 0.10 | 0.7 plan-card change | One rework instead of three |
+| 72, 74, 75 Unlock button, 3D cards, badges | 0.10 | 0.6 plan-card change (EP-Home-and-About CR-09) | One rework instead of three |
 | 73 Legal and Privacy | 0.10 | Layout 0.5 (SS CR-14); safety notes in each generator story; wall-hung plans show one generic notice and no load rating (PRODUCT-RULES 21, EP-Plan-Engine CR-32); store links and Stripe wording filled as those arrive | The wireframed pages ship in 0.5; each plan's limits belong with its numbers |
 | 76, 77 Page titles, analytics events | 0.10 | End of 0.9 | Must cover all 14 plans; 1.0 is fixes only |
 | 78 Photo email link | 0.10 | 0.5 finish line (BG ST-02) | Customer build counts start from it |
@@ -73,10 +76,10 @@ Only items that move, merge or close are listed; everything else stays where the
 Six more releases after 0.4: **0.5, 0.6, 0.7, 0.8, 0.9, 1.0.** 0.10 goes away: 71 closes, 72, 74 and 75 join 0.7, and the rest ends 0.9.
 
 - **0.5 The wireframed site:** every page on the revised boards built as front end (plan page in full, build page with a sample cutting diagram, step player, Legal and Privacy, paid preview, resend and corrections as drafts, garage mode, print), plus the data that is ready: lock, steps in phases, part letters, sheet goods, board layout, catalogue facts and tote brands, common sizes and fixes, shopping list with prices. Sections still waiting on data are UAT-only samples.
-- **0.6 Fill in the guide:** plan content (glance facts, assembly notes, tools, finishing, questions), the cutting diagram and sheet layout, exploded view and step cameras, angled cuts, moving parts, hardware look, wall inputs; power tool wall, fold-down bench and workbench generators, hidden.
-- **0.7 Money:** paid lock, checkout, purchase record, unlock link, PDF, wiring the paid preview and resend page built in 0.5, one plan-card change, test purchase.
-- **0.8 Woodshop and house:** recessed cuts, tool presets, holes, face frames; four generators, hidden.
-- **0.9 Garden, yard and launch content:** outdoor stock, rafters, curves, bird presets; six generators, hidden; then Legal, titles, analytics events and sign-up across all 14.
+- **0.6 Fill in the guide:** plan content (glance facts, assembly notes, tools, finishing, questions), the cutting diagram and sheet layout, exploded view and step cameras, angled cuts and tapers, single pivots and slides, hardware and glazing looks, tilted parts, wall inputs, stock and prices for the new plans; power tool wall, workbench and cold frame generators, on sale with the money work (lock, Stripe checkout, emailed links, saved builds, prices with cents; PA-D12).
+- **0.7 The PDF:** the sized plan built on the server, with pictures, downloaded or emailed from the plan page (the money work moved to 0.6 on 2026-12-19, PA-D12; see the row below).
+- **0.8 Woodshop and house:** recessed cuts, tool presets, holes, face frames, parent pivots and plans generated open; five generators (with the fold-down bench), hidden.
+- **0.9 Garden, yard and launch content:** outdoor stock, rafters, curves, bird presets; five generators (the cold frame moved to 0.6), hidden; then Legal, titles, analytics events and sign-up across all 14.
 - **1.0 Launch:** checks at three sizes, QA test purchase, frozen candidate, Stripe live.
 
 0.8 and 0.9 could ship as one release, since everything in them is hidden until 1.0. That saves one sign-off but leaves about 30 cards in one release branch with no live point between them, so the split is kept.
@@ -94,9 +97,12 @@ These merges and moves remove about 25 cards across 0.5 to 1.0 if all are taken,
 - Approved moves: the cutting diagram to 0.6 (BG ST-11, Cut-Optimizer ST-02), the server PDF to 0.7, the story stick after 1.0, the photo email into the finish line, one 0.7 plan-card change, the 1.0 test purchase as a QA run, and one 0.6 angled-cut change covering common woodworking angles, not just 45°.
 - Email sender: `donotreply@cutonce.build` (unlock links, resends, sign-up).
 - Umami is self-hosted; session recording is off, heat maps only (SS CR-12 copy updated).
-- The tip jar stays visible as built; HA CR-08 withdrawn.
+- The tip jar is out of scope (Robert, 2026-12-22); EP-Home-and-About CR-11 removes it in 0.6.
 - Workbench spec: the concept model built from his bench photos (`c1x-research/concept-models/src/models/file-cabinet-bench.js`, pedestals 14¾ × 24 × 27½ in, his pick on 2026-12-14). The plan still takes the user's own pedestal measurements.
 - Tote brand presets: Robert, "give it your best guess". HDX, Commander and Member's Mark ship in 0.5.0 as listing sizes, marked unverified, with an estimated lip height, until a measured row replaces each (TW-D17, EP-Tote-Wall CR-11).
+
+## Answered by Robert (2026-12-22)
+- The paid plans built in 0.8 and 0.9 are visible on UAT and stay hidden in production until 1.0 ("paid plans visible in UAT but still hidden in prod"), as CR-20 already does for a plan that isn't released. Only 0.6's three plans go on sale before 1.0, each on the day Robert switches it on (PA-D29, EP-Plan-Engine CR-45).
 
 ## Still with Robert
 Nothing as of 2026-12-15.

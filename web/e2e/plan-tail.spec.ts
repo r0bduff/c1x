@@ -14,12 +14,19 @@ const search = changed.map(([k, v]) => `${k}=${v}`).join('&');
 /** The plans list with two more live plans after this one, so More plans has something to show. */
 const withOthers = [
   ...plans,
-  { ...plans[0], id: 'power-wall', name: 'Power tool and battery wall', summary: 'A wall rack for drills and their batteries.', access: 'paid', price: 10 },
-  { ...plans[0], id: 'bench', name: 'File cabinet workbench', summary: 'A shop counter built around old desk cabinets.', access: 'paid', price: 15 },
+  { ...plans[0], id: 'power-wall', name: 'Power tool and battery wall', summary: 'A wall rack for drills and their batteries.', access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' },
+  { ...plans[0], id: 'bench', name: 'File cabinet workbench', summary: 'A shop counter built around old desk cabinets.', access: 'paid', priceCents: 1500, priceNowCents: 1500 },
 ];
 
-async function open(page: Page, path = '/tote-wall') {
+async function serveOtherPlans(page: Page) {
   await page.route('**/api/v1/plans', (route) => route.fulfill({ json: withOthers }));
+  for (const plan of withOthers.slice(1)) {
+    await page.route(`**/api/v1/plans/${plan.id}/configure`, (route) => route.fulfill({ json: first }));
+  }
+}
+
+async function open(page: Page, path = '/tote-wall') {
+  await serveOtherPlans(page);
   await page.goto(path);
   await expect(page.locator('app-env-banner')).toBeVisible();
   await expect(page.locator('#share-build')).toBeVisible();
@@ -52,18 +59,18 @@ test('CR13_AC7 the sections stack in the board order with nothing sideways and 4
     expect(b.x + b.width, s).toBeLessThanOrEqual(width);
   }
 
-  // Sample tags on the PDF box, Tools, Finishing and Questions; none on Ready to build, More plans or Share this build.
-  await expect(page.locator('app-plan-tail .sample-tag')).toHaveCount(4);
+  // The PDF box is still a draft. The plan supplies the written sections.
+  await expect(page.locator('app-plan-tail .sample-tag')).toHaveCount(1);
   for (const s of ['[aria-labelledby="go-h"]', '[aria-labelledby="more-h"]', '#share-build']) {
     await expect(page.locator(`${s} [role="note"]`), s).toHaveCount(0);
   }
   await expect(page.locator('[aria-labelledby="more-h"] li')).toHaveCount(2);
-  await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('Paid plan');
-  await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('$10');
+  await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('First build');
+  await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('$7.50');
   expect(await page.locator('body').innerText()).not.toMatch(/coming soon/i);
 
   // Every control in the new sections is at least 44 px tall.
-  for (const target of ['.pdf button', '.pdf input', '.faq button', '.go', '.see', '#share-build button']) {
+  for (const target of ['.pdf button', '.pdf input', '.faq button', '.go', '.more app-plan-card a', '#share-build button']) {
     const heights = await page.locator(target).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
     expect(heights.length, target).toBeGreaterThan(0);
     for (const h of heights) expect(h, target).toBeGreaterThanOrEqual(44);
@@ -112,7 +119,7 @@ test('CR13_AC5 Copy link in Share this build copies the current address, and ope
 
   const summary = await page.locator('.summary').innerText();
   const tab = await context.newPage();
-  await tab.route('**/api/v1/plans', (route) => route.fulfill({ json: withOthers }));
+  await serveOtherPlans(tab);
   await tab.goto(copied);
   await expect(tab.locator('.summary')).toHaveText(summary);
   await tab.close();
@@ -143,15 +150,16 @@ test('CR13_Req7 the top row Share link opens the dialog on a phone and scrolls t
   }
 });
 
-test('CR13_AC1 in production the PDF box, Tools, Finishing and Questions are not drawn; Share this build and More plans are', async ({
+test('CR13_AC1 in production the PDF draft is hidden and supplied plan content is visible', async ({
   page,
 }) => {
   await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', environment: 'Production', version: '0.5.0' } }));
-  await page.route('**/api/v1/plans', (route) => route.fulfill({ json: withOthers }));
+  await serveOtherPlans(page);
   await page.goto('/tote-wall');
   await expect(page.locator('#share-build')).toBeVisible();
   await expect(page.locator('[aria-labelledby="more-h"]')).toBeVisible();
-  for (const s of ['.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]', '.sample-tag']) {
-    await expect(page.locator(s), s).toHaveCount(0);
+  for (const s of ['[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
+    await expect(page.locator(s), s).toBeVisible();
   }
+  await expect(page.locator('.pdf, .sample-tag')).toHaveCount(0);
 });

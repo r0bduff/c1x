@@ -4,6 +4,11 @@
     "version": 1
   },
   "outcome": "ok",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
   "inputs": {
     "bays": "4",
     "ceilingHeight": "72",
@@ -166,7 +171,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -180,7 +186,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       }
     },
     "choices": {
@@ -230,6 +237,7 @@
       "cuts": [],
       "appearance": "lumber-treated",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 6,
       "group": null,
       "containerHints": null,
@@ -270,6 +278,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 6,
       "group": null,
       "containerHints": null,
@@ -310,6 +319,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -350,6 +360,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -390,6 +401,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -430,6 +442,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -470,6 +483,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 7,
       "group": null,
       "containerHints": null,
@@ -510,6 +524,7 @@
       "cuts": [],
       "appearance": "lumber-treated",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -550,6 +565,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -590,6 +606,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -630,6 +647,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -670,6 +688,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -710,6 +729,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -750,6 +770,7 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "grow",
+      "shape": "box",
       "step": 8,
       "group": null,
       "containerHints": null,
@@ -790,9 +811,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -830,9 +857,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 10,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -869,6 +902,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 11,
       "group": null,
       "containerHints": {
@@ -876,6 +910,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -914,9 +953,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -954,9 +999,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -994,9 +1045,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1034,9 +1091,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1074,9 +1137,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1114,9 +1183,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1154,9 +1229,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1194,9 +1275,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1234,9 +1321,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1274,9 +1367,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1314,9 +1413,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1354,9 +1459,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1394,9 +1505,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1434,9 +1551,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1474,9 +1597,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1514,9 +1643,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1554,9 +1689,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1594,9 +1735,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1634,9 +1781,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1674,9 +1827,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1714,9 +1873,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1754,9 +1919,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1794,9 +1965,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1834,9 +2011,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1874,9 +2057,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1914,9 +2103,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1954,9 +2149,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -1994,9 +2195,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2034,9 +2241,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2074,9 +2287,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2114,9 +2333,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2154,9 +2379,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2194,9 +2425,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2234,9 +2471,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2274,9 +2517,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2314,9 +2563,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2354,9 +2609,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2394,9 +2655,15 @@
       "cuts": [],
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 12,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 8
+      },
       "size": {
         "x": 1.5,
         "y": 1.6875,
@@ -2432,27 +2699,37 @@
       },
       "rotation": {
         "run": 4644.62500,
-        "rise": 7477.87500
+        "rise": 7477.87500,
+        "about": "thickness"
       },
       "cuts": [
         {
           "kind": "clip",
           "corner": "u-min-v-max",
           "du": 5.625,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "58.1\u00B0"
         },
         {
           "kind": "clip",
           "corner": "u-max-v-min",
           "du": 5.625,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "58.1\u00B0"
         }
       ],
+      "cutNote": "Miter both ends at 58.1\u00B0, parallel, mark 5 5/8\u0022 back from the long point",
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 13,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -8
+      },
       "size": {
         "x": 52.437927964456552458262542390,
         "y": 81.48524591024708064627694222,
@@ -2488,27 +2765,37 @@
       },
       "rotation": {
         "run": 4644.62500,
-        "rise": 7477.87500
+        "rise": 7477.87500,
+        "about": "thickness"
       },
       "cuts": [
         {
           "kind": "clip",
           "corner": "u-min-v-max",
           "du": 5.625,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "58.1\u00B0"
         },
         {
           "kind": "clip",
           "corner": "u-max-v-min",
           "du": 5.625,
-          "dv": 3.5
+          "dv": 3.5,
+          "angleText": "58.1\u00B0"
         }
       ],
+      "cutNote": "Miter both ends at 58.1\u00B0, parallel, mark 5 5/8\u0022 back from the long point",
       "appearance": "lumber",
       "assemble": "drop",
+      "shape": "box",
       "step": 13,
       "group": null,
       "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -8
+      },
       "size": {
         "x": 52.437927964456552458262542390,
         "y": 81.48524591024708064627694222,
@@ -2545,6 +2832,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2552,6 +2840,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2589,6 +2882,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2596,6 +2890,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2633,6 +2932,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2640,6 +2940,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2677,6 +2982,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2684,6 +2990,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2721,6 +3032,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2728,6 +3040,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2765,6 +3082,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2772,6 +3090,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2809,6 +3132,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2816,6 +3140,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2853,6 +3182,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2860,6 +3190,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2897,6 +3232,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2904,6 +3240,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2941,6 +3282,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2948,6 +3290,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -2985,6 +3332,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -2992,6 +3340,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3029,6 +3382,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -3036,6 +3390,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3073,6 +3432,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -3080,6 +3440,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3117,6 +3482,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -3124,6 +3490,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3161,6 +3532,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -3168,6 +3540,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3205,6 +3582,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -3212,6 +3590,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3249,6 +3632,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -3256,6 +3640,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3293,6 +3682,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -3300,6 +3690,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3337,6 +3732,7 @@
       "cuts": [],
       "appearance": "container",
       "assemble": "slide-in",
+      "shape": "box",
       "step": 15,
       "group": null,
       "containerHints": {
@@ -3344,6 +3740,11 @@
         "rim": 1.25,
         "bottomInsetX": 1,
         "bottomInsetZ": 1.25
+      },
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 20
       },
       "size": {
         "x": 20.25,
@@ -3388,7 +3789,8 @@
       "people": 1,
       "worksOn": [
         "tote-b1-r1"
-      ]
+      ],
+      "anchor": false
     },
     {
       "number": 2,
@@ -3441,7 +3843,8 @@
         "rail-b4-r4-R",
         "rail-b4-r5-L",
         "rail-b4-r5-R"
-      ]
+      ],
+      "anchor": false
     },
     {
       "number": 3,
@@ -3463,7 +3866,8 @@
         "upright-3-front",
         "upright-4-back",
         "upright-4-front"
-      ]
+      ],
+      "anchor": false
     },
     {
       "number": 4,
@@ -3519,7 +3923,8 @@
         "rail-b4-r4-R",
         "rail-b4-r5-L",
         "rail-b4-r5-R"
-      ]
+      ],
+      "anchor": false
     },
     {
       "number": 5,
@@ -3542,7 +3947,8 @@
         "upright-3-front",
         "upright-4-back",
         "upright-4-front"
-      ]
+      ],
+      "anchor": false
     },
     {
       "number": 6,
@@ -3556,7 +3962,8 @@
       "phase": "Frames",
       "caption": "Lay the back stringers flat on the floor, the treated one (D) at the bottom and the other (C) at the top, 81 1/2\u0022 apart.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 7,
@@ -3572,7 +3979,8 @@
       "caption": "Set each upright (A) between the stringers, 21\u0022 apart, and drive two 3\u0022 screws through each stringer into it.",
       "check": "Measure both diagonals. They should match within 1/16\u0022.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 8,
@@ -3589,7 +3997,8 @@
       "phase": "Frames",
       "caption": "Build the front frame the same way, on top of the back one so the uprights line up.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 9,
@@ -3600,7 +4009,8 @@
       "phase": "Rails",
       "caption": "Stand both frames up, 30\u0022 apart, back to front. This takes two people.",
       "people": 2,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 10,
@@ -3615,7 +4025,8 @@
       "phase": "Rails",
       "caption": "Screw a rail (B) to the inside face of each upright in bay 1, its top on your mark. Factory edge up: the tote lip rides on it.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 11,
@@ -3629,7 +4040,8 @@
       "caption": "Slide one tote in on the first rails before you go further.",
       "check": "It should slide with about 3/8\u0022 of play each side. If it is tight, check the rail height.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 12,
@@ -3644,7 +4056,8 @@
       "phase": "Rails",
       "caption": "Work row by row from the bottom, four 2 1/2\u0022 screws per rail.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 13,
@@ -3660,7 +4073,8 @@
       "caption": "Cut each brace (E) at 93 3/4\u0022, both ends plumb, then screw it to every upright it crosses.",
       "caution": "Brace it before you load it. An unbraced rack racks sideways under weight.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 14,
@@ -3671,7 +4085,8 @@
       "phase": "Totes",
       "caption": "Check the rack is level side to side and front to back. Shim under the bottom stringers if it rocks.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     },
     {
       "number": 15,
@@ -3685,7 +4100,8 @@
       "caption": "Slide the totes in. Heavy ones go low.",
       "caution": "The top row is above easy reach. Keep light things up there and use a step stool.",
       "people": 1,
-      "worksOn": []
+      "worksOn": [],
+      "anchor": false
     }
   ],
   "summary": [
@@ -3702,6 +4118,7 @@
       "kind": "single",
       "value": 20,
       "unit": "count",
+      "showInHolds": true,
       "text": "20",
       "key": "toteCount",
       "label": "Totes",
@@ -4298,5 +4715,46 @@
     ],
     "estimate": 14234,
     "affiliate": false
-  }
+  },
+  "pivots": [],
+  "slides": [],
+  "glance": [
+    {
+      "key": "skill",
+      "value": "Beginner\u002B",
+      "note": "New skill: ripping rails to width"
+    },
+    {
+      "key": "people",
+      "value": "2 to stand it up",
+      "note": "A second pair of hands for step 9."
+    }
+  ],
+  "assembly": [
+    {
+      "letters": [
+        "A"
+      ],
+      "text": "Uprights stand between the stringers, one bay apart."
+    },
+    {
+      "letters": [
+        "C",
+        "D"
+      ],
+      "text": "Top and bottom stringers make two matching frames, back and front."
+    },
+    {
+      "letters": [
+        "B"
+      ],
+      "text": "Rails join the frames and carry the totes."
+    },
+    {
+      "letters": [
+        "E"
+      ],
+      "text": "Diagonal bracing across the back frame stops it racking."
+    }
+  ]
 }

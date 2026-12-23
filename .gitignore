@@ -433,3 +433,6 @@ FodyWeavers.xsd
 # Brand handoff archives (the unpacked files in brand/ are the source of truth)
 brand/*.zip
 .uat/
+
+# Playwright screenshots written at the repo root by mistake (web/test-results is the real output)
+/test-results/

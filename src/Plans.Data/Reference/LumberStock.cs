@@ -28,6 +28,9 @@ public sealed class LumberStock : IReferenceRow
     /// <summary>A <see cref="StockKind.Board"/> (sold by length) or a <see cref="StockKind.Sheet"/> (sold whole, CR-23).</summary>
     public StockKind Kind { get; init; } = StockKind.Board;
 
+    /// <summary>A clear sheet or panel, drawn see-through (CR-37).</summary>
+    public bool Glazing { get; init; }
+
     /// <summary>Retired stock isn't offered any more but can still be looked up by id.</summary>
     public bool Retired { get; init; }
 

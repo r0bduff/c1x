@@ -53,6 +53,16 @@ public class ToteWallGeneratorTests
             : expected;
     }
 
+    [Theory]
+    [MemberData(nameof(OkCases))]
+    public void ST06_AC5_ExplodeOffsetsDoNotChangeTheExtent(string caseId)
+    {
+        var result = Build(caseId);
+        var assembledParts = result.Parts.Select(part => part with { Explode = null }).ToArray();
+
+        Assert.Equal((result with { Parts = assembledParts }).Extent, result.Extent);
+    }
+
     // ---- ST-02.AC1 --------------------------------------------------------------------------------
 
     [Theory]
@@ -563,7 +573,7 @@ public class ToteWallGeneratorTests
         Assert.Equal("greenmade-27", tote.Stock);
         Assert.Equal(new ContainerHints(12.875m, 1.25m, 1m, 1.25m), tote.ContainerHints);
 
-        static (int, Appearance, AssembleStyle) Hints(Part p) => (p.Step, p.Appearance, p.Assemble);
+        static (int?, Appearance, AssembleStyle) Hints(Part p) => (p.Step, p.Appearance, p.Assemble);
     }
 
     [Fact]
@@ -590,6 +600,13 @@ public class ToteWallGeneratorTests
         Assert.DoesNotContain(result.Parts, p => p.PartNumber == "R-02");
         Assert.All(result.Parts.Where(p => p.Id.StartsWith("rail-", StringComparison.Ordinal)), r => Assert.Equal("S-01", r.PartNumber));
         Assert.Contains("S-01", result.Steps.Single(s => s.TitleKey == "fit-first-rails").PartNumbers);
+
+        // CR27_AC2: one note for the shared cut must explain both jobs.
+        var shared = result.Parts.First(p => p.PartNumber == "S-01").Letter!;
+        var note = Assert.Single(result.Assembly, n => n.Letters.Contains(shared));
+        Assert.Contains("stringer", note.Text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("rail", note.Text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(result.Parts.First(p => p.PartNumber == "S-02").Letter!, note.Letters);
     }
 
     // ---- through the engine -----------------------------------------------------------------------

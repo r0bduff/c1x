@@ -39,18 +39,19 @@ test('ST04_AC3 a step ticked on the build page counts as finished in the player'
 
 test('ST04_AC5 garage mode makes the pages dark, survives a reload, and print drops it', async ({ page }, info) => {
   await page.goto('/tote-wall/build');
-  const theme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  const root = page.locator('html');
   await page.getByRole('button', { name: 'Garage mode' }).click();
-  expect(await theme()).toBe('dark');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
   await page.reload();
-  await expect.poll(theme).toBe('dark'); // the app sets it as it starts, a moment after the page has loaded
+  await expect(page.getByRole('button', { name: 'Garage mode' })).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+  await expect(root).toHaveAttribute('data-theme', 'dark', { timeout: 15_000 });
   await page.screenshot({ path: `test-results/shots/${info.project.name}-progress-garage-build.png` });
   await page.goto('/tote-wall/build/steps');
   await expect(page.locator('.player')).toBeVisible();
-  expect(await theme()).toBe('dark');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('button', { name: 'Garage mode' })).toHaveAttribute('aria-pressed', 'true');
   await page.screenshot({ path: `test-results/shots/${info.project.name}-progress-garage-player.png` });
   await page.emulateMedia({ media: 'print' });
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
-  expect(await theme()).toBeNull();
+  await expect(page.locator('html[data-theme]')).toHaveCount(0);
 });

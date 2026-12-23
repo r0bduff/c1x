@@ -1,0 +1,342 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Plans.Api.Payments;
+using Plans.Api.Tests.Infrastructure;
+using Plans.Core.Engine;
+using Plans.Core.Reference;
+using Plans.Core.Tests.Engine;
+using Plans.Data.Accounts;
+using Plans.Data.Tests.Infrastructure;
+
+namespace Plans.Data.Tests;
+
+/// <summary>
+/// EP-Paid-Plans/ST-02 with the real database: the webhook's purchase, the claim and refunds, against a Stripe
+/// double. What needs no database is in Plans.Api.Tests' CheckoutApiTests.
+/// </summary>
+[Collection(PostgresCollection.Name)]
+public sealed class CheckoutTests(PostgresFixture postgres)
+{
+    private const string Buyer = "buyer@example.test";
+    private const string Session = FakeStripe.SessionId;
+    private const string Checkout = "/api/v1/plans/test-shelf/checkout";
+
+    [DockerFact]
+    public async Task ST02_AC4_ThePaidEventTwiceMakesOnePurchaseAndOneEmail()
+    {
+        using var smtp = new TestSmtpServer();
+        await using var app = await Start(smtp);
+        using var client = app.CreateClient();
+
+        await Deliver(client, PaidEvent(paymentStatus: "unpaid"));
+        await Deliver(client, """{"type":"customer.created","data":{"object":{}}}""");
+        var responses = await Task.WhenAll(Send(client, PaidEvent()), Send(client, PaidEvent()));
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        await Deliver(client, PaidEvent());
+
+        var message = TestSmtpServer.ReadPart(await smtp.ReceiveAsync(), "plain");
+        await using var db = app.Db();
+        var purchase = Assert.Single(await db.Purchases.ToListAsync());
+        Assert.Matches("^C1X-[0-9A-HJKMNP-TV-Z]{6}$", purchase.OrderNumber);
+        Assert.Equal(("test-shelf", 750, "usd", Session, "Buyer@Example.test"),
+            (purchase.PlanId, purchase.AmountCents, purchase.Currency, purchase.StripeSessionId, purchase.Email));
+        Assert.Equal(Buyer, (await db.People.SingleAsync()).Email);
+        Assert.Single(await db.Links.ToListAsync());
+        Assert.Contains(purchase.OrderNumber, message);
+        Assert.Contains(FakeStripe.SiteUrl + "/unlock/", message);
+        await Task.Delay(200);
+        Assert.False(smtp.HasConnection);
+    }
+
+    [DockerFact]
+    public async Task ST02_AC5_ClaimingWithinADayGivesAFreshBrowserThePlan()
+    {
+        var clock = new TestClock();
+        await using var app = await Start(clock: clock);
+        using var client = app.CreateClient();
+
+        // Back before the webhook: Stripe knows the session, the server doesn't yet.
+        app.Stripe.Session = SessionJson("unpaid", "open", clock.GetUtcNow());
+        using (var early = await Claim(client, Session))
+            Assert.Equal(HttpStatusCode.Accepted, early.StatusCode);
+        using (var unknown = await Claim(client, "cs_test_unknown"))
+            Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        using (var junk = await Claim(client, "../v1/charges"))
+            Assert.Equal(HttpStatusCode.NotFound, junk.StatusCode);
+
+        await Deliver(client, PaidEvent(), clock.GetUtcNow());
+        clock.Advance(TimeSpan.FromHours(23));
+        using var claimed = await Claim(client, Session);
+        Assert.Equal(HttpStatusCode.OK, claimed.StatusCode);
+        var body = await claimed.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("test-shelf", body.GetProperty("planId").GetString());
+        Assert.StartsWith("C1X-", body.GetProperty("orderNumber").GetString());
+        var key = body.GetProperty("deviceKey").GetString()!;
+        Assert.True(await app.Owns(key));
+
+        // The same browser claiming again keeps its key, and can't buy the plan twice (AC7).
+        client.DefaultRequestHeaders.Add(Devices.Header, key);
+        using (var again = await Claim(client, Session))
+            Assert.False((await again.Content.ReadFromJsonAsync<JsonElement>()).TryGetProperty("deviceKey", out _));
+        using (var owned = await client.PostAsJsonAsync(Checkout, new { query = "" }))
+            Assert.Equal(HttpStatusCode.Conflict, owned.StatusCode);
+
+        client.DefaultRequestHeaders.Remove(Devices.Header);
+        clock.Advance(TimeSpan.FromHours(1));
+        using var late = await Claim(client, Session);
+        Assert.Equal(HttpStatusCode.NotFound, late.StatusCode);
+    }
+
+    [DockerFact]
+    public async Task ST02_Req4_ClaimOpensOnlyThePlanJustBought()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+        var people = app.Services.GetRequiredService<People>();
+        var purchases = app.Services.GetRequiredService<Purchases>();
+        var devices = app.Services.GetRequiredService<Devices>();
+
+        // Someone typed this buyer's email at checkout; the buyer already owns another plan under it.
+        var buyer = (await people.FindOrCreateAsync(Buyer))!;
+        await purchases.RecordAsync(buyer, "cs_test_earlier", "earlier-plan", Buyer, 750, "usd", new Uri(FakeStripe.SiteUrl));
+        await Deliver(client, PaidEvent());
+
+        using var first = await Claim(client, Session);
+        var key = (await first.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!;
+        Assert.Equal(["test-shelf"], await Plans(key));
+
+        // A browser confirmed for someone else stays theirs and gains only the plan bought, however often it claims.
+        var other = (await people.FindOrCreateAsync("other@example.test"))!;
+        await purchases.RecordAsync(other, "cs_test_other", "other-plan", other.Email, 750, "usd", new Uri(FakeStripe.SiteUrl));
+        var joined = await devices.IssueAsync(other.Id);
+        client.DefaultRequestHeaders.Add(Devices.Header, joined);
+        var claims = await Task.WhenAll(Claim(client, Session), Claim(client, Session));
+        Assert.All(claims, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        Assert.Equal(["other-plan", "test-shelf"], await Plans(joined));
+        Assert.Equal(other.Id, (await devices.ResolveAsync(joined))!.PersonId);
+
+        // A deleted buyer's orders open nothing, on a browser that only paid or anywhere else (PA-D21).
+        await people.DeleteAsync(buyer.Id);
+        Assert.Empty(await Plans(key));
+        Assert.Equal(["other-plan"], await Plans(joined));
+
+        async Task<string[]> Plans(string deviceKey) =>
+            [.. (await devices.PurchasesAsync(deviceKey)).Select(p => p.PlanId).Order()];
+    }
+
+    [DockerFact]
+    public async Task ST02_Req4_ABrowserThatOnlyPaidSavesItsBuildWithoutAnEmail()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+        await Deliver(client, PaidEvent());
+        using var claimed = await Claim(client, Session);
+        client.DefaultRequestHeaders.Add(Devices.Header,
+            (await claimed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!);
+
+        using var saved = await client.PostAsJsonAsync("/api/v1/builds", new { planId = "test-shelf", version = 1, query = "" });
+
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        await using var db = app.Db();
+        Assert.Equal((await db.People.SingleAsync()).Id, (await db.Builds.SingleAsync()).PersonId);
+        var me = await client.GetFromJsonAsync<JsonElement>("/api/v1/me");
+        Assert.Equal(1, me.GetProperty("builds").GetArrayLength());
+
+        // A second browser that only paid can't open the first one's build, so it isn't handed its id.
+        using var second = app.CreateClient();
+        using var claimedAgain = await Claim(second, Session);
+        second.DefaultRequestHeaders.Add(Devices.Header,
+            (await claimedAgain.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!);
+        using var refused = await second.PostAsJsonAsync("/api/v1/builds", new { planId = "test-shelf", version = 1, query = "" });
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Single(await db.Builds.AsNoTracking().ToListAsync());
+    }
+
+    [DockerFact]
+    public async Task ST02_Req3_ACheckoutAPromotionCodeMadeFreeStillGivesThePlan()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+
+        await Deliver(client, PaidEvent(paymentStatus: "no_payment_required", amount: 0));
+        using var claimed = await Claim(client, Session);
+        var key = (await claimed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!;
+
+        Assert.True(await app.Owns(key));
+        await using var db = app.Db();
+        Assert.Equal(0, (await db.Purchases.SingleAsync()).AmountCents);
+        Assert.Single(await db.Links.ToListAsync());
+    }
+
+    [DockerFact]
+    public async Task ST02_AC6_OnlyAFullRefundTakesThePlanAway()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+        app.Stripe.Session = SessionJson("paid", "complete", DateTimeOffset.UtcNow);
+
+        // Refunded before the paid event: Stripe is told to send it again.
+        using (var early = await Send(client, RefundEvent(whole: true)))
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, early.StatusCode);
+        await Deliver(client, PaidEvent());
+        using var claimed = await Claim(client, Session);
+        var key = (await claimed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!;
+
+        await Deliver(client, RefundEvent(whole: false));
+        Assert.True(await app.Owns(key));
+        await using (var db = app.Db())
+        {
+            Assert.Null((await db.Purchases.SingleAsync()).RefundedAt);
+            Assert.Null((await db.Links.SingleAsync()).RevokedAt);
+        }
+
+        // Stripe can't be reached to find the session: a failure, so it sends the refund again.
+        app.Stripe.Down = true;
+        using (var unreachable = await Send(client, RefundEvent(whole: true)))
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, unreachable.StatusCode);
+        app.Stripe.Down = false;
+
+        await Deliver(client, RefundEvent(whole: true));
+        Assert.False(await app.Owns(key));
+        await using var after = app.Db();
+        Assert.NotNull((await after.Purchases.SingleAsync()).RefundedAt);
+        Assert.NotNull((await after.Links.SingleAsync()).RevokedAt);
+        using var gone = await Claim(client, Session);
+        Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+    }
+
+    [DockerFact]
+    public async Task ST02_Req7_NoEmailKeyTokenOrSecretIsLogged()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+        app.Stripe.Session = SessionJson("paid", "complete", DateTimeOffset.UtcNow);
+        using (var checkout = await client.PostAsJsonAsync(Checkout, new { query = "" }))
+            checkout.EnsureSuccessStatusCode();
+        await Deliver(client, PaidEvent());
+        using var claimed = await Claim(client, Session);
+        var key = (await claimed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!;
+        await Deliver(client, RefundEvent(whole: true));
+        await using var db = app.Db();
+        var order = (await db.Purchases.SingleAsync()).OrderNumber;
+
+        Assert.Contains(app.Logs.Lines, line => line.Contains(order));
+        Assert.All(app.Logs.Lines, line =>
+        {
+            foreach (var secret in new[] { Buyer, key, FakeStripe.SecretKey, FakeStripe.WebhookSecret, Session, "/unlock/" })
+                Assert.DoesNotContain(secret, line, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    private static string PaidEvent(string paymentStatus = "paid", int amount = 750) =>
+        "{\"type\":\"checkout.session.completed\",\"data\":{\"object\":"
+        + SessionJson(paymentStatus, "complete", DateTimeOffset.UtcNow, amount) + "}}";
+
+    private static string SessionJson(string paymentStatus, string status, DateTimeOffset created, int amount = 750) =>
+        JsonSerializer.Serialize(new
+        {
+            id = Session, status, payment_status = paymentStatus, created = created.ToUnixTimeSeconds(),
+            amount_total = amount, currency = "usd", customer_details = new { email = "Buyer@Example.test" },
+            metadata = new { planId = "test-shelf" },
+        });
+
+    private static string RefundEvent(bool whole) =>
+        JsonSerializer.Serialize(new
+        {
+            type = "charge.refunded",
+            data = new { @object = new { refunded = whole, payment_intent = FakeStripe.PaymentIntent } },
+        });
+
+    private static Task<HttpResponseMessage> Send(HttpClient client, string body) =>
+        FakeStripe.Send(client, body, FakeStripe.Sign(body));
+
+    private static async Task Deliver(HttpClient client, string body, DateTimeOffset? at = null)
+    {
+        using var response = await FakeStripe.Send(client, body, FakeStripe.Sign(body, at));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    private static Task<HttpResponseMessage> Claim(HttpClient client, string sessionId) =>
+        client.PostAsJsonAsync("/api/v1/purchases/claim", new { sessionId });
+
+    private async Task<App> Start(TestSmtpServer? smtp = null, TestClock? clock = null) =>
+        new(await postgres.CreateEmptyDatabaseAsync(), smtp, clock);
+
+    /// <summary>The real app and database, with one paid test plan and Stripe's API replaced.</summary>
+    private sealed class App(string connectionString, TestSmtpServer? smtp, TestClock? clock) : WebApplicationFactory<Program>
+    {
+        public FakeStripe Stripe { get; } = new();
+
+        public LogLines Logs { get; } = new();
+
+        public PlansDbContext Db() => Services.GetRequiredService<IDbContextFactory<PlansDbContext>>().CreateDbContext();
+
+        public Task<bool> Owns(string key) => Services.GetRequiredService<Devices>().OwnsAsync(key, "test-shelf");
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Testing");
+            builder.UseSetting("ConnectionStrings:Plans", connectionString);
+            builder.UseSetting("Plans:Released", "test-shelf");
+            builder.UseSetting("SITE_URL", FakeStripe.SiteUrl);
+            builder.UseSetting("STRIPE_SECRET_KEY", FakeStripe.SecretKey);
+            builder.UseSetting("STRIPE_WEBHOOK_SECRET", FakeStripe.WebhookSecret);
+            builder.UseSetting("SMTP_HOST", smtp is null ? "" : "127.0.0.1");
+            if (smtp is not null)
+            {
+                builder.UseSetting("SMTP_PORT", smtp.Port.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                builder.UseSetting("MAIL_FROM", "Cut Once <sender@example.test>");
+                builder.UseSetting("SMTP_USER", "");
+                builder.UseSetting("SMTP_PASSWORD", "");
+            }
+
+            builder.ConfigureLogging(logging => logging.AddProvider(Logs).AddFilter<LogLines>(null, LogLevel.Trace));
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IReferenceDataProvider>();
+                services.AddSingleton<IReferenceDataProvider>(InMemoryReferenceDataProvider.Default());
+                services.RemoveAll<IPlanGenerator>();
+                services.RemoveAll<PlanIdentity>();
+                services.AddSingleton<IPlanGenerator>(
+                    new TestShelfPlan(paid: true, priceCents: 1500, build: PlanBuild.FirstBuild));
+                services.AddHttpClient<StripeApi>().ConfigurePrimaryHttpMessageHandler(() => Stripe);
+                if (clock is not null)
+                    services.AddSingleton<TimeProvider>(clock);
+            });
+        }
+    }
+
+    private sealed class LogLines : ILoggerProvider, ILogger
+    {
+        public ConcurrentQueue<string> Lines { get; } = new();
+
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Lines.Enqueue($"{formatter(state, exception)} {exception}");
+
+        public void Dispose()
+        {
+        }
+    }
+
+    private sealed class TestClock : TimeProvider
+    {
+        private DateTimeOffset now = DateTimeOffset.UtcNow;
+        public override DateTimeOffset GetUtcNow() => now;
+        public void Advance(TimeSpan elapsed) => now += elapsed;
+    }
+}

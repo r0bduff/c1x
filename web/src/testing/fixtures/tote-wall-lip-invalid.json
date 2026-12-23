@@ -4,6 +4,11 @@
     "version": 1
   },
   "outcome": "invalid",
+  "defaultView": {
+    "x": 0.6,
+    "y": 0.35,
+    "z": 1
+  },
   "inputs": {
     "bays": "2",
     "customDepth": "30",
@@ -70,7 +75,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       },
       "2x4-treated": {
         "id": "2x4-treated",
@@ -84,7 +90,8 @@
           144,
           192
         ],
-        "kind": "board"
+        "kind": "board",
+        "glazing": false
       }
     },
     "choices": {}
@@ -96,5 +103,7 @@
   "extent": null,
   "boardLayout": [],
   "buyList": [],
-  "shopping": null
+  "shopping": null,
+  "pivots": [],
+  "slides": []
 }

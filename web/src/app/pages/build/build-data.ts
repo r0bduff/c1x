@@ -1,11 +1,13 @@
 // What the build page draws, worked out from the configure response (EP-Builds-and-Guide/ST-01). Nothing here names a plan.
-import type { AssemblyStep, ConfigureResponse, Part } from '../../api/models';
+import type { AssemblyStep, ConfigureResponse, Extent, Part, Vec3 } from '../../api/models';
 import { CONTACTS } from '../fine-print/fine-print';
 import { commonName } from '../plan/plan-top';
 
 export interface CutRow {
   letter: string;
   name: string;
+  /** How to cut it when an end or edge is angled (the part's `cutNote`); empty otherwise. */
+  note: string;
   count: number;
   length: string;
   thickness: string;
@@ -40,7 +42,7 @@ const feet = (inches: number) => (inches % 12 === 0 ? `${inches / 12} ft` : `${i
 
 /** Where a part number's pieces are cut: its stock and board numbers, and how many come from each board. */
 function fromBoards(result: ConfigureResponse, partNumber: string): string {
-  for (const stock of result.boardLayout) {
+  for (const stock of result.boardLayout ?? []) {
     const boards: number[] = [];
     let per = 0;
     stock.boards.forEach((board, i) => {
@@ -70,6 +72,7 @@ export function cutRows(result: ConfigureResponse | null): CutRow[] {
     .map(([partNumber, parts]) => ({
       letter: parts[0].letter!,
       name: commonName(parts.map((p) => p.name)),
+      note: parts[0].cutNote ?? '',
       count: parts.length,
       length: parts[0].lengthText,
       thickness: parts[0].thicknessText,
@@ -79,21 +82,27 @@ export function cutRows(result: ConfigureResponse | null): CutRow[] {
     .sort((a, b) => a.letter.length - b.letter.length || a.letter.localeCompare(b.letter));
 }
 
-/** "Do you have everything?": the boards to buy, then the hardware. The shopping list's `use` words are the detail when it has them. */
+/**
+ * "Do you have everything?": the boards and sheets to buy, then the hardware. The shopping list's `use` words are the
+ * detail when it has them, and a sheet goes by its shopping name, which says its size ("3/4 plywood 4x8 ft sheet").
+ */
 export function buyRows(result: ConfigureResponse | null): BuyRow[] {
   if (!result) return [];
-  const use = new Map((result.shopping?.groups ?? []).flatMap((g) => g.lines.map((l) => [l.id, l.use ?? ''] as const)));
+  const lines = new Map((result.shopping?.groups ?? []).flatMap((g) => g.lines.map((l) => [l.id, l] as const)));
   return [
-    ...result.buyList.map((b) => ({
-      id: `board:${b.stock}:${b.length}`,
-      item: `${stockName(b.stock)} × ${feet(b.length)}`,
-      detail: use.get(b.stock) ?? '',
-      qty: `× ${b.count}`,
-    })),
+    ...result.buyList.map((b) => {
+      const line = lines.get(`${b.stock}@${b.length}`); // the server's id for a stock at a length
+      return {
+        id: `board:${b.stock}:${b.length}`,
+        item: (b.kind === 'sheet' && line?.item) || `${stockName(b.stock)} × ${feet(b.length)}`,
+        detail: line?.use ?? '',
+        qty: `× ${b.count}`,
+      };
+    }),
     ...result.hardware.map((h) => ({
       id: `hardware:${h.code}`,
       item: h.name,
-      detail: h.note ?? use.get(h.code) ?? '',
+      detail: h.note ?? lines.get(h.code)?.use ?? '',
       qty: `× ${h.quantity}${h.unit === 'ft' ? ' ft' : ''}`,
     })),
   ];
@@ -123,6 +132,7 @@ export interface StepCard {
   people: number;
   check: string | null;
   caution: string | null;
+  anchor: boolean;
   /** The parts it adds or works on, a row per part number. */
   uses: UseRow[];
   /** Where it sits: its phase, its place in it, and whether it opens the phase. */
@@ -134,6 +144,9 @@ export interface StepCard {
   first: boolean;
   /** What its still draws: the build so far, the step's own parts in the orange look. */
   still: Part[];
+  view: Vec3 | null;
+  /** The step's own parts, which the player draws instead of the build (CR-16); null draws the build. */
+  layout: { parts: Part[]; extent: Extent } | null;
 }
 
 export interface PhaseChip {
@@ -150,7 +163,7 @@ export interface StepGuide {
 /** The parts a step adds (their own `step`) and works on (`worksOn`), once each. */
 function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
   const works = new Set(step.worksOn ?? []);
-  return parts.filter((p) => p.step === step.number || works.has(p.id));
+  return parts.filter((p) => p.role !== 'context' && p.step != null && (p.step === step.number || works.has(p.id)));
 }
 
 /**
@@ -160,8 +173,23 @@ function stepParts(step: AssemblyStep, parts: Part[]): Part[] {
 function stillAt(step: AssemblyStep, parts: Part[]): Part[] {
   const mine = new Set(stepParts(step, parts).map((p) => p.id));
   return parts
-    .filter((p) => mine.has(p.id) || (p.step > 0 && p.step < step.number))
-    .map((p) => (mine.has(p.id) && p.appearance !== 'container' ? { ...p, appearance: 'reference-accent' as const } : p));
+    .filter((p) => mine.has(p.id) || p.role === 'context' || p.step == null || (p.step > 0 && p.step < step.number))
+    .map((p) => (mine.has(p.id) && p.appearance !== 'container' && p.appearance !== 'clear'
+      ? { ...p, appearance: 'reference-accent' as const } : p));
+}
+
+/**
+ * A step's own layout (CR-16) and the box around it. The response marks these parts context, which the viewer would
+ * ghost, so they are given back a solid role; their ids are marked so nothing morphs between them and the build.
+ * The box has no size words, so the viewer draws it with no dimension lines.
+ */
+function layoutAt(layout: Part[]): { parts: Part[]; extent: Extent } {
+  const parts = layout.map((p) => ({ ...p, id: `layout:${p.id}`, role: p.appearance === 'metal' ? ('reference' as const) : ('cut' as const) }));
+  const low = (k: 'x' | 'y' | 'z') => Math.min(...parts.map((p) => p.min[k]));
+  const high = (k: 'x' | 'y' | 'z') => Math.max(...parts.map((p) => p.min[k] + p.size[k]));
+  const min = { x: low('x'), y: low('y'), z: low('z') };
+  const size = { x: high('x') - min.x, y: high('y') - min.y, z: high('z') - min.z };
+  return { parts, extent: { min, size, widthText: '', heightText: '', depthText: '' } };
 }
 
 /**
@@ -190,9 +218,12 @@ export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[
       people: s.people ?? 1,
       check: s.check ?? null,
       caution: s.caution ?? null,
+      /** Fastens the build to the wall: badge and required tick (ST-10). */
+      anchor: !!s.anchor,
       // In letter order (A to Z, then AA), parts with no letter last.
+      // A group of parts (a hinge's two leaves) is one item, as the server counts it (CR-30).
       uses: [...groups.values()]
-        .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: g.length }))
+        .map((g) => ({ letter: g[0].letter ?? null, name: commonName(g.map((p) => p.name)), count: new Set(g.map((p) => p.group ?? p.id)).size }))
         .sort((a, b) => (a.letter ? 0 : 1) - (b.letter ? 0 : 1) || (a.letter?.length ?? 0) - (b.letter?.length ?? 0) || (a.letter ?? '').localeCompare(b.letter ?? '')),
       phaseId: phase.id,
       phaseLabel: phase.label,
@@ -201,6 +232,8 @@ export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[
       of: phase.count,
       first: place === 1,
       still: stillAt(s, parts),
+      layout: s.layout?.length ? layoutAt(s.layout) : null,
+      view: s.view ?? null,
     };
   });
   return { phases, steps: cards };

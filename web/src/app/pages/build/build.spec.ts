@@ -12,8 +12,12 @@ import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
 import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
 import invalidJson from '../../../testing/fixtures/tote-wall-lip-invalid.json';
+import { answerSavedBuild } from '../../../testing/saved-build';
 import { HealthService } from '../../core/health.service';
 import { BuildPage } from './build';
+import { cutDiagrams } from '../../drawing/cut-diagrams';
+import { inchText } from '../../length/length';
+import { buildLive } from '../plan/plan-top';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { buyRows, cutRows, progressKey, stepCards } from './build-data';
 
@@ -22,6 +26,24 @@ const threeByFour = threeByFourJson as unknown as ConfigureResponse;
 const invalid = invalidJson as unknown as ConfigureResponse;
 const detail = detailJson as unknown as PlanDetail;
 const plans = plansJson as unknown as PlanSummary[];
+
+it('CR30_AC8 a part with no step is in every step picture and in no step parts list', () => {
+  const lag = { ...build.parts[0], id: 'lag', partNumber: 'LAG', name: 'Lag head', role: 'hardware' as const, step: null };
+  const { steps } = stepCards({ ...build, parts: [...build.parts, lag] });
+
+  expect(steps.length).toBeGreaterThan(0);
+  expect(steps.every((s) => s.still.some((p) => p.id === 'lag'))).toBe(true);
+  expect(steps.some((s) => s.uses.some((u) => u.name === 'Lag head'))).toBe(false);
+});
+
+it('CR30_AC5 the parts of a group count once in a step', () => {
+  const number = stepCards(build).steps[0].number;
+  const leaf = (id: string, group: string) =>
+    ({ ...build.parts[0], id, partNumber: 'HINGE', name: 'Hinge', letter: null, role: 'hardware' as const, step: number, group });
+  const parts = [...build.parts, leaf('a1', 'a'), leaf('a2', 'a'), leaf('b1', 'b'), leaf('b2', 'b')];
+
+  expect(stepCards({ ...build, parts }).steps[0].uses.find((u) => u.name === 'Hinge')?.count).toBe(2);
+});
 
 describe('BuildPage', () => {
   const env = { drafts: false };
@@ -66,6 +88,8 @@ describe('BuildPage', () => {
     const call = http.expectOne('/api/v1/plans/tote-wall/configure');
     if (result === 'down') call.flush('down', { status: 502, statusText: 'Bad Gateway' });
     else call.flush(result);
+    harness.detectChanges();
+    if (result !== 'down') answerSavedBuild(http, result, detail);
     harness.detectChanges();
     return call.request.body;
   }
@@ -135,17 +159,98 @@ describe('BuildPage', () => {
     expect(rail.from).toMatch(/· 6 per board$/);
   });
 
-  it('ST01_AC4 production draws no cutting diagram; UAT draws the sample, labelled', async () => {
-    await open('/tote-wall/build');
-    expect(el.querySelector('#diagram')).toBeNull();
-    expect(clean(el)).not.toContain('Cutting diagram');
+  it('CR15_AC1 a row shows its part\'s cut note under the name', async () => {
+    const note = 'Miter both ends at 22 1/2°, parallel';
+    await open('/tote-wall/build', { ...build, parts: build.parts.map((p) => (p.letter === 'C' ? { ...p, cutNote: note } : p)) });
+    const row = [...el.querySelectorAll('.cut tbody tr')].find((r) => clean(r.querySelector('th')!) === 'C')!;
+    expect(clean(row.querySelector('.name .cut-note')!)).toBe(note);
   });
 
-  it('ST01_AC4 UAT draws the cutting diagram sample with its Sample tag', async () => {
-    env.drafts = true;
+  it('CR15_AC2 TW-GC-01 shows a note on the braces only, and the rest of the cut list is as before', () => {
+    const before = cutRows({ ...build, parts: build.parts.map((p) => ({ ...p, cutNote: undefined })) });
+    const rows = cutRows(build);
+    expect(rows.filter((r) => r.note).map((r) => r.letter)).toEqual(['E']);
+    expect(rows.map((r) => ({ ...r, note: '' }))).toEqual(before);
+  });
+
+  /** A sheet-only answer: one sheet cut twice, two parts on a strip with offcut beside and below them (AC2, AC7). */
+  const sheetsOnly = (): ConfigureResponse => {
+    const sheet = {
+      strips: [
+        {
+          width: 24,
+          parts: [
+            { partNumber: 'P-01', letter: 'A', width: 24, length: 40, turned: false },
+            { partNumber: 'P-02', letter: 'B', width: 11.25, length: 30, turned: false },
+          ],
+        },
+      ],
+    };
+    return { ...build, boardLayout: [], sheetLayout: [{ stock: 'plywood', width: 48, length: 96, sheetCount: 2, sheets: [sheet, sheet] }] };
+  };
+
+  it('ST11_AC1 every board in boardLayout is drawn with each cut\'s letter, length and offcut, identical ones once with × N', async () => {
+    await open('/tote-wall/build');
+    const drawn = [...el.querySelectorAll('#diagram .one')];
+    const boards = defaultJson.boardLayout.flatMap((s) => s.boards.map((b) => ({ s, b })));
+    const unique = new Set(boards.map(({ s, b }) => `${s.stock} ${JSON.stringify(b)}`));
+    expect(drawn.length).toBe(unique.size);
+    const counts = drawn.map((d) => Number(clean(d.querySelector('.head')!).match(/× (\d+)$/)![1]));
+    expect(counts.reduce((a, n) => a + n, 0)).toBe(boards.length);
+    const words = clean(el.querySelector('#diagram')!);
+    for (const { b } of boards) {
+      for (const p of b.pieces) {
+        expect(words).toContain(p.letter!);
+        expect(words).toContain(build.parts.find((x) => x.partNumber === p.partNumber)!.lengthText);
+      }
+      if (b.leftover > 0) expect(words).toContain(inchText(b.leftover));
+    }
+  });
+
+  it('ST11_AC6 a ripped piece is one piece split into lettered strips, the length once', () => {
+    const rails = cutDiagrams(build).find((d) => d.head.startsWith('B '))!;
+    const pieces = defaultJson.boardLayout.flatMap((s) => s.boards).find((b) => b.pieces[0].letter === 'B')!.pieces;
+    expect(rails.boxes.length).toBe(pieces.reduce((n, p) => n + p.parts, 0));
+    const [top, bottom] = rails.boxes;
+    expect(top.x).toBe(bottom.x);
+    expect(top.w).toBe(bottom.w);
+    expect(bottom.y).toBeGreaterThan(top.y + top.h); // the kerf
+    expect(rails.labels.filter((l) => l.text === 'B').length).toBe(rails.boxes.length);
+    expect(rails.labels.filter((l) => l.text === '30"').length).toBe(pieces.length);
+  });
+
+  it('ST11_AC2 each sheet is drawn with its strips, cuts and offcuts', async () => {
+    await open('/tote-wall/build', sheetsOnly());
+    const sheets = el.querySelectorAll('#diagram .one');
+    expect(sheets.length).toBe(1);
+    expect(clean(sheets[0].querySelector('.head')!)).toMatch(/× 2$/);
+    const words = clean(sheets[0]);
+    expect(words).toContain('A · 40" × 24"');
+    expect(words).toContain('B · 30" × 11 1/4"');
+    // Left over as the engine counts it: kerfs between pieces only (ST-01).
+    expect(words).toContain('25 7/8" × 24"'); // the end of the strip
+    expect(words).toContain('96" × 24"'); // beside it
+  });
+
+  it('ST11_AC4 with no sheetLayout the boards still draw and no sheet drawing shows', () => {
+    const boards = cutDiagrams({ ...build, sheetLayout: undefined });
+    expect(boards.length).toBeGreaterThan(0);
+    expect(boards).toEqual(cutDiagrams({ ...build, sheetLayout: [] }));
+    expect(cutDiagrams({ ...build, boardLayout: [], sheetLayout: undefined })).toEqual([]);
+  });
+
+  it('ST11_AC5 production draws the diagram, with no Sample tag', async () => {
     await open('/tote-wall/build');
     expect(el.querySelector('#diagram svg')).not.toBeNull();
-    expect(el.querySelector('.draft [role="note"]')).not.toBeNull();
+    expect(el.querySelector('.draft:has(#diagram)')).toBeNull();
+  });
+
+  it('ST11_AC7 sheets alone make the build page live; neither layout does not', async () => {
+    expect(buildLive(sheetsOnly())).toBe(true);
+    expect(buildLive(withoutLayout())).toBe(false);
+    await open('/tote-wall/build', sheetsOnly());
+    expect(el.querySelector('app-not-found')).toBeNull();
+    expect(el.querySelector('#diagram svg')).not.toBeNull();
   });
 
   it('ST01_AC5 ticks are kept on the device: three ticked, reload, three still ticked and the count reads 3', async () => {
@@ -201,15 +306,45 @@ describe('BuildPage', () => {
     expect(clean(el)).toContain('← Edit plan');
   });
 
-  it('ST01 the tools list is a draft: nothing in production, the sample on UAT', async () => {
+  it.each(['me', 'plan'])('ST10_AC1 a failed %s call says the build did not load, and asks for no email', async (failing) => {
+    const down = { status: 503, statusText: 'Unavailable' };
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tote-wall/build?bays=3');
+    el = harness.routeNativeElement!;
+    http.expectOne('/api/v1/plans').flush(plans);
+    const plan = http.expectOne('/api/v1/plans/tote-wall');
+    if (failing === 'plan') plan.flush('down', down);
+    else plan.flush(detail);
+    http.expectOne('/api/v1/plans/tote-wall/configure').flush(threeByFour);
+    harness.detectChanges();
+    if (failing === 'me') http.expectOne('/api/v1/me').flush('down', down);
+    harness.detectChanges();
+    expect(clean(el)).toContain("This build didn't load. Reload the page to try again.");
+    expect(el.querySelector('.model')).toBeNull();
+  });
+
+  it('CR27_AC1 the plan tools appear in production without a Sample tag', async () => {
     await open('/tote-wall/build');
-    expect(el.querySelector('.tools')).toBeNull();
+    const tools = el.querySelector('.tools')!;
+    expect(clean(tools)).toContain('Saw for crosscuts');
+    expect(tools.parentElement?.querySelector('[role="note"]')).toBeNull();
   });
 
   it('ST01 the buy list is the boards then the hardware, each with a quantity', () => {
     const rows = buyRows(build);
     expect(rows.map((r) => r.qty)).toEqual([...build.buyList.map((b) => `× ${b.count}`), ...build.hardware.map((h) => `× ${h.quantity}`)]);
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
+    expect(rows[0]).toMatchObject({ item: '2x4 × 8 ft', detail: 'Uprights, rails and braces' });
+  });
+
+  it('ST01 a sheet to buy goes by its shopping name, not as a board', () => {
+    const line = { ...build.shopping!.groups[0].lines[0], id: 'plywood-3-4@96', item: '3/4 plywood 4x8 ft sheet', use: 'Panels' };
+    const rows = buyRows({
+      ...build,
+      buyList: [{ stock: 'plywood-3-4', kind: 'sheet', width: 48, length: 96, count: 2 }],
+      shopping: { ...build.shopping!, groups: [{ ...build.shopping!.groups[0], lines: [line] }] },
+    });
+    expect(rows[0]).toMatchObject({ item: '3/4 plywood 4x8 ft sheet', detail: 'Panels', qty: '× 2' });
   });
 
   // ---- ST-02: steps, finish line and printing ----
@@ -325,19 +460,21 @@ describe('BuildPage', () => {
     expect(text(el.querySelector('.print-only'))).toBe(window.location.href);
   });
 
-  it('ST02_AC6 the finish line draws the coffee card as Home and About builds it', async () => {
+  it('CR11_AC1 the finish line has no coffee card', async () => {
     await open('/tote-wall/build');
-    const card = el.querySelector('#finish app-coffee-card')!;
-    expect(text(card.querySelector('h2'))).toBe('Fueled by coffee.');
-    expect(text(card)).toContain('The tip jar opens soon.'); // no tip link yet
+    expect(el.querySelector('#coffee, app-coffee-card')).toBeNull();
     expect(el.querySelector('.next')).toBeNull(); // only a free plan is live: no "Your next build"
   });
 
   it('ST02 "Your next build" lists up to two live paid plans as the list sends them', async () => {
-    const paid = (id: string, price: number): PlanSummary => ({ ...plans[0], id, name: `Plan ${id}`, access: 'paid', price, summary: `About ${id}` });
-    await open('/tote-wall/build', build, [...plans, paid('a', 10), paid('b', 15), paid('c', 20), { ...paid('d', 5), status: 'coming' }]);
-    expect([...el.querySelectorAll('.next li')].map((li) => text(li))).toEqual(['Plan a, $10. About a', 'Plan b, $15. About b']);
-    expect(text(el.querySelector('.next a'))).toBe('See the plans');
+    const paid = (id: string, priceCents: number): PlanSummary => ({ ...plans[0], id, name: `Plan ${id}`, access: 'paid', priceCents, priceNowCents: priceCents, summary: `About ${id}` });
+    await open('/tote-wall/build', build, [...plans, paid('a', 1000), paid('b', 1500), paid('c', 2000), { ...paid('d', 500), status: 'coming' }]);
+    await harness.fixture.whenStable();
+    for (const id of ['a', 'b']) http.expectOne(`/api/v1/plans/${id}/configure`).flush(build);
+    const cards = [...el.querySelectorAll('.next app-plan-card')];
+    expect(cards.map((card) => text(card.querySelector('h4')))).toEqual(['Plan a', 'Plan b']);
+    expect(cards.map((card) => text(card.querySelector('.look')))).toEqual(['Unlock · $10.00 →', 'Unlock · $15.00 →']);
+    expect(text(el.querySelector('.next > a'))).toBe('See the plans');
   });
 
   it('ST02_AC7 with reduced motion every step still is a still: drawn once, never played', async () => {
@@ -373,11 +510,10 @@ describe('BuildPage', () => {
     expect(el.querySelector('#finish .draft [role="note"]')).not.toBeNull();
   });
 
-  it('ST02 production draws no finish caption or lead (drafts until CR-27) but keeps the still and the coffee card', async () => {
+  it('ST02 production draws no finish caption or lead (drafts until CR-27) but keeps the still', async () => {
     await open('/tote-wall/build');
     expect(el.querySelector('.finish-lead')).toBeNull();
     expect(el.querySelector('.finish-still')).not.toBeNull();
-    expect(el.querySelector('#finish app-coffee-card')).not.toBeNull();
   });
 
   it('ST02_AC9 "Built it? Send a photo" is a mailto to the support address with the plan name in the subject and the page address in the body', async () => {
@@ -387,6 +523,46 @@ describe('BuildPage', () => {
     const mail = decoded(link.getAttribute('href')!);
     expect(mail.subject).toBe(`${plans[0].name}, my build`);
     expect(mail.body).toContain(window.location.href);
+  });
+
+  const wallHung = { ...detail, wallHung: true, wallHungNotice: 'The notice, as the server sends it.' } as PlanDetail;
+  const anchored = { ...build, steps: build.steps.map((s) => ({ ...s, anchor: s.number === 7 })) };
+
+  async function openWallHung() {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/tote-wall/build');
+    el = harness.routeNativeElement!;
+    http.expectOne('/api/v1/plans').flush(plans);
+    http.expectOne('/api/v1/plans/tote-wall').flush(wallHung);
+    http.expectOne('/api/v1/plans/tote-wall/configure').flush(anchored);
+    harness.detectChanges();
+    answerSavedBuild(http, anchored, wallHung);
+    harness.detectChanges();
+  }
+
+  it('ST10_AC1 an anchoring step card shows "Into the studs" and its one tick box, which marks the step finished', async () => {
+    await openWallHung();
+    const card = el.querySelector('#step-7')!;
+    expect(clean(card.querySelector('.anchor-badge')!)).toBe('Into the studs');
+    const boxes = card.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    expect(boxes.length).toBe(1);
+    expect(clean(boxes[0].closest('label')!)).toBe("I checked it's in the studs");
+    expect(boxes[0].closest('.noprint')).toBeNull(); // printed, as an empty box
+    boxes[0].click();
+    expect(JSON.parse(localStorage.getItem(progressKey(anchored, {}))!).done).toEqual([7]);
+    expect(el.querySelectorAll('.anchor-badge').length).toBe(1);
+  });
+
+  it('ST10_AC4 the build page shows the notice word for word above the steps', async () => {
+    await openWallHung();
+    const notice = el.querySelector('.wall-notice')!;
+    expect(clean(notice)).toBe(wallHung.wallHungNotice);
+    expect(notice.compareDocumentPosition(el.querySelector('#steps')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('ST10_AC5 the tote wall shows no badge, studs tick or notice', async () => {
+    await open('/tote-wall/build');
+    expect(el.querySelector('.anchor-badge, .anchor-tick, .wall-notice')).toBeNull();
   });
 
   it('ST02 "Walk through it in 3D" goes to the step player with the same query', async () => {

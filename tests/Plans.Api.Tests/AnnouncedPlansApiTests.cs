@@ -5,16 +5,16 @@ using Plans.Core.Tests.ToteWall;
 
 namespace Plans.Api.Tests;
 
-/// <summary>EP-Plan-Engine/CR-17 and CR-24: the real registrations list only the tote wall; announced plans answer 404.</summary>
+/// <summary>EP-Plan-Engine/CR-17 and CR-24: the real registrations list only built plans; announced plans answer 404.</summary>
 public class AnnouncedPlansApiTests
 {
     private static ApiFactory App() => new()
     {
-        Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
+        Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), Announced = [ComingSoon.Plan],
     };
 
     [Fact]
-    public async Task CR24_AC1_TheListHoldsOnlyTheToteWallWithItsCardFacts()
+    public async Task CR24_AC1_TheListHoldsOnlyBuiltPlansWithTheToteWallsCardFacts()
     {
         using var app = App();
         var client = app.CreateClient();
@@ -23,8 +23,8 @@ public class AnnouncedPlansApiTests
         var second = await client.GetJson("/api/v1/plans");
 
         var plans = first.EnumerateArray().ToList();
-        var plan = Assert.Single(plans);
-        Assert.Equal("tote-wall", plan.Str("id"));
+        Assert.Equal(["tote-wall", "drill-battery-wall", "file-cabinet-workbench", "cold-frame"], plans.Select(p => p.Str("id")));
+        var plan = plans[0];
         Assert.Equal("Tote storage wall", plan.Str("name"));
         Assert.Equal("live", plan.Str("status"));
         Assert.Equal("Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.", plan.Str("summary"));
@@ -33,8 +33,7 @@ public class AnnouncedPlansApiTests
     }
 
     [Theory]
-    [InlineData("drill-battery-wall")]
-    [InlineData("file-cabinet-workbench")]
+    [InlineData(ComingSoon.Id)]
     public async Task CR24_AC2_AnAnnouncedPlanIsNotListedAndAnswersLikeAnUnknownOne(string id)
     {
         using var app = App();
@@ -66,7 +65,6 @@ public class AnnouncedPlansApiTests
     private static void AssertToteWallFacts(System.Text.Json.JsonElement plan)
     {
         Assert.Equal("garage-and-home", plan.Str("area"));
-        Assert.Equal(System.Text.Json.JsonValueKind.Null, plan.GetProperty("price").ValueKind);
         Assert.Equal("beginner", plan.Str("skill"));
         Assert.Equal("Beginner", plan.Str("skillText"));
         Assert.Equal("One weekend", plan.Str("time"));

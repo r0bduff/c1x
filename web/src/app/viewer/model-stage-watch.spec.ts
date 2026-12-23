@@ -158,6 +158,19 @@ describe('Watch it build plays the steps in order (CR-16)', () => {
     expect(model.children.every((h) => h.visible && h.scale.distanceTo(new THREE.Vector3(1, 1, 1)) < EPS)).toBe(true);
   });
 
+  it('CR16_AC3 skipping while the build was still arriving leaves every part in place on the next frame', () => {
+    const stage = new ModelStage(new THREE.Group(), createLook(), false);
+    stage.setParts(wall.parts, wall.extent, 0);
+    let t = run(stage, 0, 0.3);
+    stage.watch(wall.steps, t);
+    t = run(stage, t, 0.3);
+
+    stage.finish(t);
+    run(stage, t, 0.01);
+
+    expect(wall.parts.every((p) => inPlace(stage, p))).toBe(true);
+  });
+
   it('CR16_AC7 with reduced motion nothing plays and no part moves', () => {
     const { stage, now } = setup(wall, true);
 
@@ -193,12 +206,12 @@ describe('Watch it build keeps to the design timings and frames the pile (CR-16)
 
   it('CR16_AC1 the camera takes in the pile as well as the build', () => {
     const { stage, now } = setup();
-    const before = stage.framing!.radius;
+    const before = stage.framing!.hold.max.z;
 
     stage.watch(wall.steps, now);
     run(stage, now, 1.5);
 
-    expect(stage.framing!.radius).toBeGreaterThan(before);
+    expect(stage.framing!.hold.max.z).toBeGreaterThan(before);
     expect(stage.framing!.max.z).toBeGreaterThan(frameOf(wall.extent!).max.z);
   });
 });
@@ -234,12 +247,23 @@ describe('Watch it build uses no plan knowledge (CR-16)', () => {
     expect(parts.every((p) => inPlace(stage, p))).toBe(true);
   });
 
+  it('CR30_AC8 a part with no step is in place from the start of play and never joins the pile', () => {
+    const hinge: Part = { ...wall.parts[0], id: 'hinge', role: 'hardware', step: null };
+    const { stage, now } = setup({ parts: [...wall.parts, hinge], extent: wall.extent });
+
+    expect(stage.watch(wall.steps, now)).toBe(true);
+    run(stage, now, 0.45);
+
+    expect(inPlace(stage, hinge)).toBe(true);
+    expect(watchSteps(wall.steps, [hinge]).every((s) => s.added.length === 0)).toBe(true);
+  });
+
   it('CR16_AC8 cut parts wait flat on the floor, turned ones too, whichever axis they are turned about', () => {
     const { stage, now } = setup({ parts, extent });
     stage.watch(steps, now);
     run(stage, now, 0.45); // pile formed; the first step is only starting
 
-    for (const p of parts.filter((q) => q.role === 'cut' && q.step > 1)) {
+    for (const p of parts.filter((q) => q.role === 'cut' && q.step! > 1)) {
       const h = stage.holderOf(p.id)!;
       h.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(h, true);

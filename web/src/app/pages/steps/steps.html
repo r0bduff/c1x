@@ -31,9 +31,12 @@
         <div class="model">
           <app-parts-viewer
             mode="drag"
+            [zoomHidden]="resume() !== null"
             [parts]="parts()"
-            [extent]="r.extent"
-            [label]="finished() ? 'Your finished build in 3D.' : 'The build at ' + label().toLowerCase() + ' in 3D: built so far in wood, new parts in orange.'"
+            [direction]="step()?.view ?? r.defaultView"
+            [cameraStep]="at()"
+            [extent]="layout()?.extent ?? r.extent"
+            [label]="finished() ? 'Your finished build in 3D.' : layout() ? label() + ': its own pieces in 3D.' : 'The build at ' + label().toLowerCase() + ' in 3D: built so far in wood, new parts in orange.'"
           />
           <button
             type="button"
@@ -78,6 +81,9 @@
           <div class="head">
             <h1 id="player-h" class="title">{{ s.title }}</h1>
             <span class="pill">{{ s.phaseLabel }}</span>
+            @if (s.anchor) {
+              <span class="anchor-badge">Into the studs</span>
+            }
             @if (s.people >= 2) {
               <span class="pill people">
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3" /><circle cx="17" cy="8" r="2.5" /><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 1.5 4 5" /></svg>
@@ -96,6 +102,14 @@
           @if (s.check) {
             <p class="note check"><strong>Check:</strong> {{ s.check }}</p>
           }
+          @if (s.anchor) {
+            <label class="anchor-tick">
+              <input #studs type="checkbox" [checked]="ticked()" (change)="finish(s.number, studs.checked)" />I checked it's in the studs
+            </label>
+            @if (detail()?.wallHung) {
+              <p class="wall-notice">{{ detail()?.wallHungNotice }}</p>
+            }
+          }
           @if (s.caution) {
             <p class="note caution"><strong>Caution:</strong> {{ s.caution }}</p>
           }
@@ -107,14 +121,13 @@
               <ul>
                 @for (p of nextBuilds(); track p.id) {
                   <li>
-                    <strong>{{ p.name }}</strong>, ${{ p.price }}. {{ p.summary }}
+                    <span><strong>{{ p.name }}</strong>{{ p.priceNowCents == null ? '' : ', ' + formatMoney(p.priceNowCents) }}. {{ p.summary }}</span>
                     <a class="btn btn-outline" [routerLink]="['/', p.id]">See the plan</a>
                   </li>
                 }
               </ul>
             </section>
           }
-          <app-coffee-card />
         }
         <p class="stamp"><span>Built for:</span> {{ stamp() }}</p>
       </section>
@@ -127,9 +140,12 @@
       @if (finished()) {
         <a class="btn btn-orange" [routerLink]="['/', planId(), 'build']" [queryParams]="query()">Back to the build guide</a>
       } @else {
-        <button type="button" class="btn btn-orange" (click)="next()">
+        <button type="button" class="btn btn-orange" [attr.aria-disabled]="gated()" [attr.aria-describedby]="gated() ? 'gate-reason' : null" (click)="next()">
           {{ at() === steps().length - 1 ? 'Finish' : 'Next' }}<span aria-hidden="true">→</span>
         </button>
+        @if (gated()) {
+          <span id="gate-reason" class="sr">Tick "I checked it's in the studs" to go on.</span>
+        }
       }
     </nav>
   </main>

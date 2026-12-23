@@ -6,8 +6,7 @@ effort: high
 ---
 
 **Human output.** Read `docs/story-stick/plain-language.md` and `docs/story-stick/rules.md` once per run.
-C1X's own rules: `docs/requirements/releases/README.md` ("Branch flow" steps 5–7). Release recap
-adapted from DevStride (MIT).
+C1X's own rules: `docs/requirements/releases/README.md` ("Branch flow" steps 5–7).
 
 Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after Robert merged it.
 
@@ -23,6 +22,12 @@ Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after R
      ask Robert whether to move them to the next release (`board.sh set <n> Release <next>`; they
      aren't in the branch, so nothing to undo).
    - Anything left → `NOT READY`, each with its column, and stop.
+   **The one big check** (RP-D26), as soon as every card is In UAT and before Robert starts testing:
+   - Open step 8's release PR now, as a **draft**. A PR into `main` runs every browser test on GitHub. Its
+     `release-gate` check stays red until step 7; that is expected.
+   - On Robert's PC, with the loop paused: `cd web && npm run e2e`, once. It draws on the graphics card and holds the
+     3-second limits.
+   - A failure is a `defect` card in this release. Its own PR runs only the tests it affects.
 3. **No requirements left over.** `git fetch --prune origin`. `NOT READY` if: an open PR into the
    release branch from `req/` or `qa/`; a remote `req/*` branch with commits not in the release; or
    uncommitted changes under `docs/requirements` or `docs/adr`. List each with what to do
@@ -53,7 +58,8 @@ Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after R
    - The releases README table row: status Approved.
    Show the notes with the diff in step 6's message if you can; otherwise show them now and ask once.
    Merge after Robert's yes (`--merge --delete-branch`). Both files are docs, so UAT doesn't redeploy.
-8. **Open the release PR** `release/<version>` → `main`, title `Release <version>`:
+8. **Finish the release PR** `release/<version>` → `main` (step 2's draft: fill it in and mark it ready), title
+   `Release <version>`:
    ```markdown
    Ships <version> (approved in UAT as <version>-rc.<n>).
 

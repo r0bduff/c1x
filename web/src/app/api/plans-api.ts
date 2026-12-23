@@ -1,6 +1,7 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
+import type { SupportReply, SupportRequest } from './models';
 import type { paths } from './schema';
 
 /** The 200 body the API description gives for a path and method. */
@@ -22,6 +23,56 @@ export class PlansApi {
   /** The latest version of every plan. */
   list(): Observable<OkBody<'/api/v1/plans', 'get'>> {
     return this.http.get<OkBody<'/api/v1/plans', 'get'>>('/api/v1/plans');
+  }
+
+  checkout(id: string, query: string): Observable<OkBody<'/api/v1/plans/{id}/checkout', 'post'>> {
+    const url = planUrl(id);
+    return url
+      ? this.http.post<OkBody<'/api/v1/plans/{id}/checkout', 'post'>>(`${url}/checkout`, { query })
+      : notAPlan(id);
+  }
+
+  claim(sessionId: string): Observable<HttpResponse<OkBody<'/api/v1/purchases/claim', 'post'>>> {
+    return this.http.post<OkBody<'/api/v1/purchases/claim', 'post'>>(
+      '/api/v1/purchases/claim', { sessionId }, { observe: 'response' },
+    );
+  }
+
+  me(): Observable<OkBody<'/api/v1/me', 'get'>> {
+    return this.http.get<OkBody<'/api/v1/me', 'get'>>('/api/v1/me');
+  }
+
+  saveBuild(request: paths['/api/v1/builds']['post']['requestBody']['content']['application/json']) {
+    return this.http.post<OkBody<'/api/v1/builds', 'post'>>('/api/v1/builds', request);
+  }
+
+  saveProgress(id: string, progress: paths['/api/v1/builds/{id}/progress']['put']['requestBody']['content']['application/json']) {
+    return this.http.put<void>(`/api/v1/builds/${encodeURIComponent(id)}/progress`, progress);
+  }
+
+  checkUnlock(token: string): Observable<OkBody<'/api/v1/unlock/check', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/unlock/check', 'post'>>('/api/v1/unlock/check', { token });
+  }
+
+  confirmUnlock(token: string, email: string): Observable<OkBody<'/api/v1/unlock/confirm', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/unlock/confirm', 'post'>>('/api/v1/unlock/confirm', { token, email });
+  }
+
+  plansBack(email: string): Observable<string> {
+    return this.http.post('/api/v1/plans-back', { email }, { responseType: 'text' });
+  }
+
+  supportConfig(): Observable<OkBody<'/api/v1/support/config', 'get'>> {
+    return this.http.get<OkBody<'/api/v1/support/config', 'get'>>('/api/v1/support/config');
+  }
+
+  sendSupport(request: SupportRequest): Observable<SupportReply> {
+    return this.http.post<SupportReply>('/api/v1/support', request);
+  }
+
+  /** A library tool's model: the file a `tool` part names (EP-Plan-Engine CR-38). */
+  tool(id: string): Observable<OkBody<'/api/v1/tools/{id}', 'get'>> {
+    return this.http.get<OkBody<'/api/v1/tools/{id}', 'get'>>(`/api/v1/tools/${encodeURIComponent(id)}`);
   }
 
   /** One plan: its identity, inputs, catalog options and showcase builds. */

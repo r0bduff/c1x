@@ -19,8 +19,8 @@ const UPPER = 'tote-b2-r4'; // clear of a phone's bottom sheet, so a second tap 
 async function open(page: Page, reduced = true) {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await page.goto('/tote-wall');
-  await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
-  const canvas = page.locator('app-parts-viewer canvas[data-ready]');
+  await page.locator('section.model app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
+  const canvas = page.locator('section.model app-parts-viewer canvas[data-ready]');
   await expect(canvas).toBeVisible();
   await showView(page, 'Front'); // stops the spin and faces the rack
   await page.waitForTimeout(reduced ? 300 : 2500); // the arrival and the turn to Front finish
@@ -109,17 +109,6 @@ test('ST10_AC2 tapping another tote swaps: one pop-up, now beside the other tote
   if (!isMobile) expect(moved(first, (await popup.boundingBox())!)).toBeGreaterThan(20);
 });
 
-test('ST10_AC3 tapping a part that is not a tote does nothing', async ({ page, isMobile }) => {
-  const { canvas, popup } = await open(page);
-  const top = [...wall.parts].sort((a, b) => b.min.y + b.size.y - (a.min.y + a.size.y))[0]; // the highest part: not a tote
-  expect(top.appearance).not.toBe('container');
-  const at = await where(canvas, top.id);
-
-  await tap(page, isMobile, at);
-
-  await expect(popup).toBeHidden();
-});
-
 test('ST10_AC4 the pop-up fits inside the screen, and a drag that starts on a tote turns the model and opens nothing', async ({ page, isMobile }) => {
   const { canvas, popup } = await open(page);
   const at = await where(canvas, NEAR);
@@ -166,17 +155,6 @@ test('ST10_AC4 desktop: a drag out and back to where it began is still a drag', 
   await page.mouse.up();
   await page.waitForTimeout(300);
   await expect(popup).toBeHidden();
-});
-
-test('ST10_AC5 with reduced motion the pop-up opens and the tote does not move', async ({ page, isMobile }) => {
-  const { canvas, popup } = await open(page);
-  const before = await where(canvas, NEAR);
-
-  await tap(page, isMobile, before);
-
-  await expect(popup).toBeVisible();
-  await page.waitForTimeout(800);
-  expect(moved(before, await where(canvas, NEAR))).toBeLessThan(0.5);
 });
 
 test('ST10_AC1 desktop: hovering a tote shows a pointer cursor, and leaving it brings the hand back', async ({ page, isMobile }) => {

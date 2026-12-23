@@ -5,6 +5,163 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/v1/builds": {
+      "post": {
+        "tags": [
+          "Builds"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBuildRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBuildRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBuildRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveBuildDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/builds/{id}/progress": {
+      "put": {
+        "tags": [
+          "Builds"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildProgressDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildProgressDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildProgressDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -22,6 +179,263 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{id}/checkout": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchases/claim": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans-back": {
+      "post": {
+        "tags": [
+          "PlansBack"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlansBackRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlansBackRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlansBackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
           }
         }
       }
@@ -61,6 +475,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -97,6 +518,13 @@
             "name": "id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Device-Key",
+            "in": "header",
             "schema": {
               "type": "string"
             }
@@ -160,6 +588,252 @@
           }
         }
       }
+    },
+    "/api/v1/support/config": {
+      "get": {
+        "tags": [
+          "Support"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportConfigDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/support": {
+      "post": {
+        "tags": [
+          "Support"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportSubmissionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/{id}": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolFile"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unlock/confirm": {
+      "post": {
+        "tags": [
+          "Unlock"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockConfirmRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockConfirmRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockLockoutDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockConfirmDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unlock/check": {
+      "post": {
+        "tags": [
+          "Unlock"
+        ],
+        "parameters": [
+          {
+            "name": "X-Device-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockCheckRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockCheckRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockLockoutDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockCheckDto"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -171,7 +845,13 @@
           "sheet",
           "container",
           "reference-body",
-          "reference-accent"
+          "reference-accent",
+          "metal",
+          "wall",
+          "clear",
+          "mdf",
+          "laminate",
+          "bright-metal"
         ],
         "type": "string"
       },
@@ -182,6 +862,24 @@
           "slide-in"
         ],
         "type": "string"
+      },
+      "AssemblyNoteDto": {
+        "required": [
+          "letters",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "letters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        }
       },
       "AssemblyStepDto": {
         "required": [
@@ -221,6 +919,16 @@
               "string"
             ]
           },
+          "view": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vec3Dto"
+              }
+            ]
+          },
           "caption": {
             "type": [
               "null",
@@ -247,6 +955,18 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "anchor": {
+            "type": "boolean"
+          },
+          "layout": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PartDto"
             }
           }
         }
@@ -305,9 +1025,37 @@
           }
         }
       },
+      "BuildProgressDto": {
+        "required": [
+          "have",
+          "done",
+          "last"
+        ],
+        "type": "object",
+        "properties": {
+          "have": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "last": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "BuyKindDto": {
         "enum": [
-          "board"
+          "board",
+          "sheet"
         ],
         "type": "string"
       },
@@ -333,6 +1081,13 @@
           "count": {
             "type": "integer",
             "format": "int32"
+          },
+          "width": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -513,6 +1268,28 @@
           }
         }
       },
+      "CheckoutDto": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckoutRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CheckStatus": {
         "enum": [
           "ok",
@@ -533,6 +1310,38 @@
           },
           "label": {
             "type": "string"
+          }
+        }
+      },
+      "ClaimDto": {
+        "required": [
+          "planId",
+          "orderNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "deviceKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ClaimRequest": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -614,6 +1423,7 @@
         "required": [
           "plan",
           "outcome",
+          "defaultView",
           "inputs",
           "inputText",
           "notices",
@@ -625,7 +1435,6 @@
           "steps",
           "summary",
           "extent",
-          "boardLayout",
           "buyList",
           "shopping"
         ],
@@ -636,6 +1445,9 @@
           },
           "outcome": {
             "$ref": "#/components/schemas/ConfigureOutcomeDto"
+          },
+          "defaultView": {
+            "$ref": "#/components/schemas/Vec3Dto"
           },
           "inputs": {
             "type": "object",
@@ -705,7 +1517,10 @@
             ]
           },
           "boardLayout": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "$ref": "#/components/schemas/StockBoardsDto"
             }
@@ -716,6 +1531,15 @@
               "$ref": "#/components/schemas/BuyLineDto"
             }
           },
+          "sheetLayout": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StockSheetsDto"
+            }
+          },
           "shopping": {
             "oneOf": [
               {
@@ -724,6 +1548,42 @@
               {
                 "$ref": "#/components/schemas/ShoppingDto"
               }
+            ]
+          },
+          "pivots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PivotDto"
+            }
+          },
+          "slides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlideDto"
+            }
+          },
+          "glance": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GlanceFactDto"
+            }
+          },
+          "assembly": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AssemblyNoteDto"
+            }
+          },
+          "locked": {
+            "type": [
+              "null",
+              "boolean"
             ]
           }
         }
@@ -769,6 +1629,9 @@
           },
           {
             "$ref": "#/components/schemas/CutDtoClipDto"
+          },
+          {
+            "$ref": "#/components/schemas/CutDtoBevelDto"
           }
         ],
         "discriminator": {
@@ -776,7 +1639,43 @@
           "mapping": {
             "hole": "#/components/schemas/CutDtoHoleDto",
             "slot": "#/components/schemas/CutDtoSlotDto",
-            "clip": "#/components/schemas/CutDtoClipDto"
+            "clip": "#/components/schemas/CutDtoClipDto",
+            "bevel": "#/components/schemas/CutDtoBevelDto"
+          }
+        }
+      },
+      "CutDtoBevelDto": {
+        "required": [
+          "edge",
+          "rise",
+          "run",
+          "longFace",
+          "angleText",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "bevel"
+            ],
+            "type": "string"
+          },
+          "edge": {
+            "$ref": "#/components/schemas/SlotEdge"
+          },
+          "rise": {
+            "type": "number",
+            "format": "double"
+          },
+          "run": {
+            "type": "number",
+            "format": "double"
+          },
+          "longFace": {
+            "$ref": "#/components/schemas/LongFace"
+          },
+          "angleText": {
+            "type": "string"
           }
         }
       },
@@ -785,6 +1684,7 @@
           "corner",
           "du",
           "dv",
+          "angleText",
           "kind"
         ],
         "properties": {
@@ -804,6 +1704,9 @@
           "dv": {
             "type": "number",
             "format": "double"
+          },
+          "angleText": {
+            "type": "string"
           }
         }
       },
@@ -867,6 +1770,20 @@
           }
         }
       },
+      "CutSheetDto": {
+        "required": [
+          "strips"
+        ],
+        "type": "object",
+        "properties": {
+          "strips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetStripDto"
+            }
+          }
+        }
+      },
       "ExtentDto": {
         "required": [
           "min",
@@ -906,6 +1823,42 @@
           },
           "v": {
             "$ref": "#/components/schemas/Axis"
+          }
+        }
+      },
+      "FinishingNoteDto": {
+        "required": [
+          "title",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "GlanceFactDto": {
+        "required": [
+          "key",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1390,6 +2343,82 @@
         ],
         "type": "string"
       },
+      "LongFace": {
+        "enum": [
+          "front",
+          "back"
+        ],
+        "type": "string"
+      },
+      "MeBuildDto": {
+        "required": [
+          "buildId",
+          "planId",
+          "version",
+          "query",
+          "progress",
+          "updated"
+        ],
+        "type": "object",
+        "properties": {
+          "buildId": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "query": {
+            "type": "string"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/BuildProgressDto"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MeDto": {
+        "required": [
+          "plans",
+          "builds"
+        ],
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MePlanDto"
+            }
+          },
+          "builds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeBuildDto"
+            }
+          }
+        }
+      },
+      "MePlanDto": {
+        "required": [
+          "planId",
+          "orderNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          }
+        }
+      },
       "NumberUnit": {
         "enum": [
           "in",
@@ -1440,6 +2469,7 @@
           "cuts",
           "appearance",
           "assemble",
+          "shape",
           "step",
           "group",
           "containerHints",
@@ -1506,14 +2536,42 @@
               "$ref": "#/components/schemas/CutDto"
             }
           },
+          "cutNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "appearance": {
             "$ref": "#/components/schemas/Appearance"
           },
           "assemble": {
             "$ref": "#/components/schemas/AssembleStyle"
           },
+          "shape": {
+            "$ref": "#/components/schemas/PartShape"
+          },
+          "tool": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "facing": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ToolFacing"
+              }
+            ]
+          },
           "step": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "group": {
@@ -1529,6 +2587,22 @@
               },
               {
                 "$ref": "#/components/schemas/ContainerHintsDto"
+              }
+            ]
+          },
+          "movesWith": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "explode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vec3Dto"
               }
             ]
           },
@@ -1552,9 +2626,44 @@
       "PartRole": {
         "enum": [
           "cut",
-          "reference"
+          "reference",
+          "hardware",
+          "context"
         ],
         "type": "string"
+      },
+      "PartShape": {
+        "enum": [
+          "box",
+          "cylinder",
+          "tool"
+        ],
+        "type": "string"
+      },
+      "PivotDto": {
+        "required": [
+          "id",
+          "axis",
+          "origin",
+          "openAngle"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "axis": {
+            "$ref": "#/components/schemas/Axis"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "openAngle": {
+            "type": "number",
+            "description": "Signed opening angle in degrees by the right-hand rule, from -180 to 180, excluding zero.",
+            "format": "double"
+          }
+        }
       },
       "PlanAccess": {
         "enum": [
@@ -1571,6 +2680,31 @@
         ],
         "type": "string"
       },
+      "PlanBuild": {
+        "enum": [
+          "firstBuild",
+          "builtAndTested"
+        ],
+        "type": "string"
+      },
+      "PlanCaution": {
+        "required": [
+          "title",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "PlanDetailDto": {
         "required": [
           "id",
@@ -1581,7 +2715,7 @@
           "category",
           "summary",
           "area",
-          "price",
+          "build",
           "skill",
           "skillText",
           "time",
@@ -1591,7 +2725,9 @@
           "catalogs",
           "showcase",
           "views",
-          "commonSizes"
+          "commonSizes",
+          "priceNotes",
+          "includes"
         ],
         "type": "object",
         "properties": {
@@ -1620,12 +2756,8 @@
           "area": {
             "$ref": "#/components/schemas/PlanArea"
           },
-          "price": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
+          "build": {
+            "$ref": "#/components/schemas/PlanBuild"
           },
           "skill": {
             "$ref": "#/components/schemas/PlanSkill"
@@ -1671,6 +2803,120 @@
             "items": {
               "$ref": "#/components/schemas/CommonSizeDto"
             }
+          },
+          "priceNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "includes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanIncludeDto"
+            }
+          },
+          "priceCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "priceNowCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "caution": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlanCaution"
+              }
+            ]
+          },
+          "wallHung": {
+            "type": "boolean"
+          },
+          "wallHungNotice": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "shortName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tools": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlanToolDto"
+            }
+          },
+          "finishing": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FinishingNoteDto"
+            }
+          },
+          "questions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlanQuestionDto"
+            }
+          },
+          "owned": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "PlanIncludeDto": {
+        "required": [
+          "figure",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "figure": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "PlanQuestionDto": {
+        "required": [
+          "question",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
           }
         }
       },
@@ -1687,6 +2933,17 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "PlansBackRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1715,7 +2972,7 @@
           "category",
           "summary",
           "area",
-          "price",
+          "build",
           "skill",
           "skillText",
           "time",
@@ -1748,12 +3005,8 @@
           "area": {
             "$ref": "#/components/schemas/PlanArea"
           },
-          "price": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
+          "build": {
+            "$ref": "#/components/schemas/PlanBuild"
           },
           "skill": {
             "$ref": "#/components/schemas/PlanSkill"
@@ -1766,6 +3019,45 @@
           },
           "released": {
             "type": "boolean"
+          },
+          "priceCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "priceNowCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PlanToolDto": {
+        "required": [
+          "name",
+          "use",
+          "needed"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "use": {
+            "type": "string"
+          },
+          "needed": {
+            "$ref": "#/components/schemas/ToolNeed"
+          },
+          "cheaper": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1881,6 +3173,113 @@
           "rise": {
             "type": "number",
             "format": "double"
+          },
+          "about": {
+            "$ref": "#/components/schemas/PartDimension"
+          }
+        }
+      },
+      "SaveBuildDto": {
+        "required": [
+          "buildId"
+        ],
+        "type": "object",
+        "properties": {
+          "buildId": {
+            "type": "string"
+          },
+          "deviceKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SaveBuildRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "planId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "query": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SheetCutDirection": {
+        "enum": [
+          "along",
+          "across"
+        ],
+        "type": "string"
+      },
+      "SheetPartDto": {
+        "required": [
+          "partNumber",
+          "width",
+          "length",
+          "turned"
+        ],
+        "type": "object",
+        "properties": {
+          "partNumber": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "turned": {
+            "type": "boolean"
+          },
+          "letter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SheetStripDto": {
+        "required": [
+          "width",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetPartDto"
+            }
           }
         }
       },
@@ -1968,7 +3367,10 @@
             "$ref": "#/components/schemas/ShoppingUnitDto"
           },
           "priceEach": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "links": {
@@ -1982,7 +3384,8 @@
       "ShoppingUnitDto": {
         "enum": [
           "each",
-          "box"
+          "box",
+          "ft"
         ],
         "type": "string"
       },
@@ -2001,6 +3404,27 @@
             "additionalProperties": {
               "type": "string"
             }
+          }
+        }
+      },
+      "SlideDto": {
+        "required": [
+          "id",
+          "axis",
+          "openDistance"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "axis": {
+            "$ref": "#/components/schemas/Axis"
+          },
+          "openDistance": {
+            "type": "number",
+            "description": "Signed nonzero opening distance in inches.",
+            "format": "double"
           }
         }
       },
@@ -2048,6 +3472,42 @@
         ],
         "type": "string"
       },
+      "StockSheetsDto": {
+        "required": [
+          "stock",
+          "width",
+          "length",
+          "sheetCount",
+          "sheets"
+        ],
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "sheetCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CutSheetDto"
+            }
+          },
+          "cutFirst": {
+            "$ref": "#/components/schemas/SheetCutDirection"
+          }
+        }
+      },
       "StockSpecDto": {
         "required": [
           "id",
@@ -2056,7 +3516,8 @@
           "actualWidth",
           "treated",
           "lengthsAvailable",
-          "kind"
+          "kind",
+          "glazing"
         ],
         "type": "object",
         "properties": {
@@ -2086,6 +3547,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/StockKind"
+          },
+          "glazing": {
+            "type": "boolean"
           }
         }
       },
@@ -2148,7 +3612,7 @@
           },
           "text": {
             "type": "string",
-            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft)."
+            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft)."
           }
         }
       },
@@ -2174,7 +3638,9 @@
           "in",
           "count",
           "sqft",
-          "ft"
+          "ft",
+          "degrees",
+          "cubic-feet"
         ],
         "type": "string"
       },
@@ -2223,9 +3689,12 @@
           "unit": {
             "$ref": "#/components/schemas/SummaryUnit"
           },
+          "showInHolds": {
+            "type": "boolean"
+          },
           "text": {
             "type": "string",
-            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft)."
+            "description": "The value as people read it, by unit: in = inches to the nearest 1/16 (91 1/2\"); ft = feet and inches, from the value times 12 (8', 10' 6\", 7' 1/2\"; under 24 in it stays in inches); count = the plain number (25); sqft = square feet to one decimal place (15.8 sq ft); degrees = degrees to 0.1 (13.8°); cubic-feet = cubic feet to one decimal place (24.1 cu ft)."
           },
           "key": {
             "type": "string"
@@ -2277,6 +3746,268 @@
           },
           "isHeadline": {
             "type": "boolean"
+          }
+        }
+      },
+      "SupportConfigDto": {
+        "required": [
+          "turnstileSiteKey"
+        ],
+        "type": "object",
+        "properties": {
+          "turnstileSiteKey": {
+            "type": "string"
+          }
+        }
+      },
+      "SupportRequest": {
+        "required": [
+          "topic",
+          "email",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "planId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "message": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "turnstileToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SupportSubmissionDto": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ToolFacing": {
+        "enum": [
+          "+z",
+          "-z",
+          "+x",
+          "-x",
+          null
+        ]
+      },
+      "ToolFile": {
+        "required": [
+          "id",
+          "version",
+          "name",
+          "notes",
+          "footprint",
+          "pieces"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "footprint": {
+            "$ref": "#/components/schemas/ToolFootprint"
+          },
+          "origin": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "points": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          },
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolPiece"
+            }
+          }
+        }
+      },
+      "ToolFootprint": {
+        "required": [
+          "width",
+          "height",
+          "depth"
+        ],
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "height": {
+            "type": "number",
+            "format": "double"
+          },
+          "depth": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ToolNeed": {
+        "enum": [
+          "required",
+          "helpful"
+        ],
+        "type": "string"
+      },
+      "ToolPiece": {
+        "required": [
+          "id",
+          "shape",
+          "min",
+          "size",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string"
+          },
+          "min": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "color": {
+            "type": "string"
+          },
+          "metalness": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "roughness": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "opacity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "radius": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "axis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ToolProfile"
+              }
+            ]
+          }
+        }
+      },
+      "ToolProfile": {
+        "required": [
+          "plane",
+          "points",
+          "holes"
+        ],
+        "type": "object",
+        "properties": {
+          "plane": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          },
+          "holes": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "format": "double"
+                }
+              }
+            }
           }
         }
       },
@@ -2385,6 +4116,73 @@
           },
           "verified": {
             "type": "boolean"
+          }
+        }
+      },
+      "UnlockCheckDto": {
+        "required": [
+          "joined"
+        ],
+        "type": "object",
+        "properties": {
+          "joined": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UnlockCheckRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "UnlockConfirmDto": {
+        "type": "object",
+        "properties": {
+          "matched": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "deviceKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "UnlockConfirmRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "UnlockLockoutDto": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
           }
         }
       },
@@ -2539,10 +4337,31 @@
   },
   "tags": [
     {
+      "name": "Builds"
+    },
+    {
       "name": "Health"
     },
     {
+      "name": "Me"
+    },
+    {
+      "name": "Payments"
+    },
+    {
+      "name": "PlansBack"
+    },
+    {
       "name": "Plans"
+    },
+    {
+      "name": "Support"
+    },
+    {
+      "name": "Tools"
+    },
+    {
+      "name": "Unlock"
     }
   ]
 }

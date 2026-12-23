@@ -18,9 +18,8 @@
         <button type="button" class="btn btn-outline btn-compact noprint" [attr.aria-pressed]="garage.on()" (click)="garage.toggle()">Garage mode</button>
         @if (result()) {
           <button type="button" class="btn btn-outline btn-compact" (click)="print()">Print this page</button>
-          <!-- The cutting diagram is a UAT-only sample until ST-11, so its tip is too (DF-007). -->
-          @if (health.showDrafts()) {
-            <span class="print-tip">Printing the cutting diagram? Set the scale to 100%, not "Fit to page", so the lengths come out true.</span>
+          @if (hasLayout()) {
+            <span class="print-tip">Print at 100%. Use the labelled dimensions. The diagram is not full size.</span>
           }
         }
       </div>
@@ -32,6 +31,9 @@
           <span class="type-label kicker">{{ kicker() }}</span>
         }
         <h1 class="display display-lg">Build guide: {{ name() }}</h1>
+        @if (orderNumber(); as order) {
+          <p class="stamp type-dimension">Order {{ order }}</p>
+        }
         @if (stamp()) {
           <p class="stamp type-dimension">{{ stamp() }}</p>
         }
@@ -46,11 +48,29 @@
           <app-parts-viewer
             [parts]="r.parts"
             [extent]="r.extent"
+            [direction]="r.defaultView"
+            [pivots]="r.pivots"
+            [slides]="r.slides"
             mode="drag"
             label="3D model of the finished build. Drag to turn it."
           />
           <span class="type-label frame-hint">Drag to turn</span>
         </div>
+        @if (viewer(); as v) {
+          @if (v.canOpen()) {
+            <button type="button" class="btn btn-compact btn-outline pose-control noprint" (click)="v.toggleOpen()">{{ v.opened() ? 'Close' : 'Open' }}</button>
+          }
+          @if (v.canExplode()) {
+            <button
+              type="button"
+              class="btn btn-compact pose-control noprint"
+              [class.btn-outline]="!v.exploded()"
+              [class.btn-black]="v.exploded()"
+              [attr.aria-pressed]="v.exploded()"
+              (click)="v.togglePose()"
+            >{{ v.exploded() ? 'Assembled' : 'Exploded' }}</button>
+          }
+        }
         @if (viewer()?.cannotDraw()) {
           <p class="no-gl">Every number on this page is still right.</p>
         }
@@ -149,7 +169,7 @@
                 @for (row of cut(); track row.letter) {
                   <tr>
                     <th scope="row" class="letter type-dimension">{{ row.letter }}</th>
-                    <td class="name">{{ row.name }}</td>
+                    <td class="name">{{ row.name }}@if (row.note) {<span class="cut-note">{{ row.note }}</span>}</td>
                     <td class="num" data-label="Qty">{{ row.count }}</td>
                     <td class="num" data-label="Length"><app-length [text]="row.length" /></td>
                     <td class="section" data-label="Section"><app-length [text]="row.thickness" /> × <app-length [text]="row.width" /></td>
@@ -162,32 +182,17 @@
         </section>
       }
 
-      <app-draft-section [live]="null" [sample]="diagram">
-        <ng-template let-boards>
-          <section id="diagram" class="diagram" aria-labelledby="diagram-h">
-            <h2 id="diagram-h" class="display display-md">Cutting diagram</h2>
-            <div class="boards" tabindex="0" role="region" aria-label="Cutting diagram">
-              @for (b of boards; track b.head) {
-                <svg viewBox="0 0 640 96" role="img" [attr.aria-label]="b.aria">
-                  <text x="20" y="16" class="head">{{ b.head }}</text>
-                  <rect x="20" y="30" width="600" height="36" class="board" />
-                  @for (p of b.pieces; track p.letter) {
-                    <rect [attr.x]="p.x" y="30" [attr.width]="p.w" height="36" class="piece" />
-                    <text [attr.x]="p.x + p.w / 2" y="53" text-anchor="middle" class="letter">{{ p.letter }}</text>
-                  }
-                  @for (x of b.cutAt; track x) {
-                    <path [attr.d]="'M' + x + ' 26V70'" class="cut-line" />
-                  }
-                  <path d="M20 84H620M16 88L24 80M616 88L624 80" class="dim-line" />
-                  <rect x="280" y="76" width="80" height="16" class="dim-gap" />
-                  <text x="320" y="88" text-anchor="middle" class="dim">{{ b.dim }}</text>
-                </svg>
-              }
-            </div>
-            <p class="caption">Fig. 2 One board of each kind. Red dashes are cuts.</p>
-          </section>
-        </ng-template>
-      </app-draft-section>
+      @if (hasLayout()) {
+        <section id="diagram" class="diagram" aria-labelledby="diagram-h">
+          <h2 id="diagram-h" class="display display-md">Cutting diagram</h2>
+          <app-cut-diagram class="boards" [result]="r" />
+          <p class="caption">Fig. 2 Red dashes are cuts. Hatching is offcut.</p>
+        </section>
+      }
+      @if (detail()?.wallHung) {
+        <p class="wall-notice">{{ detail()?.wallHungNotice }}</p>
+      }
+
       <app-draft-section [live]="guide()" [sample]="stepsSample()">
         <ng-template let-g>
           <section id="steps" class="guide" aria-labelledby="steps-h">
@@ -226,7 +231,11 @@
               <section [id]="s.id" class="step-card" [attr.aria-labelledby]="s.id + '-h'">
                 <div class="step-head">
                   <h3 [id]="s.id + '-h'">Step {{ s.number }}: {{ s.title }}</h3>
-                  <label class="noprint tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />Done</label>
+                  @if (s.anchor) {
+                    <span class="anchor-badge">Into the studs</span>
+                  } @else {
+                    <label class="noprint tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />Done</label>
+                  }
                   <span class="pill mono">Step {{ s.place }} of {{ s.of }} in this phase</span>
                   @if (s.first) {
                     <span class="pill">First in {{ s.phaseLabel }}</span>
@@ -244,6 +253,7 @@
                       <div class="still-frame">
                         <app-parts-viewer
                           [parts]="s.still"
+                          [direction]="s.view ?? r.defaultView"
                           [extent]="r.extent"
                           mode="still"
                           [eager]="true"
@@ -269,6 +279,10 @@
                         <span><strong>Check:</strong> {{ s.check }}</span>
                       </p>
                     }
+                    @if (s.anchor) {
+                      <!-- The step's one tick (ST-10): printed as an empty box. -->
+                      <label class="tick anchor-tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />I checked it's in the studs</label>
+                    }
                     @if (s.caution) {
                       <p class="note caution">
                         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 21h20L12 3z" /><path d="M12 10v5M12 17.5v.5" /></svg>
@@ -288,7 +302,7 @@
         <h2 id="finish-h" class="display display-md">Finish line</h2>
         <figure class="finish-still">
           <div class="finish-frame">
-            <app-parts-viewer [parts]="r.parts" [extent]="r.extent" mode="still" [eager]="true" label="Your finished build in 3D." />
+            <app-parts-viewer [parts]="r.parts" [extent]="r.extent" [direction]="r.defaultView" mode="still" [eager]="true" label="Your finished build in 3D." />
           </div>
         </figure>
         <app-draft-section [live]="null" [sample]="finishSample">
@@ -297,26 +311,23 @@
             <p class="finish-lead">{{ f.lead }}</p>
           </ng-template>
         </app-draft-section>
-        <div class="finish-grid">
-          @if (nextBuilds().length) {
-            <div class="card next">
-              <h3 class="display">Your next build</h3>
-              <ul>
-                @for (p of nextBuilds(); track p.id) {
-                  <li><strong>{{ p.name }}</strong>, ${{ p.price }}. {{ p.summary }}</li>
-                }
-              </ul>
-              <a class="btn btn-orange" routerLink="/plans">See the plans</a>
-            </div>
-          }
-          <app-coffee-card />
-        </div>
+        @if (nextBuilds().length) {
+          <div class="card next">
+            <h3 class="display">Your next build</h3>
+            <ul>
+              @for (p of nextBuilds(); track p.id) {
+                <li><app-plan-card [plan]="p" [level]="4" /></li>
+              }
+            </ul>
+            <a class="btn btn-orange" routerLink="/plans">See the plans</a>
+          </div>
+        }
         <p class="photo"><a class="report" [href]="photo()">Built it? Send a photo</a></p>
       </section>
     } @else {
       <section class="failed" aria-labelledby="failed-h">
         <h1 id="failed-h" class="display display-lg">Build guide: {{ name() }}</h1>
-        <p class="lead">This size can't be built yet. Fix these on the plan and come back.</p>
+        <p class="lead">{{ failedChecks().length ? "This size can't be built yet. Fix these on the plan and come back." : "This build didn't load. Reload the page to try again." }}</p>
         @if (failedChecks().length) {
           <ul class="checks">
             @for (c of failedChecks(); track c.code) {

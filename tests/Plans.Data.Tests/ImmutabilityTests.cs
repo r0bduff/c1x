@@ -26,6 +26,8 @@ public partial class ImmutabilityTests
             // (an update, by design: "retired = true on the old row, both in a migration").
             .Select(f => Path.GetRelativePath(root, f))
             .Where(f => !f.StartsWith("Migrations" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                // People, devices and purchases change and get deleted by design; checked below.
+                && !f.StartsWith("Accounts" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
                 && !f.StartsWith("obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
                 && !f.StartsWith("bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
             .Select(f => Path.Combine(root, f))
@@ -33,6 +35,11 @@ public partial class ImmutabilityTests
 
         Assert.NotEmpty(files);
         Assert.All(files, f => Assert.DoesNotMatch(UpdateOrDelete(), File.ReadAllText(f)));
+
+        // What may update and delete never names a reference table.
+        var accounts = Directory.GetFiles(Path.Combine(root, "Accounts"), "*.cs");
+        Assert.NotEmpty(accounts);
+        Assert.All(accounts, f => Assert.DoesNotMatch("ToteModel|LumberStock|HardwareProduct|tote_models|lumber_stock|hardware_products", File.ReadAllText(f)));
     }
 
     [Fact]

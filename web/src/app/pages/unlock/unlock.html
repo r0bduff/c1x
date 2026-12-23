@@ -1,0 +1,38 @@
+<main class="page-narrow recovery">
+  <p class="type-label eyebrow">Open my plans</p>
+  <h1 class="display">Confirm your email</h1>
+  <p class="lead">Type the email you used to buy a plan or save a build. If it matches this link, your plans open on this device and stay open here.</p>
+
+  <section class="card" aria-labelledby="cf-h">
+    <h2 id="cf-h">One quick check</h2>
+    @if (state() === 'ok') {
+      <p role="status" class="done">You're in. Your plans are open on this device.</p>
+      <a class="btn btn-orange" routerLink="/plans">Go to my plans →</a>
+    } @else if (!triesLeft()) {
+      <p role="status" class="done problem">Too many tries on this device. Try again in an hour, or ask for a fresh link on <a routerLink="/resend">Get my plans back</a>.</p>
+    } @else if (state() === 'checking') {
+      <p role="status">Checking your link…</p>
+    } @else if (state() === 'missing') {
+      <p role="status">Open the link from your email to confirm your address.</p>
+    } @else {
+      <form (submit)="confirm($event, email.value)">
+        <div class="field">
+          <label for="cf-email">Your email</label>
+          <input #email id="cf-email" class="input" type="email" name="email" required autocomplete="email" placeholder="you@example.com"
+            [attr.aria-invalid]="triesLeft() < 5 ? 'true' : null" [attr.aria-describedby]="triesLeft() < 5 ? 'cf-msg' : null">
+        </div>
+        @if (triesLeft() < 5) {
+          <p id="cf-msg" role="status" class="done problem">That email doesn't open this link. Check the spelling, or try another address you use. {{ triesLeft() }} {{ triesLeft() === 1 ? 'try' : 'tries' }} left on this device.</p>
+        }
+        @if (state() === 'error') {
+          <p role="status" class="done problem">That didn't send. Try again.</p>
+        }
+        <button type="submit" class="btn btn-orange" [disabled]="state() === 'sending'">Unlock my plans</button>
+      </form>
+    }
+  </section>
+
+  @if (triesLeft() || state() === 'ok') {
+    <div class="more"><p>Lost the email, or using a new phone? <a routerLink="/resend">Get my plans back</a> sends a fresh link.</p></div>
+  }
+</main>

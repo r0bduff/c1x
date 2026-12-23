@@ -4,7 +4,7 @@
 |---|---|
 | Type | Plan epic |
 | Plan | `fold-down-bench@1` · Paid ($10) · hidden on the live site until 1.0 (EP-Plan-Engine CR-20) |
-| Release | 0.6.0 |
+| Release | 0.8.0 (moved from 0.6.0 by the 0.6.0 dev review, 2026-12-16; the cold frame took its 0.6 slot) |
 | Agents | Back end |
 | Key | `FB` |
 | Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model `c1x-research/concept-models/src/models/fold-down-bench.js` |
@@ -34,7 +34,7 @@ The fold-down wall workbench is a full-depth bench that folds flat against the g
 
 ## What it builds on
 - **EP-Plan-Engine 0.5:** CR-21 (steps in phases with words), CR-22 (part letters), CR-23 (sheet goods: `plywood-3-4`), CR-20 (paid plans stay unreleased), CR-24 (card facts), CR-10 (showcase presets), CR-16 (size limits warn and still draw).
-- **EP-Plan-Engine 0.6:** CR-31 (pivots with a parent), CR-32 (stud spacing, first stud, free wall length, the too-few-studs error, the anchoring step and the wall-hung notice), CR-30 (hardware role, cylinders, steel look), EP-Builds-and-Guide ST-06.
+- **EP-Plan-Engine 0.6:** CR-31 (single pivots and slides), CR-32 (stud spacing, first stud, free wall length, the too-few-studs error, the anchoring step and the wall-hung notice), CR-30 (hardware role, cylinders, steel look), EP-Builds-and-Guide ST-06.
 - **The tote wall** as the pattern for a plan epic (EP-Tote-Wall ST-01, ST-02, CR-09).
 
 ## Gate FB-G1 (before any story starts)
@@ -48,7 +48,7 @@ Robert reviews every Proposed and Open row in [decisions.md](decisions.md), answ
 | [ST-02](ST-02_Build-steps.md) | Fold-down bench build steps | Back end | M | Backlog (after ST-01) |
 
 ## Release
-Ships in **0.6.0** with the engine's moving parts and wall inputs and the EP-Builds-and-Guide step player. As a paid plan it stays unreleased on the live site until 1.0 (EP-Plan-Engine CR-20); UAT shows it with `Plans:ShowUnreleased`. Plans Robert hasn't built sell at half price until his own build or 5 customer builds (0.7 pricing); this plan's status starts there.
+Ships in **0.8.0**, with the woodshop plans. It moved out of 0.6.0 on 2026-12-16 (0.6.0 dev review; Robert: the cold frame goes in 0.6): the bench needs a pivot that rides on another pivot (legs fold under a lifting top) and a plan generated open, and CR-31 dropped both for 0.6. Before ST-01 is Ready, a new EP-Plan-Engine CR adds them back (parent pivots, a generated-open rest pose, the viewer's staggered motion in EP-Model-Viewer CR-17's place), with each plan testing its own clearances as CR-31 now says. As a paid plan it stays unreleased on the live site until 1.0 (EP-Plan-Engine CR-20); UAT shows it with `Plans:ShowUnreleased`. Plans Robert hasn't built sell at half price until his own build or 5 customer builds (0.7 pricing); this plan's status starts there.
 
 ## Questions for Robert
 Settled 2026-12-15 (FB-D23): Robert asked for high-level calls only, so Claude made the rest. The hardware is set: 3/8 × 5 in lags and a 1/4 × 6 in structural screw through the cleat at every stud, a steel piano hinge, a T-hinge and a locking folding brace on each leg (FB-D11, FB-D24; no rated load, Robert 2026-12-15). One thing remains before ST-01 is Ready: the golden cases are recomputed at 23/32.

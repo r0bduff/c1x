@@ -2,6 +2,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
@@ -10,7 +11,9 @@ import defaultJson from '../../../testing/fixtures/tote-wall-default.json';
 import detailJson from '../../../testing/fixtures/tote-wall-plan.json';
 import plansJson from '../../../testing/fixtures/plans.json';
 import threeByFourJson from '../../../testing/fixtures/tote-wall-3x4.json';
+import { answerSavedBuild } from '../../../testing/saved-build';
 import { HealthService } from '../../core/health.service';
+import { PartsViewer } from '../../viewer/parts-viewer';
 import { progressKey, stepCards } from '../build/build-data';
 import { designQuery } from '../plan/plan-top';
 import { StepsPage } from './steps';
@@ -62,10 +65,45 @@ describe('StepsPage', () => {
     await harness.navigateByUrl(url);
     el = harness.routeNativeElement!;
     http.expectOne('/api/v1/plans').flush(list);
-    http.expectOne('/api/v1/plans/tote-wall').flush(detail);
+    const shown = { ...detail, owned: list.find((p) => p.id === detail.id)?.access === 'paid' };
+    http.expectOne('/api/v1/plans/tote-wall').flush(shown);
     http.expectOne('/api/v1/plans/tote-wall/configure').flush(result);
     harness.detectChanges();
+    answerSavedBuild(http, result, shown);
+    harness.detectChanges();
   }
+
+  const model = () => harness.routeDebugElement!.query(By.directive(PartsViewer)).componentInstance as PartsViewer;
+  const sheet = { ...build.parts[0], id: 'sheet', role: 'context' as const, step: null, appearance: 'lumber' as const, min: { x: 2, y: 0, z: 3 }, size: { x: 96, y: 0.75, z: 48 } };
+  const withLayout: ConfigureResponse = {
+    ...build,
+    steps: build.steps.map((s, i) => (i === 1 ? { ...s, layout: [sheet, { ...sheet, id: 'offcut', min: { x: 100, y: 0, z: 3 } }] } : s)),
+  };
+
+  it('CR16_AC1 a step with a layout shows only the layout parts, solid, framed by their own box with no size words', async () => {
+    await open(undefined, withLayout);
+    click('Next');
+    expect(model().parts().map((p) => [p.id, p.role])).toEqual([['layout:sheet', 'cut'], ['layout:offcut', 'cut']]);
+    expect(model().extent()).toEqual({ min: { x: 2, y: 0, z: 3 }, size: { x: 194, y: 0.75, z: 48 }, widthText: '', heightText: '', depthText: '' });
+  });
+
+  it('CR16_AC2 the next and previous steps, and a jump, show the build with no layout part', async () => {
+    await open(undefined, withLayout);
+    const shows = (n: number) => {
+      expect(model().parts()).toEqual(stepCards(withLayout).steps[n].still);
+      expect(model().extent()).toEqual(build.extent);
+    };
+    click('Next');
+    click('Next');
+    shows(2);
+    click('Back');
+    click('Back');
+    shows(0);
+    click('Next');
+    el.querySelectorAll<HTMLElement>('.phase')[1].click();
+    harness.detectChanges();
+    shows(cards.findIndex((c) => c.phaseId === 'phase-2'));
+  });
 
   it('ST03_AC1 the player opens at step 1 of the response with its text', async () => {
     await open();
@@ -115,7 +153,6 @@ describe('StepsPage', () => {
     expect(clean(el.querySelector('.nav .btn-orange')!)).toContain('Finish');
     click('Finish');
     expect(title()).toBe(`Finished: your ${detail.name}`);
-    expect(el.querySelector('app-coffee-card')).not.toBeNull();
     expect(clean(el.querySelector('.stamp')!)).toMatch(/^Built for: /);
     const back = [...el.querySelectorAll('a')].find((a) => clean(a) === 'Back to the build guide')!;
     expect(back.getAttribute('href')).toBe('/tote-wall/build');
@@ -139,12 +176,14 @@ describe('StepsPage', () => {
     expect(call.request.body).toEqual({ inputs: { bays: '3' } });
     call.flush(threeByFour);
     harness.detectChanges();
+    answerSavedBuild(http, threeByFour, detail);
+    harness.detectChanges();
     expect(el.querySelector('a.close')!.getAttribute('href')).toMatch(/^\/tote-wall\/build\?(.*&)?bays=3(&|$)/);
   });
 
   describe('ST-04 progress and garage mode', () => {
     const seed = (r: ConfigureResponse, query: Record<string, string>, stored: object) =>
-      localStorage.setItem(progressKey(r, query), JSON.stringify({ have: [], ...stored }));
+      localStorage.setItem(progressKey(r, query), JSON.stringify({ have: [], updated: Date.now(), ...stored }));
     const five = { done: cards.slice(0, 5).map((c) => c.number) };
     const resumeEl = () => el.querySelector('.resume');
 
@@ -177,12 +216,12 @@ describe('StepsPage', () => {
       expect(JSON.parse(localStorage.getItem(progressKey(build, {}))!).done).toEqual([cards[0].number]);
     });
 
-    it('ST04_AC4 Start over, once confirmed, clears the key and opens at step 1', async () => {
+    it('ST04_AC4 Start over, once confirmed, clears progress and opens at step 1', async () => {
       seed(build, {}, five);
       await open();
       vi.spyOn(window, 'confirm').mockReturnValue(true);
       click('Start over');
-      expect(localStorage.getItem(progressKey(build, {}))).toBeNull();
+      expect(JSON.parse(localStorage.getItem(progressKey(build, {}))!)).toMatchObject({ have: [], done: [], last: 0 });
       expect(resumeEl()).toBeNull();
       expect(announced()).toBe(`Step 1 of ${cards.length}: ${cards[0].title}`);
     });
@@ -245,6 +284,80 @@ describe('StepsPage', () => {
       await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
       TestBed.resetTestingModule(); // the page is destroyed
       await vi.waitFor(() => expect(release).toHaveBeenCalledTimes(2));
+    });
+  });
+
+  describe('ST-10 wall-hung plans', () => {
+    const wallHung = { ...detail, wallHung: true, wallHungNotice: 'The notice, as the server sends it.' } as PlanDetail;
+    const anchored = { ...build, steps: build.steps.map((s) => ({ ...s, anchor: s.number === 7 })) };
+    const at = cards.findIndex((c) => c.number === 7);
+    const next = () => el.querySelector<HTMLButtonElement>('.nav .btn-orange')!;
+    const box = () => el.querySelector<HTMLInputElement>('.anchor-tick input')!;
+    const finished = () => JSON.parse(localStorage.getItem(progressKey(anchored, {}))!).done as number[];
+
+    async function openWallHung() {
+      harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/tote-wall/build/steps');
+      el = harness.routeNativeElement!;
+      http.expectOne('/api/v1/plans').flush(plans);
+      http.expectOne('/api/v1/plans/tote-wall').flush(wallHung);
+      http.expectOne('/api/v1/plans/tote-wall/configure').flush(anchored);
+      harness.detectChanges();
+      answerSavedBuild(http, anchored, wallHung);
+      harness.detectChanges();
+    }
+    async function openAtAnchor() {
+      await openWallHung();
+      for (let i = 0; i < at; i++) click('Next');
+    }
+
+    it('ST10_AC1 ST10_AC4 the anchoring step shows the badge, and the notice word for word under its tick box', async () => {
+      await openAtAnchor();
+      expect(clean(el.querySelector('.anchor-badge')!)).toBe('Into the studs');
+      expect(clean(el.querySelector('.anchor-tick + .wall-notice')!)).toBe(wallHung.wallHungNotice);
+    });
+
+    it('ST10_AC2 Next, the arrow key and a swipe stay put until the box is ticked; Back still moves', async () => {
+      await openAtAnchor();
+      expect(next().getAttribute('aria-disabled')).toBe('true');
+      expect(clean(el.querySelector(`#${next().getAttribute('aria-describedby')}`)!)).toContain("I checked it's in the studs");
+      next().click();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+      const card = el.querySelector('.card')!;
+      card.dispatchEvent(new PointerEvent('pointerdown', { clientX: 300, clientY: 400 }));
+      card.dispatchEvent(new PointerEvent('pointerup', { clientX: 100, clientY: 400 }));
+      harness.detectChanges();
+      expect(title()).toBe(cards[at].title);
+
+      box().click();
+      harness.detectChanges();
+      expect(next().getAttribute('aria-disabled')).toBe('false');
+      expect(finished()).toContain(7);
+      box().click(); // unticked again: not finished, held again
+      harness.detectChanges();
+      expect(finished()).not.toContain(7);
+      expect(next().getAttribute('aria-disabled')).toBe('true');
+      click('Back');
+      expect(title()).toBe(cards[at - 1].title);
+      click('Next');
+      box().click();
+      harness.detectChanges();
+      click('Next');
+      expect(title()).toBe(cards[at + 1].title);
+    });
+
+    it('ST10_AC3 with steps 1 to 6, 8 and 9 finished and anchoring step 7 not ticked, it offers "Pick up at step 7?"', async () => {
+      localStorage.setItem(progressKey(anchored, {}), JSON.stringify({ have: [], done: [1, 2, 3, 4, 5, 6, 8, 9], updated: Date.now() }));
+      await openWallHung();
+      expect(clean(el.querySelector('.resume-q')!)).toBe('Pick up at step 7?');
+    });
+
+    it('ST10_AC5 the tote wall has no badge, gate or notice', async () => {
+      await open();
+      for (let i = 0; i < cards.length; i++) {
+        expect(el.querySelector('.anchor-badge, .anchor-tick, .wall-notice, [aria-disabled="true"].btn-orange')).toBeNull();
+        click(i === cards.length - 1 ? 'Finish' : 'Next');
+      }
     });
   });
 

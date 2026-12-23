@@ -21,7 +21,9 @@ public class ShoppingPriceTests
     public void CR25_AC6_EveryRegisteredPlansBuildsHaveAPriceAndLinksForEveryLine()
     {
         using var services = new ServiceCollection()
-            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
+            // Every plan, paid ones too, released or not (CR-45).
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder()
+                .AddInMemoryCollection([new("Plans:ShowUnreleased", "true")]).Build())
             .AddPlans().BuildServiceProvider();
         var engine = new PlanEngine(services.GetRequiredService<IPlanCatalog>(), TestRows.Seeded());
 
@@ -45,7 +47,8 @@ public class ShoppingPriceTests
         Assert.Contains(lines, l => l.Line.Id == "wall-screw");
         Assert.All(lines, l =>
         {
-            Assert.True(l.Line.PriceEach > 0, $"{l.Plan}: {l.Line.Id} has no price");
+            // CR-37: the weatherstrip is the one line with no price.
+            Assert.True(l.Line.PriceEach > 0 || l.Line.Id == ShoppingListBuilder.FeetNeededCode, $"{l.Plan}: {l.Line.Id} has no price");
             Assert.NotEmpty(l.Line.Links);
         });
     }
@@ -69,7 +72,8 @@ public class ShoppingPriceTests
 
         // Totes and hardware too: a tote with no price would only fail when someone picks it (Req 6).
         Assert.All(provider.ActiveTotes(), tote => Assert.True(tote.Offer is { PriceCents: > 0, Links.Count: > 0 }, $"tote {tote.Id} has no price or link"));
-        Assert.All(ReferenceSeed.Hardware, hardware => Assert.True(hardware.PriceCents > 0, $"hardware {hardware.Id} has no price"));
+        Assert.All(ReferenceSeed.Hardware.Where(h => h.Id != ShoppingListBuilder.FeetNeededCode),
+            hardware => Assert.True(hardware.PriceCents > 0, $"hardware {hardware.Id} has no price"));
     }
 
     [Fact]

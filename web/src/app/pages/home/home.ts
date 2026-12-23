@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { Subject, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import type { ConfigureResponse, PlanInput } from '../../api/models';
-import { CoffeeCard } from '../../about/coffee-card';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
 import { PlanDrawing } from '../../drawing/plan-drawing';
@@ -41,7 +40,7 @@ function buildOf(answer: ConfigureResponse | null): ConfigureResponse | null {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, CoffeeCard, HomeExplainer, WatchBuild],
+  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, HomeExplainer, WatchBuild],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -100,6 +99,11 @@ export class Home {
     const views = setup.detail?.views ?? [];
     const view = views.find((v) => v.direction === 'front') ?? views[0];
     return view ? { view, answer: setup.first } : null;
+  });
+  /** FIG_02 (EP-Builds-and-Guide/ST-11): the default build, whatever the handle shows. */
+  protected readonly cuts = computed(() => {
+    const setup = this.setup();
+    return setup === undefined ? undefined : (setup?.first ?? null);
   });
   /** FIG_01 (ST-05): the build on screen drawn in the plan's front view. Undefined while loading, null if it can't be drawn (MV-D5). */
   protected readonly elevation = computed((): Elevation | null | undefined => {

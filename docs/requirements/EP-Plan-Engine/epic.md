@@ -67,12 +67,22 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-26](CR-26_Size-panel-data-common-sizes-and-one-tap-fixes.md) | Common sizes and one-tap fixes on checks (→ CR-10, CR-16, ST-05, ST-08), for release 0.5.0 | Back end | Backlog |
 | [CR-27](CR-27_Plan-content-for-the-plan-and-build-pages.md) | Plan content: glance facts, short name, assembly notes, tools, finishing, questions (→ ST-05, ST-08, CR-21), for release 0.6.0 | Back end | Backlog |
 | [CR-28](CR-28_Story-stick-marks.md) | Story stick marks (→ ST-05, ST-08), moved after 1.0 (Robert, 2026-12-15) | Back end | Backlog |
-| [CR-29](CR-29_Angled-cuts.md) | Angled cuts: bevels along and across a board (→ ST-03, CR-A), for release 0.6.0 | Back end | Backlog |
-| [CR-30](CR-30_Hardware-round-parts-and-context.md) | Hardware, round reference parts and context parts (→ ST-03, CR-11), for release 0.6.0 | Back end | Backlog |
+| [CR-29](CR-29_Angled-cuts.md) | Angled cuts: bevels and miters at any common angle, tapers (→ ST-03, CR-A), for release 0.6.0 | Back end | Backlog |
+| [CR-30](CR-30_Hardware-round-parts-and-context.md) | Hardware, round reference parts, glazing and context parts (→ ST-03, CR-11), for release 0.6.0 | Back end | Backlog |
 | [CR-31](CR-31_Moving-parts.md) | Moving parts: pivots and slides (→ ST-03), for release 0.6.0 | Back end | Backlog |
 | [CR-32](CR-32_Wall-inputs-and-anchoring.md) | Wall inputs, the anchoring step and the wall-hung notice (→ ST-06, CR-21), for release 0.6.0 | Back end | Backlog |
 | [CR-33](CR-33_Prices-with-cents-and-first-build-pricing.md) | Prices with cents, first-build pricing and the buy panel's facts (→ CR-24), for release 0.7.0 | Back end | Backlog |
 | [CR-34](CR-34_Catalogue-facts-for-any-plan.md) | Catalogue facts written out for any plan's choices (→ ST-07, ST-08; #213), for release 0.5.0 | Back end | Backlog |
+| [CR-36](CR-36_Turn-about-any-axis.md) | One turn about any of a part's three axes (→ ST-03, CR-A), for release 0.6.0 | Back end | Backlog |
+| [CR-37](CR-37_Stock-and-prices-for-the-0.6-plans.md) | Stock and price rows for the 0.6 plans (→ ST-07, CR-23, CR-25), for release 0.6.0 | Back end | Backlog |
+| [CR-38](CR-38_Looks-and-shapes-for-bought-things.md) | A shared tool library, and looks for steel and sheet tops (→ ST-03, ST-07, ST-08, CR-30), for release 0.6.0 | Back end | Ready (Robert's UAT review, 2026-12-22; library: PE-D36) |
+| [CR-39](CR-39_Cut-notes-in-the-configure-response.md) | Cut notes in the configure response (→ CR-29), for release 0.6.0; from follow-up #411 | Back end | Backlog (2026-12-22) |
+| [CR-40](CR-40_Step-layouts.md) | A step can draw its own parts (→ CR-21), for release 0.6.0; from follow-up #485 | Back end | Backlog (2026-12-22) |
+| [CR-41](CR-41_Remove-announced-plans.md) | Remove "coming soon" plans and correct the project notes (→ CR-17, CR-20, CR-24), for release 0.7.0 | Back end | Tracked on the board |
+| [CR-42](CR-42_Released-plans-never-change.md) | A check that a released plan never changes (→ ST-05, CR-38), for release 0.7.0 | Back end | Tracked on the board |
+| [CR-43](CR-43_One-overlap-check.md) | One check that no two cut parts overlap, for every plan (→ ST-03), for release 0.7.0 | Back end | Tracked on the board |
+| [CR-44](CR-44_One-way-to-number-steps.md) | One shared way to number steps and total hardware (→ ST-05, CR-21), for release 0.7.0 | Back end | Tracked on the board |
+| [CR-45](CR-45_Paid-plans-stay-hidden-until-released.md) | A paid plan stays hidden on the live site until it is switched on (→ CR-20, EP-Paid-Plans ST-01), for release 0.6.0 | Back end | Ready (Robert, 2026-12-23) |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

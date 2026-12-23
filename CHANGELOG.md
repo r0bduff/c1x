@@ -4,6 +4,13 @@ What changed in each released version of C1X, newest first. One short, user-faci
 release, written on the release branch before it ships; the publish workflow copies the section
 into the GitHub Release. How releases work: [docs/requirements/releases/](docs/requirements/releases/README.md).
 
+## [0.6.0]
+
+- **A fuller tote wall guide.** A cutting diagram, cut notes, an exploded view and step camera views.
+- **A better 3D model.** Turn it any way and zoom.
+- **Your plan stays yours.** Give your email to start building, and an emailed link picks up your size and your place on another device.
+- **A support form** on the site.
+
 ## [0.5.0]
 
 - **A full build guide for the tote wall.** Press Start building for your cut list, with a letter for every part, and 15 steps drawn at your size, with checks and cautions where they matter.

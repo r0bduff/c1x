@@ -94,6 +94,11 @@
       "paths": "^web/"
     },
     {
+      "name": "affected browser tests",
+      "command": "node web/e2e/affected.mjs",
+      "paths": "^web/"
+    },
+    {
       "name": "release scripts",
       "command": "node --test .github/scripts/",
       "paths": "^\\.github/scripts/"
@@ -158,6 +163,7 @@
       "Bash(wc:*)",
       "Bash(sleep:*)"
     ],
-    "builders": 2
+    "builders": 2,
+    "dualBuildersPerProvider": 1
   }
 }

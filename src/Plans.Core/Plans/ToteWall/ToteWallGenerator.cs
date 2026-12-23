@@ -62,6 +62,8 @@ internal static class ToteWallGenerator
             Parts = ordered,
             Hardware = BuildHardware(geometry),
             Steps = steps,
+            Glance = ToteWallContent.Glance(geometry, ripRails, steps),
+            Assembly = ToteWallContent.Assembly(ordered, letters),
             Summary = BuildSummary(geometry, ordered, reference.GetStock(ToteWallV1.StudStock)),
         };
     }
@@ -158,6 +160,7 @@ internal static class ToteWallGenerator
                     {
                         Id = $"rail-b{b + 1}-r{n}-{suffix}",
                         PartNumber = number,
+                        Explode = new(0, 0, 8),
                         Name = $"{name} rail, bay {b + 1} row {n}",
                         Role = PartRole.Cut,
                         Stock = ToteWallV1.StudStock,
@@ -212,6 +215,7 @@ internal static class ToteWallGenerator
             {
                 Id = $"brace-{s + 1}",
                 PartNumber = $"X-{index + 1:00}",
+                Explode = new(0, 0, -8),
                 Name = $"Back brace {s + 1}",
                 Role = PartRole.Cut,
                 Stock = ToteWallV1.StudStock,
@@ -249,6 +253,7 @@ internal static class ToteWallGenerator
                 {
                     Id = $"tote-b{b + 1}-r{n}",
                     PartNumber = ToteNumber,
+                    Explode = new(0, 0, 20),
                     Name = name,
                     Role = PartRole.Reference,
                     Stock = tote.Id,
@@ -326,7 +331,7 @@ internal static class ToteWallGenerator
     private static List<SummaryValue> BuildSummary(ToteWallGeometry g, IReadOnlyList<Part> parts, StockSpec stud) =>
     [
         new SingleSummaryValue("overallWidth", "Wide", true, g.OverallWidth, SummaryUnit.Inches),
-        new SingleSummaryValue("toteCount", "Totes", true, g.Bays * g.Rows, SummaryUnit.Count),
+        new SingleSummaryValue("toteCount", "Totes", true, g.Bays * g.Rows, SummaryUnit.Count) { ShowInHolds = true },
         new SingleSummaryValue("overallHeight", "Tall", false, g.OverallHeight, SummaryUnit.Inches),
         new SingleSummaryValue("overallDepth", "Deep", false, g.OverallDepth, SummaryUnit.Inches),
         new SingleSummaryValue("boardLength", "Boards", false, BoardLengthFeet(parts, stud), SummaryUnit.Feet),

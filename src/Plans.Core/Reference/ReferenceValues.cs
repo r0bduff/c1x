@@ -22,10 +22,12 @@ public sealed class ReferenceValues
     /// <exception cref="ArgumentException">A key appears twice.</exception>
     public ReferenceValues(
         IEnumerable<KeyValuePair<string, ToteSpec>> totes,
-        IEnumerable<KeyValuePair<string, StockSpec>> stock)
+        IEnumerable<KeyValuePair<string, StockSpec>> stock,
+        IEnumerable<KeyValuePair<string, ToolSpec>>? tools = null)
     {
         Totes = Sorted(totes, nameof(totes));
         Stock = Sorted(stock, nameof(stock));
+        Tools = Sorted(tools ?? [], nameof(tools));
         Choices = new ReadOnlyDictionary<string, CatalogChoice>(
             Totes.ToDictionary(pair => pair.Key, pair => CatalogChoice.For(pair.Value), StringComparer.Ordinal));
     }
@@ -44,6 +46,9 @@ public sealed class ReferenceValues
 
     /// <summary>Stock specs by stock id: every id the plan declares in <c>StockIds</c>.</summary>
     public IReadOnlyDictionary<string, StockSpec> Stock { get; }
+
+    /// <summary>Tool specs by id: every tool the plan declares in <c>ToolIds</c>.</summary>
+    public IReadOnlyDictionary<string, ToolSpec> Tools { get; }
 
     /// <summary>The tote chosen by catalog-ref input <paramref name="inputKey"/>.</summary>
     /// <exception cref="InvalidOperationException">

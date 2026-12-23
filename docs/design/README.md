@@ -18,7 +18,7 @@ Approved brand and screen designs for the C1X front end. Unzip into the repo at 
 | `brand/favicon/` | `favicon.svg`, `favicon-32.png`, `favicon.ico`, `apple-touch-icon.png` (180), `icon-512.png`, all made from the C1X banner logo (EP-Model-Viewer/CR-11). Goes in `web/public/`. |
 | `mockups/home.mockup.html` | Home: grid opener with the plan switcher, "What you take to the shop", the "Built with C1X" strip, About with the tip card, the footer, the header and the phone menu. |
 | `mockups/configurator.mockup.html` | The open plan folder: settings, the 3D view, outputs. |
-| `mockups/share-your-build.mockup.html` | The "Show us your build" form. |
+| `mockups/share-your-build.mockup.html` | The "Show us your build" page, its other screens, and the offer around the site. Open it in a browser and click through. |
 
 ## How to build it (fits the CLAUDE.md workflow)
 - **M0 placeholder:** tokens, fonts, favicon and the site header.

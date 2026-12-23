@@ -1,4 +1,4 @@
-<h2>{{ heading }}</h2>
+<h2>{{ heading() }}</h2>
 <app-draft-section [live]="commonSizes()" [sample]="sample">
   <ng-template let-sizes>
     <div class="sizes">
@@ -20,10 +20,7 @@
     </div>
   </ng-template>
 </app-draft-section>
-@if (preview()) {
-  <p class="hint preview-note">Buy the plan to size it to your space.</p>
-}
-@for (g of preview() ? [] : groups(); track g.group.name) {
+@for (g of groups(); track g.group.name) {
   @let open = isOpen(g.group);
   @if (g.group.collapsed) {
     <button
@@ -192,7 +189,7 @@ More options</button>
           @if (w.check.detail) {
             <span class="hint">{{ w.check.detail }}</span>
           }
-          @if (preview() ? null : w.check.fix; as fix) {
+          @if (w.check.fix; as fix) {
             <span class="fix-text">{{ fix.text }}</span>
             <button type="button" class="small" (click)="apply(fix.inputs)">{{ fix.label }}</button>
           }
@@ -200,5 +197,8 @@ More options</button>
       </li>
     }
   </ul>
+}
+@if (preview()) {
+  <p class="hint preview-note">Buy the plan for the cut list and build steps at this size.</p>
 }
 <p class="sr-only" aria-live="polite">{{ said() }}</p>

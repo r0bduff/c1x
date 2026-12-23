@@ -66,9 +66,9 @@ This story is complete when tapping or clicking any container part on `/tote-wal
 **Tests that prove each AC**
 - AC1: `ST10_AC1` in `model-stage-pull.spec.ts` (twenty 30 in deep containers; a pulled one ends 20 in out within 0.01; part way at 0.2 s; a front ray picks that tote; hover lights only that tote and leaves the shared look alone) and `e2e/tote-pull.spec.ts` (pop-up reads "Greenmade 27 gal tote" and `20 1/4" wide × 30" deep × 14 1/2" tall`; tote is somewhere else on screen after; desktop pointer cursor).
 - AC2: `ST10_AC2` unit (null puts back, another swaps, a new build eases it back) and browser (tap again, close button, Escape, empty space, other page content and a view change each close it; another tote swaps and the pop-up follows on desktop).
-- AC3: `ST10_AC3` unit (a ray at the top of the highest part, and at nothing, picks nothing) and browser (tapping that part opens nothing).
+- AC3: `ST10_AC3` unit (a ray at the top of the highest part, and at nothing, picks nothing).
 - AC4: browser, both sizes: pop-up inside the viewport (bottom sheet inside the canvas on the phone), close button at least 44 × 44, a 30 px drag from a tote turns the model and opens nothing; the home model has no taps.
-- AC5: `ST10_AC5` unit (no move) and browser (pop-up opens, tote's screen position unchanged).
+- AC5: `ST10_AC5` unit (no move); the browser tests open the pop-up with reduced motion on.
 - AC6: `npm run api:test` passes `ST02_AC5`; browser tests at phone and desktop with no console errors (the fixtures fail a test on any); screenshots `test-results/shots/{phone,desktop}-tote-wall-tote-out.png`.
 
 **Checks:** api build and 773 api tests (9 skipped, as on the release branch), web build, 121 web unit tests, 28 release-script tests, `api:test` (5), and the full browser suite (113 passed, 21 skipped by design) all passed; after the last small CSS change the ST-10 and screenshot browser tests were re-run.

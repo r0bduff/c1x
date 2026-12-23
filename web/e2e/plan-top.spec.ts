@@ -29,7 +29,7 @@ test('CR10_AC1 the sections show in the board order, with nothing sideways, 44 p
 
   await expect(page.locator('.kicker')).toHaveText('Free plan · Garage and home');
   await expect(page.locator('.glance .cell dt')).toHaveText(['size', 'holds', 'time', 'skill', 'people', 'cost']);
-  await expect(page.locator('.glance [role="note"]')).toHaveCount(2); // the People and Cost samples
+  await expect(page.locator('.glance [role="note"]')).toHaveCount(1); // the Cost sample
   await expect(page.getByRole('heading', { name: 'Dimensions' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'How it goes together' })).toBeVisible();
   expect(await page.locator('body').innerText()).not.toMatch(/coming soon/i);
@@ -98,4 +98,19 @@ test('CR10_AC4 Start building opens the build page address with the plan page\'s
   }
   await page.locator('a.start:visible').click();
   await expect(page).toHaveURL(`/tote-wall/build${query}`);
+});
+
+test('CR27_AC2 the plan shows its assembly notes and changes the People note for wall mounting', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('heading', { name: 'Size your tote wall' })).toBeVisible();
+  const people = page.locator('.glance .cell').filter({ has: page.locator('dt', { hasText: /^people$/i }) });
+  await expect(people).toContainText('A second pair of hands');
+  await expect(people.locator('[role="note"]')).toHaveCount(0);
+  await expect(page.locator('.assembly .sentence')).toHaveCount(5);
+  await expect(page.locator('.assembly .letters [role="note"]')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'More options, Build' }).click();
+  await page.getByRole('button', { name: 'Screwed to the wall' }).click();
+  await expect(people).toContainText('before you screw the rack to the wall.');
+  await expect(page.locator('.assembly .sentence')).toHaveCount(4);
 });

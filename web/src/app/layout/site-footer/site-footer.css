@@ -1,4 +1,4 @@
-/* Site footer (EP-Site-Shell/ST-05). Wide: brand block twice a link column's width, then four columns, then a
+/* Site footer (EP-Site-Shell/ST-05). Wide: brand block twice a link column's width, then three columns, then a
    bottom line under a hairline. Below 900px (the header's breakpoint) everything stacks in one column. */
 :host {
   display: block;
@@ -64,8 +64,7 @@ ul {
   list-style: none;
 }
 
-.link,
-.soon {
+.link {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
@@ -80,16 +79,6 @@ ul {
 
 .link:is(:hover, :focus-visible) {
   color: var(--orange-ink);
-}
-
-.soon {
-  color: var(--graphite);
-}
-
-.mail {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  overflow-wrap: anywhere;
 }
 
 .bottom {
@@ -117,7 +106,7 @@ ul {
   margin-left: var(--space-8);
 }
 
-.safety .link {
+.bottom .link {
   display: inline;
   min-height: 0;
   font-size: inherit;
@@ -126,20 +115,19 @@ ul {
   text-decoration: underline;
 }
 
-.safety .link:is(:hover, :focus-visible) {
+.bottom .link:is(:hover, :focus-visible) {
   color: var(--ink);
 }
 
 /* A touch screen this wide (a tablet) still gets 44px targets. */
 @media (pointer: coarse) {
-  .link,
-  .soon {
+  .link {
     display: inline-flex;
     min-height: 44px;
   }
 
   /* On its own line, so the 44px box does not stretch the sentence around it. */
-  .safety .link {
+  .bottom .link {
     display: flex;
     width: fit-content;
     align-items: center;
@@ -162,14 +150,13 @@ ul {
     flex: none;
   }
 
-  .link,
-  .soon {
+  .link {
     display: inline-flex;
     min-height: 44px;
     min-width: 44px; /* short words like "Home" are still a 44 × 44 target */
   }
 
-  .safety .link {
+  .bottom .link {
     min-width: 44px;
   }
 

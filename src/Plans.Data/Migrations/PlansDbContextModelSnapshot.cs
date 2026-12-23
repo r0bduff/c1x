@@ -22,6 +22,303 @@ namespace Plans.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Plans.Data.Accounts.Device", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<byte[]>("KeyHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("key_hash");
+
+                    b.Property<DateTimeOffset>("LastSeenAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long?>("PersonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("person_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_devices");
+
+                    b.HasIndex("KeyHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_devices_key_hash");
+
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("ix_devices_person_id");
+
+                    b.ToTable("devices", (string)null);
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.DevicePurchase", b =>
+                {
+                    b.Property<long>("DeviceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("device_id");
+
+                    b.Property<long>("PurchaseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purchase_id");
+
+                    b.HasKey("DeviceId", "PurchaseId")
+                        .HasName("pk_device_purchases");
+
+                    b.HasIndex("PurchaseId")
+                        .HasDatabaseName("ix_device_purchases_purchase_id");
+
+                    b.ToTable("device_purchases", (string)null);
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.Link", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("BuildId")
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("build_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_until");
+
+                    b.Property<long>("PersonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("person_id");
+
+                    b.Property<long?>("PurchaseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("purchase_id");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.PrimitiveCollection<DateTimeOffset[]>("WrongAttemptTimes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone[]")
+                        .HasColumnName("wrong_attempt_times")
+                        .HasDefaultValueSql("'{}'::timestamptz[]");
+
+                    b.Property<int>("WrongTries")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("wrong_tries");
+
+                    b.HasKey("Id")
+                        .HasName("pk_links");
+
+                    b.HasIndex("BuildId")
+                        .HasDatabaseName("ix_links_build_id");
+
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("ix_links_person_id");
+
+                    b.HasIndex("PurchaseId")
+                        .HasDatabaseName("ix_links_purchase_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_links_token_hash");
+
+                    b.ToTable("links", (string)null);
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.Person", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.HasKey("Id")
+                        .HasName("pk_people");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_people_email");
+
+                    b.ToTable("people", (string)null);
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.Purchase", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AmountCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount_cents");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text")
+                        .HasColumnName("email");
+
+                    b.Property<string>("OrderNumber")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("order_number");
+
+                    b.Property<long?>("PersonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("person_id");
+
+                    b.Property<string>("PlanId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("plan_id");
+
+                    b.Property<DateTimeOffset?>("RefundedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("refunded_at");
+
+                    b.Property<string>("StripeSessionId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("stripe_session_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_purchases");
+
+                    b.HasIndex("OrderNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_purchases_order_number");
+
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("ix_purchases_person_id");
+
+                    b.HasIndex("StripeSessionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_purchases_stripe_session_id");
+
+                    b.ToTable("purchases", (string)null);
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.SavedBuild", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long?>("DeviceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("device_id");
+
+                    b.Property<long>("PersonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("person_id");
+
+                    b.Property<string>("PlanId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("plan_id");
+
+                    b.Property<string>("Progress")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("progress");
+
+                    b.Property<string>("Query")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("query");
+
+                    b.Property<byte[]>("QueryHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("query_hash");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_builds");
+
+                    b.HasIndex("DeviceId")
+                        .HasDatabaseName("ix_builds_device_id");
+
+                    b.HasIndex("PersonId", "PlanId", "QueryHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_builds_person_plan_query_hash");
+
+                    b.ToTable("builds", (string)null);
+                });
+
             modelBuilder.Entity("Plans.Data.Reference.HardwareProduct", b =>
                 {
                     b.Property<string>("Id")
@@ -87,10 +384,144 @@ namespace Plans.Data.Migrations
                             Id = "wall-screw",
                             BoxSize = 25,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20x%203%201%2F2%20in%20structural%20screws",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20x%203%201%2F2%20in%20structural%20screws",
+                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20x%203%201%2F2%20in%20flat%20head%20structural%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20x%203%201%2F2%20in%20flat%20head%20structural%20screws",
                             PriceCents = 2498,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15)
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "wood-glue",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/waterproof%20wood%20glue%208%20fl%20oz",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=waterproof%20wood%20glue%208%20fl%20oz",
+                            PriceCents = 598,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "wood-screw-1-5-8in",
+                            BoxSize = 100,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%201%205%2F8%20in%20wood%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%201%205%2F8%20in%20wood%20screws",
+                            PriceCents = 898,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "wood-screw-1-1-4in",
+                            BoxSize = 100,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%201%201%2F4%20in%20wood%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%201%201%2F4%20in%20wood%20screws",
+                            PriceCents = 798,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "pocket-screw-1-1-4in",
+                            BoxSize = 100,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%201%201%2F4%20in%20coarse%20thread%20pocket%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%201%201%2F4%20in%20coarse%20thread%20pocket%20screws",
+                            PriceCents = 798,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "wood-screw-2in",
+                            BoxSize = 100,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%202%20in%20flat%20head%20wood%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%202%20in%20flat%20head%20wood%20screws",
+                            PriceCents = 998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "brad-1-1-4in",
+                            BoxSize = 1000,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/18%20gauge%201%201%2F4%20in%20brad%20nails",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=18%20gauge%201%201%2F4%20in%20brad%20nails",
+                            PriceCents = 598,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "contact-cement",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/contact%20cement%201%20gallon",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=contact%20cement%201%20gallon",
+                            PriceCents = 3998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "saw-bolt",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/5%2F16%20x%203%20in%20hex%20bolt%20with%20flat%20washers%20and%20nylon%20lock%20nut",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=5%2F16%20x%203%20in%20hex%20bolt%20with%20flat%20washers%20and%20nylon%20lock%20nut",
+                            PriceCents = 150,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "exterior-screw",
+                            BoxSize = 100,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%201%205%2F8%20in%20exterior%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%201%205%2F8%20in%20exterior%20screws",
+                            PriceCents = 1198,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "exterior-screw-3in",
+                            BoxSize = 50,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/%2310%20x%203%20in%20exterior%20screws",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=%2310%20x%203%20in%20exterior%20screws",
+                            PriceCents = 1298,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "roofing-screw",
+                            BoxSize = 100,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/%2310%20x%201%201%2F2%20in%20washered%20roofing%20screws%20for%20polycarbonate%20panels",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=%2310%20x%201%201%2F2%20in%20washered%20roofing%20screws%20for%20polycarbonate%20panels",
+                            PriceCents = 1498,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "strap-hinge",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/4%20in%20galvanized%20T-hinge",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=4%20in%20galvanized%20T-hinge",
+                            PriceCents = 648,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "closure-strip",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/corrugated%20polycarbonate%20foam%20closure%20strip%2036%20in",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=corrugated%20polycarbonate%20foam%20closure%20strip%2036%20in",
+                            PriceCents = 398,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "foam-weatherstrip",
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/s/3%2F8%20in%20closed%20cell%20foam%20weatherstrip",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F8%20in%20closed%20cell%20foam%20weatherstrip",
+                            PriceCents = 0,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21)
                         });
                 });
 
@@ -118,6 +549,12 @@ namespace Plans.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("display_name");
+
+                    b.Property<bool>("Glazing")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("glazing");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -149,6 +586,7 @@ namespace Plans.Data.Migrations
                             ActualWidth = 3.5m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "2x4 (kiln-dried stud)",
+                            Glazing = false,
                             Kind = "board",
                             Retired = false,
                             Treated = false
@@ -160,6 +598,7 @@ namespace Plans.Data.Migrations
                             ActualWidth = 3.5m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 6, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "2x4 pressure-treated",
+                            Glazing = false,
                             Kind = "board",
                             Retired = false,
                             Treated = true
@@ -171,6 +610,7 @@ namespace Plans.Data.Migrations
                             ActualWidth = 48m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "3/4 plywood",
+                            Glazing = false,
                             Kind = "sheet",
                             Retired = false,
                             Treated = false
@@ -182,6 +622,7 @@ namespace Plans.Data.Migrations
                             ActualWidth = 48m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "1/2 plywood",
+                            Glazing = false,
                             Kind = "sheet",
                             Retired = false,
                             Treated = false
@@ -193,6 +634,7 @@ namespace Plans.Data.Migrations
                             ActualWidth = 48m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "1/4 plywood",
+                            Glazing = false,
                             Kind = "sheet",
                             Retired = false,
                             Treated = false
@@ -204,6 +646,7 @@ namespace Plans.Data.Migrations
                             ActualWidth = 48m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "1/4 hardboard",
+                            Glazing = false,
                             Kind = "sheet",
                             Retired = false,
                             Treated = false
@@ -215,6 +658,139 @@ namespace Plans.Data.Migrations
                             ActualWidth = 48m,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "1/4 pegboard",
+                            Glazing = false,
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "4x4",
+                            ActualThickness = 3.5m,
+                            ActualWidth = 3.5m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "4x4 (untreated pine)",
+                            Glazing = false,
+                            Kind = "board",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "1x2",
+                            ActualThickness = 0.75m,
+                            ActualWidth = 1.5m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1x2 (untreated pine)",
+                            Glazing = false,
+                            Kind = "board",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "cedar-1x6",
+                            ActualThickness = 0.75m,
+                            ActualWidth = 5.5m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1x6 cedar",
+                            Glazing = false,
+                            Kind = "board",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "cedar-2x2",
+                            ActualThickness = 1.5m,
+                            ActualWidth = 1.5m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "2x2 cedar",
+                            Glazing = false,
+                            Kind = "board",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "cedar-2x4",
+                            ActualThickness = 1.5m,
+                            ActualWidth = 3.5m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "2x4 cedar",
+                            Glazing = false,
+                            Kind = "board",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "cedar-1x2",
+                            ActualThickness = 0.75m,
+                            ActualWidth = 1.5m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "1x2 cedar",
+                            Glazing = false,
+                            Kind = "board",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "birch-plywood-3-4",
+                            ActualThickness = 0.71875m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "3/4 birch plywood",
+                            Glazing = false,
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "mdf-3-4",
+                            ActualThickness = 0.75m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "3/4 MDF",
+                            Glazing = false,
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "laminate",
+                            ActualThickness = 0.0625m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "Plastic laminate",
+                            Glazing = false,
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "poly-corrugated-6ft",
+                            ActualThickness = 0.5m,
+                            ActualWidth = 26m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "Corrugated polycarbonate roof panel, 26 in x 6 ft",
+                            Glazing = true,
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "poly-corrugated-8ft",
+                            ActualThickness = 0.5m,
+                            ActualWidth = 26m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "Corrugated polycarbonate roof panel, 26 in x 8 ft",
+                            Glazing = true,
                             Kind = "sheet",
                             Retired = false,
                             Treated = false
@@ -386,6 +962,116 @@ namespace Plans.Data.Migrations
                             PriceCents = 2298,
                             PriceCheckedOn = new DateOnly(2026, 12, 15),
                             ShopName = "1/4 pegboard 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "4x4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/4x4%20untreated%20pine%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=4x4%20untreated%20pine%208%20ft",
+                            PriceCents = 1298,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "4x4 untreated pine 8 ft"
+                        },
+                        new
+                        {
+                            StockId = "1x2",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/1x2%20untreated%20pine%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1x2%20untreated%20pine%208%20ft",
+                            PriceCents = 298,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "1x2 untreated pine 8 ft"
+                        },
+                        new
+                        {
+                            StockId = "cedar-1x6",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/1x6%20cedar%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1x6%20cedar%208%20ft",
+                            PriceCents = 1298,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "1x6 cedar 8 ft"
+                        },
+                        new
+                        {
+                            StockId = "cedar-2x2",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x2%20cedar%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x2%20cedar%208%20ft",
+                            PriceCents = 898,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "2x2 cedar 8 ft"
+                        },
+                        new
+                        {
+                            StockId = "cedar-2x4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/2x4%20cedar%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20cedar%208%20ft",
+                            PriceCents = 1498,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "2x4 cedar 8 ft"
+                        },
+                        new
+                        {
+                            StockId = "cedar-1x2",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/1x2%20cedar%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1x2%20cedar%208%20ft",
+                            PriceCents = 548,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "1x2 cedar 8 ft"
+                        },
+                        new
+                        {
+                            StockId = "birch-plywood-3-4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/3%2F4%20birch%20plywood%204x8%20ft%20sheet",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20birch%20plywood%204x8%20ft%20sheet",
+                            PriceCents = 7498,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "3/4 birch plywood 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "mdf-3-4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/3%2F4%20MDF%204x8%20ft%20sheet",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20MDF%204x8%20ft%20sheet",
+                            PriceCents = 4998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "3/4 MDF 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "laminate",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/Plastic%20laminate%204x8%20ft%20sheet",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=Plastic%20laminate%204x8%20ft%20sheet",
+                            PriceCents = 7998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "Plastic laminate 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "poly-corrugated-6ft",
+                            Length = 72m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/Corrugated%20polycarbonate%20roof%20panel%2C%2026%20in%20x%206%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=Corrugated%20polycarbonate%20roof%20panel%2C%2026%20in%20x%206%20ft",
+                            PriceCents = 2498,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "Corrugated polycarbonate roof panel, 26 in x 6 ft"
+                        },
+                        new
+                        {
+                            StockId = "poly-corrugated-8ft",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/s/Corrugated%20polycarbonate%20roof%20panel%2C%2026%20in%20x%208%20ft",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=Corrugated%20polycarbonate%20roof%20panel%2C%2026%20in%20x%208%20ft",
+                            PriceCents = 3298,
+                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            ShopName = "Corrugated polycarbonate roof panel, 26 in x 8 ft"
                         });
                 });
 
@@ -562,6 +1248,79 @@ namespace Plans.Data.Migrations
                             Store = "Sam's Club",
                             Verified = false
                         });
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.Device", b =>
+                {
+                    b.HasOne("Plans.Data.Accounts.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_devices_people");
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.DevicePurchase", b =>
+                {
+                    b.HasOne("Plans.Data.Accounts.Device", null)
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_device_purchases_devices");
+
+                    b.HasOne("Plans.Data.Accounts.Purchase", null)
+                        .WithMany()
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_device_purchases_purchases");
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.Link", b =>
+                {
+                    b.HasOne("Plans.Data.Accounts.SavedBuild", null)
+                        .WithMany()
+                        .HasForeignKey("BuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_links_builds");
+
+                    b.HasOne("Plans.Data.Accounts.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_links_people");
+
+                    b.HasOne("Plans.Data.Accounts.Purchase", null)
+                        .WithMany()
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_links_purchases");
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.Purchase", b =>
+                {
+                    b.HasOne("Plans.Data.Accounts.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_purchases_people");
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.SavedBuild", b =>
+                {
+                    b.HasOne("Plans.Data.Accounts.Device", null)
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_builds_devices");
+
+                    b.HasOne("Plans.Data.Accounts.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_builds_people");
                 });
 
             modelBuilder.Entity("Plans.Data.Reference.LumberStockLength", b =>

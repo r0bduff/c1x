@@ -22,6 +22,88 @@ public class OpenApiTests
         schema.TryGetProperty("required", out var required) ? [.. required.EnumerateArray().Select(r => r.GetString()!)] : [];
 
     [Fact]
+    public async Task ST06_AC6_OpenApiDescribesTheCameraDirectionsAndExplodeOffset()
+    {
+        var document = await Document();
+        var configure = Schema(document, "ConfigureResponseDto");
+        var defaultView = configure.GetProperty("properties").GetProperty("defaultView");
+        Assert.Equal("Vec3Dto", RefName(defaultView));
+        Assert.Contains("defaultView", Required(configure));
+
+        foreach (var (schemaName, field) in new[] { ("AssemblyStepDto", "view"), ("PartDto", "explode") })
+        {
+            var schema = Schema(document, schemaName);
+            var property = schema.GetProperty("properties").GetProperty(field);
+            var vector = property.TryGetProperty("oneOf", out var choices)
+                ? Assert.Single(choices.EnumerateArray(), choice => choice.TryGetProperty("$ref", out _))
+                : property;
+            Assert.Equal("Vec3Dto", RefName(vector));
+            Assert.DoesNotContain(field, Required(schema));
+        }
+
+        var components = Schema(document, "Vec3Dto").GetProperty("properties");
+        foreach (var axis in new[] { "x", "y", "z" })
+            Assert.Equal("number", components.GetProperty(axis).Str("type"));
+    }
+
+    [Fact]
+    public async Task CR36_AC5_OpenApiDescribesTheOptionalTurnAxis()
+    {
+        var document = await Document();
+        var rotation = Schema(document, "RotationDto");
+        var about = rotation.GetProperty("properties").GetProperty("about");
+        Assert.DoesNotContain("about", Required(rotation));
+        Assert.Equal(["length", "width", "thickness"], Schema(document, RefName(about)).Items("enum").Select(e => e.GetString()));
+    }
+
+    [Fact]
+    public async Task CR32_AC10_OpenApiDescribesTheWallHungFields()
+    {
+        var document = await Document();
+        var steps = Schema(document, "AssemblyStepDto").GetProperty("properties");
+        var detail = Schema(document, "PlanDetailDto");
+
+        Assert.Equal("boolean", steps.GetProperty("anchor").Str("type"));
+        Assert.Equal("boolean", detail.GetProperty("properties").GetProperty("wallHung").Str("type"));
+        var notice = detail.GetProperty("properties").GetProperty("wallHungNotice");
+        Assert.Contains("string", notice.GetProperty("type").GetRawText());
+        Assert.DoesNotContain("wallHungNotice", Required(detail));
+    }
+
+    [Fact]
+    public async Task CR27_AC4_OpenApiDescribesOptionalPlanContent()
+    {
+        var document = await Document();
+        var detail = Schema(document, "PlanDetailDto");
+        var configure = Schema(document, "ConfigureResponseDto");
+        Assert.Contains(detail.GetProperty("properties").GetProperty("shortName").Items("type"), t => t.GetString() == "string");
+        Assert.DoesNotContain("shortName", Required(detail));
+
+        AssertOptionalList(detail, "tools", "PlanToolDto");
+        AssertOptionalList(detail, "finishing", "FinishingNoteDto");
+        AssertOptionalList(detail, "questions", "PlanQuestionDto");
+        AssertOptionalList(configure, "glance", "GlanceFactDto");
+        AssertOptionalList(configure, "assembly", "AssemblyNoteDto");
+
+        Assert.Equal(["name", "use", "needed"], Required(Schema(document, "PlanToolDto")));
+        Assert.Equal(["required", "helpful"], Schema(document, "ToolNeed").Items("enum").Select(n => n.GetString()));
+        Assert.Equal(["title", "text"], Required(Schema(document, "FinishingNoteDto")));
+        Assert.Equal(["question", "answer"], Required(Schema(document, "PlanQuestionDto")));
+        Assert.Equal(["key", "value"], Required(Schema(document, "GlanceFactDto")));
+        Assert.Equal(["letters", "text"], Required(Schema(document, "AssemblyNoteDto")));
+
+        var single = Schema(document, "SummaryValueDtoSingleSummaryValueDto");
+        Assert.Equal("boolean", single.GetProperty("properties").GetProperty("showInHolds").Str("type"));
+        Assert.DoesNotContain("showInHolds", Required(single));
+
+        static void AssertOptionalList(JsonElement parent, string name, string item)
+        {
+            Assert.DoesNotContain(name, Required(parent));
+            Assert.Equal(item, RefName(parent.GetProperty("properties").GetProperty(name).GetProperty("items")));
+        }
+    }
+
+    [Fact]
     public async Task ST08_AC8_HasTheThreePathsAndTheConfigureResponseSchema()
     {
         var document = await Document();
@@ -35,7 +117,7 @@ public class OpenApiTests
         var ok = responses.GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
         var response = Schema(document, RefName(ok));
         Assert.Equal(
-            ["plan", "outcome", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent", "boardLayout", "buyList", "shopping"],
+            ["plan", "outcome", "defaultView", "inputs", "inputText", "notices", "validation", "checks", "reference", "parts", "hardware", "steps", "summary", "extent", "buyList", "shopping"],
             Required(response));
         Assert.Equal(["ok", "invalid"], Schema(document, RefName(response.GetProperty("properties").GetProperty("outcome")))
             .Items("enum").Select(e => e.GetString()));
@@ -48,8 +130,25 @@ public class OpenApiTests
         Assert.Equal("ValidationProblemDetails", RefName(badRequest));
     }
 
+    [Fact]
+    public async Task ST01_Req7_TheDocumentDescribesTheLockTheKeyAndMe()
+    {
+        var document = await Document();
+        var paths = document.GetProperty("paths");
+
+        foreach (var (path, verb) in new[] { ("/api/v1/plans/{id}", "get"), ("/api/v1/plans/{id}/configure", "post"), ("/api/v1/me", "get"), ("/api/v1/unlock/confirm", "post"), ("/api/v1/unlock/check", "post") })
+            Assert.Contains(paths.GetProperty(path).GetProperty(verb).Items("parameters"),
+                p => p.Str("name") == "X-Device-Key" && p.Str("in") == "header");
+        foreach (var (schema, property) in new[] { ("ConfigureResponseDto", "locked"), ("ConfigureResponseDto", "boardLayout"), ("PlanDetailDto", "owned") })
+        {
+            Assert.True(Schema(document, schema).GetProperty("properties").TryGetProperty(property, out _), property);
+            Assert.DoesNotContain(property, Required(Schema(document, schema)));
+        }
+        Assert.Equal(["planId", "orderNumber"], Required(Schema(document, "MePlanDto")));
+    }
+
     [Theory]
-    [InlineData("CutDto", "kind", new[] { "hole", "slot", "clip" })]
+    [InlineData("CutDto", "kind", new[] { "hole", "slot", "clip", "bevel" })]
     [InlineData("SummaryValueDto", "kind", new[] { "single", "table" })]
     [InlineData("SummaryCellDto", "kind", new[] { "text", "number" })]
     [InlineData("InputDto", "type", new[] { "number", "choice", "bool", "catalog-ref", "repeating-group" })]
@@ -79,12 +178,12 @@ public class OpenApiTests
         var part = Schema(document, "PartDto").GetProperty("properties");
 
         Assert.Equal("number", part.GetProperty("length").Str("type"));
-        Assert.Equal("integer", part.GetProperty("step").Str("type"));
+        Assert.Equal(["integer", "null"], part.GetProperty("step").Items("type").Select(t => t.GetString()).Order());
 
         var role = Schema(document, "PartRole");
         Assert.Equal("string", role.Str("type"));
-        Assert.Equal(["cut", "reference"], role.Items("enum").Select(e => e.GetString()));
-        Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
+        Assert.Equal(["cut", "reference", "hardware", "context"], role.Items("enum").Select(e => e.GetString()));
+        Assert.Equal(["in", "count", "sqft", "ft", "degrees", "cubic-feet"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
     }
 
     [Fact]
@@ -128,6 +227,35 @@ public class OpenApiTests
     }
 
     [Fact]
+    public async Task CR31_AC5_TheConfigureSchemaDescribesMotion()
+    {
+        var document = await Document();
+        var properties = Schema(document, "ConfigureResponseDto").GetProperty("properties");
+        var pivots = properties.GetProperty("pivots");
+        var slides = properties.GetProperty("slides");
+        Assert.Equal("array", pivots.Str("type"));
+        Assert.Equal("array", slides.Str("type"));
+
+        var pivot = Schema(document, RefName(pivots.GetProperty("items")));
+        var slide = Schema(document, RefName(slides.GetProperty("items")));
+        Assert.Equal(["id", "axis", "origin", "openAngle"], Required(pivot));
+        Assert.Equal(["id", "axis", "openDistance"], Required(slide));
+        var pivotFields = pivot.GetProperty("properties");
+        var slideFields = slide.GetProperty("properties");
+        Assert.Equal("Vec3Dto", RefName(pivotFields.GetProperty("origin")));
+        Assert.Equal("number", pivotFields.GetProperty("openAngle").Str("type"));
+        Assert.Equal("number", slideFields.GetProperty("openDistance").Str("type"));
+        Assert.Equal("Axis", RefName(pivotFields.GetProperty("axis")));
+        Assert.Equal("Axis", RefName(slideFields.GetProperty("axis")));
+        Assert.Equal(["x", "y", "z"], Schema(document, "Axis").Items("enum").Select(e => e.GetString()));
+
+        var part = Schema(document, "PartDto");
+        Assert.DoesNotContain("movesWith", Required(part));
+        var movesWith = part.GetProperty("properties").GetProperty("movesWith");
+        Assert.Equal(["null", "string"], movesWith.Items("type").Select(t => t.GetString()).Order());
+    }
+
+    [Fact]
     public async Task CR11_AC3_TheConfigureResponseSchemaHasExtent()
     {
         var document = await Document();
@@ -153,7 +281,7 @@ public class OpenApiTests
     {
         var document = await Document();
 
-        Assert.Equal(["in", "count", "sqft", "ft"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
+        Assert.Equal(["in", "count", "sqft", "ft", "degrees", "cubic-feet"], Schema(document, "SummaryUnit").Items("enum").Select(e => e.GetString()));
         foreach (var name in new[] { "SummaryValueDtoSingleSummaryValueDto", "SummaryCellDtoNumberCellDto" })
         {
             var text = Schema(document, name).GetProperty("properties").GetProperty("text").Str("description");

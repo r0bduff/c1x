@@ -52,8 +52,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// </summary>
     public string? WebRoot { get; init; }
 
+    /// <summary>Plans announced but not built (CR-17), added to the registrations.</summary>
+    public IReadOnlyList<PlanIdentity> Announced { get; init; } = [];
+
     /// <summary>The UAT setting <c>Plans:ShowUnreleased</c> (CR-20); off, like the live site, by default.</summary>
     public bool ShowUnreleased { get; init; }
+
+    /// <summary>
+    /// <c>Plans:Released</c> (CR-45). Tests of paid plans want them served, so every paid one is by default;
+    /// the live site's default is empty.
+    /// </summary>
+    public string Released { get; init; } = "test-shelf,drill-battery-wall,file-cabinet-workbench,cold-frame";
 
     /// <summary>Extra configuration, e.g. <c>RateLimiting:Configure:PermitLimit</c>.</summary>
     public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>();
@@ -65,6 +74,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             builder.UseWebRoot(WebRoot);
         builder.UseSetting("ConnectionStrings:Plans", UnusedConnectionString);
         builder.UseSetting("Plans:ShowUnreleased", ShowUnreleased ? "true" : "false");
+        builder.UseSetting("Plans:Released", Released);
         foreach (var (key, value) in Settings)
             builder.UseSetting(key, value);
 
@@ -83,6 +93,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             }
             foreach (var plan in Plans)
                 services.AddSingleton(plan);
+            foreach (var teaser in Announced)
+                services.AddSingleton(teaser);
 
             if (Build is not null)
             {

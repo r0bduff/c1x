@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Plans.Core.Reference;
+using Plans.Data.Accounts;
 using Plans.Data.Reference;
 
 namespace Plans.Data;
@@ -23,7 +25,14 @@ public static class ServiceCollectionExtensions
                 + "For local runs, start the database with deploy/docker-compose.local.yml (see its header).");
 
         services.AddDbContextFactory<PlansDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddSingleton(_ => new ToolCatalog(Path.Combine(AppContext.BaseDirectory, "Reference", "Tools")));
         services.AddSingleton<IReferenceDataProvider, EfReferenceDataProvider>();
+        services.AddSingleton<People>();
+        services.AddSingleton<Devices>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<Links>();
+        services.AddSingleton<Purchases>();
+        services.AddSingleton<Builds>();
         services.AddSingleton<IPlansDatabaseStartup, PlansDatabaseStartup>();
         return services;
     }

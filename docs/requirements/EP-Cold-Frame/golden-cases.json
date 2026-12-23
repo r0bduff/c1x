@@ -1,0 +1,1808 @@
+{
+  "epic": "EP-Cold-Frame",
+  "plan": "cold-frame@1",
+  "notes": [
+    "All lengths in decimal inches, rounded to 4 places (compare within 0.001). Every case is proposed; agents must not change expected values.",
+    "Computed by the plan model draft 2 (c1x-research/cold-frame/plan-model, src/models/cold-frame-plan.js, its generate()) through golden/golden-gen.mjs. Values were copied from its output, not retyped. Robert approved draft 2 on 2026-12-17.",
+    "cutList: one entry per part number, role cut, in letter order. length, width and thickness are the blank each part is cut from (a mitered or shaped part gives its long point). Side boards below the front height share S-01 (G); each course above it has its own part number (FR-D14). outline gives a shaped side board's finished face as (u, v) points: u along the board from its back end, v up from its bottom edge.",
+    "cutNote is the note EP-Plan-Engine CR-29 writes from the cuts (a joint post's top and a rafter's ends are bevels across the end; a side course is a steep full-width clip or a full-length taper). Parts with no angled cut carry none. The outline is the check that does not depend on wording.",
+    "hardwareLines: quantity and unit as the plan returns them (HardwareItem): pieces (each), or whole feet rounded up for weatherstrip (ft). Codes are the rows in EP-Plan-Engine CR-37.",
+    "checks: course counts (bed, front and back, from the ground); the slope in radians; hingeY = the slope line at the back wall's back face (z 0); lidLength along the slope (half a panel); dripAlongSlope = how far the lid runs past the front wall, along the slope; lidFrontBottomEdge = the closed lid's front bottom edge in world z and y; lidOpenAngle = the open pose's turn from closed, in degrees about +X; jointCentres and splice in x; panelCover = two 26 in panels overlapped by two 2.6 in ribs; stepTitles in order.",
+    "Not in any case: part positions beyond the checks listed, the open-pose clearance numbers (a plan test, FR-D10), and roof panel counts (the sheet layout's job, EP-Cut-Optimizer ST-02)."
+  ],
+  "cases": [
+    {
+      "id": "FR-GC-01",
+      "status": "proposed",
+      "tier": "common",
+      "description": "Default: 8 ft long, two lids, 8 ft panels, back two boards above the front (13.8 deg).",
+      "inputs": {
+        "lids": "2",
+        "panel": "8",
+        "rise": "2"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "summary": {
+          "overallLength": 96,
+          "overallDepth": 45.5856,
+          "bedDepth": 11,
+          "frontHeight": 22,
+          "backHeight": 33,
+          "lidCount": 2,
+          "lidWidth": 47.75,
+          "slopeDegrees": 13.8,
+          "panelLengthFeet": 8,
+          "soilCubicFeet": 24.1,
+          "boardLengthFeet": 8
+        },
+        "checks": {
+          "frontCourses": 4,
+          "backCourses": 6,
+          "bedCourses": 2,
+          "slopeRadians": 0.2406,
+          "hingeY": 33.184,
+          "lidLength": 47.9375,
+          "dripAlongSlope": 1,
+          "lidFrontBottomEdge": {
+            "z": 46.5568,
+            "y": 21.7617
+          },
+          "lidOpenAngle": -73.7847,
+          "jointCentres": [
+            48
+          ],
+          "splice": null,
+          "panelCover": 46.8,
+          "stepTitles": [
+            "Pick and level the spot",
+            "Cut the posts",
+            "Cut the front and back boards",
+            "Cut the side boards",
+            "Cut the rafters",
+            "Cut the lid frames",
+            "Cut the roof panels",
+            "Cut the pulls and prop sticks",
+            "Build the back wall",
+            "Build the front wall",
+            "Join the sides",
+            "Fit the rafters",
+            "Check the slope",
+            "Level the box",
+            "Seal the top edges",
+            "Build the lid frames",
+            "Fit the closure strips",
+            "Fasten the roof panels",
+            "Hang the lids",
+            "Fill the bed and prop the lids"
+          ]
+        },
+        "cutList": [
+          {
+            "partNumber": "P-01",
+            "letter": "A",
+            "name": "Back corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 32.632,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-02",
+            "letter": "B",
+            "name": "Front corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 22,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-03",
+            "letter": "C",
+            "name": "Back joint post",
+            "stock": "cedar-2x4",
+            "qty": 1,
+            "length": 31.4555,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel one end at 13.8°"
+          },
+          {
+            "partNumber": "P-04",
+            "letter": "D",
+            "name": "Front joint post",
+            "stock": "cedar-2x4",
+            "qty": 1,
+            "length": 21.0075,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel one end at 13.8°"
+          },
+          {
+            "partNumber": "F-01",
+            "letter": "E",
+            "name": "Front board",
+            "stock": "cedar-1x6",
+            "qty": 4,
+            "length": 94.5,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "B-01",
+            "letter": "F",
+            "name": "Back board",
+            "stock": "cedar-1x6",
+            "qty": 6,
+            "length": 96,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Side board",
+            "stock": "cedar-1x6",
+            "qty": 8,
+            "length": 44.8356,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-02",
+            "letter": "H",
+            "name": "Side board, cut to slope",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 44.8356,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Mark and cut one end: 22 7/16\" along, 5 1/2\" across",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                44.8356,
+                0
+              ],
+              [
+                22.4178,
+                5.5
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "S-03",
+            "letter": "J",
+            "name": "Side board, top",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 22.4178,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Taper one edge from 5 1/2\" to a point",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                22.4178,
+                0
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "R-01",
+            "letter": "M",
+            "name": "Rafter",
+            "stock": "cedar-2x4",
+            "qty": 1,
+            "length": 45.761,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel both ends at 13.8°"
+          },
+          {
+            "partNumber": "L-01",
+            "letter": "N",
+            "name": "Lid end rail",
+            "stock": "cedar-2x2",
+            "qty": 4,
+            "length": 47.75,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-02",
+            "letter": "P",
+            "name": "Lid stile",
+            "stock": "cedar-2x2",
+            "qty": 6,
+            "length": 44.9375,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-03",
+            "letter": "Q",
+            "name": "Lid middle rail",
+            "stock": "cedar-2x2",
+            "qty": 4,
+            "length": 21.625,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "R",
+            "name": "Roof panel",
+            "stock": "poly-corrugated-8ft",
+            "qty": 4,
+            "length": 47.9375,
+            "width": 26,
+            "thickness": 0.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "S",
+            "name": "Lid pull",
+            "stock": "cedar-1x2",
+            "qty": 2,
+            "length": 6,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "K-02",
+            "letter": "T",
+            "name": "Prop stick",
+            "stock": "cedar-1x2",
+            "qty": 2,
+            "length": 16,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "hardwareLines": [
+          {
+            "code": "exterior-screw",
+            "qty": 104,
+            "unit": "each"
+          },
+          {
+            "code": "exterior-screw-3in",
+            "qty": 24,
+            "unit": "each"
+          },
+          {
+            "code": "roofing-screw",
+            "qty": 60,
+            "unit": "each"
+          },
+          {
+            "code": "strap-hinge",
+            "qty": 4,
+            "unit": "each"
+          },
+          {
+            "code": "closure-strip",
+            "qty": 6,
+            "unit": "each"
+          },
+          {
+            "code": "foam-weatherstrip",
+            "qty": 24,
+            "unit": "ft"
+          },
+          {
+            "code": "wood-glue",
+            "qty": 1,
+            "unit": "each"
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR-GC-02",
+      "status": "proposed",
+      "tier": "common",
+      "description": "One lid (4 ft long), 8 ft panels, back +2: no joint posts or rafters, 18 steps.",
+      "inputs": {
+        "lids": "1",
+        "panel": "8",
+        "rise": "2"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "summary": {
+          "overallLength": 48,
+          "overallDepth": 45.5856,
+          "bedDepth": 11,
+          "frontHeight": 22,
+          "backHeight": 33,
+          "lidCount": 1,
+          "lidWidth": 48,
+          "slopeDegrees": 13.8,
+          "panelLengthFeet": 8,
+          "soilCubicFeet": 11.9,
+          "boardLengthFeet": 8
+        },
+        "checks": {
+          "frontCourses": 4,
+          "backCourses": 6,
+          "bedCourses": 2,
+          "slopeRadians": 0.2406,
+          "hingeY": 33.184,
+          "lidLength": 47.9375,
+          "dripAlongSlope": 1,
+          "lidFrontBottomEdge": {
+            "z": 46.5568,
+            "y": 21.7617
+          },
+          "lidOpenAngle": -73.7847,
+          "jointCentres": [],
+          "splice": null,
+          "panelCover": 46.8,
+          "stepTitles": [
+            "Pick and level the spot",
+            "Cut the posts",
+            "Cut the front and back boards",
+            "Cut the side boards",
+            "Cut the lid frames",
+            "Cut the roof panels",
+            "Cut the pulls and prop sticks",
+            "Build the back wall",
+            "Build the front wall",
+            "Join the sides",
+            "Check the slope",
+            "Level the box",
+            "Seal the top edges",
+            "Build the lid frames",
+            "Fit the closure strips",
+            "Fasten the roof panels",
+            "Hang the lids",
+            "Fill the bed and prop the lids"
+          ]
+        },
+        "cutList": [
+          {
+            "partNumber": "P-01",
+            "letter": "A",
+            "name": "Back corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 32.632,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-02",
+            "letter": "B",
+            "name": "Front corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 22,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "F-01",
+            "letter": "E",
+            "name": "Front board",
+            "stock": "cedar-1x6",
+            "qty": 4,
+            "length": 46.5,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "B-01",
+            "letter": "F",
+            "name": "Back board",
+            "stock": "cedar-1x6",
+            "qty": 6,
+            "length": 48,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Side board",
+            "stock": "cedar-1x6",
+            "qty": 8,
+            "length": 44.8356,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-02",
+            "letter": "H",
+            "name": "Side board, cut to slope",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 44.8356,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Mark and cut one end: 22 7/16\" along, 5 1/2\" across",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                44.8356,
+                0
+              ],
+              [
+                22.4178,
+                5.5
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "S-03",
+            "letter": "J",
+            "name": "Side board, top",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 22.4178,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Taper one edge from 5 1/2\" to a point",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                22.4178,
+                0
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "L-01",
+            "letter": "N",
+            "name": "Lid end rail",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 48,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-02",
+            "letter": "P",
+            "name": "Lid stile",
+            "stock": "cedar-2x2",
+            "qty": 3,
+            "length": 44.9375,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-03",
+            "letter": "Q",
+            "name": "Lid middle rail",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 21.75,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "R",
+            "name": "Roof panel",
+            "stock": "poly-corrugated-8ft",
+            "qty": 2,
+            "length": 47.9375,
+            "width": 26,
+            "thickness": 0.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "S",
+            "name": "Lid pull",
+            "stock": "cedar-1x2",
+            "qty": 1,
+            "length": 6,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "K-02",
+            "letter": "T",
+            "name": "Prop stick",
+            "stock": "cedar-1x2",
+            "qty": 1,
+            "length": 16,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "hardwareLines": [
+          {
+            "code": "exterior-screw",
+            "qty": 82,
+            "unit": "each"
+          },
+          {
+            "code": "exterior-screw-3in",
+            "qty": 10,
+            "unit": "each"
+          },
+          {
+            "code": "roofing-screw",
+            "qty": 30,
+            "unit": "each"
+          },
+          {
+            "code": "strap-hinge",
+            "qty": 2,
+            "unit": "each"
+          },
+          {
+            "code": "closure-strip",
+            "qty": 3,
+            "unit": "each"
+          },
+          {
+            "code": "foam-weatherstrip",
+            "qty": 12,
+            "unit": "ft"
+          },
+          {
+            "code": "wood-glue",
+            "qty": 1,
+            "unit": "each"
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR-GC-03",
+      "status": "proposed",
+      "tier": "common",
+      "description": "Two lids, 6 ft panels, back +1 (9.2 deg): a shallower bed, the one shaped side board tapers to a point.",
+      "inputs": {
+        "lids": "2",
+        "panel": "6",
+        "rise": "1"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "summary": {
+          "overallLength": 96,
+          "overallDepth": 34.4822,
+          "bedDepth": 11,
+          "frontHeight": 22,
+          "backHeight": 27.5,
+          "lidCount": 2,
+          "lidWidth": 47.75,
+          "slopeDegrees": 9.3,
+          "panelLengthFeet": 6,
+          "soilCubicFeet": 18,
+          "boardLengthFeet": 8
+        },
+        "checks": {
+          "frontCourses": 4,
+          "backCourses": 5,
+          "bedCourses": 2,
+          "slopeRadians": 0.1616,
+          "hingeY": 27.6223,
+          "lidLength": 35.9375,
+          "dripAlongSlope": 1,
+          "lidFrontBottomEdge": {
+            "z": 35.4691,
+            "y": 21.8391
+          },
+          "lidOpenAngle": -69.2605,
+          "jointCentres": [
+            48
+          ],
+          "splice": null,
+          "panelCover": 46.8,
+          "stepTitles": [
+            "Pick and level the spot",
+            "Cut the posts",
+            "Cut the front and back boards",
+            "Cut the side boards",
+            "Cut the rafters",
+            "Cut the lid frames",
+            "Cut the roof panels",
+            "Cut the pulls and prop sticks",
+            "Build the back wall",
+            "Build the front wall",
+            "Join the sides",
+            "Fit the rafters",
+            "Check the slope",
+            "Level the box",
+            "Seal the top edges",
+            "Build the lid frames",
+            "Fit the closure strips",
+            "Fasten the roof panels",
+            "Hang the lids",
+            "Fill the bed and prop the lids"
+          ]
+        },
+        "cutList": [
+          {
+            "partNumber": "P-01",
+            "letter": "A",
+            "name": "Back corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 27.2554,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-02",
+            "letter": "B",
+            "name": "Front corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 22,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-03",
+            "letter": "C",
+            "name": "Back joint post",
+            "stock": "cedar-2x4",
+            "qty": 1,
+            "length": 25.9802,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel one end at 9.3°"
+          },
+          {
+            "partNumber": "P-04",
+            "letter": "D",
+            "name": "Front joint post",
+            "stock": "cedar-2x4",
+            "qty": 1,
+            "length": 20.8471,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel one end at 9.3°"
+          },
+          {
+            "partNumber": "F-01",
+            "letter": "E",
+            "name": "Front board",
+            "stock": "cedar-1x6",
+            "qty": 4,
+            "length": 94.5,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "B-01",
+            "letter": "F",
+            "name": "Back board",
+            "stock": "cedar-1x6",
+            "qty": 5,
+            "length": 96,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Side board",
+            "stock": "cedar-1x6",
+            "qty": 8,
+            "length": 33.7322,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-02",
+            "letter": "H",
+            "name": "Side board, top",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 33.7322,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Taper one edge from 5 1/2\" to a point",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                33.7322,
+                0
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "R-01",
+            "letter": "M",
+            "name": "Rafter",
+            "stock": "cedar-2x4",
+            "qty": 1,
+            "length": 33.6623,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel both ends at 9.3°"
+          },
+          {
+            "partNumber": "L-01",
+            "letter": "N",
+            "name": "Lid end rail",
+            "stock": "cedar-2x2",
+            "qty": 4,
+            "length": 47.75,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-02",
+            "letter": "P",
+            "name": "Lid stile",
+            "stock": "cedar-2x2",
+            "qty": 6,
+            "length": 32.9375,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-03",
+            "letter": "Q",
+            "name": "Lid middle rail",
+            "stock": "cedar-2x2",
+            "qty": 4,
+            "length": 21.625,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "R",
+            "name": "Roof panel",
+            "stock": "poly-corrugated-6ft",
+            "qty": 4,
+            "length": 35.9375,
+            "width": 26,
+            "thickness": 0.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "S",
+            "name": "Lid pull",
+            "stock": "cedar-1x2",
+            "qty": 2,
+            "length": 6,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "K-02",
+            "letter": "T",
+            "name": "Prop stick",
+            "stock": "cedar-1x2",
+            "qty": 2,
+            "length": 16,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "hardwareLines": [
+          {
+            "code": "exterior-screw",
+            "qty": 94,
+            "unit": "each"
+          },
+          {
+            "code": "exterior-screw-3in",
+            "qty": 24,
+            "unit": "each"
+          },
+          {
+            "code": "roofing-screw",
+            "qty": 60,
+            "unit": "each"
+          },
+          {
+            "code": "strap-hinge",
+            "qty": 4,
+            "unit": "each"
+          },
+          {
+            "code": "closure-strip",
+            "qty": 6,
+            "unit": "each"
+          },
+          {
+            "code": "foam-weatherstrip",
+            "qty": 20,
+            "unit": "ft"
+          },
+          {
+            "code": "wood-glue",
+            "qty": 1,
+            "unit": "each"
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR-GC-04",
+      "status": "proposed",
+      "tier": "edge",
+      "description": "Three lids (12 ft), 8 ft panels, back +3 (20.9 deg): walls spliced on the joint post at 96, three shaped side boards, the top from an offcut.",
+      "inputs": {
+        "lids": "3",
+        "panel": "8",
+        "rise": "3"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "summary": {
+          "overallLength": 144,
+          "overallDepth": 43.8328,
+          "bedDepth": 11,
+          "frontHeight": 22,
+          "backHeight": 38.5,
+          "lidCount": 3,
+          "lidWidth": 47.6667,
+          "slopeDegrees": 21,
+          "panelLengthFeet": 8,
+          "soilCubicFeet": 34.9,
+          "boardLengthFeet": 8
+        },
+        "checks": {
+          "frontCourses": 4,
+          "backCourses": 7,
+          "bedCourses": 2,
+          "slopeRadians": 0.3658,
+          "hingeY": 38.7872,
+          "lidLength": 47.9375,
+          "dripAlongSlope": 1,
+          "lidFrontBottomEdge": {
+            "z": 44.7667,
+            "y": 21.6423
+          },
+          "lidOpenAngle": -80.956,
+          "jointCentres": [
+            47.9167,
+            96.0833
+          ],
+          "splice": 96.0833,
+          "panelCover": 46.8,
+          "stepTitles": [
+            "Pick and level the spot",
+            "Cut the posts",
+            "Cut the front and back boards",
+            "Cut the side boards",
+            "Cut the rafters",
+            "Cut the lid frames",
+            "Cut the roof panels",
+            "Cut the pulls and prop sticks",
+            "Build the back wall",
+            "Build the front wall",
+            "Join the sides",
+            "Fit the rafters",
+            "Check the slope",
+            "Level the box",
+            "Seal the top edges",
+            "Build the lid frames",
+            "Fit the closure strips",
+            "Fasten the roof panels",
+            "Hang the lids",
+            "Fill the bed and prop the lids"
+          ]
+        },
+        "cutList": [
+          {
+            "partNumber": "P-01",
+            "letter": "A",
+            "name": "Back corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 37.9255,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-02",
+            "letter": "B",
+            "name": "Front corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 22,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-03",
+            "letter": "C",
+            "name": "Back joint post",
+            "stock": "cedar-2x4",
+            "qty": 2,
+            "length": 36.8938,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel one end at 21°"
+          },
+          {
+            "partNumber": "P-04",
+            "letter": "D",
+            "name": "Front joint post",
+            "stock": "cedar-2x4",
+            "qty": 2,
+            "length": 21.2555,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel one end at 21°"
+          },
+          {
+            "partNumber": "F-01",
+            "letter": "E",
+            "name": "Front board",
+            "stock": "cedar-1x6",
+            "qty": 4,
+            "length": 94.5,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "B-01",
+            "letter": "F",
+            "name": "Back board",
+            "stock": "cedar-1x6",
+            "qty": 7,
+            "length": 96,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Side board",
+            "stock": "cedar-1x6",
+            "qty": 8,
+            "length": 43.0828,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-02",
+            "letter": "H",
+            "name": "Side board, cut to slope",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 43.0828,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Mark and cut one end: 14 3/8\" along, 5 1/2\" across",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                43.0828,
+                0
+              ],
+              [
+                28.7219,
+                5.5
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "S-03",
+            "letter": "J",
+            "name": "Side board, cut to slope",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 28.7219,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Mark and cut one end: 14 3/8\" along, 5 1/2\" across",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                28.7219,
+                0
+              ],
+              [
+                14.3609,
+                5.5
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "S-04",
+            "letter": "K",
+            "name": "Side board, top",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 14.3609,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Taper one edge from 5 1/2\" to a point",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                14.3609,
+                0
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "W-01",
+            "letter": "L",
+            "name": "Short wall board",
+            "stock": "cedar-1x6",
+            "qty": 11,
+            "length": 48,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "R-01",
+            "letter": "M",
+            "name": "Rafter",
+            "stock": "cedar-2x4",
+            "qty": 2,
+            "length": 45.9057,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel both ends at 21°"
+          },
+          {
+            "partNumber": "L-01",
+            "letter": "N",
+            "name": "Lid end rail",
+            "stock": "cedar-2x2",
+            "qty": 6,
+            "length": 47.6667,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-02",
+            "letter": "P",
+            "name": "Lid stile",
+            "stock": "cedar-2x2",
+            "qty": 9,
+            "length": 44.9375,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-03",
+            "letter": "Q",
+            "name": "Lid middle rail",
+            "stock": "cedar-2x2",
+            "qty": 6,
+            "length": 21.5833,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "R",
+            "name": "Roof panel",
+            "stock": "poly-corrugated-8ft",
+            "qty": 6,
+            "length": 47.9375,
+            "width": 26,
+            "thickness": 0.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "S",
+            "name": "Lid pull",
+            "stock": "cedar-1x2",
+            "qty": 3,
+            "length": 6,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "K-02",
+            "letter": "T",
+            "name": "Prop stick",
+            "stock": "cedar-1x2",
+            "qty": 3,
+            "length": 16,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "hardwareLines": [
+          {
+            "code": "exterior-screw",
+            "qty": 160,
+            "unit": "each"
+          },
+          {
+            "code": "exterior-screw-3in",
+            "qty": 38,
+            "unit": "each"
+          },
+          {
+            "code": "roofing-screw",
+            "qty": 90,
+            "unit": "each"
+          },
+          {
+            "code": "strap-hinge",
+            "qty": 6,
+            "unit": "each"
+          },
+          {
+            "code": "closure-strip",
+            "qty": 9,
+            "unit": "each"
+          },
+          {
+            "code": "foam-weatherstrip",
+            "qty": 35,
+            "unit": "ft"
+          },
+          {
+            "code": "wood-glue",
+            "qty": 1,
+            "unit": "each"
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR-GC-05",
+      "status": "proposed",
+      "tier": "edge",
+      "description": "One lid, 6 ft panels, back +2 (18.8 deg): the steepest 6 ft build.",
+      "inputs": {
+        "lids": "1",
+        "panel": "6",
+        "rise": "2"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "summary": {
+          "overallLength": 48,
+          "overallDepth": 33.0749,
+          "bedDepth": 11,
+          "frontHeight": 22,
+          "backHeight": 33,
+          "lidCount": 1,
+          "lidWidth": 48,
+          "slopeDegrees": 18.8,
+          "panelLengthFeet": 6,
+          "soilCubicFeet": 8.5,
+          "boardLengthFeet": 8
+        },
+        "checks": {
+          "frontCourses": 4,
+          "backCourses": 6,
+          "bedCourses": 2,
+          "slopeRadians": 0.328,
+          "hingeY": 33.2552,
+          "lidLength": 35.9375,
+          "dripAlongSlope": 1,
+          "lidFrontBottomEdge": {
+            "z": 34.0216,
+            "y": 21.6778
+          },
+          "lidOpenAngle": -78.7932,
+          "jointCentres": [],
+          "splice": null,
+          "panelCover": 46.8,
+          "stepTitles": [
+            "Pick and level the spot",
+            "Cut the posts",
+            "Cut the front and back boards",
+            "Cut the side boards",
+            "Cut the lid frames",
+            "Cut the roof panels",
+            "Cut the pulls and prop sticks",
+            "Build the back wall",
+            "Build the front wall",
+            "Join the sides",
+            "Check the slope",
+            "Level the box",
+            "Seal the top edges",
+            "Build the lid frames",
+            "Fit the closure strips",
+            "Fasten the roof panels",
+            "Hang the lids",
+            "Fill the bed and prop the lids"
+          ]
+        },
+        "cutList": [
+          {
+            "partNumber": "P-01",
+            "letter": "A",
+            "name": "Back corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 32.4896,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-02",
+            "letter": "B",
+            "name": "Front corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 22,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "F-01",
+            "letter": "E",
+            "name": "Front board",
+            "stock": "cedar-1x6",
+            "qty": 4,
+            "length": 46.5,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "B-01",
+            "letter": "F",
+            "name": "Back board",
+            "stock": "cedar-1x6",
+            "qty": 6,
+            "length": 48,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Side board",
+            "stock": "cedar-1x6",
+            "qty": 8,
+            "length": 32.3249,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-02",
+            "letter": "H",
+            "name": "Side board, cut to slope",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 32.3249,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Mark and cut one end: 16 3/16\" along, 5 1/2\" across",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                32.3249,
+                0
+              ],
+              [
+                16.1624,
+                5.5
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "S-03",
+            "letter": "J",
+            "name": "Side board, top",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 16.1624,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Taper one edge from 5 1/2\" to a point",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                16.1624,
+                0
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "L-01",
+            "letter": "N",
+            "name": "Lid end rail",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 48,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-02",
+            "letter": "P",
+            "name": "Lid stile",
+            "stock": "cedar-2x2",
+            "qty": 3,
+            "length": 32.9375,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-03",
+            "letter": "Q",
+            "name": "Lid middle rail",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 21.75,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "R",
+            "name": "Roof panel",
+            "stock": "poly-corrugated-6ft",
+            "qty": 2,
+            "length": 35.9375,
+            "width": 26,
+            "thickness": 0.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "S",
+            "name": "Lid pull",
+            "stock": "cedar-1x2",
+            "qty": 1,
+            "length": 6,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "K-02",
+            "letter": "T",
+            "name": "Prop stick",
+            "stock": "cedar-1x2",
+            "qty": 1,
+            "length": 16,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "hardwareLines": [
+          {
+            "code": "exterior-screw",
+            "qty": 82,
+            "unit": "each"
+          },
+          {
+            "code": "exterior-screw-3in",
+            "qty": 10,
+            "unit": "each"
+          },
+          {
+            "code": "roofing-screw",
+            "qty": 30,
+            "unit": "each"
+          },
+          {
+            "code": "strap-hinge",
+            "qty": 2,
+            "unit": "each"
+          },
+          {
+            "code": "closure-strip",
+            "qty": 3,
+            "unit": "each"
+          },
+          {
+            "code": "foam-weatherstrip",
+            "qty": 10,
+            "unit": "ft"
+          },
+          {
+            "code": "wood-glue",
+            "qty": 1,
+            "unit": "each"
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR-GC-06",
+      "status": "proposed",
+      "tier": "edge",
+      "description": "Three lids, 6 ft panels, back +1 (9.2 deg): a splice with a taper to a point.",
+      "inputs": {
+        "lids": "3",
+        "panel": "6",
+        "rise": "1"
+      },
+      "expected": {
+        "outcome": "ok",
+        "validation": [],
+        "summary": {
+          "overallLength": 144,
+          "overallDepth": 34.4822,
+          "bedDepth": 11,
+          "frontHeight": 22,
+          "backHeight": 27.5,
+          "lidCount": 3,
+          "lidWidth": 47.6667,
+          "slopeDegrees": 9.3,
+          "panelLengthFeet": 6,
+          "soilCubicFeet": 27.2,
+          "boardLengthFeet": 8
+        },
+        "checks": {
+          "frontCourses": 4,
+          "backCourses": 5,
+          "bedCourses": 2,
+          "slopeRadians": 0.1616,
+          "hingeY": 27.6223,
+          "lidLength": 35.9375,
+          "dripAlongSlope": 1,
+          "lidFrontBottomEdge": {
+            "z": 35.4691,
+            "y": 21.8391
+          },
+          "lidOpenAngle": -69.2605,
+          "jointCentres": [
+            47.9167,
+            96.0833
+          ],
+          "splice": 96.0833,
+          "panelCover": 46.8,
+          "stepTitles": [
+            "Pick and level the spot",
+            "Cut the posts",
+            "Cut the front and back boards",
+            "Cut the side boards",
+            "Cut the rafters",
+            "Cut the lid frames",
+            "Cut the roof panels",
+            "Cut the pulls and prop sticks",
+            "Build the back wall",
+            "Build the front wall",
+            "Join the sides",
+            "Fit the rafters",
+            "Check the slope",
+            "Level the box",
+            "Seal the top edges",
+            "Build the lid frames",
+            "Fit the closure strips",
+            "Fasten the roof panels",
+            "Hang the lids",
+            "Fill the bed and prop the lids"
+          ]
+        },
+        "cutList": [
+          {
+            "partNumber": "P-01",
+            "letter": "A",
+            "name": "Back corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 27.2554,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-02",
+            "letter": "B",
+            "name": "Front corner post",
+            "stock": "cedar-2x2",
+            "qty": 2,
+            "length": 22,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "P-03",
+            "letter": "C",
+            "name": "Back joint post",
+            "stock": "cedar-2x4",
+            "qty": 2,
+            "length": 25.9802,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel one end at 9.3°"
+          },
+          {
+            "partNumber": "P-04",
+            "letter": "D",
+            "name": "Front joint post",
+            "stock": "cedar-2x4",
+            "qty": 2,
+            "length": 20.8471,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel one end at 9.3°"
+          },
+          {
+            "partNumber": "F-01",
+            "letter": "E",
+            "name": "Front board",
+            "stock": "cedar-1x6",
+            "qty": 4,
+            "length": 94.5,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "B-01",
+            "letter": "F",
+            "name": "Back board",
+            "stock": "cedar-1x6",
+            "qty": 5,
+            "length": 96,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-01",
+            "letter": "G",
+            "name": "Side board",
+            "stock": "cedar-1x6",
+            "qty": 8,
+            "length": 33.7322,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "S-02",
+            "letter": "H",
+            "name": "Side board, top",
+            "stock": "cedar-1x6",
+            "qty": 2,
+            "length": 33.7322,
+            "width": 5.5,
+            "thickness": 0.75,
+            "cutNote": "Taper one edge from 5 1/2\" to a point",
+            "outline": [
+              [
+                0,
+                0
+              ],
+              [
+                33.7322,
+                0
+              ],
+              [
+                0,
+                5.5
+              ]
+            ]
+          },
+          {
+            "partNumber": "W-01",
+            "letter": "L",
+            "name": "Short wall board",
+            "stock": "cedar-1x6",
+            "qty": 9,
+            "length": 48,
+            "width": 5.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "R-01",
+            "letter": "M",
+            "name": "Rafter",
+            "stock": "cedar-2x4",
+            "qty": 2,
+            "length": 33.6623,
+            "width": 3.5,
+            "thickness": 1.5,
+            "cutNote": "Bevel both ends at 9.3°"
+          },
+          {
+            "partNumber": "L-01",
+            "letter": "N",
+            "name": "Lid end rail",
+            "stock": "cedar-2x2",
+            "qty": 6,
+            "length": 47.6667,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-02",
+            "letter": "P",
+            "name": "Lid stile",
+            "stock": "cedar-2x2",
+            "qty": 9,
+            "length": 32.9375,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "L-03",
+            "letter": "Q",
+            "name": "Lid middle rail",
+            "stock": "cedar-2x2",
+            "qty": 6,
+            "length": 21.5833,
+            "width": 1.5,
+            "thickness": 1.5
+          },
+          {
+            "partNumber": "G-01",
+            "letter": "R",
+            "name": "Roof panel",
+            "stock": "poly-corrugated-6ft",
+            "qty": 6,
+            "length": 35.9375,
+            "width": 26,
+            "thickness": 0.5
+          },
+          {
+            "partNumber": "K-01",
+            "letter": "S",
+            "name": "Lid pull",
+            "stock": "cedar-1x2",
+            "qty": 3,
+            "length": 6,
+            "width": 1.5,
+            "thickness": 0.75
+          },
+          {
+            "partNumber": "K-02",
+            "letter": "T",
+            "name": "Prop stick",
+            "stock": "cedar-1x2",
+            "qty": 3,
+            "length": 16,
+            "width": 1.5,
+            "thickness": 0.75
+          }
+        ],
+        "hardwareLines": [
+          {
+            "code": "exterior-screw",
+            "qty": 132,
+            "unit": "each"
+          },
+          {
+            "code": "exterior-screw-3in",
+            "qty": 38,
+            "unit": "each"
+          },
+          {
+            "code": "roofing-screw",
+            "qty": 90,
+            "unit": "each"
+          },
+          {
+            "code": "strap-hinge",
+            "qty": 6,
+            "unit": "each"
+          },
+          {
+            "code": "closure-strip",
+            "qty": 9,
+            "unit": "each"
+          },
+          {
+            "code": "foam-weatherstrip",
+            "qty": 29,
+            "unit": "ft"
+          },
+          {
+            "code": "wood-glue",
+            "qty": 1,
+            "unit": "each"
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR-GC-07",
+      "status": "proposed",
+      "tier": "error",
+      "description": "8 ft panels with the back one board up: 6.8 deg, below the panel maker's 7.1 deg least slope.",
+      "inputs": {
+        "lids": "2",
+        "panel": "8",
+        "rise": "1"
+      },
+      "expected": {
+        "outcome": "blocked",
+        "validation": [
+          {
+            "severity": "error",
+            "code": "SLOPE_TOO_LOW",
+            "inputKey": "rise",
+            "message": "The lids would be flatter than 7.1 degrees and hold water. Raise the back."
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR-GC-08",
+      "status": "proposed",
+      "tier": "error",
+      "description": "6 ft panels with the back three boards up: 28.9 deg, over the 25 deg limit.",
+      "inputs": {
+        "lids": "2",
+        "panel": "6",
+        "rise": "3"
+      },
+      "expected": {
+        "outcome": "blocked",
+        "validation": [
+          {
+            "severity": "error",
+            "code": "SLOPE_TOO_STEEP",
+            "inputKey": "rise",
+            "message": "The lids would be steeper than 25 degrees. Lower the back or use 8 ft panels."
+          }
+        ]
+      }
+    }
+  ]
+}

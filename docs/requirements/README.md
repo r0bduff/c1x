@@ -42,7 +42,7 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 | Release | `REL-<version>` | `REL-0.3.0` | site-wide; version rules in [releases/](releases/README.md) |
 
 Outside its own epic, qualify an ID: `EP-Tote-Wall/ST-01`, `EP-Tote-Wall/TW-GC-01`.
-Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer, `PP` = Plan-Page, `DR` = Drawings, `SS` = Site-Shell, `HA` = Home-and-About, `PA` = Paid-Plans, `PW` = Power-Wall, `FB` = Fold-Down-Bench, `FC` = File-Cabinet-Workbench.
+Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `FR` = Cold-Frame, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer, `PP` = Plan-Page, `DR` = Drawings, `SS` = Site-Shell, `HA` = Home-and-About, `PA` = Paid-Plans, `PW` = Power-Wall, `FB` = Fold-Down-Bench, `FC` = File-Cabinet-Workbench.
 
 ## Statuses
 
@@ -54,8 +54,8 @@ Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` =
 
 | Column | Meaning | Who moves it there |
 |---|---|---|
-| Backlog | Written or captured, not approved to build. | requirements Claude |
-| Ready | Approved and marked for a release; an agent may start once nothing blocks it. | Robert |
+| Backlog | Captured (a follow-up, an idea), not yet in an approved requirements PR. | requirements Claude |
+| Ready | Approved and marked for a release; an agent may start once nothing blocks it. The approver's approval or yes on a requirements PR is the approval, so its cards go straight to Ready in their planned release (Robert, 2026-12-22). | requirements Claude, on the approver's approval or yes on the requirements PR |
 | In Progress | An agent is building it on a story branch. | build agent |
 | In Review | PR open into the release branch; a fresh agent reviews it and merges it (Robert, 2026-12-07). | build agent |
 | In UAT | Merged into the release branch and deployed to UAT as an rc. | the deploy workflow (CR-06); the review agent until CR-06 ships |
@@ -87,14 +87,20 @@ Planning, UAT, approval, release and rollback are in [releases/README.md](releas
 
 ## Golden cases
 
-A golden case is a worked example with known-correct answers: exact inputs and exact expected outputs. They live in `golden-cases.json` per epic and **are loaded directly by xUnit tests**; a build that disagrees with a golden case fails. Each case has `id`, `description`, `status` (`confirmed` = Robert signed off, `proposed` = awaiting sign-off), inputs and expected values. Agents never edit expected values; if one looks wrong, stop and raise it (see Agent rules).
+A golden case is a worked example with known-correct answers: exact inputs and exact expected outputs. They live in `golden-cases.json` per epic and **are loaded directly by xUnit tests**; a build that disagrees with a golden case fails. Each case has `id`, `description`, `status` (`confirmed` = Robert signed off, `proposed` = awaiting sign-off), inputs and expected values. Agents never edit expected values; if one looks wrong, stop and raise it (see Agent rules). Once a plan version is released, its recorded results are never edited either: a change to what it tells someone to cut, buy or do ships as a new version (EP-Plan-Engine CR-42).
 
 ## Agent rules
 
 1. **Pick up** the first card in **Ready** on the board that nothing blocks (BUILD-ORDER order breaks ties). Move it to **In Progress**, then create the story branch from its release branch.
 2. **Read before coding:** `CLAUDE.md`, the epic's `epic.md` and `decisions.md`, the story, its golden cases, and the design doc sections the story cites. Read nothing else unless the story needs it: no other epics, no whole-repo sweeps.
 3. **Build only what the story says.** Anything outside its scope is a new story or CR, not part of this PR. Respect the layer rules: `Plans.Core` references nothing; Core never touches EF or ASP.NET.
-4. **Never guess on a requirement.** If something is ambiguous or seems wrong, comment the question on the card, add the `question` label, and stop. A sensible implementation detail the story leaves open is yours to decide; note it under `## Implementation notes`.
+4. **Build the approved requirement as written** (Robert, 2026-12-22). **The approver** (Robert today, or whoever Robert names, a person or an agent) approves a story on its requirements PR, so a build never questions it: wording that reads oddly, a design you'd do differently, an AC that seems unneeded all get built exactly as written and noted under **Dev Notes** in the PR, to be settled in UAT. Stop and ask (comment on the card, add the `question` label: `record-decision`) **only** at a genuine fork:
+    - **Contradiction:** two requirements can't both be true, in this story or against another card, a decision or a golden case.
+    - **Missing requirement:** the build needs a fact no requirement, the code or the conventions give, and a wrong guess changes data, URLs, money or security.
+    - **Technical blocker:** it can't be built in this codebase as written (a blocker card not merged, a missing dependency, an assumption that turned out false).
+    - **Checks still red** after three fixes.
+
+    Anything else the story leaves open is yours to decide: take the plainest reading of its words and note it under `## Implementation notes`.
 5. **Tests prove the acceptance criteria.** Name or tag each test with the AC it proves (e.g. `ST02_AC3_SnapsToNearestQuarter`). Golden cases are loaded from the JSON file, not copied into test code.
 6. **Definition of done (every story):** builds with no warnings; `dotnet test` and (if touched) `npm run build` / `ng test` pass; every AC has a test or, for UI, a stated manual check; story file updated with implementation notes; PR into the release branch titled `<EP-Name>/<ST-NN>: <title>`, with a `Card: #<issue>` line and each AC and how it's proven; card moved to **In Review**.
 7. **Do not change** requirement text, golden-case expected values or decisions. Only the story's `## Implementation notes` and its card (status, comments) are yours to edit. Agents never move a card to In UAT or Done (except the review agent until CR-06 ships), and only the review agent merges, and only story and fix PRs into the release branch, never into `main` (Robert, 2026-12-07).
@@ -106,8 +112,24 @@ A golden case is a worked example with known-correct answers: exact inputs and e
     - One story per session; end the session when the PR is open.
     - Keep command output short: `dotnet test --verbosity quiet`, `npm test -- --watch=false`; show failures, not full logs.
     - Don't poll CI or wait in loops; the PR checks report back.
-    - If the story can't be built as written, rule 4 applies: ask, don't iterate on guesses.
+    - If the story can't be built as written (one of rule 4's forks), ask; don't iterate on guesses.
 11. **Every page carries the traffic-stats tag** (Robert, 2026-12-12). The two Umami `<script>` tags for `stats.cutonce.build` (`script.js` and `recorder.js`) sit in the `<head>` of `web/src/index.html`, and a web unit test guards it. Never remove it. Any new HTML page served outside the Angular app gets the same tags.
+
+## Money code
+
+The review step checks every rule here on any change that touches checkout, the Stripe webhook, the lock, device keys, emailed links, saved builds, the support form or email (EP-Paid-Plans/ST-06). A broken rule is a must-fix.
+
+1. **The price comes only from the catalog.** Nothing the browser sends sets or changes it.
+2. **Webhook signatures are verified** before the body is acted on.
+3. **Purchases are keyed by the Stripe session id**, so a repeated event or claim records nothing twice.
+4. **Nothing private leaks:** no card data, device key, link token, checkout session id, secret or email address in logs, addresses, traffic stats or error messages. Two addresses hold one by design: the emailed link `/unlock/{token}`, which the page takes out of the address bar at once (PA-D14, PA-D15), and Stripe's return address, which holds the session id until the purchase is claimed (ST-02). The stats tag must never send either.
+5. **Keys and tokens are stored hashed.**
+6. **Secrets come only from the environment.**
+7. **Every paid endpoint goes through the one lock** (PA-D1).
+8. **A device sees only what PA-D18 allows.**
+9. **Every endpoint that takes an email answers the same** whether or not the address is known.
+10. **Rate limits** on checkout, claim, confirm, plans back, save build and support.
+11. **Tests cover each rule** the change touches.
 
 ## Phones first
 
@@ -171,7 +193,7 @@ This story is complete when the user can <…> / the system can <…>.
 - **Definition of done** is one outcome statement, not a checklist.
 - **Verified when** is three quick checks Robert (or the QA agent) can do without reading code.
 - **Requirements** are numbered functional requirements. The last item may say what is *not* in this story.
-- **Assumptions** name what must already be true: stories done, systems running, decisions made. If an assumption turns out false, the agent stops and asks.
+- **Assumptions** name what must already be true: stories done, systems running, decisions made. If an assumption turns out false, the agent stops and asks (rule 4, technical blocker).
 - **Acceptance criteria** are numbered tests; each becomes at least one automated test named after its ID (e.g. `ST02_AC3_…`).
 
 A **change request** uses the same template with Type `Change request (→ ST-xx)` and an extra `## What changes` section after Intent listing what the earlier story said and what it says now.

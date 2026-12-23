@@ -312,7 +312,7 @@ public class ConfigureTests
         public Plans.Core.Engine.PlanIdentity Identity { get; } = new()
         {
             Id = "failing-plan", Version = 1, Name = "Failing plan", Status = Plans.Core.Engine.PlanStatus.Live,
-            Access = Plans.Core.Engine.PlanAccess.Free, Category = "Test", Summary = "Test plan.", Position = 1,
+            Access = Plans.Core.Engine.PlanAccess.Free, Build = Plans.Core.Engine.PlanBuild.BuiltAndTested, Category = "Test", Summary = "Test plan.", Position = 1,
             Area = Plans.Core.Engine.PlanArea.Workshop, Skill = Plans.Core.Engine.PlanSkill.Beginner, Time = "One day",
         };
 

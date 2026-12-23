@@ -110,15 +110,18 @@ describe('PlanPage', () => {
     order.slice(1).forEach((next, i) => {
       expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
     });
-    // Outside the settings (ST-02): Share link (ST-06), its panel's Close and Copy link, then the tote pop-up's Close: no Save design
+    // Outside the settings (ST-02): Share link (ST-06), its panel's Close and Copy link, then the hidden pop-up Close of the
+    // model and of How it goes together's viewer: no Save design
     // (CR-09), no 3D / Front / Side (PP-D10)
     expect([...el.querySelectorAll('button:not(app-plan-settings button)')].map(clean)).toEqual([
       'Share link',
       '×',
       'Copy link',
       '×',
+      '×',
       'Home Depot', // the shopping list's store switch (CR-12)
       "Lowe's",
+      ...(detail.questions ?? []).map((question) => question.question + '+'),
       'Copy link', // Share this build, in the page (CR-13)
     ]);
   });
@@ -189,7 +192,7 @@ describe('PlanPage', () => {
   });
 
   it('ST01_AC3 a made-up plan with one input and one single summary value renders the same frame', async () => {
-    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage', summary: 'A shelf made up for the tests.', area: 'workshop', price: null, skill: 'beginner', skillText: 'Beginner', time: 'One day', released: true };
+    const madeUp: PlanSummary = { id: 'made-up', version: 1, name: 'Made-up Shelf', status: 'live', access: 'free', category: 'Storage', summary: 'A shelf made up for the tests.', area: 'workshop', build: 'builtAndTested', skill: 'beginner', skillText: 'Beginner', time: 'One day', released: true };
     await open('/made-up', [madeUp]);
     answer(
       'made-up',
@@ -646,15 +649,15 @@ describe('PlanPage', () => {
         expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
       });
       expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people', 'cost']);
-      expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(2); // People and Cost are samples
+      expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(1); // Cost is still a sample
       expect(cell('time')!.querySelector('[role="note"]')).toBeNull();
-      expect(el.querySelector('.assembly [role="note"]')).not.toBeNull(); // the exploded still and the letters are drafts
-      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']); // the answer's own letters, with sample sentences
+      expect(el.querySelector('.assembly .letters [role="note"]')).toBeNull();
+      expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']);
     });
 
     it('CR10_AC2 production: Size is the extent, Time and Skill the plan their own, and no People or Cost cell', async () => {
       await open('/tote-wall');
-      answer('tote-wall');
+      answer('tote-wall', detail, { ...build, glance: undefined });
 
       expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill']);
       const e = build.extent!;
@@ -662,7 +665,19 @@ describe('PlanPage', () => {
       expect(clean(cell('time')!.querySelector('.value')!)).toBe(detail.time);
       expect(clean(cell('skill')!.querySelector('.value')!)).toBe(detail.skillText);
       expect(clean(cell('holds')!.querySelector('.value')!)).toBe('20 Totes');
-      expect(el.querySelector('.glance [role="note"], .exploded')).toBeNull();
+      expect(el.querySelector('.glance [role="note"]')).toBeNull();
+    });
+
+    it('CR27_AC2 Holds uses the summary values marked by the plan', async () => {
+      await open('/tote-wall');
+      answer('tote-wall', detail, {
+        ...build,
+        summary: build.summary.map((value) =>
+          value.kind === 'single' ? { ...value, showInHolds: value.key === 'boardLength' } : value,
+        ),
+      });
+
+      expect(clean(cell('holds')!.querySelector('.value')!)).toBe("8' Boards");
     });
 
     it('CR10_Req3 a glance fact from the server replaces the plan-detail cell with its key and adds the others', async () => {
@@ -679,12 +694,24 @@ describe('PlanPage', () => {
 
     it('CR10_AC3 with letters, How it goes together lists each cut letter once, in order, with name and count, and no reference part', async () => {
       await open('/tote-wall');
-      answer('tote-wall', detail, lettered);
+      answer('tote-wall', detail, { ...lettered, assembly: undefined });
 
       // One name for the parts of a letter, whatever their numbers and sides (the recorded part names are per part).
       expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']);
       expect(texts('.assembly .what')).toEqual(['Upright × 10', 'Rail × 40', 'Top stringer × 2', 'Bottom stringer × 2', 'Back brace × 2']);
       expect(el.querySelector('.assembly')!.textContent).not.toContain('Greenmade'); // the tote is a reference part
+    });
+
+    it('CR27_AC2 a shared cut names both jobs beside the combined quantity', async () => {
+      await open('/tote-wall');
+      const parts = lettered.parts.filter((p) => p.letter === 'C' || p.letter === 'B' && p.id.startsWith('rail-b1-r1-'));
+      answer('tote-wall', detail, {
+        ...lettered,
+        parts: parts.map((p) => ({ ...p, partNumber: 'S-01', letter: 'C' })),
+        assembly: undefined,
+      });
+
+      expect(texts('.assembly .what')).toEqual(['Top stringer / Left rail / Right rail × 4']);
     });
 
     it('CR10_AC3 two-letter names sort after single letters', async () => {
@@ -799,8 +826,8 @@ describe('PlanPage', () => {
           const cells = [...lines[j].children];
           expect(clean(cells[0])).toBe(String(l.quantity));
           expect(clean(cells[1])).toBe(l.use ? l.item + l.use : l.item); // two block lines, so no space between them in the text
-          expect((cells[2].querySelector('input') as HTMLInputElement).value).toBe((l.priceEach / 100).toFixed(2));
-          expect(clean(cells[3])).toBe(inCents(l.quantity * l.priceEach));
+          expect((cells[2].querySelector('input') as HTMLInputElement).value).toBe((l.priceEach! / 100).toFixed(2));
+          expect(clean(cells[3])).toBe(inCents(l.quantity * l.priceEach!));
           const link = cells[4].querySelector('a')!;
           expect(link.getAttribute('href')).toBe(l.links.find((k) => k.store === 'home-depot')?.url ?? l.links[0].url);
           expect(link.getAttribute('target')).toBe('_blank');
@@ -832,12 +859,12 @@ describe('PlanPage', () => {
       await open('/tote-wall');
       answer('tote-wall');
       const first = shop.groups[0].lines[0];
-      expect(estimate()).toBe('About $142');
+      expect(estimate()).toBe('About $142.34');
 
       price(priceBox(first.item), '0');
 
       expect(clean(rows(tables()[0])[0].children[3])).toBe('$0.00');
-      expect(estimate()).toBe(`About $${Math.round((shop.estimate - first.quantity * first.priceEach) / 100)}`);
+      expect(estimate()).toBe(`About $${((shop.estimate - first.quantity * first.priceEach!) / 100).toFixed(2)}`);
       expect(clean(el.querySelector('.bar-amount')!)).toBe(estimate());
       expect(JSON.parse(localStorage.getItem('c1x-prices')!)).toEqual({ [first.id]: 0 });
 
@@ -847,8 +874,8 @@ describe('PlanPage', () => {
       // "Reset prices" puts the server's guess back.
       el.querySelector<HTMLButtonElement>('.reset')!.click();
       harness.detectChanges();
-      expect(priceBox(first.item).value).toBe((first.priceEach / 100).toFixed(2));
-      expect(estimate()).toBe('About $142');
+      expect(priceBox(first.item).value).toBe((first.priceEach! / 100).toFixed(2));
+      expect(estimate()).toBe('About $142.34');
       expect(el.querySelector('.reset')).toBeNull();
     });
 
@@ -858,15 +885,15 @@ describe('PlanPage', () => {
       const first = shop.groups[0].lines[0];
       const box = priceBox(first.item);
       price(box, 'cheap');
-      expect(box.value).toBe((first.priceEach / 100).toFixed(2));
+      expect(box.value).toBe((first.priceEach! / 100).toFixed(2));
       expect(localStorage.getItem('c1x-prices')).toBeNull();
     });
 
-    it("CR12_AC4 with no edits the estimate is the response's, in whole dollars, in the table and the bar", async () => {
+    it("CR12_AC4 with no edits the estimate is the response's, with cents, in the table and the bar", async () => {
       await open('/tote-wall');
       answer('tote-wall');
 
-      const dollars = `About $${Math.round(shop.estimate / 100)}`;
+      const dollars = `About $${(shop.estimate / 100).toFixed(2)}`;
       expect(estimate()).toBe(dollars);
       expect(clean(el.querySelector('.bar-amount')!)).toBe(dollars);
     });
@@ -897,7 +924,7 @@ describe('PlanPage', () => {
       http.expectOne(configure).flush(invalid);
       harness.detectChanges();
 
-      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Size your build to see this list.');
+      expect(clean(el.querySelector('.fix')!)).toBe('× Fix the problem under Size your tote wall to see this list.');
       expect(tables()).toHaveLength(0);
       expect(bar()).toBeNull();
       expect(clean(el.querySelector('app-shopping-list h2')!)).toBe('Shopping list');
@@ -941,26 +968,31 @@ describe('PlanPage', () => {
   });
 
   describe('CR-14 a paid plan: the buy panel, the preview limits and the after-buying page', () => {
-    const paid = { ...detail, access: 'paid', price: 10 } as unknown as PlanDetail;
-    const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, access: 'paid', price: 10 } : p)) as PlanSummary[];
+    const pricing = { access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' } as const;
+    const paid: PlanDetail = { ...detail, ...pricing, priceNotes: ['Half off until the first build is done'] };
+    const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, ...pricing } : p)) as PlanSummary[];
     const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
-    const buttons = () => texts('button');
-    const paidPage = async (extras: object = {}) => {
+    const paidPage = async (extras: Partial<PlanDetail> = {}) => {
       env.drafts = true;
       await open('/tote-wall', paidList);
-      answer('tote-wall', { ...paid, ...extras } as PlanDetail);
+      answer('tote-wall', {
+        ...paid,
+        caution: { title: 'Check first', items: ['A stud wall.'] },
+        includes: [{ figure: '9', text: 'parts' }],
+        ...extras,
+      }, { ...build, locked: !extras.owned });
     };
     const press = (label: string) => {
       [...el.querySelectorAll('button')].find((b) => clean(b) === label)!.click();
       harness.detectChanges();
     };
 
-    it('CR14_AC1 a plan with no price draws no paid state, and the page is the free plan\'s', async () => {
+    it('CR15_AC4 CR14_AC1 a free plan draws no paid state, and the page is the free plan\'s', async () => {
       env.drafts = true;
       await open('/tote-wall');
       answer('tote-wall');
 
-      for (const selector of ['.buy', '.caution', '.includes', '.corrections', '.owned-toggle']) expect(el.querySelector(selector), selector).toBeNull();
+      for (const selector of ['.buy', '.caution', '.includes', '.owned-toggle', '.preview-note']) expect(el.querySelector(selector), selector).toBeNull();
       expect(clean(el.querySelector('.kicker')!)).toBe('Free plan · Garage and home');
       expect(el.querySelector('app-plan-settings')!.textContent).toContain('More options');
       expect(el.querySelector('a.start')).not.toBeNull();
@@ -972,27 +1004,25 @@ describe('PlanPage', () => {
 
       const buy = el.querySelector('.buy')!;
       expect(clean(buy.querySelector('h2')!)).toBe('The plan');
-      expect(clean(buy.querySelector('.price')!)).toBe('$10.00');
-      expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $10.00');
+      expect(clean(buy.querySelector('.price')!)).toBe('$7.50');
+      expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $7.50');
       expect(buy.textContent).toContain(
         "Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.",
       );
-      const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Resend my link')!;
+      const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Get my plans back')!;
       expect(resend.getAttribute('href')).toBe('/resend');
-      expect(buy.textContent).toContain('Bought it already?');
-      expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done'); // the sample, tagged
-      expect(clean(el.querySelector('.kicker')!)).toBe('$10 · Garage and home');
-      expect(clean(el.querySelector('.corrections a')!)).toBe('Corrections');
-      expect(el.querySelector('.corrections a')!.getAttribute('href')).toBe('/corrections#tote-wall');
+      expect(buy.textContent).toContain('Already bought?');
+      expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done');
+      expect(clean(el.querySelector('.kicker')!)).toBe('$7.50 · Garage and home');
       expect(clean(el.querySelector('.includes h2')!)).toBe("What's in the plan");
       expect(clean(el.querySelector('.caution h2')!)).toBe('Check first');
     });
 
-    it('CR14_Req5 the plan detail sends price notes, a caution and includes: they replace the samples', async () => {
+    it('CR14_Req5 the plan detail sends price notes, a caution and includes: they are shown as supplied', async () => {
       await paidPage({
         priceNotes: ['Launch price'],
         caution: { title: 'Before you buy', items: ['A stud wall.'] },
-        includes: [{ big: '9', text: 'parts' }],
+        includes: [{ figure: '9', text: 'parts' }],
       });
 
       expect(texts('.price-notes li')).toEqual(['Launch price']);
@@ -1002,13 +1032,16 @@ describe('PlanPage', () => {
       expect(el.querySelector('.buy [role="note"], .caution [role="note"], .includes [role="note"]')).toBeNull();
     });
 
-    it('CR14_AC3 before buying the size panel has the common sizes only, no Start building and no cut list or part sizes', async () => {
+    it('CR15_AC1 CR15_AC3 before buying the full size panel shows and build details stay hidden', async () => {
       await paidPage();
 
       const settings = el.querySelector('app-plan-settings')!;
       expect(settings.querySelector('.size-grid')).not.toBeNull();
-      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan to size it to your space.');
-      expect(settings.querySelector('.stepper, .more, fieldset')).toBeNull();
+      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan for the cut list and build steps at this size.');
+      expect(settings.querySelector('.stepper')).not.toBeNull();
+      expect(settings.querySelector('.more')).not.toBeNull();
+      expect(texts('.dimensions dt')).toEqual(['Wide', 'Tall', 'Deep']);
+      expect(viewer()!.showPartDimensions()).toBe(false);
       expect(el.querySelector('a.start, .steps a')).toBeNull();
       expect(el.querySelector('[href$="/build"]')).toBeNull();
       expect(el.querySelector('#cut, .cut-list, [aria-labelledby="cutb-h"]')).toBeNull(); // the cut list lives on the build page
@@ -1031,73 +1064,98 @@ describe('PlanPage', () => {
       expect(viewer()!.watchLimit()).toBe(2);
     });
 
-    it('CR14_AC4 before buying Watch it build plays two steps; after buying, all of them', async () => {
+    it('CR14_AC4 watch is limited to two steps before purchase', async () => {
       await paidPage();
       expect(viewer()!.watchLimit()).toBe(2);
+    });
 
-      press('Sample owned');
+    it('CR14_AC4 server ownership opens the plan and full watch sequence', async () => {
+      await paidPage({ owned: true });
       expect(viewer()!.watchLimit()).toBeNull();
-    });
-
-    it('CR14_AC5 the buy button sends nothing and says Coming in a later release', async () => {
-      await paidPage();
-
-      press('Buy the plan · $10.00');
-
-      expect(clean(el.querySelector('.buy-message')!)).toBe('Coming in a later release');
-      http.expectNone((r) => r.method !== 'GET' || /buy|checkout|stripe/i.test(r.url)); // afterEach verifies nothing else is out
-    });
-
-    it('CR14_AC6 UAT: Sample owned shows the owned line, drops the buy panel and opens the page; production has no switch', async () => {
-      await paidPage();
-      expect(el.querySelector('.owned-toggle')!.getAttribute('aria-pressed')).toBe('false');
-
-      press('Sample owned');
-
-      expect(el.querySelector('.owned-toggle')!.getAttribute('aria-pressed')).toBe('true');
       expect(clean(el.querySelector('.buy')!)).toBe('You own this plan.');
-      expect(el.querySelector('.buy-button')).toBeNull();
-      expect(el.querySelector('.includes')).toBeNull();
+      expect(el.querySelector('.buy-button, .includes, .preview-note, .owned-toggle')).toBeNull();
       expect(el.querySelector('app-plan-settings .stepper')).not.toBeNull();
-      expect(el.querySelector('app-plan-settings .preview-note')).toBeNull();
       expect(clean(el.querySelector('a.start')!)).toBe('Start building →');
       expect(el.querySelector('.steps a')).not.toBeNull();
-      expect(buttons()).not.toContain('Buy the plan · $10.00');
-
-      press('Sample owned'); // and back
-      expect(el.querySelector('.buy-button')).not.toBeNull();
     });
 
-    it('CR14_AC6 production: no switch, and a paid plan draws no buy panel (an action draft), corrections link or samples', async () => {
-      await open('/tote-wall', paidList);
-      answer('tote-wall', paid);
+    it('ST03_AC1 checkout failure leaves the plan in place with a retry message', async () => {
+      await paidPage();
+      press('Buy the plan · $7.50');
+      expect(el.querySelector<HTMLButtonElement>('.buy-button')!.disabled).toBe(true);
+      http.expectOne('/api/v1/plans/tote-wall/checkout').flush(null, { status: 502, statusText: 'Bad Gateway' });
+      harness.detectChanges();
+      expect(clean(el.querySelector('.buy-message')!)).toBe("Checkout didn't open. Try again.");
+      expect(el.querySelector<HTMLButtonElement>('.buy-button')!.disabled).toBe(false);
+    });
 
-      expect(el.querySelector('.owned-toggle')).toBeNull();
-      for (const selector of ['.buy', '.corrections', '.caution', '.includes']) expect(el.querySelector(selector), selector).toBeNull();
-      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull(); // still the preview: no sizing, no Build
+    it('ST03_AC1 a checkout conflict refreshes ownership and the design', async () => {
+      await paidPage();
+      press('Buy the plan · $7.50');
+      http.expectOne('/api/v1/plans/tote-wall/checkout').flush(null, { status: 409, statusText: 'Conflict' });
+      http.expectOne('/api/v1/plans/tote-wall').flush({ ...paid, owned: true });
+      const refresh = http.expectOne('/api/v1/plans/tote-wall/configure');
+      expect(refresh.request.body).toEqual({ inputs: build.inputs });
+      refresh.flush({ ...build, locked: false });
+      harness.detectChanges();
+      expect(el.querySelector('a.start')).not.toBeNull();
+      expect(el.querySelector('.buy-button')).toBeNull();
+    });
+
+    it('ST03_AC2 a missing claim removes its return ID and keeps the preview', async () => {
+      await open('/tote-wall?session_id=cs_missing', paidList);
+      answer('tote-wall', paid, { ...build, locked: true });
+      http.expectOne('/api/v1/purchases/claim').flush(null, { status: 404, statusText: 'Not Found' });
+      harness.detectChanges();
+      expect(TestBed.inject(Location).path()).toBe('/tote-wall');
+      expect(el.querySelector('.preview-note')).not.toBeNull();
+      expect(clean(el.querySelector('.buy-message')!)).toBe('');
+    });
+
+    it('ST03_AC5 ST03_AC6 production shows the live buy panel with no sample toggle or paid samples', async () => {
+      await open('/tote-wall', paidList);
+      answer('tote-wall', paid, { ...build, locked: true });
+
+      expect(clean(el.querySelector('.buy del')!)).toBe('$15.00');
+      expect(clean(el.querySelector('.buy .price')!)).toBe('$7.50');
+      expect(el.querySelector('.owned-toggle, .buy [role="note"], .caution, .includes')).toBeNull();
+      expect(el.querySelector('app-plan-settings .preview-note')).not.toBeNull();
       expect(el.querySelector('a.start, .steps a')).toBeNull();
     });
+  });
+
+  it('ST10_AC4 a wall-hung plan shows its notice word for word under the settings', async () => {
+    await open('/tote-wall');
+    answer('tote-wall', { ...detail, wallHung: true, wallHungNotice: 'The notice, as the server sends it.' } as PlanDetail);
+    expect(clean(el.querySelector('app-plan-settings ~ .wall-notice')!)).toBe('The notice, as the server sends it.');
+  });
+
+  it('ST10_AC5 the tote wall shows no wall notice', async () => {
+    await open('/tote-wall');
+    answer('tote-wall');
+    expect(el.querySelector('.wall-notice')).toBeNull();
   });
 
   describe('CR-13 tools, ready to build, finishing, questions, more plans, share and the PDF box', () => {
     const headings = () => [...el.querySelectorAll('main h2')].map(clean);
     const tag = (section: string) => el.querySelector(`${section} [role="note"]`);
-    const other = (id: string, name: string, price: number | null): PlanSummary =>
-      ({ ...plans[0], id, name, summary: `About ${name}.`, access: price === null ? 'free' : 'paid', price }) as PlanSummary;
-    const withContent = {
+    const other = (id: string, name: string, priceCents: number | null): PlanSummary =>
+      ({ ...plans[0], id, name, summary: `About ${name}.`, access: priceCents === null ? 'free' : 'paid', priceCents, priceNowCents: priceCents }) as PlanSummary;
+    const withoutContent = { ...detail, tools: undefined, finishing: undefined, questions: undefined };
+    const withContent: PlanDetail = {
       ...detail,
       tools: [
         { name: 'Hand saw', needed: 'required', use: 'Cuts the boards.', cheaper: 'A borrowed saw.' },
-        { name: 'Pencil', needed: 'helpful' },
+        { name: 'Pencil', needed: 'helpful', use: 'Marks the boards.' },
       ],
       finishing: [{ title: 'Sand it.', text: 'Edges first.' }],
       questions: [{ question: 'Why?', answer: 'Because.' }],
-    } as PlanDetail;
+    };
 
     it('CR13_AC1 UAT: with no tools, finishing or questions the sections show their samples tagged; production draws none of them or the PDF box', async () => {
       env.drafts = true;
       await open('/tote-wall');
-      answer('tote-wall');
+      answer('tote-wall', withoutContent);
       expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Tools', 'Ready to build', 'Finishing', 'Questions', 'Share this build']));
       for (const s of ['.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
         expect(el.querySelector(s)?.parentElement?.querySelector('.sample-tag'), s).not.toBeNull();
@@ -1114,7 +1172,7 @@ describe('PlanPage', () => {
 
     it('CR13_AC1 production: Tools, Finishing, Questions and the PDF box are not drawn; Share this build is', async () => {
       await open('/tote-wall');
-      answer('tote-wall');
+      answer('tote-wall', withoutContent);
       for (const h of ['Get this sized plan as a PDF', 'Tools', 'Finishing', 'Questions']) expect(headings(), h).not.toContain(h);
       expect(headings()).toContain('Share this build');
       expect(el.querySelector('.sample-tag')).toBeNull();
@@ -1129,7 +1187,7 @@ describe('PlanPage', () => {
       expect(rows.map((r) => clean(r.querySelector('h3')!))).toEqual(['Hand saw', 'Pencil']);
       const parts = (row: Element) => [...row.querySelectorAll('h3, .need, p')].map(clean);
       expect(parts(rows[0])).toEqual(['Hand saw', 'Required', 'Cuts the boards.', 'Cheaper: A borrowed saw.']);
-      expect(parts(rows[1])).toEqual(['Pencil', 'Helpful']); // no "Cheaper:" without one
+      expect(parts(rows[1])).toEqual(['Pencil', 'Helpful', 'Marks the boards.']); // no "Cheaper:" without one
       expect(clean(el.querySelector('[aria-labelledby="fin-h"] p')!)).toBe('Sand it. Edges first.');
       expect(clean(el.querySelector('.faq button span')!)).toBe('Why?');
       // Only the PDF box is still a draft, so it is the one Sample tag in UAT.
@@ -1156,21 +1214,23 @@ describe('PlanPage', () => {
     });
 
     it('CR13_AC4 More plans shows the other live plans with their names, words and prices, up to three, in the list order', async () => {
-      const list = [plans[0], other('a', 'Plan A', 10), { ...other('soon', 'Not yet', 5), status: 'coming' } as PlanSummary, other('b', 'Plan B', null), other('c', 'Plan C', 15), other('d', 'Plan D', 20)];
+      const list = [plans[0], other('a', 'Plan A', 1000), { ...other('soon', 'Not yet', 500), status: 'coming' } as PlanSummary, other('b', 'Plan B', null), other('c', 'Plan C', 1500), other('d', 'Plan D', 2000)];
       await open('/tote-wall', list);
       answer('tote-wall');
-      const cards = [...el.querySelectorAll('[aria-labelledby="more-h"] li')];
-      const parts = (card: Element) => [...card.querySelectorAll('.need, .type-dimension, h3, p, a')].map(clean);
+      await harness.fixture.whenStable();
+      for (const id of ['a', 'c']) http.expectOne(`/api/v1/plans/${id}/configure`).flush(build);
+      const cards = [...el.querySelectorAll('[aria-labelledby="more-h"] .more > li')];
+      const parts = (card: Element) => [...card.querySelectorAll('.pill, h3, p.blurb, .look, .see, .tile > p')].map(clean);
       expect(cards.map(parts)).toEqual([
-        ['Paid plan', '$10', 'Plan A', 'About Plan A.', 'See the plan →'],
-        ['Plan B', 'About Plan B.', 'See the plan →'], // free: no price row
-        ['Paid plan', '$15', 'Plan C', 'About Plan C.', 'See the plan →'],
+        ['$10.00', 'Plan A', 'About Plan A.', 'Unlock · $10.00 →'],
+        ['Plan B', 'About Plan B.', 'See the plan →'],
+        ['$15.00', 'Plan C', 'About Plan C.', 'Unlock · $15.00 →'],
       ]);
       expect(cards[0].querySelector('a')!.getAttribute('href')).toBe('/a');
     });
 
     it('CR13_AC4 More plans is not drawn when no other plan is live', async () => {
-      await open('/tote-wall', [plans[0], { ...other('soon', 'Not yet', 5), status: 'coming' } as PlanSummary]);
+      await open('/tote-wall', [plans[0], { ...other('soon', 'Not yet', 500), status: 'coming' } as PlanSummary]);
       answer('tote-wall');
       expect(headings()).not.toContain('More plans');
     });

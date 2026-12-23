@@ -20,7 +20,9 @@ internal static class TestRows
         Lengths = [.. lengths.Select(l => new LumberStockLength { StockId = id, Length = l })],
     };
 
-    /// <summary>The reference rows the database is seeded with, served without a database.</summary>
+    private static readonly ToolCatalog Tools = new(Path.Combine(AppContext.BaseDirectory, "Reference", "Tools"));
+
+    /// <summary>The seeded reference rows and shipped tools, served without a database.</summary>
     public static EfReferenceDataProvider Seeded() => new(() => new ReferenceRows(
         ReferenceSeed.Totes,
         [
@@ -32,6 +34,7 @@ internal static class TestRows
                 ActualWidth = stock.ActualWidth,
                 Treated = stock.Treated,
                 Kind = stock.Kind,
+                Glazing = stock.Glazing,
                 Retired = stock.Retired,
                 // The seed keeps lengths in their own list, as the database does in its own table.
                 Lengths = [.. ReferenceSeed.StockLengths.Where(length => length.StockId == stock.Id)],
@@ -39,5 +42,5 @@ internal static class TestRows
         ])
     {
         Hardware = ReferenceSeed.Hardware,
-    });
+    }, Tools);
 }
