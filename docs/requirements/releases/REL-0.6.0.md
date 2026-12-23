@@ -17,7 +17,7 @@ Fill in the guide, and put the first three paid plans on sale with working check
 - [EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md): ST-06, ST-07, ST-10, ST-11, CR-15 (cut notes in the cut list, after PE CR-39), CR-16 (step layouts).
 - [EP-Model-Viewer](../EP-Model-Viewer/epic.md): CR-17, CR-18, CR-19, CR-20, CR-21.
 - [EP-Plan-Page](../EP-Plan-Page/epic.md): CR-15.
-- [EP-Power-Wall](../EP-Power-Wall/epic.md), [EP-File-Cabinet-Workbench](../EP-File-Cabinet-Workbench/epic.md) and EP-Cold-Frame: ST-01 and ST-02 each; the workbench also CR-03 and CR-04; the power wall also CR-01. Before each ST-01 is Ready, its golden cases are recomputed at 23/32 plywood (where it uses plywood) and its epic's gate is passed.
+- [EP-Power-Wall](../EP-Power-Wall/epic.md), [EP-File-Cabinet-Workbench](../EP-File-Cabinet-Workbench/epic.md) and EP-Cold-Frame: ST-01 and ST-02 each; the workbench also CR-03 and CR-04; the power wall and the cold frame also CR-01. Before each ST-01 is Ready, its golden cases are recomputed at 23/32 plywood (where it uses plywood) and its epic's gate is passed.
 
 ### Scope changes
 - 2026-12-16, 0.6.0 dev review and Robert ("Cold frame in 0.6"): the cold frame replaces the fold-down bench. EP-Fold-Down-Bench moves to 0.8.0, because it needs parent pivots and a plan generated open, which CR-31 no longer has. The cold frame's engine work joins 0.6: CR-36 (tilted lids), the `Clear` glazing look (CR-30, CR-18), its outdoor stock and hardware (CR-37, moved from 0.9) and the taper note (CR-29). CR-31 shrinks to single pivots and slides with no collision checks, which more than covers the bench's removed engine work. Nothing else leaves 0.6.
@@ -26,6 +26,7 @@ Fill in the guide, and put the first three paid plans on sale with working check
 - 2026-12-22, Robert ("remove the tip jar from the project. no longer in scope"): EP-Home-and-About CR-11 removes the coffee card from Home, About, the build page and the step player, and the tip rules from the design system (HA-D17).
 - 2026-12-22, Robert ("Yes rewrite CR-38"): tools become a shared library of fixed models (PE-D36). EP-Plan-Engine CR-38 now builds the library with the miter saw and shop vac and the API that serves them; EP-Model-Viewer CR-19 draws library tools; EP-File-Cabinet-Workbench CR-03 places them and shrinks to size S. The power wall's tools join the library in that plan's own change.
 - 2026-12-22, Robert ("it should be able to show pieces laid flat"): the power wall's cutting steps show the pieces laid flat (follow-up #485): EP-Plan-Engine CR-40, then EP-Builds-and-Guide CR-16, then EP-Power-Wall CR-01. Nothing leaves 0.6.
+- 2026-12-22, Robert ("Two strips is fine"): the cold frame gets a foam strip under each lid edge, and its plan page says how much soil it holds (follow-up #479, EP-Cold-Frame CR-01). Nothing leaves 0.6.
 
 ## Build order
 1. Start any time, nothing blocks them: EP-Plan-Engine CR-27, EP-Builds-and-Guide ST-06, EP-Plan-Page CR-15.
