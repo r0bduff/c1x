@@ -74,6 +74,19 @@ public sealed record AssemblyStep
         get => _worksOn;
         init => _worksOn = Immutable.Copy(value);
     }
+
+    private readonly IReadOnlyList<Part>? _layout;
+
+    /// <summary>
+    /// Parts drawn instead of the build for this step only (CR-40), e.g. plywood laid flat while it is cut. Null draws
+    /// the build. They are never counted or checked as parts, so each is kept as a context part with no step or movement.
+    /// </summary>
+    public IReadOnlyList<Part>? Layout
+    {
+        get => _layout;
+        init => _layout = value is null ? null : Immutable.Copy(value.Select(p =>
+            p with { Role = PartRole.Context, Step = null, Explode = null, MovesWith = null }));
+    }
 }
 
 /// <summary>

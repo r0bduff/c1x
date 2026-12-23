@@ -765,6 +765,16 @@ public static class PlanResultChecker
             if (step.View == new Vec3())
                 problems.Add(new(CheckRule.StepText, $"Step {step.Number}: view must be nonzero."));
 
+        // Before the text opt-in: a plan can draw a layout without declaring words (CR-40).
+        foreach (var step in result.Steps)
+        {
+            if (step.Layout is not { } layout) continue;
+            if (layout.Count == 0)
+                problems.Add(new(CheckRule.StepText, $"Step {step.Number}: layout is empty."));
+            foreach (var repeated in layout.GroupBy(p => p.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
+                problems.Add(new(CheckRule.StepText, $"Step {step.Number}: layout repeats part id '{repeated.Key}'."));
+        }
+
         if (result.Steps.All(s => s.Phase is null && s.Caption is null && s.Check is null && s.Caution is null
                                   && s.People == 1 && s.WorksOn.Count == 0))
         {
