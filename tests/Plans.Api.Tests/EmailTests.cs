@@ -228,7 +228,7 @@ public sealed class EmailTests
             entries.Writer.TryWrite(formatter(state, exception) + exception);
     }
 
-    private sealed class RetryClock : TimeProvider
+    internal sealed class RetryClock : TimeProvider
     {
         private readonly Channel<RetryTimer> timers = Channel.CreateUnbounded<RetryTimer>();
         private long ticks;

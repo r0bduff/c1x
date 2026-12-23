@@ -181,7 +181,8 @@ public class SupportTests
     {
         using var smtp = new TestSmtpServer(SupportAddress);
         var logs = new Logs();
-        using var app = CreateApi(new SiteverifyStub(), smtp, logs: logs);
+        var clock = new EmailTests.RetryClock();
+        using var app = CreateApi(new SiteverifyStub(), smtp, logs: logs, clock: clock);
         using var client = app.CreateClient();
 
         var refusing = smtp.ReceiveAsync(refuse: true);
@@ -189,12 +190,33 @@ public class SupportTests
         await refusing;
         var problem = await Http.Read(response, HttpStatusCode.ServiceUnavailable);
         Assert.Equal(FailedWords, problem.Str("detail"));
+        Assert.False(clock.HasRetry);
         Assert.False(smtp.HasConnection);
 
         var all = string.Join(Environment.NewLine, logs.Lines);
         Assert.Contains("Support email failed", all);
         Assert.DoesNotContain("example.test", all);
         Assert.DoesNotContain("Can you help?", all);
+    }
+
+    [Fact]
+    public async Task CR14_Req3_LeavingThePageDoesNotCancelASendUnderWay()
+    {
+        using var smtp = new TestSmtpServer(SupportAddress);
+        using var app = CreateApi(new SiteverifyStub(), smtp);
+        using var client = app.CreateClient();
+        using var leave = new CancellationTokenSource();
+
+        var posting = Post(client, cancellationToken: leave.Token);
+        for (var i = 0; i < 100 && !smtp.HasConnection; i++)
+            await Task.Delay(50);
+        Assert.True(smtp.HasConnection);
+        leave.Cancel();
+
+        // The fake server speaks only now, after the visitor has gone.
+        Assert.Contains($"To: {SupportAddress}", await smtp.ReceiveAsync());
+        // Nobody is left to read the answer; this only lets the request finish.
+        await Record.ExceptionAsync(() => posting);
     }
 
     [Fact]
@@ -225,7 +247,8 @@ public class SupportTests
     }
 
     private static WebApplicationFactory<Program> CreateApi(
-        SiteverifyStub verifier, TestSmtpServer? smtp = null, bool hasKeys = true, Logs? logs = null) =>
+        SiteverifyStub verifier, TestSmtpServer? smtp = null, bool hasKeys = true, Logs? logs = null,
+        TimeProvider? clock = null) =>
         new ApiFactory
         {
             Plans = [new FormPlan(), new ToteWallV1()],
@@ -247,18 +270,20 @@ public class SupportTests
             services.AddHttpClient<TurnstileVerifier>().ConfigurePrimaryHttpMessageHandler(() => verifier);
             if (logs is not null)
                 services.AddLogging(logging => logging.AddProvider(logs));
+            if (clock is not null)
+                services.AddSingleton(clock);
         }));
 
     private static async Task<HttpResponseMessage> Post(
         HttpClient client, string topic = "question", string? planId = null, string? token = "token&value",
-        string address = Address)
+        string address = Address, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint)
         {
             Content = JsonContent.Create(new { topic, email = Visitor, planId, message = Message, turnstileToken = token }),
         };
         request.Headers.Add(ConfigureRateLimit.ClientIpHeader, address);
-        return await client.SendAsync(request);
+        return await client.SendAsync(request, cancellationToken);
     }
 
     private sealed class Logs : ILoggerProvider, ILogger
