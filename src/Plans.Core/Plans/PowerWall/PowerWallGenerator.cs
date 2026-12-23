@@ -4,8 +4,8 @@ using G = Plans.Core.Plans.PowerWall.PowerWallGeometry;
 namespace Plans.Core.Plans.PowerWall;
 
 /// <summary>
-/// The power wall's parts and summary (EP-Power-Wall/ST-01 Req 6 to 11). The wall face is at Z 0, X runs right from
-/// the rack's left end.
+/// The power wall's parts and summary (EP-Power-Wall/ST-01 Req 6 to 11); <see cref="PowerWallSteps"/> has the build.
+/// The wall face is at Z 0, X runs right from the rack's left end.
 /// </summary>
 internal static class PowerWallGenerator
 {
@@ -14,35 +14,23 @@ internal static class PowerWallGenerator
     public static readonly Orientation Upright = new(PartDimension.Length, PartDimension.Width, PartDimension.Thickness);
     public static readonly Orientation Side = new(PartDimension.Thickness, PartDimension.Length, PartDimension.Width);
 
-    /// <summary>The step titles of ST-02 Req 1; ST-02 adds their words. A part's step is the one that adds it.</summary>
-    private static readonly string[] Steps =
-    [
-        "Check your tools", "Find the studs", "Cut the sheet into strips", "Cut the strips into parts",
-        "Rip the cleats, cut the lip", "Drill the slot holes", "Cut the slots open", "Mark the sides", "Fix the bottom",
-        "Set the charger shelf", "Add the lip", "Set the top shelf", "Glue in the backer", "Fix the rack cleat",
-        "Add the bottom spacer", "Anchor the wall cleat", "Hang the rack", "Load the rack",
-    ];
-
-    public static PlanResult Build(G g)
+    public static PlanResult Build(G g, string studSpacing)
     {
         var cut = CutParts(g);
         var parts = new List<Part>(cut);
         parts.AddRange(Screws(g));
         parts.AddRange(Studs(g));
         parts.AddRange(PowerWallGear.Parts(g));
+        var (steps, hardware) = PowerWallSteps.Build(g, parts, studSpacing);
 
         return new PlanResult
         {
             Parts = parts,
-            Steps = [.. Steps.Select((title, i) => new AssemblyStep
-            {
-                Number = i + 1,
-                TitleKey = $"power-wall-{i + 1}",
-                Title = title,
-                PartNumbers = [.. parts.Where(p => p.Step == i + 1).Select(p => p.PartNumber).Distinct()],
-            })],
-            Hardware = Hardware(g),
+            Steps = steps,
+            Hardware = hardware,
             Summary = Summary(g, cut),
+            Glance = PowerWallContent.Glance,
+            Assembly = PowerWallContent.Assembly,
         };
     }
 
@@ -127,22 +115,6 @@ internal static class PowerWallGenerator
         var low = G.BottomHeight - 16;
         return g.Studs.Select((x, i) => Make($"stud-{i}", "WS-01", "Stud", PartRole.Context, "stud",
             new(x - 0.75m, low, -4), new(1.5m, g.Top + 6 - low, 3.5m), Side, step: null, explode: null, Appearance.Wall));
-    }
-
-    /// <summary>ST-02 Req 3: glue, the screws per joint of steps 9 to 15, and the stud screws.</summary>
-    private static List<HardwareItem> Hardware(G g)
-    {
-        static int PerJoint(decimal length) => Math.Max(2, (int)decimal.Ceiling(length / 6) + 1);
-        var across = PerJoint(g.InnerWidth);
-        var long158 = 4 * PerJoint(g.ShelfDepth) + 2 * PerJoint(g.ChargerShelfLength) + 2 * PerJoint(g.Height) + 4 * across;
-
-        return
-        [
-            new("wood-glue", "Wood glue, 8 fl oz bottle", 1, HardwareUnit.Each),
-            new("wood-screw-1-5-8in", "#8 x 1 5/8\" wood screws", long158, HardwareUnit.Each),
-            new("wood-screw-1-1-4in", "#8 x 1 1/4\" wood screws", 2 * across, HardwareUnit.Each),
-            new("wall-screw", "1/4 x 3 1/2\" flat-head structural screws", 2 * g.Studs.Count, HardwareUnit.Each),
-        ];
     }
 
     private static List<SummaryValue> Summary(G g, IEnumerable<Part> cut)

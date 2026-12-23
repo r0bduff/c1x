@@ -29,6 +29,7 @@ public sealed class PowerWallV1 : IPlanGenerator
 
     public PlanIdentity Identity { get; } = new()
     {
+        DefaultView = new(0.55m, 0.32m, 1m),
         Id = Id, Version = 1, Name = "Power tool and battery wall", Status = PlanStatus.Live,
         Access = PlanAccess.Paid, PriceCents = 1000, Build = PlanBuild.FirstBuild, Category = "Storage", Position = 2,
         Summary = "Tools hang through slots in the bottom, with chargers and spare packs on a shelf that tilts toward you.",
@@ -56,11 +57,19 @@ public sealed class PowerWallV1 : IPlanGenerator
     public bool CrosscutSheetsFirst => true;
 
     /// <summary>PW-D42: the order the parts are first cut, skipping I and O.</summary>
-    public IReadOnlyDictionary<string, string> PartLetters { get; } = new Dictionary<string, string>
+    internal static readonly IReadOnlyDictionary<string, string> Letters = new Dictionary<string, string>
     {
         ["BT-01"] = "A", ["SH-01"] = "B", ["BK-01"] = "C", ["SD-01"] = "D", ["SD-02"] = "E",
         ["CS-01"] = "F", ["CL-01"] = "G", ["SP-01"] = "H", ["LP-01"] = "J",
     };
+
+    public IReadOnlyDictionary<string, string> PartLetters => Letters;
+
+    public string ShortName => "tool wall";
+
+    public IReadOnlyList<PlanTool> Tools => PowerWallContent.Tools;
+    public IReadOnlyList<FinishingNote> Finishing => PowerWallContent.Finishing;
+    public IReadOnlyList<PlanQuestion> Questions => PowerWallContent.Questions;
 
     /// <summary>The showcase builds are golden cases PW-GC-02, PW-GC-01 (the default) and PW-GC-03.</summary>
     public IReadOnlyList<ShowcasePreset> Showcase { get; } =
@@ -101,7 +110,8 @@ public sealed class PowerWallV1 : IPlanGenerator
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
-        return PowerWallGenerator.Build(new PowerWallGeometry(inputs, reference));
+        return PowerWallGenerator.Build(
+            new PowerWallGeometry(inputs, reference), inputs.GetChoice(WallInputs.StudSpacingKey)!);
     }
 
     private static ValidationMessage Check(

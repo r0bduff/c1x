@@ -38,6 +38,7 @@ internal sealed class PowerWallGeometry
     {
         var plywood = reference.GetStock(PowerWallV1.PlywoodStock);
         var lip = reference.GetStock(PowerWallV1.LipStock);
+        Plywood = plywood;
         T = plywood.ActualThickness;
         SheetLength = plywood.LengthsAvailable.Max();
         LipHeight = lip.ActualWidth;
@@ -61,6 +62,7 @@ internal sealed class PowerWallGeometry
         Studs = [.. WallInputs.StudCentres(Width, inputs)];
     }
 
+    public StockSpec Plywood { get; }
     public decimal T { get; }
     public decimal SheetLength { get; }
     public decimal LipHeight { get; }
