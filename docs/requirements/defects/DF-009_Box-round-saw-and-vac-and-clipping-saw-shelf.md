@@ -6,7 +6,7 @@
 | Severity | Major |
 | Found in | EP-Model-Viewer/CR-19 (tool outline); EP-File-Cabinet-Workbench/CR-03 (saw station) |
 | Found in build | 0.6.0-rc.63, UAT |
-| Fixed in build | – |
+| Fixed in build | pending UAT |
 | Found by | Robert |
 | Golden case that should have caught it | none: drawing only, covered by viewer tests |
 | Card fields | Front end · Sonnet · Size S · Release 0.6.0 · Depends on: none |
@@ -27,3 +27,7 @@
 - The box is what CR-19 Requirement 3 asked for. Robert now wants it gone, and CR-19 is updated with this defect. While a tool's file has not arrived, the footprint box still stands in for it.
 - The clipping cause is not confirmed. A likely one is that the laminate is so thin that it and the MDF fight for the same pixels. Check the counter tops too, which are built the same way.
 - Done when both Expected lines hold at phone and desktop size, with screenshots, and a test named after DF-009 fails without the fix.
+- **Box:** `tool-shapes.ts` no longer draws the twelve edges. The plain footprint box still shows until the file arrives.
+- **Clipping, cause confirmed:** not the thin laminate. The workbench is a locked preview, which rounds sizes and positions to 1/2" (`LockedPreview.cs`), so the saw shelf's MDF and the laminate on it end at exactly the same height.
+- **Clipping, fix:** the viewer's MDF material is pushed back a hair (`polygonOffset`), so the laminate wins the tie. It covers the counter tops too. The preview's numbers are unchanged.
+- **Tests:** `DF009` in `viewer/cr19-tools.spec.ts` and `e2e/cr19-tools.spec.ts` (saw shelf seen from above and at 3D, no MDF-brown pixels, phone and desktop). The browser test failed on desktop before the fix.

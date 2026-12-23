@@ -99,10 +99,6 @@ function fill(holder: THREE.Group, part: Part, look: Look): void {
 }
 
 export function buildTool(holder: THREE.Group, part: Part, look: Look): THREE.Group {
-  // The outline is the footprint box's twelve edges, not every facet of the model.
-  const box = new THREE.BoxGeometry(part.size.x, part.size.y, part.size.z);
-  holder.add(new THREE.LineSegments(new THREE.EdgesGeometry(box), look.toolEdge));
-  box.dispose();
   fill(holder, part, look);
   return holder;
 }
@@ -110,7 +106,7 @@ export function buildTool(holder: THREE.Group, part: Part, look: Look): THREE.Gr
 /** Swaps a waiting part's box for its model, in place, once the file is in. True when it did. */
 export function arrived(holder: THREE.Group, part: Part, look: Look): boolean {
   if (!holder.userData['waiting'] || !look.tool(part.tool ?? '')) return false;
-  const box = holder.children.find((child) => child instanceof THREE.Mesh) as THREE.Mesh;
+  const box = holder.children[0] as THREE.Mesh; // waiting: the box is all it holds
   box.geometry.dispose();
   box.removeFromParent();
   fill(holder, part, look);

@@ -69,7 +69,7 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 ## Implementation notes
 **What was built** (all in `web/`)
 - `viewer/tool-store.ts` (new): fetches a tool file once per visit (in-flight requests shared). A failed request isn't kept, so a later build asks again.
-- `viewer/tool-shapes.ts` (new): draws a tool from its file (box, cylinder, rounded, profile), turned to its facing. The holder always holds the footprint outline; inside it is the model, or the footprint box until the file arrives.
+- `viewer/tool-shapes.ts` (new): draws a tool from its file (box, cylinder, rounded, profile), turned to its facing. The holder holds the model, or the footprint box until the file arrives (DF-009 removed the footprint outline).
 - `viewer/model-stage.ts` swaps the box for the model when the file arrives, keeping a step or hover highlight. `viewer/part-shapes.ts` has the new looks and lets a reference part wear `metal`.
 - `drawing/drawing-layout.ts`: `mdf` and `laminate` get the `sheet` paint. A tool was already drawn as its footprint box in the `reference` paint.
 
