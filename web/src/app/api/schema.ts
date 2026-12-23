@@ -877,6 +877,7 @@ export interface components {
             people?: number;
             worksOn?: string[];
             anchor?: boolean;
+            layout?: null | components["schemas"]["PartDto"][];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";

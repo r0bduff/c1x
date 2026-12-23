@@ -116,9 +116,17 @@ public sealed class PlanEngine
     {
         var letters = plan.PartLetters;
         string? LetterOf(Part p) => p.Role == PartRole.Cut && letters.TryGetValue(p.PartNumber, out var letter) ? letter : null;
-        if (result.Parts.All(p => p.Letter == LetterOf(p)))
+        // A layout piece (CR-40) carries the letter of the cut piece it stands for, found by part number.
+        string? LayoutLetterOf(Part p) => letters.TryGetValue(p.PartNumber, out var letter) ? letter : p.Letter;
+        if (result.Parts.All(p => p.Letter == LetterOf(p))
+            && result.Steps.All(s => s.Layout?.All(p => p.Letter == LayoutLetterOf(p)) != false))
             return result;   // nothing to change: hand back the plan's own result
-        return result with { Parts = [.. result.Parts.Select(p => p with { Letter = LetterOf(p) })] };
+        return result with
+        {
+            Parts = [.. result.Parts.Select(p => p with { Letter = LetterOf(p) })],
+            Steps = [.. result.Steps.Select(s => s.Layout is null ? s
+                : s with { Layout = [.. s.Layout.Select(p => p with { Letter = LayoutLetterOf(p) })] })],
+        };
     }
 
     /// <summary>

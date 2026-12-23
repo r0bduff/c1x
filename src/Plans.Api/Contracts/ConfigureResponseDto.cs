@@ -435,12 +435,17 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
     /// <summary>Whether this step fastens a wall-hung build to the wall. Defaults to false.</summary>
     public bool Anchor { get; init; }
 
+    /// <summary>Parts drawn instead of the build for this step only; none of them is counted. When absent, draw the build.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<PartDto>? Layout { get; init; }
+
     public static AssemblyStepDto From(AssemblyStep step) =>
         new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
         {
             Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
             People = step.People, WorksOn = step.WorksOn, Anchor = step.Anchor,
             View = step.View is { } view ? Vec3Dto.From(view) : null,
+            Layout = step.Layout is { } layout ? [.. layout.Select(PartDto.From)] : null,
         };
 }
 
