@@ -104,6 +104,17 @@ test('CR14_AC1 a sheet cut across first draws its strips upright, inside the scr
   await diagram.screenshot({ path: `test-results/shots/${info.project.name}-build-diagram-across.png` });
 });
 
+test('CR15_AC1 CR15_AC2 the cut note wraps under its part name, inside the screen, and prints', async ({ page, isMobile }, info) => {
+  await open(page);
+  const notes = page.locator('.cut .cut-note');
+  await expect(notes).toHaveCount(1); // TW-GC-01: the braces
+  await expect(notes).toHaveText(/^Miter both ends at /);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
+  await page.locator('#cut').screenshot({ path: `test-results/shots/${info.project.name}-build-cut-list.png` });
+  await page.emulateMedia({ media: 'print' });
+  await expect(notes).toBeVisible();
+});
+
 test('CR27_AC1 Before you start shows the plan tools and People fact without Sample tags', async ({ page }) => {
   await open(page, '/tote-wall/build?mounting=wall');
   const people = page.locator('.before .fact').filter({ has: page.locator('dt', { hasText: /^people$/i }) });

@@ -70,6 +70,7 @@ export function cutRows(result: ConfigureResponse | null): CutRow[] {
     .map(([partNumber, parts]) => ({
       letter: parts[0].letter!,
       name: commonName(parts.map((p) => p.name)),
+      note: parts[0].cutNote ?? '',
       count: parts.length,
       length: parts[0].lengthText,
       thickness: parts[0].thicknessText,
