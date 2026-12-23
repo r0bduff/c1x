@@ -31,7 +31,9 @@ This change is complete when, in production, the tote wall's PDF box downloads t
 
 ## Requirements
 1. **Free plan.** The box as the board draws it, with its email field.
-   - **Download the PDF** calls ST-08. On 200 the file downloads and the box shows "Your PDF is downloading: this size, the shopping list, the cut list and the build steps." On 403 `PDF_NEEDS_EMAIL`: with an email in the field, it calls ST-12 (which saves this size to that email), stores any `deviceKey` it answers, then calls ST-08 again, once. If that also answers 403 (this size was already saved with that email on another device, PA-D18), it shows "We've emailed it to you. Check your inbox." and doesn't ask for the email again; with an empty field, it shows "Enter your email to get the PDF." and focuses the field.
+   - **Download the PDF** calls ST-08. On 200 the file downloads and the box shows "Your PDF is downloading: this size, the shopping list, the cut list and the build steps." On 403 `PDF_NEEDS_EMAIL`:
+     - **The email field is empty:** it shows "Enter your email to get the PDF." and focuses the field. ST-12 isn't called.
+     - **The field has an email:** it calls ST-12 (which saves this size to that email), stores any `deviceKey` it answers, then calls ST-08 again, once. If that second call also answers 403 (this size was already saved with that email on another device, PA-D18), it shows "We've emailed it to you. Check your inbox." and doesn't ask for the email again.
    - **Email it** calls ST-12 with the field's email, stores any `deviceKey`, and shows "On its way to {email}: the PDF and the link to this build." An invalid email shows the board's "Enter an email address like name@example.com."
    - A changed size needs the email again for its first download, because each size is its own saved build (ST-08 Req 1).
 2. **Paid plan, owned.** The box without the email field: "Download the PDF" calls ST-08; the email button reads "Email it to me" and calls ST-12 with no email, then shows "On its way to the email you bought with: the PDF and the link to this build."

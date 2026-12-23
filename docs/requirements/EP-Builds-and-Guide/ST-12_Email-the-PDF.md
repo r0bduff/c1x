@@ -24,7 +24,7 @@ The mail sender, its three templates and `MAIL_FROM` (EP-Paid-Plans ST-04); peop
 This change is complete when asking for the PDF by email saves the free build to that email and sends one email with the PDF attached and a link to the build, a buyer's request sends their plan's PDF to the email on their purchase, and every email typed gets the same reply.
 
 ## Verified when
-1. On UAT, emailing TW-GC-01's PDF to a new address puts one email in Mailpit with the PDF attached and an "Open my build" link, and that browser can then download the same PDF (ST-08).
+1. On UAT, emailing TW-GC-01's PDF to a new address puts one email in Mailpit with the PDF attached and a "Pick up my build" link, and that browser can then download the same PDF (ST-08).
 2. After the test purchase, the power tool wall's "Email it to me" sends its PDF to the buyer's email with the order number in the email.
 
 ## Requirements
