@@ -31,7 +31,7 @@ This change is complete when sending a build puts a working one-use code in the 
 
 ## Requirements
 1. **The code.** A Stripe promotion code for 50% off one purchase, limited to one use, on any paid plan, New project prices included. Stripe picks the letters. No end date.
-2. **The coupon behind it** has one fixed id, `show-us-your-build-50` (50% off, once). If Stripe doesn't have it, the server makes it, so nobody sets it up by hand in the sandbox or in live.
+2. **The coupon behind it** has one fixed id, `show-us-your-build-50` (named "Build photos, 50% off"; 50% off, once). If Stripe doesn't have it, the server makes it, so nobody sets it up by hand in the sandbox or in live.
 3. **One per person per plan.** The table holds the person, the plan, the code and when it was sent, unique on person and plan. It goes when the person is deleted. A different plan earns another code.
 4. **Order of work**, so nobody is thanked without a code and no try makes two:
    1. Check the form (ST-16). Already sent for this person and plan: 409 "You've already shown us this one. Your code is in your email."
@@ -62,7 +62,30 @@ This change is complete when sending a build puts a working one-use code in the 
 9. **ST-18.AC9** Given any outcome, then the logs hold no code and no address.
 
 ## Handoff to Robert (Stripe)
-If the Stripe key on a server is a restricted one, it needs "write" on Coupons and Promotion Codes, in the sandbox before UAT and in live before release. A full secret key needs nothing.
+**You don't make the coupon or any codes.** The server does. Your part is letting its key do that, once in the sandbox and once in live. Never paste a key here, on a card or in chat.
+
+**1. Sandbox, before ST-18 is tested on UAT**
+1. In the Stripe Dashboard, switch to "Cut Once sandbox" and open the API keys page.
+2. Find the key the UAT server uses. If it is the standard secret key, there is nothing to change: skip to part 2.
+3. If it is a restricted key, open its "..." menu and choose **Edit key**.
+4. Set **Coupons** to Write and **Promotion Codes** to Write. Leave **Checkout Sessions** on Write, and everything else as it is. Save. The key itself stays the same, so the server needs no change.
+
+**2. Live, before 0.7.0 ships**
+1. If the live key exists, do steps 3 and 4 above on it, in the live account.
+2. If it doesn't exist yet, include the same three Write permissions when you make it (`docs/deployment.md`, "Payments (Stripe)").
+
+**3. Live, once, after both 0.7.0 and the first paid plan are out**
+1. Send in a build on the live site and wait for the code.
+2. Open a paid plan's checkout and enter the code. The price should halve. You can stop there without paying.
+
+**Any time: turn a code off** (junk photos, for example)
+1. Copy the code from your "Build photos" email.
+2. In the live Dashboard, open **Products**, then **Coupons**, then the "Build photos, 50% off" coupon.
+3. On that code's row, open the "..." menu and choose **Archive promotion code**.
+
+Don't delete the coupon itself: that turns off every code already emailed.
+
+The agent testing on UAT does the sandbox test purchase (Verified when 2). If Stripe refuses the code there, the agent stops and tells Robert.
 
 ## Questions
 (none)
