@@ -1,11 +1,6 @@
-using System.Text.Json;
-using Plans.Core.Engine;
-using Plans.Core.Plans.PowerWall;
 using Plans.Core.Results;
 using Plans.Core.Tests.ColdFrame;
 using Plans.Core.Tests.FileCabinetWorkbench;
-using Plans.Core.Tests.PowerWall;
-using Plans.Core.Tests.ToteWall;
 using static Plans.Core.Tests.Results.SampleResults;
 
 namespace Plans.Core.Tests.Results;
@@ -13,45 +8,18 @@ namespace Plans.Core.Tests.Results;
 /// <summary>EP-Plan-Engine/CR-43: the one check that no two cut parts take up the same space.</summary>
 public class OverlapTests
 {
-    private static IEnumerable<(string Epic, string Id)> OkCases =>
-        from epic in new[] { "EP-Tote-Wall", "EP-File-Cabinet-Workbench", "EP-Power-Wall", "EP-Cold-Frame" }
-        from golden in GoldenCases.Load(epic).GetProperty("cases").EnumerateArray()
-        where golden.GetProperty("expected").GetProperty("outcome").GetString() == "ok"
-        select (epic, golden.GetProperty("id").GetString()!);
-
-    public static TheoryData<string, string> EveryOkCase
-    {
-        get
-        {
-            var data = new TheoryData<string, string>();
-            foreach (var (epic, id) in OkCases)
-                data.Add(epic, id);
-            return data;
-        }
-    }
-
-    private static ConfigureResult Configured(string epic, string id) => epic switch
-    {
-        "EP-Tote-Wall" => ToteWallTestKit.Configure(ToteWallTestKit.InputsOf(ToteWallTestKit.Case(id))),
-        "EP-File-Cabinet-Workbench" => FileCabinetWorkbenchTestKit.Configured(id),
-        "EP-Cold-Frame" => ColdFrameTestKit.Configured(id),
-        _ => new PlanEngine(new PlanCatalog([new PowerWallV1()], released: [PowerWallV1.Id]), PowerWallTests.ReferenceData())
-            .Configure(PowerWallV1.Id, version: null, new() { Values = Inputs(epic, id) }, owned: true),
-    };
-
-    private static Dictionary<string, string> Inputs(string epic, string id) =>
-        GoldenCases.Load(epic).GetProperty("cases").EnumerateArray().Single(c => c.GetProperty("id").GetString() == id)
-            .GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
-
+    // CR-42's list of plans, because its own test fails when a released plan is missing from it.
     [Theory]
-    [MemberData(nameof(EveryOkCase))]
-    public void CR43_AC1_EveryOkGoldenCaseOfEveryPlanPasses(string epic, string id)
+    [MemberData(nameof(ReleasedPlansTests.GoldenCaseIds), MemberType = typeof(ReleasedPlansTests))]
+    public void CR43_AC1_EveryOkGoldenCaseOfEveryPlanPasses(string version, string caseId)
     {
-        var configured = Configured(epic, id);
+        var configured = ReleasedPlansTests.Configured(version, caseId);
+        if (configured.Result is not { } result)
+            return; // a case meant not to build; CR-42's recordings hold every case's outcome
 
         Assert.Empty(PlanResultChecker.Check(
-            configured.Result!, configured.Reference, configured.Plan,
-            epic == "EP-Cold-Frame" ? ColdFrameTestKit.MeantToOverlap : null));
+            result, configured.Reference, configured.Plan,
+            version == "cold-frame@1" ? ColdFrameTestKit.MeantToOverlap : null));
     }
 
     private static IReadOnlyList<string> Overlaps(params Part[] parts) =>

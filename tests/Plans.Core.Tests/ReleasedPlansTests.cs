@@ -140,7 +140,7 @@ public class ReleasedPlansTests
         Assert.Empty(recorded.Except(golden));
     }
 
-    private static ConfigureResult Configured(string version, string caseId)
+    internal static ConfigureResult Configured(string version, string caseId)
     {
         var (plan, data, epic) = Plans.Single(p => p.Plan.Identity.ToString() == version);
         var inputs = GoldenCases.Load(epic).GetProperty("cases").EnumerateArray()
