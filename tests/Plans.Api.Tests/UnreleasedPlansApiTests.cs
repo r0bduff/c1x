@@ -68,10 +68,12 @@ public class UnreleasedPlansApiTests
         var detail = await client.GetAsync("/api/v1/plans/test-shelf");
         var configure = await client.PostAsJsonAsync("/api/v1/plans/test-shelf/configure", new { });
         var unknown = await client.GetAsync("/api/v1/plans/no-such-plan");
+        var configureUnknown = await client.PostAsJsonAsync("/api/v1/plans/no-such-plan/configure", new { });
 
         Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, configure.StatusCode);
         Assert.Equal(await Body(unknown, "no-such-plan"), await Body(detail, "test-shelf"));
+        Assert.Equal(await Body(configureUnknown, "no-such-plan"), await Body(configure, "test-shelf"));
     }
 
     [Fact]

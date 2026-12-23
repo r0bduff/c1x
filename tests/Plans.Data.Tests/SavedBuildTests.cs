@@ -231,7 +231,6 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
                     services.RemoveAll<IReferenceDataProvider>();
                     services.AddSingleton<IReferenceDataProvider>(InMemoryReferenceDataProvider.Default());
                     services.RemoveAll<IPlanGenerator>();
-                    services.RemoveAll<PlanIdentity>();
                     services.AddSingleton<IPlanGenerator>(new TestShelfPlan(paid: true));
                 });
         });

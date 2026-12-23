@@ -56,3 +56,5 @@ This change is complete when a plan exists in the catalog only if it has a gener
 `ComingSoon`, `ApiFactory.Announced`, CR-20 AC2 and AC5 and the announced-only CR-17 and CR-24 tests are removed. The summary, price and time startup checks were proven through announced plans, so they now use a registered plan. `AnnouncedPlanTests` is renamed `PlanListTests` and `AnnouncedPlansApiTests` is `ListedPlansApiTests`.
 
 **Choices.** Saved builds shipped in 0.6.0, so `CLAUDE.md` now says only "build records" are after 1.0.
+
+**Review.** A leftover "teaser" comment on `PlanStatus.Coming` was corrected (AC3). `docs/deployment.md` and three `Plans.Data.Tests` setups no longer mention announced plans. `CLAUDE.md` now puts the sheet layout in 0.6.0, as `BUILD-ORDER.md` does. CR-20 AC3 compares the configure 404 body again.

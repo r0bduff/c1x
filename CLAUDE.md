@@ -114,7 +114,7 @@ c1x/                     # repo name
 
 **Amended by the plan engine design** (`docs/superpowers/specs/2026-12-06-plan-engine-design.md` §7, which wins where they differ): #1 parts gain part numbers, role, axis-aligned orientation (no free rotation), cuts, display hints and step links; #6 generated plans are also saved as build records with short ids; #10 the interactive guide is the product; the PDF is built on the server and ships in 0.7.0 (Robert, 2026-12-19).
 
-**Deferred on purpose:** accounts/auth and build records (after 1.0), the full cut optimizer (after 1.0; simple board and sheet layouts come in 0.5.0), obstacles (ducts/posts), metric display. Payments and 3 paid plans came in 0.6.0; all 13 are planned for 1.0.
+**Deferred on purpose:** accounts/auth and build records (after 1.0), the full cut optimizer (after 1.0; board layout 0.5.0, sheet layout 0.6.0), obstacles (ducts/posts), metric display. Payments and 3 paid plans came in 0.6.0; all 13 are planned for 1.0.
 
 ---
 

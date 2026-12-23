@@ -8,7 +8,7 @@ public enum PlanStatus
     /// <summary>Listed and configurable.</summary>
     Live,
 
-    /// <summary>Listed as a teaser; not yet configurable in the UI.</summary>
+    /// <summary>Built but not released: absent from the live site, served where unreleased plans are shown (CR-20).</summary>
     Coming,
 }
 
