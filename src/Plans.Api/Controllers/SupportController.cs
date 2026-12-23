@@ -16,6 +16,9 @@ public class SupportController(
     IPlanCatalog plans, BuildInfo build, IConfiguration configuration, TurnstileVerifier turnstile,
     EmailSender sender) : ControllerBase
 {
+    /// <summary>CR-14's words for an email that didn't go.</summary>
+    internal const string NotSent = "That didn't send. Your message is still here. Try again in a minute.";
+
     [HttpGet("config")]
     [ProducesResponseType<SupportConfigDto>(StatusCodes.Status200OK, "application/json")]
     public ActionResult<SupportConfigDto> GetConfig() =>
@@ -57,7 +60,7 @@ public class SupportController(
             """;
         if (!await sender.TrySendAsync(configuration["Support:To"]!, new EmailContent(subject, text, null), visitor.Address))
             return Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
-                detail: "That didn't send. Your message is still here. Try again in a minute.");
+                detail: NotSent);
         return Accepted(new SupportSubmissionDto("Sent. The reply comes from support@cutonce.build, usually within a couple of days."));
     }
 }

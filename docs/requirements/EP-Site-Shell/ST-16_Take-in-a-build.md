@@ -64,4 +64,24 @@ This change is complete when a form for a plan in the sender's My plans arrives 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** `ShareYourBuildController` (`GET` and `POST /api/v1/share-your-build`), attachments on `EmailSender`, a `share-your-build` rate limit, and the regenerated API client. `GET /api/v1/me` and this endpoint now read My plans through one shared method (`MyPlans`). No new settings and no database change.
+
+**Choices the story left open**
+- The 202 says "Your build is on its way to us." It promises no code; ST-18 replaces it.
+- `POST` checks in this order: paid plan listed (404), fields and photos (400), spam check (400), My plans (403), send (503 or 202).
+- `GET` has the same limit as `GET /api/v1/me` (60 a minute), counted apart.
+- A build link over 500 characters is left out, not refused: the page sends it without showing it, so the visitor couldn't fix it.
+- A one-letter email name is hidden entirely (`•••@example.com`).
+- The story is trimmed and a line break counts as one character. Line breaks in the name, place and handle become spaces, so none can pass for another line of the email.
+- ASP.NET writes form files over 64 KB to a temp file. The limit is raised to 10 MB on this action so photos stay in memory (Req 12).
+- The 413 comes from the request's declared length, which browsers send. An oversized request without one is still cut off at 10 MB, but may answer 400.
+
+**Not done**
+- The Assumptions line: that 10 MB of photos fits Resend's limit over SMTP is **not confirmed**; web access was denied in the build session. By arithmetic 10 MB is under 14 MB once encoded.
+
+**Tests**
+- AC1, AC7, AC8: `ShareYourBuildTests.ST16_AC1_AC7_AC8_…`; attachments also `ShareYourBuildApiTests.ST16_Req5_…`
+- AC2, AC4, AC9: `ShareYourBuildTests.ST16_AC2_…`, `ST16_AC4_…`, `ST16_AC9_…`
+- AC3: `ST16_AC3_…` in both files
+- AC5, AC6, AC10, AC11: `ShareYourBuildApiTests.ST16_AC5_…`, `ST16_AC6_…`, `ST16_AC10_…`, `ST16_AC11_…`
+- `ShareYourBuildTests` needs PostgreSQL in Docker: it was skipped on the build machine and runs in CI.
