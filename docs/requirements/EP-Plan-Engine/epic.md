@@ -78,6 +78,7 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-38](CR-38_Looks-and-shapes-for-bought-things.md) | A shared tool library, and looks for steel and sheet tops (→ ST-03, ST-07, ST-08, CR-30), for release 0.6.0 | Back end | Ready (Robert's UAT review, 2026-12-22; library: PE-D36) |
 | [CR-39](CR-39_Cut-notes-in-the-configure-response.md) | Cut notes in the configure response (→ CR-29), for release 0.6.0; from follow-up #411 | Back end | Backlog (2026-12-22) |
 | [CR-40](CR-40_Step-layouts.md) | A step can draw its own parts (→ CR-21), for release 0.6.0; from follow-up #485 | Back end | Backlog (2026-12-22) |
+| [CR-45](CR-45_Paid-plans-stay-hidden-until-released.md) | A paid plan stays hidden on the live site until it is switched on (→ CR-20, EP-Paid-Plans ST-01), for release 0.6.0 | Back end | Ready (Robert, 2026-12-23) |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 
