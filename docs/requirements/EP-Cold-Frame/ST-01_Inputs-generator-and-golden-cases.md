@@ -58,7 +58,7 @@ This story is complete when configuring any valid cold frame returns every part 
    | Lid pull (`lid-{i}-pull`) | K-01, S | cedar-1x2 | 6 x 1.5 x 0.75 | `lid-{i}` |
    | Prop stick (`lid-{i}-prop`) | K-02, T | cedar-1x2 | 16 x 1.5 x 0.75, three notches (FR-D9) | none |
    | T-hinge (`lid-{i}-hinge-{h}-strap`, `-tee`), role Hardware, one Group per hinge | H-01 | hardware | strap 1 wide, from `yB − 4` to `H`, 0.08 thick; tee 3 x 1.25 x 0.08 | tee on `lid-{i}` |
-   | Weatherstrip (`foam-front`, `foam-left`, `foam-right`, `foam-rafter-{j}`), role Hardware | H-02 | hardware | 3/8 wide, 1/4 thick, along each top edge | none |
+   | Weatherstrip (`foam-front`, `foam-left`, `foam-right`, `foam-rafter-{j}-{s}`, two per rafter (CR-01)), role Hardware | H-02 | hardware | 3/8 wide, 1/4 thick, along each top edge | none |
    | Closure strip (`lid-{i}-closure-back`, `-front`), role Hardware | H-03 | hardware | 46.8 x 0.5 x 0.875 on top of each end rail | `lid-{i}` |
    | Garden soil (`soil`), role context | C-01 | none | (`W` − 1.5) x 10 x (`D` − 1.5) | none |
 

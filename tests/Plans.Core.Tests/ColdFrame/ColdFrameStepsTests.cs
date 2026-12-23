@@ -92,6 +92,25 @@ public class ColdFrameStepsTests
         Assert.All(result.Steps, s => Assert.Equal(s.HardwareCounts.Keys.Order(), s.HardwareCodes.Order()));
     }
 
+    [Theory]
+    [MemberData(nameof(BuildableCases))]
+    public void CR01_AC2_TheFoamLineIsTheGoldenOneAndStep15SaysTheSameTotal(string id)
+    {
+        var result = Result(id);
+        var feet = Expected(id).GetProperty("hardwareLines").EnumerateArray()
+            .Single(l => l.GetProperty("code").GetString() == "foam-weatherstrip").GetProperty("qty").GetInt32();
+        var rafters = Expected(id).GetProperty("summary").GetProperty("lidCount").GetInt32() > 1;
+        var caption = Step(result, "Seal the top edges").Caption!;
+
+        Assert.Equal(feet, result.Hardware.Single(h => h.Code == "foam-weatherstrip").Quantity);
+        Assert.Contains($"about {feet} ft in all", caption);
+        Assert.Equal(rafters, caption.Contains("and on each rafter, two strips,"));
+    }
+
+    [Fact]
+    public void CR01_AC3_TheHoldsFactSaysSoil() =>
+        Assert.Equal("24.1 cu ft of soil", Result("FR-GC-01").Glance.Single(f => f.Key == "holds").Value);
+
     [Fact]
     public void ST02_Req3_TheShoppingListCallsOutTheLidHinges()
     {

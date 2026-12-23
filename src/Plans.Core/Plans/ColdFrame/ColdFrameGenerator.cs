@@ -229,8 +229,13 @@ internal static class ColdFrameGenerator
         foreach (var (side, x, sign) in new[] { ("left", t / 2, -1), ("right", w - t / 2, 1) })
             Sloped($"foam-{side}", x, (t + d) / 2, d - t, new(14 * sign, 4, 0));
 
+        // Two per rafter, one under each lid edge, so none sits in the gap between the lids (CR-01).
         for (var j = 1; j < g.Lids; j++)
-            Sloped($"foam-rafter-{j}", g.JointCentre(j), d / 2, d - 2 * t, new(0, 12, 0));
+        {
+            var offset = (G.LidGap + FoamWidth) / 2;
+            Sloped($"foam-rafter-{j}-1", g.JointCentre(j) - offset, d / 2, d - 2 * t, new(0, 12, 0));
+            Sloped($"foam-rafter-{j}-2", g.JointCentre(j) + offset, d / 2, d - 2 * t, new(0, 12, 0));
+        }
 
         // A strip lying on a sloped top edge: its underside's middle is on the slope line at z.
         void Sloped(string id, decimal x, decimal z, decimal run, Vec3 explode) =>
@@ -303,6 +308,7 @@ internal static class ColdFrameGenerator
             new("size", $"{In(g.Width)} x {In(g.Depth)}"),
             new("height", $"{In(g.FrontHeight)} front, {In(g.BackHeight)} back"),
             new("bed", $"{In(g.BedTop)} deep"),
+            new("holds", string.Create(CultureInfo.InvariantCulture, $"{g.SoilCubicFeet:0.#} cu ft of soil")),
             new("lids", string.Create(CultureInfo.InvariantCulture,
                 $"{g.Lids} x {In(g.LidWidth)} wide, {Tenth(g.SlopeDegrees):0.#} degree slope")),
             new("roof", $"{In(g.Panel.ActualWidth)} in corrugated polycarbonate panels"),
