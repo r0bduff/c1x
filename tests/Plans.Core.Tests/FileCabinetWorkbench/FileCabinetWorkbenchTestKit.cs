@@ -60,7 +60,7 @@ public static class FileCabinetWorkbenchTestKit
 
     public static ConfigureResult Configure(
         IReadOnlyDictionary<string, string> raw, IReferenceDataProvider? data = null, bool owned = true) =>
-        new PlanEngine(new PlanCatalog([new FileCabinetWorkbenchV1()]), data ?? ReferenceData())
+        new PlanEngine(new PlanCatalog([new FileCabinetWorkbenchV1()], released: [FileCabinetWorkbenchV1.Id]), data ?? ReferenceData())
             .Configure(FileCabinetWorkbenchV1.Id, version: null, new RawInputs { Values = raw }, owned);
 
     private static readonly JsonElement Golden = GoldenCases.Load("EP-File-Cabinet-Workbench");

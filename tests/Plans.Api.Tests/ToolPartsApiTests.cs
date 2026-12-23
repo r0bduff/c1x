@@ -21,7 +21,7 @@ public class ToolPartsApiTests
         tools: [Catalog.Find(Saw)!.Spec, Catalog.Find(Vac)!.Spec]);
 
     private static ConfigureResult Configure() =>
-        new PlanEngine(new PlanCatalog([Plan]), Data).Configure(Plan.Identity.Id, null, RawInputs.Empty);
+        new PlanEngine(new PlanCatalog([Plan], showUnreleased: true), Data).Configure(Plan.Identity.Id, null, RawInputs.Empty);
 
     [Fact]
     public void CR38_AC3_AToolTurnsItsCatalogFootprintAndPassesTheChecker()

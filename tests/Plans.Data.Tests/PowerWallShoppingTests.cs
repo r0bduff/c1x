@@ -17,7 +17,7 @@ public class PowerWallShoppingTests
             .Single(c => c.GetProperty("id").GetString() == "PW-GC-01");
         var raw = golden.GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
 
-        var result = new PlanEngine(new PlanCatalog([new PowerWallV1()]), TestRows.Seeded())
+        var result = new PlanEngine(new PlanCatalog([new PowerWallV1()], released: [PowerWallV1.Id]), TestRows.Seeded())
             .Configure(PowerWallV1.Id, version: null, new RawInputs { Values = raw }, owned: true);
 
         var group = Assert.Single(result.Shopping!.Groups);

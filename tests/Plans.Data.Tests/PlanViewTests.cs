@@ -32,7 +32,7 @@ public class PlanViewTests
     {
         using var services = new ServiceCollection().AddPlans().BuildServiceProvider();
         var plans = services.GetServices<IPlanGenerator>().ToList();
-        var engine = new PlanEngine(new PlanCatalog(plans), TestRows.Seeded());
+        var engine = new PlanEngine(new PlanCatalog(plans, showUnreleased: true), TestRows.Seeded());
 
         var problems = plans.SelectMany(plan => LetterCheck.Problems(plan,
             [engine.Configure(plan.Identity.Id, plan.Identity.Version, RawInputs.Empty).Result!])).ToList();
