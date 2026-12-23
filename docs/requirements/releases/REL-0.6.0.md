@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.6.0 |
-| Status | In UAT |
+| Status | Approved |
 | Branch | `release/0.6.0` |
 | Previous release | 0.5.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.5.0`) |
 | Released | – (date, commit) |
@@ -73,7 +73,7 @@ Live check (Robert, on the day the first paid plan is released, PA-D29): not don
 |---|---|---|---|
 
 ## Sign-off
-Waiting for Robert to approve build `0.6.0-rc.64`. Do not merge to `main` until then, and until email, the spam check, `SITE_URL`, the compose lines and a database backup are set up on the live server.
+Robert approves build `0.6.0-rc.64` on 2026-12-23.
 
 ## Release notes
 - **A fuller tote wall guide.** A cutting diagram, cut notes, an exploded view and step camera views.
