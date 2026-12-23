@@ -58,7 +58,8 @@ Test-only; no plan or product code changed.
   - The order of parts, hardware, step lists and checks is not held.
   - A sheet part's blank is part of its size. A step's hardware codes are held as well as its counts, since some plans don't count them. A summary number's unit is held with it.
   - A step's cut layout drawing (`Layout`), pivots and slides are not on Req 1's list and are not held.
-- **A new plan in `Plans.Core`** must be listed in the test, either as released (with recordings) or in `NotYetReleased`.
+- **A new plan in `Plans.Core`** must be listed in the test, with recordings, once its status is `Live`.
+- **A recording whose golden case is gone** also fails (`CR42_Req6_EveryRecordingStillHasItsGoldenCase`), so deleting a case can't drop its protection.
 - **Verified when 2:** adding 1/16" to every cold frame board length, then reverting, failed six `cold-frame@1` cases by name.
 
 | AC | Proven by (`ReleasedPlansTests`) |
@@ -67,4 +68,4 @@ Test-only; no plan or product code changed.
 | CR-42.AC2 | `CR42_AC2_APartASixteenthLongerFailsNamingThePlanAndCase` |
 | CR-42.AC3 | `CR42_AC3_AScrewCountAStepsPartOrASummaryNumberFails` |
 | CR-42.AC4 | `CR42_AC4_ACaptionALabelOrAPriceCanChange` |
-| CR-42.AC5 | `CR42_AC5_AGoldenCaseWithNoRecordingFailsNamingIt`, `CR42_AC5_EveryPlanInCoreIsEitherReleasedOrMarkedNotYet` |
+| CR-42.AC5 | `CR42_AC5_AGoldenCaseWithNoRecordingFailsNamingIt`, `CR42_AC5_EveryReleasedPlanInCoreIsChecked` |

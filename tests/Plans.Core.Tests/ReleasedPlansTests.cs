@@ -36,9 +36,6 @@ public class ReleasedPlansTests
         new(new ColdFrameV1(), () => ColdFrameTestKit.ReferenceData(), "EP-Cold-Frame"),
     ];
 
-    /// <summary><c>id@version</c> of plans in Core that haven't shipped, so have no recording yet.</summary>
-    private static readonly string[] NotYetReleased = [];
-
     private static readonly Dictionary<string, Dictionary<string, string>> Recordings =
         JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Recordings", "released-plans.json")))!;
@@ -121,14 +118,26 @@ public class ReleasedPlansTests
     }
 
     [Fact]
-    public void CR42_AC5_EveryPlanInCoreIsEitherReleasedOrMarkedNotYet()
+    public void CR42_AC5_EveryReleasedPlanInCoreIsChecked()
     {
         var inCore = typeof(IPlanGenerator).Assembly.GetTypes()
             .Where(t => !t.IsAbstract && typeof(IPlanGenerator).IsAssignableFrom(t))
-            .Select(t => ((IPlanGenerator)Activator.CreateInstance(t)!).Identity.ToString());
+            .Select(t => ((IPlanGenerator)Activator.CreateInstance(t)!).Identity)
+            .Where(identity => identity.IsReleased)
+            .Select(identity => identity.ToString());
 
         Assert.Equal(inCore.Order(StringComparer.Ordinal),
-            Plans.Select(p => p.Plan.Identity.ToString()).Concat(NotYetReleased).Order(StringComparer.Ordinal));
+            Plans.Select(p => p.Plan.Identity.ToString()).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void CR42_Req6_EveryRecordingStillHasItsGoldenCase()
+    {
+        var recorded = Recordings.SelectMany(version => version.Value.Keys.Select(caseId => $"{version.Key} {caseId}"));
+        var golden = Plans.SelectMany(released => GoldenCases.Load(released.Epic).GetProperty("cases").EnumerateArray()
+            .Select(c => $"{released.Plan.Identity} {c.GetProperty("id").GetString()}"));
+
+        Assert.Empty(recorded.Except(golden));
     }
 
     private static ConfigureResult Configured(string version, string caseId)
