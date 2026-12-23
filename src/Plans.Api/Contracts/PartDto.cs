@@ -43,7 +43,7 @@ public sealed record PartDto
     /// <summary>Holes, slots, clipped corners and bevels in the blank, placed on its face in (u, v).</summary>
     public required IReadOnlyList<CutDto> Cuts { get; init; }
 
-    /// <summary>The cut list's words for the part's bevels and clips; absent when it has none.</summary>
+    /// <summary>The cut list's words for the part's bevels and clips; absent when it has none or isn't a cut part.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CutNote { get; init; }
 
@@ -121,7 +121,7 @@ public sealed record PartDto
         Orientation = new(part.Orientation.X, part.Orientation.Y, part.Orientation.Z),
         Rotation = part.Rotation is { } rotation ? new(rotation.Run, rotation.Rise, rotation.About) : null,
         Cuts = [.. part.Cuts.Select(cut => CutDto.From(part, cut))],
-        CutNote = CutNotes.For(part),
+        CutNote = part.Role == PartRole.Cut ? CutNotes.For(part) : null,
         Appearance = part.Appearance,
         Assemble = part.Assemble,
         Shape = part.Shape,

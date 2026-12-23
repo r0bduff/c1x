@@ -52,6 +52,8 @@ public class AngledCutsApiTests
             Assert.NotNull(CutNotes.For(part));
             Assert.Equal(CutNotes.For(part), JsonSerializer.SerializeToElement(PartDto.From(part), options).Str("cutNote"));
         });
+        // Req 1: only cut parts have a note; a tool drawn with clipped corners has none.
+        Assert.Null(PartDto.From(tapered with { Role = PartRole.Reference }).CutNote);
     }
 
     [Fact]
