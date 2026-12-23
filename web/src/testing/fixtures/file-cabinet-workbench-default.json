@@ -1,0 +1,8916 @@
+{
+  "plan": {
+    "id": "file-cabinet-workbench",
+    "version": 1
+  },
+  "outcome": "ok",
+  "defaultView": {
+    "x": 0.7,
+    "y": 0.45,
+    "z": 1
+  },
+  "inputs": {
+    "baseHeight": "7",
+    "cabinetDepth": "19",
+    "cabinetHeight": "27.5",
+    "cabinetWidth": "15",
+    "cabinetsPerUnit": "3",
+    "layout": "two-units-saw",
+    "sawDrop": "3.75",
+    "stationWidth": "30"
+  },
+  "inputText": {
+    "baseHeight": "7",
+    "cabinetDepth": "19",
+    "cabinetHeight": "27 1/2",
+    "cabinetWidth": "15",
+    "sawDrop": "3 3/4",
+    "stationWidth": "30"
+  },
+  "notices": [],
+  "validation": [],
+  "checks": [],
+  "reference": {
+    "totes": {},
+    "stock": {
+      "1x2": {
+        "id": "1x2",
+        "displayName": "1x2",
+        "actualThickness": 0.75,
+        "actualWidth": 1.5,
+        "treated": false,
+        "lengthsAvailable": [
+          96
+        ],
+        "kind": "board",
+        "glazing": false
+      },
+      "2x4": {
+        "id": "2x4",
+        "displayName": "2x4 (kiln-dried stud)",
+        "actualThickness": 1.5,
+        "actualWidth": 3.5,
+        "treated": false,
+        "lengthsAvailable": [
+          96,
+          120,
+          144,
+          192
+        ],
+        "kind": "board",
+        "glazing": false
+      },
+      "4x4": {
+        "id": "4x4",
+        "displayName": "4x4",
+        "actualThickness": 3.5,
+        "actualWidth": 3.5,
+        "treated": false,
+        "lengthsAvailable": [
+          96
+        ],
+        "kind": "board",
+        "glazing": false
+      },
+      "birch-plywood-3-4": {
+        "id": "birch-plywood-3-4",
+        "displayName": "birch-plywood-3-4",
+        "actualThickness": 0.71875,
+        "actualWidth": 48,
+        "treated": false,
+        "lengthsAvailable": [
+          96
+        ],
+        "kind": "sheet",
+        "glazing": false
+      },
+      "laminate": {
+        "id": "laminate",
+        "displayName": "laminate",
+        "actualThickness": 0.0625,
+        "actualWidth": 48,
+        "treated": false,
+        "lengthsAvailable": [
+          96
+        ],
+        "kind": "sheet",
+        "glazing": false
+      },
+      "mdf-3-4": {
+        "id": "mdf-3-4",
+        "displayName": "mdf-3-4",
+        "actualThickness": 0.75,
+        "actualWidth": 48,
+        "treated": false,
+        "lengthsAvailable": [
+          96
+        ],
+        "kind": "sheet",
+        "glazing": false
+      }
+    },
+    "choices": {}
+  },
+  "parts": [
+    {
+      "id": "u1-side-left",
+      "partNumber": "S-01",
+      "name": "Box side",
+      "letter": "A",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28.5,
+      "width": 24,
+      "thickness": 0.5,
+      "min": {
+        "x": 1,
+        "y": 7,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 14,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": -10,
+        "y": 2,
+        "z": 0
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28 1/2\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-side-right",
+      "partNumber": "S-01",
+      "name": "Box side",
+      "letter": "A",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28.5,
+      "width": 24,
+      "thickness": 0.5,
+      "min": {
+        "x": 48.5,
+        "y": 7,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 14,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 10,
+        "y": 2,
+        "z": 0
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28 1/2\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-bottom",
+      "partNumber": "B-01",
+      "name": "Box bottom",
+      "letter": "B",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 47,
+      "width": 24,
+      "thickness": 0.5,
+      "min": {
+        "x": 1.5,
+        "y": 7,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 14,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 2,
+        "z": 0
+      },
+      "size": {
+        "x": 47,
+        "y": 0.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "47\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-top",
+      "partNumber": "T-01",
+      "name": "Box top",
+      "letter": "C",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 48.5,
+      "width": 24,
+      "thickness": 0.5,
+      "min": {
+        "x": 1,
+        "y": 35.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 16,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 10,
+        "z": 0
+      },
+      "size": {
+        "x": 48.5,
+        "y": 0.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "48 1/2\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-strip-front-1",
+      "partNumber": "P-01",
+      "name": "Strip between cabinets",
+      "letter": "D",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28,
+      "width": 4,
+      "thickness": 0.5,
+      "min": {
+        "x": 16.5,
+        "y": 7.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 15,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 10
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28,
+        "z": 4
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28\u0022",
+      "widthText": "4\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-strip-front-2",
+      "partNumber": "P-01",
+      "name": "Strip between cabinets",
+      "letter": "D",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28,
+      "width": 4,
+      "thickness": 0.5,
+      "min": {
+        "x": 32.5,
+        "y": 7.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 15,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 10
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28,
+        "z": 4
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28\u0022",
+      "widthText": "4\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-strip-back-1",
+      "partNumber": "P-01",
+      "name": "Strip between cabinets",
+      "letter": "D",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28,
+      "width": 4,
+      "thickness": 0.5,
+      "min": {
+        "x": 16.5,
+        "y": 7.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 15,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -10
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28,
+        "z": 4
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28\u0022",
+      "widthText": "4\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-strip-back-2",
+      "partNumber": "P-01",
+      "name": "Strip between cabinets",
+      "letter": "D",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28,
+      "width": 4,
+      "thickness": 0.5,
+      "min": {
+        "x": 32.5,
+        "y": 7.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 15,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -10
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28,
+        "z": 4
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28\u0022",
+      "widthText": "4\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-mdf",
+      "partNumber": "MD-01",
+      "name": "MDF top",
+      "letter": "Q",
+      "role": "cut",
+      "stock": "mdf-3-4",
+      "length": 48.5,
+      "width": 24,
+      "thickness": 1,
+      "min": {
+        "x": 1,
+        "y": 36,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "mdf",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 18,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 15,
+        "z": 0
+      },
+      "size": {
+        "x": 48.5,
+        "y": 1,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "48 1/2\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-laminate",
+      "partNumber": "LA-01",
+      "name": "Laminate top",
+      "letter": "F",
+      "role": "cut",
+      "stock": "laminate",
+      "length": 50,
+      "width": 24.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 0,
+        "y": 37,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "laminate",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 20,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 18,
+        "z": 0
+      },
+      "size": {
+        "x": 50,
+        "y": 0.5,
+        "z": 24.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "50\u0022",
+      "widthText": "24 1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-trim-front",
+      "partNumber": "N-01",
+      "name": "Front trim",
+      "letter": "M",
+      "role": "cut",
+      "stock": "1x2",
+      "length": 50,
+      "width": 1.5,
+      "thickness": 1,
+      "min": {
+        "x": 0,
+        "y": 35.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [
+        {
+          "kind": "bevel",
+          "edge": "u-min",
+          "rise": 1,
+          "run": 1,
+          "longFace": "front",
+          "angleText": "45\u00B0"
+        },
+        {
+          "kind": "bevel",
+          "edge": "u-max",
+          "rise": 1,
+          "run": 1,
+          "longFace": "front",
+          "angleText": "45\u00B0"
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 19,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 13,
+        "z": 8
+      },
+      "size": {
+        "x": 50,
+        "y": 1.5,
+        "z": 1
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "50\u0022",
+      "widthText": "1 1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-trim-left",
+      "partNumber": "N-03",
+      "name": "End trim",
+      "letter": "T",
+      "role": "cut",
+      "stock": "1x2",
+      "length": 24.5,
+      "width": 1.5,
+      "thickness": 1,
+      "min": {
+        "x": 0,
+        "y": 35.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [
+        {
+          "kind": "bevel",
+          "edge": "v-max",
+          "rise": 1,
+          "run": 1,
+          "longFace": "back",
+          "angleText": "45\u00B0"
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 19,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": -8,
+        "y": 13,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1.5,
+        "z": 24.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "24 1/2\u0022",
+      "widthText": "1 1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-trim-right",
+      "partNumber": "N-03",
+      "name": "End trim",
+      "letter": "T",
+      "role": "cut",
+      "stock": "1x2",
+      "length": 24.5,
+      "width": 1.5,
+      "thickness": 1,
+      "min": {
+        "x": 49,
+        "y": 35.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [
+        {
+          "kind": "bevel",
+          "edge": "v-max",
+          "rise": 1,
+          "run": 1,
+          "longFace": "front",
+          "angleText": "45\u00B0"
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 19,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 8,
+        "y": 13,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1.5,
+        "z": 24.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "24 1/2\u0022",
+      "widthText": "1 1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-rail-back",
+      "partNumber": "R-01",
+      "name": "Base rail",
+      "letter": "H",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 48.5,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 1,
+        "y": 3.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 10,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": -8
+      },
+      "size": {
+        "x": 48.5,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "48 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u1-rail-front",
+      "partNumber": "R-01",
+      "name": "Base rail",
+      "letter": "H",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 48.5,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 1,
+        "y": 3.5,
+        "z": 19.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 10,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 8
+      },
+      "size": {
+        "x": 48.5,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "48 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u1-cross-left",
+      "partNumber": "X-01",
+      "name": "Cross piece",
+      "letter": "J",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 18,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 1,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 10,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 18
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "18\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u1-cross-1",
+      "partNumber": "X-01",
+      "name": "Cross piece",
+      "letter": "J",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 18,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 16,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 10,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 18
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "18\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u1-cross-2",
+      "partNumber": "X-01",
+      "name": "Cross piece",
+      "letter": "J",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 18,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 32,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 10,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 18
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "18\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u1-cross-right",
+      "partNumber": "X-01",
+      "name": "Cross piece",
+      "letter": "J",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 18,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 47.5,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 10,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 18
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "18\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u1-foot-left-back",
+      "partNumber": "F-01",
+      "name": "Foot",
+      "letter": "L",
+      "role": "cut",
+      "stock": "4x4",
+      "length": 7,
+      "width": 3.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 2.5,
+        "y": 0,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 11,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -6,
+        "z": 0
+      },
+      "size": {
+        "x": 3.5,
+        "y": 7,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "u1-foot-left-front",
+      "partNumber": "F-01",
+      "name": "Foot",
+      "letter": "L",
+      "role": "cut",
+      "stock": "4x4",
+      "length": 7,
+      "width": 3.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 2.5,
+        "y": 0,
+        "z": 16
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 11,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -6,
+        "z": 0
+      },
+      "size": {
+        "x": 3.5,
+        "y": 7,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "u1-foot-right-back",
+      "partNumber": "F-01",
+      "name": "Foot",
+      "letter": "L",
+      "role": "cut",
+      "stock": "4x4",
+      "length": 7,
+      "width": 3.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 44,
+        "y": 0,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 11,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -6,
+        "z": 0
+      },
+      "size": {
+        "x": 3.5,
+        "y": 7,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "u1-foot-right-front",
+      "partNumber": "F-01",
+      "name": "Foot",
+      "letter": "L",
+      "role": "cut",
+      "stock": "4x4",
+      "length": 7,
+      "width": 3.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 44,
+        "y": 0,
+        "z": 16
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 11,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -6,
+        "z": 0
+      },
+      "size": {
+        "x": 3.5,
+        "y": 7,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "u2-side-left",
+      "partNumber": "S-01",
+      "name": "Box side",
+      "letter": "A",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28.5,
+      "width": 24,
+      "thickness": 0.5,
+      "min": {
+        "x": 79,
+        "y": 7,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": -10,
+        "y": 2,
+        "z": 0
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28 1/2\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-side-right",
+      "partNumber": "S-01",
+      "name": "Box side",
+      "letter": "A",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28.5,
+      "width": 24,
+      "thickness": 0.5,
+      "min": {
+        "x": 126.5,
+        "y": 7,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 10,
+        "y": 2,
+        "z": 0
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28 1/2\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-bottom",
+      "partNumber": "B-01",
+      "name": "Box bottom",
+      "letter": "B",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 47,
+      "width": 24,
+      "thickness": 0.5,
+      "min": {
+        "x": 79.5,
+        "y": 7,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 2,
+        "z": 0
+      },
+      "size": {
+        "x": 47,
+        "y": 0.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "47\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-top",
+      "partNumber": "T-01",
+      "name": "Box top",
+      "letter": "C",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 48.5,
+      "width": 24,
+      "thickness": 0.5,
+      "min": {
+        "x": 79,
+        "y": 35.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 10,
+        "z": 0
+      },
+      "size": {
+        "x": 48.5,
+        "y": 0.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "48 1/2\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-strip-front-1",
+      "partNumber": "P-01",
+      "name": "Strip between cabinets",
+      "letter": "D",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28,
+      "width": 4,
+      "thickness": 0.5,
+      "min": {
+        "x": 95,
+        "y": 7.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 10
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28,
+        "z": 4
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28\u0022",
+      "widthText": "4\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-strip-front-2",
+      "partNumber": "P-01",
+      "name": "Strip between cabinets",
+      "letter": "D",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28,
+      "width": 4,
+      "thickness": 0.5,
+      "min": {
+        "x": 110.5,
+        "y": 7.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 10
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28,
+        "z": 4
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28\u0022",
+      "widthText": "4\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-strip-back-1",
+      "partNumber": "P-01",
+      "name": "Strip between cabinets",
+      "letter": "D",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28,
+      "width": 4,
+      "thickness": 0.5,
+      "min": {
+        "x": 95,
+        "y": 7.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -10
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28,
+        "z": 4
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28\u0022",
+      "widthText": "4\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-strip-back-2",
+      "partNumber": "P-01",
+      "name": "Strip between cabinets",
+      "letter": "D",
+      "role": "cut",
+      "stock": "birch-plywood-3-4",
+      "length": 28,
+      "width": 4,
+      "thickness": 0.5,
+      "min": {
+        "x": 110.5,
+        "y": 7.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "length",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": -10
+      },
+      "size": {
+        "x": 0.5,
+        "y": 28,
+        "z": 4
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "28\u0022",
+      "widthText": "4\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-mdf",
+      "partNumber": "MD-01",
+      "name": "MDF top",
+      "letter": "Q",
+      "role": "cut",
+      "stock": "mdf-3-4",
+      "length": 48.5,
+      "width": 24,
+      "thickness": 1,
+      "min": {
+        "x": 79,
+        "y": 36,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "mdf",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 15,
+        "z": 0
+      },
+      "size": {
+        "x": 48.5,
+        "y": 1,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "48 1/2\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-laminate",
+      "partNumber": "LA-01",
+      "name": "Laminate top",
+      "letter": "F",
+      "role": "cut",
+      "stock": "laminate",
+      "length": 50,
+      "width": 24.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 78.5,
+        "y": 37,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "laminate",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 18,
+        "z": 0
+      },
+      "size": {
+        "x": 50,
+        "y": 0.5,
+        "z": 24.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "50\u0022",
+      "widthText": "24 1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-trim-front",
+      "partNumber": "N-01",
+      "name": "Front trim",
+      "letter": "M",
+      "role": "cut",
+      "stock": "1x2",
+      "length": 50,
+      "width": 1.5,
+      "thickness": 1,
+      "min": {
+        "x": 78.5,
+        "y": 35.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [
+        {
+          "kind": "bevel",
+          "edge": "u-min",
+          "rise": 1,
+          "run": 1,
+          "longFace": "front",
+          "angleText": "45\u00B0"
+        },
+        {
+          "kind": "bevel",
+          "edge": "u-max",
+          "rise": 1,
+          "run": 1,
+          "longFace": "front",
+          "angleText": "45\u00B0"
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 13,
+        "z": 8
+      },
+      "size": {
+        "x": 50,
+        "y": 1.5,
+        "z": 1
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "50\u0022",
+      "widthText": "1 1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-trim-left",
+      "partNumber": "N-03",
+      "name": "End trim",
+      "letter": "T",
+      "role": "cut",
+      "stock": "1x2",
+      "length": 24.5,
+      "width": 1.5,
+      "thickness": 1,
+      "min": {
+        "x": 78.5,
+        "y": 35.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [
+        {
+          "kind": "bevel",
+          "edge": "v-max",
+          "rise": 1,
+          "run": 1,
+          "longFace": "back",
+          "angleText": "45\u00B0"
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": -8,
+        "y": 13,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1.5,
+        "z": 24.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "24 1/2\u0022",
+      "widthText": "1 1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-trim-right",
+      "partNumber": "N-03",
+      "name": "End trim",
+      "letter": "T",
+      "role": "cut",
+      "stock": "1x2",
+      "length": 24.5,
+      "width": 1.5,
+      "thickness": 1,
+      "min": {
+        "x": 127.5,
+        "y": 35.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [
+        {
+          "kind": "bevel",
+          "edge": "v-max",
+          "rise": 1,
+          "run": 1,
+          "longFace": "front",
+          "angleText": "45\u00B0"
+        }
+      ],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 8,
+        "y": 13,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1.5,
+        "z": 24.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "24 1/2\u0022",
+      "widthText": "1 1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-rail-back",
+      "partNumber": "R-01",
+      "name": "Base rail",
+      "letter": "H",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 48.5,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 79,
+        "y": 3.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": -8
+      },
+      "size": {
+        "x": 48.5,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "48 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u2-rail-front",
+      "partNumber": "R-01",
+      "name": "Base rail",
+      "letter": "H",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 48.5,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 79,
+        "y": 3.5,
+        "z": 19.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 8
+      },
+      "size": {
+        "x": 48.5,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "48 1/2\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u2-cross-left",
+      "partNumber": "X-01",
+      "name": "Cross piece",
+      "letter": "J",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 18,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 79,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 18
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "18\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u2-cross-1",
+      "partNumber": "X-01",
+      "name": "Cross piece",
+      "letter": "J",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 18,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 94.5,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 18
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "18\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u2-cross-2",
+      "partNumber": "X-01",
+      "name": "Cross piece",
+      "letter": "J",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 18,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 110.5,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 18
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "18\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u2-cross-right",
+      "partNumber": "X-01",
+      "name": "Cross piece",
+      "letter": "J",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 18,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 126,
+        "y": 3.5,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -3,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 18
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "18\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "u2-foot-left-back",
+      "partNumber": "F-01",
+      "name": "Foot",
+      "letter": "L",
+      "role": "cut",
+      "stock": "4x4",
+      "length": 7,
+      "width": 3.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 80.5,
+        "y": 0,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -6,
+        "z": 0
+      },
+      "size": {
+        "x": 3.5,
+        "y": 7,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "u2-foot-left-front",
+      "partNumber": "F-01",
+      "name": "Foot",
+      "letter": "L",
+      "role": "cut",
+      "stock": "4x4",
+      "length": 7,
+      "width": 3.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 80.5,
+        "y": 0,
+        "z": 16
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -6,
+        "z": 0
+      },
+      "size": {
+        "x": 3.5,
+        "y": 7,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "u2-foot-right-back",
+      "partNumber": "F-01",
+      "name": "Foot",
+      "letter": "L",
+      "role": "cut",
+      "stock": "4x4",
+      "length": 7,
+      "width": 3.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 122.5,
+        "y": 0,
+        "z": 1.5
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -6,
+        "z": 0
+      },
+      "size": {
+        "x": 3.5,
+        "y": 7,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "u2-foot-right-front",
+      "partNumber": "F-01",
+      "name": "Foot",
+      "letter": "L",
+      "role": "cut",
+      "stock": "4x4",
+      "length": 7,
+      "width": 3.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 122.5,
+        "y": 0,
+        "z": 16
+      },
+      "orientation": {
+        "x": "width",
+        "y": "length",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 23,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": -6,
+        "z": 0
+      },
+      "size": {
+        "x": 3.5,
+        "y": 7,
+        "z": 3.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "7\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "station-cleat-left",
+      "partNumber": "C-01",
+      "name": "Saw shelf cleat",
+      "letter": "K",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 24,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 49,
+        "y": 29,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 25,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": -4,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "24\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "station-cleat-right",
+      "partNumber": "C-01",
+      "name": "Saw shelf cleat",
+      "letter": "K",
+      "role": "cut",
+      "stock": "2x4",
+      "length": 24,
+      "width": 3.5,
+      "thickness": 1.5,
+      "min": {
+        "x": 77.5,
+        "y": 29,
+        "z": 0
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 25,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 4,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 1.5,
+        "y": 3.5,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "24\u0022",
+      "widthText": "3 1/2\u0022",
+      "thicknessText": "1 1/2\u0022"
+    },
+    {
+      "id": "station-shelf",
+      "partNumber": "L-01",
+      "name": "Saw shelf",
+      "letter": "E",
+      "role": "cut",
+      "stock": "mdf-3-4",
+      "length": 30,
+      "width": 24,
+      "thickness": 1,
+      "min": {
+        "x": 49,
+        "y": 32.5,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "mdf",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 26,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 8,
+        "z": 0
+      },
+      "size": {
+        "x": 30,
+        "y": 1,
+        "z": 24
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "24\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "station-laminate",
+      "partNumber": "LA-02",
+      "name": "Saw shelf laminate",
+      "letter": "G",
+      "role": "cut",
+      "stock": "laminate",
+      "length": 30,
+      "width": 24.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 49,
+        "y": 33,
+        "z": 0
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "laminate",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 27,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 12,
+        "z": 0
+      },
+      "size": {
+        "x": 30,
+        "y": 0.5,
+        "z": 24.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "24 1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "station-band",
+      "partNumber": "N-02",
+      "name": "Saw shelf band",
+      "letter": "N",
+      "role": "cut",
+      "stock": "1x2",
+      "length": 30,
+      "width": 1.5,
+      "thickness": 1,
+      "min": {
+        "x": 49,
+        "y": 31.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "width",
+        "z": "thickness"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "lumber",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 26,
+      "group": null,
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 10,
+        "z": 8
+      },
+      "size": {
+        "x": 30,
+        "y": 1.5,
+        "z": 1
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "y"
+      },
+      "lengthText": "30\u0022",
+      "widthText": "1 1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-body",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 15,
+      "width": 19,
+      "thickness": 27.5,
+      "min": {
+        "x": 1.5,
+        "y": 7.5,
+        "z": 5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 15,
+        "y": 27.5,
+        "z": 19
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "15\u0022",
+      "widthText": "19\u0022",
+      "thicknessText": "27 1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-front-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 2,
+        "y": 28,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-pull-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 6.5,
+        "y": 32.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-front-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 2,
+        "y": 22,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-pull-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 6.5,
+        "y": 26.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-front-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 13.5,
+      "min": {
+        "x": 2,
+        "y": 8.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 13.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "13 1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-pull-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 6.5,
+        "y": 20.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-lock",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 0.5,
+      "width": 1,
+      "thickness": 1,
+      "min": {
+        "x": 14.5,
+        "y": 34,
+        "z": 24
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "cylinder",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "1/2\u0022",
+      "widthText": "1\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-drawer",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 13,
+      "width": 17.5,
+      "thickness": 12,
+      "min": {
+        "x": 2.5,
+        "y": 9,
+        "z": 6.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 13,
+        "y": 12,
+        "z": 17.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "13\u0022",
+      "widthText": "17 1/2\u0022",
+      "thicknessText": "12\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 7.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 9
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 10.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-4",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 12
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-5",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 14
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-6",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 15.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-7",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 17
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-8",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 18.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-1-file-9",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 3,
+        "y": 20.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-1",
+      "containerHints": null,
+      "movesWith": "drawer",
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-body",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 15,
+      "width": 19,
+      "thickness": 27.5,
+      "min": {
+        "x": 17.5,
+        "y": 7.5,
+        "z": 5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 15,
+        "y": 27.5,
+        "z": 19
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "15\u0022",
+      "widthText": "19\u0022",
+      "thicknessText": "27 1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-front-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 18,
+        "y": 28,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-pull-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 22.5,
+        "y": 32.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-front-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 18,
+        "y": 22,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-pull-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 22.5,
+        "y": 26.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-front-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 13.5,
+      "min": {
+        "x": 18,
+        "y": 8.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 13.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "13 1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-pull-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 22.5,
+        "y": 20.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-lock",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 0.5,
+      "width": 1,
+      "thickness": 1,
+      "min": {
+        "x": 30.5,
+        "y": 34,
+        "z": 24
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "cylinder",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "1/2\u0022",
+      "widthText": "1\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-drawer",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 13,
+      "width": 17.5,
+      "thickness": 12,
+      "min": {
+        "x": 18.5,
+        "y": 9,
+        "z": 6.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 13,
+        "y": 12,
+        "z": 17.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "13\u0022",
+      "widthText": "17 1/2\u0022",
+      "thicknessText": "12\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 7.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 9
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 10.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-4",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 12
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-5",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 14
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-6",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 15.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-7",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 17
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-8",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 18.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-2-file-9",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 18.5,
+        "y": 20.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-body",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 15,
+      "width": 19,
+      "thickness": 27.5,
+      "min": {
+        "x": 33,
+        "y": 7.5,
+        "z": 5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 15,
+        "y": 27.5,
+        "z": 19
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "15\u0022",
+      "widthText": "19\u0022",
+      "thicknessText": "27 1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-front-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 33.5,
+        "y": 28,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-pull-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 38,
+        "y": 32.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-front-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 33.5,
+        "y": 22,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-pull-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 38,
+        "y": 26.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-front-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 13.5,
+      "min": {
+        "x": 33.5,
+        "y": 8.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 13.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "13 1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-pull-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 38,
+        "y": 20.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-lock",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 0.5,
+      "width": 1,
+      "thickness": 1,
+      "min": {
+        "x": 46,
+        "y": 34,
+        "z": 24
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "cylinder",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "1/2\u0022",
+      "widthText": "1\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-drawer",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 13,
+      "width": 17.5,
+      "thickness": 12,
+      "min": {
+        "x": 34,
+        "y": 9,
+        "z": 6.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 13,
+        "y": 12,
+        "z": 17.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "13\u0022",
+      "widthText": "17 1/2\u0022",
+      "thicknessText": "12\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 7.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 9
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 10.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-4",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 12
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-5",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 14
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-6",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 15.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-7",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 17
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-8",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 18.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u1-cabinet-3-file-9",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 34.5,
+        "y": 20.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 22,
+      "group": "u1-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-body",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 15,
+      "width": 19,
+      "thickness": 27.5,
+      "min": {
+        "x": 80,
+        "y": 7.5,
+        "z": 5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 15,
+        "y": 27.5,
+        "z": 19
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "15\u0022",
+      "widthText": "19\u0022",
+      "thicknessText": "27 1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-front-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 80,
+        "y": 28,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-pull-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 85,
+        "y": 32.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-front-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 80,
+        "y": 22,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-pull-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 85,
+        "y": 26.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-front-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 13.5,
+      "min": {
+        "x": 80,
+        "y": 8.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 13.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "13 1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-pull-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 85,
+        "y": 20.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-lock",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 0.5,
+      "width": 1,
+      "thickness": 1,
+      "min": {
+        "x": 92.5,
+        "y": 34,
+        "z": 24
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "cylinder",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "1/2\u0022",
+      "widthText": "1\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-drawer",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 13,
+      "width": 17.5,
+      "thickness": 12,
+      "min": {
+        "x": 80.5,
+        "y": 9,
+        "z": 6.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 13,
+        "y": 12,
+        "z": 17.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "13\u0022",
+      "widthText": "17 1/2\u0022",
+      "thicknessText": "12\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 7.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 9
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 10.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-4",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 12
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-5",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 14
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-6",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 15.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-7",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 17
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-8",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 18.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-1-file-9",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 81,
+        "y": 20.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-1",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-body",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 15,
+      "width": 19,
+      "thickness": 27.5,
+      "min": {
+        "x": 95.5,
+        "y": 7.5,
+        "z": 5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 15,
+        "y": 27.5,
+        "z": 19
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "15\u0022",
+      "widthText": "19\u0022",
+      "thicknessText": "27 1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-front-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 96,
+        "y": 28,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-pull-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 100.5,
+        "y": 32.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-front-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 96,
+        "y": 22,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-pull-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 100.5,
+        "y": 26.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-front-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 13.5,
+      "min": {
+        "x": 96,
+        "y": 8.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 13.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "13 1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-pull-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 100.5,
+        "y": 20.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-lock",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 0.5,
+      "width": 1,
+      "thickness": 1,
+      "min": {
+        "x": 108.5,
+        "y": 34,
+        "z": 24
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "cylinder",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "1/2\u0022",
+      "widthText": "1\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-drawer",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 13,
+      "width": 17.5,
+      "thickness": 12,
+      "min": {
+        "x": 96.5,
+        "y": 9,
+        "z": 6.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 13,
+        "y": 12,
+        "z": 17.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "13\u0022",
+      "widthText": "17 1/2\u0022",
+      "thicknessText": "12\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 7.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 9
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 10.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-4",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 12
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-5",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 14
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-6",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 15.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-7",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 17
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-8",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 18.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-2-file-9",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 97,
+        "y": 20.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-2",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-body",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 15,
+      "width": 19,
+      "thickness": 27.5,
+      "min": {
+        "x": 111.5,
+        "y": 7.5,
+        "z": 5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 15,
+        "y": 27.5,
+        "z": 19
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "15\u0022",
+      "widthText": "19\u0022",
+      "thicknessText": "27 1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-front-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 112,
+        "y": 28,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-pull-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 116.5,
+        "y": 32.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-front-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 6,
+      "min": {
+        "x": 112,
+        "y": 22,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 6,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "6\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-pull-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 116.5,
+        "y": 26.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-front-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 14,
+      "width": 0.5,
+      "thickness": 13.5,
+      "min": {
+        "x": 112,
+        "y": 8.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 14,
+        "y": 13.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "14\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "13 1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-pull-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 5,
+      "width": 0.5,
+      "thickness": 0.5,
+      "min": {
+        "x": 116.5,
+        "y": 20.5,
+        "z": 24
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 5,
+        "y": 0.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "5\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1/2\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-lock",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 0.5,
+      "width": 1,
+      "thickness": 1,
+      "min": {
+        "x": 124.5,
+        "y": 34,
+        "z": 24
+      },
+      "orientation": {
+        "x": "thickness",
+        "y": "width",
+        "z": "length"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "slide-in",
+      "shape": "cylinder",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 1,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "y",
+        "v": "z"
+      },
+      "lengthText": "1/2\u0022",
+      "widthText": "1\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-drawer",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 13,
+      "width": 17.5,
+      "thickness": 12,
+      "min": {
+        "x": 112.5,
+        "y": 9,
+        "z": 6.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "metal",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 13,
+        "y": 12,
+        "z": 17.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "13\u0022",
+      "widthText": "17 1/2\u0022",
+      "thicknessText": "12\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-1",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 7.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-2",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 9
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-3",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 10.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-4",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 12
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-5",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 14
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-6",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 15.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-7",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 17
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-8",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 18.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "sheet",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "u2-cabinet-3-file-9",
+      "partNumber": "Q-01",
+      "name": "File cabinet",
+      "role": "reference",
+      "stock": "file-cabinet",
+      "length": 12.5,
+      "width": 0.5,
+      "thickness": 1,
+      "min": {
+        "x": 113,
+        "y": 20.5,
+        "z": 20
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-accent",
+      "assemble": "slide-in",
+      "shape": "box",
+      "step": 23,
+      "group": "u2-cabinet-3",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 12.5,
+        "y": 1,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12 1/2\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "1\u0022"
+    },
+    {
+      "id": "saw-tool",
+      "partNumber": "M-01",
+      "name": "Miter saw",
+      "role": "reference",
+      "stock": "miter-saw",
+      "length": 22,
+      "width": 24.1875,
+      "thickness": 24.35,
+      "min": {
+        "x": 53,
+        "y": 33.5,
+        "z": 0.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "drop",
+      "shape": "tool",
+      "tool": "miter-saw-12-slider",
+      "facing": "\u002Bz",
+      "step": 29,
+      "group": "saw",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 10,
+        "z": 0
+      },
+      "size": {
+        "x": 22,
+        "y": 24.35,
+        "z": 24.1875
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "22\u0022",
+      "widthText": "24 3/16\u0022",
+      "thicknessText": "24 3/8\u0022"
+    },
+    {
+      "id": "saw-stop-left",
+      "partNumber": "M-01",
+      "name": "Miter saw",
+      "role": "reference",
+      "stock": "miter-saw",
+      "length": 12,
+      "width": 0.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 43,
+        "y": 37,
+        "z": 9
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 29,
+      "group": "saw",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 10,
+        "z": 0
+      },
+      "size": {
+        "x": 12,
+        "y": 3.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "saw-stop-right",
+      "partNumber": "M-01",
+      "name": "Miter saw",
+      "role": "reference",
+      "stock": "miter-saw",
+      "length": 12,
+      "width": 0.5,
+      "thickness": 3.5,
+      "min": {
+        "x": 73,
+        "y": 37,
+        "z": 9
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "bright-metal",
+      "assemble": "drop",
+      "shape": "box",
+      "step": 29,
+      "group": "saw",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 10,
+        "z": 0
+      },
+      "size": {
+        "x": 12,
+        "y": 3.5,
+        "z": 0.5
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "12\u0022",
+      "widthText": "1/2\u0022",
+      "thicknessText": "3 1/2\u0022"
+    },
+    {
+      "id": "vac-tool",
+      "partNumber": "V-01",
+      "name": "Shop vac",
+      "role": "reference",
+      "stock": "shop-vac",
+      "length": 20.8,
+      "width": 23.8,
+      "thickness": 27.8,
+      "min": {
+        "x": 53.5,
+        "y": 0,
+        "z": 0.5
+      },
+      "orientation": {
+        "x": "length",
+        "y": "thickness",
+        "z": "width"
+      },
+      "rotation": null,
+      "cuts": [],
+      "appearance": "reference-body",
+      "assemble": "slide-in",
+      "shape": "tool",
+      "tool": "shop-vac-16gal",
+      "facing": "\u002Bz",
+      "step": 30,
+      "group": "vac",
+      "containerHints": null,
+      "explode": {
+        "x": 0,
+        "y": 0,
+        "z": 14
+      },
+      "size": {
+        "x": 20.8,
+        "y": 27.8,
+        "z": 23.8
+      },
+      "faceAxes": {
+        "u": "x",
+        "v": "z"
+      },
+      "lengthText": "20 13/16\u0022",
+      "widthText": "23 13/16\u0022",
+      "thicknessText": "27 13/16\u0022"
+    }
+  ],
+  "hardware": [
+    {
+      "code": "wall-screw",
+      "name": "1/4 x 3 1/2 in flat-head structural screws",
+      "quantity": 64,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "pocket-screw-1-1-4in",
+      "name": "#8 x 1 1/4 in coarse-thread pocket screws",
+      "quantity": 72,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "wood-glue",
+      "name": "Wood glue",
+      "quantity": 1,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "wood-screw-2in",
+      "name": "#8 x 2 in flat-head wood screws",
+      "quantity": 34,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "wood-screw-1-1-4in",
+      "name": "#8 x 1 1/4 in flat-head wood screws",
+      "quantity": 36,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "brad-1-1-4in",
+      "name": "1 1/4 in brad nails (18 gauge)",
+      "quantity": 35,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "contact-cement",
+      "name": "Contact cement",
+      "quantity": 1,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "wood-screw-1-5-8in",
+      "name": "#8 x 1 5/8 in flat-head wood screws",
+      "quantity": 10,
+      "unit": "each",
+      "note": null
+    },
+    {
+      "code": "saw-bolt",
+      "name": "5/16 x 3 in hex bolt with two flat washers and a nylon lock nut",
+      "quantity": 4,
+      "unit": "each",
+      "note": null
+    }
+  ],
+  "steps": [
+    {
+      "number": 1,
+      "titleKey": "measure-your-cabinets",
+      "title": "Measure your cabinets",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Prepare",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-cabinet-1-body",
+        "u1-cabinet-1-front-1",
+        "u1-cabinet-1-pull-1",
+        "u1-cabinet-1-front-2",
+        "u1-cabinet-1-pull-2",
+        "u1-cabinet-1-front-3",
+        "u1-cabinet-1-pull-3",
+        "u1-cabinet-1-lock",
+        "u1-cabinet-1-drawer",
+        "u1-cabinet-1-file-1",
+        "u1-cabinet-1-file-2",
+        "u1-cabinet-1-file-3",
+        "u1-cabinet-1-file-4",
+        "u1-cabinet-1-file-5",
+        "u1-cabinet-1-file-6",
+        "u1-cabinet-1-file-7",
+        "u1-cabinet-1-file-8",
+        "u1-cabinet-1-file-9"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 2,
+      "titleKey": "measure-your-saw",
+      "title": "Measure your saw",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Prepare",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "saw-tool",
+        "saw-stop-left",
+        "saw-stop-right"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 3,
+      "titleKey": "rip-the-plywood",
+      "title": "Rip the plywood",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-side-left",
+        "u1-side-right",
+        "u1-bottom",
+        "u1-top",
+        "u1-strip-front-1",
+        "u1-strip-front-2",
+        "u1-strip-back-1",
+        "u1-strip-back-2",
+        "u2-side-left",
+        "u2-side-right",
+        "u2-bottom",
+        "u2-top",
+        "u2-strip-front-1",
+        "u2-strip-front-2",
+        "u2-strip-back-1",
+        "u2-strip-back-2"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 4,
+      "titleKey": "crosscut-the-box-parts",
+      "title": "Crosscut the box parts",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-side-left",
+        "u1-side-right",
+        "u1-bottom",
+        "u1-top",
+        "u1-strip-front-1",
+        "u1-strip-front-2",
+        "u1-strip-back-1",
+        "u1-strip-back-2",
+        "u2-side-left",
+        "u2-side-right",
+        "u2-bottom",
+        "u2-top",
+        "u2-strip-front-1",
+        "u2-strip-front-2",
+        "u2-strip-back-1",
+        "u2-strip-back-2"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 5,
+      "titleKey": "cut-the-mdf-tops",
+      "title": "Cut the MDF tops",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-mdf",
+        "u2-mdf",
+        "station-shelf"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 6,
+      "titleKey": "cut-the-laminate",
+      "title": "Cut the laminate",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-laminate",
+        "u2-laminate",
+        "station-laminate"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 7,
+      "titleKey": "cut-the-2x4-base-parts",
+      "title": "Cut the 2x4 base parts",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-rail-back",
+        "u1-rail-front",
+        "u1-cross-left",
+        "u1-cross-1",
+        "u1-cross-2",
+        "u1-cross-right",
+        "u2-rail-back",
+        "u2-rail-front",
+        "u2-cross-left",
+        "u2-cross-1",
+        "u2-cross-2",
+        "u2-cross-right",
+        "station-cleat-left",
+        "station-cleat-right"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 8,
+      "titleKey": "cut-the-feet",
+      "title": "Cut the feet",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-foot-left-back",
+        "u1-foot-left-front",
+        "u1-foot-right-back",
+        "u1-foot-right-front",
+        "u2-foot-left-back",
+        "u2-foot-left-front",
+        "u2-foot-right-back",
+        "u2-foot-right-front"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 9,
+      "titleKey": "cut-the-trim",
+      "title": "Cut the trim",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-trim-front",
+        "u1-trim-left",
+        "u1-trim-right",
+        "u2-trim-front",
+        "u2-trim-left",
+        "u2-trim-right",
+        "station-band"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 10,
+      "titleKey": "build-the-base-frame",
+      "title": "Build the base frame",
+      "partNumbers": [
+        "R-01",
+        "X-01"
+      ],
+      "hardwareCodes": [
+        "wall-screw"
+      ],
+      "phase": "Base",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 11,
+      "titleKey": "screw-in-the-feet",
+      "title": "Screw in the feet",
+      "partNumbers": [
+        "F-01"
+      ],
+      "hardwareCodes": [
+        "wall-screw"
+      ],
+      "phase": "Base",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 12,
+      "titleKey": "drill-the-pocket-holes",
+      "title": "Drill the pocket holes",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Box",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-side-left",
+        "u1-side-right",
+        "u1-bottom",
+        "u1-strip-front-1",
+        "u1-strip-front-2",
+        "u1-strip-back-1",
+        "u1-strip-back-2",
+        "u2-side-left",
+        "u2-side-right",
+        "u2-bottom",
+        "u2-strip-front-1",
+        "u2-strip-front-2",
+        "u2-strip-back-1",
+        "u2-strip-back-2"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 13,
+      "titleKey": "mark-the-strip-lines",
+      "title": "Mark the strip lines",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Box",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-bottom",
+        "u1-top"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 14,
+      "titleKey": "join-the-sides-to-the-bottom",
+      "title": "Join the sides to the bottom",
+      "partNumbers": [
+        "B-01",
+        "S-01"
+      ],
+      "hardwareCodes": [
+        "pocket-screw-1-1-4in",
+        "wood-glue"
+      ],
+      "phase": "Box",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 15,
+      "titleKey": "set-in-the-strips",
+      "title": "Set in the strips",
+      "partNumbers": [
+        "P-01"
+      ],
+      "hardwareCodes": [
+        "pocket-screw-1-1-4in"
+      ],
+      "phase": "Box",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 16,
+      "titleKey": "screw-on-the-top",
+      "title": "Screw on the top",
+      "partNumbers": [
+        "T-01"
+      ],
+      "hardwareCodes": [
+        "pocket-screw-1-1-4in"
+      ],
+      "phase": "Box",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 17,
+      "titleKey": "fix-the-box-to-the-base",
+      "title": "Fix the box to the base",
+      "partNumbers": [],
+      "hardwareCodes": [
+        "wood-screw-2in"
+      ],
+      "phase": "Box",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 2,
+      "worksOn": [
+        "u1-side-left",
+        "u1-side-right",
+        "u1-bottom",
+        "u1-top",
+        "u1-strip-front-1",
+        "u1-strip-front-2",
+        "u1-strip-back-1",
+        "u1-strip-back-2"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 18,
+      "titleKey": "glue-down-the-mdf-top",
+      "title": "Glue down the MDF top",
+      "partNumbers": [
+        "MD-01"
+      ],
+      "hardwareCodes": [
+        "wood-screw-1-1-4in"
+      ],
+      "phase": "Top",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 19,
+      "titleKey": "nail-on-the-trim",
+      "title": "Nail on the trim",
+      "partNumbers": [
+        "N-01",
+        "N-03"
+      ],
+      "hardwareCodes": [
+        "brad-1-1-4in"
+      ],
+      "phase": "Top",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 20,
+      "titleKey": "glue-down-the-laminate",
+      "title": "Glue down the laminate",
+      "partNumbers": [
+        "LA-01"
+      ],
+      "hardwareCodes": [
+        "contact-cement"
+      ],
+      "phase": "Top",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 21,
+      "titleKey": "trim-the-laminate-flush",
+      "title": "Trim the laminate flush",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Top",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-laminate"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 22,
+      "titleKey": "slide-in-the-cabinets",
+      "title": "Slide in the cabinets",
+      "partNumbers": [
+        "Q-01"
+      ],
+      "hardwareCodes": [],
+      "phase": "Cabinets",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 2,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 23,
+      "titleKey": "build-the-second-unit",
+      "title": "Build the second unit",
+      "partNumbers": [
+        "B-01",
+        "F-01",
+        "LA-01",
+        "MD-01",
+        "N-01",
+        "N-03",
+        "P-01",
+        "Q-01",
+        "R-01",
+        "S-01",
+        "T-01",
+        "X-01"
+      ],
+      "hardwareCodes": [
+        "wall-screw",
+        "pocket-screw-1-1-4in",
+        "wood-screw-2in",
+        "wood-screw-1-1-4in",
+        "brad-1-1-4in"
+      ],
+      "phase": "Second unit",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 2,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 24,
+      "titleKey": "set-the-units-apart",
+      "title": "Set the units apart",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 2,
+      "worksOn": [
+        "u2-side-left",
+        "u2-side-right",
+        "u2-bottom",
+        "u2-top",
+        "u2-strip-front-1",
+        "u2-strip-front-2",
+        "u2-strip-back-1",
+        "u2-strip-back-2",
+        "u2-mdf",
+        "u2-laminate",
+        "u2-trim-front",
+        "u2-trim-left",
+        "u2-trim-right",
+        "u2-rail-back",
+        "u2-rail-front",
+        "u2-cross-left",
+        "u2-cross-1",
+        "u2-cross-2",
+        "u2-cross-right",
+        "u2-foot-left-back",
+        "u2-foot-left-front",
+        "u2-foot-right-back",
+        "u2-foot-right-front",
+        "station-shelf",
+        "u2-cabinet-1-body",
+        "u2-cabinet-1-front-1",
+        "u2-cabinet-1-pull-1",
+        "u2-cabinet-1-front-2",
+        "u2-cabinet-1-pull-2",
+        "u2-cabinet-1-front-3",
+        "u2-cabinet-1-pull-3",
+        "u2-cabinet-1-lock",
+        "u2-cabinet-1-drawer",
+        "u2-cabinet-1-file-1",
+        "u2-cabinet-1-file-2",
+        "u2-cabinet-1-file-3",
+        "u2-cabinet-1-file-4",
+        "u2-cabinet-1-file-5",
+        "u2-cabinet-1-file-6",
+        "u2-cabinet-1-file-7",
+        "u2-cabinet-1-file-8",
+        "u2-cabinet-1-file-9",
+        "u2-cabinet-2-body",
+        "u2-cabinet-2-front-1",
+        "u2-cabinet-2-pull-1",
+        "u2-cabinet-2-front-2",
+        "u2-cabinet-2-pull-2",
+        "u2-cabinet-2-front-3",
+        "u2-cabinet-2-pull-3",
+        "u2-cabinet-2-lock",
+        "u2-cabinet-2-drawer",
+        "u2-cabinet-2-file-1",
+        "u2-cabinet-2-file-2",
+        "u2-cabinet-2-file-3",
+        "u2-cabinet-2-file-4",
+        "u2-cabinet-2-file-5",
+        "u2-cabinet-2-file-6",
+        "u2-cabinet-2-file-7",
+        "u2-cabinet-2-file-8",
+        "u2-cabinet-2-file-9",
+        "u2-cabinet-3-body",
+        "u2-cabinet-3-front-1",
+        "u2-cabinet-3-pull-1",
+        "u2-cabinet-3-front-2",
+        "u2-cabinet-3-pull-2",
+        "u2-cabinet-3-front-3",
+        "u2-cabinet-3-pull-3",
+        "u2-cabinet-3-lock",
+        "u2-cabinet-3-drawer",
+        "u2-cabinet-3-file-1",
+        "u2-cabinet-3-file-2",
+        "u2-cabinet-3-file-3",
+        "u2-cabinet-3-file-4",
+        "u2-cabinet-3-file-5",
+        "u2-cabinet-3-file-6",
+        "u2-cabinet-3-file-7",
+        "u2-cabinet-3-file-8",
+        "u2-cabinet-3-file-9"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 25,
+      "titleKey": "screw-on-the-shelf-cleats",
+      "title": "Screw on the shelf cleats",
+      "partNumbers": [
+        "C-01"
+      ],
+      "hardwareCodes": [
+        "wood-screw-2in"
+      ],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 26,
+      "titleKey": "nail-on-the-shelf-band",
+      "title": "Nail on the shelf band",
+      "partNumbers": [
+        "L-01",
+        "N-02"
+      ],
+      "hardwareCodes": [
+        "brad-1-1-4in"
+      ],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 27,
+      "titleKey": "laminate-the-saw-shelf",
+      "title": "Laminate the saw shelf",
+      "partNumbers": [
+        "LA-02"
+      ],
+      "hardwareCodes": [],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 28,
+      "titleKey": "fit-the-saw-shelf",
+      "title": "Fit the saw shelf",
+      "partNumbers": [],
+      "hardwareCodes": [
+        "wood-screw-1-5-8in"
+      ],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "station-shelf",
+        "station-laminate",
+        "station-band"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 29,
+      "titleKey": "bolt-down-the-saw",
+      "title": "Bolt down the saw",
+      "partNumbers": [
+        "M-01"
+      ],
+      "hardwareCodes": [
+        "saw-bolt"
+      ],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "saw-tool",
+        "saw-stop-left",
+        "saw-stop-right"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 30,
+      "titleKey": "park-the-shop-vac",
+      "title": "Park the shop vac",
+      "partNumbers": [
+        "V-01"
+      ],
+      "hardwareCodes": [],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.7,
+        "y": 0.45,
+        "z": 1
+      },
+      "people": 1,
+      "worksOn": [
+        "vac-tool"
+      ],
+      "anchor": false
+    }
+  ],
+  "summary": [
+    {
+      "kind": "single",
+      "value": 128.00,
+      "unit": "in",
+      "text": "128\u0022",
+      "key": "overallLength",
+      "label": "Long",
+      "isHeadline": true
+    },
+    {
+      "kind": "single",
+      "value": 6,
+      "unit": "count",
+      "showInHolds": true,
+      "text": "6",
+      "key": "cabinetCount",
+      "label": "Cabinets",
+      "isHeadline": true
+    },
+    {
+      "kind": "single",
+      "value": 37.0625,
+      "unit": "in",
+      "text": "37 1/16\u0022",
+      "key": "counterHeight",
+      "label": "High",
+      "isHeadline": false
+    },
+    {
+      "kind": "single",
+      "value": 24.6875,
+      "unit": "in",
+      "text": "24 11/16\u0022",
+      "key": "overallDepth",
+      "label": "Deep",
+      "isHeadline": false
+    },
+    {
+      "kind": "single",
+      "value": 48.25,
+      "unit": "in",
+      "text": "48 1/4\u0022",
+      "key": "unitWidth",
+      "label": "Each box",
+      "isHeadline": false
+    },
+    {
+      "kind": "single",
+      "value": 33.25,
+      "unit": "in",
+      "text": "33 1/4\u0022",
+      "key": "sawShelfSurface",
+      "label": "Saw shelf",
+      "isHeadline": false
+    }
+  ],
+  "extent": {
+    "min": {
+      "x": 0.00,
+      "y": 0,
+      "z": 0
+    },
+    "size": {
+      "x": 128.00,
+      "y": 57.6000,
+      "z": 24.6875
+    },
+    "widthText": "128\u0022",
+    "heightText": "57 5/8\u0022",
+    "depthText": "24 11/16\u0022"
+  },
+  "buyList": [
+    {
+      "stock": "1x2",
+      "kind": "board",
+      "length": 96,
+      "count": 3
+    },
+    {
+      "stock": "2x4",
+      "kind": "board",
+      "length": 96,
+      "count": 5
+    },
+    {
+      "stock": "4x4",
+      "kind": "board",
+      "length": 96,
+      "count": 1
+    },
+    {
+      "stock": "birch-plywood-3-4",
+      "kind": "sheet",
+      "length": 96,
+      "count": 3,
+      "width": 48
+    },
+    {
+      "stock": "laminate",
+      "kind": "sheet",
+      "length": 96,
+      "count": 2,
+      "width": 48
+    },
+    {
+      "stock": "mdf-3-4",
+      "kind": "sheet",
+      "length": 96,
+      "count": 1,
+      "width": 48
+    }
+  ],
+  "shopping": {
+    "groups": [
+      {
+        "key": "materials",
+        "title": "Lumber and hardware",
+        "note": null,
+        "lines": [
+          {
+            "id": "1x2@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 3,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "2x4@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 5,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "4x4@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 1,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "birch-plywood-3-4@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 3,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "laminate@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 2,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "mdf-3-4@96",
+            "item": "8 ft board",
+            "use": null,
+            "quantity": 1,
+            "unit": "each",
+            "priceEach": 480,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "wall-screw",
+            "item": "1/4 x 3 1/2 in flat-head structural screws",
+            "use": null,
+            "quantity": 64,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "pocket-screw-1-1-4in",
+            "item": "#8 x 1 1/4 in coarse-thread pocket screws",
+            "use": null,
+            "quantity": 72,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "wood-glue",
+            "item": "Wood glue",
+            "use": null,
+            "quantity": 1,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "wood-screw-2in",
+            "item": "#8 x 2 in flat-head wood screws",
+            "use": null,
+            "quantity": 34,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "wood-screw-1-1-4in",
+            "item": "#8 x 1 1/4 in flat-head wood screws",
+            "use": null,
+            "quantity": 36,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "brad-1-1-4in",
+            "item": "1 1/4 in brad nails (18 gauge)",
+            "use": null,
+            "quantity": 35,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "contact-cement",
+            "item": "Contact cement",
+            "use": null,
+            "quantity": 1,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "wood-screw-1-5-8in",
+            "item": "#8 x 1 5/8 in flat-head wood screws",
+            "use": null,
+            "quantity": 10,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "saw-bolt",
+            "item": "5/16 x 3 in hex bolt with two flat washers and a nylon lock nut",
+            "use": null,
+            "quantity": 4,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "estimate": 32900,
+    "affiliate": false
+  },
+  "pivots": [],
+  "slides": [
+    {
+      "id": "drawer",
+      "axis": "z",
+      "openDistance": 12
+    }
+  ],
+  "glance": [
+    {
+      "key": "people",
+      "value": "2 for lifting",
+      "note": "One person for most steps; a helper to stand the box and slide cabinets in"
+    },
+    {
+      "key": "time",
+      "value": "One to two weekends"
+    },
+    {
+      "key": "skill",
+      "value": "Beginner plus",
+      "note": "New skill: ripping plywood against a straight guide"
+    }
+  ],
+  "assembly": [
+    {
+      "letters": [
+        "H",
+        "J"
+      ],
+      "text": "The base frame lifts the box off the floor, with a cross piece under each strip to carry it, and stops 3 in short of the front so your toes fit under the counter."
+    },
+    {
+      "letters": [
+        "L"
+      ],
+      "text": "The 4x4 feet stand in the frame\u0027s inside corners, so the frame and the box both bear on them, and you can shim under them on an uneven floor. A bench over 6 ft long gets a pair in the middle too."
+    },
+    {
+      "letters": [
+        "A",
+        "B"
+      ],
+      "text": "The sides sit outside the bottom, so the bottom carries the cabinets and the sides carry the top. Pocket screws from hidden faces join them."
+    },
+    {
+      "letters": [
+        "D"
+      ],
+      "text": "A strip stands at the front and the back of every gap, so the top is held at the corners of every bay."
+    },
+    {
+      "letters": [
+        "C"
+      ],
+      "text": "The top covers the sides and strips, and sits clear of the cabinets."
+    },
+    {
+      "letters": [
+        "Q"
+      ],
+      "text": "The MDF top is glued and screwed to the plywood top, for a thick, flat counter."
+    },
+    {
+      "letters": [
+        "M",
+        "T"
+      ],
+      "text": "The 1x2 trim wraps the front and both ends of the top and covers the plywood and MDF edges."
+    },
+    {
+      "letters": [
+        "F",
+        "G"
+      ],
+      "text": "Plastic laminate, stuck down with contact cement and trimmed flush, gives a hard, smooth face that glue and paint wipe off."
+    },
+    {
+      "letters": [
+        "E",
+        "K"
+      ],
+      "text": "The saw shelf sits on two cleats, set so the saw\u0027s table lands level with the counter."
+    },
+    {
+      "letters": [
+        "N"
+      ],
+      "text": "The pine band covers the saw shelf\u0027s front edge."
+    }
+  ],
+  "locked": true
+}
