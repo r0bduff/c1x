@@ -49,7 +49,7 @@ Everything the guide shows already comes out of one call. The build page makes t
 | ST-06 | [Step views and exploded offsets](ST-06_Step-views-and-exploded-offsets.md) | Back end | S | 0.6.0 | EP-Plan-Engine ST-03, CR-21 | 12, 27 |
 | ST-07 | [Exploded view and step camera views](ST-07_Exploded-view-and-step-camera.md) | Front end | M | 0.6.0 | EP-Model-Viewer ST-02, CR-16; ST-02, ST-03; fills PP CR-10's exploded still | 27 |
 | ST-08 | [PDF of your size, built on the server](ST-08_PDF-of-your-size.md) | Back end | M | 0.7.0 | Configure pipeline, CR-20; EP-Paid-Plans ST-01, ST-09 (0.6.0) | 35, 43 |
-| ST-09 | [Pictures in the PDF](ST-09_PDF-pictures.md) | Back end | M | 0.7.0 | ST-08, ST-06 | 35 |
+| ST-09 | [Pictures in the PDF](ST-09_PDF-pictures.md) | Back end | M | 0.7.0 | ST-08, ST-06; EP-Plan-Engine CR-40 | 35 |
 | ST-10 | [Wall-hung plans in the guide: anchoring steps and the notice](ST-10_Wall-hung-plans-in-the-guide.md) | Front end | S | 0.6.0 | ST-02, ST-03, ST-04; EP-Plan-Engine CR-32 | 32 |
 | ST-11 | [Cutting diagram](ST-11_Cutting-diagram.md) | Front end | S | 0.6.0 | ST-01; Cut-Optimizer ST-01, ST-02; replaces Home's FIG_02 | 23, 53 |
 | ST-12 | [Email the PDF](ST-12_Email-the-PDF.md) | Back end | S | 0.7.0 | ST-08, ST-09; EP-Paid-Plans ST-04, ST-07, ST-09 | 35 |
