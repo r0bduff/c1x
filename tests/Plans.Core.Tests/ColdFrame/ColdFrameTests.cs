@@ -332,7 +332,7 @@ public class ColdFrameTests
         var configured = Configured(id);
         var result = configured.Result!;
 
-        Assert.Empty(PlanResultChecker.Check(result, configured.Reference, plan.Identity));
+        Assert.Empty(PlanResultChecker.Check(result, configured.Reference, plan.Identity, MeantToOverlap));
         Assert.Empty(LetterCheck.Problems(plan, [result]));
 
         var panelStock = configured.Reference.Stock[$"poly-corrugated-{InputsOf(id)["panel"]}ft"];

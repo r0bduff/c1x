@@ -285,9 +285,7 @@ public class PowerWallStepsTests
     {
         Assert.All(layout, p => Assert.True(p.Min.Y == 0 && p.Min.Z >= 40 && p.Rotation is null, p.Id));
         foreach (var (a, i) in layout.Select((p, i) => (p, i)))
-            Assert.All(layout.Skip(i + 1), b => Assert.False(
-                a.Min.X < b.Min.X + b.Size.X && b.Min.X < a.Min.X + a.Size.X
-                && a.Min.Z < b.Min.Z + b.Size.Z && b.Min.Z < a.Min.Z + a.Size.Z, $"{a.Id} overlaps {b.Id}"));
+            Assert.All(layout.Skip(i + 1), b => Assert.False(PartOverlap.Between(a, b), $"{a.Id} overlaps {b.Id}"));
     }
 
     [Fact]
