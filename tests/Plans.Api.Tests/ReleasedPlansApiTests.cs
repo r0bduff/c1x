@@ -135,7 +135,7 @@ public class ReleasedPlansApiTests
         using var app = Real(showUnreleased: true);
         var client = app.CreateClient();
 
-        Assert.Equal(["tote-wall", .. Paid], await Listed(client));
+        Assert.Equal(Paid.Prepend("tote-wall"), await Listed(client));
         foreach (var id in Paid)
         {
             using var checkout = await Buy(client, id);
