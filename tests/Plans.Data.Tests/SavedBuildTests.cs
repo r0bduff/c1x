@@ -216,6 +216,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         new PlansAppFactory(await postgres.CreateEmptyDatabaseAsync()).WithWebHostBuilder(builder =>
         {
             builder.UseSetting("SITE_URL", "https://cutonce.example");
+            builder.UseSetting("Plans:Released", "test-shelf");
             builder.UseSetting("SMTP_HOST", smtp is null ? "" : "127.0.0.1");
             if (smtp is not null)
             {

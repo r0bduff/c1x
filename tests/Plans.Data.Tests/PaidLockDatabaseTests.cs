@@ -220,6 +220,7 @@ public class PaidLockDatabaseTests(PostgresFixture postgres)
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:Plans", connectionString);
+            builder.UseSetting("Plans:Released", "test-shelf");
             builder.ConfigureLogging(logging => logging.AddProvider(logs).AddFilter<Logs>(null, LogLevel.Trace));
             builder.ConfigureTestServices(services =>
             {

@@ -286,6 +286,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:Plans", connectionString);
+            builder.UseSetting("Plans:Released", "test-shelf");
             builder.UseSetting("SITE_URL", FakeStripe.SiteUrl);
             builder.UseSetting("STRIPE_SECRET_KEY", FakeStripe.SecretKey);
             builder.UseSetting("STRIPE_WEBHOOK_SECRET", FakeStripe.WebhookSecret);
