@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.6.0 |
-| Status | Planned |
+| Status | Approved |
 | Branch | `release/0.6.0` |
 | Previous release | 0.5.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.5.0`) |
 | Released | – (date, commit) |
@@ -48,6 +48,9 @@ Scope may change by agreement before the branch goes to `In UAT`; record changes
 ## UAT builds
 | Build | Commit | Deployed | Tested by | Result | Notes |
 |---|---|---|---|---|---|
+| 0.6.0-rc.62 | `4871c33` | 2026-12-23 | Claude (release checks) | Passed | All browser tests (648 on the PC, and CI), UAT smoke check, release and security review. Test purchase ran on rc.59. |
+| 0.6.0-rc.63 | `45d4855` | 2026-12-23 | Claude (release checks) | Passed | Adds CR-45 (paid plans hidden). CI with all browser tests, UAT smoke check, diff review. |
+| 0.6.0-rc.64 | `8dea2a4` | 2026-12-23 | Claude (release checks) | Passed | Adds DF-009 (workbench saw and vac). CI with all browser tests, UAT smoke check. |
 
 ## Test purchase
 EP-Paid-Plans ST-06, on UAT `0.6.0-rc.59` (`cb5438f`), Stripe test mode, 2026-12-22 (last check 05:46 UTC Dec 23). Order **C1X-4SZ4PR** (power tool and battery wall, $5.00). Run by the build agent following [the script](../../qa/test-purchase.md); Robert sent the Support question and refunded in Stripe. **Result: passed, all 8 steps. No defects.**
@@ -70,7 +73,10 @@ Live check (Robert, on the day the first paid plan is released, PA-D29): not don
 |---|---|---|---|
 
 ## Sign-off
-Robert approves build `0.6.0-rc.<n>` on <date>.
+Robert approves build `0.6.0-rc.64` on 2026-12-23.
 
 ## Release notes
-(Short, user-facing; copied into CHANGELOG.md.)
+- **A fuller tote wall guide.** A cutting diagram, cut notes, an exploded view and step camera views.
+- **A better 3D model.** Turn it any way and zoom.
+- **Your plan stays yours.** Give your email to start building, and an emailed link picks up your size and your place on another device.
+- **A support form** on the site.
