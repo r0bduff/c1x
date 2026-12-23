@@ -34,7 +34,7 @@ Scope may change by agreement before the branch goes to `In UAT`; record changes
 Added 2026-12-23 (Robert, after the review of UAT and the code). They don't depend on the PDF and can be built beside it, in this order where it matters:
 1. [EP-Plan-Engine](../EP-Plan-Engine/epic.md) CR-41 (remove "coming soon" plans, correct the project notes), first.
 2. EP-Plan-Engine CR-42 (a released plan never changes), then CR-44 (one shared way to number steps), which relies on it. CR-43 (one overlap check) at any point.
-3. [EP-Paid-Plans](../EP-Paid-Plans/epic.md) CR-13 (saved builds keep their version), CR-14 (the support form says "Sent" only when it is), CR-15 (open the plan while a slow payment clears).
+3. [EP-Paid-Plans](../EP-Paid-Plans/epic.md) CR-13 (saved builds keep their version), CR-14 (the support form says "Sent" only when it is), CR-15 (open the plan while a slow payment clears), CR-16 (no country limit in the words, and the charge's name in the purchase email).
 4. [EP-Plan-Page](../EP-Plan-Page/epic.md) CR-16 (At a glance fits long words), [EP-Cold-Frame](../EP-Cold-Frame/epic.md) CR-02 and [EP-Power-Wall](../EP-Power-Wall/epic.md) CR-02 (common sizes and wording).
 
 **Robert, before UAT of CR-15:** add the two new payment events to both webhook endpoints in the Stripe dashboard.
