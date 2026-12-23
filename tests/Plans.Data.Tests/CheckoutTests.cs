@@ -296,6 +296,42 @@ public sealed class CheckoutTests(PostgresFixture postgres)
     }
 
     [DockerFact]
+    public async Task CR15_AC2_ClearingDoesNotBringBackADeletedBuyer()
+    {
+        await using var app = await Start();
+        using var client = app.CreateClient();
+        await Deliver(client, PaidEvent("unpaid"));
+        await using var db = app.Db();
+        var buyer = await db.People.AsNoTracking().SingleAsync();
+        await app.Services.GetRequiredService<People>().DeleteAsync(buyer.Id);
+
+        await Deliver(client, SucceededEvent());
+
+        Assert.Empty(await db.People.AsNoTracking().ToListAsync());
+        Assert.Null((await db.Purchases.AsNoTracking().SingleAsync()).Email);
+    }
+
+    [DockerFact]
+    public async Task CR15_AC3_AFailureNamesTheOtherOrderThatStillOpensThePlan()
+    {
+        using var smtp = new TestSmtpServer();
+        await using var app = await Start(smtp);
+        using var client = app.CreateClient();
+        await Deliver(client, PaidEvent("unpaid"));
+        await smtp.ReceiveAsync();
+        await Deliver(client, PaidEvent(session: "cs_test_again"));
+        await smtp.ReceiveAsync();
+
+        await Deliver(client, FailedEvent());
+
+        var message = TestSmtpServer.ReadPart(await smtp.ReceiveAsync(), "plain");
+        await using var db = app.Db();
+        var open = await db.Purchases.SingleAsync(p => p.StripeSessionId == "cs_test_again");
+        Assert.Contains($"your order {open.OrderNumber} still opens it", message);
+        Assert.DoesNotContain("locked again", message);
+    }
+
+    [DockerFact]
     public async Task CR15_AC5_AFailureBeforeItsPurchaseIsRetriedThenLocksThePlan()
     {
         await using var app = await Start();

@@ -154,7 +154,11 @@ public sealed partial class PaymentsController(
             return Unavailable(); // Stripe tries again.
         }
 
+        // Before the person: a payment that clears days later must not bring back a deleted buyer (PA-D21).
         var sessionId = session.GetProperty("id").GetString()!;
+        if (await purchases.FindAsync(sessionId) is not null)
+            return Ok();
+
         var email = session.TryGetProperty("customer_details", out var customer) ? StripeApi.Text(customer, "email") : null;
         email ??= StripeApi.Text(session, "customer_email");
         if (await people.FindOrCreateAsync(email) is not { } person)
@@ -197,7 +201,8 @@ public sealed partial class PaymentsController(
         {
             var name = catalog.Get(purchase.PlanId)?.Identity.Name ?? purchase.PlanId;
             emailSender.SendAfterResponse(Response, person, EmailTemplates.PaymentFailed(
-                new(name, purchase.OrderNumber, new Uri(siteUrl, $"/{purchase.PlanId}"))));
+                new(name, purchase.OrderNumber, new Uri(siteUrl, $"/{purchase.PlanId}")),
+                await purchases.OpenOrderAsync(person.Id, purchase.PlanId)));
         }
 
         return Ok();

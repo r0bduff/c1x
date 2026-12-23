@@ -16,6 +16,16 @@ public sealed class Purchases(IDbContextFactory<PlansDbContext> contexts, TimePr
         return await db.Purchases.AsNoTracking().SingleOrDefaultAsync(p => p.StripeSessionId == stripeSessionId);
     }
 
+    /// <summary>The number of the person's newest order that still opens the plan; null when none does.</summary>
+    public async Task<string?> OpenOrderAsync(long personId, string planId)
+    {
+        await using var db = await contexts.CreateDbContextAsync();
+        return await db.Purchases
+            .Where(p => p.PersonId == personId && p.PlanId == planId && p.RefundedAt == null && p.PaymentFailedAt == null)
+            .OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
+            .Select(p => p.OrderNumber).FirstOrDefaultAsync();
+    }
+
     /// <summary>
     /// Saves the purchase and its emailed link together, so a failure leaves neither and Stripe's retry starts clean.
     /// Null when the session is already recorded.

@@ -31,10 +31,13 @@ public static class EmailTemplates
             """);
     }
 
-    public static EmailContent PaymentFailed(PlanEmailLink purchase)
+    /// <summary><c>openOrder</c>: another order of the buyer's that still opens the plan, so they aren't told to buy again.</summary>
+    public static EmailContent PaymentFailed(PlanEmailLink purchase, string? openOrder = null)
     {
         const string heading = "Your payment didn't go through";
-        var lead = $"Your bank didn't complete the payment for order {purchase.Detail}, so the plan is locked again. You can buy it again any time. Your saved sizes are still here.";
+        var lead = $"Your bank didn't complete the payment for order {purchase.Detail}, " + (openOrder is null
+            ? "so the plan is locked again. You can buy it again any time. Your saved sizes are still here."
+            : $"so that order is closed. You don't need to buy the plan again: your order {openOrder} still opens it, with the button in that order's email.");
         var url = WebUrl(purchase.Url);
         return Wrap($"Your {purchase.PlanName} payment didn't go through", heading,
             $"{lead}\n\nOpen the plan page: {url}",
