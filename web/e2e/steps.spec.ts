@@ -209,3 +209,70 @@ test('DF007_AC1 on a short phone every caution sits above Next, and the next ste
   expect(cautions).toBe(build.steps.filter((s) => 'caution' in s && s.caution).length);
   expect(cautions).toBeGreaterThan(0);
 });
+
+// EP-Builds-and-Guide/CR-16: step 2 is given a layout here, since no recorded plan sends one. Two plywood sheets flat on
+// the floor, with a small block at each far corner to show the frame takes in the whole layout.
+const slab = (id: string, x: number, z: number, long: number, wide: number) => ({
+  ...build.parts[0], id, role: 'context', step: null, shape: 'box', appearance: 'lumber', cuts: [], rotation: null, movesWith: null, explode: null,
+  orientation: { x: 'length', y: 'thickness', z: 'width' }, length: long, width: wide, thickness: 0.75,
+  min: { x, y: 0, z }, size: { x: long, y: 0.75, z: wide },
+});
+const corners = [['a', 0, 0], ['b', 194, 0], ['c', 0, 46], ['d', 194, 46]] as const;
+const layout = [slab('left', 0, 0, 96, 48), slab('right', 100, 0, 96, 48), ...corners.map(([id, x, z]) => slab(id, x, z, 2, 2))];
+
+async function openWithLayout(page: Page) {
+  const answer = { ...build, steps: build.steps.map((s, i) => (i === 1 ? { ...s, layout } : s)) };
+  await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: answer }));
+  await open(page);
+}
+
+/** Where the scene draws a part, in canvas pixels; empty when it isn't drawn. */
+const locate = (page: Page, id: string) =>
+  page.locator('app-parts-viewer canvas').evaluate((el, part) => {
+    el.dispatchEvent(new CustomEvent('c1x:locate', { detail: part }));
+    return (el as HTMLElement).dataset['at'] ?? '';
+  }, id);
+
+test('CR16_AC1 CR16_AC3 a step with a layout shows only its parts, all inside the model area', async ({ page, isMobile }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  if (isMobile) await page.setViewportSize({ width: 390, height: 844 });
+  await openWithLayout(page);
+  await page.keyboard.press('ArrowRight');
+  const canvas = page.locator('app-parts-viewer canvas');
+  await settled(canvas);
+  const box = (await canvas.boundingBox())!;
+  for (const part of layout) {
+    const at = await locate(page, `layout:${part.id}`);
+    expect(at, part.id).not.toBe('');
+    const [x, y] = at.split(',').map(Number);
+    expect(x > 0 && x < box.width && y > 0 && y < box.height, `${part.id} at ${at}`).toBe(true);
+  }
+  for (const part of build.parts) expect(await locate(page, part.id), part.id).toBe('');
+  await expect(page.locator('app-parts-viewer .dimension').first()).toBeHidden();
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-steps-layout.png` });
+});
+
+test('CR16_AC2 leaving a layout step, either way, draws the build as if the layout had never been shown', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const canvas = page.locator('app-parts-viewer canvas');
+  const picture = async () => {
+    await page.evaluate(() => scrollTo(0, 0));
+    return settled(canvas);
+  };
+  // Without a layout: steps 1 and 3 as they are normally drawn.
+  await open(page);
+  const first = await picture();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  const third = await picture();
+  await page.evaluate(() => localStorage.clear());
+
+  await openWithLayout(page);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  expect((await picture()).equals(third)).toBe(true);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  expect((await picture()).equals(first)).toBe(true);
+  for (const part of layout) expect(await locate(page, `layout:${part.id}`), part.id).toBe('');
+});
