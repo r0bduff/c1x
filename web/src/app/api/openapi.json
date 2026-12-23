@@ -2527,6 +2527,12 @@
               "$ref": "#/components/schemas/CutDto"
             }
           },
+          "cutNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "appearance": {
             "$ref": "#/components/schemas/Appearance"
           },

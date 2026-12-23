@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Tests.ToteWall;
 
@@ -31,7 +33,9 @@ public class ToteWallCompatibilityTests
         response.EnsureSuccessStatusCode();
         var bytes = await response.Content.ReadAsByteArrayAsync();
 
-        Assert.Equal(baseline.RootElement.Str(id), Convert.ToHexString(SHA256.HashData(bytes)));
+        // CR-39 added cutNote; with it taken out, the response is byte for byte the release's (CR39_AC2).
+        var withoutNotes = Regex.Replace(Encoding.UTF8.GetString(bytes), @",""cutNote"":""(?:[^""\\]|\\.)*""", "");
+        Assert.Equal(baseline.RootElement.Str(id), Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(withoutNotes))));
         using var json = JsonDocument.Parse(bytes);
         Assert.All(json.RootElement.Items("parts"), part =>
         {

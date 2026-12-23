@@ -3236,6 +3236,7 @@
           "angleText": "47.9\u00B0"
         }
       ],
+      "cutNote": "Miter both ends at 47.9\u00B0, parallel, mark 3 7/8\u0022 back from the long point",
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
@@ -3301,6 +3302,7 @@
           "angleText": "58.1\u00B0"
         }
       ],
+      "cutNote": "Miter both ends at 58.1\u00B0, parallel, mark 5 5/8\u0022 back from the long point",
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
