@@ -87,7 +87,7 @@ Planning, UAT, approval, release and rollback are in [releases/README.md](releas
 
 ## Golden cases
 
-A golden case is a worked example with known-correct answers: exact inputs and exact expected outputs. They live in `golden-cases.json` per epic and **are loaded directly by xUnit tests**; a build that disagrees with a golden case fails. Each case has `id`, `description`, `status` (`confirmed` = Robert signed off, `proposed` = awaiting sign-off), inputs and expected values. Agents never edit expected values; if one looks wrong, stop and raise it (see Agent rules).
+A golden case is a worked example with known-correct answers: exact inputs and exact expected outputs. They live in `golden-cases.json` per epic and **are loaded directly by xUnit tests**; a build that disagrees with a golden case fails. Each case has `id`, `description`, `status` (`confirmed` = Robert signed off, `proposed` = awaiting sign-off), inputs and expected values. Agents never edit expected values; if one looks wrong, stop and raise it (see Agent rules). Once a plan version is released, its recorded results are never edited either: a change to what it tells someone to cut, buy or do ships as a new version (EP-Plan-Engine CR-42).
 
 ## Agent rules
 

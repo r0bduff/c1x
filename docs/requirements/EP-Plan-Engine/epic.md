@@ -78,6 +78,10 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-38](CR-38_Looks-and-shapes-for-bought-things.md) | A shared tool library, and looks for steel and sheet tops (→ ST-03, ST-07, ST-08, CR-30), for release 0.6.0 | Back end | Ready (Robert's UAT review, 2026-12-22; library: PE-D36) |
 | [CR-39](CR-39_Cut-notes-in-the-configure-response.md) | Cut notes in the configure response (→ CR-29), for release 0.6.0; from follow-up #411 | Back end | Backlog (2026-12-22) |
 | [CR-40](CR-40_Step-layouts.md) | A step can draw its own parts (→ CR-21), for release 0.6.0; from follow-up #485 | Back end | Backlog (2026-12-22) |
+| [CR-41](CR-41_Remove-announced-plans.md) | Remove "coming soon" plans and correct the project notes (→ CR-17, CR-20, CR-24), for release 0.7.0 | Back end | Tracked on the board |
+| [CR-42](CR-42_Released-plans-never-change.md) | A check that a released plan never changes (→ ST-05, CR-38), for release 0.7.0 | Back end | Tracked on the board |
+| [CR-43](CR-43_One-overlap-check.md) | One check that no two cut parts overlap, for every plan (→ ST-03), for release 0.7.0 | Back end | Tracked on the board |
+| [CR-44](CR-44_One-way-to-number-steps.md) | One shared way to number steps and total hardware (→ ST-05, CR-21), for release 0.7.0 | Back end | Tracked on the board |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

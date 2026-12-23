@@ -24,6 +24,15 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
+## Fixes from the readiness review
+Added 2026-12-23 (Robert, after the review of UAT and the code). They don't depend on the PDF and can be built beside it, in this order where it matters:
+1. [EP-Plan-Engine](../EP-Plan-Engine/epic.md) CR-41 (remove "coming soon" plans, correct the project notes), first.
+2. EP-Plan-Engine CR-42 (a released plan never changes), then CR-44 (one shared way to number steps), which relies on it. CR-43 (one overlap check) at any point.
+3. [EP-Paid-Plans](../EP-Paid-Plans/epic.md) CR-13 (saved builds keep their version), CR-14 (the support form says "Sent" only when it is), CR-15 (open the plan while a slow payment clears).
+4. [EP-Plan-Page](../EP-Plan-Page/epic.md) CR-16 (At a glance fits long words), [EP-Cold-Frame](../EP-Cold-Frame/epic.md) CR-02 and [EP-Power-Wall](../EP-Power-Wall/epic.md) CR-02 (common sizes and wording).
+
+**Robert, before UAT of CR-15:** add the two new payment events to both webhook endpoints in the Stripe dashboard.
+
 ## QA
 On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought power tool wall's PDF with its order number (ST-08, ST-12), a browser that hasn't bought it getting no PDF, every PDF email in Mailpit, and the default PDF of each released plan opened and compared with its build page.
 

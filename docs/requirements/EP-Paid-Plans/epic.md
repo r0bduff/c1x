@@ -49,6 +49,14 @@ Every plan but the tote wall is paid, and 0.6.0 puts the first three on sale: th
 
 Rows are in build order. ST-01 first; ST-07, ST-04, ST-09 and ST-11 then in any order; ST-02 after ST-01 and ST-04. Each front-end story needs its back-end stories: ST-03 needs ST-02; ST-08 needs ST-07; ST-10 needs ST-09; ST-05 needs ST-11. ST-06 last. EP-Plan-Engine CR-33 (prices with cents) comes before ST-02; EP-Home-and-About CR-09 (plan cards with prices and the Owned state) lands in the same release.
 
+**0.7.0 fixes from the readiness review (Robert, 2026-12-23)**, in any order:
+
+| # | Story | Agent | Size | Release |
+|---|---|---|---|---|
+| CR-13 | [Saved builds open on the version they were saved with](CR-13_Saved-builds-keep-their-version.md) (→ ST-08, ST-09, ST-10) | Front end | M | 0.7.0 |
+| CR-14 | [The support form says "Sent" only when it is](CR-14_Say-sent-only-when-sent.md) (→ ST-11, ST-05) | Back end | S | 0.7.0 |
+| CR-15 | [Open the plan at once while a slow payment clears](CR-15_Open-the-plan-while-payment-clears.md) (→ ST-02, ST-03) | Back end | M | 0.7.0 |
+
 **Issue numbers stay** (#302 to #308). #378 ("ST-07: My plans", spec on an unmerged Dec 16 branch) is retitled to ST-07 above; its My plans page is dropped (PA-D24).
 
 **Gate PA-G1 (Robert, 2026-12-18): no card in this epic goes Ready until the accounts below exist.** "I want to have those accounts built before we develop." *Passed 2026-12-19: Stripe sandbox, Resend (`cutonce.build` verified) and Turnstile made; keys in both VM `.env` files. Still empty: the live `STRIPE_SECRET_KEY` and both `STRIPE_WEBHOOK_SECRET` values (set once ST-02's endpoints exist).*
