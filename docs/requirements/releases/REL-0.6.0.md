@@ -47,6 +47,22 @@ Scope may change by agreement before the branch goes to `In UAT`; record changes
 | Build | Commit | Deployed | Tested by | Result | Notes |
 |---|---|---|---|---|---|
 
+## Test purchase
+EP-Paid-Plans ST-06, on UAT `0.6.0-rc.59` (`cb5438f`), Stripe test mode, 2026-12-22 (last check 05:46 UTC Dec 23). Order **C1X-4SZ4PR** (power tool and battery wall, $5.00). Run by the build agent following [the script](../../qa/test-purchase.md); Robert sent the Support question and refunded in Stripe. **Result: passed, all 8 steps. No defects.**
+
+| Step | Result |
+|---|---|
+| 1. Buy with Stripe's test card | Pass |
+| 2. Returns to the plan owned, with the order number | Pass |
+| 3. Purchase email in Mailpit; second browser: wrong email refused, buyer's email opens it | Pass |
+| 4. Uncommon size on the owning device is unlocked; a browser that hasn't bought stays locked | Pass |
+| 5. Get my plans back: working link; unknown address gets the same message and no email | Pass |
+| 6. Free tote wall saved with an email, two steps ticked, picked up in a second browser | Pass |
+| 7. Support question reaches Mailpit | Pass (sent by Robert, checked in Mailpit, Reply-To set) |
+| 8. Refund in the Stripe test dashboard; the plan locks again | Pass (refunded by Robert): both browsers that had it are locked with the Buy button back, and the emailed link refuses the buyer's email |
+
+Live check (Robert, after 0.6.0 merges to `main`): not done.
+
 ## Defects found
 | Defect | Severity | Found in build | Status |
 |---|---|---|---|
