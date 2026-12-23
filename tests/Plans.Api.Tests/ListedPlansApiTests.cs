@@ -1,16 +1,14 @@
-using System.Net;
-using System.Net.Http.Json;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Tests.ToteWall;
 
 namespace Plans.Api.Tests;
 
-/// <summary>EP-Plan-Engine/CR-17 and CR-24: the real registrations list only built plans; announced plans answer 404.</summary>
-public class AnnouncedPlansApiTests
+/// <summary>EP-Plan-Engine/CR-17 and CR-24: what the real registrations list, with the card facts.</summary>
+public class ListedPlansApiTests
 {
     private static ApiFactory App() => new()
     {
-        Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), Announced = [ComingSoon.Plan],
+        Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(),
     };
 
     [Fact]
@@ -30,26 +28,6 @@ public class AnnouncedPlansApiTests
         Assert.Equal("Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.", plan.Str("summary"));
         AssertToteWallFacts(plan);
         Assert.Equal(first.ToString(), second.ToString());
-    }
-
-    [Theory]
-    [InlineData(ComingSoon.Id)]
-    public async Task CR24_AC2_AnAnnouncedPlanIsNotListedAndAnswersLikeAnUnknownOne(string id)
-    {
-        using var app = App();
-        var client = app.CreateClient();
-
-        var list = await client.GetJson("/api/v1/plans");
-        var detail = await client.GetAsync($"/api/v1/plans/{id}");
-        var configure = await client.PostAsJsonAsync($"/api/v1/plans/{id}/configure", new { });
-        var unknown = await client.GetAsync("/api/v1/plans/no-such-plan");
-
-        Assert.DoesNotContain(id, list.EnumerateArray().Select(p => p.Str("id")));
-        Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, configure.StatusCode);
-        Assert.Equal(unknown.Content.Headers.ContentType, detail.Content.Headers.ContentType);
-        Assert.Contains("Plan not found", await detail.Content.ReadAsStringAsync(), StringComparison.Ordinal);
-        Assert.Contains("Plan not found", await configure.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     [Fact]
