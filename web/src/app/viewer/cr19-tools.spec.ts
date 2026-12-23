@@ -27,7 +27,7 @@ function meshes(of: THREE.Object3D): Surface[] {
 }
 const colours = (of: THREE.Object3D) => meshes(of).map((m) => m.material.color.getHex());
 const piece = (of: THREE.Object3D, name: string) => meshes(of).find((m) => m.name === name)!;
-/** The box round the drawn meshes only: the footprint outline is the blank by construction, so it can't count. */
+/** The box round the drawn meshes. */
 function drawnBox(holder: THREE.Object3D): THREE.Box3 {
   holder.updateMatrixWorld(true);
   return meshes(holder).reduce((box, m) => box.union(new THREE.Box3().setFromObject(m, true)), new THREE.Box3());
@@ -182,4 +182,16 @@ it('CR19_AC6 the flat drawing paints mdf and laminate as sheet goods and a tool 
   expect([paint('mdf'), paint('laminate'), paint('saw'), paint('vac')]).toEqual(['sheet', 'sheet', 'reference', 'reference']);
   const xs = drawing.shapes.find((s) => s.id === 'vac')!.points.map(([x]) => x);
   expect((Math.max(...xs) - Math.min(...xs)) / drawing.scale).toBeCloseTo(part('vac').size.x);
+});
+
+it('DF009 a tool has no outline once its file is in, and MDF gives way to the laminate on it', () => {
+  const look = loaded();
+  for (const id of ['saw', 'vac']) {
+    const lines: THREE.Object3D[] = [];
+    buildPart(part(id), look).traverse((o) => o instanceof THREE.LineSegments && lines.push(o));
+    expect(lines).toEqual([]);
+  }
+  const mdf = look.body['mdf'];
+  expect([mdf.polygonOffset, mdf.polygonOffsetFactor > 0, mdf.polygonOffsetUnits > 0]).toEqual([true, true, true]);
+  expect(look.body['laminate'].polygonOffset).toBe(false);
 });

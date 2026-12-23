@@ -55,7 +55,6 @@ export interface Look {
   tool: (id: string) => ToolFile | undefined;
   /** Tool piece materials, one per colour and finish. */
   finishes: Map<string, THREE.Material>;
-  toolEdge: THREE.LineBasicMaterial;
   dispose(): void;
 }
 
@@ -79,7 +78,8 @@ export function createLook(tool: Look['tool'] = () => undefined): Look {
     'reference-body': material(COLORS.charcoal),
     'reference-accent': material(COLORS.orange),
     metal: new THREE.MeshStandardMaterial({ color: COLORS.metal, roughness: 0.35, metalness: 0.2 }),
-    mdf: material(COLORS.mdf),
+    // DF-009: a locked preview's rounded sizes can end MDF and the laminate on it at one height, so the MDF steps back.
+    mdf: Object.assign(material(COLORS.mdf), { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
     laminate: material(COLORS.laminate, 0.35),
     'bright-metal': new THREE.MeshStandardMaterial({ color: COLORS.brightMetal, roughness: 0.4, metalness: 0.55 }),
   };
@@ -96,7 +96,6 @@ export function createLook(tool: Look['tool'] = () => undefined): Look {
   });
   const shapes: PieceCache = new Map();
   const finishes = new Map<string, THREE.Material>();
-  const toolEdge = new THREE.LineBasicMaterial({ color: COLORS.edge, transparent: true, opacity: 0.5 });
   return {
     body,
     lid,
@@ -109,10 +108,8 @@ export function createLook(tool: Look['tool'] = () => undefined): Look {
     shapes,
     tool,
     finishes,
-    toolEdge,
     dispose() {
       finishes.forEach((m) => m.dispose());
-      toolEdge.dispose();
       Object.values(body).forEach((m) => m.dispose());
       lid.dispose();
       glazing.dispose();
