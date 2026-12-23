@@ -305,7 +305,6 @@ public sealed class CheckoutTests(PostgresFixture postgres)
                 services.RemoveAll<IReferenceDataProvider>();
                 services.AddSingleton<IReferenceDataProvider>(InMemoryReferenceDataProvider.Default());
                 services.RemoveAll<IPlanGenerator>();
-                services.RemoveAll<PlanIdentity>();
                 services.AddSingleton<IPlanGenerator>(
                     new TestShelfPlan(paid: true, priceCents: 1500, build: PlanBuild.FirstBuild));
                 services.AddHttpClient<StripeApi>().ConfigurePrimaryHttpMessageHandler(() => Stripe);
