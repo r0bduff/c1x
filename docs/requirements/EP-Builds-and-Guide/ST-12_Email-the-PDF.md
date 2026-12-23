@@ -24,14 +24,14 @@ The mail sender, its three templates and `MAIL_FROM` (EP-Paid-Plans ST-04); peop
 This change is complete when asking for the PDF by email saves the free build to that email and sends one email with the PDF attached and a link to the build, a buyer's request sends their plan's PDF to the email on their purchase, and every email typed gets the same reply.
 
 ## Verified when
-1. On UAT, emailing TW-GC-01's PDF to a new address puts one email in Mailpit with the PDF attached and an "Open my build" link, and that browser can then download the same PDF (ST-08).
+1. On UAT, emailing TW-GC-01's PDF to a new address puts one email in Mailpit with the PDF attached and a "Pick up my build" link, and that browser can then download the same PDF (ST-08).
 2. After the test purchase, the power tool wall's "Email it to me" sends its PDF to the buyer's email with the order number in the email.
 
 ## Requirements
 1. **Endpoint.** `POST /api/v1/plans/{id}/pdf/email` with configure's body plus `email` (needed for a free plan, ignored for a paid one) and the device's `X-Device-Key` if it has one.
    1. 404 for anything CR-20 doesn't release.
    2. 400 with configure's error body when the build has a blocking error; 400 `EMAIL_INVALID` when a free plan's email isn't an email.
-   3. **Free plan:** saves the build exactly as `POST /api/v1/builds` does (EP-Paid-Plans ST-09 Req 2: find or create the person and the build, a new device when there is no key, never joining the device to the person, PA-D18), then sends the PDF email (Req 2) every time, not only for a new build. The PDF email takes the place of the saved-build email for this request, so a new build gets one email, not two. Answers 202 `{ buildId, deviceKey? }`, so this device can then download the PDF (ST-08 Req 1).
+   3. **Free plan:** saves the build exactly as `POST /api/v1/builds` does (EP-Paid-Plans ST-09 Req 2: find or create the person and the build, a new device when there is no key, never joining the device to the person, PA-D18), then sends the PDF email (Req 2) every time, not only for a new build. The PDF email takes the place of the saved-build email for this request, so each request sends one email, not two, also where EP-Paid-Plans CR-12 would send the build's link again. Answers 202 `{ buildId, deviceKey? }`, so a device that may see the build can then download the PDF (ST-08 Req 1). When the email already saved this size on another device, this device still may not see the build (PA-D18): the PDF email is sent, the answer is the same, and the download stays refused until the email's link is confirmed here. ST-13 tells the builder to check their inbox.
    4. **Paid plan:** the device must own it (`devices.OwnsAsync`); otherwise 404. The email goes to the email on the device's purchase of this plan, never to a typed address, so a paid PDF reaches only its buyer. Answers 202 `{}`.
 2. **The PDF email** (from `MAIL_FROM`, the purchase and saved-build emails' layout): subject "Your {plan name} PDF from Cut Once"; heading "Your PDF is attached"; one line with the build's size summary (as the saved-build email has it, from configure's summary); for a free plan the "Pick up my build" button and link (the build's ST-07 link), for a paid plan the "Open my plan" button and link (the purchase's ST-07 link) and the order number; ST-04 Req 2's plain-text and HTML parts and its closing line. The PDF is attached as `cutonce-{plan id}.pdf`, built by ST-08's builder with the same inputs.
 3. **Same reply for any email.** A free plan's answer and its timing don't depend on whether the email was known (PA-D15's rule). The email is queued when the response completes, as ST-04's are.
@@ -50,6 +50,7 @@ This change is complete when asking for the PDF by email saves the free build to
 5. **ST-12.AC5** Given a paid plan and a device that doesn't own it, then it answers 404 and sends nothing.
 6. **ST-12.AC6** Given a fourth PDF email to one person within an hour, then it answers 429 and sends nothing.
 7. **ST-12.AC7** Given a malformed email for the tote wall, then it answers 400 `EMAIL_INVALID` and saves nothing.
+8. **ST-12.AC8** Given TW-GC-01 saved by device A, when device B posts the same size and email, then one PDF email is sent, B isn't joined to the person or the build, and B's download (ST-08) answers 403 until B confirms the email's link.
 
 ## Questions
 (none)

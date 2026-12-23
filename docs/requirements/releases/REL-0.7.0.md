@@ -11,16 +11,20 @@
 ## Scope
 The PDF: every build's sized plan made on the server, downloaded or emailed from the plan page, behind an email for the free plan and only for the buyer of a paid one (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) row 16, release map in [MAP-to-1.0](MAP-to-1.0.md)).
 - [EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md): ST-08 (the PDF on the server), ST-09 (pictures), ST-12 (email the PDF), ST-13 (the plan page's PDF box goes live).
+- [EP-Paid-Plans](../EP-Paid-Plans/epic.md): CR-12 (send the build link again on a second device).
 
 ### Scope changes
 - 2026-12-19, Robert ("Next release has working paid plans"; PA-D12): the money work planned here (the lock, Stripe checkout and webhook, emailed links, the buy panel, plan cards with cents, the test purchase) moved to 0.6.0. 0.7.0 keeps the PDF and the free PDF's email gate (PA-D19: "PDF in 0.7"). Release plan item 43's order number on the PDF stays here (ST-08); its build-page half is in 0.6.0 (EP-Paid-Plans ST-03).
 - 2026-12-22, review of 0.7.0 against the repo after 0.6.0's money work: ST-08 and ST-09 updated for the 0.6.0 lock, saved builds, sheet layouts, cut notes and the three paid plans; ST-12 (the "email the PDF" endpoint EP-Paid-Plans ST-04 handed on) and ST-13 (the PDF box, drawn as a draft by EP-Plan-Page CR-13) written.
 - 2026-12-22, Robert: ST-09 draws a step's own pieces laid out when the step has a layout (EP-Plan-Engine CR-40, added to 0.6.0 after the review above), so the PDF matches the step player.
+- 2026-12-23, the coordinator, under Robert's go-ahead to push things along: on a second device that may not open the saved build, the PDF is emailed and the page says to check the inbox (ST-12, ST-13); follow-up #437 joins 0.7.0 as EP-Paid-Plans CR-12.
 
 ## Build order
 1. ST-08, the PDF endpoint and builder.
 2. ST-09 and ST-12, in either order.
 3. ST-13, the plan page's box, last, since it needs both endpoints.
+
+EP-Paid-Plans CR-12 can be built at any point.
 
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
