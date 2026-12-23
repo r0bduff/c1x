@@ -102,7 +102,7 @@ These merges and moves remove about 25 cards across 0.5 to 1.0 if all are taken,
 - Tote brand presets: Robert, "give it your best guess". HDX, Commander and Member's Mark ship in 0.5.0 as listing sizes, marked unverified, with an estimated lip height, until a measured row replaces each (TW-D17, EP-Tote-Wall CR-11).
 
 ## Answered by Robert (2026-12-22)
-- The paid plans built in 0.8 and 0.9 are visible on UAT and stay hidden in production until 1.0 ("paid plans visible in UAT but still hidden in prod"), as CR-20 already does for a plan that isn't released. Only 0.6's three plans go on sale before 1.0 (PA-D12).
+- The paid plans built in 0.8 and 0.9 are visible on UAT and stay hidden in production until 1.0 ("paid plans visible in UAT but still hidden in prod"), as CR-20 already does for a plan that isn't released. Only 0.6's three plans go on sale before 1.0, each on the day Robert switches it on (PA-D29, EP-Plan-Engine CR-45).
 
 ## Still with Robert
 Nothing as of 2026-12-15.
