@@ -81,6 +81,9 @@ public sealed class TestShelfPlan(
     /// <summary>False unless a step-text test (CR-21) wants steps in three phases ("Cut", "Frames", "Rails") with words.</summary>
     public bool StepText { get; init; }
 
+    /// <summary>False unless a layout test (CR-40) wants step 2 to lay the two sides flat on the floor.</summary>
+    public bool StepLayout { get; init; }
+
     public Vec3? StepTwoView { get; init; }
 
     /// <summary>None unless a view test (CR-15) supplies some.</summary>
@@ -176,6 +179,16 @@ public sealed class TestShelfPlan(
                 new AssemblyStep { Number = 3, TitleKey = "check-rails", Title = "Check the shelves", Phase = "Rails", Caption = "Slide a tote onto each shelf." },
             ];
         }
+
+        if (StepLayout)
+            steps[1] = steps[1] with
+            {
+                // The sides as they lie while being worked on, copied from the finished pieces.
+                Layout = [.. parts.Take(2).Select((p, i) => p with
+                {
+                    Id = $"flat-{p.Id}", Min = new Vec3(0, 0, i * (depth + 2m)), Orientation = flat,
+                })],
+            };
 
         return new PlanResult
         {

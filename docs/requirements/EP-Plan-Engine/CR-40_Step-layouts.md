@@ -32,4 +32,25 @@ To let a step show pieces somewhere other than their finished places, such as pl
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Built on `story/EP-Plan-Engine/CR-40`.
+
+**What was built**
+- `AssemblyStep.Layout` (`src/Plans.Core/Results/PlanResult.cs`): optional list of `Part`s; null draws the build. Layout parts are not in `PlanResult.Parts`, so the cut list, shopping list, sheet layout, extent and part checks never see them.
+- The shared step check (`PlanResultChecker`, `CheckRule.StepText`) fails an empty layout or a repeated id, naming the step. It runs whether or not the plan has step words.
+- The lock (`LockedPreview`) removes `layout`. `AssemblyStepDto` sends it as optional `layout`, in the `parts` shape; `openapi.json` and `schema.ts` regenerated.
+- Test plan: `TestShelfPlan.StepLayout = true` lays the two sides flat in step 2.
+
+**Choices the story left open**
+- "With role context": the step sets role `context` on every layout part and clears its step, explode offset and movement, so a plan can copy a finished piece without them following it.
+- "A letter, copied from the piece it stands for": the engine gives a layout part the plan's letter for its part number. A part number with no letter keeps whatever the plan set.
+- Ids need only be unique within one layout; they may match ids in the build or in another step's layout.
+
+**Acceptance criteria to tests**
+
+| AC | Test(s) |
+|---|---|
+| CR-40.AC1 | `StepLayoutApiTests.CR40_AC1_Step2HasItsTwoLayoutPartsAndStep1HasNone` |
+| CR-40.AC2 | `StepLayoutApiTests.CR40_AC2_AndAC4_NothingButTheStepChanges` |
+| CR-40.AC3 | `StepLayoutTests.CR40_AC3_*` |
+| CR-40.AC4 | the existing golden-case and response fixture tests, unchanged; `CR40_AC2_AndAC4_...` |
+| CR-40.AC5 | `StepLayoutApiTests.CR40_AC5_TheLockedPreviewSendsNoLayout` |

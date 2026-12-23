@@ -959,6 +959,15 @@
           },
           "anchor": {
             "type": "boolean"
+          },
+          "layout": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PartDto"
+            }
           }
         }
       },

@@ -4,7 +4,7 @@ namespace Plans.Core.Engine;
 
 /// <summary>
 /// What a paid plan shows before it is bought (EP-Paid-Plans/ST-01 Req 5, PA-D4): part sizes, positions, offsets and
-/// cut numbers to the nearest 1/2", angles as a plain slope, and steps without their words. Everything else is left
+/// cut numbers to the nearest 1/2", angles as a plain slope, and steps without their words or layouts. Everything else is left
 /// as it is.
 /// </summary>
 internal static class LockedPreview
@@ -14,7 +14,7 @@ internal static class LockedPreview
         Parts = [.. result.Parts.Select(BlurPart)],
         Pivots = [.. result.Pivots.Select(pivot => pivot with { Origin = Position(pivot.Origin) })],
         Slides = [.. result.Slides.Select(slide => slide with { OpenDistance = Position(slide.OpenDistance) })],
-        Steps = [.. result.Steps.Select(step => step with { Caption = null, Check = null, Caution = null })],
+        Steps = [.. result.Steps.Select(step => step with { Caption = null, Check = null, Caution = null, Layout = null })],
     };
 
     private static Part BlurPart(Part part)
