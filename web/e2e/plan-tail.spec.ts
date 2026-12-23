@@ -65,7 +65,7 @@ test('CR13_AC7 the sections stack in the board order with nothing sideways and 4
     await expect(page.locator(`${s} [role="note"]`), s).toHaveCount(0);
   }
   await expect(page.locator('[aria-labelledby="more-h"] li')).toHaveCount(2);
-  await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('First build');
+  await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('New project');
   await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('$7.50');
   expect(await page.locator('body').innerText()).not.toMatch(/coming soon/i);
 
