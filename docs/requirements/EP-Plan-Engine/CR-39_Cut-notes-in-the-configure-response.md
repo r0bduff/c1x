@@ -37,4 +37,17 @@ This change is complete when every cut part with a bevel or clip carries `cutNot
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Built on `story/EP-Plan-Engine/CR-39`.
+
+**What was built**
+- `PartDto.cutNote` (`src/Plans.Api/Contracts/PartDto.cs`), filled from `CutNotes.For(part)` and left out when null. A locked preview goes through the same code, so its note comes from the blurred cuts.
+- The OpenAPI document, the TypeScript client and the recorded responses under `web/src/testing/fixtures/` were regenerated; the only addition is `cutNote`.
+- `ToteWallCompatibilityTests` takes `cutNote` out before hashing, so the release baseline still proves the rest of every tote wall response is unchanged.
+
+**AC → test**
+
+| AC | Test |
+|---|---|
+| CR-39.AC1 | `CR39_AC1_AMiteredAndATaperedPartCarryTheirNotes` (PE-GC-59, and PE-GC-61's taper) |
+| CR-39.AC2 | `CR39_AC2_OnlyTheToteWallsAngledPartsCarryANote`; `CR38_AC8_EveryToteWallGoldenResponseMatchesTheRelease` |
+| CR-39.AC3 | `CR39_AC3_OpenApiDescribesTheCutNoteAsOptional`; the web build compiles the client |
