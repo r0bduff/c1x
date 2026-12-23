@@ -34,7 +34,7 @@ public class ToteWallCompatibilityTests
         var bytes = await response.Content.ReadAsByteArrayAsync();
 
         // CR-39 added cutNote; with it taken out, the response is byte for byte the release's (CR39_AC2).
-        var withoutNotes = Regex.Replace(Encoding.UTF8.GetString(bytes), """,\"cutNote\":\"(?:[^\"\\]|\\.)*\"""", "");
+        var withoutNotes = Regex.Replace(Encoding.UTF8.GetString(bytes), @",""cutNote"":""(?:[^""\\]|\\.)*""", "");
         Assert.Equal(baseline.RootElement.Str(id), Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(withoutNotes))));
         using var json = JsonDocument.Parse(bytes);
         Assert.All(json.RootElement.Items("parts"), part =>
