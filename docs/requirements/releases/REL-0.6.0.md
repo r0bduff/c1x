@@ -10,11 +10,11 @@
 
 ## Scope
 Fill in the guide, and put the first three paid plans on sale with working checkout: the power tool and battery wall, the file cabinet workbench and the cold frame (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 16 to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
-- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-27, CR-29, CR-30, CR-31, CR-32, CR-33, CR-36, CR-37, CR-38.
+- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-27, CR-29, CR-30, CR-31, CR-32, CR-33, CR-36, CR-37, CR-38, CR-39 (cut notes in the response; follow-up #411, 2026-12-22).
 - [EP-Paid-Plans](../EP-Paid-Plans/epic.md): ST-01 to ST-11.
 - [EP-Home-and-About](../EP-Home-and-About/epic.md): CR-09, CR-11.
 - [EP-Cut-Optimizer](../EP-Cut-Optimizer/epic.md): ST-02.
-- [EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md): ST-06, ST-07, ST-10, ST-11.
+- [EP-Builds-and-Guide](../EP-Builds-and-Guide/epic.md): ST-06, ST-07, ST-10, ST-11, CR-15 (cut notes in the cut list, after PE CR-39).
 - [EP-Model-Viewer](../EP-Model-Viewer/epic.md): CR-17, CR-18, CR-19, CR-20, CR-21.
 - [EP-Plan-Page](../EP-Plan-Page/epic.md): CR-15.
 - [EP-Power-Wall](../EP-Power-Wall/epic.md), [EP-File-Cabinet-Workbench](../EP-File-Cabinet-Workbench/epic.md) and EP-Cold-Frame: ST-01 and ST-02 each; the workbench also CR-03 and CR-04. Before each ST-01 is Ready, its golden cases are recomputed at 23/32 plywood (where it uses plywood) and its epic's gate is passed.
