@@ -37,7 +37,7 @@ This change is complete when sending a build puts a working one-use code in the 
    1. Check the form (ST-16). Already sent for this person and plan: 409 "You've already shown us this one. Your code is in your email."
    2. Make the code, or take the one saved by an earlier try. The request to Stripe carries an idempotency key made from the row, so a repeat returns the same code.
    3. Send Robert's email (ST-16 Req 8), with one more line: "Code sent: {code}".
-   4. Mark it sent, queue the thank-you, answer 202 "Thanks for showing us your build! Your code is on its way to {hidden email}."
+   4. Mark it sent, queue the thank-you, answer 202 "Your discount code is on its way to {hidden email}." (the page puts "Thanks for showing us." above it)
    
    If step 2 or 3 fails, the answer is 503 with CR-14's words, no thank-you goes, and trying again finishes the job with the same code.
 5. **The thank-you email**, in the look of the other emails, to the email in ST-16 Req 2. Subject "Your 50% off code from Cut Once". Heading "Thanks for showing us your build". Text: "Here's your code for 50% off your next purchase: {code}. Enter it at checkout. It works once, on any plan." Button "See the plans" to `/plans`. Then: "If we show your review, we'll say you got a discount for sending it." The code is large, in text that can be copied.

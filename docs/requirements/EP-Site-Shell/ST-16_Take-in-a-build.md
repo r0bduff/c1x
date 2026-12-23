@@ -32,10 +32,10 @@ This change is complete when a form for a plan in the sender's My plans arrives 
 ## Requirements
 1. **Who can send.** The plans this device has in My plans: a purchase that isn't refunded, or a saved build, by the same rules as `GET /api/v1/me`. The server checks this on every send; the page's list is only a help. A plan hidden on this site doesn't count.
 2. **The email used** is the one on the purchase, or on the saved build when there is no purchase. The form has no email field, and an email sent with the form is ignored.
-3. **`GET`** returns each plan once: its id, its name and the email with most of it hidden, e.g. `r•••@gmail.com`. No device key, or an unknown one, gets an empty list, never 401. The whole email is never returned, as in `GET /api/v1/me`.
-4. **Fields.** `photos` (1 to 3), `planId`, `rating` (1 to 5), `story` (1 to 5,000 characters), `displayName` (1 to 60), `buildLink`, `place` and `handle` (optional, up to 500, 100 and 100), `mine` and `mayShow` (both must be true), `turnstileToken`.
+3. **`GET`** returns each plan once: its id, its name, whether it was bought or is a free build, and the email with most of it hidden, e.g. `r•••@gmail.com`. No device key, or an unknown one, gets an empty list, never 401. The whole email is never returned, as in `GET /api/v1/me`.
+4. **Fields.** `photos` (1 to 3), `planId`, `rating` (1 to 5), `story` (1 to 5,000 characters), `displayName` (1 to 60), `buildLink`, `place` and `handle` (optional, up to 500, 100 and 100), `mine` and `mayShow` (both must be true: Robert approved the design with both required), `turnstileToken`.
 5. **Photos.** JPEG only (the page converts, ST-17), at most 3 MB each and 10 MB for the whole request. The server checks each file's first bytes, not its name or declared type. Files are attached as `build-1.jpg` to `build-3.jpg`; the visitor's file names are never used.
-6. **Build link.** Kept only when it is an address on this site (`SITE_URL`); anything else is left out of the email.
+6. **Build link.** The page sends it without showing it (ST-17 Req 6). Kept only when it is an address on this site (`SITE_URL`); anything else is left out of the email.
 7. **Spam check**, as ST-11 Req 2.
 8. **Email to Robert.** To `Support:To`, from `MAIL_FROM`, Reply-To the builder. Subject "Build photos: {plan name}". Plain text: plan, bought (with the order number) or free, rating, story, name to show, place, handle, email, build link, both consents in the words the page showed, and the site's version. No visitor text goes in the subject.
 9. **Answers.** Sent: 202 (ST-18 has the words). Plan not in My plans: 403 "We can't find that plan on this device. Get your plans back first, then try again." Not sent: 503 with CR-14's words. One attempt, at most 30 seconds because of the photos. Wrong input: 400 with one plain sentence that names what to fix.
@@ -51,7 +51,7 @@ This change is complete when a form for a plan in the sender's My plans arrives 
 1. **ST-16.AC1** Given a device with a bought plan, a valid form with three JPEGs sends one email to `Support:To` with Reply-To the purchase's email, Req 8's text and three attachments whose bytes match.
 2. **ST-16.AC2** Given a device with only a saved tote wall build, then the tote wall is accepted with the saved build's email, and a paid plan is 403.
 3. **ST-16.AC3** Given no device key, an unknown one, or a refunded purchase, then `GET` is empty for that plan, `POST` is 403, and nothing is sent.
-4. **ST-16.AC4** Given `GET` from a device with a purchase and two saved builds of the same plan, then the plan is listed once, and no response holds the whole email.
+4. **ST-16.AC4** Given `GET` from a device with a purchase and two saved builds of the same plan, then the plan is listed once, as bought, and no response holds the whole email.
 5. **ST-16.AC5** Given no photo, four photos, a photo over 3 MB, or a PNG or text file named `.jpg`, then 400 (413 when the request is over 10 MB) and nothing is sent.
 6. **ST-16.AC6** Given either consent missing, a rating of 0 or 6, an empty story, or a failed spam check, then 400 and nothing is sent.
 7. **ST-16.AC7** Given an extra `email` field with another address, then it is ignored.
