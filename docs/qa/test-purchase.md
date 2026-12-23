@@ -1,6 +1,6 @@
 # QA: the test purchase
 
-For the QA agent, or anyone standing in for it (EP-Paid-Plans/ST-06). Run it for a release that touches checkout, links, saved builds, the support form or email. UAT only, Stripe **test mode** only. The rules in [`.claude/agents/qa.md`](../../.claude/agents/qa.md) apply.
+For the QA agent, or anyone standing in for it (EP-Paid-Plans/ST-06). Run it for a release that touches checkout, links, saved builds, the support form or email. UAT only, Stripe **test mode** only. The rules in [`.claude/agents/qa.md`](../../.claude/agents/qa.md) apply, with one addition to its rule 1: you also write the release record's **Test purchase** section.
 
 Drive a browser with Playwright from `web/node_modules`, adding the Access headers to UAT requests only (as `.claude/scripts/smoke.mjs` does), never to Stripe. Read email from the Mailpit inbox, `https://c1x-uat-mail.duffhome.net` (same Access headers; `GET /api/v1/search?query=to:<address>`, then `GET /api/v1/message/<id>`). Use made-up `@example.com` addresses. Never print or record a link token, device key or checkout session id.
 

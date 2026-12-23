@@ -122,7 +122,7 @@ The review step checks every rule here on any change that touches checkout, the 
 1. **The price comes only from the catalog.** Nothing the browser sends sets or changes it.
 2. **Webhook signatures are verified** before the body is acted on.
 3. **Purchases are keyed by the Stripe session id**, so a repeated event or claim records nothing twice.
-4. **Nothing private leaks:** no card data, device key, link token, secret or email address in logs, addresses or error messages. The one link token in an address is the emailed link `/unlock/{token}`, which the page takes out of the address bar at once (PA-D14, PA-D15).
+4. **Nothing private leaks:** no card data, device key, link token, checkout session id, secret or email address in logs, addresses, traffic stats or error messages. Two addresses hold one by design: the emailed link `/unlock/{token}`, which the page takes out of the address bar at once (PA-D14, PA-D15), and Stripe's return address, which holds the session id until the purchase is claimed (ST-02). The stats tag must never send either.
 5. **Keys and tokens are stored hashed.**
 6. **Secrets come only from the environment.**
 7. **Every paid endpoint goes through the one lock** (PA-D1).
