@@ -49,4 +49,10 @@ This change is complete when a plan exists in the catalog only if it has a gener
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `PlanCatalog` takes only generators (constructor: `plans, showUnreleased, released`). The announced list, its checks, the `PlanIdentity` service registration and their comments are gone. No plan was registered as announced.
+
+**Tests.** AC1 `CR41_AC1_BothSettingsListTheSamePlansAsBefore`; AC2 `CR41_AC2_AComingPlanIs404OnTheLiveSettingsAndListedUnreleasedOnUat`. AC3 (manual): a search of `src/` for "announced" finds nothing. AC4: the existing API client check passes and `openapi.json` is unchanged. AC5 (manual): each Req 4 line compared with `BUILD-ORDER.md` and the release records.
+
+`ComingSoon`, `ApiFactory.Announced`, CR-20 AC2 and AC5 and the announced-only CR-17 and CR-24 tests are removed. The summary, price and time startup checks were proven through announced plans, so they now use a registered plan. `AnnouncedPlanTests` is renamed `PlanListTests` and `AnnouncedPlansApiTests` is `ListedPlansApiTests`.
+
+**Choices.** Saved builds shipped in 0.6.0, so `CLAUDE.md` now says only "build records" are after 1.0.
