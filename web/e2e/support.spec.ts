@@ -123,6 +123,9 @@ test('ST05_AC2 a refund shows the plan select, listing only released paid plans,
   expect(posts).toMatchObject([{ topic: 'refund', planId: 'cold-frame' }]);
 });
 
+test.describe('when the send fails', () => {
+test.use({ expectedError: 'status of 503' });
+
 test('CR14_AC5 a failed send keeps every field, shows the server words, and a second try sends', async ({ page }) => {
   const posts = await form(page);
   const words = "That didn't send. Your message is still here. Try again in a minute.";
@@ -154,4 +157,5 @@ test('CR14_AC5 a failed send keeps every field, shows the server words, and a se
   await expect(page.getByRole('status')).toHaveText('Sent. The reply comes from support@cutonce.build, usually within a couple of days.');
   expect(failed).toMatchObject({ turnstileToken: 'test-token' });
   expect(posts).toMatchObject([{ message: 'It did not open.', turnstileToken: 'fresh-token' }]);
+});
 });
