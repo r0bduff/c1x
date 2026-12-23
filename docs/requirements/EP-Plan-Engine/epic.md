@@ -82,6 +82,7 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-42](CR-42_Released-plans-never-change.md) | A check that a released plan never changes (→ ST-05, CR-38), for release 0.7.0 | Back end | Tracked on the board |
 | [CR-43](CR-43_One-overlap-check.md) | One check that no two cut parts overlap, for every plan (→ ST-03), for release 0.7.0 | Back end | Tracked on the board |
 | [CR-44](CR-44_One-way-to-number-steps.md) | One shared way to number steps and total hardware (→ ST-05, CR-21), for release 0.7.0 | Back end | Tracked on the board |
+| [CR-45](CR-45_Paid-plans-stay-hidden-until-released.md) | A paid plan stays hidden on the live site until it is switched on (→ CR-20, EP-Paid-Plans ST-01), for release 0.6.0 | Back end | Ready (Robert, 2026-12-23) |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

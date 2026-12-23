@@ -9,8 +9,8 @@
 | Released | – (date, commit) |
 
 ## Scope
-Fill in the guide, and put the first three paid plans on sale with working checkout: the power tool and battery wall, the file cabinet workbench and the cold frame (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 16 to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
-- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-27, CR-29, CR-30, CR-31, CR-32, CR-33, CR-36, CR-37, CR-38, CR-39 (cut notes in the response; follow-up #411, 2026-12-22), CR-40 (step layouts).
+Fill in the guide, and build the first three paid plans with working checkout, hidden on the live site until Robert switches each one on (PA-D29): the power tool and battery wall, the file cabinet workbench and the cold frame (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 16 to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
+- [EP-Plan-Engine](../EP-Plan-Engine/epic.md): CR-27, CR-29, CR-30, CR-31, CR-32, CR-33, CR-36, CR-37, CR-38, CR-39 (cut notes in the response; follow-up #411, 2026-12-22), CR-40 (step layouts), CR-45 (paid plans hidden until switched on, 2026-12-23).
 - [EP-Paid-Plans](../EP-Paid-Plans/epic.md): ST-01 to ST-11.
 - [EP-Home-and-About](../EP-Home-and-About/epic.md): CR-09, CR-11.
 - [EP-Cut-Optimizer](../EP-Cut-Optimizer/epic.md): ST-02.
@@ -27,6 +27,7 @@ Fill in the guide, and put the first three paid plans on sale with working check
 - 2026-12-22, Robert ("Yes rewrite CR-38"): tools become a shared library of fixed models (PE-D36). EP-Plan-Engine CR-38 now builds the library with the miter saw and shop vac and the API that serves them; EP-Model-Viewer CR-19 draws library tools; EP-File-Cabinet-Workbench CR-03 places them and shrinks to size S. The power wall's tools join the library in that plan's own change.
 - 2026-12-22, Robert ("it should be able to show pieces laid flat"): the power wall's cutting steps show the pieces laid flat (follow-up #485): EP-Plan-Engine CR-40, then EP-Builds-and-Guide CR-16, then EP-Power-Wall CR-01. Nothing leaves 0.6.
 - 2026-12-22, Robert ("Two strips is fine"): the cold frame gets a foam strip under each lid edge, and its plan page says how much soil it holds (follow-up #479, EP-Cold-Frame CR-01). Nothing leaves 0.6.
+- 2026-12-23, Robert ("we need a feature flag coded into the 0.6 release"): the three paid plans ship hidden on the live site, and 0.6.0 goes live with only the free tote wall (EP-Plan-Engine CR-45, PA-D29). They stay on UAT. The live Stripe keys, the live webhook and the live check purchase move to the day the first paid plan is released. This needs a new UAT build after rc.62.
 
 ## Build order
 1. Start any time, nothing blocks them: EP-Plan-Engine CR-27, EP-Builds-and-Guide ST-06, EP-Plan-Page CR-15.
@@ -41,7 +42,8 @@ Scope may change by agreement before the branch goes to `In UAT`; record changes
 
 ## Homelab and account steps
 - Homelab agent: Mailpit on the UAT stack (web inbox behind Cloudflare Access) and a Cloudflare Access bypass for `POST /api/v1/stripe/webhook` on UAT (EP-Paid-Plans ST-02, ST-04).
-- Robert: Stripe (Managed Payments, test and live keys, two webhook endpoints), Resend (free account, DNS records for `cutonce.build`), Cloudflare Turnstile (one widget, both hostnames). See the [epic](../EP-Paid-Plans/epic.md).
+- Homelab agent: add `Plans__Released` to the live compose file with the other new lines, and leave `PLANS_RELEASED` out of the live `.env` (EP-Plan-Engine CR-45).
+- Robert: Stripe (Managed Payments, test and live keys, two webhook endpoints; the live key and webhook can wait until the first paid plan is released), Resend (free account, DNS records for `cutonce.build`), Cloudflare Turnstile (one widget, both hostnames). See the [epic](../EP-Paid-Plans/epic.md).
 
 ## UAT builds
 | Build | Commit | Deployed | Tested by | Result | Notes |
@@ -61,7 +63,7 @@ EP-Paid-Plans ST-06, on UAT `0.6.0-rc.59` (`cb5438f`), Stripe test mode, 2026-12
 | 7. Support question reaches Mailpit | Pass (sent by Robert, checked in Mailpit, Reply-To set) |
 | 8. Refund in the Stripe test dashboard; the plan locks again | Pass (refunded by Robert): both browsers that had it are locked with the Buy button back, and the emailed link refuses the buyer's email |
 
-Live check (Robert, after 0.6.0 merges to `main`): not done.
+Live check (Robert, on the day the first paid plan is released, PA-D29): not done.
 
 ## Defects found
 | Defect | Severity | Found in build | Status |
