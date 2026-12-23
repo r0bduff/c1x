@@ -52,4 +52,9 @@ This change is complete when "Sent." always means the email service accepted the
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- `POST /api/v1/support` now makes one send before it answers (`EmailSender.TrySendAsync`): 202 when the SMTP server takes the message; 503 with Req 1's words when it refuses, hasn't answered after 10 seconds, or `SMTP_HOST` is unset. The send takes no request token, so leaving the page doesn't cancel it. The queue and its retries now serve only the other emails.
+- The failure log line holds the exception's type only (or "SMTP_HOST is unset"), never an address or message text. The log level is error.
+- The page needed no code change: it already shows a problem's `detail`, keeps the fields, resets the spam check and disables Send while sending. AC5 adds the browser test; `web/e2e/fixtures.ts` gained an `expectedError` option so a test can make the server fail on purpose.
+- The OpenAPI document and TypeScript types were regenerated for the 503.
+- Tests: AC1 `CR14_AC1_…`; AC2 and AC6 `CR14_AC2_AC6_…`; AC3 `CR14_AC3_…`; AC4 `CR14_AC4_…` in `SupportTests` (the form) and in `SavedBuildTests` (saving a build as normal; needs Docker, so it runs in CI, not on the build machine); AC5 `CR14_AC5 …` in `web/e2e/support.spec.ts`, phone and desktop. Req 6 is checked by the ST-11.AC4 rate-limit test, whose first five tries now fail.
+- "Verified when" 1 (Mailpit on UAT) is checked after the deploy.
