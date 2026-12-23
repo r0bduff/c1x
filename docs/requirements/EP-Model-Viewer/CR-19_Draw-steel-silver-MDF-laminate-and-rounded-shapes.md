@@ -34,7 +34,7 @@ This change is complete when the recorded test plan's saw and vac draw from thei
    - `box`; `cylinder` along its `axis`, diameter the other two sizes, 24 segments; `rounded`: three.js `RoundedBoxGeometry` from `three/addons`, 3 segments, the piece's radius;
    - `profile`: a three.js `Shape` from its points in its `plane`, with its holes, extruded across the piece's box on the third axis, no bevel;
    - each in a standard material of the piece's `color`, `metalness` (default 0), `roughness` (default 0.6) and `opacity` (default 1, see-through below 1). Materials are shared per colour and finish.
-   - The tool's outline is its footprint box's twelve edges in the graphite edge colour at half strength, not every facet, so a detailed tool doesn't turn into a wireframe.
+   - Once the model is in, no outline is drawn around a tool (DF-009; it replaces the footprint outline first asked for here). The footprint box shows only until the file arrives.
 4. **A tool is one part.** Tap and hover highlight the whole tool; "new this step" in Watch it build and the step player draws the whole tool in the orange it uses for new parts, and later steps in its own colours; the exploded view moves it as one; when the size changes it slides to its new place (tools never resize).
 5. **Looks for built parts.** New rows in the colour table in `part-shapes.ts`, each with its source in a comment, as the existing rows have:
    | Look | Colour | Finish |
@@ -69,7 +69,7 @@ This change is complete when the recorded test plan's saw and vac draw from thei
 ## Implementation notes
 **What was built** (all in `web/`)
 - `viewer/tool-store.ts` (new): fetches a tool file once per visit (in-flight requests shared). A failed request isn't kept, so a later build asks again.
-- `viewer/tool-shapes.ts` (new): draws a tool from its file (box, cylinder, rounded, profile), turned to its facing. The holder always holds the footprint outline; inside it is the model, or the footprint box until the file arrives.
+- `viewer/tool-shapes.ts` (new): draws a tool from its file (box, cylinder, rounded, profile), turned to its facing. The holder holds the model, or the footprint box until the file arrives (DF-009 removed the footprint outline).
 - `viewer/model-stage.ts` swaps the box for the model when the file arrives, keeping a step or hover highlight. `viewer/part-shapes.ts` has the new looks and lets a reference part wear `metal`.
 - `drawing/drawing-layout.ts`: `mdf` and `laminate` get the `sheet` paint. A tool was already drawn as its footprint box in the `reference` paint.
 

@@ -49,6 +49,7 @@ Robert can change any row in [decisions.md](decisions.md) or any `proposed` case
 | [ST-01](ST-01_Inputs-generator-and-golden-cases.md) | Cold frame inputs, generator and golden cases | Back end | L | Backlog (after Gate FR-G1 and the 0.6 engine CRs) |
 | [ST-02](ST-02_Build-steps.md) | Cold frame build steps and plan content | Back end | M | Backlog (after ST-01) |
 | [CR-01](CR-01_Foam-under-each-lid-and-holds-soil.md) | A foam strip under each lid edge, and "Holds" says soil (#479) | Back end | S | Tracked on the board |
+| [CR-02](CR-02_Common-sizes-and-one-depth.md) | Common sizes, and one depth, for release 0.7.0 | Back end | S | Tracked on the board |
 
 ## Release
 Ships in **0.6.0** (Robert, 2026-12-16, in place of the fold-down bench) with the engine's turn about any axis, angled cuts and Clear look. It goes on sale on the live site with 0.6.0, with the power tool wall and the workbench (EP-Paid-Plans PA-D12, Robert 2026-12-18); EP-Paid-Plans ST-01's lock serves it to buyers only. It sells at half price until Robert's own build or 5 customer builds.
