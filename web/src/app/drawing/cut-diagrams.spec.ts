@@ -36,6 +36,11 @@ it("CR14_AC1 cut across: the first cuts run across the 48\" width and every part
   const written = drawing.labels.map((l) => l.text);
   for (const p of strips.flatMap((s) => s.parts)) expect(written).toContain(`${p.letter} · ${inchText(p.length)} × ${inchText(p.width)}`);
   expect(drawing.labels.find((l) => l.text.startsWith('C · '))!.turn).toBe(true); // a tall part, written along its strip
+  // The offcuts too small to write in don't fit on the dimension line: they wrap under it, inside the drawing.
+  expect(drawing.dim.text).toBe('8 ft × 4 ft');
+  const under = drawing.labels.filter((l) => l.y > drawing.dim.y);
+  expect(under.length).toBeGreaterThan(1);
+  for (const l of under) expect(l.text.length * l.size * 0.62).toBeLessThanOrEqual(600);
 });
 
 it('CR14_AC2 cut along: parts run along the length and no label is turned', () => {

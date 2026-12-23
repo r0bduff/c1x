@@ -89,14 +89,24 @@ function finish(
   unlabelled: string[],
 ): Drawing {
   const under = TOP + high;
-  const offcuts = unlabelled.length ? ` · offcut ${unlabelled.join(', ')}` : '';
+  const one = unlabelled.length ? `${size} · offcut ${unlabelled.join(', ')}` : size;
+  // Too many offcuts for the dimension line: they go on lines of their own under it, so none runs off the drawing.
+  const lines: string[] = [];
+  if (!fits(one, 13, WIDE)) {
+    for (const offcut of unlabelled) {
+      const longer = `${lines.at(-1)}, ${offcut}`;
+      if (lines.length && fits(longer, 13, WIDE)) lines[lines.length - 1] = longer;
+      else lines.push(`offcut ${offcut}`);
+    }
+  }
   return {
     ...d,
     head,
     aria: `Cutting diagram: ${head}. Cuts: ${cutWords.join(', ')}.`,
     stock: { x: X, y: TOP, w: WIDE, h: high },
-    dim: { x: X + WIDE / 2, y: under + 36, text: size + offcuts, size: 13 },
-    height: under + 44,
+    labels: [...d.labels, ...lines.map((text, i) => ({ x: X + WIDE / 2, y: under + 56 + i * 18, text, size: 13 }))],
+    dim: { x: X + WIDE / 2, y: under + 36, text: lines.length ? size : one, size: 13 },
+    height: under + 44 + lines.length * 18,
   };
 }
 
