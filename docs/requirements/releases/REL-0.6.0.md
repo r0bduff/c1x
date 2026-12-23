@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Version | 0.6.0 |
-| Status | Approved |
+| Status | Released |
 | Branch | `release/0.6.0` |
 | Previous release | 0.5.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.5.0`) |
-| Released | – (date, commit) |
+| Released | 2026-12-23, `9faca72` |
 
 ## Scope
 Fill in the guide, and build the first three paid plans with working checkout, hidden on the live site until Robert switches each one on (PA-D29): the power tool and battery wall, the file cabinet workbench and the cold frame (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) rows 16 to 17, release map in [MAP-to-1.0](MAP-to-1.0.md)).
