@@ -255,24 +255,38 @@ test('CR16_AC1 CR16_AC3 a step with a layout shows only its parts, all inside th
 test('CR16_AC2 leaving a layout step, either way, draws the build as if the layout had never been shown', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const canvas = page.locator('app-parts-viewer canvas');
-  const picture = async () => {
-    await page.evaluate(() => scrollTo(0, 0));
-    return settled(canvas);
+  // Where each build part is drawn. Places, not pictures: a software renderer doesn't repeat a picture byte for byte.
+  const drawn = async () => {
+    await settled(canvas);
+    const places: Record<string, number[]> = {};
+    for (const { id } of build.parts) {
+      const at = await locate(page, id);
+      if (at) places[id] = at.split(',').map(Number);
+    }
+    return places;
+  };
+  const expectSame = async (was: Record<string, number[]>) => {
+    const now = await drawn();
+    expect(Object.keys(now)).toEqual(Object.keys(was));
+    for (const [id, [x, y]] of Object.entries(was)) {
+      expect(Math.max(Math.abs(now[id][0] - x), Math.abs(now[id][1] - y)), id).toBeLessThanOrEqual(1);
+    }
+    for (const part of layout) expect(await locate(page, `layout:${part.id}`), part.id).toBe('');
   };
   // Without a layout: steps 1 and 3 as they are normally drawn.
   await open(page);
-  const first = await picture();
+  const first = await drawn();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  const third = await picture();
+  const third = await drawn();
+  expect(Object.keys(first).length).toBeGreaterThan(0);
   await page.evaluate(() => localStorage.clear());
 
   await openWithLayout(page);
+  await page.keyboard.press('ArrowRight'); // the layout step
   await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
-  expect((await picture()).equals(third)).toBe(true);
+  await expectSame(third);
+  await page.keyboard.press('ArrowLeft'); // back onto it
   await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
-  expect((await picture()).equals(first)).toBe(true);
-  for (const part of layout) expect(await locate(page, `layout:${part.id}`), part.id).toBe('');
+  await expectSame(first);
 });

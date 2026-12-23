@@ -42,5 +42,5 @@ To draw a step's own layout when it has one, so a builder sees the plywood flat 
 
 **Tests.**
 - CR-16.AC1: `steps.spec.ts` (unit) `CR16_AC1`; `e2e/steps.spec.ts` `CR16_AC1 CR16_AC3` (phone at 390 px and desktop).
-- CR-16.AC2: unit `CR16_AC2` (Next, Back, phase jump); e2e `CR16_AC2` (steps 1 and 3 look the same with and without a layout step between).
+- CR-16.AC2: unit `CR16_AC2` (Next, Back, phase jump); e2e `CR16_AC2` (steps 1 and 3 draw the same parts in the same places, within 1 px, with and without a layout step between).
 - CR-16.AC3: e2e `CR16_AC1 CR16_AC3` (every layout part, including a block at each far corner, lands inside the canvas); screenshots `web/test-results/shots/*-steps-layout.png`.
