@@ -51,7 +51,7 @@ This change is complete when a form for a plan in the sender's My plans arrives 
 1. **ST-16.AC1** Given a device with a bought plan, a valid form with three JPEGs sends one email to `Support:To` with Reply-To the purchase's email, Req 8's text and three attachments whose bytes match.
 2. **ST-16.AC2** Given a device with only a saved tote wall build, then the tote wall is accepted with the saved build's email, and a paid plan is 403.
 3. **ST-16.AC3** Given no device key, an unknown one, or a refunded purchase, then `GET` is empty for that plan, `POST` is 403, and nothing is sent.
-4. **ST-16.AC4** Given `GET` from a device with a purchase and two saved builds of the same plan, then the plan is listed once, as bought, and no response holds the whole email.
+4. **ST-16.AC4** Given `GET` from a device with a purchase and a saved build of the same plan, then the plan is listed once, as bought, and no response holds the whole email.
 5. **ST-16.AC5** Given no photo, four photos, a photo over 3 MB, or a PNG or text file named `.jpg`, then 400 (413 when the request is over 10 MB) and nothing is sent.
 6. **ST-16.AC6** Given either consent missing, a rating of 0 or 6, an empty story, or a failed spam check, then 400 and nothing is sent.
 7. **ST-16.AC7** Given an extra `email` field with another address, then it is ignored.

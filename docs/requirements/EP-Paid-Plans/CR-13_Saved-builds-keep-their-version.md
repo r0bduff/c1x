@@ -7,7 +7,7 @@
 | Agent | Front end |
 | Size | M |
 | Release | 0.7.0 |
-| Depends on | none |
+| Depends on | [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan) |
 | Design refs | Readiness review for 0.7.0 (Robert's go-ahead, 2026-12-23); PA-D20; design doc §5.7; foundational decision 2 |
 
 ## Intent
@@ -34,7 +34,7 @@ This change is complete when a build saved on version 1 still shows version 1's 
 2. **My plans** adds `version` to a saved build's link only when it isn't the newest version, and shows that build's size from its own version.
 3. **Stay on it.** Moving between the guide and the step player keeps `version`. Both the plan's description and its result come from that version, so defaults left out of the address mean what they meant when the build was saved.
 4. **Ticks** are matched and saved under that version, on the device and on the server.
-5. **Edit plan** goes to the plan page at the same sizes, without `version`: a changed design is a new build on the newest version.
+5. **Edit plan** goes to the plan page at the same sizes, without `version`: changing the size moves the build to the newest version (DF-010 Req 2).
 6. **A version that doesn't exist** shows the page-not-found page, never another version's numbers.
 7. **API.** `GET /api/v1/plans/{id}` takes an optional `version` and answers 404 for one that isn't served. The lock and `owned` work as for the newest. The OpenAPI document and client follow.
 8. **Reserved word.** The catalog refuses to start if a plan has an input called `version`.

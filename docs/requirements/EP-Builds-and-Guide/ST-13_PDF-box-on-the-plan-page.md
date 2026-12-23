@@ -21,7 +21,7 @@ To turn the plan page's PDF box from a UAT-only draft into the working box, so a
 The box's layout and words from the board (CR-13), the device key in local storage (`c1x-device`, PA-D17) and how every API call sends it, the owned state of a paid plan page (EP-Paid-Plans ST-03), the rest of the plan tail.
 
 ## Definition of done
-This change is complete when, in production, the tote wall's PDF box downloads the PDF once an email has been given for that size and emails it on request, an owned paid plan's box downloads and emails with no email typed, an unbought paid plan shows no box, and the Legal and Privacy pages name the PDF.
+This change is complete when, in production, the tote wall's PDF box downloads the PDF once an email has been given for that plan, at any size, and emails it on request, an owned paid plan's box downloads and emails with no email typed, an unbought paid plan shows no box, and the Legal and Privacy pages name the PDF.
 
 ## Verified when
 1. On UAT, on the tote wall at its default size, typing an email and pressing "Email it" shows the board's "On its way to …" line; the email is in Mailpit; "Download the PDF" then downloads straight away.
@@ -33,9 +33,9 @@ This change is complete when, in production, the tote wall's PDF box downloads t
 1. **Free plan.** The box as the board draws it, with its email field.
    - **Download the PDF** calls ST-08. On 200 the file downloads and the box shows "Your PDF is downloading: this size, the shopping list, the cut list and the build steps." On 403 `PDF_NEEDS_EMAIL`:
      - **The email field is empty:** it shows "Enter your email to get the PDF." and focuses the field. ST-12 isn't called.
-     - **The field has an email:** it calls ST-12 (which saves this size to that email), stores any `deviceKey` it answers, then calls ST-08 again, once. If that second call also answers 403 (this size was already saved with that email on another device, PA-D18), it shows "We've emailed it to you. Check your inbox." and doesn't ask for the email again.
-   - **Email it** calls ST-12 with the field's email, stores any `deviceKey`, and shows "On its way to {email}: the PDF and the link to this build." An invalid email shows the board's "Enter an email address like name@example.com."
-   - A changed size needs the email again for its first download, because each size is its own saved build (ST-08 Req 1).
+     - **The field has an email:** it calls ST-12 (which saves the build to that email), stores any `deviceKey` it answers, then calls ST-08 again, once. If that second call also answers 403 (this plan was already saved with that email on another device, PA-D18), it shows "We've emailed it to you. Check your inbox." and doesn't ask for the email again.
+   - **Email it** calls ST-12 with the field's email, stores any `deviceKey`, and shows "On its way to {email}: the PDF and a link to your build." An invalid email shows the board's "Enter an email address like name@example.com."
+   - After that, any size downloads with no email asked, as often as they like (PA-D30).
 2. **Paid plan, owned.** The box without the email field: "Download the PDF" calls ST-08; the email button reads "Email it to me" and calls ST-12 with no email, then shows "On its way to the email you bought with: the PDF and the link to this build."
 3. **Paid plan, not owned.** No box: the PDF is withheld from the preview (PA-D4), and the buy panel already lists what buying unlocks (EP-Plan-Page CR-14).
 4. **Legal and privacy.** Legal's Paid plans section says buying unlocks "every build step in full and the PDF for your own builds", and its Email section and the Privacy section say that asking for a PDF emails it and keeps your email, as the boards have them. EP-Paid-Plans ST-05 leaves these lines out until this story.

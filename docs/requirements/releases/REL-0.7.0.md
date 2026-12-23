@@ -20,11 +20,13 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 - 2026-12-23, the coordinator, under Robert's go-ahead to push things along: on a second device that may not open the saved build, the PDF is emailed and the page says to check the inbox (ST-12, ST-13); follow-up #437 joins 0.7.0 as EP-Paid-Plans CR-12.
 
 ## Build order
+First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan): the PDF's email gate, EP-Paid-Plans CR-12 and CR-13 rely on it.
+
 1. ST-08, the PDF endpoint and builder.
 2. ST-09 and ST-12, in either order.
 3. ST-13, the plan page's box, last, since it needs both endpoints.
 
-EP-Paid-Plans CR-12 can be built at any point.
+EP-Paid-Plans CR-12 can be built at any point after DF-010.
 
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
@@ -54,6 +56,7 @@ On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought pow
 ## Defects found
 | Defect | Severity | Found in build | Status |
 |---|---|---|---|
+| [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) | Major | 0.6.0 on UAT | Open |
 
 ## Sign-off
 Robert approves build `0.7.0-rc.<n>` on <date>.
