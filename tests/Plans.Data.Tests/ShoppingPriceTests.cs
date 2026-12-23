@@ -21,7 +21,9 @@ public class ShoppingPriceTests
     public void CR25_AC6_EveryRegisteredPlansBuildsHaveAPriceAndLinksForEveryLine()
     {
         using var services = new ServiceCollection()
-            .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
+            // Every plan, paid ones too, released or not (CR-45).
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder()
+                .AddInMemoryCollection([new("Plans:ShowUnreleased", "true")]).Build())
             .AddPlans().BuildServiceProvider();
         var engine = new PlanEngine(services.GetRequiredService<IPlanCatalog>(), TestRows.Seeded());
 

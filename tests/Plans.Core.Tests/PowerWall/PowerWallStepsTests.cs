@@ -24,7 +24,7 @@ public class PowerWallStepsTests
     private static JsonElement Expected(string id) => Case(id).GetProperty("expected");
 
     private static ConfigureResult Configure(Dictionary<string, string> raw) =>
-        new PlanEngine(new PlanCatalog([new PowerWallV1()]), PowerWallTests.ReferenceData())
+        new PlanEngine(new PlanCatalog([new PowerWallV1()], released: [PowerWallV1.Id]), PowerWallTests.ReferenceData())
             .Configure(PowerWallV1.Id, version: null, new RawInputs { Values = raw }, owned: true);
 
     private static ConfigureResult Configured(string id) => Configure(

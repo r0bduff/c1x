@@ -17,7 +17,7 @@ public static class ViewCheck
     public static IReadOnlyList<string> Problems(IEnumerable<IPlanGenerator> plans, IReferenceDataProvider referenceData)
     {
         var registered = plans.ToList();
-        var engine = new PlanEngine(new PlanCatalog(registered), referenceData);
+        var engine = new PlanEngine(new PlanCatalog(registered, showUnreleased: true), referenceData);
         var problems = new List<string>();
 
         // Every version, not just the latest: old versions stay registered.

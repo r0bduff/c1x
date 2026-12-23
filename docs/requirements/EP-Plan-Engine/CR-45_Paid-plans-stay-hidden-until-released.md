@@ -61,4 +61,19 @@ Tests that relied on a live paid plan being served by default set `Plans:Release
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (back end, `release/0.6.0`):
+- `PlanCatalog`'s one served check: `ShowUnreleased`, or live and free, or live, paid and switched on (Req 1-3). Every endpoint, checkout included, already resolves through it, so no controller changed.
+- `PlansServiceCollectionExtensions` reads `Plans:Released` (commas, spaces trimmed, exact ids), warns once for each id that isn't a live paid plan (Req 5) and logs `Paid plans served: ... Hidden: ...` (Req 6).
+- `appsettings.Development.json` turns `Plans:ShowUnreleased` on (Req 9). `deploy/docker-compose.yml`, `deploy/.env.example` and `docs/deployment.md` carry the setting (Req 8). The UAT compose file is unchanged.
+
+**Decisions the story left open**
+- `released` on the list and detail still means "live" (`PlanIdentity.IsReleased`), so UAT's responses are unchanged.
+- The start-up log with `ShowUnreleased` on lists every paid plan as served, because it is.
+- `ApiFactory` switches every paid plan on unless a test says otherwise; the CR-45 tests start from the live site's empty setting.
+
+**Not done:** "Verified when" 1-3 need the release image and UAT. The database tests were skipped locally (no Postgres); CI runs them. The homelab's live compose file needs the new `Plans__Released` line.
+
+| AC | Proven by |
+|---|---|
+| CR-45.AC1-AC6, AC8 | `ReleasedPlansApiTests.CR45_AC<n>_*` |
+| CR-45.AC7 | `ReleasedPlansApiTests.CR45_AC7_*` (reads the compose file; `docker compose` not run) |

@@ -28,13 +28,38 @@ public static class PlansServiceCollectionExtensions
         services.AddSingleton<IPlanGenerator, PowerWallV1>();
         services.AddSingleton<IPlanGenerator, ColdFrameV1>();
 
-        services.AddSingleton<IPlanCatalog>(sp => new PlanCatalog(
-            sp.GetServices<IPlanGenerator>(), sp.GetServices<PlanIdentity>(),
-            // CR-20 Req 4: UAT sets Plans__ShowUnreleased; the live stack never does.
-            showUnreleased: sp.GetRequiredService<IConfiguration>().GetValue<bool>("Plans:ShowUnreleased")));
+        services.AddLogging(); // the catalog logs what it serves (CR-45)
+        services.AddSingleton<IPlanCatalog>(BuildCatalog);
         services.AddSingleton<PlanEngine>();
         // CR-25 Req 5: each store's affiliate tag, from Stores__HomeDepot__Tag and Stores__Lowes__Tag.
         services.AddOptions<StoresOptions>().BindConfiguration("Stores");
         return services;
+    }
+
+    // A singleton that Program.cs resolves at start-up, so these lines are logged once per start.
+    private static PlanCatalog BuildCatalog(IServiceProvider services)
+    {
+        var configuration = services.GetRequiredService<IConfiguration>();
+        var released = (configuration["Plans:Released"] ?? "")
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Distinct(StringComparer.Ordinal).ToList();
+        var plans = services.GetServices<IPlanGenerator>().ToList();
+        var catalog = new PlanCatalog(plans, services.GetServices<PlanIdentity>(),
+            // CR-20 Req 4: UAT sets Plans__ShowUnreleased; the live stack never does.
+            showUnreleased: configuration.GetValue<bool>("Plans:ShowUnreleased"), released: released);
+
+        var logger = services.GetRequiredService<ILogger<PlanCatalog>>();
+        var paid = plans.Select(plan => plan.Identity).Where(plan => plan.Access == PlanAccess.Paid).ToList();
+
+        // CR-45 Req 5: ignored, never fatal. A Coming plan stays hidden, so naming it does nothing.
+        foreach (var id in released.Where(id => !paid.Any(plan => plan.Id == id && plan.IsReleased)))
+            logger.LogWarning("Plans:Released names \"{PlanId}\", which isn't a live paid plan. It is ignored.", id);
+
+        var byServed = paid.Select(plan => plan.Id).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
+            .ToLookup(id => catalog.Get(id) is not null);
+        logger.LogInformation("Paid plans served: {Served}. Hidden: {Hidden}.", Names(byServed[true]), Names(byServed[false]));
+        return catalog;
+
+        static string Names(IEnumerable<string> ids) => string.Join(", ", ids) is { Length: > 0 } names ? names : "none";
     }
 }

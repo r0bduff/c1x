@@ -20,14 +20,19 @@ public sealed class PlanCatalog : IPlanCatalog
     // CR-20 Req 4: UAT only. When false, a plan that isn't released isn't there at all.
     private readonly bool _showUnreleased;
 
+    // CR-45: the paid plans switched on by id (Plans:Released).
+    private readonly HashSet<string> _released;
+
     /// <exception cref="InvalidOperationException">
     /// A plan is broken: an id that isn't kebab-case, a version below 1, an <c>id@version</c>
     /// registered twice, a schema that fails its self-check (ST-04), a catalog ref to a catalog
     /// the engine can't serve (<see cref="ReferenceCatalogs"/>), bad showcase presets (CR-10) or bad views (CR-15).
     /// </exception>
-    public PlanCatalog(IEnumerable<IPlanGenerator> plans, IEnumerable<PlanIdentity>? announced = null, bool showUnreleased = false)
+    public PlanCatalog(IEnumerable<IPlanGenerator> plans, IEnumerable<PlanIdentity>? announced = null, bool showUnreleased = false,
+        IEnumerable<string>? released = null)
     {
         _showUnreleased = showUnreleased;
+        _released = new HashSet<string>(released ?? [], StringComparer.Ordinal);
         ArgumentNullException.ThrowIfNull(plans);
         var registered = plans.ToList();
         var teasers = (announced ?? []).ToList();
@@ -87,7 +92,9 @@ public sealed class PlanCatalog : IPlanCatalog
     }
 
     // CR-20 Req 5: the one place the released check lives, so no endpoint can forget it.
-    private bool Served(IPlanGenerator plan) => _showUnreleased || plan.Identity.IsReleased;
+    // CR-45 Req 1: a live paid plan also needs its id switched on.
+    private bool Served(IPlanGenerator plan) => _showUnreleased
+        || (plan.Identity.IsReleased && (plan.Identity.Access == PlanAccess.Free || _released.Contains(plan.Identity.Id)));
 
     private static IEnumerable<string> ProblemsWith(IPlanGenerator plan)
     {

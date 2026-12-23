@@ -38,7 +38,7 @@ public class PowerWallTests
     private static ConfigureResult Configure(string id, decimal sheetLength = 96m)
     {
         var raw = Case(id).GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
-        return new PlanEngine(new PlanCatalog([new PowerWallV1()]), ReferenceData(sheetLength))
+        return new PlanEngine(new PlanCatalog([new PowerWallV1()], released: [PowerWallV1.Id]), ReferenceData(sheetLength))
             .Configure(PowerWallV1.Id, version: null, new RawInputs { Values = raw }, owned: true);
     }
 
