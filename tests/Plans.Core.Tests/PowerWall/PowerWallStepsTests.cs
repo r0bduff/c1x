@@ -198,6 +198,28 @@ public class PowerWallStepsTests
     }
 
     [Fact]
+    public void ST02_Req2_Step3SaysSheetsWhenTheStripsNeedTwo()
+    {
+        // 40" wide, so crosscut first, but too tall and deep for one sheet.
+        var result = Configure(new()
+        {
+            ["slots"] = "10", ["slotPitch"] = "4", ["depth"] = "14", ["toolHeight"] = "9", ["chargerGap"] = "9",
+        }).Result!;
+
+        Assert.Contains("cut the sheets across their 4 ft width into 8 strips, one sheet at a time: ", result.Steps[2].Caption);
+    }
+
+    [Fact]
+    public void ST02_Req2_Step4NamesTheWidthOfAPartNarrowerThanItsStrip()
+    {
+        // 12 tools rip first, and the 10" sides share the backer's 19 7/8" strip.
+        var step = Configure(new() { ["slots"] = "12" }).Result!.Steps[3];
+
+        Assert.Contains("19 7/8\" strip: C 54\", D E 19 7/8\" ripped to 10\";", step.Caption);
+        Assert.Equal("Every part matches its length and width on the cut list.", step.Check);
+    }
+
+    [Fact]
     public void ST02_Req2_EveryValidRackHasEighteenStepsThatPassTheStepCheck()
     {
         // Every rack size against each input that changes a caption's numbers; the engine runs the step check.

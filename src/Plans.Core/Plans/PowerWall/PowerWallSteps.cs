@@ -41,12 +41,18 @@ internal static class PowerWallSteps
         // The half sheet sentence would be a fourth, so the second and third join.
         var rip = "Lay the plywood across a few 2x4s, good face down. "
             + (sheets.CutFirst == SheetCutDirection.Across
-                ? $"Starting at one end, cut the sheet across its 4 ft width into {strips.Count} strips: {widths}"
+                ? (sheets.Sheets.Count == 1
+                    ? $"Starting at one end, cut the sheet across its 4 ft width into {strips.Count} strips: {widths}"
+                    : $"Starting at one end, cut the sheets across their 4 ft width into {strips.Count} strips, one sheet at a time: {widths}")
                 : $"Cut along the 8 ft length into these strips, one sheet at a time: {widths}")
             + (half ? "; measure" : ". Measure") + " each from the fresh edge and saw on the waste side of your line."
             + (half ? " It all fits on a half sheet." : "");
+        // Ripped along the 8 ft first, a narrower part can share a wider strip, so its own width is named.
+        var narrower = strips.Any(strip => strip.Parts.Any(p => p.Width != strip.Width));
         var crosscuts = string.Join("; ", strips.Select(strip => $"{F(strip.Width)} strip: " + string.Join(", ",
-            strip.Parts.GroupBy(p => p.Length).Select(same => $"{string.Join(" ", same.Select(p => p.Letter))} {F(same.Key)}"))));
+            strip.Parts.GroupBy(p => (p.Length, p.Width)).Select(same =>
+                $"{string.Join(" ", same.Select(p => p.Letter))} {F(same.Key.Length)}"
+                + (same.Key.Width == strip.Width ? "" : $" ripped to {F(same.Key.Width)}")))));
 
         // A rack with many strips has no room left in the caption for where the slots come.
         var cutToLength = $"Cut each strip square to length and pencil each part's letter on it. {crosscuts}.";
@@ -110,7 +116,9 @@ internal static class PowerWallSteps
             worksOn: SheetPart, view: Laid);
 
         Add("Cut", "Cut the strips into parts", cutToLength,
-            check: "Parts cut from the same strip are exactly the same width.",
+            check: narrower
+                ? "Every part matches its length and width on the cut list."
+                : "Parts cut from the same strip are exactly the same width.",
             worksOn: SheetPart, view: Laid);
 
         Add("Cut", "Rip the cleats, cut the lip",
