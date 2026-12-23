@@ -4,6 +4,14 @@ What changed in each released version of C1X, newest first. One short, user-faci
 release, written on the release branch before it ships; the publish workflow copies the section
 into the GitHub Release. How releases work: [docs/requirements/releases/](docs/requirements/releases/README.md).
 
+## [0.6.0]
+
+- **Three new plans to buy.** The power tool and battery wall, the file cabinet workbench and the cold frame. Size one before you buy, then unlock it on Stripe's checkout.
+- **Your plans stay yours.** An emailed link opens them on any device, Get my plans back sends it again, and My plans keeps your size and your place in the steps.
+- **A fuller build guide.** A cutting diagram, cut notes, an exploded view and step camera views, and steps that lay the pieces flat.
+- **A better 3D model.** Doors and lids open, angled cuts and hardware are drawn, and you can turn it any way and zoom.
+- **Prices to the cent,** and a support form on the site.
+
 ## [0.5.0]
 
 - **A full build guide for the tote wall.** Press Start building for your cut list, with a letter for every part, and 15 steps drawn at your size, with checks and cautions where they matter.

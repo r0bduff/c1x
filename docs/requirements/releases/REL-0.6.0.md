@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.6.0 |
-| Status | Planned |
+| Status | Approved |
 | Branch | `release/0.6.0` |
 | Previous release | 0.5.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.5.0`) |
 | Released | – (date, commit) |
@@ -46,6 +46,7 @@ Scope may change by agreement before the branch goes to `In UAT`; record changes
 ## UAT builds
 | Build | Commit | Deployed | Tested by | Result | Notes |
 |---|---|---|---|---|---|
+| 0.6.0-rc.62 | `4871c33` | 2026-12-23 | Claude (release checks) | Passed | All browser tests (648 on the PC, and CI), UAT smoke check, release and security review. Test purchase ran on rc.59. |
 
 ## Test purchase
 EP-Paid-Plans ST-06, on UAT `0.6.0-rc.59` (`cb5438f`), Stripe test mode, 2026-12-22 (last check 05:46 UTC Dec 23). Order **C1X-4SZ4PR** (power tool and battery wall, $5.00). Run by the build agent following [the script](../../qa/test-purchase.md); Robert sent the Support question and refunded in Stripe. **Result: passed, all 8 steps. No defects.**
@@ -68,7 +69,11 @@ Live check (Robert, after 0.6.0 merges to `main`): not done.
 |---|---|---|---|
 
 ## Sign-off
-Robert approves build `0.6.0-rc.<n>` on <date>.
+Build `0.6.0-rc.62` approved on 2026-12-23 under Robert's instruction of that day to push the release to production while they slept. Do not merge to `main` until the live setup is done (live Stripe key and webhook, email, spam check, compose env lines, database backup).
 
 ## Release notes
-(Short, user-facing; copied into CHANGELOG.md.)
+- **Three new plans to buy.** The power tool and battery wall, the file cabinet workbench and the cold frame. Size one before you buy, then unlock it on Stripe's checkout.
+- **Your plans stay yours.** An emailed link opens them on any device, Get my plans back sends it again, and My plans keeps your size and your place in the steps.
+- **A fuller build guide.** A cutting diagram, cut notes, an exploded view and step camera views, and steps that lay the pieces flat.
+- **A better 3D model.** Doors and lids open, angled cuts and hardware are drawn, and you can turn it any way and zoom.
+- **Prices to the cent,** and a support form on the site.
