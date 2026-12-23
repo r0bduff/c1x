@@ -25,22 +25,42 @@ public sealed class EmailSender(
         new UnboundedChannelOptions { SingleReader = true });
 
     /// <summary>Call after saving the purchase/build and issuing its link. The response can finish before SMTP starts.</summary>
-    public void SendAfterResponse(HttpResponse response, Person recipient, EmailContent email) =>
-        QueueAfterResponse(response, new Delivery(recipient.Id, recipient.Email, email));
-
-    public void SendAfterResponse(HttpResponse response, string recipient, EmailContent email, string replyTo) =>
-        QueueAfterResponse(response, new Delivery(null, recipient, email, ReplyTo: replyTo));
-
-    private void QueueAfterResponse(HttpResponse response, Delivery delivery)
+    public void SendAfterResponse(HttpResponse response, Person recipient, EmailContent email)
     {
         if (string.IsNullOrWhiteSpace(host))
             return;
 
+        var delivery = new Delivery(recipient.Id, recipient.Email, email);
         response.OnCompleted(() =>
         {
             queue.Writer.TryWrite(delivery);
             return Task.CompletedTask;
         });
+    }
+
+    /// <summary>The support form's one attempt, at most 10 seconds, with no retry (EP-Paid-Plans/CR-14). True once the
+    /// email service has the message. Takes no request token: leaving the page doesn't cancel the send.</summary>
+    public async Task<bool> TrySendAsync(string recipient, EmailContent email, string replyTo)
+    {
+        if (string.IsNullOrWhiteSpace(host))
+        {
+            logger.LogError("Support email failed: SMTP_HOST is unset.");
+            return false;
+        }
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        try
+        {
+            // WaitAsync too: the answer must not depend on SmtpClient honouring the cancellation.
+            await SendAsync(host, new Delivery(null, recipient, email, replyTo), timeout.Token).WaitAsync(timeout.Token);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            // Only the type: server replies and exception messages can contain addresses.
+            logger.LogError("Support email failed ({Error}).", exception.GetType().Name);
+            return false;
+        }
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -65,12 +85,7 @@ public sealed class EmailSender(
 
                 // Server replies and exceptions can contain recipients or credentials.
                 if (delivery.Attempt == RetryOffsets.Length)
-                {
-                    if (delivery.PersonId is { } personId)
-                        logger.LogError("Email delivery failed after three retries for person {PersonId}.", personId);
-                    else
-                        logger.LogError("Support email delivery failed after three retries.");
-                }
+                    logger.LogError("Email delivery failed after three retries for person {PersonId}.", delivery.PersonId);
                 else
                     _ = QueueRetryAsync(delivery, firstAttempt, stoppingToken);
             }
