@@ -243,6 +243,7 @@ public class PowerWallStepsTests
                 built++;
                 Assert.Equal(18, result.Steps.Count);
                 Assert.Empty(Problems(configured));
+                Assert.All(result.Steps.Where(s => s.Layout is not null), s => AssertFlatAndApart(s.Layout!));
             }
             catch (Exception e)
             {
@@ -274,5 +275,102 @@ public class PowerWallStepsTests
         Assert.Equal(
             result.Parts.Where(p => p.Role == PartRole.Cut).Select(p => p.Letter!).Distinct().Order(StringComparer.Ordinal),
             result.Assembly.SelectMany(a => a.Letters).Order(StringComparer.Ordinal));
+    }
+
+    // ---- CR-01: steps 3 to 5 lay the pieces flat ----
+
+    private static IReadOnlyList<Part> Layout(PlanResult result, int step) => result.Steps[step - 1].Layout!;
+
+    private static void AssertFlatAndApart(IReadOnlyList<Part> layout)
+    {
+        Assert.All(layout, p => Assert.True(p.Min.Y == 0 && p.Min.Z >= 40 && p.Rotation is null, p.Id));
+        foreach (var (a, i) in layout.Select((p, i) => (p, i)))
+            Assert.All(layout.Skip(i + 1), b => Assert.False(
+                a.Min.X < b.Min.X + b.Size.X && b.Min.X < a.Min.X + a.Size.X
+                && a.Min.Z < b.Min.Z + b.Size.Z && b.Min.Z < a.Min.Z + a.Size.Z, $"{a.Id} overlaps {b.Id}"));
+    }
+
+    [Fact]
+    public void CR01_AC1_Step3LaysTheDefaultsStripsSideBySideWithOneOffcut()
+    {
+        var layout = Layout(Build("PW-GC-01"), 3);
+        var strips = layout.Where(p => p.Name == "Strip").ToList();
+
+        Assert.Equal([19.875m, 9.25m, 9.25m, 9m, 6.5m, 3.5m], strips.Select(p => p.Size.X));
+        Assert.All(strips, p => Assert.Equal(48m, p.Size.Z));
+        Assert.Equal(Appearance.Wall, Assert.Single(layout.Except(strips)).Appearance);
+        AssertFlatAndApart(layout);
+    }
+
+    [Theory]
+    [MemberData(nameof(OkCases))]
+    public void CR01_AC2_Step4sLetteredPiecesAreTheSheetLayouts(string id)
+    {
+        var layout = Layout(Build(id), 4);
+        var sheets = Expected(id).GetProperty("sheets");
+        var along = sheets.GetProperty("cutFirst").GetString() == "along";
+
+        Assert.Equal(
+            sheets.GetProperty("layout").EnumerateArray().SelectMany(sheet => sheet.EnumerateArray())
+                .SelectMany(strip => strip.GetProperty("parts").EnumerateArray())
+                .Select(p => (p.GetProperty("letter").GetString(), p.GetProperty("length").GetDecimal(),
+                    p.GetProperty("width").GetDecimal())),
+            layout.Where(p => p.Name != "Offcut")
+                .Select(p => (p.Letter, along ? p.Size.X : p.Size.Z, along ? p.Size.Z : p.Size.X)));
+        AssertFlatAndApart(layout);
+    }
+
+    [Fact]
+    public void CR01_AC3_TheWidestRackLaysItsStripsAlongX()
+    {
+        var result = Build("PW-GC-06");
+
+        Assert.All(Layout(result, 3).Where(p => p.Name == "Strip"), p => Assert.Equal((0m, 96m), (p.Min.X, p.Size.X)));
+        Assert.All(Layout(result, 4), p => Assert.Equal(PartDimension.Length, p.Orientation.X));
+    }
+
+    [Fact]
+    public void CR01_AC4_Step5IsTheTwoCleatsAndTheLipAndOnlySteps3To5HaveALayout()
+    {
+        var result = Build("PW-GC-01");
+
+        Assert.Equal([3, 4, 5], result.Steps.Where(s => s.Layout is not null).Select(s => s.Number));
+        var layout = Layout(result, 5);
+        Assert.Equal(["unit-cleat", "wall-cleat", "lip"], layout.Select(p => p.Id));
+        Assert.Equal(["G", "G", "J"], layout.Select(p => p.Letter!));
+        Assert.All(layout.Take(2), p =>
+        {
+            var built = result.Parts.Single(b => b.Id == p.Id);
+            Assert.Equal((built.Length, built.Width, built.Thickness), (p.Length, p.Width, p.Thickness));
+            var bevel = Assert.IsType<Bevel>(Assert.Single(p.Cuts));
+            Assert.Equal(((Bevel)built.Cuts[0]).Slope, bevel.Slope);
+        });
+        // One saw cut makes both slopes, so they run parallel: the long faces are opposite.
+        Assert.Equal([(SlotEdge.VMax, LongFace.Front), (SlotEdge.VMin, LongFace.Back)],
+            layout.Take(2).Select(p => (Bevel)p.Cuts[0]).Select(b => (b.Edge, b.LongFace)));
+        Assert.Equal(0.8m, layout[1].Min.Z - (layout[0].Min.Z + layout[0].Size.Z));
+        Assert.Equal(3m, layout[2].Min.Z - (layout[1].Min.Z + layout[1].Size.Z));
+        AssertFlatAndApart(layout);
+    }
+
+    [Theory]
+    [MemberData(nameof(OkCases))]
+    public void CR01_AC5_PartsCutListHardwareAndExtentAreUnchanged(string id)
+    {
+        var result = Build(id);
+        var expected = Expected(id);
+
+        Assert.DoesNotContain(result.Parts, p => p.Id.StartsWith("lay-", StringComparison.Ordinal));
+        Assert.Equal(
+            expected.GetProperty("cutList").EnumerateArray()
+                .Select(r => (r.GetProperty("partNumber").GetString()!, r.GetProperty("qty").GetInt32(),
+                    r.GetProperty("length").GetDecimal(), r.GetProperty("width").GetDecimal())).Order(),
+            result.Parts.Where(p => p.Role == PartRole.Cut).GroupBy(p => (p.PartNumber, p.Length, p.Width))
+                .Select(g => (g.Key.PartNumber, g.Count(), g.Key.Length, g.Key.Width)).Order());
+        Assert.Equal(
+            expected.GetProperty("hardware").EnumerateArray()
+                .Select(h => (h.GetProperty("code").GetString()!, h.GetProperty("qty").GetInt32())),
+            result.Hardware.Select(h => (h.Code, h.Quantity)));
+        Assert.Equal((result with { Steps = [] }).Extent, result.Extent);
     }
 }
