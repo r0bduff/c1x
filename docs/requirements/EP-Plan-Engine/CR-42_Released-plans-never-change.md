@@ -47,4 +47,24 @@ This change is complete when changing any measurement, part, fastener or step of
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+Test-only; no plan or product code changed.
+
+- `tests/Plans.Core.Tests/ReleasedPlansTests.cs` configures every golden case of the four released plan versions through `PlanEngine` (as an owner, with each plan's test reference data) and compares a SHA-256 of what Req 1 names with `Recordings/released-plans.json`.
+- It replaces `ToteWallCompatibilityTests` and `Fixtures/CR38/tote-wall-configure-sha256.json`.
+- **Recording:** made on this branch before any change. `src/`, `tests/` and the golden cases were identical to the `v0.6.0` tag (`git diff v0.6.0` over them was empty).
+- **Missing recording:** the failure message gives the entry to add, so there is no record mode that could overwrite one.
+- **Choices the story left open:**
+  - Numbers are compared to 6 decimal places, so a decimal's scale (1.5 or 1.50) or the machine's trigonometry can't fail the check.
+  - The order of parts, hardware, step lists and checks is not held.
+  - A sheet part's blank is part of its size. A step's hardware codes are held as well as its counts, since some plans don't count them. A summary number's unit is held with it.
+  - A step's cut layout drawing (`Layout`), pivots and slides are not on Req 1's list and are not held.
+- **A new plan in `Plans.Core`** must be listed in the test, either as released (with recordings) or in `NotYetReleased`.
+- **Verified when 2:** adding 1/16" to every cold frame board length, then reverting, failed six `cold-frame@1` cases by name.
+
+| AC | Proven by (`ReleasedPlansTests`) |
+|---|---|
+| CR-42.AC1 | `CR42_AC1_EveryGoldenCaseOfAReleasedPlanMatchesItsRecording` (61 cases) |
+| CR-42.AC2 | `CR42_AC2_APartASixteenthLongerFailsNamingThePlanAndCase` |
+| CR-42.AC3 | `CR42_AC3_AScrewCountAStepsPartOrASummaryNumberFails` |
+| CR-42.AC4 | `CR42_AC4_ACaptionALabelOrAPriceCanChange` |
+| CR-42.AC5 | `CR42_AC5_AGoldenCaseWithNoRecordingFailsNamingIt`, `CR42_AC5_EveryPlanInCoreIsEitherReleasedOrMarkedNotYet` |
