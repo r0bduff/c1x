@@ -57,6 +57,7 @@ Rows are in build order. ST-01 first; ST-07, ST-04, ST-09 and ST-11 then in any 
 | CR-13 | [Saved builds open on the version they were saved with](CR-13_Saved-builds-keep-their-version.md) (→ ST-08, ST-09, ST-10) | Front end | M | 0.7.0 |
 | CR-14 | [The support form says "Sent" only when it is](CR-14_Say-sent-only-when-sent.md) (→ ST-11, ST-05) | Back end | S | 0.7.0 |
 | CR-15 | [Open the plan at once while a slow payment clears](CR-15_Open-the-plan-while-payment-clears.md) (→ ST-02, ST-03) | Back end | M | 0.7.0 |
+| CR-16 | [Say plans sell anywhere, and what the charge looks like](CR-16_Sell-anywhere-and-name-the-charge.md) (→ ST-04, ST-05) | Front end | XS | 0.7.0 |
 
 **Issue numbers stay** (#302 to #308). #378 ("ST-07: My plans", spec on an unmerged Dec 16 branch) is retitled to ST-07 above; its My plans page is dropped (PA-D24).
 
