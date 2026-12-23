@@ -50,6 +50,7 @@ Robert settled the high-level calls on 2026-12-15 and delegated the rest (PW-D26
 |---|---|---|---|
 | [ST-01](ST-01_Inputs-generator-and-golden-cases.md) | Power tool wall inputs, generator and golden cases | Back end | L |
 | [ST-02](ST-02_Build-steps.md) | Power tool wall build steps | Back end | M |
+| [CR-01](CR-01_Steps-3-to-5-laid-flat.md) | Steps 3 to 5 show the pieces laid flat (#485) | Back end | S |
 
 ## Draft 2 (2026-12-22)
 Robert reviewed the draft 1 model on 2026-12-17 and redirected it: a charger shelf that tilts toward you, no lower shelf, tools hanging through slots by the head or battery foot, and better tool models (PW-D35 to PW-D50). The draft 1 rows stay in decisions.md for the record; Gate PW-G1 above covers draft 1 only.

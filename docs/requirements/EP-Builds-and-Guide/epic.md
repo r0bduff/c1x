@@ -56,6 +56,7 @@ Everything the guide shows already comes out of one call. The build page makes t
 | ST-13 | [The plan page's PDF box goes live](ST-13_PDF-box-on-the-plan-page.md) | Front end | S | 0.7.0 | ST-08, ST-12; EP-Plan-Page CR-13 | 35 |
 | CR-14 | [The cutting diagram draws sheets cut across first](CR-14_Draw-crosscut-first-sheets.md) (→ ST-11) | Front end | S | 0.6.0 | EP-Cut-Optimizer CR-03 | |
 | CR-15 | [Cut notes in the cut list](CR-15_Cut-notes-in-the-cut-list.md) (→ ST-01) | Front end | XS | 0.6.0 | EP-Plan-Engine CR-39 | |
+| [CR-16](CR-16_Draw-a-step-layout.md) | The step player draws a step's own parts, for release 0.6.0; from follow-up #485 | Front end | S |
 
 Notes:
 - **When the guide is live.** ST-01 Req 1: the build page, its links from the plan page and the step player are live for a plan once its configure response has step captions (PE CR-21) and a board layout (Cut-Optimizer ST-01). Before then they are UAT-only drafts. This replaces PP-D14's "no Plan → Build row until the guide exists" (PP-D15).
