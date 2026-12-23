@@ -79,6 +79,10 @@ internal sealed class ColdFrameGeometry
     public decimal LidWidth => (Width - LidGap * (Lids - 1)) / Lids;         // w
     public decimal PanelCover => 2 * Panel.ActualWidth - 2 * RibPitch;
 
+    /// <summary>The soil to 1 in below the bed's top, to 0.1 cu ft.</summary>
+    public decimal SoilCubicFeet =>
+        Math.Round((Width - 2 * Wall) * (BedTop - 1) * (Depth - 2 * Wall) / 1728, 1, MidpointRounding.AwayFromZero);
+
     /// <summary>The slope line f(z), through the top front corner of each side.</summary>
     public decimal SlopeY(decimal z) => FrontHeight + (Depth - z) * Tan;
 

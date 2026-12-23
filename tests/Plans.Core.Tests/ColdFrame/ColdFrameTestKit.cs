@@ -20,7 +20,18 @@ public static class ColdFrameTestKit
             Board(ColdFrameV1.SlatStock, 0.75m, 1.5m, 96m),
             Sheet(ColdFrameV1.Panel6Stock, 0.5m, 26m, 72m) with { Glazing = true },
             Sheet(ColdFrameV1.Panel8Stock, 0.5m, 26m, 96m) with { Glazing = true },
-        ]);
+        ], hardware: Hardware);
+
+    /// <summary>The hardware the steps list, as seeded (boxed screws; the weatherstrip has links and no price).</summary>
+    private static readonly HardwareSpec[] Hardware =
+    [
+        Item("exterior-screw", 100, 1198), Item("exterior-screw-3in", 50, 1298), Item("roofing-screw", 100, 1498),
+        Item("strap-hinge", null, 648), Item("closure-strip", null, 398), Item("foam-weatherstrip", null, 0),
+        Item("wood-glue", null, 598),
+    ];
+
+    private static HardwareSpec Item(string code, int? box, int cents) =>
+        new(code, box, InMemoryReferenceDataProvider.PricedOffer(cents));
 
     public static ConfigureResult Configure(IReadOnlyDictionary<string, string> raw) =>
         new PlanEngine(new PlanCatalog([new ColdFrameV1()]), ReferenceData())

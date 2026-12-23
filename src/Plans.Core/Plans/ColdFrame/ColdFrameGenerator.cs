@@ -6,7 +6,7 @@ using G = Plans.Core.Plans.ColdFrame.ColdFrameGeometry;
 namespace Plans.Core.Plans.ColdFrame;
 
 /// <summary>
-/// The cold frame's parts, pivots, summary and step titles (EP-Cold-Frame/ST-01). The origin is on the ground at the
+/// The cold frame's parts, pivots and summary (EP-Cold-Frame/ST-01). The origin is on the ground at the
 /// back-left outside corner, X along the frame, Y up, Z from the back to the front.
 /// </summary>
 internal static class ColdFrameGenerator
@@ -22,32 +22,7 @@ internal static class ColdFrameGenerator
     private static readonly Orientation Upright = new(PartDimension.Width, PartDimension.Length, PartDimension.Thickness);
     private static readonly Orientation OnEdgeAlongZ = new(PartDimension.Thickness, PartDimension.Width, PartDimension.Length);
 
-    /// <summary>FR-D22. <c>Rafters</c> steps are left out of a one-lid build and the rest renumber.</summary>
-    private static readonly (int At, string Key, string Title, bool Rafters)[] Steps =
-    [
-        (1, "pick-spot", "Pick and level the spot", false),
-        (2, "cut-posts", "Cut the posts", false),
-        (3, "cut-walls", "Cut the front and back boards", false),
-        (4, "cut-sides", "Cut the side boards", false),
-        (5, "cut-rafters", "Cut the rafters", true),
-        (6, "cut-lid-frames", "Cut the lid frames", false),
-        (7, "cut-panels", "Cut the roof panels", false),
-        (8, "cut-pulls-props", "Cut the pulls and prop sticks", false),
-        (9, "build-back", "Build the back wall", false),
-        (10, "build-front", "Build the front wall", false),
-        (11, "join-sides", "Join the sides", false),
-        (12, "fit-rafters", "Fit the rafters", true),
-        (13, "check-slope", "Check the slope", false),
-        (14, "level-box", "Level the box", false),
-        (15, "seal-edges", "Seal the top edges", false),
-        (16, "build-lid-frames", "Build the lid frames", false),
-        (17, "fit-closures", "Fit the closure strips", false),
-        (18, "fasten-panels", "Fasten the roof panels", false),
-        (19, "hang-lids", "Hang the lids", false),
-        (20, "fill-prop", "Fill the bed and prop the lids", false),
-    ];
-
-    public static PlanResult Build(G g)
+    public static PlanResult Build(G g, IReadOnlyDictionary<string, string> letters)
     {
         var parts = new List<Part>();
         AddBox(parts, g);
@@ -67,23 +42,17 @@ internal static class ColdFrameGenerator
             Assemble = AssembleStyle.Grow, Explode = new(0, -4, 0), Step = null,   // context parts have no step (CR-30)
         });
 
-        var used = Steps.Where(s => g.Lids > 1 || !s.Rafters).ToList();
-        var numberOf = used.Select((s, i) => (s.At, Number: i + 1)).ToDictionary(s => s.At, s => s.Number);
-        var ordered = parts.Select(p => p.Step is { } at ? p with { Step = numberOf[at] } : p)
-            .OrderBy(p => p.Step ?? int.MaxValue).ThenBy(p => p.Id, StringComparer.Ordinal)
-            .ToList();
+        var (steps, numbered, hardware) = ColdFrameSteps.Build(g, parts);
 
         return new PlanResult
         {
-            Parts = ordered,
+            Parts = numbered,
             Pivots = pivots,
-            Steps = [.. used.Select((s, i) => new AssemblyStep
-            {
-                Number = i + 1, TitleKey = s.Key, Title = s.Title,
-                PartNumbers = [.. ordered.Where(p => p.Step == i + 1).Select(p => p.PartNumber).Distinct()],
-            })],
+            Steps = steps,
+            Hardware = hardware,
             Summary = Summary(g),
             Glance = Glance(g),
+            Assembly = ColdFrameContent.Assembly(numbered, letters),
         };
     }
 
@@ -309,7 +278,6 @@ internal static class ColdFrameGenerator
         static SingleSummaryValue Value(string key, string label, decimal value, SummaryUnit unit, bool headline = false) =>
             new(key, label, headline, value, unit);
 
-        var soil = (g.Width - 2 * g.Wall) * (g.BedTop - 1) * (g.Depth - 2 * g.Wall) / 1728;
         return
         [
             Value("overallLength", "Long", g.Width, SummaryUnit.Inches, headline: true),
@@ -321,7 +289,7 @@ internal static class ColdFrameGenerator
             Value("lidWidth", "Lid width", g.LidWidth, SummaryUnit.Inches),
             Value("slopeDegrees", "Slope", Tenth(g.SlopeDegrees), SummaryUnit.Degrees),
             Value("panelLength", "Roof panels", g.PanelLength / 12, SummaryUnit.Feet),
-            Value("soilCubicFeet", "Soil", Tenth(soil), SummaryUnit.CubicFeet),
+            Value("soilCubicFeet", "Soil", g.SoilCubicFeet, SummaryUnit.CubicFeet),
             Value("boardLength", "Boards", g.Board.LengthsAvailable.Max() / 12, SummaryUnit.Feet),
         ];
     }
@@ -338,6 +306,7 @@ internal static class ColdFrameGenerator
             new("lids", string.Create(CultureInfo.InvariantCulture,
                 $"{g.Lids} x {In(g.LidWidth)} wide, {Tenth(g.SlopeDegrees):0.#} degree slope")),
             new("roof", $"{In(g.Panel.ActualWidth)} in corrugated polycarbonate panels"),
+            new("skill", "Beginner plus", "New skills: angled cuts on a board and fitting roof panels"),
         ];
     }
 
