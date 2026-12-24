@@ -20,6 +20,17 @@
   max-width: 560px;
 }
 
+/* The site's text link colours: that rule skips links with a class. */
+.address-inline,
+.address {
+  color: var(--orange-ink);
+}
+
+.address-inline:is(:hover, :focus-visible),
+.address:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
 .address-inline {
   font-family: var(--font-mono);
   font-size: 0.9em;

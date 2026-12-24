@@ -26,7 +26,7 @@ The header (no new link), My plans, and every other word on these pages.
 This change is complete when the offer shows in all five places in the same words, and in none of them while there is no paid plan to spend a code on.
 
 ## Verified when
-1. On UAT, each of the five links opens the page at both sizes. From the end of a tote wall build, the plan and size are filled in.
+1. On UAT, each of the five links opens the page at both sizes. From the end of a tote wall build, the plan is filled in, and the build link (which holds the size) is sent without being shown (SS-D25).
 2. Home still reads cleanly at both sizes.
 
 ## Requirements
