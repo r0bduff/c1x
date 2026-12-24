@@ -87,6 +87,15 @@ export class PlansApi {
   }
 
   /**
+   * The build as a PDF (EP-Builds-and-Guide/ST-08). A failed call's `error` is a Blob too; a 403 one holds the code
+   * `PDF_NEEDS_EMAIL`.
+   */
+  pdf(id: string, request: paths['/api/v1/plans/{id}/pdf']['post']['requestBody']['content']['application/json'] = {}): Observable<Blob> {
+    const url = planUrl(id);
+    return url ? this.http.post(`${url}/pdf`, request, { responseType: 'blob' }) : notAPlan(id);
+  }
+
+  /**
    * Generates the model; with no request, the plan's default build. Bad input values are not an
    * HTTP error: the answer's `outcome` is `invalid` and `validation` says why.
    */
