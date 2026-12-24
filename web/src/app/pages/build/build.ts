@@ -49,7 +49,8 @@ export class BuildPage {
   protected readonly name = this.source.name;
   protected readonly kicker = computed(() => kickerText(this.card()));
   protected readonly lead = computed(() => this.card()?.summary ?? '');
-  protected readonly query = this.source.query;
+  protected readonly query = this.source.planQuery;
+  protected readonly stayQuery = this.source.stayQuery;
   protected readonly stamp = this.source.stamp;
   protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
   protected readonly buy = computed(() => buyRows(this.result()));

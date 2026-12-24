@@ -108,6 +108,16 @@ public class PlanCatalogTests
     }
 
     [Fact]
+    public void CR13_AC7_AnInputCalledVersionFailsRegistrationNamingThePlan()
+    {
+        var reserved = new InputSchema([new BoolInput { Key = "version", Label = "x", Group = "g", Order = 1, Default = false }]);
+
+        var error = Assert.Throws<InvalidOperationException>(() => new PlanCatalog([new StubPlan("a-plan", 1, reserved)]));
+
+        Assert.Contains("a-plan@1: input \"version\"", error.Message);
+    }
+
+    [Fact]
     public void ST05_AC3_EveryProblemIsReportedAtOnce()
     {
         var broken = new InputSchema([new BoolInput { Key = "Bad Key", Label = "x", Group = "g", Order = 1, Default = false }]);

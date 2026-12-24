@@ -28,13 +28,20 @@ export function injectBuildSource() {
   );
   const load = (id: string) => {
     const query = route.snapshot.queryParamMap;
-    const inputs = Object.fromEntries(query.keys.map((key) => [key, query.get(key)!]));
+    const inputs = Object.fromEntries(query.keys.filter((key) => key !== 'version').map((key) => [key, query.get(key)!]));
+    // CR-13: the version a saved build was made on; with none, the newest.
+    const asked = query.get('version');
+    if (asked !== null && !/^[1-9]\d{0,8}$/.test(asked)) return of('missing' as const);
+    const version = asked === null ? undefined : Number(asked);
     return forkJoin({
-      detail: api.get(id).pipe(catchError(() => of<PlanDetail | null>(null))),
-      result: api.configure(id, query.keys.length ? { inputs } : {}).pipe(catchError(() => of<ConfigureResponse | null>(null))),
-    });
+      // A version that isn't served is the 404, never another version's numbers.
+      detail: api.get(id, version).pipe(catchError((e) => of(version && e.status === 404 ? ('missing' as const) : null))),
+      result: api
+        .configure(id, { ...(Object.keys(inputs).length ? { inputs } : {}), ...(version ? { version } : {}) })
+        .pipe(catchError(() => of<ConfigureResponse | null>(null))),
+    }).pipe(map(({ detail, result }) => (detail === 'missing' ? detail : { detail, result, version })));
   };
-  /** Undefined while loading; 'missing' when the id isn't a live plan; else what loaded (null where a call failed). */
+  /** Undefined while loading; 'missing' when the id isn't a live plan or the version isn't served; else what loaded (null where a call failed). */
   const loaded = toSignal(
     planId$.pipe(
       switchMap((id) =>
@@ -76,6 +83,19 @@ export function injectBuildSource() {
     ),
     { initialValue: [] },
   );
+  const query = computed(() => designQuery(answer(), detail()));
+  /**
+   * On an older version than the newest, every value of the size (CR-13): a default left out of the address could mean
+   * another size on the newest version, where "Edit plan" and a change of size go. Null otherwise.
+   */
+  const spelledOut = computed((): Record<string, string> | null => {
+    const p = page();
+    const a = answer();
+    if (!a || !p || p === 'missing' || !p.version || p.version === card()?.version) return null;
+    return Object.fromEntries(
+      (detail()?.inputs ?? []).flatMap(({ key }) => (a.inputs[key]?.trim() ? [[key, a.inputs[key]]] : [])),
+    );
+  });
   return {
     health,
     plans,
@@ -87,8 +107,16 @@ export function injectBuildSource() {
     card,
     nextBuilds,
     name: computed(() => card()?.name ?? detail()?.name ?? ''),
-    /** The plan page's address for this design: the same query, so "Edit plan" lands on the same size. */
-    query: computed(() => designQuery(answer(), detail())),
+    query,
+    spelledOut,
+    /** The plan page's address for this design, so "Edit plan" lands on the same size. */
+    planQuery: computed(() => spelledOut() ?? query()),
+    /** The same design between the guide and the step player: on the version the address names (CR-13). */
+    stayQuery: computed((): Record<string, string | number> => {
+      const p = page();
+      const version = p && p !== 'missing' ? p.version : undefined;
+      return version ? { ...query(), version } : query();
+    }),
     /** The plan page's size line. */
     stamp: computed(() =>
       (result()?.summary ?? [])

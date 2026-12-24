@@ -111,6 +111,10 @@ public sealed class PlanCatalog : IPlanCatalog
             foreach (var (key, catalogRef) in CatalogRefs(schema))
                 if (!ReferenceCatalogs.IsSupported(catalogRef.Catalog))
                     yield return UnsupportedCatalog(key, catalogRef.Catalog);
+
+            // CR-13 Req 8: a build page's address carries the plan's version under this name.
+            if (schema.TryGet("version", out _))
+                yield return "input \"version\": the name is reserved for the plan's version in a page address.";
         }
 
         // Checked here, so a bad id fails the deploy rather than every configure call.

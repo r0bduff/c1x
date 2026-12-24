@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
+import { olderVersion } from '../build/saved-progress';
 import { AREAS } from '../../plans/areas';
 import { PlanCards } from '../../plans/plan-cards';
 import type { PlanSummary } from '../../api/models';
@@ -38,12 +39,13 @@ export class PlansPage {
       if (!build) return { ...plan, state: 'Owned', path: [page], inputs: {}, size: of(''), action: 'Open the plan →' };
       const inputs = Object.fromEntries(new URLSearchParams(build.query));
       const free = catalog.get(planId)?.access === 'free';
+      const version = olderVersion(build, catalog.get(planId)?.version);
       return {
         ...plan,
         state: owned.has(planId) ? 'Owned · building' : free ? 'Building · free' : 'Building',
         path: [page, 'build'],
-        inputs,
-        size: this.plans.sizeLine(planId, inputs),
+        inputs: { ...inputs, ...(version ? { version } : {}) },
+        size: this.plans.sizeLine(planId, inputs, version),
         action: `Pick up at step ${Math.max(1, build.progress.last)} →`,
       };
     });
