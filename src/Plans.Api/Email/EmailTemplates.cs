@@ -86,6 +86,24 @@ public static class EmailTemplates
             """);
     }
 
+    /// <summary>The thank-you for showing us a build (EP-Site-Shell/ST-18 Req 5); the same whatever the review said.</summary>
+    public static EmailContent BuildCode(string code, Uri plans)
+    {
+        const string lead = "Here's your code for 50% off your next purchase:";
+        const string use = "Enter it at checkout. It works once, on any plan.";
+        const string review = "If we show your review, we'll say you got a discount for sending it.";
+        var url = WebUrl(plans);
+        return Wrap("Your 50% off code from Cut Once", "Thanks for showing us your build",
+            $"{lead} {code}. {use}\n\nSee the plans: {url}\n\n{review}",
+            $"""
+            <p>{lead}</p>
+            <p style="font:bold 28px/1.2 monospace;overflow-wrap:anywhere">{Encode(code)}</p>
+            <p>{use}</p>
+            {Button("See the plans", url)}
+            <p>{review}</p>
+            """);
+    }
+
     private static EmailContent Wrap(string subject, string heading, string text, string html) =>
         new(subject, $"Cut Once\n\n{heading}\n\n{text}\n\n{Support}", $"""
             <!doctype html>

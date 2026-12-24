@@ -8,8 +8,8 @@ using System.Text.Json;
 namespace Plans.Api.Payments;
 
 /// <summary>
-/// The three things C1X asks of Stripe (EP-Paid-Plans/ST-02), over its REST API: create a Managed Payments
-/// Checkout Session, read sessions back, and check a webhook's signature.
+/// What C1X asks of Stripe, over its REST API: create a Managed Payments Checkout Session, read sessions back and
+/// check a webhook's signature (EP-Paid-Plans/ST-02), and make a promotion code (EP-Site-Shell/ST-18).
 /// </summary>
 public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILogger<StripeApi> logger)
 {
@@ -20,6 +20,9 @@ public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILo
 
     /// <summary>Digital news or documents, downloadable, permanent rights: every plan is this one kind of good.</summary>
     public const string TaxCode = "txcd_10503000";
+
+    /// <summary>The coupon behind every build code (EP-Site-Shell/ST-18 Req 2).</summary>
+    public const string BuildCoupon = "show-us-your-build-50";
 
     private static readonly TimeSpan SignatureTolerance = TimeSpan.FromMinutes(5);
 
@@ -62,12 +65,51 @@ public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILo
             $"v1/checkout/sessions?limit=1&payment_intent={Uri.EscapeDataString(paymentIntent)}", null, cancellationToken))
         .Body?.GetProperty("data");
 
+    /// <summary>
+    /// A new code for 50% off one purchase, usable once, or null when Stripe refuses or can't be reached. The same
+    /// <paramref name="idempotencyKey"/> gets the same code (Stripe remembers it for at least a day).
+    /// </summary>
+    public async Task<string?> CreateBuildCodeAsync(string idempotencyKey, CancellationToken cancellationToken)
+    {
+        // First, not after a refusal: Stripe would repeat that refusal for the same key.
+        if (!await HasBuildCouponAsync(cancellationToken))
+            return null;
+
+        // "coupon" is this Version's name for it; from 2025-09-30 Stripe wants promotion[coupon].
+        var form = new Dictionary<string, string> { ["coupon"] = BuildCoupon, ["max_redemptions"] = "1" };
+        var code = await SendAsync(HttpMethod.Post, "v1/promotion_codes", new FormUrlEncodedContent(form),
+            cancellationToken, idempotencyKey);
+        return code.Body?.GetProperty("code").GetString();
+    }
+
+    /// <summary>True once the coupon is there; makes it when Stripe has none.</summary>
+    private async Task<bool> HasBuildCouponAsync(CancellationToken cancellationToken)
+    {
+        const string path = "v1/coupons/" + BuildCoupon;
+        var (found, missing) = await SendAsync(HttpMethod.Get, path, null, cancellationToken);
+        if (!missing)
+            return found is not null;
+
+        var form = new Dictionary<string, string>
+        {
+            ["id"] = BuildCoupon,
+            ["name"] = "Build photos, 50% off",
+            ["percent_off"] = "50",
+            ["duration"] = "once",
+        };
+        var made = await SendAsync(HttpMethod.Post, "v1/coupons", new FormUrlEncodedContent(form), cancellationToken);
+        // Refused because another send made it first? Then it is there now.
+        return made.Body is not null || (await SendAsync(HttpMethod.Get, path, null, cancellationToken)).Body is not null;
+    }
+
     private async Task<(JsonElement? Body, bool Missing)> SendAsync(
-        HttpMethod method, string path, HttpContent? content, CancellationToken cancellationToken)
+        HttpMethod method, string path, HttpContent? content, CancellationToken cancellationToken, string? idempotencyKey = null)
     {
         using var request = new HttpRequestMessage(method, path) { Content = content };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
         request.Headers.Add("Stripe-Version", Version);
+        if (idempotencyKey is not null)
+            request.Headers.Add("Idempotency-Key", idempotencyKey);
         try
         {
             using var response = await http.SendAsync(request, cancellationToken);

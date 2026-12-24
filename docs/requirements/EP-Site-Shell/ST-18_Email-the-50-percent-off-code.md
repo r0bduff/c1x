@@ -91,4 +91,27 @@ The agent testing on UAT does the sandbox test purchase (Verified when 2). If St
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** the `shared_builds` table (migration `SharedBuilds`) and its service, `StripeApi.CreateBuildCodeAsync`, the `EmailTemplates.BuildCode` email, the new order of work in `ShareYourBuildController`, `sent` on each plan in `GET /api/v1/share-your-build`, and the regenerated API client. `docs/deployment.md` names the Stripe permissions.
+
+**Choices the story left open**
+- Two sends at the same moment: the second waits for the first, then gets the 409. The wait is a lock on that person and plan's row, so nobody else is held up.
+- The coupon is looked up before every code, and made if missing. Trying the code first would not work: Stripe repeats a refusal for the same idempotency key.
+- The idempotency key is the row's id plus the time it was made. The id alone would get an old code back after UAT's database is reset.
+- "Code sent: {code}" is the line above the story in Robert's email, because the story can hold any number of lines.
+- `SITE_URL` unset also answers 503, as in checkout: the thank-you's button needs it.
+- The code goes to the promotion code API as `coupon`, the name in the Stripe version the app pins (`2025-03-31.basil`). Versions from 2025-09-30 call it `promotion[coupon]`.
+
+**Not done**
+- Verified when 1 to 3 need UAT and Stripe's sandbox. No real promotion code has been made or used yet.
+
+**Limits**
+- Stripe remembers an idempotency key for at least 24 hours. If it makes a code, its answer is lost, and the next try comes later than that, a second code is made. Only the second is ever emailed.
+- Stripe also repeats a server error (500) for the same key, so after one of those, trying again can fail for about a day.
+
+**Tests**
+- AC1: `ShareYourBuildTests.ST18_AC1_…`, `EmailTests.ST18_AC1_…`
+- AC2: `BuildCodeTests.ST18_AC2_…` (two)
+- AC3, AC4, AC7, AC8: `ShareYourBuildTests.ST18_AC3_…`, `ST18_AC4_…`, `ST18_AC7_…`, `ST18_AC8_…`
+- AC5: `ShareYourBuildTests.ST18_AC5_AC9_Req8_…`, `BuildCodeTests.ST18_AC5_…`
+- AC6, AC9: `ShareYourBuildTests.ST18_AC6_AC9_…`; AC9 also in the AC5 test
+- `ShareYourBuildTests` needs PostgreSQL in Docker: it was skipped on the build machine and runs in CI.

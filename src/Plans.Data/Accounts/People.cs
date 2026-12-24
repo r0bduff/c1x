@@ -54,7 +54,7 @@ public sealed class People(IDbContextFactory<PlansDbContext> contexts)
     }
 
     /// <summary>
-    /// Deletes a person with their devices and links (the database cascades); their purchases keep the order with the
+    /// Deletes a person with their devices, links and shared builds (the database cascades); their purchases keep the order with the
     /// email and person removed. Saves once, so it all happens or none of it does.
     /// </summary>
     public async Task DeleteAsync(long personId)
