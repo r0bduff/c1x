@@ -75,6 +75,16 @@ export class PlansApi {
     return this.http.post<SupportReply>('/api/v1/support', request);
   }
 
+  /** The plans this device can show us a build of (EP-Site-Shell/ST-16). */
+  shareYourBuild(): Observable<OkBody<'/api/v1/share-your-build', 'get'>> {
+    return this.http.get<OkBody<'/api/v1/share-your-build', 'get'>>('/api/v1/share-your-build');
+  }
+
+  /** The multipart form (ST-16 Req 4). The browser sets the content type and its boundary. */
+  sendBuild(form: FormData): Observable<SupportReply> {
+    return this.http.post<SupportReply>('/api/v1/share-your-build', form);
+  }
+
   /** A library tool's model: the file a `tool` part names (EP-Plan-Engine CR-38). */
   tool(id: string): Observable<OkBody<'/api/v1/tools/{id}', 'get'>> {
     return this.http.get<OkBody<'/api/v1/tools/{id}', 'get'>>(`/api/v1/tools/${encodeURIComponent(id)}`);
