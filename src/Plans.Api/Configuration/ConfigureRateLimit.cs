@@ -45,11 +45,15 @@ public static class ConfigureRateLimit
     /// <summary>10 build saves an hour per network address (EP-Paid-Plans/ST-09 Req 2).</summary>
     public const string SaveBuildPolicy = "save-build";
 
-    /// <summary>120 progress writes a minute per device (EP-Paid-Plans/ST-09 Req 4).</summary>
+    /// <summary>120 progress writes and size changes a minute per device (EP-Paid-Plans/ST-09 Req 4, DF-010 Req 2).</summary>
     public const string ProgressPolicy = "build-progress";
 
     /// <summary><c>POST /api/v1/support</c>: 5 an hour per network address (EP-Paid-Plans/ST-11 Req 6).</summary>
     public const string SupportPolicy = "support";
+
+    /// <summary><c>POST /api/v1/share-your-build</c>: 5 an hour per network address, its own count
+    /// (EP-Site-Shell/ST-16 Req 11).</summary>
+    public const string ShareYourBuildPolicy = "share-your-build";
 
     /// <summary>Set by Cloudflare to the visitor's IP; the tunnel is the only way in (CLAUDE.md §4.11).</summary>
     public const string ClientIpHeader = "CF-Connecting-IP";
@@ -83,6 +87,7 @@ public static class ConfigureRateLimit
                 QueueLimit = 0,
             }));
             limiter.AddPolicy(SupportPolicy, http => FixedWindow(ClientKey(http), 5, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(ShareYourBuildPolicy, http => FixedWindow(ClientKey(http), 5, TimeSpan.FromHours(1)));
         });
 
         return services;

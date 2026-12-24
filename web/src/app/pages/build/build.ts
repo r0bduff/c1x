@@ -67,6 +67,7 @@ export class BuildPage {
   protected readonly hasLayout = computed(() => !!(this.result()?.boardLayout?.length || this.result()?.sheetLayout?.length));
   protected readonly hasHardware = computed(() => (this.result()?.hardware.length ?? 0) > 0);
 
+  protected readonly elsewhere = computed(() => this.progress.build()?.elsewhere());
   protected readonly have = computed(() => new Set(this.progress.build()?.local().have));
   protected readonly done = computed(() => new Set(this.progress.build()?.local().done));
   protected readonly garage = injectGarage();

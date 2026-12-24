@@ -55,6 +55,25 @@ public sealed class EmailTests
     }
 
     [Fact]
+    public async Task ST18_AC1_TheThankYouHasTheCodeAndTheStorysWords()
+    {
+        var plans = new Uri("https://cutonce.example/plans");
+        var message = await DeliverAsync(EmailTemplates.BuildCode("BUILDCODE1", plans));
+        Assert.Contains("Subject: Your 50% off code from Cut Once", message);
+        var text = TestSmtpServer.ReadPart(message, "plain");
+        var html = TestSmtpServer.ReadPart(message, "html");
+        const string review = "If we show your review, we'll say you got a discount for sending it.";
+        Assert.Contains("Thanks for showing us your build", text);
+        Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout. It works once, on any plan.", text);
+        Assert.Contains(review, text);
+        Assert.Contains("Thanks for showing us your build", html);
+        Assert.Contains(">BUILDCODE1</p>", html);
+        Assert.Contains(review, html);
+        AssertLink(text, html, "See the plans", plans);
+        AssertFooter(text, html);
+    }
+
+    [Fact]
     public async Task CR15_AC3_PaymentFailedSaysThePlanIsLockedAgainAndLinksThePlanPage()
     {
         var page = new Uri("https://cutonce.example/power-tool-wall");

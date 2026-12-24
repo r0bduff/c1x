@@ -20,6 +20,16 @@ public sealed class FakeStripe : HttpMessageHandler
 
     public List<Dictionary<string, string>> Created { get; } = [];
 
+    /// <summary>The coupons made, and whether Stripe has the one build codes hang from (EP-Site-Shell/ST-18).</summary>
+    public List<Dictionary<string, string>> Coupons { get; } = [];
+
+    public bool HasCoupon { get; set; }
+
+    /// <summary>Every promotion code request, and the codes made: one per idempotency key.</summary>
+    public List<Dictionary<string, string>> CodeRequests { get; } = [];
+
+    public Dictionary<string, string> Codes { get; } = [];
+
     public (string Version, string Authorization) Headers { get; private set; }
 
     /// <summary>The JSON of the session with <see cref="SessionId"/>; null when Stripe has none.</summary>
@@ -56,10 +66,31 @@ public sealed class FakeStripe : HttpMessageHandler
         var path = request.RequestUri!.AbsolutePath;
         if (request.Method == HttpMethod.Post)
         {
-            Created.Add(QueryHelpers.ParseQuery(await request.Content!.ReadAsStringAsync(cancellationToken))
-                .ToDictionary(p => p.Key, p => p.Value.ToString()));
+            var form = QueryHelpers.ParseQuery(await request.Content!.ReadAsStringAsync(cancellationToken))
+                .ToDictionary(p => p.Key, p => p.Value.ToString());
+            if (path == "/v1/coupons")
+            {
+                Coupons.Add(form);
+                HasCoupon = true;
+                return Json(HttpStatusCode.OK, """{"id":"show-us-your-build-50"}""");
+            }
+
+            if (path == "/v1/promotion_codes")
+            {
+                if (!HasCoupon)
+                    return Json(HttpStatusCode.BadRequest, """{"error":{"type":"invalid_request_error","code":"resource_missing"}}""");
+                CodeRequests.Add(form);
+                var key = request.Headers.GetValues("Idempotency-Key").Single();
+                Codes.TryAdd(key, $"BUILDCODE{Codes.Count + 1}");
+                return Json(HttpStatusCode.OK, $$"""{"code":"{{Codes[key]}}"}""");
+            }
+
+            Created.Add(form);
             return Json(HttpStatusCode.OK, $$"""{"url":"{{CheckoutUrl}}"}""");
         }
+
+        if (path == "/v1/coupons/show-us-your-build-50" && HasCoupon)
+            return Json(HttpStatusCode.OK, """{"id":"show-us-your-build-50"}""");
 
         // The list by payment intent, which is how a refunded charge finds its session.
         if (path == "/v1/checkout/sessions" && request.RequestUri.Query.Contains("payment_intent=" + PaymentIntent))

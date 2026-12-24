@@ -38,9 +38,10 @@ public sealed class EmailSender(
         });
     }
 
-    /// <summary>The support form's one attempt, at most 10 seconds, with no retry (EP-Paid-Plans/CR-14). True once the
-    /// email service has the message. Takes no request token: leaving the page doesn't cancel the send.</summary>
-    public async Task<bool> TrySendAsync(string recipient, EmailContent email, string replyTo)
+    /// <summary>A form's one attempt, at most 10 seconds unless <paramref name="limit"/> says otherwise, with no retry
+    /// (EP-Paid-Plans/CR-14). True once the email service has the message. Takes no request token: leaving the page
+    /// doesn't cancel the send.</summary>
+    public async Task<bool> TrySendAsync(string recipient, EmailContent email, string? replyTo, TimeSpan? limit = null)
     {
         if (string.IsNullOrWhiteSpace(host))
         {
@@ -48,7 +49,7 @@ public sealed class EmailSender(
             return false;
         }
 
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var timeout = new CancellationTokenSource(limit ?? TimeSpan.FromSeconds(10));
         try
         {
             // WaitAsync too: the answer must not depend on SmtpClient honouring the cancellation.
@@ -140,6 +141,10 @@ public sealed class EmailSender(
             message.Body = delivery.Email.Text;
             message.BodyEncoding = Encoding.UTF8;
         }
+
+        // The message disposes its attachments and their streams.
+        foreach (var file in delivery.Email.Attachments ?? [])
+            message.Attachments.Add(new Attachment(new MemoryStream(file.Content), file.FileName, file.MediaType));
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));

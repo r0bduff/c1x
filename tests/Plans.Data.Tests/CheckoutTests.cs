@@ -157,6 +157,9 @@ public sealed class CheckoutTests(PostgresFixture postgres)
             (await claimedAgain.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!);
         using var refused = await second.PostAsJsonAsync("/api/v1/builds", new { planId = "test-shelf", version = 1, query = "" });
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        // The build guide shows the words under this key (CR-12 Req 5).
+        Assert.Equal("This build is saved on another device. Open the link in its email to pick it up here.",
+            (await refused.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("errors").GetProperty("build")[0].GetString());
         Assert.Single(await db.Builds.AsNoTracking().ToListAsync());
     }
 

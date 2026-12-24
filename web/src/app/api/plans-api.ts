@@ -46,6 +46,11 @@ export class PlansApi {
     return this.http.post<OkBody<'/api/v1/builds', 'post'>>('/api/v1/builds', request);
   }
 
+  /** Moves a build to another size; `startOver` clears its steps and shopping ticks (DF-010). */
+  changeBuild(id: string, request: paths['/api/v1/builds/{id}']['put']['requestBody']['content']['application/json']) {
+    return this.http.put<void>(`/api/v1/builds/${encodeURIComponent(id)}`, request);
+  }
+
   saveProgress(id: string, progress: paths['/api/v1/builds/{id}/progress']['put']['requestBody']['content']['application/json']) {
     return this.http.put<void>(`/api/v1/builds/${encodeURIComponent(id)}/progress`, progress);
   }

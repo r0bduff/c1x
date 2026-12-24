@@ -2,7 +2,7 @@ import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { catchError, of } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
 import { AREAS } from '../../plans/areas';
@@ -29,32 +29,24 @@ export class PlansPage {
     if (!all || !me || !(me.plans.length || me.builds.length)) return null;
     const catalog = new Map(all.map((plan) => [plan.id, plan]));
 
-    // Both API lists are already newest first.
-    return {
-      plans: me.plans.map(({ orderNumber, planId }) => ({
-        orderNumber,
-        name: catalog.get(planId)?.name ?? planId,
-        path: this.plans.pagePath({ id: planId }),
-      })),
-      builds: me.builds.map(({ buildId, planId, query, progress }) => {
-        const inputs = Object.fromEntries(new URLSearchParams(query));
-        const size = this.plans.buildWith(planId, inputs).pipe(
-          map((answer) => (answer?.summary ?? [])
-            .filter((value) => value.kind === 'single')
-            .map((value) => `${value.text} ${value.label}`)
-            .join(' · ')),
-        );
-        return {
-          buildId,
-          name: catalog.get(planId)?.name ?? planId,
-          free: catalog.get(planId)?.access === 'free',
-          path: [this.plans.pagePath({ id: planId }), 'build'],
-          inputs,
-          size,
-          last: Math.max(1, progress.last),
-        };
-      }),
-    };
+    // One card per plan (DF-010 Req 8): the bought ones, then the rest being built. Both API lists are already newest first.
+    const owned = new Set(me.plans.map((plan) => plan.planId));
+    return [...new Set([...owned, ...me.builds.map((build) => build.planId)])].map((planId) => {
+      const plan = { planId, name: catalog.get(planId)?.name ?? planId };
+      const page = this.plans.pagePath({ id: planId });
+      const build = me.builds.find((b) => b.planId === planId);
+      if (!build) return { ...plan, state: 'Owned', path: [page], inputs: {}, size: of(''), action: 'Open the plan →' };
+      const inputs = Object.fromEntries(new URLSearchParams(build.query));
+      const free = catalog.get(planId)?.access === 'free';
+      return {
+        ...plan,
+        state: owned.has(planId) ? 'Owned · building' : free ? 'Building · free' : 'Building',
+        path: [page, 'build'],
+        inputs,
+        size: this.plans.sizeLine(planId, inputs),
+        action: `Pick up at step ${Math.max(1, build.progress.last)} →`,
+      };
+    });
   });
 
   /** One button per area that holds a plan, in the design's order, with its count. */

@@ -17,7 +17,7 @@ const paid = {
 };
 const paidDetail = {
   ...detail, ...paid,
-  priceNotes: ['Half off until the first build is done'],
+  priceNotes: ["New project discount: half off until we've built it ourselves or 5 customers have."],
   includes: [{ figure: '15', text: 'build steps' }],
   caution: { title: 'Check first', items: ['Measure your wall.'] },
 };
