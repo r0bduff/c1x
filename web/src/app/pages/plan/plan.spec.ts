@@ -121,6 +121,8 @@ describe('PlanPage', () => {
       '×',
       'Home Depot', // the shopping list's store switch (CR-12)
       "Lowe's",
+      'Download the PDF', // the PDF box (EP-Builds-and-Guide/ST-13)
+      'Email it',
       ...(detail.questions ?? []).map((question) => question.question + '+'),
       'Copy link', // Share this build, in the page (CR-13)
     ]);
