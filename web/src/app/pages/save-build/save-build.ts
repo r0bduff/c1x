@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink, type Params } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, type Observable, map, of, switchMap } from 'rxjs';
 import type { ConfigureResponse } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
@@ -55,7 +55,13 @@ export class SaveBuildPage {
         if (!build) return of(null);
         const address = addressQuery(this.route.snapshot.queryParamMap, this.source.detail());
         if (isAtSize(build, buildSize(result.plan, this.source.query()), address)) {
-          this.openGuide(result, this.route.snapshot.queryParams);
+          this.openGuide(result);
+          return EMPTY;
+        }
+        // A change of size goes to the newest version (CR-13): ask there, with that version's numbers.
+        const spelled = this.source.spelledOut();
+        if (spelled) {
+          void this.router.navigate([], { relativeTo: this.route, queryParams: spelled, replaceUrl: true });
           return EMPTY;
         }
         const inputs = Object.fromEntries(new URLSearchParams(build.query));
@@ -75,8 +81,8 @@ export class SaveBuildPage {
     });
   }
 
-  private openGuide(result: ConfigureResponse, queryParams: Params): void {
-    void this.router.navigate(['/', result.plan.id, 'build'], { queryParams, replaceUrl: true });
+  private openGuide(result: ConfigureResponse): void {
+    void this.router.navigate(['/', result.plan.id, 'build'], { queryParams: this.route.snapshot.queryParams, replaceUrl: true });
   }
 
   protected change(buildId: string): void {
@@ -84,14 +90,11 @@ export class SaveBuildPage {
     if (this.sending() || !result) return;
     this.error.set('');
     this.sending.set(true);
-    const spelled = this.source.spelledOut();
-    const { query } = buildSize(result.plan, spelled ?? this.source.query());
+    const { query } = buildSize(result.plan, this.source.query());
     this.api.changeBuild(buildId, { query, startOver: true }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.progress.clear(result.plan.id, buildId);
-        // The change moved the build to the newest version (DF-010).
-        const { version: _, ...params } = this.route.snapshot.queryParams;
-        this.openGuide(result, spelled ?? params);
+        this.openGuide(result);
       },
       error: () => {
         this.sending.set(false);
@@ -124,7 +127,7 @@ export class SaveBuildPage {
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (opens) => {
-        if (opens) return this.openGuide(result, this.route.snapshot.queryParams);
+        if (opens) return this.openGuide(result);
         // Saved from another device: only its emailed link opens it here (PA-D18), and the guide would send them back.
         this.sending.set(false);
         this.error.set('This build is already saved with that email. We’ve just sent you a new link. Check your inbox and open it here.');

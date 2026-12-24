@@ -48,6 +48,6 @@
     } @else {
       <p class="lead">This size can't be built yet. Go back to the plan to check your settings.</p>
     }
-    <p><a class="back" [routerLink]="['/', source.planId()]" [queryParams]="source.query()">← Back to the plan</a></p>
+    <p><a class="back" [routerLink]="['/', source.planId()]" [queryParams]="source.planQuery()">← Back to the plan</a></p>
   </main>
 }

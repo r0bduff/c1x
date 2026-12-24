@@ -34,16 +34,25 @@ const title = (page: Page) => page.getByRole('heading', { name: /^Build guide:/ 
 const shot = (page: Page, info: TestInfo, screen: string) =>
   page.screenshot({ path: `../.uat/screenshots/cr13-${info.project.name}-${screen}.png` });
 
-/** One change of size, sent with every value of the version 1 size (defaults too), and the address says the same. */
-function expectSpelledOut(page: Page, changes: unknown[], startOver?: boolean) {
-  expect(changes).toHaveLength(1);
-  const change = changes[0] as { query: string; startOver?: boolean };
+/**
+ * One change of size: the address has every value of the version 1 size (defaults too), and the build is saved without the
+ * newest version's defaults (bays 3), as every link writes it. So the player opens the same build, step 1 done, unasked.
+ */
+async function expectMoved(page: Page, server: Awaited<ReturnType<typeof twoVersions>>, startOver?: boolean) {
+  const address = new URL(page.url()).searchParams;
+  for (const [key, value] of Object.entries(sizedBuild.inputs)) expect(address.get(key), key).toBe(value);
+  const change = server.changes[0] as { query: string; startOver?: boolean };
   expect(change.startOver).toBe(startOver);
   const sent = new URLSearchParams(change.query);
-  for (const [key, value] of Object.entries(sizedBuild.inputs)) expect(sent.get(key), key).toBe(value);
-  const address = new URL(page.url()).searchParams;
-  address.sort();
-  expect(address.toString()).toBe(change.query);
+  expect(sent.get('rows')).toBe('4');
+  expect(sent.has('bays')).toBe(false);
+
+  await tick(page).check();
+  await expect.poll(() => server.build?.progress.done).toEqual([1]);
+  await page.getByRole('link', { name: /Walk through it in 3D/ }).click();
+  await expect(page.getByRole('button', { name: 'Pick up at step 2' })).toBeVisible();
+  await expect(page).toHaveURL(/\/build\/steps\?/);
+  expect(server.changes).toHaveLength(1);
 }
 
 /** A server with both versions of the tote wall and, unless `version` is null, one build of it on this device. */
@@ -86,7 +95,10 @@ async function twoVersions(page: Page, { version = 1 as number | null, query = '
     return route.fulfill({ status: 204 });
   });
   await page.route(`**/api/v1/builds/${buildId}/progress`, (route) => {
-    server.writes.push(route.request().postDataJSON());
+    const body = route.request().postDataJSON();
+    server.writes.push(body);
+    server.build = { ...server.build!, updated: new Date().toISOString(),
+      progress: { have: body.have, done: body.done, last: body.last } };
     return route.fulfill({ status: 204 });
   });
   return server;
@@ -179,8 +191,7 @@ test('CR13_AC8 another size at an old version moves the build and drops the vers
   await page.goto(`${guide}?${sized}&version=1`);
   await expect(page).not.toHaveURL(/version=/);
   await expect(title(page)).toBeVisible();
-  await expect(tick(page)).toBeVisible();
-  expectSpelledOut(page, server.changes);
+  await expectMoved(page, server);
 });
 
 test('CR13_AC8 Change to this size from an old version opens the newest guide', async ({ page }) => {
@@ -189,7 +200,15 @@ test('CR13_AC8 Change to this size from an old version opens the newest guide', 
   await page.getByRole('button', { name: 'Change to this size' }).click();
   await expect(page).not.toHaveURL(/version=|save/);
   await expect(title(page)).toBeVisible();
-  expectSpelledOut(page, server.changes, true);
+  await expectMoved(page, server, true);
+});
+
+test('CR13_AC8 Back to the plan from the email form keeps the version 1 size', async ({ page }) => {
+  await twoVersions(page, { version: null });
+  await page.goto(guide + '/save?version=1');
+  const back = page.getByRole('link', { name: '← Back to the plan' });
+  await expect(back).toHaveAttribute('href', new RegExp(`[?&]bays=${build.inputs.bays}(&|$)`));
+  await expect(back).not.toHaveAttribute('href', /version/);
 });
 
 test.describe('a version that does not exist', () => {

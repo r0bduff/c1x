@@ -66,7 +66,7 @@ This change is complete when a build saved on version 1 still shows version 1's 
 **Choices the story left open**
 - `version` must be a whole number from 1. Anything else (`abc`, `0`) is the page-not-found page.
 - On an older version, "Edit plan" and a change of size spell out every value of the size, so a default the newest version changed can't alter it. The plan page then drops what equals its own defaults.
-- A change of size moves the build to the newest version (DF-010), so `version` leaves the address.
+- A change of size moves the build to the newest version (DF-010), so `version` leaves the address. The newest version's own page makes the change, so the size is saved the way every other link writes it.
 - The guide with no `version`, on a device whose build is older, treats it as another build (DF-010): "Change your build?" when something is done, even at the same size; a silent move when nothing is.
 
 **Tests**

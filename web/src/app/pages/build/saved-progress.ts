@@ -262,18 +262,16 @@ export function injectSavedProgress(source: ReturnType<typeof injectBuildSource>
           openSavePage();
           return EMPTY;
         }
-        // Nothing done yet: the build takes this size without a question (DF-010 Req 3).
+        // A change of size goes to the newest version (CR-13), whose own page makes it: the size is then saved as its links write it.
         const spelled = source.spelledOut();
-        const query = spelled ? buildSize({ id: identity.planId, version: identity.version }, spelled).query : identity.query;
-        return api.changeBuild(other.buildId, { query }).pipe(
+        if (spelled) {
+          void router.navigate([], { relativeTo: route, queryParams: spelled, replaceUrl: true });
+          return EMPTY;
+        }
+        // Nothing done yet: the build takes this size without a question (DF-010 Req 3).
+        return api.changeBuild(other.buildId, { query: identity.query }).pipe(
           tap(() => progress.clear(other.planId, other.buildId)),
-          switchMap(() => {
-            if (!route.snapshot.queryParamMap.has('version')) return current.refresh(address);
-            // The change moved it to the newest version (DF-010), so the address stops naming one.
-            const { version: _, ...params } = route.snapshot.queryParams;
-            void router.navigate([], { relativeTo: route, queryParams: spelled ?? params, replaceUrl: true });
-            return EMPTY;
-          }),
+          switchMap(() => current.refresh(address)),
         );
       }),
       takeUntilDestroyed(destroyRef),
