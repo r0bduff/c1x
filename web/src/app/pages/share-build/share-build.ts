@@ -9,6 +9,7 @@ import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
 import { injectSpamCheck } from '../../core/spam-check';
 import { PlanCard } from '../../plans/plan-card';
+import { olderVersion } from '../build/saved-progress';
 import { NotFound } from '../not-found/not-found';
 import { LINK_ON_THE_WAY } from '../resend/resend';
 import { CodeTicket } from './ticket';
@@ -61,6 +62,7 @@ export class ShareBuild {
   protected readonly problem = signal('');
   protected readonly thanks = signal('');
   private builds: MeBuild[] = [];
+  private listed: PlanSummary[] = [];
 
   /** "Your next build": up to two paid plans on sale that this device hasn't bought. */
   protected readonly nextBuilds = computed(() => {
@@ -78,6 +80,7 @@ export class ShareBuild {
         // The shared list is empty only when it failed: the site always has a plan.
         if (!list.length) return of('failed' as const);
         if (!list.some((p) => p.access === 'paid')) return of('missing' as const);
+        this.listed = list;
         this.onSale.set(list.filter((p) => p.access === 'paid' && p.status === 'live' && p.released));
         return forkJoin({
           mine: this.api.shareYourBuild().pipe(map(({ plans }) => plans)),
@@ -212,7 +215,10 @@ export class ShareBuild {
   private buildLink(): string | null {
     const asked = this.chosen() === this.query.get('plan') ? this.query.get('build') : null;
     const saved = this.builds.find((b) => b.planId === this.chosen());
-    const address = asked ?? (saved ? `/${saved.planId}/build${saved.query ? `?${saved.query}` : ''}` : null);
+    // As My plans links it: a build older than the plan's newest version names its own (CR-13).
+    const version = saved && olderVersion(saved, this.listed.find((p) => p.id === saved.planId)?.version);
+    const query = saved && [saved.query, version && `version=${version}`].filter(Boolean).join('&');
+    const address = asked ?? (saved ? `/${saved.planId}/build${query ? `?${query}` : ''}` : null);
     if (!address) return null;
     try {
       return new URL(address, this.doc.baseURI).href;

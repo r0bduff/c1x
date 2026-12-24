@@ -78,6 +78,7 @@ This change is complete when a builder with a plan can send photos from a phone 
 - Photos are redrawn at JPEG quality 0.85, lower only if one is still over 3 MB. A see-through picture gets a white background.
 - The plans list failing shows Req 10's words too. While the list has no paid plan, the tab title is the not-found page's.
 - "Paid plan on sale" in "Your next build" is a released, live paid plan.
+- This device's saved build is sent with its version when that is older than the plan's newest, as My plans links it (CR-13).
 - The grid runs up behind the header from the page's own styles; the header is unchanged.
 
 **Not done**

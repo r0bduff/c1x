@@ -25,7 +25,7 @@ type Sent = { fields: Record<string, string>; photos: { type: string; width: num
 /** The device's plans and saved builds, a paid plan on the list, and every form that goes out. */
 async function open(
   page: Page,
-  { mine = [tote, frame], address = '/share', reply = () => ({ status: 202, json: { message: onTheWay } }) as object, siteKey = '' } = {},
+  { mine = [tote, frame], address = '/share', reply = () => ({ status: 202, json: { message: onTheWay } }) as object, siteKey = '', newest = 1 } = {},
 ) {
   await page.addInitScript(() => {
     const forms: FormData[] = ((window as unknown as { forms: FormData[] }).forms = []);
@@ -41,7 +41,7 @@ async function open(
       return get(url, init);
     };
   });
-  await page.route('**/api/v1/plans', (route) => route.fulfill({ json: listed }));
+  await page.route('**/api/v1/plans', (route) => route.fulfill({ json: listed.map((p) => ({ ...p, version: newest })) }));
   // The next build's card draws the plan's default build; the tote wall's needs no tool models.
   await page.route('**/api/v1/plans/*/configure', (route) => route.fulfill({ json: toteBuild }));
   await page.route('**/api/v1/me', (route) =>
@@ -167,6 +167,14 @@ test('ST17_AC2 another plan picked sends no such address; its saved build goes i
   await sendButton(page).click();
   await expect(page.locator('h1')).toHaveText('Thanks for showing us.');
   expect((await sent(page))[0].fields['buildLink']).toBe('http://localhost/tote-wall/build?rows=4');
+});
+
+test('ST17_AC2 a saved build older than the newest version is sent with its version', async ({ page }) => {
+  await open(page, { mine: [tote], newest: 2 });
+  await fill(page);
+  await sendButton(page).click();
+  await expect(page.locator('h1')).toHaveText('Thanks for showing us.');
+  expect((await sent(page))[0].fields['buildLink']).toBe('http://localhost/tote-wall/build?rows=4&version=1');
 });
 
 test('ST17_AC2 a plan this device does not have is ignored', async ({ page }) => {
