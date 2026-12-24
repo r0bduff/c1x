@@ -43,12 +43,17 @@ public class PaidLockDatabaseTests(PostgresFixture postgres)
     [InlineData("a1<name@example.com>")]
     [InlineData("<name@example.com>")]
     [InlineData("\"A\" <name@example.com>")]
+    [InlineData("\"name\"@example.com")]
+    [InlineData("\"n\\ame\"@example.com")]
+    [InlineData("name@\uFF45xample.com")]
+    [InlineData("name@exam\u00ADple.com")]
     public void DF011_AC1_AnAddressWrittenWithANameIsRefused(string email) => Assert.Null(People.NormalizeEmail(email));
 
     [Theory]
     [InlineData("Name@Example.com", "name@example.com")]
     [InlineData("First.Last+Tag@example.co.uk", "first.last+tag@example.co.uk")]
     [InlineData("o'brien@example.com", "o'brien@example.com")]
+    [InlineData("name@M\u00FCnchen.example", "name@m\u00FCnchen.example")]
     public void DF011_AC2_APlainAddressIsAcceptedAndLowercased(string email, string expected) =>
         Assert.Equal(expected, People.NormalizeEmail(email));
 

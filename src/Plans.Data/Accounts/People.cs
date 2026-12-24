@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net.Mail;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -20,11 +22,30 @@ public sealed class People(IDbContextFactory<PlansDbContext> contexts)
             return null;
 
         // "a1<name@example.com>" is a display name to the mail sender, which delivers to name@example.com (DF-011).
-        if (!MailAddress.TryCreate(normal, out var read) || read.Address != normal)
+        // A quoted name ("n\ame"@example.com) is the same trick: it reaches the same mailbox as the plain one.
+        if (!MailAddress.TryCreate(normal, out var read) || read.Address != normal
+            || normal.Contains('"') || !IsOneSpelling(read.Host))
             return null;
 
         var parts = normal.Split('@');
         return parts.Length == 2 && parts[0].Length > 0 && parts[1].Contains('.') ? normal : null;
+    }
+
+    /// <summary>False for a domain the mail sender turns into another one, such as wide letters or a hidden hyphen (DF-011).</summary>
+    private static bool IsOneSpelling(string host)
+    {
+        if (Ascii.IsValid(host))
+            return true;
+
+        try
+        {
+            var idn = new IdnMapping();
+            return idn.GetUnicode(idn.GetAscii(host)) == host;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     public async Task<Person?> FindAsync(long personId)
