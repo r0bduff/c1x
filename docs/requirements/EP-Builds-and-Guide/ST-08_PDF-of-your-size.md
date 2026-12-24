@@ -39,7 +39,7 @@ This change is complete when a device that has saved a tote wall build, or owns 
    The same limits as configure's (`ConfigureRateLimit`) apply.
 2. **Pages**, US Letter portrait, 0.5 in margins, in this order:
    1. **Cover:** plan name and version, the overall size (W × H × D in the Cut style), the inputs that differ from the defaults as plain lines, the page address that reopens this build (`https://www.cutonce.build/{plan id}?{query}`, the same address the plan page builds), the date it was made, and, for a paid plan, the order number of the device's purchase of it (EP-Paid-Plans ST-01's `purchases`; the newest one when there are several). A wall-hung plan's cover carries its generic notice (ST-10, PRODUCT-RULES 21), never a load rating. Picture: ST-09.
-   2. **Shopping list:** CR-25's lines with quantities and the Home Depot estimate (the plan page's default store), plus hardware, with items sold by the roll in feet and rolls (CR-37).
+   2. **Shopping list:** CR-25's lines with quantities and the Home Depot estimate (the plan page's default store), plus hardware, with weatherstrip in whole feet and no price, never rounded to rolls (CR-37).
    3. **Cut list:** by letter: letter, part name, count, finished size in the Cut style, stock and the part's cut notes as CR-29 writes them (angles, bevels, tapers, clips), plus holes and slots.
    4. **Cutting diagram:** each board and sheet from the layouts (EP-Cut-Optimizer ST-01, ST-02), drawn to scale as rectangles with each piece's letter and size, kerf shown, ripped pieces split into their lettered strips, one row per board and one block per sheet, as the build page draws them (ST-11).
    5. **Steps:** phase headings, then each step's number, title, caption, check, caution, "2 people" where it says so, a tick box, and "Anchor: tick only when it's into the studs" on anchoring steps. Step pictures: ST-09.
@@ -69,4 +69,27 @@ This change is complete when a device that has saved a tote wall build, or owns 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built**
+- `src/Plans.Pdf`: `PlanPdf.Build(configureResult, schema, orderNumber, date)` returns the bytes. It names no plan, checks no ownership, and refuses an invalid or locked result, so a preview can never become a PDF. ST-12 calls the same method.
+- `POST /api/v1/plans/{id}/pdf` in `PlansController`, with the answers in requirement 1's order.
+- The web client's `PlansApi.pdf(id, request)` returns a blob. An error body is a blob too, so ST-13 reads its text to find `PDF_NEEDS_EMAIL`.
+- License and font: [ADR 0013](../../adr/0013-pdf-library-license-and-font.md).
+
+**Choices made in the build**
+- The 400 is a `ValidationProblemDetails` keyed by the validation code, as saving a build answers.
+- A paid plan's order number comes from the device's purchases, the rows `OwnsAsync` asks about (newest first, refunded and failed left out).
+- The PDF calls count against configure's rate limit, one budget for both.
+- Every board is drawn on its own, not collapsed to "× N". A board's offcut is in its heading; a sheet's offcut is grey without sizes.
+- Holes and slots are counted by size; where they go is in the steps.
+- The hardware is also listed with the exact counts the build uses, beside the packs to buy.
+- "Date made" is the UTC date.
+
+**Proof**
+
+| Criteria | Tests |
+|---|---|
+| AC1, AC2, AC5, AC6, AC7 (pages) | `PdfTests` in `Plans.Api.Tests`, on the real plans, reading the PDF's text |
+| AC4, AC8 (refusals without a database) | `PdfTests` |
+| AC1, AC3, AC6, AC8, AC9 (saved builds and purchases) | `PdfDatabaseTests` in `Plans.Data.Tests` (needs Docker: runs in CI) |
+| Requirement 6 | `PdfTests.ST08_Req6…`, the generated `schema.ts` |

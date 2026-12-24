@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Plans.Core\Plans.Core.csproj" />
     <ProjectReference Include="..\Plans.Data\Plans.Data.csproj" />
+    <ProjectReference Include="..\Plans.Pdf\Plans.Pdf.csproj" />
   </ItemGroup>
 
   <!-- The API description (EP-Model-Viewer/ST-01, MV-D7): every build writes it into web/, where
