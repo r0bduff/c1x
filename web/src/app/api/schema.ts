@@ -74,7 +74,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/builds/{id}/progress": {
+    "/api/v1/builds/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -95,9 +95,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["BuildProgressDto"];
-                    "text/json": components["schemas"]["BuildProgressDto"];
-                    "application/*+json": components["schemas"]["BuildProgressDto"];
+                    "application/json": components["schemas"]["ChangeBuildRequest"];
+                    "text/json": components["schemas"]["ChangeBuildRequest"];
+                    "application/*+json": components["schemas"]["ChangeBuildRequest"];
                 };
             };
             responses: {
@@ -119,6 +119,94 @@ export interface paths {
                 };
                 /** @description Not Found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveProgressRequest"];
+                    "text/json": components["schemas"]["SaveProgressRequest"];
+                    "application/*+json": components["schemas"]["SaveProgressRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -934,6 +1022,10 @@ export interface components {
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
+        ChangeBuildRequest: {
+            query?: null | string;
+            startOver?: boolean;
+        };
         CheckDto: {
             code: string;
             status: components["schemas"]["CheckStatus"];
@@ -1434,6 +1526,15 @@ export interface components {
         SaveBuildRequest: {
             email?: null | string;
             planId?: null | string;
+            /** Format: int32 */
+            version?: null | number;
+            query?: null | string;
+        };
+        SaveProgressRequest: {
+            have?: null | string[];
+            done?: null | number[];
+            /** Format: int32 */
+            last?: number;
             /** Format: int32 */
             version?: null | number;
             query?: null | string;

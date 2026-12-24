@@ -2,6 +2,7 @@
 import type { AssemblyStep, ConfigureResponse, Extent, Part, Vec3 } from '../../api/models';
 import { CONTACTS } from '../fine-print/fine-print';
 import { commonName } from '../plan/plan-top';
+import { planKeys } from './progress';
 
 export interface CutRow {
   letter: string;
@@ -110,7 +111,7 @@ export function buyRows(result: ConfigureResponse | null): BuyRow[] {
 
 /** Local storage key for a build's progress (ST-04 req 1): the same build always gets the same key. */
 export function progressKey(result: ConfigureResponse, query: Record<string, string>): string {
-  return `c1x-steps:${result.plan.id}@${result.plan.version}?${new URLSearchParams(query).toString()}`;
+  return `${planKeys(result.plan.id)}${result.plan.version}?${new URLSearchParams(query).toString()}`;
 }
 
 /** The support address the Legal page lists (EP-Site-Shell ST-06): where "Report a problem" and "Send a photo" write to. */

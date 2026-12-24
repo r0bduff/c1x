@@ -65,6 +65,16 @@ export class PlansService {
     return build;
   }
 
+  /** A saved build's size line, as the plan page words it; empty when it couldn't be worked out. */
+  sizeLine(id: string, inputs: Record<string, string>): Observable<string> {
+    return this.buildWith(id, inputs).pipe(
+      map((answer) => (answer?.summary ?? [])
+        .filter((value) => value.kind === 'single')
+        .map((value) => `${value.text} ${value.label}`)
+        .join(' · ')),
+    );
+  }
+
   /** Where a plan's page lives. The only place that decides it. */
   pagePath(plan: Pick<PlanSummary, 'id'>): string {
     return `/${plan.id}`;

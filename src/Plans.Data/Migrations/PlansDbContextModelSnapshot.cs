@@ -276,6 +276,12 @@ namespace Plans.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("device_id");
 
+                    b.Property<bool>("Hidden")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("hidden");
+
                     b.Property<long>("PersonId")
                         .HasColumnType("bigint")
                         .HasColumnName("person_id");
@@ -316,9 +322,10 @@ namespace Plans.Data.Migrations
                     b.HasIndex("DeviceId")
                         .HasDatabaseName("ix_builds_device_id");
 
-                    b.HasIndex("PersonId", "PlanId", "QueryHash")
+                    b.HasIndex("PersonId", "PlanId")
                         .IsUnique()
-                        .HasDatabaseName("ix_builds_person_plan_query_hash");
+                        .HasDatabaseName("ix_builds_person_plan")
+                        .HasFilter("NOT hidden");
 
                     b.ToTable("builds", (string)null);
                 });

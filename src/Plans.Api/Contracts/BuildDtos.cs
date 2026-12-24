@@ -16,6 +16,26 @@ public sealed class SaveBuildRequest
     public string? Query { get; init; }
 }
 
+/// <summary>The size to move a build to (DF-010).</summary>
+public sealed record ChangeBuildRequest
+{
+    /// <summary>The plan page's address query; empty for the default build.</summary>
+    public string? Query { get; init; }
+
+    /// <summary>True clears the finished steps and shopping ticks. Without it, a build that has any answers 409.</summary>
+    public bool StartOver { get; init; }
+}
+
+/// <summary>Progress, and the size it was made at: the <c>version</c> and <c>query</c> of the build it belongs to.</summary>
+public sealed record SaveProgressRequest
+{
+    public IReadOnlyList<string>? Have { get; init; }
+    public IReadOnlyList<int>? Done { get; init; }
+    public int Last { get; init; }
+    public int? Version { get; init; }
+    public string? Query { get; init; }
+}
+
 /// <summary><c>DeviceKey</c> is there only when the request had no known key.</summary>
 public sealed record SaveBuildDto(
     string BuildId,

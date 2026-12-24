@@ -70,15 +70,18 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
     public async Task<bool> OwnsAsync(string? key, string planId) =>
         (await PurchasesAsync(key)).Any(p => p.PlanId == planId);
 
+    /// <summary>The builds this device may see (PA-D18), one per plan: the last one worked on (PA-D30), newest first.</summary>
     public async Task<IReadOnlyList<SavedBuild>> BuildsForAsync(Device? device, string[] accessiblePlans)
     {
         if (device is null || accessiblePlans.Length == 0)
             return [];
 
         await using var db = await contexts.CreateDbContextAsync();
-        return await db.Builds.AsNoTracking()
+        var builds = await db.Builds.AsNoTracking()
             .Where(b => (b.DeviceId == device.Id || b.PersonId == device.PersonId) && accessiblePlans.Contains(b.PlanId))
-            .OrderByDescending(b => b.UpdatedAt).ThenByDescending(b => b.Id).Take(20).ToListAsync();
+            .OrderByDescending(b => b.UpdatedAt).ThenByDescending(b => b.Id).ToListAsync();
+        // A device can see builds from two emails.
+        return [.. builds.DistinctBy(b => b.PlanId).Take(20)];
     }
 
     internal static string Add(PlansDbContext db, long? personId)

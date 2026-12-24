@@ -3,6 +3,8 @@ namespace Plans.Data.Accounts;
 /// <summary>The stored sizing and progress that can travel with a builder (PA-D18, PA-D20).</summary>
 public sealed class SavedBuild
 {
+    public const string EmptyProgress = """{"have":[],"done":[],"last":0}""";
+
     public required string Id { get; set; }
     public long PersonId { get; set; }
     public long? DeviceId { get; set; }
@@ -10,7 +12,11 @@ public sealed class SavedBuild
     public int Version { get; set; }
     public required string Query { get; set; }
     public required byte[] QueryHash { get; set; }
-    public string Progress { get; set; } = """{"have":[],"done":[],"last":0}""";
+    public string Progress { get; set; } = EmptyProgress;
+
+    /// <summary>An older second build of one plan, kept but never shown (DF-010 Req 9); the model's query filter leaves it out.</summary>
+    public bool Hidden { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

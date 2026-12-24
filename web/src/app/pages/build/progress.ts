@@ -11,6 +11,18 @@ export interface Stored {
   unsent?: boolean;
 }
 
+/** What every size's key of one plan starts with. */
+export const planKeys = (planId: string) => `c1x-steps:${planId}@`;
+
+/** The keys this device keeps for one plan, one per size. */
+export function storedKeys(planId: string): string[] {
+  try {
+    return Object.keys(localStorage).filter((key) => key.startsWith(planKeys(planId)));
+  } catch {
+    return []; // private browsing: nothing is kept
+  }
+}
+
 export function readStored(key: string | null): Stored {
   try {
     const value = key ? JSON.parse(localStorage.getItem(key) ?? 'null') : null;

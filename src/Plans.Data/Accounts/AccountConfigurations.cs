@@ -133,7 +133,10 @@ internal sealed class SavedBuildConfiguration : IEntityTypeConfiguration<SavedBu
         build.Property(b => b.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
         build.Property(b => b.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
 
-        build.HasIndex(b => new { b.PersonId, b.PlanId, b.QueryHash }).IsUnique().HasDatabaseName("ix_builds_person_plan_query_hash");
+        build.Property(b => b.Hidden).HasColumnName("hidden").HasDefaultValue(false);
+        build.HasQueryFilter(b => !b.Hidden);
+        // One build per person per plan (PA-D30).
+        build.HasIndex(b => new { b.PersonId, b.PlanId }).IsUnique().HasFilter("NOT hidden").HasDatabaseName("ix_builds_person_plan");
         build.HasIndex(b => b.DeviceId).HasDatabaseName("ix_builds_device_id");
         build.HasOne<Person>().WithMany().HasForeignKey(b => b.PersonId)
             .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_builds_people");
