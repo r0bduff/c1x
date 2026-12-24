@@ -35,7 +35,7 @@ export const AREAS = [
   [/^src\/app\/(core|api)\//, ANY_PAGE],
 
   [/^src\/app\/pages\/home\//, 'home home-explainer home-plans shared-look'],
-  [/^src\/app\/pages\/plan\//, 'plan plan-top plan-tail plan-price paid-plan address settings share size-panel'],
+  [/^src\/app\/pages\/plan\//, 'plan plan-top plan-tail pdf-box plan-price paid-plan address settings share size-panel'],
   [/^src\/app\/pages\/plans\//, 'plans plans-recovery saved-versions'],
   [/^src\/app\/pages\/build\//, 'build build-extra build-steps progress saved-build saved-versions wall-hung no-tip-jar'],
   [/^src\/app\/pages\/steps\//, 'steps progress exploded-view saved-versions wall-hung no-tip-jar'],

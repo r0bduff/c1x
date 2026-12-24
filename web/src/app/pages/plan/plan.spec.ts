@@ -1152,12 +1152,12 @@ describe('PlanPage', () => {
       questions: [{ question: 'Why?', answer: 'Because.' }],
     };
 
-    it('CR13_AC1 UAT: with no tools, finishing or questions the sections show their samples tagged; production draws none of them or the PDF box', async () => {
+    it('CR13_AC1 UAT: with no tools, finishing or questions the sections show their samples tagged; production draws none of them', async () => {
       env.drafts = true;
       await open('/tote-wall');
       answer('tote-wall', withoutContent);
       expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Tools', 'Ready to build', 'Finishing', 'Questions', 'Share this build']));
-      for (const s of ['.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
+      for (const s of ['[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
         expect(el.querySelector(s)?.parentElement?.querySelector('.sample-tag'), s).not.toBeNull();
       }
       // None on Ready to build, More plans or Share this build.
@@ -1170,11 +1170,11 @@ describe('PlanPage', () => {
       });
     });
 
-    it('CR13_AC1 production: Tools, Finishing, Questions and the PDF box are not drawn; Share this build is', async () => {
+    it('CR13_AC1 production: Tools, Finishing and Questions are not drawn; the PDF box and Share this build are', async () => {
       await open('/tote-wall');
       answer('tote-wall', withoutContent);
-      for (const h of ['Get this sized plan as a PDF', 'Tools', 'Finishing', 'Questions']) expect(headings(), h).not.toContain(h);
-      expect(headings()).toContain('Share this build');
+      for (const h of ['Tools', 'Finishing', 'Questions']) expect(headings(), h).not.toContain(h);
+      expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Share this build']));
       expect(el.querySelector('.sample-tag')).toBeNull();
     });
 
@@ -1190,28 +1190,10 @@ describe('PlanPage', () => {
       expect(parts(rows[1])).toEqual(['Pencil', 'Helpful', 'Marks the boards.']); // no "Cheaper:" without one
       expect(clean(el.querySelector('[aria-labelledby="fin-h"] p')!)).toBe('Sand it. Edges first.');
       expect(clean(el.querySelector('.faq button span')!)).toBe('Why?');
-      // Only the PDF box is still a draft, so it is the one Sample tag in UAT.
-      expect(el.querySelectorAll('app-plan-tail .sample-tag')).toHaveLength(drafts ? 1 : 0);
-      expect(el.querySelector('.pdf')?.parentElement?.querySelector('.sample-tag') != null).toBe(drafts);
+      expect(el.querySelectorAll('app-plan-tail .sample-tag')).toHaveLength(0);
     }
     it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (production)', () => showsPlanContent(false));
     it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (UAT)', () => showsPlanContent(true));
-
-    it('CR13_AC3 UAT: pressing Download the PDF or Email it sends nothing and the button says it is coming', async () => {
-      env.drafts = true;
-      await open('/tote-wall');
-      answer('tote-wall');
-      const buttons = () => [...el.querySelectorAll<HTMLButtonElement>('.pdf button')];
-      expect(buttons().map(clean)).toEqual(['Download the PDF', 'Email it']);
-      expect(clean(el.querySelector('.pdf label')!)).toBe('Or email it to me');
-      buttons()[0].click();
-      harness.detectChanges();
-      expect(buttons().map(clean)).toEqual(['Coming in a later release', 'Email it']);
-      buttons()[1].click();
-      harness.detectChanges();
-      expect(buttons().map(clean)).toEqual(['Download the PDF', 'Coming in a later release']);
-      // http.verify() in afterEach: no request was made.
-    });
 
     it('CR13_AC4 More plans shows the other live plans with their names, words and prices, up to three, in the list order', async () => {
       const list = [plans[0], other('a', 'Plan A', 1000), { ...other('soon', 'Not yet', 500), status: 'coming' } as PlanSummary, other('b', 'Plan B', null), other('c', 'Plan C', 1500), other('d', 'Plan D', 2000)];

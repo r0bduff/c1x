@@ -180,6 +180,12 @@ export class PlanPage {
   );
 
   protected readonly lead = computed(() => this.card()?.summary ?? '');
+  /** The PDF box's request for the size on screen; none for a paid plan that isn't owned (EP-Builds-and-Guide/ST-13). */
+  protected readonly pdfOffer = computed(() => {
+    const result = this.result();
+    if (!result || (this.paid() && (!this.owned() || this.preview()))) return null;
+    return { planId: result.plan.id, request: { version: result.plan.version, inputs: result.inputs }, owned: this.paid() };
+  });
   /** The address's query for the design on screen: defaults left out, unknown keys dropped (ST-04). The build link carries it. */
   protected readonly queryParams = computed(() => designQuery(this.answer(), this.detail()));
   /** The Build step and "Start building" show in UAT always, and in production once the build page can draw this plan (CR-10 req 1). */

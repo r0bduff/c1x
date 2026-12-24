@@ -59,8 +59,8 @@ test('CR13_AC7 the sections stack in the board order with nothing sideways and 4
     expect(b.x + b.width, s).toBeLessThanOrEqual(width);
   }
 
-  // The PDF box is still a draft. The plan supplies the written sections.
-  await expect(page.locator('app-plan-tail .sample-tag')).toHaveCount(1);
+  // The PDF box is live (ST-13) and the plan supplies the written sections.
+  await expect(page.locator('app-plan-tail .sample-tag')).toHaveCount(0);
   for (const s of ['[aria-labelledby="go-h"]', '[aria-labelledby="more-h"]', '#share-build']) {
     await expect(page.locator(`${s} [role="note"]`), s).toHaveCount(0);
   }
@@ -78,18 +78,6 @@ test('CR13_AC7 the sections stack in the board order with nothing sideways and 4
 
   await page.locator('.pdf').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/shots/${info.project.name}-plan-tail.png`, fullPage: true });
-});
-
-test('CR13_AC3 pressing Download the PDF or Email it sends no request and the button says it is coming', async ({ page }) => {
-  await open(page);
-  const sent: string[] = [];
-  page.on('request', (r) => r.url().includes('/api/') && sent.push(r.url()));
-  await page.getByRole('button', { name: 'Download the PDF' }).click();
-  await expect(page.getByRole('button', { name: 'Coming in a later release' })).toBeVisible();
-  await page.getByRole('button', { name: 'Email it' }).click();
-  await expect(page.getByRole('button', { name: 'Download the PDF' })).toBeVisible(); // the message moved to the button just pressed
-  await expect(page.getByRole('button', { name: 'Coming in a later release' })).toHaveCount(1);
-  expect(sent).toEqual([]);
 });
 
 test('CR13_AC6 a question opens with aria-expanded and shows its answer', async ({ page }) => {
@@ -150,7 +138,7 @@ test('CR13_Req7 the top row Share link opens the dialog on a phone and scrolls t
   }
 });
 
-test('CR13_AC1 in production the PDF draft is hidden and supplied plan content is visible', async ({
+test('CR13_AC1 in production supplied plan content is visible, with no Sample tag', async ({
   page,
 }) => {
   await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', environment: 'Production', version: '0.5.0' } }));
@@ -161,5 +149,5 @@ test('CR13_AC1 in production the PDF draft is hidden and supplied plan content i
   for (const s of ['[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
     await expect(page.locator(s), s).toBeVisible();
   }
-  await expect(page.locator('.pdf, .sample-tag')).toHaveCount(0);
+  await expect(page.locator('.sample-tag')).toHaveCount(0);
 });

@@ -1,26 +1,6 @@
-<!-- The PDF and email box: an action draft (SS-D18), so UAT only, until EP-Builds-and-Guide wires it. -->
-<app-draft-section [sample]="true">
-  <ng-template>
-    <section class="pdf" aria-labelledby="pdf-h">
-      <div class="pdf-text">
-        <h2 id="pdf-h" class="display">Get this sized plan as a PDF</h2>
-        <p class="lead">Your size, the shopping list, the cut list and the build steps in one PDF, plus a link that reopens this exact build.</p>
-      </div>
-      <div class="pdf-actions">
-        <button type="button" class="btn btn-outline" (click)="pressed.set('pdf')">
-          {{ pressed() === 'pdf' ? 'Coming in a later release' : 'Download the PDF' }}
-        </button>
-        <label for="plan-email" class="type-label">Or email it to me</label>
-        <div class="email-row">
-          <input id="plan-email" class="email" type="email" autocomplete="email" />
-          <button type="button" class="btn btn-orange" (click)="pressed.set('email')">
-            {{ pressed() === 'email' ? 'Coming in a later release' : 'Email it' }}
-          </button>
-        </div>
-      </div>
-    </section>
-  </ng-template>
-</app-draft-section>
+@if (pdf(); as offer) {
+  <app-pdf-box [planId]="offer.planId" [request]="offer.request" [owned]="offer.owned" />
+}
 
 <app-draft-section [live]="tools()" [sample]="toolsSample">
   <ng-template let-list>

@@ -105,6 +105,14 @@ export class PlansApi {
     return url ? this.http.post(`${url}/pdf`, request, { responseType: 'blob' }) : notAPlan(id);
   }
 
+  /** Emails the PDF of this size with a link to the build (EP-Builds-and-Guide/ST-12). An owned plan takes no email. */
+  emailPdf(id: string, request: paths['/api/v1/plans/{id}/pdf/email']['post']['requestBody']['content']['application/json']) {
+    const url = planUrl(id);
+    return url
+      ? this.http.post<paths['/api/v1/plans/{id}/pdf/email']['post']['responses'][202]['content']['application/json']>(`${url}/pdf/email`, request)
+      : notAPlan(id);
+  }
+
   /**
    * Generates the model; with no request, the plan's default build. Bad input values are not an
    * HTTP error: the answer's `outcome` is `invalid` and `validation` says why.

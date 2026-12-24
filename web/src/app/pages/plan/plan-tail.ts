@@ -9,6 +9,7 @@ import { FINISHING_SAMPLE } from '../../drafts/samples/finishing';
 import { QUESTIONS_SAMPLE } from '../../drafts/samples/questions';
 import { TOOLS_SAMPLE } from '../../drafts/samples/tools';
 import { ShareLink } from '../../share/share-link';
+import { PdfBox, type PdfOffer } from './pdf-box';
 
 const filled = <T>(list: T[] | null | undefined): T[] | null => (list?.length ? list : null);
 
@@ -18,11 +19,11 @@ const MORE_PLANS = 3;
 /**
  * Everything on the plan page below the shopping list (EP-Plan-Page/CR-13): the PDF box, Tools, Ready to build,
  * Finishing, Questions, More plans and Share this build. Tools, Finishing and Questions read the plan detail and, until
- * it has them, are UAT-only samples (SS-D18); the PDF box is an action draft; the rest are live. Nothing here names a plan.
+ * it has them, are UAT-only samples (SS-D18); the rest are live. Nothing here names a plan.
  */
 @Component({
   selector: 'app-plan-tail',
-  imports: [RouterLink, DraftSection, ShareLink, PlanCard],
+  imports: [RouterLink, DraftSection, ShareLink, PlanCard, PdfBox],
   templateUrl: './plan-tail.html',
   styleUrl: './plan-tail.css',
 })
@@ -36,6 +37,8 @@ export class PlanTail {
   readonly showBuild = input(false);
   /** The summary line, for the share sentence. */
   readonly summary = input('');
+  /** What the PDF box asks for, or null for no box: a paid plan that isn't owned (ST-13 Req 3). */
+  readonly pdf = input<PdfOffer | null>(null);
 
   protected readonly toolsSample = TOOLS_SAMPLE;
   protected readonly finishingSample = FINISHING_SAMPLE;
@@ -65,7 +68,4 @@ export class PlanTail {
       return next;
     });
   }
-
-  /** Which PDF-box button was pressed: it then reads "Coming in a later release" and nothing is sent (CR-13 AC3). */
-  protected readonly pressed = signal<'pdf' | 'email' | null>(null);
 }
