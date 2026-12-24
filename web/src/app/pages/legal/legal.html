@@ -52,7 +52,7 @@
   @if (paid()) {
   <section class="text-page-section" id="paid" aria-labelledby="paid-h">
     <h2 id="paid-h">Paid plans</h2>
-    <p>The tote wall is free, at any size. Other plans cost {{ formatMoney(500) }} to {{ formatMoney(1500) }}, paid once, with no subscription. Before you buy, you can size a paid plan, turn it in 3D, and see its tools and the names of its steps. Buying unlocks the cut list, the shopping list and every build step in full.</p>
+    <p>The tote wall is free, at any size. Other plans cost {{ formatMoney(500) }} to {{ formatMoney(1500) }}, paid once, with no subscription. Before you buy, you can size a paid plan, turn it in 3D, and see its tools and the names of its steps. Buying unlocks the cut list, the shopping list, every build step in full and the PDF for your own builds.</p>
     <h3>Payments</h3>
     <p>Stripe sells paid plans for C1X, through Stripe Managed Payments, so Stripe is the seller of record. It takes the payment, charges any sales tax and sends the receipt, and C1X never sees your card number.</p>
     <h3>Refunds</h3>
@@ -74,7 +74,7 @@
     <ng-template>
       <section class="text-page-section" id="email" aria-labelledby="email-h">
         <h2 id="email-h">Email</h2>
-        <p>C1X emails you when you ask: saving a build emails you its link. It also keeps an email list, only for people who opt in at the end of a build. Every list email has an unsubscribe link, and one click takes you off. To ask about an email, write to <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
+        <p>C1X emails you when you ask: saving a build emails you its link, and asking for a PDF emails it to you and keeps your email. It also keeps an email list, only for people who opt in at the end of a build. Every list email has an unsubscribe link, and one click takes you off. To ask about an email, write to <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
       </section>
     </ng-template>
   </app-draft-section>
@@ -85,7 +85,7 @@
     <p>I count visits with Umami, which runs on my own server at stats.cutonce.build. It sets no cookies and doesn't follow you to other sites. It also makes heat maps of where people click and scroll on a page, so I can find what's confusing and fix it. It doesn't record visits or what you type. C1X uses no advertising cookies.</p>
     <h3>What C1X keeps</h3>
     <ul class="text-list">
-      <li>Your email address, when you buy a plan or start the free plan’s build.</li>
+      <li>Your email address, when you buy a plan, start the free plan’s build or get its PDF.</li>
       <li>A code tied to that email and what you bought or saved, which the links in your emails carry.</li>
       <li>Your build progress and the size you chose, so you can pick up on any device.</li>
       <li>This browser keeps a code of its own, not your email, so your plans open here without asking again.</li>

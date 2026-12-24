@@ -5,6 +5,7 @@ import { EMPTY, type Observable, map, of, switchMap } from 'rxjs';
 import type { ConfigureResponse } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { DeviceKey } from '../../core/device-key';
+import { isEmail } from '../../core/email';
 import { injectBuildSource } from '../build/build-source';
 import { SavedProgress, addressQuery, buildSize, isAtSize, olderVersion, progressOf, type SavedBuild } from '../build/saved-progress';
 import { NotFound } from '../not-found/not-found';
@@ -114,7 +115,7 @@ export class SaveBuildPage {
     if (this.sending() || !result || this.source.card()?.access !== 'free') return;
     const email = address.trim();
     this.clearError();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isEmail(email)) {
       this.invalid.set(true);
       this.error.set('Enter your email first, like name@example.com. The build guide needs it.');
       return;

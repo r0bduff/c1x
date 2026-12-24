@@ -137,7 +137,7 @@ test('CR15_AC4 the existing Legal headings and jump pills keep their wording and
 });
 
 for (const environment of ['UAT', 'Production']) {
-  test(`ST05_AC4 ${environment}: a paid plan in the list shows Paid plans and takes "Free." off the footer`, async ({ page }, info) => {
+  test(`ST05_AC4 ST13_AC7 ${environment}: a paid plan in the list shows Paid plans and takes "Free." off the footer`, async ({ page }, info) => {
     await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', environment, version: '0.6.0' } }));
     await page.route('**/api/v1/plans', (route) =>
       route.fulfill({ json: [...plans, { ...plans[0], id: 'cold-frame', name: 'Cold frame', access: 'paid' }] }),
@@ -147,7 +147,9 @@ for (const environment of ['UAT', 'Production']) {
     await expect(page.locator('#paid').getByRole('link', { name: 'Support' })).toHaveAttribute('href', '/support');
     await expect(page.locator('.jump-pill', { hasText: 'Paid plans' })).toBeVisible();
     await expect(page.locator('footer .tagline')).not.toContainText('Free.');
-    await expect(page.locator('main')).not.toContainText('PDF'); // Req 6: nothing makes a PDF before 0.7.0
+    // ST13_AC7: the PDF lines ST-05 held back.
+    await expect(page.locator('#paid')).toContainText('the shopping list, every build step in full and the PDF for your own builds.');
+    await expect(page.locator('#privacy')).toContainText('when you buy a plan, start the free plan’s build or get its PDF.');
     await page.screenshot({ path: `test-results/shots/${info.project.name}-legal-${environment}.png`, fullPage: true });
   });
 }
