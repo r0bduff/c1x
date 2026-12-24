@@ -85,6 +85,10 @@ p {
   gap: var(--space-12);
 }
 
+.pdf-msg {
+  overflow-wrap: anywhere; /* it names the email typed, which can be wider than a phone */
+}
+
 /* A live region has to be there before it has anything to say; until then it takes no gap. */
 .pdf-msg:empty {
   margin-top: calc(-1 * var(--space-12));

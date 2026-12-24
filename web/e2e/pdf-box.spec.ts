@@ -108,6 +108,13 @@ test('ST13_AC4 Email it sends once and the line names the email; a bad address s
   await expect(message(page)).toHaveText(`On its way to ${email}: the PDF and a link to your build.`);
   expect(calls).toEqual([{ path: 'email', body: { ...size, email }, key: undefined }]);
   await shot(page, info, 'sent');
+
+  // An address wider than the phone wraps inside the box.
+  const long = `${'builder'.repeat(8)}@example.com`;
+  await field(page).fill(long);
+  await send.click();
+  await expect(message(page)).toContainText(long);
+  expect(await message(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
 for (const [status, line, emailed] of [
