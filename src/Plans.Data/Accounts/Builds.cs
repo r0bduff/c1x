@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -14,10 +15,11 @@ public sealed class Builds(IDbContextFactory<PlansDbContext> contexts, TimeProvi
     public static byte[] QueryHash(string planId, int version, string query) =>
         SHA256.HashData(Encoding.UTF8.GetBytes($"{planId}@{version}?{query}"));
 
-    public async Task<SavedBuild?> FindAsync(long personId, string planId, byte[] queryHash)
+    /// <summary>The person's one build of this plan (PA-D30), at whatever size it is.</summary>
+    public async Task<SavedBuild?> FindAsync(long personId, string planId)
     {
         await using var db = await contexts.CreateDbContextAsync();
-        return await FindAsync(db, personId, planId, queryHash);
+        return await FindAsync(db, personId, planId);
     }
 
     /// <summary>A new build, or the one another request saved first (<c>Added</c> false).</summary>
@@ -39,12 +41,12 @@ public sealed class Builds(IDbContextFactory<PlansDbContext> contexts, TimeProvi
                 await db.SaveChangesAsync();
                 return (build, true);
             }
-            // Either the same build saved at the same moment, or (rarely) an id already taken: try another.
+            // Either this plan's build saved at the same moment, or (rarely) an id already taken: try another.
             catch (DbUpdateException e) when (attempt < 3
                 && e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
             {
                 db.ChangeTracker.Clear();
-                if (await FindAsync(db, personId, planId, hash) is { } found)
+                if (await FindAsync(db, personId, planId) is { } found)
                     return (found, false);
             }
         }
@@ -62,17 +64,51 @@ public sealed class Builds(IDbContextFactory<PlansDbContext> contexts, TimeProvi
             b.Id == id && (b.DeviceId == device.Id || b.PersonId == device.PersonId));
     }
 
-    /// <summary>Replaces the progress; the last write wins.</summary>
-    public async Task SetProgressAsync(string id, string progress)
+    /// <summary>
+    /// Moves the build to another size or version and clears its progress (DF-010). False, and nothing changed, when it
+    /// has something done and <paramref name="startOver"/> doesn't say to clear it. The size it already has changes nothing.
+    /// </summary>
+    public async Task<bool> ChangeSizeAsync(string id, int version, string query, bool startOver)
+    {
+        await using var db = await contexts.CreateDbContextAsync();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        // The lock keeps a progress write from landing between the check and the change.
+        var build = await db.Builds.FromSql($"SELECT * FROM builds WHERE id = {id} FOR UPDATE").SingleAsync();
+        var hash = QueryHash(build.PlanId, version, query);
+        if (hash.AsSpan().SequenceEqual(build.QueryHash))
+            return true;
+        if (!startOver && HasSomethingDone(build.Progress))
+            return false;
+
+        (build.Version, build.Query, build.QueryHash) = (version, query, hash);
+        (build.Progress, build.UpdatedAt) = (SavedBuild.EmptyProgress, clock.GetUtcNow());
+        build.Revision++;
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Replaces the progress; the last write wins. False, and nothing saved, when the build is no longer at the size
+    /// <paramref name="queryHash"/> names, or has changed size since <paramref name="revision"/>.
+    /// </summary>
+    public async Task<bool> SetProgressAsync(string id, byte[] queryHash, int revision, string progress)
     {
         var now = clock.GetUtcNow();
         await using var db = await contexts.CreateDbContextAsync();
-        await db.Builds.Where(b => b.Id == id).ExecuteUpdateAsync(set => set
+        return await db.Builds.Where(b => b.Id == id && b.QueryHash == queryHash && b.Revision == revision).ExecuteUpdateAsync(set => set
             .SetProperty(b => b.Progress, progress)
-            .SetProperty(b => b.UpdatedAt, now));
+            .SetProperty(b => b.UpdatedAt, now)) > 0;
     }
 
-    private static Task<SavedBuild?> FindAsync(PlansDbContext db, long personId, string planId, byte[] queryHash) =>
-        db.Builds.AsNoTracking().SingleOrDefaultAsync(b =>
-            b.PersonId == personId && b.PlanId == planId && b.QueryHash == queryHash);
+    /// <summary>A step finished or a shopping item ticked; the last step shown alone doesn't count.</summary>
+    private static bool HasSomethingDone(string progress)
+    {
+        using var json = JsonDocument.Parse(progress);
+        return json.RootElement.GetProperty("done").GetArrayLength() > 0
+            || json.RootElement.GetProperty("have").GetArrayLength() > 0;
+    }
+
+    private static Task<SavedBuild?> FindAsync(PlansDbContext db, long personId, string planId) =>
+        db.Builds.AsNoTracking().SingleOrDefaultAsync(b => b.PersonId == personId && b.PlanId == planId);
 }
