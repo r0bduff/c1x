@@ -25,6 +25,9 @@
     </nav>
 
     <p class="sr" aria-live="polite">{{ announce() }}</p>
+    @if (elsewhere(); as words) {
+      <p class="elsewhere" role="alert">{{ words }}</p>
+    }
 
     <div class="body">
       <div class="stage">

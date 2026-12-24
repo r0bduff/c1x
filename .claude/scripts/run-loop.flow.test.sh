@@ -109,7 +109,8 @@ case "$prompt" in
        [ "$i" -lt 40 ] || touch "$FAKE_S/serial"
      fi
      gh api "repos/r0bduff/c1x/issues/$pr/comments" -f body="REVIEW: ${FAKE_VERDICT:-PASS}" >/dev/null ;;
-  *) if [ "${FAKE_BUILD:-commit}" = commit ]; then
+  *) [ "${FAKE_BUILD:-}" != found ] || { mkdir -p .uat; printf 'Already built.\n' > .uat/pr-body.md; }
+     if [ "${FAKE_BUILD:-commit}" = commit ]; then
        echo "built $(date +%s%N)" >> built.txt; git add built.txt; git commit -qm "Build. Card: #1"
        mkdir -p .uat; printf '## What changes\nIt works.\n' > .uat/pr-body.md
      fi ;;
@@ -335,4 +336,13 @@ B set 21 Size S; B status 21 ready; loop build-1; [ -f .uat/loop/session-21 ] ||
 FAKE_CI=failure STORY_STICK_SEND_BACKS=1 loop review
 grep -qx 21 "$S/questions" && [ ! -f .uat/loop/session-21 ] && [ ! -f .uat/loop/why-21 ] || fail "session kept after parking"
 ok "merge and park delete the saved session"
+
+# 13. A build committed, then the usage limit ended it before the PR (#528): the next session adds no commit.
+git fetch -q origin
+c=$(git commit-tree -p origin/release/0.4.0 -m "Built. Card: #22" "origin/release/0.4.0^{tree}")
+git push -qf origin "$c:refs/heads/story/EP-Demo/ST-01"
+B set 22 Size S; B status 22 ready
+FAKE_BUILD=found loop build-1
+[ "$(B get 22 Status)" = "In review" ] && grep -q 'Already built.' "$S"/pr/*/body || fail "finished branch without a PR is '$(B get 22 Status)'"
+ok "a branch built earlier but never opened gets its PR"
 echo "all flow checks passed"

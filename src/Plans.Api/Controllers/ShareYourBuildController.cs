@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Plans.Api.Configuration;
 using Plans.Api.Contracts;
 using Plans.Api.Email;
+using Plans.Api.Payments;
 using Plans.Api.Support;
 using Plans.Core.Engine;
 using Plans.Data.Accounts;
@@ -15,13 +16,15 @@ namespace Plans.Api.Controllers;
 
 /// <summary>
 /// Photos and words about a finished build, taken only from someone with the plan in My plans and emailed to support
-/// (EP-Site-Shell/ST-16). Nothing a visitor sends is written to the database, disk or logs.
+/// (EP-Site-Shell/ST-16), and the discount code that earns (ST-18). No photo or words a visitor sends are written to the
+/// database, disk or logs; only which plan they sent, and its code.
 /// </summary>
 [ApiController]
 [Route("api/v1/share-your-build")]
 public sealed class ShareYourBuildController(
     Devices devices, People people, IPlanCatalog catalog, BuildInfo build, IConfiguration configuration,
-    TurnstileVerifier turnstile, EmailSender sender) : ControllerBase
+    TurnstileVerifier turnstile, EmailSender sender, SharedBuilds shared, StripeApi stripe,
+    ILogger<ShareYourBuildController> logger) : ControllerBase
 {
     private const int MaxRequestBytes = 10 * 1024 * 1024;
     private const int MaxPhotoBytes = 3 * 1024 * 1024;
@@ -35,8 +38,9 @@ public sealed class ShareYourBuildController(
     public async Task<ActionResult<ShareYourBuildDto>> Get()
     {
         var plans = SellsPlans ? await OwnPlansAsync() : [];
-        return Ok(new ShareYourBuildDto(
-            [.. plans.Select(p => new SharePlanDto(p.PlanId, p.Name, p.OrderNumber is not null, Hide(p.Email)))]));
+        var sent = await shared.SentAsync(plans.Select(p => p.PersonId));
+        return Ok(new ShareYourBuildDto([.. plans.Select(p => new SharePlanDto(
+            p.PlanId, p.Name, p.OrderNumber is not null, Hide(p.Email), sent.Contains((p.PersonId, p.PlanId))))]));
     }
 
     [HttpPost]
@@ -51,6 +55,7 @@ public sealed class ShareYourBuildController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
@@ -103,6 +108,12 @@ public sealed class ShareYourBuildController(
             return Problem(statusCode: StatusCodes.Status403Forbidden,
                 detail: "We can't find that plan on this device. Get your plans back first, then try again.");
 
+        if (!stripe.HasKey || configuration.SiteUrl() is not { } siteUrl)
+        {
+            logger.LogError("Set STRIPE_SECRET_KEY and SITE_URL to take in builds: each one earns a discount code.");
+            return NotSent();
+        }
+
         var lines = new List<string>
         {
             $"Plan: {plan.Name}",
@@ -120,18 +131,31 @@ public sealed class ShareYourBuildController(
         lines.Add("Ticked: Cut Once can show my photos, name and review on this site and its social accounts. "
             + "I can ask for them to come down at any time.");
         lines.Add($"Site version: {build.Version}");
-        lines.Add("");
-        lines.Add("Story:");
-        lines.Add(story); // last: it may hold any number of lines
 
-        var email = new EmailContent($"Build photos: {plan.Name}", string.Join('\n', lines), null, files);
         // SmtpClient can't send some addresses My plans accepts as Reply-To, and the visitor can't change theirs here.
         // Send without it: the email's text has the address.
         var replyTo = Ascii.IsValid(plan.Email) && MailAddress.TryCreate(plan.Email, out _) ? plan.Email : null;
-        if (!await sender.TrySendAsync(configuration["Support:To"]!, email, replyTo, TimeSpan.FromSeconds(30)))
-            return Problem(statusCode: StatusCodes.Status503ServiceUnavailable, detail: SupportController.NotSent);
-        // ST-18 replaces these words once a code goes out; until then, promise none.
-        return Accepted(new SupportSubmissionDto("Your build is on its way to us."));
+        string? code = null;
+        var outcome = await shared.SendOnceAsync(plan.PersonId, plan.PlanId,
+            key => stripe.CreateBuildCodeAsync(key, cancellationToken),
+            made =>
+            {
+                code = made;
+                // The story last: it may hold any number of lines.
+                var text = string.Join('\n', [.. lines, $"Code sent: {made}", "", "Story:", story]);
+                return sender.TrySendAsync(configuration["Support:To"]!,
+                    new EmailContent($"Build photos: {plan.Name}", text, null, files), replyTo, TimeSpan.FromSeconds(30));
+            });
+        if (outcome == ShareOutcome.AlreadySent)
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                detail: "You've already shown us this one. Your code is in your email.");
+        if (outcome == ShareOutcome.Failed)
+            return NotSent();
+
+        // To the address the plan is held under, not the person's normalized one.
+        sender.SendAfterResponse(Response, new Person { Id = plan.PersonId, Email = plan.Email },
+            EmailTemplates.BuildCode(code!, new Uri(siteUrl, "/plans")));
+        return Accepted(new SupportSubmissionDto($"Your discount code is on its way to {Hide(plan.Email)}."));
     }
 
     private bool SellsPlans => catalog.Listed().Any(p => p.Access == PlanAccess.Paid);
@@ -142,17 +166,18 @@ public sealed class ShareYourBuildController(
         var (purchases, builds) = await devices.MyPlansAsync(catalog, Request.DeviceKey());
         var plans = new List<OwnPlan>();
         foreach (var purchase in purchases)
-            Add(purchase.PlanId, purchase.OrderNumber, purchase.Email);
+            Add(purchase.PlanId, purchase.OrderNumber, purchase.PersonId, purchase.Email);
         foreach (var saved in builds)
             if (plans.All(p => p.PlanId != saved.PlanId))
-                Add(saved.PlanId, null, (await people.FindAsync(saved.PersonId))?.Email);
+                Add(saved.PlanId, null, saved.PersonId, (await people.FindAsync(saved.PersonId))?.Email);
         return plans;
 
         // A plan hidden on this site has no generator here, so it doesn't count.
-        void Add(string planId, string? orderNumber, string? email)
+        void Add(string planId, string? orderNumber, long? personId, string? email)
         {
-            if (email is not null && catalog.Get(planId) is { } plan && plans.All(p => p.PlanId != planId))
-                plans.Add(new(planId, plan.Identity.Name, orderNumber, email));
+            if (personId is { } person && email is not null
+                && catalog.Get(planId) is { } plan && plans.All(p => p.PlanId != planId))
+                plans.Add(new(planId, plan.Identity.Name, orderNumber, person, email));
         }
     }
 
@@ -175,10 +200,13 @@ public sealed class ShareYourBuildController(
 
     private static bool Ticked(string? value) => bool.TryParse(value, out var ticked) && ticked;
 
+    private ObjectResult NotSent() =>
+        Problem(statusCode: StatusCodes.Status503ServiceUnavailable, detail: SupportController.NotSent);
+
     private ObjectResult Refuse(string sentence) =>
         Problem(statusCode: StatusCodes.Status400BadRequest, detail: sentence);
 
-    private sealed record OwnPlan(string PlanId, string Name, string? OrderNumber, string Email);
+    private sealed record OwnPlan(string PlanId, string Name, string? OrderNumber, long PersonId, string Email);
 
     /// <summary>413 from the declared length, before the form is read: reading an oversized one would answer 400.</summary>
     private sealed class RefuseOversizeAttribute : Attribute, IResourceFilter

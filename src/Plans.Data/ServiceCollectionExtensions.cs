@@ -33,6 +33,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Links>();
         services.AddSingleton<Purchases>();
         services.AddSingleton<Builds>();
+        services.AddSingleton<SharedBuilds>();
         services.AddSingleton<IPlansDatabaseStartup, PlansDatabaseStartup>();
         return services;
     }

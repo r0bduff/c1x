@@ -706,7 +706,10 @@ run_build() {  # run_build "<cards>" <version>
     [ "$(git -C "$WORK" rev-parse HEAD)" != "$before" ] && { git -C "$WORK" push -q origin "HEAD:refs/heads/$branch" || true; }
     unclaim "$cards"; return
   fi
-  if [ "$(git -C "$WORK" rev-parse HEAD)" = "$before" ]; then
+  # No new commit is progress too when an earlier session committed but no PR was opened (a usage limit): this
+  # session then finds the work done and writes the description (removed above, so it is this session's).
+  if [ "$(git -C "$WORK" rev-parse HEAD)" = "$before" ] &&
+     { [ -n "$pr" ] || [ ! -s "$WORK/.uat/pr-body.md" ] || [ "$(git -C "$WORK" rev-list --count "origin/release/$v..HEAD")" = 0 ]; }; then
     [ -n "$(git -C "$WORK" status --porcelain)" ] && git -C "$WORK" stash push -u -q -m "loop: uncommitted work from build #$n $(date +%F-%H%M)" || true
     forget_session "$cards"   # the next try starts fresh
     unclaim "$cards"; say "#$n: the build made no commit; card left In progress for the next builder"; return

@@ -918,6 +918,16 @@
               }
             }
           },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Payload Too Large",
             "content": {
@@ -3728,7 +3738,8 @@
           "planId",
           "name",
           "bought",
-          "email"
+          "email",
+          "sent"
         ],
         "type": "object",
         "properties": {
@@ -3743,6 +3754,9 @@
           },
           "email": {
             "type": "string"
+          },
+          "sent": {
+            "type": "boolean"
           }
         }
       },

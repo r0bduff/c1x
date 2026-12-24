@@ -116,6 +116,26 @@ internal sealed class LinkConfiguration : IEntityTypeConfiguration<Link>
     }
 }
 
+internal sealed class SharedBuildConfiguration : IEntityTypeConfiguration<SharedBuild>
+{
+    public void Configure(EntityTypeBuilder<SharedBuild> shared)
+    {
+        shared.ToTable("shared_builds");
+        shared.HasKey(s => s.Id).HasName("pk_shared_builds");
+
+        shared.Property(s => s.Id).HasColumnName("id");
+        shared.Property(s => s.PersonId).HasColumnName("person_id");
+        shared.Property(s => s.PlanId).HasColumnName("plan_id");
+        shared.Property(s => s.Code).HasColumnName("code");
+        shared.Property(s => s.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+        shared.Property(s => s.SentAt).HasColumnName("sent_at");
+
+        shared.HasIndex(s => new { s.PersonId, s.PlanId }).IsUnique().HasDatabaseName("ix_shared_builds_person_plan");
+        shared.HasOne<Person>().WithMany().HasForeignKey(s => s.PersonId)
+            .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_shared_builds_people");
+    }
+}
+
 internal sealed class SavedBuildConfiguration : IEntityTypeConfiguration<SavedBuild>
 {
     public void Configure(EntityTypeBuilder<SavedBuild> build)

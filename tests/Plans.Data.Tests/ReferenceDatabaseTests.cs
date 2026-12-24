@@ -290,8 +290,15 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("bigint NOT NULL", columns[("device_purchases", "device_id")]);
         Assert.Equal("bigint NOT NULL", columns[("device_purchases", "purchase_id")]);
 
-        // tote 19, stock 9, lengths 7, hardware 7, people 3, devices 5, purchases 11, links 10, builds 12, grants 2
-        Assert.Equal(19 + 9 + 7 + 7 + 3 + 5 + 11 + 10 + 12 + 2, columns.Count);
+        // EP-Site-Shell/ST-18's plans people have shown us.
+        Assert.Equal("bigint NOT NULL", columns[("shared_builds", "person_id")]);
+        Assert.Equal("text NOT NULL", columns[("shared_builds", "plan_id")]);
+        Assert.Equal("text NULL", columns[("shared_builds", "code")]);
+        Assert.Equal("timestamp with time zone NOT NULL", columns[("shared_builds", "created_at")]);
+        Assert.Equal("timestamp with time zone NULL", columns[("shared_builds", "sent_at")]);
+
+        // tote 19, stock 9, lengths 7, hardware 7, people 3, devices 5, purchases 11, links 10, builds 12, grants 2, shared builds 6
+        Assert.Equal(19 + 9 + 7 + 7 + 3 + 5 + 11 + 10 + 12 + 2 + 6, columns.Count);
     }
 
     [DockerFact]
