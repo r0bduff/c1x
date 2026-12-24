@@ -224,6 +224,24 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.ServiceUnavailable, support.StatusCode);
     }
 
+    [DockerFact]
+    public async Task DF011_AC1_SavingWithANamedAddressIsRefusedAndKeepsNothing()
+    {
+        using var smtp = new TestSmtpServer("name@example.com");
+        using var app = await CreateAppAsync(smtp);
+        using var client = app.CreateClient();
+
+        foreach (var email in new[] { "a1<name@example.com>", "<name@example.com>", "\"A\" <name@example.com>" })
+        {
+            using var response = await PostAsync(client, email, "tote-wall");
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        Assert.False(smtp.HasConnection);
+        await using var db = Database(app);
+        Assert.False(await db.People.AnyAsync());
+    }
+
     /// <summary>The real app and database; <paramref name="paidShelf"/> swaps in a paid test plan.</summary>
     private async Task<WebApplicationFactory<Program>> CreateAppAsync(TestSmtpServer? smtp = null, bool paidShelf = false) =>
         new PlansAppFactory(await postgres.CreateEmptyDatabaseAsync()).WithWebHostBuilder(builder =>

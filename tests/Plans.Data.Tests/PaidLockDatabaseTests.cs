@@ -39,6 +39,19 @@ public class PaidLockDatabaseTests(PostgresFixture postgres)
         Assert.Equal("a.b+c@example.com", People.NormalizeEmail(" A.B+c@Example.com "));
     }
 
+    [Theory]
+    [InlineData("a1<name@example.com>")]
+    [InlineData("<name@example.com>")]
+    [InlineData("\"A\" <name@example.com>")]
+    public void DF011_AC1_AnAddressWrittenWithANameIsRefused(string email) => Assert.Null(People.NormalizeEmail(email));
+
+    [Theory]
+    [InlineData("Name@Example.com", "name@example.com")]
+    [InlineData("First.Last+Tag@example.co.uk", "first.last+tag@example.co.uk")]
+    [InlineData("o'brien@example.com", "o'brien@example.com")]
+    public void DF011_AC2_APlainAddressIsAcceptedAndLowercased(string email, string expected) =>
+        Assert.Equal(expected, People.NormalizeEmail(email));
+
     [DockerFact]
     public async Task ST01_AC2_ADeviceOfTheBuyerGetsEverything()
     {

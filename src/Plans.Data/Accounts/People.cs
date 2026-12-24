@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -10,12 +11,16 @@ public sealed class People(IDbContextFactory<PlansDbContext> contexts)
 
     /// <summary>
     /// Trimmed and lowercased, nothing else; null unless it is one <c>@</c> with text on both sides and a dot after it,
-    /// at most <see cref="MaxEmailLength"/> characters.
+    /// at most <see cref="MaxEmailLength"/> characters, and all of it is the address the mail sender reads.
     /// </summary>
     public static string? NormalizeEmail(string? email)
     {
         var normal = email?.Trim().ToLowerInvariant();
         if (normal is null || normal.Length > MaxEmailLength || normal.Contains('\0'))
+            return null;
+
+        // "a1<name@example.com>" is a display name to the mail sender, which delivers to name@example.com (DF-011).
+        if (!MailAddress.TryCreate(normal, out var read) || read.Address != normal)
             return null;
 
         var parts = normal.Split('@');
