@@ -521,6 +521,24 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.ServiceUnavailable, support.StatusCode);
     }
 
+    [DockerFact]
+    public async Task DF011_AC1_SavingWithANamedAddressIsRefusedAndKeepsNothing()
+    {
+        using var smtp = new TestSmtpServer("name@example.com");
+        using var app = await CreateAppAsync(smtp);
+        using var client = app.CreateClient();
+
+        foreach (var email in new[] { "a1<name@example.com>", "<name@example.com>", "\"A\" <name@example.com>" })
+        {
+            using var response = await PostAsync(client, email, "tote-wall");
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        Assert.False(smtp.HasConnection);
+        await using var db = Database(app);
+        Assert.False(await db.People.AnyAsync());
+    }
+
     /// <summary>A default tote wall this client's device saved, with steps 1 and 2 done.</summary>
     private static async Task<(HttpClient Client, string Id)> StartedAsync(WebApplicationFactory<Program> app)
     {

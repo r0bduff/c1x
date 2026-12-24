@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Plans.Api.Payments;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Engine;
 using Plans.Data.Accounts;
@@ -15,7 +16,7 @@ using Plans.Data.Tests.Infrastructure;
 
 namespace Plans.Data.Tests;
 
-/// <summary>EP-Site-Shell/ST-16 with real people, purchases and saved builds. The rest: <c>ShareYourBuildApiTests</c>.</summary>
+/// <summary>EP-Site-Shell/ST-16 and ST-18 with real people, purchases and saved builds. The rest: <c>ShareYourBuildApiTests</c>.</summary>
 [Collection(PostgresCollection.Name)]
 public sealed class ShareYourBuildTests(PostgresFixture postgres)
 {
@@ -61,13 +62,14 @@ public sealed class ShareYourBuildTests(PostgresFixture postgres)
                 + "I can ask for them to come down at any time.",
         ], lines[..9]);
         Assert.StartsWith("Site version: ", lines[9]);
-        Assert.Equal(["", "Story:", "Every part fit.", "One step was unclear."], lines[10..]);
+        Assert.Equal(["Code sent: BUILDCODE1", "", "Story:", "Every part fit.", "One step was unclear."], lines[10..]);
         Assert.Equal(form.Photos, ShareForm.Attached(mail));
         Assert.Contains("build-1.jpg", mail);
         Assert.Contains("build-3.jpg", mail);
         Assert.DoesNotContain("IMG_1234", mail);
         Assert.DoesNotContain("someone-else", mail);
-        Assert.False(smtp.HasConnection);
+        await smtp.ReceiveAsync(to: Buyer); // the thank-you (ST-18)
+        await AssertNoMoreEmailAsync(smtp);
     }
 
     [DockerFact]
@@ -190,6 +192,171 @@ public sealed class ShareYourBuildTests(PostgresFixture postgres)
         Assert.DoesNotContain("Every part fit.", all);
     }
 
+    [DockerFact]
+    public async Task ST18_AC1_AValidFormMakesOneCodeAndSendsRobertsEmailThenTheThankYou()
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        var stripe = new FakeStripe();
+        using var app = await CreateAppAsync(smtp, stripe: stripe);
+        using var client = await DeviceAsync(app, Builder, saved: Free);
+        Assert.False(Assert.Single((await client.GetJson(Endpoint)).Items("plans")).GetProperty("sent").GetBoolean());
+
+        var (answer, robert, thanks) = await SendAsync(smtp, client, ShareForm.Valid(Free));
+
+        Assert.Equal("Your discount code is on its way to b•••@example.test.", answer);
+        var request = Assert.Single(stripe.CodeRequests);
+        Assert.Equal(StripeApi.BuildCoupon, request["coupon"]);
+        Assert.Equal("1", request["max_redemptions"]);
+        Assert.Equal(2, request.Count);
+        Assert.Contains("\nCode sent: BUILDCODE1\n", TestSmtpServer.ReadPart(robert, "plain"));
+        Assert.Contains("Subject: Your 50% off code from Cut Once", thanks);
+        var text = TestSmtpServer.ReadPart(thanks, "plain");
+        Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout.", text);
+        Assert.Contains("See the plans: https://cutonce.example/plans", text);
+        await AssertNoMoreEmailAsync(smtp);
+        // Req 6: the list now marks it.
+        Assert.True(Assert.Single((await client.GetJson(Endpoint)).Items("plans")).GetProperty("sent").GetBoolean());
+    }
+
+    [DockerFact]
+    public async Task ST18_AC3_TheSamePlanAgainIs409AndAnotherPlanEarnsItsOwnCode()
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        var stripe = new FakeStripe();
+        using var app = await CreateAppAsync(smtp, stripe: stripe);
+        using var client = await DeviceAsync(app, Buyer, bought: Paid, saved: Free);
+        await SendAsync(smtp, client, ShareForm.Valid(Paid), Buyer);
+
+        using var again = await client.PostAsync(Endpoint, ShareForm.Valid(Paid).Content());
+
+        var problem = await Http.Read(again, HttpStatusCode.Conflict);
+        Assert.Equal("You've already shown us this one. Your code is in your email.", problem.Str("detail"));
+        await AssertNoMoreEmailAsync(smtp);
+        Assert.Single(stripe.Codes);
+
+        var (_, _, thanks) = await SendAsync(smtp, client, ShareForm.Valid(Free), Buyer);
+        Assert.Contains("BUILDCODE2", TestSmtpServer.ReadPart(thanks, "plain"));
+        Assert.Equal(2, stripe.Codes.Count);
+        Assert.Single(stripe.Coupons);
+    }
+
+    [DockerFact]
+    public async Task ST18_AC4_TwoSendsAtTheSameMomentMakeOneCode()
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        var stripe = new FakeStripe();
+        using var app = await CreateAppAsync(smtp, stripe: stripe);
+        using var client = await DeviceAsync(app, Builder, saved: Free);
+
+        var sends = Task.WhenAll(
+            client.PostAsync(Endpoint, ShareForm.Valid(Free).Content()),
+            client.PostAsync(Endpoint, ShareForm.Valid(Free).Content()));
+        await smtp.ReceiveAsync();
+        await smtp.ReceiveAsync(to: Builder);
+        var responses = await sends;
+
+        Assert.Equal([HttpStatusCode.Accepted, HttpStatusCode.Conflict], responses.Select(r => r.StatusCode).Order());
+        Assert.Single(stripe.CodeRequests);
+        await AssertNoMoreEmailAsync(smtp);
+    }
+
+    [DockerTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ST18_AC5_AC9_Req8_NoStripeIs503AndNoEmail(bool hasKey)
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        var logs = new Logs();
+        using var app = await CreateAppAsync(smtp, logs, new FakeStripe { Down = true }, hasKey ? FakeStripe.SecretKey : "");
+        using var client = await DeviceAsync(app, Builder, saved: Free);
+
+        using var response = await client.PostAsync(Endpoint, ShareForm.Valid(Free).Content());
+
+        var problem = await Http.Read(response, HttpStatusCode.ServiceUnavailable);
+        Assert.Equal("That didn't send. Your message is still here. Try again in a minute.", problem.Str("detail"));
+        await AssertNoMoreEmailAsync(smtp);
+        Assert.Contains(logs.Lines, l => l.Contains(hasKey ? "Stripe didn't answer" : "Set STRIPE_SECRET_KEY"));
+        Assert.DoesNotContain(logs.Lines, l => l.Contains("example.test"));
+    }
+
+    [DockerFact]
+    public async Task ST18_AC6_AC9_AfterRobertsEmailFailsTryingAgainSendsBothWithTheSameCode()
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        var logs = new Logs();
+        var stripe = new FakeStripe();
+        using var app = await CreateAppAsync(smtp, logs, stripe);
+        using var client = await DeviceAsync(app, Builder, saved: Free);
+
+        var refusing = smtp.ReceiveAsync(refuse: true);
+        using var failed = await client.PostAsync(Endpoint, ShareForm.Valid(Free).Content());
+        await refusing;
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, failed.StatusCode);
+        await AssertNoMoreEmailAsync(smtp);
+        Assert.False(Assert.Single((await client.GetJson(Endpoint)).Items("plans")).GetProperty("sent").GetBoolean());
+
+        var (_, robert, thanks) = await SendAsync(smtp, client, ShareForm.Valid(Free));
+
+        Assert.Contains("Code sent: BUILDCODE1\n", TestSmtpServer.ReadPart(robert, "plain"));
+        Assert.Contains("BUILDCODE1", TestSmtpServer.ReadPart(thanks, "plain"));
+        Assert.Single(stripe.CodeRequests);
+        Assert.NotEmpty(logs.Lines);
+        Assert.DoesNotContain(logs.Lines, l => l.Contains("BUILDCODE") || l.Contains("example.test"));
+    }
+
+    [DockerFact]
+    public async Task ST18_AC7_OneStarAndFiveGetTheSameEmailAndDiscount()
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        var stripe = new FakeStripe();
+        using var app = await CreateAppAsync(smtp, stripe: stripe);
+        using var client = await DeviceAsync(app, Buyer, bought: Paid, saved: Free);
+        var (low, high) = (ShareForm.Valid(Paid), ShareForm.Valid(Free));
+        (low.Fields["rating"], high.Fields["rating"]) = ("1", "5");
+
+        var (_, _, first) = await SendAsync(smtp, client, low, Buyer);
+        var (_, _, second) = await SendAsync(smtp, client, high, Buyer);
+
+        foreach (var part in new[] { "plain", "html" })
+            Assert.Equal(TestSmtpServer.ReadPart(first, part),
+                TestSmtpServer.ReadPart(second, part).Replace("BUILDCODE2", "BUILDCODE1"));
+        Assert.Equal(stripe.CodeRequests[0], stripe.CodeRequests[1]);
+    }
+
+    [DockerFact]
+    public async Task ST18_AC8_ADeletedPersonLeavesNoRow()
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        using var app = await CreateAppAsync(smtp);
+        using var client = await DeviceAsync(app, Builder, saved: Free);
+        await SendAsync(smtp, client, ShareForm.Valid(Free));
+        await using var db = await app.Services.GetRequiredService<IDbContextFactory<PlansDbContext>>().CreateDbContextAsync();
+        var row = Assert.Single(await db.SharedBuilds.AsNoTracking().ToListAsync());
+        Assert.Equal("BUILDCODE1", row.Code);
+        Assert.NotNull(row.SentAt);
+
+        await app.Services.GetRequiredService<People>().DeleteAsync(row.PersonId);
+
+        Assert.Empty(await db.SharedBuilds.AsNoTracking().ToListAsync());
+    }
+
+    /// <summary>Sends a form that is accepted: the answer's words, Robert's email and the thank-you.</summary>
+    private static async Task<(string Answer, string Robert, string Thanks)> SendAsync(
+        TestSmtpServer smtp, HttpClient client, ShareForm form, string to = Builder)
+    {
+        var receiving = smtp.ReceiveAsync();
+        using var response = await client.PostAsync(Endpoint, form.Content());
+        var answer = await Http.Read(response, HttpStatusCode.Accepted);
+        return (answer.Str("message")!, await receiving, await smtp.ReceiveAsync(to: to));
+    }
+
+    /// <summary>The thank-you leaves after the answer, so give a wrong one a moment to show up.</summary>
+    private static async Task AssertNoMoreEmailAsync(TestSmtpServer smtp)
+    {
+        await Task.Delay(200);
+        Assert.False(smtp.HasConnection);
+    }
+
     private static string Name(WebApplicationFactory<Program> app, string planId) =>
         app.Services.GetRequiredService<IPlanCatalog>().Get(planId)!.Identity.Name;
 
@@ -220,7 +387,8 @@ public sealed class ShareYourBuildTests(PostgresFixture postgres)
         return client;
     }
 
-    private async Task<WebApplicationFactory<Program>> CreateAppAsync(TestSmtpServer? smtp = null, Logs? logs = null) =>
+    private async Task<WebApplicationFactory<Program>> CreateAppAsync(
+        TestSmtpServer? smtp = null, Logs? logs = null, FakeStripe? stripe = null, string stripeKey = FakeStripe.SecretKey) =>
         new PlansAppFactory(await postgres.CreateEmptyDatabaseAsync()).WithWebHostBuilder(builder =>
         {
             builder.UseSetting("SITE_URL", "https://cutonce.example");
@@ -232,8 +400,14 @@ public sealed class ShareYourBuildTests(PostgresFixture postgres)
             builder.UseSetting("MAIL_FROM", "Cut Once Test <sender@example.test>");
             builder.UseSetting("Support:To", Inbox);
             builder.UseSetting("TURNSTILE_SECRET_KEY", "");
-            if (logs is not null)
-                builder.ConfigureTestServices(services => services.AddLogging(logging => logging.AddProvider(logs)));
+            builder.UseSetting("STRIPE_SECRET_KEY", stripeKey);
+            stripe ??= new FakeStripe();
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddHttpClient<StripeApi>().ConfigurePrimaryHttpMessageHandler(() => stripe);
+                if (logs is not null)
+                    services.AddLogging(logging => logging.AddProvider(logs));
+            });
         });
 
     private sealed class Logs : ILoggerProvider, ILogger
