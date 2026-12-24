@@ -30,6 +30,7 @@ export const AREAS = [
   [/^src\/app\/shopping\//, 'shopping plan-price'],
   [/^src\/app\/share\//, 'share share-removed'],
   [/^src\/app\/plans\//, 'plans home-plans plan-price'],
+  [/^src\/app\/share-offer\//, 'share-offer'],
   [/^src\/app\/drafts\//, 'drafts plan-top plan-tail build-steps paid-plan'],
   [/^src\/app\/core\/spam-check\.ts$/, 'support share-build'],
   [/^src\/app\/(core|api)\//, ANY_PAGE],
