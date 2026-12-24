@@ -47,13 +47,15 @@ export class PlansService {
    * set and kept (EP-Home-and-About/ST-04). A caller that stops listening doesn't cancel the call, so a value asked
    * for twice is never asked of the engine twice. A failed call is null, never an error; a failed build with inputs
    * is forgotten, so asking for that value again tries again (the default build keeps its one ask, ST-06.AC5).
+   * `version` is for a saved build on an older one (CR-13).
    */
-  buildWith(id: string, inputs: Record<string, string>): Observable<ConfigureResponse | null> {
+  buildWith(id: string, inputs: Record<string, string>, version?: number): Observable<ConfigureResponse | null> {
     const some = Object.keys(inputs).length > 0;
-    const key = some ? `${id} ${JSON.stringify(inputs)}` : id;
+    const plan = version ? `${id}@${version}` : id;
+    const key = some ? `${plan} ${JSON.stringify(inputs)}` : plan;
     let build = this.builds.get(key);
     if (!build) {
-      build = this.api.configure(id, some ? { inputs } : {}).pipe(
+      build = this.api.configure(id, { ...(some ? { inputs } : {}), ...(version ? { version } : {}) }).pipe(
         catchError(() => {
           if (some) this.builds.delete(key);
           return of(null);
@@ -66,8 +68,8 @@ export class PlansService {
   }
 
   /** A saved build's size line, as the plan page words it; empty when it couldn't be worked out. */
-  sizeLine(id: string, inputs: Record<string, string>): Observable<string> {
-    return this.buildWith(id, inputs).pipe(
+  sizeLine(id: string, inputs: Record<string, string>, version?: number): Observable<string> {
+    return this.buildWith(id, inputs, version).pipe(
       map((answer) => (answer?.summary ?? [])
         .filter((value) => value.kind === 'single')
         .map((value) => `${value.text} ${value.label}`)

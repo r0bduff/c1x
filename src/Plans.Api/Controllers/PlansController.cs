@@ -26,15 +26,15 @@ public class PlansController(
     public ActionResult<IReadOnlyList<PlanSummaryDto>> List() =>
         Ok(catalog.Listed().Select(PlanSummaryDto.From).ToList());
 
-    /// <summary>The latest version of one plan: its identity, inputs and catalog options.</summary>
+    /// <summary>One plan's identity, inputs and catalog options: the latest version, or the <c>version</c> asked for.</summary>
     [HttpGet("{id}")]
     [TakesDeviceKey]
     [ProducesResponseType<PlanDetailDto>(StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
-    public async Task<ActionResult<PlanDetailDto>> Get(string id)
+    public async Task<ActionResult<PlanDetailDto>> Get(string id, [FromQuery] int? version = null)
     {
-        if (catalog.Get(id) is not { } plan)
-            return PlanNotFound(id, version: null);
+        if ((version is { } asked ? catalog.Get(id, asked) : catalog.Get(id)) is not { } plan)
+            return PlanNotFound(id, version);
 
         var dto = PlanDetailDto.From(plan, referenceData, engine);
         return Ok(plan.Identity.Access == PlanAccess.Paid ? dto with { Owned = await devices.OwnsAsync(Request.DeviceKey(), id) } : dto);
