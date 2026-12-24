@@ -17,7 +17,7 @@ using UglyToad.PdfPig;
 namespace Plans.Api.Tests;
 
 /// <summary>
-/// EP-Builds-and-Guide/ST-08: what the PDF holds, and the endpoint's answers that never reach the database. The rest of
+/// EP-Builds-and-Guide/ST-08 and ST-09: what the PDF holds and pictures, and the endpoint's answers that never reach the database. The rest of
 /// the endpoint: <c>PdfDatabaseTests</c>.
 /// </summary>
 public sealed class PdfTests
@@ -131,13 +131,7 @@ public sealed class PdfTests
     [Fact]
     public void ST08_AC7_TheDefaultPdfOfEachReleasedPlanBuildsInUnderThreeSeconds()
     {
-        foreach (var (build, schema) in new[]
-                 {
-                     ToteWall(),
-                     Default(new Core.Plans.PowerWall.PowerWallV1(), Core.Tests.PowerWall.PowerWallTests.ReferenceData()),
-                     Default(new Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchV1(), FileCabinetWorkbenchTestKit.ReferenceData()),
-                     Default(new Core.Plans.ColdFrame.ColdFrameV1(), ColdFrameTestKit.ReferenceData()),
-                 })
+        foreach (var (build, schema) in EveryPlan())
         {
             var clock = Stopwatch.StartNew();
             var pdf = PlanPdf.Build(build, schema, orderNumber: null, Day);
@@ -209,6 +203,192 @@ public sealed class PdfTests
         Assert.True(responses.GetProperty("200").GetProperty("content").TryGetProperty("application/pdf", out _));
         Assert.True(responses.TryGetProperty("403", out _));
     }
+
+    [Fact]
+    public void ST09_AC1_ThePdfHasAPictureOfEveryStepAndTheCoverAllVector()
+    {
+        var (build, schema) = GoldenToteWall();
+        var (cover, steps) = PicturesOf(build);
+
+        Assert.Equal(build.Result!.Steps.Count, steps.Count);
+        Assert.All(steps.Append(cover), picture => Assert.NotEmpty(picture.Faces));
+        Assert.All(steps, p => Assert.True(p.Width <= 180.01f && p.Height <= 180.01f, $"{p.Width} x {p.Height}"));
+        Assert.True(cover.Width <= 432.01f && cover.Height <= 360.01f);
+        // The cover is every part, in grey.
+        Assert.Equal(build.Result.Parts.Select(p => p.Id).Order(), cover.Faces.Select(f => f.PartId).Distinct().Order());
+        Assert.All(cover.Faces, f => Assert.Equal(PlanPictures.Grey, f.Stroke));
+
+        using var document = PdfDocument.Open(PlanPdf.Build(build, schema, orderNumber: null, Day));
+        var pages = document.GetPages().ToList();
+        Assert.All(pages, page => Assert.Empty(page.GetImages()));
+        Assert.True(pages[0].Paths.Count >= cover.Faces.Count);
+        var orange = pages.SelectMany(p => p.Paths).Count(IsOrange);
+        // Every step's solid orange faces are stroked paths (a dashed outline comes out as a fill; the logo adds its own).
+        var solid = steps.Sum(s => s.Faces.Count(f => f.Stroke == PlanPictures.Orange && !f.Dashed));
+        Assert.True(solid > 0 && orange >= solid, $"{orange} orange strokes for {solid} faces.");
+    }
+
+    [Fact]
+    public void ST09_AC2_StepOneDrawsOnlyItsOwnPartsInOrange()
+    {
+        var (build, _) = GoldenToteWall();
+        var step = build.Result!.Steps[0];
+
+        var picture = PicturesOf(build).Steps[0];
+
+        var own = build.Result.Parts.Where(p => p.Step == 1).Select(p => p.Id).Concat(step.WorksOn);
+        Assert.Equal(own.Order(), picture.Faces.Select(f => f.PartId).Distinct().Order());
+        Assert.All(picture.Faces, f => Assert.Equal(PlanPictures.Orange, f.Stroke));
+    }
+
+    [Fact]
+    public void ST09_AC3_ALaterStepHasEarlierPartsGreyAndItsOwnOrange()
+    {
+        var (build, _) = GoldenToteWall();
+        var parts = build.Result!.Parts.ToDictionary(p => p.Id);
+        var pictures = PicturesOf(build).Steps;
+
+        var step = build.Result.Steps.Single(s => s.TitleKey == "build-front-frame");
+        var faces = pictures[step.Number - 1].Faces;
+
+        Assert.All(faces, f => Assert.Equal(
+            parts[f.PartId].Step == step.Number ? PlanPictures.Orange : PlanPictures.Grey, f.Stroke));
+        Assert.All(faces, f => Assert.False(f.Dashed));
+        // The parts so far and this step's, none of the later ones.
+        Assert.Equal(build.Result.Parts.Where(p => p.Step <= step.Number).Select(p => p.Id).Order(),
+            faces.Select(f => f.PartId).Distinct().Order());
+
+        // A part a step works on is dashed orange.
+        var cut = build.Result.Steps.Single(s => s.TitleKey == "cut-uprights");
+        var worked = pictures[cut.Number - 1].Faces.Where(f => cut.WorksOn.Contains(f.PartId)).ToList();
+        Assert.NotEmpty(worked);
+        Assert.All(worked, f => Assert.True(f.Dashed && f.Stroke == PlanPictures.Orange));
+
+        // One scale: a part drawn in two steps is drawn in the same place.
+        var id = faces.First(f => f.Stroke == PlanPictures.Grey).PartId;
+        var later = pictures[step.Number].Faces;
+        Assert.Equal(PointsOf(faces, id), PointsOf(later, id));
+    }
+
+    [Fact]
+    public void ST09_AC4_AStepViewFromTheSideDrawsASideView()
+    {
+        var plan = TestPlan([Block("board", 1) with { Length = 40, Width = 10, Thickness = 4 }],
+            Step(1) with { View = new Vec3(1, 0, 0) });
+
+        var picture = Assert.Single(PlanPictures.Steps(plan, new Vec3(0, 0, 1)));
+
+        // From the right-hand side only the end shows: 4 deep by 10 tall, filling the box's height.
+        var face = Assert.Single(picture.Faces);
+        Assert.Equal(178f, Span(face.Points, p => p.Y), 0.01);
+        Assert.Equal(178f * 4 / 10, Span(face.Points, p => p.X), 0.01);
+    }
+
+    [Fact]
+    public void ST09_AC5_TheDefaultPdfOfEachReleasedPlanIsUnderTwoMegabytes()
+    {
+        foreach (var (build, schema) in EveryPlan())
+        {
+            var pdf = PlanPdf.Build(build, schema, orderNumber: null, Day);
+            Assert.True(pdf.Length < 2 * 1024 * 1024, $"{build.Plan!.Id} is {pdf.Length} bytes.");
+            var (cover, steps) = PicturesOf(build);
+            Assert.All(steps.Append(cover), picture => Assert.NotEmpty(picture.Faces));
+        }
+    }
+
+    [Fact]
+    public void ST09_AC6_ATurnedPartIsDrawnTurnedAClearPanelHasNoFillAndHardwareIsLeftOut()
+    {
+        var turn = Slope.FromDegrees(15);
+        var plan = TestPlan(
+            [
+                Block("turned", 1) with { Length = 20, Width = 10, Thickness = 2, Rotation = new InPlaneRotation(turn, PartDimension.Length) },
+                Block("panel", 1) with { Appearance = Appearance.Clear },
+                Block("screw", 1) with { Role = PartRole.Hardware },
+            ],
+            Step(1) with { View = new Vec3(1, 0, 0) });
+
+        var faces = Assert.Single(PlanPictures.Steps(plan, new Vec3(0, 0, 1))).Faces;
+
+        Assert.DoesNotContain(faces, f => f.PartId == "screw");
+        Assert.Contains(PlanPictures.Cover(plan, new Vec3(0, 0, 1)).Faces, f => f.PartId == "screw"); // Req 4: every part
+        Assert.All(faces.Where(f => f.PartId == "panel"), f => Assert.Null(f.Fill));
+        Assert.Contains(faces, f => f.PartId == "panel");
+        // Seen along its length the turned blank is a tilted rectangle: four corners, no two level.
+        var end = Assert.Single(faces, f => f.PartId == "turned");
+        Assert.Equal("#FFFFFF", end.Fill);
+        Assert.Equal(4, end.Points.Select(p => Math.Round(p.Y, 1)).Distinct().Count());
+    }
+
+    [Fact]
+    public void ST09_AC7_AStepWithALayoutDrawsOnlyItsPiecesAndTheNextOneTheBuild()
+    {
+        var plan = TestPlan([Block("first", 1), Block("second", 2), Block("third", 3)],
+            Step(1),
+            Step(2) with { Layout = [Block("piece-a", 0), Block("piece-b", 0) with { Min = new Vec3(20, 0, 0) }] },
+            Step(3));
+
+        var pictures = PlanPictures.Steps(plan, new Vec3(0.6m, 0.35m, 1));
+
+        Assert.Equal(["piece-a", "piece-b"], pictures[1].Faces.Select(f => f.PartId).Distinct().Order());
+        Assert.All(pictures[1].Faces, f => Assert.Equal(PlanPictures.DarkGrey, f.Stroke));
+        Assert.Equal(180f, Math.Max(pictures[1].Width, pictures[1].Height), 0.01); // its own scale: it fills the box
+        Assert.Equal(["first", "second", "third"], pictures[2].Faces.Select(f => f.PartId).Distinct().Order());
+    }
+
+    [Fact]
+    public void ST09_Req1_AClippedAndBeveledPartKeepsItsCutFaces()
+    {
+        var clipped = Block("clipped", 1) with
+        {
+            Length = 20, Width = 4, Thickness = 2,
+            Cuts = [new Clip(ClipCorner.UMaxVMax, 4, 4), new Bevel(SlotEdge.VMax, Slope.FromDegrees(45), LongFace.Back)],
+        };
+
+        var front = PlanPictures.Cover(TestPlan([clipped]), new Vec3(0, 0, 1));
+
+        // Head on: the front face, short a corner and the bevelled 2", and the slope beyond it.
+        Assert.Equal(2, front.Faces.Count);
+        var scale = (432f - 2) / 20;
+        var heights = front.Faces.Select(f => Span(f.Points, p => p.Y) / scale).Order().ToList();
+        Assert.Equal([2f, 2f], heights.Select(h => MathF.Round(h, 2)));
+    }
+
+    private static (ConfigureResult Build, InputSchema Schema) GoldenToteWall() =>
+        ToteWall(ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-01")));
+
+    private static (Picture Cover, List<Picture> Steps) PicturesOf(ConfigureResult build) =>
+        (PlanPictures.Cover(build.Result!, build.Plan!.DefaultView), PlanPictures.Steps(build.Result!, build.Plan.DefaultView));
+
+    private static bool IsOrange(UglyToad.PdfPig.Graphics.PdfPath path) =>
+        path.IsStroked && path.StrokeColor?.ToRGBValues() is var (r, g, b) && r > 0.9 && g is > 0.4 and < 0.55 && b < 0.3;
+
+    private static List<System.Numerics.Vector2> PointsOf(IEnumerable<PictureFace> faces, string id) =>
+        [.. faces.Where(f => f.PartId == id).SelectMany(f => f.Points).OrderBy(p => p.X).ThenBy(p => p.Y)];
+
+    private static float Span(IReadOnlyList<System.Numerics.Vector2> points, Func<System.Numerics.Vector2, float> axis) =>
+        points.Max(axis) - points.Min(axis);
+
+    private static PlanResult TestPlan(IReadOnlyList<Part> parts, params AssemblyStep[] steps) =>
+        new() { Parts = parts, Steps = steps };
+
+    private static AssemblyStep Step(int number) => new() { Number = number, TitleKey = $"step-{number}", Title = $"Step {number}" };
+
+    /// <summary>A 10 x 4 x 1 board standing against the wall: length along X, width up.</summary>
+    private static Part Block(string id, int step) => new()
+    {
+        Id = id, PartNumber = id, Name = id, Role = PartRole.Cut, Stock = "1x4", Length = 10, Width = 4, Thickness = 1,
+        Min = new Vec3(0, 0, 0), Orientation = new Orientation(PartDimension.Length, PartDimension.Width, PartDimension.Thickness),
+        Appearance = Appearance.Lumber, Assemble = AssembleStyle.Drop, Step = step,
+    };
+
+    private static (ConfigureResult Build, InputSchema Schema)[] EveryPlan() =>
+    [
+        ToteWall(),
+        Default(new Core.Plans.PowerWall.PowerWallV1(), Core.Tests.PowerWall.PowerWallTests.ReferenceData()),
+        Default(new Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchV1(), FileCabinetWorkbenchTestKit.ReferenceData()),
+        Default(new Core.Plans.ColdFrame.ColdFrameV1(), ColdFrameTestKit.ReferenceData()),
+    ];
 
     private static (ConfigureResult Build, InputSchema Schema) ToteWall(IReadOnlyDictionary<string, string>? inputs = null) =>
         Default(new Core.Plans.ToteWall.ToteWallV1(), ToteWallTestKit.ReferenceData(), inputs);

@@ -2,4 +2,9 @@
 
   <!-- Domain layer. Must not reference ASP.NET Core, EF Core, or any other project. -->
 
+  <!-- The PDF's pictures turn a turned part by the same maths as the engine (EP-Builds-and-Guide/ST-09). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Plans.Pdf" />
+  </ItemGroup>
+
 </Project>
