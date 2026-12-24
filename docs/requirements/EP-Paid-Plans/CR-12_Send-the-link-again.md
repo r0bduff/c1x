@@ -46,11 +46,23 @@ This change is complete when saving an already saved plan, at any size, from a s
 3. **CR-12.AC3** Given the same save again from device A, then no email is sent.
 4. **CR-12.AC4** Given the email's 3 an hour are used, when device B saves, then it answers 429 and sends nothing.
 5. **CR-12.AC5** Given the save works but `/me` doesn't list the build, then the email step shows Req 3's first line and doesn't open the guide, at 375 × 812 and 1280 × 800.
-6. **CR-12.AC6** Given a device joined to person X that owns the power tool wall through a purchase by person Y, when it saves with no email, then the build belongs to Y and this device sees it; given Y was deleted, then the save works and the build belongs to X.
+6. **CR-12.AC6** Given a device joined to person X that owns the power tool wall through a purchase by person Y, when it saves with no email, then the build belongs to Y and this device sees it; given a purchase the device can still open has no person because Y was deleted, then the save works and the build belongs to X (deleting a buyer ends the access of a device that only paid, PA-D21, and that save answers 404).
 7. **CR-12.AC7** Given an owned paid plan whose first progress save answers 400, then the build guide shows the server's message and the ticks stay on the device, at 375 × 812 and 1280 × 800.
 
 ## Questions
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `BuildsController.Save` emails the link when a save with an email finds a build this device may not see, under the same 3 an hour per email. A paid build saved with no email goes to the purchase's person, else the device's. The email step has the new words; the build guide and step player show the server's message. No schema, API shape or migration change.
+
+**Choices the story left open**
+- The email's size line is the saved build's own size, not the one just typed.
+- The "saved on another device" 400 now sits under the error key `build` (was `email`), so the page can tell it from other refusals. Its words are unchanged.
+- In the build guide the message stays at the bottom of the screen; in the step player it sits under the phases. It goes once this device can see the build.
+- AC6's second half is corrected above: a real deletion also removes a paid-only device's access, so the fallback only applies to a purchase the device can still open.
+
+**Tests**
+- `SavedBuildTests` (PostgreSQL; skipped without Docker, run in CI): `CR12_AC1_AC2_AC3_…`, `CR12_AC4_…`, `CR12_AC6_…`.
+- `web/e2e/saved-build.spec.ts`: `CR12_AC5` (both lines) and `CR12_AC7` (guide and player), phone and desktop.
+
+**Not checked here:** "Verified when" on UAT (Mailpit delivery).

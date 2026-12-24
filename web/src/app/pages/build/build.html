@@ -337,5 +337,8 @@
         }
       </section>
     }
+    @if (elsewhere(); as words) {
+      <p class="elsewhere noprint" role="alert">{{ words }}</p>
+    }
   </main>
 }

@@ -430,6 +430,85 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     }
 
     [DockerFact]
+    public async Task CR12_AC1_AC2_AC3_ASecondDeviceIsEmailedTheLinkAndOpensTheBuildByIt()
+    {
+        using var smtp = new TestSmtpServer(Builder);
+        using var app = await CreateAppAsync(smtp);
+        var (first, id) = await StartedAsync(app);
+        await smtp.ReceiveAsync();
+        using var second = app.CreateClient();
+
+        var saved = await SaveAsync(second, Builder, query: "bays=3");
+        var text = TestSmtpServer.ReadPart(await smtp.ReceiveAsync(), "plain");
+        SetDevice(second, saved.Str("deviceKey"));
+
+        Assert.Equal(id, saved.Str("buildId"));
+        Assert.Empty(await MyBuildsAsync(second));
+        // The build's own four bays, not the three just typed.
+        Assert.Contains("91 1/2", text);
+        var build = Assert.Single(await MyBuildsAsync(first));
+        Assert.Equal("", build.Str("query"));
+        Assert.Equal([1, 2], build.GetProperty("progress").Items("done").Select(d => d.GetInt32()));
+
+        var token = Regex.Match(text, "/unlock/([A-Za-z0-9_-]{43})").Groups[1].Value;
+        using var confirmed = await second.PostAsJsonAsync("/api/v1/unlock/confirm", new { token, email = Builder });
+        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        var opened = Assert.Single(await MyBuildsAsync(second));
+        Assert.Equal(id, opened.Str("buildId"));
+        Assert.Equal([1, 2], opened.GetProperty("progress").Items("done").Select(d => d.GetInt32()));
+
+        await SaveAsync(first, Builder);
+        Assert.False(smtp.HasConnection);
+    }
+
+    [DockerFact]
+    public async Task CR12_AC4_PastThreeAnHourASecondDeviceGets429AndNoEmail()
+    {
+        using var smtp = new TestSmtpServer(Builder);
+        using var app = await CreateAppAsync(smtp);
+        using var first = app.CreateClient();
+        await SaveAsync(first, Builder);
+        await smtp.ReceiveAsync();
+        for (var i = 0; i < 2; i++)
+        {
+            using var again = app.CreateClient();
+            await SaveAsync(again, Builder);
+            await smtp.ReceiveAsync();
+        }
+
+        using var fourth = app.CreateClient();
+        using var refused = await PostAsync(fourth, Builder, "tote-wall");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.False(smtp.HasConnection);
+    }
+
+    [DockerFact]
+    public async Task CR12_AC6_APaidBuildBelongsToTheBuyerOrTheDevicesPersonWhenTheBuyerIsGone()
+    {
+        using var app = await CreateAppAsync(paidShelf: true);
+        var buyer = await BuyAsync(app, Stranger, TestShelfPlan.Id);
+        var joined = (await app.Services.GetRequiredService<People>().FindOrCreateAsync(Builder))!;
+        using var client = app.CreateClient();
+        SetDevice(client, await app.Services.GetRequiredService<Devices>().IssueAsync(joined.Id));
+        await using var db = Database(app);
+        var purchase = await db.Purchases.SingleAsync();
+        db.Add(new DevicePurchase { DeviceId = (await db.Devices.SingleAsync()).Id, PurchaseId = purchase.Id });
+        await db.SaveChangesAsync();
+
+        var id = (await SaveAsync(client, email: null, TestShelfPlan.Id)).Str("buildId");
+
+        Assert.Equal(buyer.Id, (await db.Builds.AsNoTracking().SingleAsync()).PersonId);
+        Assert.Equal(id, Assert.Single(await MyBuildsAsync(client)).Str("buildId"));
+
+        // Deleting a buyer also ends a paid-only device's access, so this is a purchase the device can still open.
+        await db.Builds.ExecuteDeleteAsync();
+        await db.Purchases.ExecuteUpdateAsync(p => p.SetProperty(row => row.PersonId, (long?)null));
+        await SaveAsync(client, email: null, TestShelfPlan.Id);
+        Assert.Equal(joined.Id, (await db.Builds.AsNoTracking().SingleAsync()).PersonId);
+    }
+
+    [DockerFact]
     public async Task CR14_AC4_WithNoEmailSettingsSupportIs503AndSavingABuildAnswersAsNormal()
     {
         using var app = await CreateAppAsync();

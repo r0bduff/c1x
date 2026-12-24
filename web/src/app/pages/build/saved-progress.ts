@@ -85,6 +85,8 @@ export class SavedProgress {
     const serverUpdate = signal(0);
     /** The server refused a write because the build has moved to another size. */
     const moved = signal(false);
+    /** The server's words when the buyer's build is saved on another device (CR-12 Req 5); progress stays here. */
+    const elsewhere = signal('');
     /** The saved build's own query, which can spell the same size differently. */
     let savedQuery = size.query;
     let pending = false;
@@ -140,6 +142,7 @@ export class SavedProgress {
       }
       pending ||= unlinked || (!busy && !!local().unsent);
       accessible.set(true);
+      elsewhere.set('');
       schedule();
     };
 
@@ -176,6 +179,8 @@ export class SavedProgress {
               return;
             }
             if (error.status === 404) forget();
+            const words = error.status === 400 && error.error?.errors?.build?.[0];
+            if (words) elsewhere.set(words);
             // A change made during the failed request can retry it. Otherwise wait for the next change.
             schedule();
           },
@@ -185,6 +190,7 @@ export class SavedProgress {
 
     return {
       local: local.asReadonly(), accessible: accessible.asReadonly(), serverUpdate: serverUpdate.asReadonly(), moved,
+      elsewhere: elsewhere.asReadonly(),
       clear: (id: string) => {
         clearTimeout(timer);
         timer = undefined;

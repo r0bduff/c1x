@@ -78,14 +78,57 @@ test('ST10_AC2 one valid submission saves the build and opens the guide with its
   expect(saves).toBe(1);
 });
 
-test('ST10_AC2 a build this email saved on another device says how to open it here', async ({ page }) => {
+test('CR12_AC5 a build saved on another device says a new link was sent and stays on the email step', async ({ page }, info) => {
   await page.route(save, (route) => route.fulfill({ json: { buildId, deviceKey: key } }));
   await page.goto(gate + size); // the fixture's /me holds no build for this device
   await page.getByLabel('Your email').fill(email);
   await submit(page).click();
-  await expect(page.getByRole('alert')).toContainText('already saved with that email');
+  await expect(page.getByRole('alert')).toHaveText(
+    'This build is already saved with that email. We’ve just sent you a new link. Check your inbox and open it here.');
   await expect(page).toHaveURL(gate + size);
   await expect(submit(page)).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await page.screenshot({ path: `../.uat/screenshots/cr12-${info.project.name}-email-sent.png`, fullPage: true });
+});
+
+test.describe('when the server refuses', () => {
+  test.use({ expectedError: 'status of 4' });
+
+  test('CR12_AC5 too many tries says to wait an hour', async ({ page }) => {
+    await page.route(save, (route) => route.fulfill({ status: 429, json: {} }));
+    await page.goto(gate + size);
+    await page.getByLabel('Your email').fill(email);
+    await submit(page).click();
+    await expect(page.getByRole('alert')).toHaveText('Too many tries. Try again in an hour.');
+  });
+
+  test('CR12_AC7 an owned paid build saved elsewhere shows the server’s words and keeps the ticks', async ({ page }, info) => {
+    const words = 'This build is saved on another device. Open the link in its email to pick it up here.';
+    const paid = { ...plans[0], id: 'paid-shelf', name: 'Paid shelf', access: 'paid' };
+    await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [...plans, paid] }));
+    await page.route('**/api/v1/plans/paid-shelf', (route) => route.fulfill({ json: { ...detail, ...paid, owned: true } }));
+    await page.route('**/api/v1/plans/paid-shelf/configure', (route) =>
+      route.fulfill({ json: { ...build, plan: { ...build.plan, id: paid.id } } }));
+    await page.route(save, (route) => route.fulfill({ status: 400, json: { errors: { build: [words] } } }));
+    const shown = page.getByRole('alert').filter({ hasText: words });
+    const fits = async (screen: string) => {
+      await expect(shown).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+      await page.screenshot({ path: `../.uat/screenshots/cr12-${info.project.name}-${screen}.png` });
+    };
+
+    await page.goto('/paid-shelf/build');
+    await tick(page).check();
+    await expect(shown).toHaveText(words);
+    await fits('guide-elsewhere');
+    await page.reload();
+    await expect(tick(page)).toBeChecked();
+
+    await page.getByRole('link', { name: /Walk through it in 3D/ }).click();
+    await page.getByRole('button', { name: /Pick up at step/ }).click();
+    await expect(shown).toHaveText(words);
+    await fits('player-elsewhere');
+  });
 });
 
 test('ST10_AC3 a tick is written within two seconds and the player shares it', async ({ page }, info) => {

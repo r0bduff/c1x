@@ -83,6 +83,7 @@ export class StepsPage {
   protected readonly parts = computed(
     () => this.layout()?.parts ?? (this.finished() || this.showAll() ? (this.result()?.parts ?? []) : (this.step()?.still ?? [])),
   );
+  protected readonly elsewhere = computed(() => this.progress.build()?.elsewhere());
   protected readonly label = computed(() => `Step ${this.at() + 1} of ${this.steps().length}`);
   /** Said to screen readers each time the screen changes. */
   protected readonly announce = computed(() => (this.finished() ? `Finished: your ${this.name()}` : `${this.label()}: ${this.step()?.title}`));

@@ -882,6 +882,17 @@ td.section {
   }
 }
 
+/* The buyer's build is saved on another device (EP-Paid-Plans/CR-12). It stays in view wherever the tick was. */
+.elsewhere {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--orange);
+  background: var(--paper-tint);
+}
+
 /* Print (ST-02 req 6): the site frame is hidden by styles.css; here the page itself. Black on white, the cut list and
    the diagram on their own pages, a step kept whole where it fits. Stills print as their images. */
 @media print {

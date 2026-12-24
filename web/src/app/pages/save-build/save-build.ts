@@ -121,11 +121,11 @@ export class SaveBuildPage {
         if (opens) return this.openGuide(result);
         // Saved from another device: only its emailed link opens it here (PA-D18), and the guide would send them back.
         this.sending.set(false);
-        this.error.set('This build is already saved with that email. Open the link we emailed you, or use Get my plans back for a new one.');
+        this.error.set('This build is already saved with that email. We’ve just sent you a new link. Check your inbox and open it here.');
       },
       error: (error) => {
         this.sending.set(false);
-        this.error.set(error.status === 429 ? 'Too many builds saved. Try again in an hour.' : 'Your build couldn’t be saved. Try again.');
+        this.error.set(error.status === 429 ? 'Too many tries. Try again in an hour.' : 'Your build couldn’t be saved. Try again.');
       },
     });
   }
