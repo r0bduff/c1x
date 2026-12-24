@@ -12,7 +12,7 @@ namespace Plans.Pdf;
 
 /// <summary>
 /// The build as a printable PDF (EP-Builds-and-Guide/ST-08), US Letter: cover, shopping list, cut list, cutting diagram
-/// and steps. It reads the configure result and computes nothing of its own. Nothing here names a plan, and nothing
+/// and steps, with their pictures (ST-09). It reads the configure result and computes no numbers of its own. Nothing here names a plan, and nothing
 /// here checks who may have it: the caller does that before configuring with <c>owned</c>.
 /// </summary>
 public static class PlanPdf
@@ -73,7 +73,7 @@ public static class PlanPdf
             });
             page.Content().Column(column =>
             {
-                column.Item().Element(c => Cover(c, build, plan, schema, extent, orderNumber, date));
+                column.Item().Element(c => Cover(c, build, plan, schema, extent, orderNumber, date, result));
                 column.Item().PageBreak();
                 column.Item().Element(c => Shopping(c, shopping, result));
                 column.Item().PageBreak();
@@ -81,7 +81,7 @@ public static class PlanPdf
                 column.Item().PageBreak();
                 column.Item().Element(c => Diagram(c, build, result));
                 column.Item().PageBreak();
-                column.Item().Element(c => Steps(c, result));
+                column.Item().Element(c => Steps(c, result, plan.DefaultView));
             });
         })).GeneratePdf();
     }
@@ -90,7 +90,7 @@ public static class PlanPdf
         column.Item().PaddingBottom(8).Text(text).FontSize(18).SemiBold();
 
     private static void Cover(IContainer container, ConfigureResult build, PlanIdentity plan, InputSchema schema,
-        PlanExtent extent, string? orderNumber, DateOnly date) => container.Column(column =>
+        PlanExtent extent, string? orderNumber, DateOnly date, PlanResult result) => container.Column(column =>
     {
         column.Spacing(8);
         column.Item().Width(130).Svg(Logo);
@@ -117,6 +117,10 @@ public static class PlanPdf
             column.Item().Text($"Order {orderNumber}");
         if (plan.WallHung)
             column.Item().PaddingTop(16).Border(1).Padding(8).Text(PlanIdentity.WallHungNotice);
+
+        // Last, and shrunk to what is left, so a long list of changes never pushes the cover onto a second page.
+        var picture = PlanPictures.Cover(result, plan.DefaultView);
+        column.Item().ScaleToFit().AlignCenter().Width(picture.Width).Height(picture.Height).Svg(picture.Svg());
     });
 
     /// <summary>The page address that reopens this build: the plan page leaves defaults out of its query.</summary>
@@ -432,11 +436,12 @@ public static class PlanPdf
         box.AlignCenter().Text(text).FontSize(size).LineHeight(1);
     }
 
-    private static void Steps(IContainer container, PlanResult result) => container.Column(column =>
+    private static void Steps(IContainer container, PlanResult result, Vec3 defaultView) => container.Column(column =>
     {
         Heading(column, "Steps");
+        var pictures = PlanPictures.Steps(result, defaultView);
         string? phase = null;
-        foreach (var step in result.Steps)
+        foreach (var (step, picture) in result.Steps.Zip(pictures))
         {
             var opens = step.Phase is not null && step.Phase != phase;
             phase = step.Phase;
@@ -447,7 +452,7 @@ public static class PlanPdf
                 card.Item().Row(row =>
                 {
                     row.ConstantItem(22).PaddingTop(2).AlignLeft().Width(12).Height(12).Border(1); // the tick box
-                    row.RelativeItem().Column(words =>
+                    row.RelativeItem().PaddingRight(8).Column(words =>
                     {
                         words.Spacing(2);
                         words.Item().Text($"{step.Number}. {step.Title}{(step.People > 1 ? $" · {step.People} people" : "")}")
@@ -461,6 +466,8 @@ public static class PlanPdf
                         if (step.Anchor)
                             words.Item().Text("Anchor: tick only when it's into the studs").SemiBold();
                     });
+                    row.ConstantItem(PlanPictures.StepBox).AlignCenter().Width(picture.Width).Height(picture.Height)
+                        .Svg(picture.Svg());
                 });
             });
         }
