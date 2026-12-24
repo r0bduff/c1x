@@ -47,6 +47,6 @@ This change is complete when no page says where a buyer must live, and the purch
 (none)
 
 ## Implementation notes
-- Took the US and Canada sentence out of the buy card (`plan.html`), Legal's Paid plans (`legal.html`) and the three design files in Req 4. `LAST_UPDATED` is December 23, 2026; the governing-law line is unchanged.
+- Took the US and Canada sentence out of the buy card (`plan.html`), Legal's Paid plans (`legal.html`) and the three design files in Req 4. `LAST_UPDATED` is December 24, 2026; the governing-law line is unchanged.
 - The purchase email's receipt paragraph now starts with the statement name, in both parts (`EmailTemplates.cs`).
 - Tests: `CR14_AC2 CR16_AC1 …` (plan.spec.ts), `CR16_AC2 …` (web/e2e/legal.spec.ts), `CR16_AC3_PurchaseNamesTheCardStatementInBothParts` (EmailTests.cs). Verified-when 1 and 2 are UAT checks.

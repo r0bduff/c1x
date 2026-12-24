@@ -2,37 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { EMPTY, from, map, switchMap } from 'rxjs';
+import { map } from 'rxjs';
 import type { PlanSummary } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
-
-/** The part of Cloudflare Turnstile's browser API the form uses. */
-interface Turnstile {
-  render(el: HTMLElement, options: Record<string, unknown>): string;
-  reset(id: string): void;
-  remove(id: string): void;
-}
-declare global {
-  interface Window {
-    turnstile?: Turnstile;
-  }
-}
-
-/** Adds Turnstile's script the first time this page is opened, so no other page loads it. */
-function loadTurnstile(): Promise<Turnstile> {
-  return new Promise((resolve, reject) => {
-    if (window.turnstile) return resolve(window.turnstile);
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile missing')));
-    script.onerror = () => {
-      script.remove();
-      reject(new Error('Turnstile blocked'));
-    };
-    document.head.append(script);
-  });
-}
+import { injectSpamCheck } from '../../core/spam-check';
 
 /** The Support page's form (EP-Paid-Plans/ST-05, board `Support`): posts to ST-11's endpoint with a spam check. */
 @Component({
@@ -56,44 +30,10 @@ export class SupportForm {
   protected readonly done = signal('');
   protected readonly problem = signal('');
 
-  private token: string | null = null;
-  private widget?: { turnstile: Turnstile; id: string };
+  private readonly spam = injectSpamCheck(this.check);
 
   constructor() {
-    this.loadSpamCheck();
-    this.destroyRef.onDestroy(() => this.removeSpamCheck());
-  }
-
-  /** An empty site key means no check (local runs). A failure leaves the slot empty; the next Send tries again. */
-  private loadSpamCheck(): void {
-    this.api.supportConfig().pipe(
-      switchMap(({ turnstileSiteKey: sitekey }) =>
-        sitekey ? from(loadTurnstile()).pipe(map((turnstile) => ({ turnstile, sitekey }))) : EMPTY),
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe({
-      next: ({ turnstile, sitekey }) => {
-        const el = this.check()?.nativeElement;
-        if (!el || this.widget) return;
-        const forget = () => {
-          this.token = null;
-        };
-        const id = turnstile.render(el, {
-          sitekey,
-          // The flexible widget needs 300 px, which a 360 px phone's card doesn't have. The form is measured: the empty slot is hidden.
-          size: el.parentElement!.clientWidth < 300 ? 'compact' : 'flexible',
-          callback: (token: string) => (this.token = token),
-          'expired-callback': forget,
-          'error-callback': forget,
-        });
-        this.widget = { turnstile, id };
-      },
-      error: () => {},
-    });
-  }
-
-  private removeSpamCheck(): void {
-    this.widget?.turnstile.remove(this.widget.id);
-    this.widget = undefined;
+    this.spam.load();
   }
 
   protected send(event: Event): void {
@@ -102,8 +42,7 @@ export class SupportForm {
     const data = new FormData(event.target as HTMLFormElement);
     const field = (name: string) => String(data.get(name) ?? '');
 
-    const sent = this.token;
-    this.token = null;
+    const sent = this.spam.take();
     this.sending.set(true);
     this.problem.set('');
     this.api.sendSupport({
@@ -114,7 +53,7 @@ export class SupportForm {
       turnstileToken: sent,
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ message }) => {
-        this.removeSpamCheck();
+        this.spam.remove();
         this.done.set(message);
       },
       error: ({ error }: HttpErrorResponse) => {
@@ -122,9 +61,7 @@ export class SupportForm {
         const rejected = Object.values<string[]>(error?.errors ?? {})[0]?.[0];
         this.problem.set(error?.detail ?? rejected ?? "That didn't send. Try again.");
         this.sending.set(false);
-        // A token works once. With none sent, the check is still running, and a reset would start it over.
-        if (!this.widget) this.loadSpamCheck();
-        else if (sent) this.widget.turnstile.reset(this.widget.id);
+        this.spam.again(sent);
       },
     });
   }

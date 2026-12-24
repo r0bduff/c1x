@@ -5,8 +5,10 @@ import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
+import { olderVersion } from '../build/saved-progress';
 import { AREAS } from '../../plans/areas';
 import { PlanCards } from '../../plans/plan-cards';
+import { OFFER_WORDS } from '../../share-offer/share-offer';
 import type { PlanSummary } from '../../api/models';
 
 /** EP-Home-and-About/ST-03: every plan as a card, with an area filter. The list comes from the shared service. */
@@ -20,6 +22,8 @@ export class PlansPage {
   private readonly plans = inject(PlansService);
   /** Undefined while the list loads; empty when it failed. */
   protected readonly all = toSignal(this.plans.plans$);
+  protected readonly offer = toSignal(this.plans.offer$, { initialValue: false });
+  protected readonly offerWords = OFFER_WORDS;
   private readonly me = toSignal(inject(PlansApi).me().pipe(catchError(() => of(null))));
   protected readonly area = signal<PlanSummary['area'] | null>(null);
 
@@ -38,12 +42,13 @@ export class PlansPage {
       if (!build) return { ...plan, state: 'Owned', path: [page], inputs: {}, size: of(''), action: 'Open the plan →' };
       const inputs = Object.fromEntries(new URLSearchParams(build.query));
       const free = catalog.get(planId)?.access === 'free';
+      const version = olderVersion(build, catalog.get(planId)?.version);
       return {
         ...plan,
         state: owned.has(planId) ? 'Owned · building' : free ? 'Building · free' : 'Building',
         path: [page, 'build'],
-        inputs,
-        size: this.plans.sizeLine(planId, inputs),
+        inputs: { ...inputs, ...(version ? { version } : {}) },
+        size: this.plans.sizeLine(planId, inputs, version),
         action: `Pick up at step ${Math.max(1, build.progress.last)} →`,
       };
     });

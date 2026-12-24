@@ -266,6 +266,13 @@ app-parts-viewer.gone {
   scroll-margin-top: 96px;
 }
 
+.offer {
+  max-width: 1320px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: var(--space-32) 32px 0;
+}
+
 .about-story {
   display: flex;
   flex-direction: column;
@@ -326,6 +333,7 @@ app-parts-viewer.gone {
   }
 
   .plans,
+  .offer,
   .about {
     padding-inline: var(--space-24);
   }

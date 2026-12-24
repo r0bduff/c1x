@@ -45,6 +45,9 @@ public static class ConfigureRateLimit
     /// <summary>10 build saves an hour per network address (EP-Paid-Plans/ST-09 Req 2).</summary>
     public const string SaveBuildPolicy = "save-build";
 
+    /// <summary>The line past a PDF email's limits (EP-Builds-and-Guide/ST-12 Req 4).</summary>
+    public const string TryInAnHour = "Too many tries. Try again in an hour.";
+
     /// <summary>120 progress writes and size changes a minute per device (EP-Paid-Plans/ST-09 Req 4, DF-010 Req 2).</summary>
     public const string ProgressPolicy = "build-progress";
 
@@ -146,9 +149,10 @@ public static class ConfigureRateLimit
             {
                 Status = StatusCodes.Status429TooManyRequests,
                 Title = "Too many requests",
-                Detail = http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Policy
-                    ? "Too many configure calls from this address. Wait a moment and try again."
-                    : "Too many requests from this address. Wait a moment and try again.",
+                Detail = http.Request.Path.Value?.EndsWith("/pdf/email", StringComparison.OrdinalIgnoreCase) == true ? TryInAnHour
+                    : http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Policy
+                        ? "Too many configure calls from this address. Wait a moment and try again."
+                        : "Too many requests from this address. Wait a moment and try again.",
             },
         });
     }

@@ -154,6 +154,24 @@ public class PaidLockApiTests
     }
 
     [Fact]
+    public async Task CR13_AC6_AnOlderVersionOfAPaidPlanIsLockedAsTheNewestIs()
+    {
+        using var app = new ApiFactory { Plans = [new TestShelfPlan(paid: true), new TestShelfPlan(version: 2, paid: true)] };
+        var client = app.CreateClient();
+
+        var newest = await client.GetJson(Shelf);
+        var older = await client.GetJson(Shelf + "?version=1");
+
+        Assert.Equal(2, newest.GetProperty("version").GetInt32());
+        Assert.Equal(1, older.GetProperty("version").GetInt32());
+        Assert.False(older.GetProperty("owned").GetBoolean());
+        var configured = await client.PostJson(Shelf + "/configure", """{"version":1,"inputs":{"width":29.5}}""");
+        Assert.True(configured.GetProperty("locked").GetBoolean());
+        // Req 7: a version that isn't served is a 404.
+        await Http.AssertProblem(await client.GetAsync(Shelf + "?version=3"), HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task ST01_Req6_MeWithoutAKeyIsEmptyAndLimitedToSixtyAMinute()
     {
         using var app = new ApiFactory();

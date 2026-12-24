@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
+import { map, take } from 'rxjs';
 import { PlansService } from './core/plans.service';
 import { draftRoute } from './drafts/draft-route';
 
@@ -65,6 +66,17 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),
   },
   {
+    // "Show us your build" (EP-Site-Shell/ST-17). It decides for itself whether it is live: a 404 while no paid plan is listed.
+    path: 'share',
+    title: () =>
+      inject(PlansService).plans$.pipe(
+        // The page's own rule, so the tab never names a page that isn't there.
+        map((plans) => (plans.length && !plans.some((p) => p.access === 'paid') ? 'Page not found · C1X' : 'Show us your build · Cut Once')),
+        take(1),
+      ),
+    loadComponent: () => import('./pages/share-build/share-build').then((m) => m.ShareBuild),
+  },
+  {
     path: ':planId/build/save',
     title: 'Save your build · Cut Once',
     loadComponent: () => import('./pages/save-build/save-build').then((m) => m.SaveBuildPage),
@@ -81,7 +93,7 @@ export const routes: Routes = [
   },
   {
     // Any one-word address: a live plan's page, or the 404 when it isn't one (EP-Plan-Page/ST-01). Pages with
-    // their own word go above this: `legal`, `about`, `plans`, `support`, `privacy`, `resend`, and no plan may use one as its id. No `title`: the page sets its own from the plan's name.
+    // their own word go above this: `legal`, `about`, `plans`, `support`, `privacy`, `resend`, `share`, and no plan may use one as its id. No `title`: the page sets its own from the plan's name.
     path: ':planId',
     loadComponent: () => import('./pages/plan/plan').then((m) => m.PlanPage),
   },
