@@ -54,4 +54,8 @@ This change is complete when the offer shows in all five places in the same word
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+- **One card:** `web/src/app/share-offer/share-offer.ts`, used on the finish line and Home, with ST-17's ticket (`app-code-ticket`). It also holds Req 1's words, which My plans' line reads. The `/share` page keeps its own copy, unchanged.
+- **One rule for "is there an offer":** `PlansService.offer$`, true while the plan list holds a paid plan (the `/share` page's own test). While the list loads or if it fails, nothing shows and the finish line keeps its email link.
+- **About:** the link is the words "share your build form on the website", in the body font.
+- **Finish line:** the button sends the plan id and the page's full address; a tote wall's size is in that address.
+- **Tests:** `web/e2e/share-offer.spec.ts` (ST19_AC1 to AC5, phone and desktop, screenshots `<size>-offer-*.png`), `site-footer.spec.ts` (ST19_AC1, AC3; replaces ST05_AC6), `home.spec.ts` (ST19_AC3, was ST06_AC3). `about.spec.ts` gained the HTTP test providers.

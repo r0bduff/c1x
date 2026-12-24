@@ -38,6 +38,9 @@
           </li>
         }
       </ul>
+      @if (offer()) {
+        <p class="offer-line"><a routerLink="/share">{{ offerWords }}</a></p>
+      }
     </section>
   }
   @if (filterable()) {

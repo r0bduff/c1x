@@ -9,6 +9,7 @@ import { PlansService } from '../../core/plans.service';
 import { PlanDrawing } from '../../drawing/plan-drawing';
 import { Length } from '../../length/length';
 import { PlanCards } from '../../plans/plan-cards';
+import { ShareOffer } from '../../share-offer/share-offer';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import { WatchBuild } from '../../viewer/watch-build';
 import { buildLive } from '../plan/plan-top';
@@ -40,7 +41,7 @@ function buildOf(answer: ConfigureResponse | null): ConfigureResponse | null {
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, HomeExplainer, WatchBuild],
+  imports: [RouterLink, PartsViewer, PlanDrawing, Length, PlanCards, HomeExplainer, WatchBuild, ShareOffer],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -51,6 +52,8 @@ export class Home {
 
   /** The first three plans as cards (ST-06), from the shared list so the page asks for it once. */
   protected readonly cards = toSignal(this.plans.plans$.pipe(map((all) => all.slice(0, 3))));
+
+  protected readonly offer = toSignal(this.plans.offer$, { initialValue: false });
 
   /**
    * The first live plan, its description and its default build. Undefined while loading; null when the list is
