@@ -1,12 +1,12 @@
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, type Params } from '@angular/router';
 import { EMPTY, type Observable, map, of, switchMap } from 'rxjs';
 import type { ConfigureResponse } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { DeviceKey } from '../../core/device-key';
 import { injectBuildSource } from '../build/build-source';
-import { SavedProgress, addressQuery, buildSize, isAtSize, progressOf, type SavedBuild } from '../build/saved-progress';
+import { SavedProgress, addressQuery, buildSize, isAtSize, olderVersion, progressOf, type SavedBuild } from '../build/saved-progress';
 import { NotFound } from '../not-found/not-found';
 
 @Component({
@@ -27,7 +27,7 @@ export class SaveBuildPage {
   protected readonly invalid = signal(false);
   protected readonly error = signal('');
   /** This device's build of the plan, when it is at another size (DF-010): the page then asks instead of taking an email. */
-  protected readonly other = signal<{ buildId: string; step: number; size: string; inputs: Record<string, string> } | null>(null);
+  protected readonly other = signal<{ buildId: string; step: number; size: string; inputs: Record<string, string | number> } | null>(null);
   protected readonly looked = signal(false);
   protected readonly failed = signal(false);
   /** A paid plan never takes an email here: without a build to change there is no page. */
@@ -55,12 +55,15 @@ export class SaveBuildPage {
         if (!build) return of(null);
         const address = addressQuery(this.route.snapshot.queryParamMap, this.source.detail());
         if (isAtSize(build, buildSize(result.plan, this.source.query()), address)) {
-          this.openGuide(result);
+          this.openGuide(result, this.route.snapshot.queryParams);
           return EMPTY;
         }
         const inputs = Object.fromEntries(new URLSearchParams(build.query));
         const step = Math.max(1, progressOf(build).last ?? 0);
-        return this.source.plans.sizeLine(build.planId, inputs).pipe(map((size) => ({ buildId: build.buildId, step, size, inputs })));
+        const version = olderVersion(build, this.source.card()?.version);
+        return this.source.plans.sizeLine(build.planId, inputs, version).pipe(
+          map((size) => ({ buildId: build.buildId, step, size, inputs: { ...inputs, ...(version ? { version } : {}) } })),
+        );
       }),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
@@ -72,8 +75,8 @@ export class SaveBuildPage {
     });
   }
 
-  private openGuide(result: ConfigureResponse): void {
-    void this.router.navigate(['/', result.plan.id, 'build'], { queryParams: this.route.snapshot.queryParams, replaceUrl: true });
+  private openGuide(result: ConfigureResponse, queryParams: Params): void {
+    void this.router.navigate(['/', result.plan.id, 'build'], { queryParams, replaceUrl: true });
   }
 
   protected change(buildId: string): void {
@@ -81,11 +84,14 @@ export class SaveBuildPage {
     if (this.sending() || !result) return;
     this.error.set('');
     this.sending.set(true);
-    const { query } = buildSize(result.plan, this.source.query());
+    const spelled = this.source.spelledOut();
+    const { query } = buildSize(result.plan, spelled ?? this.source.query());
     this.api.changeBuild(buildId, { query, startOver: true }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.progress.clear(result.plan.id, buildId);
-        this.openGuide(result);
+        // The change moved the build to the newest version (DF-010).
+        const { version: _, ...params } = this.route.snapshot.queryParams;
+        this.openGuide(result, spelled ?? params);
       },
       error: () => {
         this.sending.set(false);
@@ -118,7 +124,7 @@ export class SaveBuildPage {
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (opens) => {
-        if (opens) return this.openGuide(result);
+        if (opens) return this.openGuide(result, this.route.snapshot.queryParams);
         // Saved from another device: only its emailed link opens it here (PA-D18), and the guide would send them back.
         this.sending.set(false);
         this.error.set('This build is already saved with that email. We’ve just sent you a new link. Check your inbox and open it here.');

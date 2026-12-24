@@ -58,4 +58,19 @@ This change is complete when a build saved on version 1 still shows version 1's 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**Built**
+- `GET /api/v1/plans/{id}?version=` answers that version, with the same released check, lock and `owned` as the newest, and 404 when it isn't served. The OpenAPI document and client follow. The catalog refuses an input called `version`.
+- The guide, step player and save page read `version` from the address and ask both the description and the result for it. My plans and "Keep my build" add it only for a build older than the newest version.
+
+**Choices the story left open**
+- `version` must be a whole number from 1. Anything else (`abc`, `0`) is the page-not-found page.
+- On an older version, "Edit plan" and a change of size spell out every value of the size, so a default the newest version changed can't alter it. The plan page then drops what equals its own defaults.
+- A change of size moves the build to the newest version (DF-010), so `version` leaves the address.
+- The guide with no `version`, on a device whose build is older, treats it as another build (DF-010): "Change your build?" when something is done, even at the same size; a silent move when nothing is.
+
+**Tests**
+- AC1, AC2, AC3, AC4, AC5, AC8: `web/e2e/saved-versions.spec.ts`, at 375 × 812 with touch and 1280 × 800.
+- AC6: `CR13_AC6_AnOlderVersionOfAPaidPlanIsLockedAsTheNewestIs` (`PaidLockApiTests`).
+- AC7: `CR13_AC7_AnInputCalledVersionFailsRegistrationNamingThePlan` (`PlanCatalogTests`).
+- Not automated: "Verified when" 1, a saved tote wall opening from My plans on UAT.

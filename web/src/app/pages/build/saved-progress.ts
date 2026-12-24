@@ -40,6 +40,10 @@ export function isAtSize(build: SavedBuild, size: BuildSize, address: string): b
   return query === size.query || query === address;
 }
 
+/** A saved build's version when it isn't the plan's newest: only then do its link and size line name it (CR-13). */
+export const olderVersion = (build: { version: number }, newest: number | undefined): number | undefined =>
+  build.version === newest ? undefined : build.version;
+
 /** What is done on a build: the server's copy, or this device's when it has a newer change the server hasn't taken yet. */
 export function progressOf(build: SavedBuild): Progress {
   const start = `${planKeys(build.planId)}${build.version}?`;
@@ -259,9 +263,17 @@ export function injectSavedProgress(source: ReturnType<typeof injectBuildSource>
           return EMPTY;
         }
         // Nothing done yet: the build takes this size without a question (DF-010 Req 3).
-        return api.changeBuild(other.buildId, { query: identity.query }).pipe(
+        const spelled = source.spelledOut();
+        const query = spelled ? buildSize({ id: identity.planId, version: identity.version }, spelled).query : identity.query;
+        return api.changeBuild(other.buildId, { query }).pipe(
           tap(() => progress.clear(other.planId, other.buildId)),
-          switchMap(() => current.refresh(address)),
+          switchMap(() => {
+            if (!route.snapshot.queryParamMap.has('version')) return current.refresh(address);
+            // The change moved it to the newest version (DF-010), so the address stops naming one.
+            const { version: _, ...params } = route.snapshot.queryParams;
+            void router.navigate([], { relativeTo: route, queryParams: spelled ?? params, replaceUrl: true });
+            return EMPTY;
+          }),
         );
       }),
       takeUntilDestroyed(destroyRef),

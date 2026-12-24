@@ -567,7 +567,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    version?: number;
+                };
                 header?: {
                     "X-Device-Key"?: string;
                 };

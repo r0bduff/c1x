@@ -80,10 +80,10 @@ export class PlansApi {
     return this.http.get<OkBody<'/api/v1/tools/{id}', 'get'>>(`/api/v1/tools/${encodeURIComponent(id)}`);
   }
 
-  /** One plan: its identity, inputs, catalog options and showcase builds. */
-  get(id: string): Observable<OkBody<'/api/v1/plans/{id}', 'get'>> {
+  /** One plan: its identity, inputs, catalog options and showcase builds; the newest version unless one is asked for. */
+  get(id: string, version?: number): Observable<OkBody<'/api/v1/plans/{id}', 'get'>> {
     const url = planUrl(id);
-    return url ? this.http.get<OkBody<'/api/v1/plans/{id}', 'get'>>(url) : notAPlan(id);
+    return url ? this.http.get<OkBody<'/api/v1/plans/{id}', 'get'>>(url, version ? { params: { version } } : {}) : notAPlan(id);
   }
 
   /**
