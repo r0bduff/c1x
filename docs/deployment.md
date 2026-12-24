@@ -27,9 +27,9 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 
 ## Payments (Stripe)
 
-- `STRIPE_SECRET_KEY`: the API key. Test-mode key on UAT, live key in production. Unset, checkout answers 503 and the health check still passes.
+- `STRIPE_SECRET_KEY`: the API key. Test-mode key on UAT, live key in production. Unset, checkout and "Show us your build" answer 503 and the health check still passes. A restricted key needs **Write** on Checkout Sessions, Coupons and Promotion Codes: for each build sent in, the app makes a one-use code under its own `show-us-your-build-50` coupon, which it also makes if missing (EP-Site-Shell/ST-18). Never delete that coupon: it turns off every code already emailed.
 - `STRIPE_WEBHOOK_SECRET`: the signing secret of that environment's webhook endpoint. Unset, the webhook answers 503 and records nothing.
-- `SITE_URL`: where checkout sends the buyer back and what emailed links start with. Unset, checkout answers 503.
+- `SITE_URL`: where checkout sends the buyer back and what emailed links start with. Unset, checkout and "Show us your build" answer 503.
 
 In the Stripe dashboard, each environment's webhook endpoint is `<SITE_URL>/api/v1/stripe/webhook`, listening for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `charge.refunded`. The two `async_payment` events (EP-Paid-Plans/CR-15) are for slow payments such as bank debits; Robert adds them to both endpoints, test (UAT) and live. Without the failed event, a plan opened while its payment was clearing stays open when the payment fails. Set the webhook secret before (or with) the secret key: with only the key, buyers can pay and nothing is recorded until the secret is in and Stripe retries.
 

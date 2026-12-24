@@ -29,6 +29,7 @@ public sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) : D
 
     public DbSet<Link> Links => Set<Link>();
     public DbSet<SavedBuild> Builds => Set<SavedBuild>();
+    public DbSet<SharedBuild> SharedBuilds => Set<SharedBuild>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlansDbContext).Assembly);

@@ -601,14 +601,19 @@ h1 {
     display: none;
   }
 
+  /* One row while every cell can hold its longest word, otherwise it wraps; each row fills the width (CR-16). */
   .glance dl {
-    grid-template-columns: minmax(0, 2fr);
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .cell {
+    flex: 1 1 0;
+    min-width: min-content;
   }
 
   .cell.wide {
-    grid-column: auto;
+    flex-grow: 2;
   }
 
   .layout {

@@ -276,6 +276,12 @@ namespace Plans.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("device_id");
 
+                    b.Property<bool>("Hidden")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("hidden");
+
                     b.Property<long>("PersonId")
                         .HasColumnType("bigint")
                         .HasColumnName("person_id");
@@ -300,6 +306,12 @@ namespace Plans.Data.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("query_hash");
 
+                    b.Property<int>("Revision")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("revision");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -316,11 +328,54 @@ namespace Plans.Data.Migrations
                     b.HasIndex("DeviceId")
                         .HasDatabaseName("ix_builds_device_id");
 
-                    b.HasIndex("PersonId", "PlanId", "QueryHash")
+                    b.HasIndex("PersonId", "PlanId")
                         .IsUnique()
-                        .HasDatabaseName("ix_builds_person_plan_query_hash");
+                        .HasDatabaseName("ix_builds_person_plan")
+                        .HasFilter("NOT hidden");
 
                     b.ToTable("builds", (string)null);
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.SharedBuild", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long>("PersonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("person_id");
+
+                    b.Property<string>("PlanId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("plan_id");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shared_builds");
+
+                    b.HasIndex("PersonId", "PlanId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_shared_builds_person_plan");
+
+                    b.ToTable("shared_builds", (string)null);
                 });
 
             modelBuilder.Entity("Plans.Data.Reference.HardwareProduct", b =>
@@ -1325,6 +1380,16 @@ namespace Plans.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_builds_people");
+                });
+
+            modelBuilder.Entity("Plans.Data.Accounts.SharedBuild", b =>
+                {
+                    b.HasOne("Plans.Data.Accounts.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_shared_builds_people");
                 });
 
             modelBuilder.Entity("Plans.Data.Reference.LumberStockLength", b =>

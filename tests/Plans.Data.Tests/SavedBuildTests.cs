@@ -1,12 +1,16 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Plans.Api.Tests.Infrastructure;
@@ -72,8 +76,6 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     public async Task ST09_AC3_AStrangersEmailShowsOnlyTheBuildThisDeviceSaved()
     {
         using var app = await CreateAppAsync();
-        using var theirs = app.CreateClient();
-        await SaveAsync(theirs, Stranger, query: "bays=3");
         await BuyAsync(app, Stranger, "tote-wall");
         using var client = app.CreateClient();
 
@@ -200,15 +202,231 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     {
         using var app = await CreateAppAsync();
         using var client = app.CreateClient();
-        for (var bays = 1; bays <= 3; bays++)
-            await SaveAsync(client, Builder, query: $"bays={bays}");
+        await using var db = Database(app);
+        for (var i = 0; i < 3; i++)
+        {
+            await SaveAsync(client, Builder);
+            await db.Builds.ExecuteDeleteAsync();   // one build per plan: only a fresh one is new again
+        }
 
-        using var fourth = await PostAsync(client, Builder, "tote-wall", "bays=4");
+        using var fourth = await PostAsync(client, Builder, "tote-wall");
         Assert.Equal(HttpStatusCode.TooManyRequests, fourth.StatusCode);
-        for (var i = 0; i < 6; i++)
-            await SaveAsync(client, Builder, query: "bays=1");   // already saved: not a new build
+        await SaveAsync(client, Stranger);
+        for (var i = 0; i < 5; i++)
+            await SaveAsync(client, Stranger, query: "bays=1");   // already saved: not a new build
         using var eleventh = await PostAsync(client, Builder, "tote-wall", "bays=1");
         Assert.Equal(HttpStatusCode.TooManyRequests, eleventh.StatusCode);
+    }
+
+    [DockerFact]
+    public async Task DF010_AC1_AnotherSizeWithNothingDoneChangesTheSameBuildAndSendsNoEmail()
+    {
+        using var smtp = new TestSmtpServer(Builder);
+        using var app = await CreateAppAsync(smtp);
+        using var client = app.CreateClient();
+        var saved = await SaveAsync(client, Builder);
+        await smtp.ReceiveAsync();
+        SetDevice(client, saved.Str("deviceKey"));
+        var id = saved.Str("buildId");
+        using var opened = await PutAsync(client, id, new { have = Array.Empty<string>(), done = Array.Empty<int>(), last = 2 });
+
+        Assert.Equal(HttpStatusCode.NoContent, await ChangeAsync(client, id, "?rows=4&bays=3&utm=x"));
+
+        var build = Assert.Single(await MyBuildsAsync(client));
+        Assert.Equal((id, "bays=3&rows=4"), (build.Str("buildId"), build.Str("query")));
+        Assert.Equal(0, build.GetProperty("progress").GetProperty("last").GetInt32());
+        Assert.False(smtp.HasConnection);
+    }
+
+    [DockerFact]
+    public async Task DF010_AC2_StartingOverClearsTheProgressAndTheOldSizeComesBackBlank()
+    {
+        using var app = await CreateAppAsync();
+        var (client, id) = await StartedAsync(app);
+
+        Assert.Equal(HttpStatusCode.NoContent, await ChangeAsync(client, id, "", startOver: true));   // its own size: kept
+        Assert.Equal(2, Assert.Single(await MyBuildsAsync(client)).GetProperty("progress").Items("done").Length);
+        Assert.Equal(HttpStatusCode.NoContent, await ChangeAsync(client, id, "bays=3", startOver: true));
+        Assert.Equal(HttpStatusCode.NoContent, await ChangeAsync(client, id, ""));
+
+        var progress = Assert.Single(await MyBuildsAsync(client)).GetProperty("progress");
+        Assert.Empty(progress.Items("done"));
+        Assert.Empty(progress.Items("have"));
+        Assert.Equal(0, progress.GetProperty("last").GetInt32());
+    }
+
+    [DockerFact]
+    public async Task DF010_AC3_AChangeThatDoesNotSayToStartOverIs409AndTheBuildIsKept()
+    {
+        using var app = await CreateAppAsync();
+        var (client, id) = await StartedAsync(app);
+
+        Assert.Equal(HttpStatusCode.Conflict, await ChangeAsync(client, id, "bays=3"));
+
+        var build = Assert.Single(await MyBuildsAsync(client));
+        Assert.Equal("", build.Str("query"));
+        Assert.Equal([1, 2], build.GetProperty("progress").Items("done").Select(d => d.GetInt32()));
+
+        // A shopping item alone is something done too.
+        using var ticked = await PutAsync(client, id, new { have = new[] { "a" }, done = Array.Empty<int>(), last = 0 });
+        Assert.Equal(HttpStatusCode.Conflict, await ChangeAsync(client, id, "bays=3"));
+    }
+
+    [DockerFact]
+    public async Task DF010_AC4_ATickFromAPageAtTheOldSizeIs409AndIsNotSaved()
+    {
+        using var app = await CreateAppAsync();
+        var (client, id) = await StartedAsync(app);
+        await ChangeAsync(client, id, "bays=3", startOver: true);
+        var tick = new { have = Array.Empty<string>(), done = new[] { 1, 2, 3 }, last = 3 };
+
+        using var stale = await PutAsync(client, id, tick);
+
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.Empty(Assert.Single(await MyBuildsAsync(client)).GetProperty("progress").Items("done"));
+        using var current = await PutAsync(client, id, tick, "bays=3", revision: 1);
+        Assert.Equal(HttpStatusCode.NoContent, current.StatusCode);
+
+        // Back at its first size: a page left open there from before still can't bring the old ticks back.
+        await ChangeAsync(client, id, "", startOver: true);
+        using var older = await PutAsync(client, id, tick);
+        Assert.Equal(HttpStatusCode.Conflict, older.StatusCode);
+        var build = Assert.Single(await MyBuildsAsync(client));
+        Assert.Equal(2, build.GetProperty("revision").GetInt32());
+        Assert.Empty(build.GetProperty("progress").Items("done"));
+
+        // The write itself checks too, for a change that lands after the request was let in.
+        var builds = app.Services.GetRequiredService<Builds>();
+        const string late = """{"have":[],"done":[1],"last":1}""";
+        Assert.False(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, "bays=3"), 2, late));
+        Assert.False(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, ""), 0, late));
+        Assert.True(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, ""), 2, late));
+    }
+
+    [DockerFact]
+    public async Task DF010_AC5_ADeviceThatMayNotSeeTheBuildCannotChangeIt()
+    {
+        using var app = await CreateAppAsync();
+        var (client, id) = await StartedAsync(app);
+        using var other = app.CreateClient();
+
+        var saved = await SaveAsync(other, Builder, query: "bays=2");
+        SetDevice(other, saved.Str("deviceKey"));
+
+        Assert.Equal(HttpStatusCode.NotFound, await ChangeAsync(other, id, "bays=2", startOver: true));
+        Assert.Empty(await MyBuildsAsync(other));
+        var build = Assert.Single(await MyBuildsAsync(client));
+        Assert.Equal((id, ""), (build.Str("buildId"), build.Str("query")));
+        Assert.Equal(2, build.GetProperty("progress").Items("done").Length);
+    }
+
+    [DockerFact]
+    public async Task DF010_AC6_TwoSavesOfDifferentSizesAtTheSameMomentMakeOneBuild()
+    {
+        using var app = await CreateAppAsync();
+        using var first = app.CreateClient();
+        using var second = app.CreateClient();
+
+        var saved = await Task.WhenAll(
+            SaveAsync(first, Builder, query: "bays=2"), SaveAsync(second, Builder, query: "bays=3"));
+
+        await using var db = Database(app);
+        var build = await db.Builds.IgnoreQueryFilters().SingleAsync();
+        Assert.All(saved, s => Assert.Equal(build.Id, s.Str("buildId")));
+    }
+
+    [DockerFact]
+    public async Task DF010_AC7_AnOwnedPaidPlanKeepsOneBuildWhenItsSizeChanges()
+    {
+        using var app = await CreateAppAsync(paidShelf: true);
+        var person = await BuyAsync(app, Stranger, TestShelfPlan.Id);
+        using var client = app.CreateClient();
+        SetDevice(client, await app.Services.GetRequiredService<Devices>().IssueAsync(person.Id));
+        var id = (await SaveAsync(client, email: null, TestShelfPlan.Id)).Str("buildId");
+
+        Assert.Equal(HttpStatusCode.NoContent, await ChangeAsync(client, id, "width=36"));
+        Assert.Equal(id, (await SaveAsync(client, email: null, TestShelfPlan.Id, "width=24")).Str("buildId"));
+
+        var build = Assert.Single(await MyBuildsAsync(client));
+        Assert.Equal((id, "width=36"), (build.Str("buildId"), build.Str("query")));
+        // A size that can't be built is refused, even when starting over.
+        Assert.Equal(HttpStatusCode.BadRequest, await ChangeAsync(client, id, "width=45", startOver: true));
+
+        await using var db = Database(app);
+        await db.Purchases.ExecuteUpdateAsync(p => p.SetProperty(row => row.RefundedAt, DateTimeOffset.UtcNow));
+        Assert.Equal(HttpStatusCode.NotFound, await ChangeAsync(client, id, "width=24"));
+    }
+
+    [DockerFact]
+    public async Task DF010_AC7_ADeviceThatSeesTwoPeoplesBuildsOfOnePlanGetsTheLastOneWorkedOn()
+    {
+        using var app = await CreateAppAsync();
+        var (client, id) = await StartedAsync(app);
+        var other = (await SaveAsync(client, Stranger, query: "bays=2")).Str("buildId");
+        Assert.Equal(other, Assert.Single(await MyBuildsAsync(client)).Str("buildId"));
+
+        using var written = await PutAsync(client, id, new { have = Array.Empty<string>(), done = new[] { 1 }, last = 1 });
+
+        Assert.Equal(id, Assert.Single(await MyBuildsAsync(client)).Str("buildId"));
+    }
+
+    [DockerFact]
+    public async Task DF010_AC8_TheMigrationKeepsTheLastBuildWorkedOnAndMovesTheOthersLinksToIt()
+    {
+        var connection = await postgres.CreateEmptyDatabaseAsync();
+        var options = new DbContextOptionsBuilder<PlansDbContext>().UseNpgsql(connection).Options;
+        var token = new string('t', 43);
+        await using (var before = new PlansDbContext(options))
+        {
+            await before.GetService<IMigrator>().MigrateAsync("PaymentFailed");
+            await before.Database.ExecuteSqlAsync($"""
+                INSERT INTO people (id, email) VALUES (1, {Builder}), (2, {Stranger});
+                INSERT INTO builds (id, person_id, plan_id, version, query, query_hash, progress, updated_at) VALUES
+                    ('AAAAAAAA', 1, 'tote-wall', 1, 'bays=3', {Builds.QueryHash("tote-wall", 1, "bays=3")}, {SavedBuild.EmptyProgress}::jsonb, '2026-12-20 00:00Z'),
+                    ('BBBBBBBB', 1, 'tote-wall', 1, 'bays=2', '\x02', {SavedBuild.EmptyProgress}::jsonb, '2026-12-22 00:00Z'),
+                    ('CCCCCCCC', 1, 'tote-wall', 1, 'bays=5', '\x03', {SavedBuild.EmptyProgress}::jsonb, '2026-12-21 00:00Z'),
+                    ('DDDDDDDD', 1, 'other-plan', 1, '', '\x04', {SavedBuild.EmptyProgress}::jsonb, '2026-12-19 00:00Z'),
+                    ('EEEEEEEE', 2, 'tote-wall', 1, 'bays=3', '\x01', {SavedBuild.EmptyProgress}::jsonb, '2026-12-18 00:00Z');
+                INSERT INTO links (token_hash, person_id, build_id) VALUES ({SHA256.HashData(Encoding.UTF8.GetBytes(token))}, 1, 'AAAAAAAA');
+                """);
+        }
+
+        using var app = CreateApp(connection);   // starting the app runs the new migration
+        using var client = app.CreateClient();
+        using var confirmed = await client.PostAsJsonAsync("/api/v1/unlock/confirm", new { token, email = Builder });
+        SetDevice(client, (await confirmed.Content.ReadFromJsonAsync<JsonElement>()).Str("deviceKey"));
+
+        Assert.Equal("BBBBBBBB", Assert.Single(await MyBuildsAsync(client)).Str("buildId"));
+        await using var db = Database(app);
+        Assert.Equal("BBBBBBBB", (await db.Links.SingleAsync()).BuildId);
+        Assert.Equal(["AAAAAAAA", "CCCCCCCC"],
+            await db.Builds.IgnoreQueryFilters().Where(b => b.Hidden).Select(b => b.Id).Order().ToListAsync());
+
+        // An older double can hold the size the build moves to, and it goes when the person does (PA-D21).
+        Assert.Equal(HttpStatusCode.NoContent, await ChangeAsync(client, "BBBBBBBB", "bays=3"));
+
+        // Undone for a rollback and run again (REL-0.7.0, Rolling back), it still leaves one build.
+        await db.GetService<IMigrator>().MigrateAsync("PaymentFailed");
+        await db.Database.MigrateAsync();
+        Assert.Equal("BBBBBBBB", Assert.Single(await MyBuildsAsync(client)).Str("buildId"));
+
+        await app.Services.GetRequiredService<People>().DeleteAsync(1);
+        Assert.Equal("EEEEEEEE", (await db.Builds.IgnoreQueryFilters().AsNoTracking().SingleAsync()).Id);
+    }
+
+    [DockerFact]
+    public async Task DF010_AC9_TwelveSizeChangesInAnHourAllWork()
+    {
+        using var app = await CreateAppAsync();
+        using var client = app.CreateClient();
+        var saved = await SaveAsync(client, Builder);
+        SetDevice(client, saved.Str("deviceKey"));
+
+        for (var i = 0; i < 12; i++)
+            Assert.Equal(HttpStatusCode.NoContent,
+                await ChangeAsync(client, saved.Str("buildId"), $"bays={i % 6 + 1}&rows={i / 6 + 3}"));
+
+        Assert.Equal("bays=6&rows=4", Assert.Single(await MyBuildsAsync(client)).Str("query"));
     }
 
     [DockerFact]
@@ -242,9 +460,24 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         Assert.False(await db.People.AnyAsync());
     }
 
+    /// <summary>A default tote wall this client's device saved, with steps 1 and 2 done.</summary>
+    private static async Task<(HttpClient Client, string Id)> StartedAsync(WebApplicationFactory<Program> app)
+    {
+        var client = app.CreateClient();
+        var saved = await SaveAsync(client, Builder);
+        SetDevice(client, saved.Str("deviceKey"));
+        using var written = await PutAsync(client, saved.Str("buildId"),
+            new { have = new[] { "a" }, done = new[] { 1, 2 }, last = 2 });
+        Assert.Equal(HttpStatusCode.NoContent, written.StatusCode);
+        return (client, saved.Str("buildId"));
+    }
+
     /// <summary>The real app and database; <paramref name="paidShelf"/> swaps in a paid test plan.</summary>
     private async Task<WebApplicationFactory<Program>> CreateAppAsync(TestSmtpServer? smtp = null, bool paidShelf = false) =>
-        new PlansAppFactory(await postgres.CreateEmptyDatabaseAsync()).WithWebHostBuilder(builder =>
+        CreateApp(await postgres.CreateEmptyDatabaseAsync(), smtp, paidShelf);
+
+    private static WebApplicationFactory<Program> CreateApp(string connection, TestSmtpServer? smtp = null, bool paidShelf = false) =>
+        new PlansAppFactory(connection).WithWebHostBuilder(builder =>
         {
             builder.UseSetting("SITE_URL", "https://cutonce.example");
             builder.UseSetting("Plans:Released", "test-shelf");
@@ -291,8 +524,22 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         return await Http.Read(response, HttpStatusCode.OK);
     }
 
-    private static Task<HttpResponseMessage> PutAsync(HttpClient client, string id, object progress) =>
-        client.PutAsJsonAsync($"/api/v1/builds/{id}/progress", progress);
+    /// <summary>Writes progress made at <paramref name="query"/>.</summary>
+    private static Task<HttpResponseMessage> PutAsync(HttpClient client, string id, object progress, string query = "", int revision = 0)
+    {
+        var body = JsonSerializer.SerializeToNode(progress)!.AsObject();
+        (body["version"], body["query"], body["revision"]) = (1, query, revision);
+        return client.PutAsJsonAsync($"/api/v1/builds/{id}/progress", body);
+    }
+
+    private static async Task<HttpStatusCode> ChangeAsync(HttpClient client, string id, string query, bool startOver = false)
+    {
+        using var response = await client.PutAsJsonAsync($"/api/v1/builds/{id}", new { query, startOver });
+        return response.StatusCode;
+    }
+
+    private static async Task<JsonElement[]> MyBuildsAsync(HttpClient client) =>
+        [.. (await client.GetFromJsonAsync<JsonElement>("/api/v1/me")).Items("builds")];
 
     private static void SetDevice(HttpClient client, string key) => client.DefaultRequestHeaders.Add(Devices.Header, key);
 }
