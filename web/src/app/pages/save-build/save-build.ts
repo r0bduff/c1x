@@ -5,8 +5,9 @@ import { EMPTY, type Observable, map, of, switchMap } from 'rxjs';
 import type { ConfigureResponse } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { DeviceKey } from '../../core/device-key';
+import { isEmail } from '../../core/email';
 import { injectBuildSource } from '../build/build-source';
-import { SavedProgress, addressQuery, buildSize, isAtSize, progressOf, type SavedBuild } from '../build/saved-progress';
+import { SavedProgress, addressQuery, buildSize, isAtSize, olderVersion, progressOf, type SavedBuild } from '../build/saved-progress';
 import { NotFound } from '../not-found/not-found';
 
 @Component({
@@ -27,7 +28,7 @@ export class SaveBuildPage {
   protected readonly invalid = signal(false);
   protected readonly error = signal('');
   /** This device's build of the plan, when it is at another size (DF-010): the page then asks instead of taking an email. */
-  protected readonly other = signal<{ buildId: string; step: number; size: string; inputs: Record<string, string> } | null>(null);
+  protected readonly other = signal<{ buildId: string; step: number; size: string; inputs: Record<string, string | number> } | null>(null);
   protected readonly looked = signal(false);
   protected readonly failed = signal(false);
   /** A paid plan never takes an email here: without a build to change there is no page. */
@@ -58,9 +59,18 @@ export class SaveBuildPage {
           this.openGuide(result);
           return EMPTY;
         }
+        // A change of size goes to the newest version (CR-13): ask there, with that version's numbers.
+        const spelled = this.source.spelledOut();
+        if (spelled) {
+          void this.router.navigate([], { relativeTo: this.route, queryParams: spelled, replaceUrl: true });
+          return EMPTY;
+        }
         const inputs = Object.fromEntries(new URLSearchParams(build.query));
         const step = Math.max(1, progressOf(build).last ?? 0);
-        return this.source.plans.sizeLine(build.planId, inputs).pipe(map((size) => ({ buildId: build.buildId, step, size, inputs })));
+        const version = olderVersion(build, this.source.card()?.version);
+        return this.source.plans.sizeLine(build.planId, inputs, version).pipe(
+          map((size) => ({ buildId: build.buildId, step, size, inputs: { ...inputs, ...(version ? { version } : {}) } })),
+        );
       }),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
@@ -105,7 +115,7 @@ export class SaveBuildPage {
     if (this.sending() || !result || this.source.card()?.access !== 'free') return;
     const email = address.trim();
     this.clearError();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isEmail(email)) {
       this.invalid.set(true);
       this.error.set('Enter your email first, like name@example.com. The build guide needs it.');
       return;

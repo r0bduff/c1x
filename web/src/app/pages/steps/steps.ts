@@ -40,7 +40,7 @@ export class StepsPage {
   protected readonly result = this.progress.result;
   protected readonly planId = this.source.planId;
   protected readonly name = this.source.name;
-  protected readonly query = this.source.query;
+  protected readonly stayQuery = this.source.stayQuery;
   protected readonly stamp = this.source.stamp;
 
   /** The captioned steps in phases; outside production a response without captions shows the sample, as the build page does. */

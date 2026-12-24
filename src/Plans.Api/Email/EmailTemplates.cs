@@ -13,7 +13,7 @@ public sealed record PlanEmailLink(string PlanName, string Detail, Uri Url);
 public static class EmailTemplates
 {
     private const string Keep = "Keep this email. Every fix to a plan is free, and the same link always opens the newest version.";
-    private const string Receipt = "Your receipt comes separately from Link, the checkout Stripe runs for Cut Once. Within 30 days, ask for a full refund on the Support page.";
+    private const string Receipt = "Your card statement will show LINK.COM* CUT ONCE. Your receipt comes separately from Link, the checkout Stripe runs for Cut Once. Within 30 days, ask for a full refund on the Support page.";
     private const string Support = "Questions? Use the Support page at cutonce.build/support. Replies to this address aren't read.";
     private const string SupportHtml = "Questions? Use the Support page at <a href=\"https://www.cutonce.build/support\" style=\"color:#a84a1a\">cutonce.build/support</a>. Replies to this address aren't read.";
     private const string Mono = "font-family:monospace;color:#55575b;overflow-wrap:anywhere";
@@ -64,6 +64,32 @@ public static class EmailTemplates
             {PasteableLink(url)}
             <p>{lead}</p>
             """);
+    }
+
+    /// <summary>The PDF, attached (EP-Builds-and-Guide/ST-12 Req 2). <c>Detail</c> is the size line; the link is the
+    /// build's for a free plan and the purchase's, with its order number, for a paid one.</summary>
+    public static EmailContent Pdf(PlanEmailLink link, string? orderNumber, Uri? thisSize, EmailAttachment pdf)
+    {
+        const string heading = "Your PDF is attached";
+        const string other = "Open this PDF's size";
+        var label = orderNumber is null ? "Pick up my build" : "Open my plan";
+        var order = orderNumber is null ? null : $"Order {orderNumber}";
+        var url = WebUrl(link.Url);
+        var size = thisSize is null ? null : WebUrl(thisSize);
+        var text = string.Join("\n\n", new[]
+        {
+            link.Detail, order, $"{label}: {url}", size is null ? null : $"{other}: {size}",
+        }.OfType<string>());
+        var orderHtml = order is null ? "" : $"<p>{Encode(order)}</p>";
+        var sizeHtml = size is null ? "" : $"<p><a href=\"{Encode(size)}\" style=\"color:#a84a1a\">{other}</a></p>";
+        return Wrap($"Your {link.PlanName} PDF from Cut Once", heading, text,
+            $"""
+            <p style="{Mono}">{Encode(link.Detail)}</p>
+            {orderHtml}
+            {Button(label, url)}
+            {PasteableLink(url)}
+            {sizeHtml}
+            """) with { Attachments = [pdf] };
     }
 
     public static EmailContent PlansBack(IReadOnlyList<PlanEmailLink> links)

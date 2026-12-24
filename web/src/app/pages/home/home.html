@@ -109,6 +109,10 @@
     <app-plan-cards [plans]="cards()" form="home" [level]="3" />
   </section>
 
+  @if (offer()) {
+    <div class="offer"><app-share-offer /></div>
+  }
+
   <section id="about-c1x" class="about" aria-labelledby="about-title">
     <div class="about-story">
       <h2 id="about-title" class="big-h2">About</h2>

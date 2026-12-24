@@ -6,7 +6,7 @@
   <section class="card" aria-labelledby="rs-h">
     <h2 id="rs-h">Send me my link</h2>
     @if (state() === 'done') {
-      <p role="status" class="done">If that address has plans or a saved build here, a link is on the way. It can take a few minutes, and it sometimes lands in spam or promotions.</p>
+      <p role="status" class="done">{{ onTheWay }}</p>
     } @else {
       <form (submit)="send($event, email.value)">
         <div class="field">

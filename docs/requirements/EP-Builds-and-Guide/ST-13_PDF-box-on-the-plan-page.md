@@ -60,4 +60,15 @@ This change is complete when, in production, the tote wall's PDF box downloads t
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `pages/plan/pdf-box.*`: the box, live in every environment, drawn by the plan tail. It asks for the size of the model on screen (the answer's version and inputs). The plan page passes no box for a paid plan that isn't owned. `PlansApi.emailPdf` calls ST-12. The device key ST-12 answers is stored by the existing interceptor. Legal's Paid plans, Email and Privacy lines name the PDF.
+
+**Choices the story left open.**
+- Both buttons are off while a call is out. A message stays until the next press or typing in the email box.
+- A badly formed address typed before "Download the PDF" shows the invalid-email line and sends nothing to ST-12.
+- The download's 403 is read by its status; `PDF_NEEDS_EMAIL` is the only 403 that endpoint answers.
+- Enter in the email box is "Email it".
+- Legal's Email section stays a UAT-only draft: it also describes an email list. "Last updated" already reads December 24, 2026.
+
+**Not done.** Verified-when 1 to 4 (UAT, Mailpit, test purchase) and a real iOS Safari and Android Chrome download need UAT.
+
+**Tests.** `web/e2e/pdf-box.spec.ts`: ST13_AC1 to AC6, AC8 and Req 5, at both sizes. `web/e2e/legal.spec.ts`: ST13_AC7. CR-13's "draft box" tests are removed or updated, since this story replaces them.

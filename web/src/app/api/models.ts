@@ -50,3 +50,7 @@ export type ShoppingLine = Schemas['ShoppingLineDto'];
 export type CommonSize = Schemas['CommonSizeDto'];
 export type SupportRequest = Schemas['SupportRequest'];
 export type SupportReply = Schemas['SupportSubmissionDto'];
+/** A plan this device can show us a build of (EP-Site-Shell/ST-16). */
+export type SharePlan = Schemas['SharePlanDto'];
+/** A build saved on this device, as My plans returns it. */
+export type MeBuild = Schemas['MeBuildDto'];

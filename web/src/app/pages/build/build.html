@@ -211,7 +211,7 @@
                   }
                 </ol>
                 <div class="player">
-                  <a class="btn btn-orange" [routerLink]="['/', planId(), 'build', 'steps']" [queryParams]="query()">Walk through it in 3D<span aria-hidden="true">→</span></a>
+                  <a class="btn btn-orange" [routerLink]="['/', planId(), 'build', 'steps']" [queryParams]="stayQuery()">Walk through it in 3D<span aria-hidden="true">→</span></a>
                   <span class="player-note">Or follow the written steps below. The step player shows one step per screen, for a phone on a stand, and keeps your place.</span>
                 </div>
               </div>
@@ -311,6 +311,9 @@
             <p class="finish-lead">{{ f.lead }}</p>
           </ng-template>
         </app-draft-section>
+        @if (offer()) {
+          <app-share-offer [level]="3" [plan]="planId()" [build]="address()" />
+        }
         @if (nextBuilds().length) {
           <div class="card next">
             <h3 class="display">Your next build</h3>
@@ -322,7 +325,9 @@
             <a class="btn btn-orange" routerLink="/plans">See the plans</a>
           </div>
         }
-        <p class="photo"><a class="report" [href]="photo()">Built it? Send a photo</a></p>
+        @if (!offer()) {
+          <p class="photo"><a class="report" [href]="photo()">Built it? Send a photo</a></p>
+        }
       </section>
     } @else {
       <section class="failed" aria-labelledby="failed-h">

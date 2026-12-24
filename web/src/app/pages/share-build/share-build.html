@@ -1,0 +1,205 @@
+@if (view() === 'missing') {
+  <app-not-found />
+} @else {
+  <main>
+    <!-- Always here, so a screen reader hears the thank-you that replaces the form (AC5). -->
+    <p class="sr-only" role="status">{{ thanks() ? 'Thanks for showing us. ' + thanks() : '' }}</p>
+
+    <div class="opener">
+      <div class="inner">
+        <div class="words">
+          <span class="type-label eyebrow">Built one?</span>
+          <h1 id="sb-title" class="display" tabindex="-1">
+            @switch (view()) {
+              @case ('thanks') { Thanks for<br> showing us. }
+              @case ('allSent') { All shown. }
+              @default { Show us<br> your build. }
+            }
+          </h1>
+          @switch (view()) {
+            @case ('thanks') {
+              <p class="lead">{{ thanks() }}</p>
+            }
+            @case ('allSent') {
+              <p class="lead">You've shown us every plan you have. Thank you! Your codes are in your email.</p>
+            }
+            @case ('none') {
+              <p class="lead">We can't find any plans on this device. Enter the email you bought or saved with, and we'll send your plans back. Then come back here.</p>
+            }
+            @case ('failed') {
+              <p class="lead" role="alert">This didn't load. Reload the page to try again.</p>
+            }
+            @case ('form') {
+              <p class="lead">Show us your build and we'll give you a code for 50% off your next purchase!</p>
+              <ol class="steps">
+                <li><span class="num" aria-hidden="true">01</span><span><b>Add photos</b> of your finished build.</span></li>
+                <li><span class="num" aria-hidden="true">02</span><span><b>Tell us</b> how it went, good or bad.</span></li>
+                <li><span class="num" aria-hidden="true">03</span><span><b>Check your email</b> for your code.</span></li>
+              </ol>
+            }
+          }
+        </div>
+        @if (view() === 'form') {
+          <app-code-ticket top="Your code" />
+        } @else if (view() === 'thanks') {
+          <app-code-ticket top="On its way" />
+        }
+      </div>
+    </div>
+
+    <div class="column" [attr.aria-busy]="view() === 'loading'">
+      @switch (view()) {
+        @case ('form') {
+          <form novalidate (submit)="send($event)">
+            <section class="card" aria-labelledby="sb-h1">
+              <h2 id="sb-h1"><span class="badge" aria-hidden="true">1</span>Your build</h2>
+              <div class="field">
+                <label class="field-label" for="sb-plan">Which plan did you build? <span class="req" aria-hidden="true">*</span></label>
+                <select #planSelect id="sb-plan" class="input" name="planId" required [attr.aria-invalid]="!!errors().planId"
+                        aria-describedby="sb-plan-error sb-plan-help" (change)="choose(planSelect.value)">
+                  @if (plans().length > 1) {
+                    <option value="" [selected]="!chosen()">Choose a plan</option>
+                  }
+                  @for (plan of plans(); track plan.planId) {
+                    <option [value]="plan.planId" [disabled]="plan.sent" [selected]="plan.planId === chosen()">{{ plan.name }} ({{ plan.sent ? 'already sent' : plan.bought ? 'bought' : 'free' }})</option>
+                  }
+                </select>
+                <p id="sb-plan-error" class="error">{{ errors().planId }}</p>
+                <p id="sb-plan-help" class="hint">Only the plans you've claimed or bought are listed.</p>
+              </div>
+              <div class="field">
+                <span class="field-label" id="sb-photos-label">Photos <span class="req" aria-hidden="true">*</span></span>
+                <ul class="slots" aria-labelledby="sb-photos-label" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+                  @for (slot of [0, 1, 2]; track slot) {
+                    <li>
+                      @if (photos()[slot]; as photo) {
+                        <div class="slot full">
+                          <img [src]="photo.url" [alt]="'Photo ' + (slot + 1)">
+                          <button type="button" class="btn btn-compact remove" [id]="'sb-remove-' + slot" [attr.aria-label]="'Remove photo ' + (slot + 1)" [disabled]="sending()" (click)="remove(slot)">Remove</button>
+                        </div>
+                      } @else {
+                        <label class="slot empty">
+                          <span class="plus" aria-hidden="true">+</span>Add a photo
+                          <input #file type="file" class="sr-only" accept="image/*" multiple [id]="'sb-photo-' + slot"
+                                 [attr.aria-invalid]="!!errors().photos" aria-describedby="sb-photos-error sb-photos-help" (change)="pick(file)">
+                        </label>
+                      }
+                    </li>
+                  }
+                </ul>
+                <p class="error" role="status">{{ unreadable() ? "This photo can't be read here. Save it as a JPG and try again." : '' }}</p>
+                <p id="sb-photos-error" class="error">{{ errors().photos }}</p>
+                <p id="sb-photos-help" class="hint">Up to 3. The whole build, in good light.</p>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="sb-h2">
+              <h2 id="sb-h2"><span class="badge" aria-hidden="true">2</span>How did it go?</h2>
+              <fieldset class="field" aria-describedby="sb-rating-error">
+                <legend class="field-label">Your rating <span class="req" aria-hidden="true">*</span></legend>
+                <div class="stars">
+                  @for (star of [1, 2, 3, 4, 5]; track star) {
+                    <label [class.on]="star <= rating()">
+                      <input type="radio" class="sr-only" name="rating" [id]="'sb-star-' + star" [value]="star"
+                             [attr.aria-label]="star === 1 ? '1 star' : star + ' stars'" aria-describedby="sb-rating-error" (change)="rate(star)">
+                      <span aria-hidden="true">{{ star <= rating() ? '★' : '☆' }}</span>
+                    </label>
+                  }
+                </div>
+                <p id="sb-rating-error" class="error">{{ errors().rating }}</p>
+              </fieldset>
+              <div class="field">
+                <label class="field-label" for="sb-story">Tell us about it <span class="req" aria-hidden="true">*</span></label>
+                <textarea id="sb-story" class="input" name="story" rows="4" maxlength="5000" required [attr.aria-invalid]="!!errors().story"
+                          aria-describedby="sb-story-error sb-story-help" (input)="clear('story')"></textarea>
+                <p id="sb-story-error" class="error">{{ errors().story }}</p>
+                <p id="sb-story-help" class="hint">Did every part fit? Was any step unclear?</p>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="sb-h3">
+              <h2 id="sb-h3"><span class="badge" aria-hidden="true">3</span>About you</h2>
+              <div class="field">
+                <label class="field-label" for="sb-name">Name to show <span class="req" aria-hidden="true">*</span></label>
+                <input id="sb-name" class="input" type="text" name="displayName" maxlength="60" autocomplete="name" required [attr.aria-invalid]="!!errors().displayName"
+                       aria-describedby="sb-name-error sb-name-help" (input)="clear('displayName')">
+                <p id="sb-name-error" class="error">{{ errors().displayName }}</p>
+                <p id="sb-name-help" class="hint">First name and last initial.</p>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label class="field-label" for="sb-place">Where you built it</label>
+                  <input id="sb-place" class="input" type="text" name="place" maxlength="100" aria-describedby="sb-place-help">
+                  <p id="sb-place-help" class="hint">Optional.</p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="sb-handle">Instagram or other handle</label>
+                  <input id="sb-handle" class="input" type="text" name="handle" maxlength="100" autocapitalize="none" aria-describedby="sb-handle-help">
+                  <p id="sb-handle-help" class="hint">Optional.</p>
+                </div>
+              </div>
+              <div class="consent">
+                <label>
+                  <input id="sb-mine" type="checkbox" name="mine" value="true" required [attr.aria-invalid]="!!errors().mine" aria-describedby="sb-mine-error" (change)="clear('mine')">
+                  <span>I took these photos and they're mine to share. <span class="req" aria-hidden="true">*</span></span>
+                </label>
+                <p id="sb-mine-error" class="error">{{ errors().mine }}</p>
+                <label>
+                  <input id="sb-may" type="checkbox" name="mayShow" value="true" required [attr.aria-invalid]="!!errors().mayShow" aria-describedby="sb-may-error" (change)="clear('mayShow')">
+                  <span>Cut Once can show my photos, name and review on this site and its social accounts. I can ask for them to come down at any time. <span class="req" aria-hidden="true">*</span></span>
+                </label>
+                <p id="sb-may-error" class="error">{{ errors().mayShow }}</p>
+              </div>
+            </section>
+
+            <div #check class="spam-check" role="group" aria-label="Spam check"></div>
+            @if (problem()) {
+              <p class="done problem" role="alert">{{ problem() }}</p>
+            }
+            <div class="send">
+              <button type="submit" class="btn btn-orange btn-big" [disabled]="sending() || reading() > 0">Send my build</button>
+              <p class="hint">We'll email your code to {{ email() || 'the email for the plan you pick' }}. Your email is never shown on the site.</p>
+              <p class="hint">One code for each plan, the free one included. If we show your review, we'll say you got a discount for sending it.</p>
+            </div>
+          </form>
+        }
+        @case ('none') {
+          <section class="card" aria-labelledby="sb-back">
+            <h2 id="sb-back">Get your plans back</h2>
+            @if (askState() === 'done') {
+              <p role="status" class="done">{{ onTheWay }}</p>
+            } @else {
+              <form (submit)="askForPlans($event, address.value)">
+                <div class="field">
+                  <label for="sb-email">Your email</label>
+                  <input #address id="sb-email" class="input" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+                </div>
+                @if (askState() === 'error') {
+                  <p role="status" class="done problem">That didn't send. Try again.</p>
+                }
+                <button type="submit" class="btn btn-orange" [disabled]="askState() === 'sending'">Get my plans back</button>
+              </form>
+            }
+            <a class="see" routerLink="/plans">See the plans</a>
+          </section>
+        }
+      }
+      @if (view() === 'thanks' || view() === 'allSent') {
+        <!-- The finish line's card: with nothing left to buy, only the button. -->
+        @if (nextBuilds().length) {
+          <section class="card" aria-labelledby="sb-next">
+            <h2 id="sb-next" class="display">Your next build</h2>
+            <ul class="next">
+              @for (plan of nextBuilds(); track plan.id) {
+                <li><app-plan-card [plan]="plan" [level]="3" /></li>
+              }
+            </ul>
+            <a class="btn btn-orange" routerLink="/plans">See the plans</a>
+          </section>
+        } @else {
+          <a class="btn btn-orange" routerLink="/plans">See the plans</a>
+        }
+      }
+    </div>
+  </main>
+}

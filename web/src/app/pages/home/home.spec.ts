@@ -157,7 +157,7 @@ describe('Home opener', () => {
     expect(more.getAttribute('href')).toBe('/about');
   });
 
-  it('ST06_AC3 no /share link and none of the retired words', () => {
+  it('ST19_AC3 with no paid plan there is no /share link, and none of the retired words (ST06_AC3)', () => {
     load();
 
     expect(anchors().filter((a) => a.getAttribute('href')?.startsWith('/share'))).toEqual([]);

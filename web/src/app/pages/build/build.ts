@@ -1,7 +1,9 @@
 import { Component, computed, inject, effect, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { PlanCard } from '../../plans/plan-card';
+import { ShareOffer } from '../../share-offer/share-offer';
 import { DraftSection } from '../../drafts/draft-section';
 import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { TOOLS_SAMPLE } from '../../drafts/samples/tools';
@@ -22,7 +24,7 @@ import { buyRows, cutRows, mailto, stepCards, type StepCard } from './build-data
  */
 @Component({
   selector: 'app-build',
-  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CutDiagram, PlanCard],
+  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CutDiagram, PlanCard, ShareOffer],
   templateUrl: './build.html',
   styleUrl: './build.css',
 })
@@ -49,7 +51,8 @@ export class BuildPage {
   protected readonly name = this.source.name;
   protected readonly kicker = computed(() => kickerText(this.card()));
   protected readonly lead = computed(() => this.card()?.summary ?? '');
-  protected readonly query = this.source.query;
+  protected readonly query = this.source.planQuery;
+  protected readonly stayQuery = this.source.stayQuery;
   protected readonly stamp = this.source.stamp;
   protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
   protected readonly buy = computed(() => buyRows(this.result()));
@@ -63,6 +66,7 @@ export class BuildPage {
   protected readonly stepsSample = computed(() => stepCards(this.result(), STEPS_SAMPLE));
   /** The next paid plans that are live, as the plans list sends them (req 4); none draws no card. */
   protected readonly nextBuilds = this.source.nextBuilds;
+  protected readonly offer = toSignal(this.source.plans.offer$, { initialValue: false });
   /** The cutting diagram draws when the response sends a layout (ST-11 req 6). */
   protected readonly hasLayout = computed(() => !!(this.result()?.boardLayout?.length || this.result()?.sheetLayout?.length));
   protected readonly hasHardware = computed(() => (this.result()?.hardware.length ?? 0) > 0);
