@@ -282,13 +282,16 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("jsonb NOT NULL", columns[("builds", "progress")]);
         Assert.Equal("timestamp with time zone NOT NULL", columns[("builds", "created_at")]);
         Assert.Equal("timestamp with time zone NOT NULL", columns[("builds", "updated_at")]);
+        // DF-010's one build per plan.
+        Assert.Equal("boolean NOT NULL", columns[("builds", "hidden")]);
+        Assert.Equal("integer NOT NULL", columns[("builds", "revision")]);
 
         // EP-Paid-Plans/ST-02's claim grants.
         Assert.Equal("bigint NOT NULL", columns[("device_purchases", "device_id")]);
         Assert.Equal("bigint NOT NULL", columns[("device_purchases", "purchase_id")]);
 
-        // tote 19, stock 9, lengths 7, hardware 7, people 3, devices 5, purchases 11, links 10, builds 10, grants 2
-        Assert.Equal(19 + 9 + 7 + 7 + 3 + 5 + 11 + 10 + 10 + 2, columns.Count);
+        // tote 19, stock 9, lengths 7, hardware 7, people 3, devices 5, purchases 11, links 10, builds 12, grants 2
+        Assert.Equal(19 + 9 + 7 + 7 + 3 + 5 + 11 + 10 + 12 + 2, columns.Count);
     }
 
     [DockerFact]

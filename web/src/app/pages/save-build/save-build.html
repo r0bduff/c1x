@@ -1,6 +1,27 @@
-@if (source.page() === 'missing' || source.card()?.access === 'paid') {
+@if (missing()) {
   <app-not-found />
-} @else if (source.page() && source.card()) {
+} @else if (failed()) {
+  <main class="page-narrow recovery">
+    <h1 class="display">{{ source.name() }}</h1>
+    <p class="lead">This build didn't load. Reload the page to try again.</p>
+  </main>
+} @else if (other(); as b) {
+  <main class="page-narrow recovery">
+    <p class="type-label eyebrow">{{ source.name() }}</p>
+    <h1 class="display">Change your build?</h1>
+    <p class="lead">You're on step {{ b.step }} of this build{{ b.size && ': ' + b.size }}. Changing the size starts your steps and shopping list over.</p>
+    <section class="card" aria-labelledby="new-size-h">
+      <h2 id="new-size-h">This size</h2>
+      <p class="size">{{ source.stamp() }}</p>
+      <div class="choices">
+        <a class="btn btn-orange" [routerLink]="['/', source.planId(), 'build']" [queryParams]="b.inputs">Keep my build</a>
+        <button type="button" class="btn btn-outline" [disabled]="sending()" (click)="change(b.buildId)">Change to this size</button>
+      </div>
+      <p class="problem" role="alert">{{ error() }}</p>
+    </section>
+    <p><a class="back" [routerLink]="['/', source.planId()]" [queryParams]="source.query()">← Back to the plan</a></p>
+  </main>
+} @else if (source.page() && source.card() && (looked() || !source.result())) {
   <main class="page-narrow recovery">
     <p class="type-label eyebrow">{{ source.name() }} · free plan</p>
     <h1 class="display">Save your build</h1>

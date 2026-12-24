@@ -64,7 +64,7 @@ function configureFile(body: { inputs?: Values } | null): string | undefined {
 /** For a spec that answers the tote wall's configure with another plan's build: that build is saved too. */
 export const savedAs = (page: Page, planId: string) =>
   page.route('**/api/v1/me', (route) => route.fulfill({ json: { plans: [], builds: [{
-    buildId: 'fixture-tote-build', planId, version: 1, query: '', updated: '2020-01-01T00:00:00Z',
+    buildId: 'fixture-tote-build', planId, version: 1, query: '', revision: 0, updated: '2020-01-01T00:00:00Z',
     progress: { have: [], done: [], last: 0 },
   }] } }));
 
@@ -111,7 +111,7 @@ export const test = base.extend<{ noErrors: void; savedToteBuild: boolean; expec
               }
               builds.push({
                 buildId: 'fixture-tote-build', planId: defaults.plan.id, version: defaults.plan.version,
-                query: query.toString(), updated: '2020-01-01T00:00:00Z', progress: { have: [], done: [], last: 0 },
+                query: query.toString(), revision: 0, updated: '2020-01-01T00:00:00Z', progress: { have: [], done: [], last: 0 },
               });
             }
             return route.fulfill({ json: { plans: [], builds } });

@@ -48,6 +48,20 @@ They don't depend on the PDF.
 
 **Robert, before UAT of ST-18, and again in live before release:** if the Stripe key is a restricted one, let it write coupons and promotion codes (ST-18's handoff). The server makes the coupon itself.
 
+## Rolling back
+Going back to 0.6.0 needs one step more than changing the image. [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) lets the database hold only one build per person and plan, and 0.6.0 adds one for every size, so without this step a returning builder gets an error when they start a new size. Stop the app, run this on the database, then start 0.6.0:
+
+```sql
+BEGIN;
+DROP INDEX ix_builds_person_plan;
+ALTER TABLE builds DROP COLUMN hidden, DROP COLUMN revision;
+CREATE UNIQUE INDEX ix_builds_person_plan_query_hash ON builds (person_id, plan_id, query_hash);
+DELETE FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261223202313_OneBuildPerPlan';
+COMMIT;
+```
+
+No build is lost. The older doubles show again until 0.7 is back; it then runs the change again by itself when it starts.
+
 ## QA
 On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought power tool wall's PDF with its order number (ST-08, ST-12), a browser that hasn't bought it getting no PDF, every PDF email in Mailpit, and the default PDF of each released plan opened and compared with its build page.
 
