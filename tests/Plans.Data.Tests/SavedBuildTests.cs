@@ -211,7 +211,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
 
         using var fourth = await PostAsync(client, Builder, "tote-wall");
         Assert.Equal(HttpStatusCode.TooManyRequests, fourth.StatusCode);
-        await SaveAsync(client, Stranger);
+        SetDevice(client, (await SaveAsync(client, Stranger)).Str("deviceKey"));
         for (var i = 0; i < 5; i++)
             await SaveAsync(client, Stranger, query: "bays=1");   // already saved: not a new build
         using var eleventh = await PostAsync(client, Builder, "tote-wall", "bays=1");
