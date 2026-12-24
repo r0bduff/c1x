@@ -18,8 +18,8 @@ const me = '**/api/v1/me';
 const save = '**/api/v1/builds';
 const write = `**/api/v1/builds/${buildId}/progress`;
 const empty = { have: [], done: [], last: 0 };
-const at = { version: build.plan.version, query: '' };
-const saved = { buildId, planId: build.plan.id, version: build.plan.version, query: '',
+const at = { version: build.plan.version, query: '', revision: 0 };
+const saved = { buildId, planId: build.plan.id, version: build.plan.version, query: '', revision: 0,
   updated: '2020-01-01T00:00:00Z', progress: empty };
 const tick = (page: Page) => page.locator('#step-1 .tick input');
 const submit = (page: Page) => page.getByRole('button', { name: 'Start building →' });
@@ -178,12 +178,12 @@ async function oneBuild(page: Page, progress = empty, planId = build.plan.id) {
     server.changes.push({ query, startOver });
     const { done, have } = server.build.progress;
     if (!startOver && (done.length || have.length)) return route.fulfill({ status: 409, json: {} });
-    server.build = { ...server.build, query, progress: empty, updated: new Date().toISOString() };
+    server.build = { ...server.build, query, revision: server.build.revision + 1, progress: empty, updated: new Date().toISOString() };
     return route.fulfill({ status: 204 });
   });
   await page.route(write, (route) => {
-    const { have, done, last, query } = route.request().postDataJSON();
-    if (query !== server.build.query) return route.fulfill({ status: 409, json: {} });
+    const { have, done, last, query, revision } = route.request().postDataJSON();
+    if (query !== server.build.query || revision !== server.build.revision) return route.fulfill({ status: 409, json: {} });
     server.build = { ...server.build, progress: { have, done, last }, updated: new Date().toISOString() };
     return route.fulfill({ status: 204 });
   });
@@ -290,6 +290,29 @@ test('DF010_AC7 an owned paid plan with a build is one card in My plans, and ask
   await page.goto('/plans');
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('Pick up at step 1 →');
+});
+
+test('DF010_AC7 a paid guide takes no ticks until its build has changed size', async ({ page }) => {
+  const paid = { ...plans[0], id: 'paid-shelf', name: 'Paid shelf', access: 'paid' };
+  await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [...plans, paid] }));
+  await page.route('**/api/v1/plans/paid-shelf', (route) => route.fulfill({ json: { ...detail, ...paid, owned: true } }));
+  await page.route('**/api/v1/plans/paid-shelf/configure', (route) =>
+    route.fulfill({ json: { ...sizedBuild, plan: { ...sizedBuild.plan, id: paid.id } } }));
+  const server = await oneBuild(page, empty, paid.id);
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(`**/api/v1/builds/${buildId}`, async (route) => {
+    await held;
+    await route.fallback();
+  });
+  const changing = page.waitForRequest(`**/api/v1/builds/${buildId}`);
+  await page.goto('/paid-shelf/build' + size);
+  await changing;
+  await expect(tick(page)).toHaveCount(0);
+  release();
+  await tick(page).check();
+  await expect.poll(() => server.build.progress.done).toEqual([1]);
+  await expect(question(page)).toHaveCount(0);
 });
 
 test('the save page of a paid plan with no build to change is the 404', async ({ page }) => {

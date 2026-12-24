@@ -91,7 +91,7 @@ public sealed class BuildsController(
         if (noEmail && await builds.ForDeviceAsync(device, build.Id) is null)
             return Invalid("email", "This build is saved on another device. Open the link in its email to pick it up here.");
 
-        return Ok(new SaveBuildDto(build.Id, newKey));
+        return Ok(new SaveBuildDto(build.Id, build.Revision, newKey));
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public sealed class BuildsController(
 
     /// <summary>
     /// Replaces a build's progress; the last write wins. 409, and nothing saved, when the build has moved to another size
-    /// or version than the one sent (DF-010).
+    /// or version than the one sent, or has changed size since the <c>revision</c> sent (DF-010).
     /// </summary>
     [HttpPut("{id}/progress")]
     [TakesDeviceKey]
@@ -154,7 +154,7 @@ public sealed class BuildsController(
             return Invalid("query", "Send the build's version and query.");
 
         var hash = Builds.QueryHash(build.PlanId, version, Canonical(BuildSize.Values(progress.Query, plan.Schema)));
-        if (!hash.AsSpan().SequenceEqual(build.QueryHash))
+        if (progress.Revision != build.Revision || !hash.AsSpan().SequenceEqual(build.QueryHash))
             return SizeChanged();
 
         var json = JsonSerializer.Serialize(
@@ -169,7 +169,7 @@ public sealed class BuildsController(
         if (progress.Last < 0 || progress.Last > steps.Count || progress.Done.Except(steps.Select(s => s.Number)).Any())
             return Invalid("done", "Those steps aren't in this plan.");
 
-        return await builds.SetProgressAsync(build.Id, hash, json) ? NoContent() : SizeChanged();
+        return await builds.SetProgressAsync(build.Id, hash, progress.Revision, json) ? NoContent() : SizeChanged();
     }
 
     /// <summary>The address's canonical query and what it configures to, or the 400 that says why it can't be built.</summary>

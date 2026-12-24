@@ -1463,6 +1463,8 @@ export interface components {
             /** Format: int32 */
             version: number;
             query: string;
+            /** Format: int32 */
+            revision: number;
             progress: components["schemas"]["BuildProgressDto"];
             /** Format: date-time */
             updated: string;
@@ -1660,6 +1662,8 @@ export interface components {
         };
         SaveBuildDto: {
             buildId: string;
+            /** Format: int32 */
+            revision: number;
             deviceKey?: null | string;
         };
         SaveBuildRequest: {
@@ -1674,6 +1678,8 @@ export interface components {
             done?: null | number[];
             /** Format: int32 */
             last?: number;
+            /** Format: int32 */
+            revision?: number;
             /** Format: int32 */
             version?: null | number;
             query?: null | string;

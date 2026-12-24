@@ -82,6 +82,7 @@ public sealed class Builds(IDbContextFactory<PlansDbContext> contexts, TimeProvi
 
         (build.Version, build.Query, build.QueryHash) = (version, query, hash);
         (build.Progress, build.UpdatedAt) = (SavedBuild.EmptyProgress, clock.GetUtcNow());
+        build.Revision++;
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         return true;
@@ -89,13 +90,13 @@ public sealed class Builds(IDbContextFactory<PlansDbContext> contexts, TimeProvi
 
     /// <summary>
     /// Replaces the progress; the last write wins. False, and nothing saved, when the build is no longer at the size
-    /// <paramref name="queryHash"/> names.
+    /// <paramref name="queryHash"/> names, or has changed size since <paramref name="revision"/>.
     /// </summary>
-    public async Task<bool> SetProgressAsync(string id, byte[] queryHash, string progress)
+    public async Task<bool> SetProgressAsync(string id, byte[] queryHash, int revision, string progress)
     {
         var now = clock.GetUtcNow();
         await using var db = await contexts.CreateDbContextAsync();
-        return await db.Builds.Where(b => b.Id == id && b.QueryHash == queryHash).ExecuteUpdateAsync(set => set
+        return await db.Builds.Where(b => b.Id == id && b.QueryHash == queryHash && b.Revision == revision).ExecuteUpdateAsync(set => set
             .SetProperty(b => b.Progress, progress)
             .SetProperty(b => b.UpdatedAt, now)) > 0;
     }

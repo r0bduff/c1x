@@ -133,6 +133,7 @@ internal sealed class SavedBuildConfiguration : IEntityTypeConfiguration<SavedBu
         build.Property(b => b.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
         build.Property(b => b.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
 
+        build.Property(b => b.Revision).HasColumnName("revision").HasDefaultValue(0);
         build.Property(b => b.Hidden).HasColumnName("hidden").HasDefaultValue(false);
         build.HasQueryFilter(b => !b.Hidden);
         // One build per person per plan (PA-D30).

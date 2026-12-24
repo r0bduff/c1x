@@ -270,7 +270,6 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         // A shopping item alone is something done too.
         using var ticked = await PutAsync(client, id, new { have = new[] { "a" }, done = Array.Empty<int>(), last = 0 });
         Assert.Equal(HttpStatusCode.Conflict, await ChangeAsync(client, id, "bays=3"));
-        Assert.Equal(HttpStatusCode.BadRequest, await ChangeAsync(client, id, "bays=3&rows=6&ceilingHeight=48", startOver: true));
     }
 
     [DockerFact]
@@ -285,8 +284,23 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         Assert.Empty(Assert.Single(await MyBuildsAsync(client)).GetProperty("progress").Items("done"));
-        using var current = await PutAsync(client, id, tick, "bays=3");
+        using var current = await PutAsync(client, id, tick, "bays=3", revision: 1);
         Assert.Equal(HttpStatusCode.NoContent, current.StatusCode);
+
+        // Back at its first size: a page left open there from before still can't bring the old ticks back.
+        await ChangeAsync(client, id, "", startOver: true);
+        using var older = await PutAsync(client, id, tick);
+        Assert.Equal(HttpStatusCode.Conflict, older.StatusCode);
+        var build = Assert.Single(await MyBuildsAsync(client));
+        Assert.Equal(2, build.GetProperty("revision").GetInt32());
+        Assert.Empty(build.GetProperty("progress").Items("done"));
+
+        // The write itself checks too, for a change that lands after the request was let in.
+        var builds = app.Services.GetRequiredService<Builds>();
+        const string late = """{"have":[],"done":[1],"last":1}""";
+        Assert.False(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, "bays=3"), 2, late));
+        Assert.False(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, ""), 0, late));
+        Assert.True(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, ""), 2, late));
     }
 
     [DockerFact]
@@ -335,6 +349,8 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
 
         var build = Assert.Single(await MyBuildsAsync(client));
         Assert.Equal((id, "width=36"), (build.Str("buildId"), build.Str("query")));
+        // A size that can't be built is refused, even when starting over.
+        Assert.Equal(HttpStatusCode.BadRequest, await ChangeAsync(client, id, "width=45", startOver: true));
 
         await using var db = Database(app);
         await db.Purchases.ExecuteUpdateAsync(p => p.SetProperty(row => row.RefundedAt, DateTimeOffset.UtcNow));
@@ -388,6 +404,12 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
 
         // An older double can hold the size the build moves to, and it goes when the person does (PA-D21).
         Assert.Equal(HttpStatusCode.NoContent, await ChangeAsync(client, "BBBBBBBB", "bays=3"));
+
+        // Undone for a rollback and run again (REL-0.7.0, Rolling back), it still leaves one build.
+        await db.GetService<IMigrator>().MigrateAsync("PaymentFailed");
+        await db.Database.MigrateAsync();
+        Assert.Equal("BBBBBBBB", Assert.Single(await MyBuildsAsync(client)).Str("buildId"));
+
         await app.Services.GetRequiredService<People>().DeleteAsync(1);
         Assert.Equal("EEEEEEEE", (await db.Builds.IgnoreQueryFilters().AsNoTracking().SingleAsync()).Id);
     }
@@ -485,10 +507,10 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     }
 
     /// <summary>Writes progress made at <paramref name="query"/>.</summary>
-    private static Task<HttpResponseMessage> PutAsync(HttpClient client, string id, object progress, string query = "")
+    private static Task<HttpResponseMessage> PutAsync(HttpClient client, string id, object progress, string query = "", int revision = 0)
     {
         var body = JsonSerializer.SerializeToNode(progress)!.AsObject();
-        (body["version"], body["query"]) = (1, query);
+        (body["version"], body["query"], body["revision"]) = (1, query, revision);
         return client.PutAsJsonAsync($"/api/v1/builds/{id}/progress", body);
     }
 

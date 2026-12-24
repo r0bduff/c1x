@@ -7,8 +7,8 @@ const size = { planId: 'tote-wall', version: 1, query: '' };
 const key = 'c1x-steps:tote-wall@1?';
 const endpoint = '/api/v1/builds/TEST1234/progress';
 const empty = { have: [], done: [], last: 0 };
-const at = { version: 1, query: '' };
-const saved = { ...size, buildId: 'TEST1234', updated: '2020-01-01T00:00:00Z', progress: empty };
+const at = { version: 1, query: '', revision: 0 };
+const saved = { ...size, revision: 0, buildId: 'TEST1234', updated: '2020-01-01T00:00:00Z', progress: empty };
 
 describe('saved progress writes', () => {
   let http: HttpTestingController;
@@ -119,6 +119,19 @@ describe('saved progress writes', () => {
     expect(build.local()).toEqual({ have: [], buildId: saved.buildId });
   });
 
+  it('DF010_AC4 drops unsent ticks from before the build changed size and back', () => {
+    build.change({ done: [1] });
+    build.refresh('').subscribe();
+    http.expectOne('/api/v1/me').flush({ plans: [], builds: [{ ...saved, revision: 2 }] });
+    expect(build.local().done).toEqual([]);
+
+    build.change({ done: [2] });
+    vi.advanceTimersByTime(0);
+    const write = http.expectOne(endpoint);
+    expect(write.request.body).toEqual({ ...empty, ...at, done: [2], revision: 2 });
+    write.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
   it('DF010_AC2 starting over clears every size kept on the device, and its unsent write', () => {
     const old = key + 'bays=3';
     const otherPlan = 'c1x-steps:tote-wall-two@1?';
@@ -139,5 +152,6 @@ describe('saved progress writes', () => {
     localStorage.setItem(key + 'rows=4&bays=3', JSON.stringify(newer));
     expect(progressOf(saved).done).toEqual([]);
     expect(progressOf({ ...saved, query: 'bays=3&rows=4' }).done).toEqual([1, 2]);
+    expect(progressOf({ ...saved, query: 'bays=3&rows=4', revision: 2 }).done).toEqual([]);
   });
 });

@@ -21,9 +21,17 @@ namespace Plans.Data.Migrations
                 nullable: false,
                 defaultValue: false);
 
+            migrationBuilder.AddColumn<int>(
+                name: "revision",
+                table: "builds",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
+
             // DF-010 Req 9: of each person's builds of one plan, the last one worked on stays and takes the others' links.
+            // A hidden build gives up its size's hash, so the index `Down` puts back never meets two builds at one size.
             migrationBuilder.Sql("""
-                UPDATE builds b SET hidden = true
+                UPDATE builds b SET hidden = true, query_hash = sha256(convert_to('hidden:' || b.id, 'UTF8'))
                 WHERE EXISTS (SELECT 1 FROM builds k WHERE k.person_id = b.person_id AND k.plan_id = b.plan_id
                     AND (k.updated_at, k.id) > (b.updated_at, b.id));
 
@@ -49,6 +57,10 @@ namespace Plans.Data.Migrations
 
             migrationBuilder.DropColumn(
                 name: "hidden",
+                table: "builds");
+
+            migrationBuilder.DropColumn(
+                name: "revision",
                 table: "builds");
 
             migrationBuilder.CreateIndex(

@@ -27,7 +27,7 @@ public class MeController(Devices devices, IPlanCatalog catalog) : ControllerBas
         var (purchases, builds) = await devices.MyPlansAsync(catalog, Request.DeviceKey());
         return Ok(new MeDto(
             [.. purchases.Select(p => new MePlanDto(p.PlanId, p.OrderNumber))],
-            [.. builds.Select(b => new MeBuildDto(b.Id, b.PlanId, b.Version, b.Query,
+            [.. builds.Select(b => new MeBuildDto(b.Id, b.PlanId, b.Version, b.Query, b.Revision,
                 JsonSerializer.Deserialize<BuildProgressDto>(b.Progress, JsonSerializerOptions.Web)!, b.UpdatedAt))]));
     }
 }

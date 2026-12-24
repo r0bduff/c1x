@@ -7,6 +7,8 @@ export interface Stored {
   last?: number;
   updated?: number;
   buildId?: string;
+  /** How often that build had changed size when these were ticked: the server refuses older ones (DF-010). */
+  revision?: number;
   /** A change the server hasn't taken yet, so closing the page doesn't lose it. */
   unsent?: boolean;
 }

@@ -47,7 +47,8 @@ export function progressOf(build: SavedBuild): Progress {
   const unsent = storedKeys(build.planId)
     .filter((key) => key.startsWith(start) && canonicalQuery(new URLSearchParams(key.slice(start.length))) === query)
     .map(readStored)
-    .find((s) => s.unsent && s.buildId === build.buildId && (s.updated ?? 0) > Date.parse(build.updated));
+    .find((s) => s.unsent && s.buildId === build.buildId && (s.revision ?? 0) === build.revision
+      && (s.updated ?? 0) > Date.parse(build.updated));
   return unsent ?? build.progress;
 }
 
@@ -128,11 +129,14 @@ export class SavedProgress {
       // A build just saved is blank: it must not wipe ticks made before this device was linked to one.
       const unlinked = !current.buildId && !!(current.have.length || current.done?.length || current.last)
         && !(saved.progress.have.length || saved.progress.done.length || saved.progress.last);
-      if (!unlinked && !busy && !pending && updated > (current.updated ?? -Infinity)) {
-        keep({ ...saved.progress, updated, buildId: saved.buildId });
+      // The build changed size since these were ticked, even if it is back at this one: they were started over (Req 5).
+      const outdated = current.buildId === saved.buildId && (current.revision ?? 0) !== saved.revision;
+      if (!busy && (outdated || (!unlinked && !pending && updated > (current.updated ?? -Infinity)))) {
+        pending = false;
+        keep({ ...saved.progress, updated, buildId: saved.buildId, revision: saved.revision });
         serverUpdate.update((n) => n + 1);
       } else if (current.buildId !== saved.buildId) {
-        keep({ ...current, buildId: saved.buildId });
+        keep({ ...current, buildId: saved.buildId, revision: saved.revision });
       }
       pending ||= unlinked || (!busy && !!local().unsent);
       accessible.set(true);
@@ -146,16 +150,16 @@ export class SavedProgress {
         pending = false;
         busy = true;
         const id = buildId();
-        const saved = id ? of(id) : this.api.saveBuild(size).pipe(map(({ buildId }) => {
+        const saved = id ? of(id) : this.api.saveBuild(size).pipe(map(({ buildId, revision }) => {
           identityRevision++;
-          keep({ ...local(), buildId });
+          keep({ ...local(), buildId, revision });
           return buildId;
         }));
         saved.pipe(switchMap((id) => {
-          const { have, done = [], last = 0 } = local();
+          const { have, done = [], last = 0, revision = 0 } = local();
           pending = false; // Changes made while creating the paid build are included here.
           nextWrite = Date.now() + 2000;
-          return this.api.saveProgress(id, { have, done, last, version: size.version, query: savedQuery });
+          return this.api.saveProgress(id, { have, done, last, version: size.version, query: savedQuery, revision });
         }), takeUntilDestroyed(this.destroyRef)).subscribe({
           complete: () => {
             busy = false;
@@ -281,7 +285,12 @@ export function injectSavedProgress(source: ReturnType<typeof injectBuildSource>
     current.moved.set(false);
     openSavePage();
   });
-  const closed = computed(() => !paid() && !!build() && !build()!.accessible());
+  /** A paid guide waits for the lookup too: a tick made while its build is still changing size would be lost. */
+  const closed = computed(() => {
+    const current = build();
+    if (!current) return false;
+    return paid() ? lookedUp() !== current && !lookupFailed() : !current.accessible();
+  });
   const page = computed(() => {
     if (locked()) return 'missing' as const;
     return closed() && !lookupFailed() ? undefined : source.page();

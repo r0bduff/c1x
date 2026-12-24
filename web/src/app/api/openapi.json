@@ -2655,6 +2655,7 @@
           "planId",
           "version",
           "query",
+          "revision",
           "progress",
           "updated"
         ],
@@ -2672,6 +2673,10 @@
           },
           "query": {
             "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
           },
           "progress": {
             "$ref": "#/components/schemas/BuildProgressDto"
@@ -3480,12 +3485,17 @@
       },
       "SaveBuildDto": {
         "required": [
-          "buildId"
+          "buildId",
+          "revision"
         ],
         "type": "object",
         "properties": {
           "buildId": {
             "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
           },
           "deviceKey": {
             "type": [
@@ -3548,6 +3558,10 @@
             }
           },
           "last": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "revision": {
             "type": "integer",
             "format": "int32"
           },

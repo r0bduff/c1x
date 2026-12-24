@@ -26,12 +26,13 @@ public sealed record ChangeBuildRequest
     public bool StartOver { get; init; }
 }
 
-/// <summary>Progress, and the size it was made at: the <c>version</c> and <c>query</c> of the build it belongs to.</summary>
+/// <summary>Progress, and the size it was made at: the <c>version</c>, <c>query</c> and <c>revision</c> of the build it belongs to.</summary>
 public sealed record SaveProgressRequest
 {
     public IReadOnlyList<string>? Have { get; init; }
     public IReadOnlyList<int>? Done { get; init; }
     public int Last { get; init; }
+    public int Revision { get; init; }
     public int? Version { get; init; }
     public string? Query { get; init; }
 }
@@ -39,4 +40,5 @@ public sealed record SaveProgressRequest
 /// <summary><c>DeviceKey</c> is there only when the request had no known key.</summary>
 public sealed record SaveBuildDto(
     string BuildId,
+    int Revision,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DeviceKey = null);
