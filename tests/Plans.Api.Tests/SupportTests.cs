@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
@@ -6,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Plans.Api.Configuration;
 using Plans.Api.Support;
 using Plans.Api.Tests.Infrastructure;
@@ -32,11 +35,12 @@ public class SupportTests
         using var app = CreateApi(siteverify, smtp);
         using var client = app.CreateClient();
 
+        var receiving = smtp.ReceiveAsync();
         using var response = await Post(client, topic, planId);
         var result = await Http.Read(response, HttpStatusCode.Accepted);
         Assert.Equal("Sent. The reply comes from support@cutonce.build, usually within a couple of days.", result.Str("message"));
 
-        var mail = await smtp.ReceiveAsync();
+        var mail = await receiving;
         var separator = mail.IndexOf("\n\n", StringComparison.Ordinal);
         Assert.True(separator >= 0);
         var headers = mail[..separator];
@@ -115,13 +119,14 @@ public class SupportTests
     [Fact]
     public async Task ST11_AC4_TheSixthPostFromOneAddressIsRateLimited()
     {
+        // No email service: every try fails, and still counts toward the 5 (CR-14 Req 6).
         var siteverify = new SiteverifyStub();
         using var app = CreateApi(siteverify);
         using var client = app.CreateClient();
         for (var i = 0; i < 5; i++)
         {
-            using var accepted = await Post(client);
-            Assert.Equal(HttpStatusCode.Accepted, accepted.StatusCode);
+            using var failed = await Post(client);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, failed.StatusCode);
         }
 
         using var rejected = await Post(client);
@@ -129,7 +134,7 @@ public class SupportTests
         Assert.Equal(5, siteverify.Calls);
 
         using var otherAddress = await Post(client, address: "203.0.113.8");
-        Assert.Equal(HttpStatusCode.Accepted, otherAddress.StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, otherAddress.StatusCode);
         Assert.Equal(6, siteverify.Calls);
         Assert.Equal("203.0.113.8", siteverify.LastAddress);
         Assert.Equal("public-key", (await client.GetJson($"{Endpoint}/config")).Str("turnstileSiteKey"));
@@ -139,18 +144,111 @@ public class SupportTests
     public async Task ST11_Req2_Req5_NoKeysSkipsVerificationAndPublishesAnEmptySiteKey()
     {
         var siteverify = new SiteverifyStub();
-        using var app = CreateApi(siteverify, hasKeys: false);
+        using var smtp = new TestSmtpServer(SupportAddress);
+        using var app = CreateApi(siteverify, smtp, hasKeys: false);
         using var client = app.CreateClient();
 
         var config = await client.GetJson($"{Endpoint}/config");
         Assert.Equal("", config.Str("turnstileSiteKey"));
+        var receiving = smtp.ReceiveAsync();
         using var response = await Post(client, token: null);
+        await receiving;
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         Assert.Equal(0, siteverify.Calls);
     }
 
+    private const string FailedWords = "That didn't send. Your message is still here. Try again in a minute.";
+
+    [Fact]
+    public async Task CR14_AC1_The202ComesOnlyOnceTheServerHasTheMessage()
+    {
+        using var smtp = new TestSmtpServer(SupportAddress);
+        using var app = CreateApi(new SiteverifyStub(), smtp);
+        using var client = app.CreateClient();
+
+        var posting = Post(client);
+        // The fake server hasn't said a word yet, so any answer now would be a false "Sent".
+        await Task.Delay(500);
+        Assert.False(posting.IsCompleted);
+        var receiving = smtp.ReceiveAsync();
+        using var response = await posting;
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Contains($"To: {SupportAddress}", await receiving);
+    }
+
+    [Fact]
+    public async Task CR14_AC2_AC6_ARefusalAnswers503QueuesNothingAndLogsNoAddressOrMessage()
+    {
+        using var smtp = new TestSmtpServer(SupportAddress);
+        var logs = new Logs();
+        var clock = new EmailTests.RetryClock();
+        using var app = CreateApi(new SiteverifyStub(), smtp, logs: logs, clock: clock);
+        using var client = app.CreateClient();
+
+        var refusing = smtp.ReceiveAsync(refuse: true);
+        using var response = await Post(client);
+        await refusing;
+        var problem = await Http.Read(response, HttpStatusCode.ServiceUnavailable);
+        Assert.Equal(FailedWords, problem.Str("detail"));
+        Assert.False(clock.HasRetry);
+        Assert.False(smtp.HasConnection);
+
+        var all = string.Join(Environment.NewLine, logs.Lines);
+        Assert.Contains("Support email failed", all);
+        Assert.DoesNotContain("example.test", all);
+        Assert.DoesNotContain("Can you help?", all);
+    }
+
+    [Fact]
+    public async Task CR14_Req3_LeavingThePageDoesNotCancelASendUnderWay()
+    {
+        using var smtp = new TestSmtpServer(SupportAddress);
+        using var app = CreateApi(new SiteverifyStub(), smtp);
+        using var client = app.CreateClient();
+        using var leave = new CancellationTokenSource();
+
+        var posting = Post(client, cancellationToken: leave.Token);
+        for (var i = 0; i < 100 && !smtp.HasConnection; i++)
+            await Task.Delay(50);
+        Assert.True(smtp.HasConnection);
+        leave.Cancel();
+
+        // The fake server speaks only now, after the visitor has gone.
+        Assert.Contains($"To: {SupportAddress}", await smtp.ReceiveAsync());
+        // Nobody is left to read the answer; this only lets the request finish.
+        await Record.ExceptionAsync(() => posting);
+    }
+
+    [Fact]
+    public async Task CR14_AC3_AServerThatNeverAnswersIs503Within12Seconds()
+    {
+        // The listener takes the TCP connection into its backlog and never answers.
+        using var smtp = new TestSmtpServer(SupportAddress);
+        using var app = CreateApi(new SiteverifyStub(), smtp);
+        using var client = app.CreateClient();
+
+        var watch = Stopwatch.StartNew();
+        using var response = await Post(client);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.InRange(watch.Elapsed, TimeSpan.FromSeconds(9), TimeSpan.FromSeconds(12));
+    }
+
+    [Fact]
+    public async Task CR14_AC4_WithNoEmailSettingsTheFormGets503AndTheLogSaysWhy()
+    {
+        var logs = new Logs();
+        using var app = CreateApi(new SiteverifyStub(), logs: logs);
+        using var client = app.CreateClient();
+
+        using var response = await Post(client);
+        var problem = await Http.Read(response, HttpStatusCode.ServiceUnavailable);
+        Assert.Equal(FailedWords, problem.Str("detail"));
+        Assert.Contains(logs.Lines, line => line.StartsWith("Support email failed: SMTP_HOST is unset.", StringComparison.Ordinal));
+    }
+
     private static WebApplicationFactory<Program> CreateApi(
-        SiteverifyStub verifier, TestSmtpServer? smtp = null, bool hasKeys = true) =>
+        SiteverifyStub verifier, TestSmtpServer? smtp = null, bool hasKeys = true, Logs? logs = null,
+        TimeProvider? clock = null) =>
         new ApiFactory
         {
             Plans = [new FormPlan(), new ToteWallV1()],
@@ -168,18 +266,42 @@ public class SupportTests
                 ["TURNSTILE_SITE_KEY"] = hasKeys ? "public-key" : "",
             },
         }.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.AddHttpClient<TurnstileVerifier>().ConfigurePrimaryHttpMessageHandler(() => verifier)));
+        {
+            services.AddHttpClient<TurnstileVerifier>().ConfigurePrimaryHttpMessageHandler(() => verifier);
+            if (logs is not null)
+                services.AddLogging(logging => logging.AddProvider(logs));
+            if (clock is not null)
+                services.AddSingleton(clock);
+        }));
 
     private static async Task<HttpResponseMessage> Post(
         HttpClient client, string topic = "question", string? planId = null, string? token = "token&value",
-        string address = Address)
+        string address = Address, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint)
         {
             Content = JsonContent.Create(new { topic, email = Visitor, planId, message = Message, turnstileToken = token }),
         };
         request.Headers.Add(ConfigureRateLimit.ClientIpHeader, address);
-        return await client.SendAsync(request);
+        return await client.SendAsync(request, cancellationToken);
+    }
+
+    private sealed class Logs : ILoggerProvider, ILogger
+    {
+        public ConcurrentQueue<string> Lines { get; } = new();
+
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Lines.Enqueue($"{formatter(state, exception)} {exception}");
+
+        public void Dispose()
+        {
+        }
     }
 
     private sealed class SiteverifyStub(string body = "{\"success\":true}", HttpStatusCode status = HttpStatusCode.OK)

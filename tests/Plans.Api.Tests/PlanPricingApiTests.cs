@@ -92,14 +92,17 @@ public class PlanPricingApiTests
     [Theory]
     [InlineData(PlanBuild.FirstBuild)]
     [InlineData(PlanBuild.BuiltAndTested)]
-    public async Task CR33_AC7_OnlyFirstBuildGetsThePriceNote(PlanBuild build)
+    public async Task CR33_AC7_CR12_AC2_AC3_AC4_OnlyFirstBuildGetsThePriceNote(PlanBuild build)
     {
         using var app = PaidPlan(1500, build);
         using var client = app.CreateClient();
-        var notes = (await client.GetJson(DetailUrl)).Items("priceNotes");
+        var detail = await client.GetJson(DetailUrl);
+        var notes = detail.Items("priceNotes");
 
+        Assert.Equal(1500, detail.GetProperty("priceCents").GetInt32());
+        Assert.Equal(build == PlanBuild.FirstBuild ? 750 : 1500, detail.GetProperty("priceNowCents").GetInt32());
         if (build == PlanBuild.FirstBuild)
-            Assert.Equal("Half off until the first build is done", Assert.Single(notes).GetString());
+            Assert.Equal("New project discount: half off until we've built it ourselves or 5 customers have.", Assert.Single(notes).GetString());
         else
             Assert.Empty(notes);
     }

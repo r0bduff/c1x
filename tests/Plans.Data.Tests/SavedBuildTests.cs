@@ -211,6 +211,19 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.TooManyRequests, eleventh.StatusCode);
     }
 
+    [DockerFact]
+    public async Task CR14_AC4_WithNoEmailSettingsSupportIs503AndSavingABuildAnswersAsNormal()
+    {
+        using var app = await CreateAppAsync();
+        using var client = app.CreateClient();
+
+        using var support = await client.PostAsJsonAsync("/api/v1/support",
+            new { topic = "question", email = Builder, message = "Help" });
+        await SaveAsync(client, Builder);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, support.StatusCode);
+    }
+
     /// <summary>The real app and database; <paramref name="paidShelf"/> swaps in a paid test plan.</summary>
     private async Task<WebApplicationFactory<Program>> CreateAppAsync(TestSmtpServer? smtp = null, bool paidShelf = false) =>
         new PlansAppFactory(await postgres.CreateEmptyDatabaseAsync()).WithWebHostBuilder(builder =>
@@ -231,7 +244,6 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
                     services.RemoveAll<IReferenceDataProvider>();
                     services.AddSingleton<IReferenceDataProvider>(InMemoryReferenceDataProvider.Default());
                     services.RemoveAll<IPlanGenerator>();
-                    services.RemoveAll<PlanIdentity>();
                     services.AddSingleton<IPlanGenerator>(new TestShelfPlan(paid: true));
                 });
         });

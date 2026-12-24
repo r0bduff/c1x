@@ -9,7 +9,7 @@ public interface IPlanCatalog
     /// </summary>
     IReadOnlyList<IPlanGenerator> List();
 
-    /// <summary>Every served plan (latest version), by position then id; announced plans are never listed (CR-17, CR-20, CR-24).</summary>
+    /// <summary>Every served plan (latest version), by position then id (CR-17, CR-20, CR-24).</summary>
     IReadOnlyList<PlanIdentity> Listed();
 
     /// <summary>The latest version of plan <paramref name="id"/>; null when there is no such plan or it isn't served (CR-20).</summary>

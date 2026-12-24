@@ -53,4 +53,8 @@ This change is complete when the plan offers three common sizes and the stud mes
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `PowerWallV1.CommonSizes` (the three sizes, each setting only `slots` and `chargers`) and a none sentence in `SharedRules.CheckStudsHit`. No API shape, `web/` or recording change.
+
+**Proof.** AC1 to AC3 in `PowerWallCommonSizesTests`; AC4 in `ReleasedPlansTests.CR02_AC4_*` (every power wall golden case against its recording).
+
+**Not checked.** The size panel was not looked at in a browser (Verified when 1 and 2 are for UAT).

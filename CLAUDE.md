@@ -65,7 +65,7 @@ docs/requirements/
 | Tests | xUnit |
 | Front-end | Angular (current), TypeScript, reactive forms, three.js for 3D |
 | API docs/client | Built-in OpenAPI document; generated TypeScript client for Angular (NSwag or openapi-typescript) |
-| PDF (later) | QuestPDF (community license OK at this scale; re-check terms before monetizing) |
+| PDF (0.7.0) | QuestPDF (community license OK at this scale; re-check terms before monetizing) |
 | Hosting | Docker Compose on a dedicated Proxmox VM, exposed only via its own Cloudflare Tunnel |
 | CI/CD | GitHub Actions builds/tests/publishes images to GHCR; the VM **pulls** updates (nothing inbound) |
 | Editor | VS Code |
@@ -83,7 +83,7 @@ c1x/                     # repo name
 │  ├─ Plans.Data/        # EF Core DbContext, entities (catalog: totes, lumber), migrations
 │  └─ Plans.Api/         # Controllers, DTOs, DI wiring, serves the built Angular app from wwwroot
 ├─ tests/
-│  └─ Plans.Core.Tests/  # xUnit tests for the engine (golden cases, validation, rounding)
+│  └─ Plans.*.Tests/     # xUnit: Core (golden cases), Api, Data, Uat
 ├─ web/                  # Angular app (built output copied into Plans.Api/wwwroot at image build)
 ├─ deploy/
 │  ├─ Dockerfile         # multi-stage: build Angular + publish .NET → single runtime image
@@ -112,9 +112,9 @@ c1x/                     # repo name
 10. **PDF export is its own endpoint** — the natural future paywall seam.
 11. **Hosting:** containerized, stateless app, config via environment variables; dedicated VM, its own Cloudflare Tunnel (cloudflared in the compose stack), Proxmox firewall blocks the VM from the LAN; deploy by pull. Hosting is swappable (cloud later) without code changes.
 
-**Amended by the plan engine design** (`docs/superpowers/specs/2026-12-06-plan-engine-design.md` §7, which wins where they differ): #1 parts gain part numbers, role, axis-aligned orientation (no free rotation), cuts, display hints and step links; #6 generated plans are also saved as build records with short ids; #10 the interactive guide is the product; the PDF is built on the server and ships in 1.0 as the print pack (Robert, 2026-12-14).
+**Amended by the plan engine design** (`docs/superpowers/specs/2026-12-06-plan-engine-design.md` §7, which wins where they differ): #1 parts gain part numbers, role, axis-aligned orientation (no free rotation), cuts, display hints and step links; #6 generated plans are also saved as build records with short ids; #10 the interactive guide is the product; the PDF is built on the server and ships in 0.7.0 (Robert, 2026-12-19).
 
-**Deferred on purpose:** accounts/auth and saved build records (after 1.0), the full cut optimizer (after 1.0; simple board and sheet layouts come in 0.5.0), obstacles (ducts/posts), metric display. Payments (Stripe, 0.7.0) and the 13 paid plans are planned for 1.0.
+**Deferred on purpose:** accounts/auth and build records (after 1.0), the full cut optimizer (after 1.0; board layout 0.5.0, sheet layout 0.6.0), obstacles (ducts/posts), metric display. Payments and 3 paid plans came in 0.6.0; all 13 are planned for 1.0.
 
 ---
 
@@ -141,7 +141,7 @@ One app image on GHCR, port 8080, health `GET /api/v1/health`, Postgres never pu
 ## 8. Milestones
 
 - **M0 — Walking skeleton:** done (solution, health endpoint, Angular placeholder, Docker, CI/publish, live site).
-- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine and EP-Release-Pipeline → EP-Tote-Wall + EP-Model-Viewer (0.3.0) → plan page, site frame and new Home (0.4.0) → cut lists, build steps and the server lock (0.5.0) → build guide (0.6.0) → payments (0.7.0) → paid plans (0.5.0–0.9.0, hidden until launch) → launch content and 1.0.0 with all 14 plans → after 1.0 (build records, bundles, full cut optimizer).
+- **From here, work is organised as epics.** The ordered list is `docs/requirements/BUILD-ORDER.md`: EP-Plan-Engine and EP-Release-Pipeline → EP-Tote-Wall + EP-Model-Viewer (0.3.0) → plan page, site frame and new Home (0.4.0) → cut lists and build steps (0.5.0) → guide, payments, 3 paid plans (0.6.0) → PDF (0.7.0) → other paid plans (0.8.0–0.9.0, hidden) → launch content and 1.0.0 with all 14 plans → after 1.0 (build records, bundles, full cut optimizer).
 
 ---
 

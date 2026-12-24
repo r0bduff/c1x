@@ -227,7 +227,6 @@ public class PaidLockDatabaseTests(PostgresFixture postgres)
                 services.RemoveAll<IReferenceDataProvider>();
                 services.AddSingleton<IReferenceDataProvider>(InMemoryReferenceDataProvider.Default());
                 services.RemoveAll<IPlanGenerator>();
-                services.RemoveAll<PlanIdentity>();
                 foreach (var plan in plans)
                     services.AddSingleton(plan);
             });

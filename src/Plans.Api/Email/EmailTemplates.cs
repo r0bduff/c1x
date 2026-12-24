@@ -2,9 +2,12 @@ using System.Net;
 
 namespace Plans.Api.Email;
 
-public sealed record EmailContent(string Subject, string Text, string? Html);
+public sealed record EmailContent(
+    string Subject, string Text, string? Html, IReadOnlyList<EmailAttachment>? Attachments = null);
 
-/// <summary>A purchase (order number) or a saved build (configure size summary), with its issued unlock URL.</summary>
+public sealed record EmailAttachment(string FileName, string MediaType, byte[] Content);
+
+/// <summary>A purchase (order number) or a saved build (configure size summary), with its issued unlock URL (a failed payment: the plan page).</summary>
 public sealed record PlanEmailLink(string PlanName, string Detail, Uri Url);
 
 public static class EmailTemplates
@@ -28,6 +31,23 @@ public static class EmailTemplates
             {PasteableLink(url)}
             <p>{Keep}</p>
             <p>{Receipt}</p>
+            """);
+    }
+
+    /// <summary><c>openOrder</c>: another order of the buyer's that still opens the plan, so they aren't told to buy again.</summary>
+    public static EmailContent PaymentFailed(PlanEmailLink purchase, string? openOrder = null)
+    {
+        const string heading = "Your payment didn't go through";
+        var lead = $"Your bank didn't complete the payment for order {purchase.Detail}, " + (openOrder is null
+            ? "so the plan is locked again. You can buy it again any time. Your saved sizes are still here."
+            : $"so that order is closed. You don't need to buy the plan again: your order {openOrder} still opens it, with the button in that order's email.");
+        var url = WebUrl(purchase.Url);
+        return Wrap($"Your {purchase.PlanName} payment didn't go through", heading,
+            $"{lead}\n\nOpen the plan page: {url}",
+            $"""
+            <p>{Encode(lead)}</p>
+            {Button("Open the plan page", url)}
+            {PasteableLink(url)}
             """);
     }
 

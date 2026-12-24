@@ -220,6 +220,10 @@ namespace Plans.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("order_number");
 
+                    b.Property<DateTimeOffset?>("PaymentFailedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("payment_failed_at");
+
                     b.Property<long?>("PersonId")
                         .HasColumnType("bigint")
                         .HasColumnName("person_id");

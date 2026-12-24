@@ -8,7 +8,7 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 - Listens on **8080** (`ASPNETCORE_URLS=http://+:8080`)
 - Health: `GET /api/v1/health` → 200
 - Env: `ConnectionStrings__Plans`, `ASPNETCORE_ENVIRONMENT=Production`
-- **UAT-only setting:** `Plans__ShowUnreleased=true` (CR-20). Set on the UAT stack, never on the live one. Off or unset, the plans list, plan detail and configure serve only released plans (live and free, plus the paid plans in `Plans__Released`); on, they serve every registered plan, and `released` is `false` only for one still marked `Coming`. Announced plans are never served.
+- **UAT-only setting:** `Plans__ShowUnreleased=true` (CR-20). Set on the UAT stack, never on the live one. Off or unset, the plans list, plan detail and configure serve only released plans (live and free, plus the paid plans in `Plans__Released`); on, they serve every registered plan, and `released` is `false` only for one still marked `Coming`.
 - **Paid plans (CR-45), live stack:** `Plans__Released`, filled from `PLANS_RELEASED` in `.env`: paid plan ids separated by commas (`drill-battery-wall`, `file-cabinet-workbench`, `cold-frame`). Unset or empty, no paid plan is served. To release a plan: add its id to `PLANS_RELEASED`, run `docker compose up -d app`, then check the start-up log line `Paid plans served: ... Hidden: ...` and the Plans page. An id that isn't a live paid plan is ignored with a warning. **Never remove the id of a plan that has sold:** its buyers would lose it.
 - **Optional store tags (CR-25):** `Stores__HomeDepot__Tag` and `Stores__Lowes__Tag`, added to that store's shopping-list links as `tag=<value>`. Unset, the links are plain and `affiliate` is false. Robert sets them when he has the accounts; the parameter name is C1X's, so change it in `ShoppingDto` if a store's program wants another.
 - DB: `db` service (`postgres:18-alpine`) on the internal compose network only, never published; the app connects with `Host=db`
@@ -16,7 +16,7 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 
 ## Outgoing email
 
-- `SMTP_HOST` is the SMTP server. Leave it empty to skip sending. The app logs this once at start-up.
+- `SMTP_HOST` is the SMTP server. Leave it empty to skip sending. The app logs this once at start-up, and the support form answers 503.
 - `SMTP_PORT` defaults to `587`. The app uses STARTTLS on ports `587` and `2587` or whenever credentials are set.
 - Set `SMTP_USER` and `SMTP_PASSWORD` together for authenticated SMTP. Keep credentials in the VM's environment file.
 - `MAIL_FROM` defaults to `Cut Once <donotreply@cutonce.build>`.
@@ -31,7 +31,7 @@ Moved from `CLAUDE.md` §7 on 2026-12-07 to keep the file every agent loads shor
 - `STRIPE_WEBHOOK_SECRET`: the signing secret of that environment's webhook endpoint. Unset, the webhook answers 503 and records nothing.
 - `SITE_URL`: where checkout sends the buyer back and what emailed links start with. Unset, checkout answers 503.
 
-In the Stripe dashboard, each environment's webhook endpoint is `<SITE_URL>/api/v1/stripe/webhook`, listening for `checkout.session.completed` and `charge.refunded`. Set the webhook secret before (or with) the secret key: with only the key, buyers can pay and nothing is recorded until the secret is in and Stripe retries.
+In the Stripe dashboard, each environment's webhook endpoint is `<SITE_URL>/api/v1/stripe/webhook`, listening for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `charge.refunded`. The two `async_payment` events (EP-Paid-Plans/CR-15) are for slow payments such as bank debits; Robert adds them to both endpoints, test (UAT) and live. Without the failed event, a plan opened while its payment was clearing stays open when the payment fails. Set the webhook secret before (or with) the secret key: with only the key, buyers can pay and nothing is recorded until the secret is in and Stripe retries.
 
 **UAT, homelab agent.** Add a Cloudflare Access application for the path `c1x-uat.duffhome.net/api/v1/stripe/webhook` with a Bypass policy, so Stripe can reach it. Bypass that one path only; the app only accepts POST there and checks Stripe's signature.
 

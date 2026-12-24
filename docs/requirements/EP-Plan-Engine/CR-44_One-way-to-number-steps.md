@@ -45,4 +45,22 @@ This change is complete when no plan numbers its own steps or adds up its own ha
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Shared code:** `src/Plans.Core/Engine/StepListBuilder.cs`. A plan lists `StepDef`s (Req 1; `When` is "applies at this size"); `StepListBuilder.Build(parts, defs, hardware)` drops the ones that don't apply, numbers the rest, sets each part's step, lists part numbers, worked-on parts and hardware, and totals the counts into the plan's hardware list.
+
+**Choices left open**
+- **Hardware not counted by step (Req 5):** the hardware list the plan passes in carries each item's uncounted quantity (the power wall's one bottle of glue); step counts are added to it and an item at 0 is left out. A step names an uncounted code with `Uses`.
+- **The tote wall keeps its own hardware list.** Its steps name hardware but never counted it (totals come from TW-D18's formulas), and giving them counts would change what CR-42 holds.
+- **Plan bugs throw:** a part tagged with a step that no step adds, or a counted code missing from the hardware list.
+- **Stays in one plan (Req 4):** each step's part numbers are sorted by the tote wall and workbench (power wall and cold frame show them in part order); the power wall sets its `Anchor` and `Layout`; the workbench fills in the step numbers in "Build the second unit".
+- **Parts that already carry a step** (power wall, cold frame) are added by the step at that place in the full list, so their generators are unchanged.
+
+**Same results (AC1):** `CR42_AC1_EveryGoldenCaseOfAReleasedPlanMatchesItsRecording` passes with the recordings untouched. It does not hold words or order, so the whole serialized configure result was also compared once, before and after, for every golden case and 1,500 random input sets per plan: identical. That comparison was a temporary test, not committed (it would freeze words CR-42 allows to change).
+
+**Line count (Verified when 2):** the four step files were 963 lines; they and the shared file are now 957. Only just shorter: most of each file is the steps' words.
+
+| AC | Proven by |
+|---|---|
+| CR-44.AC1 | `ReleasedPlansTests.CR42_AC1_*` and the one-off full comparison above |
+| CR-44.AC2 | `StepListBuilderTests.CR44_AC2_AStepThatDoesNotApplyIsLeftOutAndTheRestNumberFromOne` |
+| CR-44.AC3 | `StepListBuilderTests.CR44_AC3_TheHardwareTotalIsWhatTheStepsCount` |
+| CR-44.AC4 | Manual check: nothing under `src/Plans.Core/Plans/` builds an `AssemblyStep`, sets a step `Number` or reads `HardwareCounts` |
