@@ -26,7 +26,8 @@ public sealed class BuildsController(
 
     /// <summary>
     /// Saves a build, or finds the one this email already has of this plan (PA-D30), which keeps its own size and
-    /// progress whatever size was sent. A new build is emailed to its person. Never joins the device to the person (PA-D18).
+    /// progress whatever size was sent. A new build is emailed to its person, and so is one this device may not see
+    /// (CR-12). Never joins the device to the person (PA-D18).
     /// </summary>
     [HttpPost]
     [TakesDeviceKey]
@@ -50,13 +51,13 @@ public sealed class BuildsController(
         if (paid && purchase is null)
             return PlanNotFound();
 
-        // A device that only paid isn't joined to anyone (PA-D25): its build goes to the plan's buyer.
-        var ownerId = device?.PersonId ?? purchase?.PersonId;
+        // The plan's buyer owns a paid build (CR-12 Req 4); a buyer who asked to be deleted leaves the device's person.
+        var ownerId = purchase?.PersonId ?? device?.PersonId;
         var noEmail = string.IsNullOrWhiteSpace(request.Email);
         if (noEmail ? !paid || ownerId is null : People.NormalizeEmail(request.Email) is null)
             return Invalid("email", "Enter an email address.");
 
-        if (Size(request.Query, plan, out var query, out var configured) is { } refused)
+        if (Size(request.Query, plan, out var query) is { } refused)
             return refused;
 
         var person = noEmail
@@ -64,13 +65,14 @@ public sealed class BuildsController(
             : (await people.FindOrCreateAsync(request.Email))!;
         var build = await builds.FindAsync(person.Id, identity.Id);
 
-        if (build is null)
+        var send = build is null || (!noEmail && !await SeesAsync(device, build));
+        if (send)
         {
             // Shares the plans-back limiter (3 an hour per key). Two @s: no typed email can spend this budget.
             using var lease = emailLimit.AttemptAcquire("build@@" + person.Email);
             if (!lease.IsAcquired)
                 return Problem(statusCode: StatusCodes.Status429TooManyRequests, title: "Too many requests",
-                    detail: "Too many new builds for this email. Try again in an hour.");
+                    detail: "Too many build emails for this address. Try again in an hour.");
         }
 
         string? newKey = null;
@@ -83,13 +85,16 @@ public sealed class BuildsController(
         if (build is null)
         {
             (build, var added) = await builds.AddAsync(person.Id, device.Id, identity.Id, identity.Version, query);
-            if (added)
-                await EmailAsync(person, build, identity.Name, configured!);
+            // Another request saved it first: its link still goes to a device that can't see it.
+            send = added || (!noEmail && !await SeesAsync(device, build));
         }
 
+        if (send)
+            await EmailAsync(person, build, identity.Name);
+
         // The buyer's build from another device: this one only paid, so it may not open it (PA-D25).
-        if (noEmail && await builds.ForDeviceAsync(device, build.Id) is null)
-            return Invalid("email", "This build is saved on another device. Open the link in its email to pick it up here.");
+        if (noEmail && !await SeesAsync(device, build))
+            return Invalid("build", "This build is saved on another device. Open the link in its email to pick it up here.");
 
         return Ok(new SaveBuildDto(build.Id, build.Revision, newKey));
     }
@@ -117,7 +122,7 @@ public sealed class BuildsController(
         if (plan.Identity.Access == PlanAccess.Paid
             && (await devices.PurchasesForAsync(device)).All(p => p.PlanId != build.PlanId))
             return BuildNotFound();
-        if (Size(request.Query, plan, out var query, out _) is { } refused)
+        if (Size(request.Query, plan, out var query) is { } refused)
             return refused;
 
         return await builds.ChangeSizeAsync(build.Id, plan.Identity.Version, query, request.StartOver)
@@ -172,10 +177,10 @@ public sealed class BuildsController(
         return await builds.SetProgressAsync(build.Id, hash, progress.Revision, json) ? NoContent() : SizeChanged();
     }
 
-    /// <summary>The address's canonical query and what it configures to, or the 400 that says why it can't be built.</summary>
-    private ActionResult? Size(string? address, IPlanGenerator plan, out string query, out PlanResult? result)
+    /// <summary>The address's canonical query, or the 400 that says why it can't be built.</summary>
+    private ActionResult? Size(string? address, IPlanGenerator plan, out string query)
     {
-        (query, result) = ("", null);
+        query = "";
         if (address?.Length > MaxQueryLength)
             return Invalid("query", "That address is too long.");
 
@@ -188,7 +193,7 @@ public sealed class BuildsController(
             return ValidationProblem(ModelState);
         }
 
-        (query, result) = (Canonical(values), configured.Result);
+        query = Canonical(values);
         return null;
     }
 
@@ -196,7 +201,10 @@ public sealed class BuildsController(
         string.Join('&', values.OrderBy(v => v.Key, StringComparer.Ordinal)
             .Select(v => $"{Uri.EscapeDataString(v.Key)}={Uri.EscapeDataString(v.Value)}"));
 
-    private async Task EmailAsync(Person person, SavedBuild build, string planName, PlanResult result)
+    private async Task<bool> SeesAsync(Device? device, SavedBuild build) =>
+        device is not null && await builds.ForDeviceAsync(device, build.Id) is not null;
+
+    private async Task EmailAsync(Person person, SavedBuild build, string planName)
     {
         if (configuration.SiteUrl() is not { } siteUrl)
         {
@@ -205,8 +213,13 @@ public sealed class BuildsController(
         }
 
         var url = await links.IssueAsync(person, build, siteUrl);
-        emailSender.SendAfterResponse(Response, person, EmailTemplates.SavedBuild(new(planName, BuildSize.Text(result), url)));
-        logger.LogInformation("Build saved for person {PersonId}.", person.Id);
+        // The build's own size, which can differ from the one just typed (DF-010 Req 7); its id if it no longer configures.
+        var size = catalog.Get(build.PlanId, build.Version) is not { } plan ? null
+            : engine.Configure(build.PlanId, build.Version,
+                new RawInputs { Values = BuildSize.Values(build.Query, plan.Schema) }, owned: true).Result;
+        emailSender.SendAfterResponse(Response, person, EmailTemplates.SavedBuild(
+            new(planName, size is null ? $"Saved build {build.Id}" : BuildSize.Text(size), url)));
+        logger.LogInformation("Build link emailed to person {PersonId}.", person.Id);
     }
 
     private ActionResult Invalid(string key, string message)
