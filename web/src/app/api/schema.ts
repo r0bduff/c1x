@@ -691,6 +691,15 @@ export interface paths {
                         "application/problem+json": components["schemas"]["ProblemDetails"];
                     };
                 };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
                 /** @description Payload Too Large */
                 413: {
                     headers: {
@@ -1582,6 +1591,7 @@ export interface components {
             name: string;
             bought: boolean;
             email: string;
+            sent: boolean;
         };
         ShareYourBuildDto: {
             plans: components["schemas"]["SharePlanDto"][];

@@ -19,7 +19,7 @@ internal sealed class TestSmtpServer : IDisposable
         listener.Start();
     }
 
-    public async Task<string> ReceiveAsync(bool refuse = false)
+    public async Task<string> ReceiveAsync(bool refuse = false, string? to = null)
     {
         using var timeout = new CancellationTokenSource(TestTimeout);
         var ct = timeout.Token;
@@ -54,7 +54,7 @@ internal sealed class TestSmtpServer : IDisposable
                 recipients.Add(line);
             if (line == "DATA")
             {
-                Assert.Equal($"RCPT TO:<{recipient}>",Assert.Single(recipients));
+                Assert.Equal($"RCPT TO:<{to ?? recipient}>", Assert.Single(recipients));
                 await writer.WriteLineAsync("354 End with dot".AsMemory(), ct);
                 while (await reader.ReadLineAsync(ct) is { } data && data != ".")
                     message.Append(data).Append('\n');
