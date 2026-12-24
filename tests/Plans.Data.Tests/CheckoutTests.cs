@@ -483,7 +483,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         }
     }
 
-    private sealed class LogLines : ILoggerProvider, ILogger
+    internal sealed class LogLines: ILoggerProvider, ILogger
     {
         public ConcurrentQueue<string> Lines { get; } = new();
 
