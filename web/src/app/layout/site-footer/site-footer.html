@@ -18,6 +18,9 @@
         <ul>
           <li><a routerLink="/" class="link">Home</a></li>
           <li><a routerLink="/about" class="link">About</a></li>
+          @if (offer()) {
+            <li><a routerLink="/share" class="link">Show us your build</a></li>
+          }
           <li><a routerLink="/resend" class="link">Get my plans back</a></li>
           <li><a routerLink="/support" class="link">Support</a></li>
         </ul>

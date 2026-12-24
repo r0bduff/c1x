@@ -24,6 +24,9 @@ export class PlansService {
     shareReplay(1),
   );
 
+  /** "Show us your build" is offered only while a paid plan is listed (SS-D24): a code needs something to spend it on. */
+  readonly offer$ = this.plans$.pipe(map((list) => list.some((p) => p.access === 'paid')));
+
   /** Paid cards share one lookup. Storing a key after a purchase refreshes the list. */
   readonly ownedPlanIds$ = toObservable(this.device.stored).pipe(
     switchMap(() => this.device.read() ? this.api.me().pipe(

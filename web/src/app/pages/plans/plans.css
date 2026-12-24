@@ -116,6 +116,9 @@ main {
 .mine-head p { margin: 0; font-size: 15px; color: var(--graphite); }
 .mine-head a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
+.offer-line { margin: 0; font-size: 15px; font-weight: 600; }
+.offer-line a { display: inline-flex; align-items: center; min-height: 44px; }
+
 .mine ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));

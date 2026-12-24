@@ -1,4 +1,6 @@
 // EP-Home-and-About/ST-02: the About page, in a unit test. Layout is in e2e/about.spec.ts.
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -6,7 +8,7 @@ import { routes } from '../../app.routes';
 
 describe('About', () => {
   async function open(): Promise<HTMLElement> {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)] });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/about');
     return harness.routeNativeElement!;
