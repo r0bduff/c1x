@@ -114,7 +114,59 @@ public sealed class UnlockLinkTests(PostgresFixture postgres)
 
         var match = await ConfirmAsync(client, await IssueAsync(app, second), Other);
         Assert.Equal("{}", await match.Content.ReadAsStringAsync());
-        Assert.Equal(second.PlanId, (await MePlansAsync(client)).Single());
+        // It keeps the plan it had already opened (DF-012).
+        Assert.Equal(new[] { second.PlanId, first.PlanId }, await MePlansAsync(client));
+    }
+
+    [DockerFact]
+    public async Task DF012_AC1_ConfirmingAnotherEmailKeepsTheBoughtPlanAndOpensTheBuild()
+    {
+        using var app = await CreateAppAsync();
+        using var client = app.CreateClient();
+        var purchase = await OpenThenMoveAsync(app, client);
+
+        Assert.Equal(purchase.PlanId, (await MePlansAsync(client)).Single());
+        Assert.Equal("B0000002", (await MeBuildsAsync(client)).Single());
+    }
+
+    [DockerTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DF012_AC2_ARefundOrDeletingTheBuyerLocksThePlanOnTheMovedDevice(bool refund)
+    {
+        using var app = await CreateAppAsync();
+        using var client = app.CreateClient();
+        var purchase = await OpenThenMoveAsync(app, client);
+        Assert.Single(await MePlansAsync(client));
+
+        if (refund)
+            await app.Services.GetRequiredService<Links>().RefundPurchaseAsync(purchase.Id);
+        else
+            await app.Services.GetRequiredService<People>().DeleteAsync(purchase.PersonId!.Value);
+
+        Assert.Empty(await MePlansAsync(client));
+        Assert.Equal("B0000002", (await MeBuildsAsync(client)).Single());
+    }
+
+    [DockerFact]
+    public async Task DF012_AC3_ADeviceThatNeverConfirmedTheBuyerGetsNothingAndTheirBuildsStayBehind()
+    {
+        using var app = await CreateAppAsync();
+        using var moved = app.CreateClient();
+        var purchase = await OpenThenMoveAsync(app, moved);
+        Assert.DoesNotContain("B0000001", await MeBuildsAsync(moved));
+
+        // A wrong email on the buyer's link gives nothing, before and after the device confirms its own.
+        using var stranger = app.CreateClient();
+        SetDevice(stranger, await app.Services.GetRequiredService<Devices>().IssueAsync());
+        await AssertNoMatchAsync(stranger, await IssueAsync(app, purchase), Other);
+        await ConfirmAsync(stranger, await IssueBuildAsync(app, Other, "B0000002"), Other);
+        await AssertNoMatchAsync(stranger, await IssueAsync(app, purchase), Other);
+
+        Assert.Empty(await MePlansAsync(stranger));
+        Assert.Equal("B0000002", (await MeBuildsAsync(stranger)).Single());
+        await using var db = await Database(app);
+        Assert.Single(await db.DevicePurchases.ToListAsync());   // the moved device's
     }
 
     [DockerFact]
@@ -264,6 +316,41 @@ public sealed class UnlockLinkTests(PostgresFixture postgres)
         return purchase;
     }
 
+    /// <summary>The buyer's link opens the plan on a new device, which then confirms the other person's build link (DF-012).</summary>
+    private static async Task<Purchase> OpenThenMoveAsync(WebApplicationFactory<Program> app, HttpClient client)
+    {
+        var purchase = await SeedPurchaseAsync(app, Buyer, "power-tool-wall");
+        await SeedBuildAsync(app, Buyer, "B0000001");
+        await SeedBuildAsync(app, Other, "B0000002");
+        var opened = await ConfirmAsync(client, await IssueAsync(app, purchase), Buyer);
+        SetDevice(client, (await opened.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!);
+        Assert.Equal("B0000001", (await MeBuildsAsync(client)).Single());
+
+        var match = await ConfirmAsync(client, await IssueBuildAsync(app, Other, "B0000002"), Other);
+        Assert.Equal("{}", await match.Content.ReadAsStringAsync());
+        return purchase;
+    }
+
+    private static async Task SeedBuildAsync(WebApplicationFactory<Program> app, string email, string id)
+    {
+        var person = (await app.Services.GetRequiredService<People>().FindOrCreateAsync(email))!;
+        await using var db = await Database(app);
+        db.Builds.Add(new SavedBuild
+        {
+            Id = id, PersonId = person.Id, PlanId = "tote-wall", Version = 1,
+            Query = "bays=4&rows=5", QueryHash = [1], Progress = """{"have":[],"done":[],"last":0}""",
+        });
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task<string> IssueBuildAsync(WebApplicationFactory<Program> app, string email, string id)
+    {
+        var person = (await app.Services.GetRequiredService<People>().FindOrCreateAsync(email))!;
+        await using var db = await Database(app);
+        var build = await db.Builds.SingleAsync(b => b.Id == id);
+        return (await app.Services.GetRequiredService<Links>().IssueAsync(person, build, new(SiteUrl))).Segments[^1];
+    }
+
     private static async Task<string> IssueAsync(WebApplicationFactory<Program> app, Purchase purchase)
     {
         var person = (await app.Services.GetRequiredService<People>().FindOrCreateAsync(purchase.Email))!;
@@ -299,6 +386,10 @@ public sealed class UnlockLinkTests(PostgresFixture postgres)
     private static async Task<string?[]> MePlansAsync(HttpClient client) =>
         (await client.GetFromJsonAsync<JsonElement>("/api/v1/me")).GetProperty("plans").EnumerateArray()
             .Select(row => row.GetProperty("planId").GetString()).ToArray();
+
+    private static async Task<string?[]> MeBuildsAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<JsonElement>("/api/v1/me")).GetProperty("builds").EnumerateArray()
+            .Select(row => row.GetProperty("buildId").GetString()).ToArray();
 
     private static void SetDevice(HttpClient client, string key) => client.DefaultRequestHeaders.Add(Devices.Header, key);
 

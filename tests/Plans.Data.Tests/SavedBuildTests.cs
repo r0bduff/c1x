@@ -509,6 +509,26 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     }
 
     [DockerFact]
+    public async Task DF012_WhenBothPeopleBoughtThePlanAMovedDeviceSavesForItsOwnPerson()
+    {
+        using var app = await CreateAppAsync(paidShelf: true);
+        var own = await BuyAsync(app, Builder, TestShelfPlan.Id);
+        var earlier = await BuyAsync(app, Stranger, TestShelfPlan.Id, "C1X-ST0902");   // the newer purchase
+        var key = await app.Services.GetRequiredService<Devices>().IssueAsync(earlier.Id);
+        await using var db = Database(app);
+        var links = app.Services.GetRequiredService<Links>();
+        var link = await links.IssueAsync(own, await db.Purchases.SingleAsync(p => p.PersonId == own.Id), new("https://example.com"));
+        Assert.Equal(own.Id, (await links.ConfirmAsync(link.Segments[^1], Builder, key)).PersonId);
+        using var client = app.CreateClient();
+        SetDevice(client, key);
+
+        await SaveAsync(client, email: null, TestShelfPlan.Id);
+
+        Assert.Single(await db.DevicePurchases.ToListAsync());   // it kept the earlier person's
+        Assert.Equal(own.Id, (await db.Builds.AsNoTracking().SingleAsync()).PersonId);
+    }
+
+    [DockerFact]
     public async Task CR14_AC4_WithNoEmailSettingsSupportIs503AndSavingABuildAnswersAsNormal()
     {
         using var app = await CreateAppAsync();
@@ -581,14 +601,14 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     private static PlansDbContext Database(WebApplicationFactory<Program> app) =>
         app.Services.GetRequiredService<IDbContextFactory<PlansDbContext>>().CreateDbContext();
 
-    private static async Task<Person> BuyAsync(WebApplicationFactory<Program> app, string email, string planId)
+    private static async Task<Person> BuyAsync(WebApplicationFactory<Program> app, string email, string planId, string order = "C1X-ST0901")
     {
         var person = (await app.Services.GetRequiredService<People>().FindOrCreateAsync(email))!;
         await using var db = Database(app);
         db.Purchases.Add(new Purchase
         {
-            PersonId = person.Id, Email = email, PlanId = planId, OrderNumber = "C1X-ST0901",
-            StripeSessionId = "cs_test_st09", AmountCents = 700, Currency = "usd",
+            PersonId = person.Id, Email = email, PlanId = planId, OrderNumber = order,
+            StripeSessionId = $"cs_test_{order}", AmountCents = 700, Currency = "usd",
         });
         await db.SaveChangesAsync();
         return person;
