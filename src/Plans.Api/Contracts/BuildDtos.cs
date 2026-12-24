@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Plans.Core.Inputs;
 
 namespace Plans.Api.Contracts;
 
@@ -41,4 +42,27 @@ public sealed record SaveProgressRequest
 public sealed record SaveBuildDto(
     string BuildId,
     int Revision,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DeviceKey = null);
+
+/// <summary>Configure's body plus the email to send the PDF to (EP-Builds-and-Guide/ST-12). A class, like the save's.</summary>
+public sealed class PdfEmailRequest
+{
+    /// <summary>Needed for a free plan; ignored for a paid one, whose PDF goes to its buyer.</summary>
+    public string? Email { get; init; }
+
+    /// <summary>The plan version to use; null (or left out) means the latest.</summary>
+    public int? Version { get; init; }
+
+    [JsonConverter(typeof(InputValuesConverter))]
+    public IReadOnlyDictionary<string, string>? Inputs { get; init; }
+
+    [JsonConverter(typeof(GroupValuesConverter))]
+    public IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups { get; init; }
+
+    public RawInputs ToRawInputs() => new ConfigureRequest { Inputs = Inputs, Groups = Groups }.ToRawInputs();
+}
+
+/// <summary>A free plan's build, so the page can offer the download; empty for a paid plan.</summary>
+public sealed record PdfEmailDto(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? BuildId = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DeviceKey = null);
