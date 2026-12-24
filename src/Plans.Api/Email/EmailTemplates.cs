@@ -2,7 +2,10 @@ using System.Net;
 
 namespace Plans.Api.Email;
 
-public sealed record EmailContent(string Subject, string Text, string? Html);
+public sealed record EmailContent(
+    string Subject, string Text, string? Html, IReadOnlyList<EmailAttachment>? Attachments = null);
+
+public sealed record EmailAttachment(string FileName, string MediaType, byte[] Content);
 
 /// <summary>A purchase (order number) or a saved build (configure size summary), with its issued unlock URL (a failed payment: the plan page).</summary>
 public sealed record PlanEmailLink(string PlanName, string Detail, Uri Url);
