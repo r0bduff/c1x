@@ -969,7 +969,7 @@ describe('PlanPage', () => {
 
   describe('CR-14 a paid plan: the buy panel, the preview limits and the after-buying page', () => {
     const pricing = { access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' } as const;
-    const paid: PlanDetail = { ...detail, ...pricing, priceNotes: ['Half off until the first build is done'] };
+    const paid: PlanDetail = { ...detail, ...pricing, priceNotes: ["New project discount: half off until we've built it ourselves or 5 customers have."] };
     const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, ...pricing } : p)) as PlanSummary[];
     const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
     const paidPage = async (extras: Partial<PlanDetail> = {}) => {
@@ -1012,7 +1012,7 @@ describe('PlanPage', () => {
       const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Get my plans back')!;
       expect(resend.getAttribute('href')).toBe('/resend');
       expect(buy.textContent).toContain('Already bought?');
-      expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done');
+      expect(clean(buy.querySelector('.price-notes li')!)).toBe("New project discount: half off until we've built it ourselves or 5 customers have.");
       expect(clean(el.querySelector('.kicker')!)).toBe('$7.50 · Garage and home');
       expect(clean(el.querySelector('.includes h2')!)).toBe("What's in the plan");
       expect(clean(el.querySelector('.caution h2')!)).toBe('Check first');
