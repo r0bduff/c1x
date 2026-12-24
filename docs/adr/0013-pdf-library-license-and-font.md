@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Accepted when the pull request that adds it merges |
+| Status | Accepted (2026-12-23) |
 | Requirements | [EP-Builds-and-Guide/ST-08](../requirements/EP-Builds-and-Guide/ST-08_PDF-of-your-size.md), requirements 3 and 5 |
 | Built in | EP-Builds-and-Guide/ST-08 (`src/Plans.Pdf`) |
 | Terms read | 2026-12-23, `LICENSE.md` inside the QuestPDF 2026.9.2 NuGet package |
@@ -20,7 +20,7 @@ It is a source-available commercial license, not an open-source one, and not MIT
 - **Why it applies.** It is free for an individual, commercial projects included, while that person's
   annual gross revenue **from all sources**, not only C1X, is at most USD 1,000,000. An organisation
   qualifies under the same figure. Publicly traded companies and public-sector bodies never qualify.
-- **Self-certified.** Nobody checks it up front. Merging this is the owner saying it is true.
+- **Self-certified.** Nobody checks it up front: it is the owner's own statement that they qualify.
 - **Developers.** Any number, and code an AI agent writes counts as the owner's.
 - **What C1X may do.** Ship the library compiled inside its own application. It may not offer PDF
   making as a product of its own.
