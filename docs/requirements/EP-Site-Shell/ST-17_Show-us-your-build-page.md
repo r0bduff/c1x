@@ -87,3 +87,4 @@ This change is complete when a builder with a plan can send photos from a phone 
 **Tests** (`web/e2e/share-build.spec.ts`, phone and desktop)
 - AC1 to AC12: `ST17_AC1…` to `ST17_AC12…`; Privacy: `ST17_Req12…`
 - AC11 is also `share-removed.spec.ts`.
+- Also changed: `saved-build.spec.ts` `DF010_AC4` failed once on CI for this PR. It now clicks the tick rather than `check()`s it, because the refused save can clear the box before `check()` reads it back.
