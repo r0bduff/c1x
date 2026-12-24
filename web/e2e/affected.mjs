@@ -31,6 +31,7 @@ export const AREAS = [
   [/^src\/app\/share\//, 'share share-removed'],
   [/^src\/app\/plans\//, 'plans home-plans plan-price'],
   [/^src\/app\/drafts\//, 'drafts plan-top plan-tail build-steps paid-plan'],
+  [/^src\/app\/core\/spam-check\.ts$/, 'support share-build'],
   [/^src\/app\/(core|api)\//, ANY_PAGE],
 
   [/^src\/app\/pages\/home\//, 'home home-explainer home-plans shared-look'],
@@ -42,6 +43,7 @@ export const AREAS = [
   [/^src\/app\/pages\/legal\//, 'legal'],
   [/^src\/app\/pages\/(fine-print|resend|unlock|recovery)/, 'fine-print plans-recovery saved-build'],
   [/^src\/app\/pages\/save-build\//, 'saved-build saved-versions'],
+  [/^src\/app\/pages\/share-build\//, 'share-build share-removed'],
   [/^src\/app\/pages\/support\//, 'support'],
   [/^src\/app\/pages\/not-found\//, 'not-found'],
   [/^src\/app\/pages\/drawing-test\//, 'drawing'],
