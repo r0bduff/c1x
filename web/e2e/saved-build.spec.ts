@@ -301,7 +301,7 @@ test.describe('a page left open at the old size', () => {
     await page.goto(guide);
     await expect(tick(page)).toBeVisible();
     server.build = { ...server.build, query: newSize };
-    await tick(page).check();
+    await tick(page).click(); // not check(): the refusal can clear the box before check() reads it back
     await expect(question(page)).toBeVisible();
     await expect(page.getByText(`You're on step 1 of this build: ${sizeLine(sizedBuild)}.`)).toBeVisible();
     expect(server.build.progress).toEqual(empty);
