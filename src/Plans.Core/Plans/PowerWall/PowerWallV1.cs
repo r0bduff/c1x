@@ -79,6 +79,14 @@ public sealed class PowerWallV1 : IPlanGenerator
         Preset("8 tools", "8", "10.5", "teal", "3"),
     ];
 
+    /// <summary>CR-02: each sets only the tools and chargers, so the builder's other settings stay.</summary>
+    public IReadOnlyList<CommonSize> CommonSizes { get; } =
+    [
+        Size("4 tools", "1 charger", "4", "1"),
+        Size("6 tools", "2 chargers", "6", "2"),
+        Size("8 tools", "3 chargers", "8", "3"),
+    ];
+
     /// <summary>Every check, in PW-D40's order.</summary>
     public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
@@ -123,6 +131,13 @@ public sealed class PowerWallV1 : IPlanGenerator
         InputKey = key,
         Title = (failed ? bad : good).Title,
         Message = (failed ? bad : good).Message,
+    };
+
+    private static CommonSize Size(string name, string label, string slots, string chargers) => new()
+    {
+        Name = name,
+        Label = label,
+        Inputs = new Dictionary<string, string> { [Keys.Slots] = slots, [Keys.Chargers] = chargers },
     };
 
     private static ShowcasePreset Preset(string name, string slots, string depth, string kit, string chargers) => new()

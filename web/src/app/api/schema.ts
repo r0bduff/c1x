@@ -589,6 +589,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/share-your-build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShareYourBuildDto"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        photos?: components["schemas"]["IFormFile"][];
+                        planId?: string;
+                        rating?: string;
+                        story?: string;
+                        displayName?: string;
+                        buildLink?: string;
+                        place?: string;
+                        handle?: string;
+                        mine?: string;
+                        mayShow?: string;
+                        turnstileToken?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportSubmissionDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/config": {
         parameters: {
             query?: never;
@@ -668,6 +805,15 @@ export interface paths {
                 };
                 /** @description Too Many Requests */
                 429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1123,6 +1269,8 @@ export interface components {
             /** @description The ASP.NET environment name: "Production", "UAT" or "Development". */
             environment: string;
         };
+        /** Format: binary */
+        IFormFile: string;
         InputDto: components["schemas"]["InputDtoNumberInputDto"] | components["schemas"]["InputDtoChoiceInputDto"] | components["schemas"]["InputDtoBoolInputDto"] | components["schemas"]["InputDtoCatalogRefInputDto"] | components["schemas"]["InputDtoRepeatingGroupInputDto"];
         InputDtoBoolInputDto: {
             /** @enum {string} */
@@ -1428,6 +1576,15 @@ export interface components {
             /** Format: int32 */
             version?: null | number;
             query?: null | string;
+        };
+        SharePlanDto: {
+            planId: string;
+            name: string;
+            bought: boolean;
+            email: string;
+        };
+        ShareYourBuildDto: {
+            plans: components["schemas"]["SharePlanDto"][];
         };
         /** @enum {string} */
         SheetCutDirection: "along" | "across";

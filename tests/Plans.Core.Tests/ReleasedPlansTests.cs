@@ -55,6 +55,11 @@ public class ReleasedPlansTests
         Assert.Null(Problem(Recordings, version, caseId, Configured(version, caseId)));
 
     [Fact]
+    public void CR02_AC4_EveryPowerWallGoldenCaseStillMatchesItsRecording() =>
+        Assert.All(GoldenCases.Load("EP-Power-Wall").GetProperty("cases").EnumerateArray().Select(c => c.GetProperty("id").GetString()!),
+            caseId => Assert.Null(Problem(Recordings, "drill-battery-wall@1", caseId, Configured("drill-battery-wall@1", caseId))));
+
+    [Fact]
     public void CR42_AC2_APartASixteenthLongerFailsNamingThePlanAndCase()
     {
         var configured = Configured("cold-frame@1", "FR-GC-01");
