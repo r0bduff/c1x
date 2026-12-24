@@ -354,6 +354,23 @@ public sealed class PdfTests
         Assert.Equal([2f, 2f], heights.Select(h => MathF.Round(h, 2)));
     }
 
+    [Fact]
+    public void ST09_Req1_ASmallPartInFrontOfABigOneIsPaintedOverIt()
+    {
+        // The block sits on the panel's front, low and to the left, so the panel's middle is nearer the eye than the block.
+        var plan = TestPlan([
+            Block("block", 1) with { Length = 2, Width = 2, Min = new Vec3(1, 1, 1) },
+            Block("panel", 1) with { Length = 96, Width = 48 },
+        ]);
+
+        var painted = PlanPictures.Cover(plan, new Vec3(0.6m, 0.35m, 1)).Faces.ToList();
+
+        // Only the panel's front, its widest and tallest face, is behind the block.
+        var front = painted.Where(f => f.PartId == "panel")
+            .MaxBy(f => Span(f.Points, p => p.X) * Span(f.Points, p => p.Y))!;
+        Assert.True(painted.IndexOf(front) < painted.FindIndex(f => f.PartId == "block"));
+    }
+
     private static (ConfigureResult Build, InputSchema Schema) GoldenToteWall() =>
         ToteWall(ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-01")));
 

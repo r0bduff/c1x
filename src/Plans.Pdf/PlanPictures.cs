@@ -129,16 +129,19 @@ internal static class PlanPictures
 
         public Picture Draw(IEnumerable<(Solid Solid, Style Style)> drawn, Box frame, float scale)
         {
-            var faces = drawn
+            var seen = drawn
                 .SelectMany(d => d.Solid.Faces
                     .Where(f => Vector3.Dot(f.Normal, _toward) > 1e-4f)
-                    .Select(f => (d.Solid.Part, d.Style, f.Points, Depth: f.Points.Average(p => Vector3.Dot(p, _toward)))))
+                    .Select(f => new SeenFace(d.Solid.Part, d.Style, f.Normal, f.Points, [.. f.Points.Select(Flat)],
+                        f.Points.Average(p => Vector3.Dot(p, _toward)))))
                 // Far to near; where two tie, the one that stands out is painted last.
                 .OrderBy(f => f.Depth)
                 .ThenBy(f => f.Style.Stroke == Orange)
+                .ToList();
+            var faces = FarToNear(seen)
                 .Select(f => new PictureFace(
                     f.Part.Id,
-                    [.. f.Points.Select(p => (Flat(p) - frame.Min) * scale + new Vector2(Edge))],
+                    [.. f.Flat.Select(p => (p - frame.Min) * scale + new Vector2(Edge))],
                     f.Part.Appearance == Appearance.Clear ? null : "#FFFFFF",
                     f.Style.Stroke,
                     f.Style.Dashed))
@@ -146,6 +149,93 @@ internal static class PlanPictures
             var size = (frame.Max - frame.Min) * scale + new Vector2(2 * Edge);
             return new Picture(size.X, size.Y, faces);
         }
+
+        /// <summary>
+        /// The same faces, each after every face it hides. The centre's depth alone paints a big face over a small one
+        /// in front of it, so faces that overlap in the picture are compared where they overlap.
+        /// </summary>
+        private List<SeenFace> FarToNear(List<SeenFace> faces)
+        {
+            var behind = faces.Select(_ => new List<int>()).ToArray();
+            for (var i = 0; i < faces.Count; i++)
+            for (var j = i + 1; j < faces.Count; j++)
+            {
+                if (ReferenceEquals(faces[i].Part, faces[j].Part) || Overlap(faces[i], faces[j]) is not { } at)
+                    continue;
+                var nearer = DepthAt(faces[i], at) - DepthAt(faces[j], at);
+                if (nearer > 0.01f)
+                    behind[i].Add(j);
+                else if (nearer < -0.01f)
+                    behind[j].Add(i);
+            }
+
+            // shortcut: faces that hide each other in a ring keep the centre's order, split them if a plan ever shows it.
+            var painted = new List<SeenFace>(faces.Count);
+            var visited = new bool[faces.Count];
+            void Paint(int face)
+            {
+                if (visited[face])
+                    return;
+                visited[face] = true;
+                behind[face].ForEach(Paint);
+                painted.Add(faces[face]);
+            }
+
+            for (var i = 0; i < faces.Count; i++)
+                Paint(i);
+            return painted;
+        }
+
+        /// <summary>How near the eye a face is, at a point of the picture.</summary>
+        private float DepthAt(SeenFace face, Vector2 at)
+        {
+            var onPicture = _right * at.X - _up * at.Y;
+            return Vector3.Dot(face.Normal, face.Points[0] - onPicture) / Vector3.Dot(face.Normal, _toward);
+        }
+
+        /// <summary>The middle of what two faces share in the picture; null when they only touch or miss.</summary>
+        private static Vector2? Overlap(SeenFace a, SeenFace b)
+        {
+            if (a.Min.X >= b.Max.X || b.Min.X >= a.Max.X || a.Min.Y >= b.Max.Y || b.Min.Y >= a.Max.Y)
+                return null;
+
+            // Both are convex: cut a by each edge of b, keeping the side b's middle is on.
+            var shared = a.Flat.ToList();
+            var middle = b.Flat.Aggregate(Vector2.Add) / b.Flat.Length;
+            for (var e = 0; e < b.Flat.Length && shared.Count > 0; e++)
+            {
+                var (from, to) = (b.Flat[e], b.Flat[(e + 1) % b.Flat.Length]);
+                var side = MathF.Sign(Cross(to - from, middle - from));
+                float Inside(Vector2 p) => side * Cross(to - from, p - from);
+                var kept = new List<Vector2>();
+                for (var i = 0; i < shared.Count; i++)
+                {
+                    var (p, q) = (shared[i], shared[(i + 1) % shared.Count]);
+                    var (inP, inQ) = (Inside(p), Inside(q));
+                    if (inP >= 0)
+                        kept.Add(p);
+                    if (inP >= 0 != inQ >= 0)
+                        kept.Add(Vector2.Lerp(p, q, inP / (inP - inQ)));
+                }
+
+                shared = kept;
+            }
+
+            var area = 0f;
+            for (var i = 0; i < shared.Count; i++)
+                area += Cross(shared[i] - shared[0], shared[(i + 1) % shared.Count] - shared[0]) / 2;
+            return MathF.Abs(area) < 0.01f ? null : shared.Aggregate(Vector2.Add) / shared.Count;   // square inches
+        }
+
+        private static float Cross(Vector2 a, Vector2 b) => a.X * b.Y - a.Y * b.X;
+    }
+
+    /// <summary>A face turned to the eye: in the world, and flat in the picture (inches).</summary>
+    private sealed record SeenFace(Part Part, Style Style, Vector3 Normal, Vector3[] Points, Vector2[] Flat, float Depth)
+    {
+        public Vector2 Min { get; } = Flat.Aggregate(Vector2.Min);
+
+        public Vector2 Max { get; } = Flat.Aggregate(Vector2.Max);
     }
 
     private static Vector3 Vector(Vec3 v) => new((float)v.X, (float)v.Y, (float)v.Z);

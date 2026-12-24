@@ -68,14 +68,14 @@ This change is complete when every released plan's PDF has a cover picture of th
 - The cover picture shrinks if a long list of changed inputs leaves less than 6 x 5 in, so the cover stays one page.
 
 **Known limit**
-- Faces are ordered by their centre's depth, so where parts butt together an end that should be hidden can show as a small notch (Assumptions).
+- Faces that overlap in a picture are painted by which is nearer where they overlap (changed in review: ordering by the centre's depth alone hid the power tool wall's bottom spacer in its own step). Faces that hide each other in a ring still fall back to the centre's depth, so an odd overlap is possible (Assumptions).
 
 **Proof**
 
 | Criteria | Tests (`PdfTests` in `Plans.Api.Tests`) |
 |---|---|
 | AC1 to AC7 | `ST09_AC1…` to `ST09_AC7…`; AC1 to AC3 load TW-GC-01 by ID |
-| Requirement 1 (clips and bevels) | `ST09_Req1…` |
+| Requirement 1 (clips and bevels, nearer over farther) | `ST09_Req1…` (two tests) |
 | Under 3 s with pictures (ST-08) | `ST08_AC7…`, still passing |
 
 The default PDFs are 160 to 660 KB. All four plans' pages were also rendered to images and looked over.
