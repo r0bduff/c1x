@@ -12,7 +12,7 @@ const paid = {
 const paidDetail: PlanDetail = {
   ...(detail as unknown as PlanDetail),
   ...paid,
-  priceNotes: ['Half off until the first build is done'],
+  priceNotes: ["New project discount: half off until we've built it ourselves or 5 customers have."],
   includes: [{ figure: String(build.steps.length), text: 'steps' }],
   caution: { title: 'Check first', items: ['Measure your wall.'] },
 };
@@ -37,10 +37,10 @@ test('CR09_AC7 Home, Plans, More plans and Your next build share the paid card',
     const card = page.locator(`${section} app-plan-card`).filter({ hasText: paid.name });
     const link = card.getByRole('link', { name: paid.name });
     await expect(link).toHaveAttribute('href', '/paid-shelf');
-    await expect(link).toHaveAccessibleDescription(/\$7\.50 was \$15\.00 First build Unlock · \$7\.50/);
+    await expect(link).toHaveAccessibleDescription(/\$7\.50 was \$15\.00 New project Unlock · \$7\.50/);
     await expect(card.locator('.pill > span')).toHaveText('$7.50');
     await expect(card.locator('del')).toHaveCSS('text-decoration-line', 'line-through');
-    await expect(card.locator('.status')).toHaveText('First build');
+    await expect(card.locator('.status')).toHaveText('New project');
     await expect(card.locator('.look')).toHaveText('Unlock · $7.50 →');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
     expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -50,12 +50,16 @@ test('CR09_AC7 Home, Plans, More plans and Your next build share the paid card',
   }
 });
 
-test('CR33_AC1 the buy panel shows the price charged now', async ({ page }, info) => {
+test('CR33_AC1 CR12_AC2 CR12_AC5 the buy panel shows the price charged now and the whole note',async ({ page }, info) => {
   await servePaidPlan(page);
   await page.goto('/paid-shelf');
   await expect(page.locator('.buy .price')).toHaveText('$7.50');
   await expect(page.getByRole('button', { name: 'Buy the plan · $7.50' })).toBeVisible();
   await expect(page.locator('.price-notes li')).toHaveText(paidDetail.priceNotes);
+  const panel = (await page.locator('.buy').boundingBox())!;
+  const note = (await page.locator('.price-notes li').boundingBox())!;
+  expect(note.x + note.width).toBeLessThanOrEqual(panel.x + panel.width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await expect(page.locator('.caution li')).toHaveText(paidDetail.caution!.items);
   await expect(page.locator('.includes .big')).toHaveText(String(build.steps.length));
   await page.locator('.buy').screenshot({ path: info.outputPath('cr09-buy.png') });

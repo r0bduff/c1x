@@ -105,14 +105,15 @@ describe('Plan cards', () => {
     return result;
   }
 
-  it('CR09_AC1 shows cents, the full price struck through, and First build', async () => {
+  it('CR09_AC1 CR12_AC1 shows cents, the full price struck through, and New project', async () => {
     const { el } = await renderPaid();
     expect(el.querySelector('.pill > span')!.textContent).toBe('$7.50');
     expect(el.querySelector('.pill del')!.textContent).toBe('was $15.00');
-    expect(el.querySelector('.status')!.textContent).toBe('First build');
+    expect(el.querySelector('.status')!.textContent).toBe('New project');
+    expect(el.textContent).not.toContain('First build');
   });
 
-  it('CR09_AC2 shows the full current price and quiet stamp with no strike-through', async () => {
+  it('CR09_AC2 CR12_AC3 shows the full current price and quiet stamp with no strike-through', async () => {
     const { el } = await renderPaid({ ...paid, priceCents: 1000, priceNowCents: 1000, build: 'builtAndTested' });
     expect(el.querySelector('.pill')!.textContent).toBe('$10.00');
     expect(el.querySelector('del')).toBeNull();

@@ -77,7 +77,7 @@ public sealed record PlanDetailDto(
             [.. plan.Showcase.Select(ShowcasePresetDto.From)],
             [.. plan.Views.Select(PlanViewDto.From)],
             [.. plan.CommonSizes.Select(CommonSizeDto.From)],
-            identity.Build == PlanBuild.FirstBuild ? ["Half off until the first build is done"] : [],
+            identity.Build == PlanBuild.FirstBuild ? ["New project discount: half off until we've built it ourselves or 5 customers have."] : [],
             IncludesFor(identity, engine))
         {
             PriceCents = identity.PriceCents,
