@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The server-built PDF (EP-Builds-and-Guide/ST-08): Api -> Pdf -> Core. Core stays free of QuestPDF. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Plans.Core\Plans.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\*.ttf;Assets\*.svg" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
