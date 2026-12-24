@@ -110,17 +110,17 @@ public sealed class PdfTests
         var cover = CoverOf(pdf);
         Assert.Contains("OrderC1X-ST0801", cover);
         Assert.Contains(Squash(PlanIdentity.WallHungNotice), cover);
-        var noted = build.Result!.Parts.Where(p => p.Role == PartRole.Cut && p.Cuts.Count > 0).ToList();
-        Assert.NotEmpty(noted);
-        if (noted.Select(CutNotes.For).FirstOrDefault(n => n is not null) is { } angled)
-            Assert.Contains(Squash(angled), text);
-        if (noted.Any(p => p.Cuts.OfType<Slot>().Any()))
-            Assert.Contains("wide×", text);
+        var cut = build.Result!.Parts.Where(p => p.Role == PartRole.Cut).ToList();
+        var angled = cut.Select(CutNotes.For).OfType<string>().ToList();
+        Assert.NotEmpty(angled);
+        Assert.All(angled, note => Assert.Contains(Squash(note), text));
+        Assert.Contains(cut, p => p.Cuts.OfType<Slot>().Any());
+        Assert.Contains("wide×", text);
         var sheets = build.Layout!.Sheets.Sum(s => s.Sheets.Count);
         Assert.True(sheets > 0);
         Assert.Equal(sheets, Regex.Count(text, @"sheet\d+of\d+"));
-        if (build.Result.Steps.Any(s => s.Anchor))
-            Assert.Contains(Squash("Anchor: tick only when it's into the studs"), text);
+        Assert.Contains(build.Result.Steps, s => s.Anchor);
+        Assert.Contains(Squash("Anchor: tick only when it's into the studs"), text);
 
         var (tote, toteSchema) = ToteWall();
         var toteCover = CoverOf(PlanPdf.Build(tote, toteSchema, orderNumber: null, Day));
