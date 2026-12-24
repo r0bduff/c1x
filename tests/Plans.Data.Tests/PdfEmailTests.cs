@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Core.Tests;
 using Plans.Core.Tests.ToteWall;
@@ -199,6 +200,42 @@ public sealed class PdfEmailTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
     }
 
+    [DockerFact]
+    public async Task ST12_Req1_ABlockingErrorIsRefusedAndNothingIsSaved()
+    {
+        using var app = await CreateAppAsync();
+        using var client = app.CreateClient();
+
+        using var response = await SendAsync(client, "tote-wall", Builder,
+            ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-10")));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("TOTE_LIP_INVALID", await response.Content.ReadAsStringAsync());
+        await using var db = Database(app);
+        Assert.Equal((0, 0, 0), (await db.People.CountAsync(), await db.Builds.CountAsync(), await db.Devices.CountAsync()));
+    }
+
+    [DockerFact]
+    public async Task ST12_Req4_NoEmailKeyOrLinkTokenIsLogged()
+    {
+        var logs = new CheckoutTests.LogLines();
+        using var smtp = new TestSmtpServer(Builder);
+        using var app = await CreateAppAsync(smtp, logs);
+        using var client = app.CreateClient();
+
+        var sent = await Http.Read(await SendAsync(client, "tote-wall", Builder, Golden()), HttpStatusCode.Accepted);
+        var text = TestSmtpServer.ReadPart(await smtp.ReceiveAsync(), "plain");
+        var token = Regex.Match(text, "/unlock/([A-Za-z0-9_-]{43})").Groups[1].Value;
+
+        Assert.NotEmpty(token);
+        Assert.Contains(logs.Lines, line => line.Contains("PDF emailed to person"));
+        Assert.All(logs.Lines, line =>
+        {
+            foreach (var secret in new[] { Builder, sent.Str("deviceKey"), token })
+                Assert.DoesNotContain(secret, line, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
     private static IReadOnlyDictionary<string, string> Golden() => ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-01"));
 
     private static string Inches(JsonElement row, string name) => InchFormatter.Format(row.GetProperty(name).GetDecimal());
@@ -206,11 +243,14 @@ public sealed class PdfEmailTests(PostgresFixture postgres)
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string planId, string email, object inputs) =>
         client.PostAsJsonAsync($"/api/v1/plans/{planId}/pdf/email", new { email, inputs });
 
-    private async Task<WebApplicationFactory<Program>> CreateAppAsync(TestSmtpServer? smtp = null)
+    private async Task<WebApplicationFactory<Program>> CreateAppAsync(
+        TestSmtpServer? smtp = null, CheckoutTests.LogLines? logs = null)
     {
         var connection = await postgres.CreateEmptyDatabaseAsync();
         return new PlansAppFactory(connection).WithWebHostBuilder(builder =>
         {
+            if (logs is not null)
+                builder.ConfigureLogging(logging => logging.AddProvider(logs).AddFilter<CheckoutTests.LogLines>(null, LogLevel.Trace));
             builder.UseSetting("SITE_URL", "https://cutonce.example");
             builder.UseSetting("Plans:Released", Wall);
             builder.UseSetting("SMTP_HOST", smtp is null ? "" : "127.0.0.1");

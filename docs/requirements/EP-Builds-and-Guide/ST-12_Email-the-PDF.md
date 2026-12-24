@@ -60,11 +60,11 @@ This change is complete when asking for the PDF by email saves the free build to
 
 **Choices the story left open.**
 - The size line is the saved build's size (the build the link picks up), prefixed "Your saved build: " when the PDF is another size. A paid buyer with no saved build of the plan gets the PDF's size.
-- "Another size" compares the address on the PDF's cover with the same address for the saved build; a build that no longer configures counts as another size and shows its id.
+- "Another size" compares every input of the PDF with the saved build's, defaults included, so a default changed by a later plan version counts; a build that no longer configures counts as another size and shows its id.
 - A new build's query is the cover address's query (defaults left out), as the plan page would send it.
 - The network limit is the build save's own policy, so saves and PDF emails from one address share 10 an hour. The per-person 3 an hour is counted apart from the saved-build emails.
 - Past either limit the problem detail is "Too many tries. Try again in an hour.".
 - A malformed email answers 400 with `code: EMAIL_INVALID`; a blocking error answers 400 as ST-08's PDF does.
 - With `SITE_URL` unset the build is saved, the error is logged and no email is sent, as for a saved build.
 
-**Tests.** `PdfEmailTests` (needs Docker, so it runs in CI): AC1, AC2 and AC6, AC3, AC4, AC5, AC7, AC8. AC3 compares the fields in the two replies, since ids and keys are random. `PdfEmailApiTests` (no database): AC5, the 10-an-hour limit, OpenAPI.
+**Tests.** `PdfEmailTests` (needs Docker, so it runs in CI): AC1, AC2 and AC6, AC3, AC4, AC5, AC7, AC8, a blocking error (Req 1.2) and nothing private in the logs (Req 4). AC3 compares the fields in the two replies, since ids and keys are random. `PdfEmailApiTests` (no database): AC5, the 10-an-hour limit, OpenAPI.

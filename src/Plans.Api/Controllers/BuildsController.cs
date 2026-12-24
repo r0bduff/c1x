@@ -159,9 +159,7 @@ public sealed class BuildsController(
 
             // The build the link picks up can be another size than the PDF (PA-D30).
             var saved = build is null ? null : Configured(build);
-            var other = build is not null && (saved is null
-                || PlanPdf.PageAddress(identity.Id, saved.Inputs, catalog.Get(build.PlanId, build.Version)!.Schema)
-                    != address.OriginalString);
+            var other = build is not null && (saved is null || !saved.Inputs.SequenceEqual(result.Inputs));
             var size = !other ? BuildSize.Text(result.Result!)
                 : $"Your saved build: {(saved is null ? build!.Id : BuildSize.Text(saved.Result!))}";
 
