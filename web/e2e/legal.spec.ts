@@ -152,6 +152,15 @@ for (const environment of ['UAT', 'Production']) {
   });
 }
 
+test('CR16_AC2 Paid plans names no country a buyer must live in', async ({ page }) => {
+  await page.route('**/api/v1/plans', (route) =>
+    route.fulfill({ json: [...plans, { ...plans[0], id: 'cold-frame', name: 'Cold frame', access: 'paid' }] }),
+  );
+  await open(page);
+  await expect(page.locator('#paid h3').first()).toHaveText('Payments');
+  await expect(page.locator('#paid')).not.toContainText(/\bUS\b|United States|Canada/);
+});
+
 test('ST05_AC4 with no paid plan in the list there is no Paid plans section', async ({ page }) => {
   await open(page);
   await expect(page.locator('#privacy h2')).toBeVisible();

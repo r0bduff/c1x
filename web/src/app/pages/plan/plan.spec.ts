@@ -999,7 +999,7 @@ describe('PlanPage', () => {
       expect(viewer()!.watchLimit()).toBeNull();
     });
 
-    it('CR14_AC2 The plan shows the price with cents, the buy button, the Stripe and refund text and the resend link', async () => {
+    it('CR14_AC2 CR16_AC1 The plan shows the price with cents, the buy button, the Stripe and refund text and the resend link', async () => {
       await paidPage();
 
       const buy = el.querySelector('.buy')!;
@@ -1007,7 +1007,7 @@ describe('PlanPage', () => {
       expect(clean(buy.querySelector('.price')!)).toBe('$7.50');
       expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $7.50');
       expect(buy.textContent).toContain(
-        "Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.",
+        "Stripe sells the plan for C1X and handles the payment and any sales tax. If the plan isn't what you expected, email within 30 days for a full refund.",
       );
       const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Get my plans back')!;
       expect(resend.getAttribute('href')).toBe('/resend');
