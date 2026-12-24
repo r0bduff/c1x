@@ -45,7 +45,7 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
         return device;
     }
 
-    /// <summary>The purchases this device may open (PA-D18), without refunded and failed ones (PA-D28), newest first.</summary>
+    /// <summary>The purchases this device may open (PA-D18), without refunded and failed ones (PA-D28): its person's, then the rest, each newest first.</summary>
     public async Task<IReadOnlyList<Purchase>> PurchasesAsync(string? key)
     {
         return await PurchasesForAsync(await ResolveAsync(key));
@@ -62,7 +62,9 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
             .Where(p => p.RefundedAt == null && p.PaymentFailedAt == null
                 && ((device.PersonId != null && p.PersonId == device.PersonId)
                     || db.DevicePurchases.Any(g => g.DeviceId == device.Id && g.PurchaseId == p.Id)))
-            .OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
+            // Callers take the first of a plan as the buyer: its own person comes before one it kept (DF-012).
+            .OrderByDescending(p => p.PersonId != null && p.PersonId == device.PersonId)
+            .ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
             .ToListAsync();
     }
 

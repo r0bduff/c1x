@@ -26,7 +26,7 @@ It is locked, with the Buy button back, until the purchase link is opened and co
 ## Fix notes
 
 ### Requirements
-1. **A bought plan stays open on a device that has opened it** (PA-D31). When a confirmed link moves a device from one person to another, the device first keeps the earlier person's unrefunded purchases as its own grants (`device_purchases`, as a paid device has), in the same transaction.
+1. **A bought plan stays open on a device that has opened it** (PA-D32). When a confirmed link moves a device from one person to another, the device first keeps the earlier person's unrefunded purchases as its own grants (`device_purchases`, as a paid device has), in the same transaction.
 2. Nothing else carries over: the device is joined to the new person, and sees the earlier person's saved builds only if it saved them itself (PA-D18).
 3. A refund or deleting the person still ends the access.
 4. A wrong email on a link changes nothing.
@@ -40,3 +40,5 @@ It is locked, with the Buy button back, until the purchase link is opened and co
 `Links.ConfirmAsync` copies the earlier person's open purchases (not refunded, and not a slow payment that failed, PA-D28) into `device_purchases` before it moves the device, in the same transaction. Refunds and deleting a person already covered those grants. No migration. A device that moved before this fix gets nothing back by itself: opening the purchase link again does it.
 
 Tests, all in `UnlockLinkTests`: `DF012_AC1_*`, `DF012_AC2_*` (refund, and delete), `DF012_AC3_*`. `ST07_AC4_*` expected the first plan to be gone after the move; it now expects both.
+
+Added in review: when both people bought the same plan, the device's own person's purchase is used first, so a save or a PDF email goes to them and not the earlier person. Test: `DF012_WhenBothPeopleBoughtThePlan…` in `SavedBuildTests`.
