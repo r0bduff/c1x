@@ -6,7 +6,7 @@
 | Severity | Minor |
 | Found in | EP-Paid-Plans/ST-01 and ST-09 |
 | Found in build | 0.6.0 (release review, from the code) |
-| Fixed in build | – (filled when fixed) |
+| Fixed in build | pending UAT |
 | Found by | Claude (0.6.0 release review) |
 | Golden case that should have caught it | none: account behaviour, covered by tests (see Fix notes) |
 | Card fields | Back end · Sonnet · Size XS · Release 0.7.0 · Depends on: none |
@@ -31,3 +31,10 @@ The address is refused as not an email address. The limit on mail to one person 
 ### Tests
 1. **DF011_AC1** `a1<name@example.com>`, `<name@example.com>` and `"A" <name@example.com>` are refused; saving a build with one answers 400, creates no person and sends nothing.
 2. **DF011_AC2** Plain addresses are still accepted and lowercased, including `first.last+tag@example.co.uk` and `o'brien@example.com`.
+
+### What was built
+`People.NormalizeEmail` now also needs `MailAddress.TryCreate` to succeed with `Address` equal to the trimmed, lowercased text. Every caller gets it and keeps its own answer. No migration. Tests: `DF011_AC1_*` (`PaidLockDatabaseTests`, `SavedBuildTests`), `DF011_AC2_*` (`PaidLockDatabaseTests`).
+
+Added in review: a quoted name (`"name"@example.com`), a dot at the end, and a domain the mail sender rewrites (wide letters, a hidden hyphen) are refused too, because they reach the same mailbox and reset the limit the same way. Real non-English domains are still accepted.
+
+Known limits: a non-English domain and its `xn--` form still count as two people. An address the mail library can't read, such as `first..last@example.com`, is now refused everywhere, the payment webhook included: if Stripe ever sent one, the webhook would answer 500 and the purchase would not be recorded (not checked whether Stripe accepts such an address).
