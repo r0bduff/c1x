@@ -65,6 +65,14 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
                 newKey = Devices.Add(db, person.Id);
             else
             {
+                // The device keeps the plans it opened as the earlier person, but not their saved builds (DF-012).
+                if (device.PersonId is { } earlier && earlier != person.Id)
+                    await db.Database.ExecuteSqlAsync($"""
+                        INSERT INTO device_purchases (device_id, purchase_id)
+                        SELECT {device.Id}, id FROM purchases
+                        WHERE person_id = {earlier} AND refunded_at IS NULL AND payment_failed_at IS NULL
+                        ON CONFLICT DO NOTHING
+                        """);
                 device.PersonId = person.Id;
                 device.LastSeenAt = now;
                 // Persist the join even when the requested person matched the value we originally read.

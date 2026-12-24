@@ -57,7 +57,7 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
             return [];
 
         await using var db = await contexts.CreateDbContextAsync();
-        // Its person's, and any it paid for (PA-D25). A deleted person's orders have no person: never match on null.
+        // Its person's, and any it paid for (PA-D25) or kept from an earlier person (DF-012). A deleted person's orders have no person: never match on null.
         return await db.Purchases.AsNoTracking()
             .Where(p => p.RefundedAt == null && p.PaymentFailedAt == null
                 && ((device.PersonId != null && p.PersonId == device.PersonId)

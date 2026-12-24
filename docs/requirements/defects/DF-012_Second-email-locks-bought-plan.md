@@ -6,7 +6,7 @@
 | Severity | Major |
 | Found in | EP-Paid-Plans/ST-07 and ST-09 |
 | Found in build | 0.6.0 (release review, from the code) |
-| Fixed in build | – (filled when fixed) |
+| Fixed in build | pending UAT |
 | Found by | Claude (0.6.0 release review) |
 | Golden case that should have caught it | none: account behaviour, covered by tests (see Fix notes) |
 | Card fields | Back end · Opus · Size S · Release 0.7.0 · Depends on: DF-010 |
@@ -35,3 +35,8 @@ It is locked, with the Buy button back, until the purchase link is opened and co
 1. **DF012_AC1** Given a device opened by A's purchase link, when it confirms B's build link, then A's plan is still owned there and B's build opens.
 2. **DF012_AC2** Then A's purchase is refunded, or A is deleted: the plan locks on that device.
 3. **DF012_AC3** A device that never confirmed A's email gets nothing of A's, and A's other saved builds don't show on the moved device.
+
+### What was built
+`Links.ConfirmAsync` copies the earlier person's open purchases (not refunded, and not a slow payment that failed, PA-D28) into `device_purchases` before it moves the device, in the same transaction. Refunds and deleting a person already covered those grants. No migration. A device that moved before this fix gets nothing back by itself: opening the purchase link again does it.
+
+Tests, all in `UnlockLinkTests`: `DF012_AC1_*`, `DF012_AC2_*` (refund, and delete), `DF012_AC3_*`. `ST07_AC4_*` expected the first plan to be gone after the move; it now expects both.
