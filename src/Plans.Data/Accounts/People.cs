@@ -22,9 +22,9 @@ public sealed class People(IDbContextFactory<PlansDbContext> contexts)
             return null;
 
         // "a1<name@example.com>" is a display name to the mail sender, which delivers to name@example.com (DF-011).
-        // A quoted name ("n\ame"@example.com) is the same trick: it reaches the same mailbox as the plain one.
+        // A quoted name ("n\ame"@example.com) or a dot at the end reaches the same mailbox as the plain address.
         if (!MailAddress.TryCreate(normal, out var read) || read.Address != normal
-            || normal.Contains('"') || !IsOneSpelling(read.Host))
+            || normal.Contains('"') || normal.EndsWith('.') || !IsOneSpelling(read.Host))
             return null;
 
         var parts = normal.Split('@');

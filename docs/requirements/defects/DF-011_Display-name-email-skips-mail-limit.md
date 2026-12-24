@@ -35,4 +35,6 @@ The address is refused as not an email address. The limit on mail to one person 
 ### What was built
 `People.NormalizeEmail` now also needs `MailAddress.TryCreate` to succeed with `Address` equal to the trimmed, lowercased text. Every caller gets it and keeps its own answer. No migration. Tests: `DF011_AC1_*` (`PaidLockDatabaseTests`, `SavedBuildTests`), `DF011_AC2_*` (`PaidLockDatabaseTests`).
 
-Added in review: a quoted name (`"name"@example.com`) and a domain the mail sender rewrites (wide letters, a hidden hyphen) are refused too, because they reach the same mailbox and reset the limit the same way. Real non-English domains are still accepted.
+Added in review: a quoted name (`"name"@example.com`), a dot at the end, and a domain the mail sender rewrites (wide letters, a hidden hyphen) are refused too, because they reach the same mailbox and reset the limit the same way. Real non-English domains are still accepted.
+
+Known limits: a non-English domain and its `xn--` form still count as two people. An address the mail library can't read, such as `first..last@example.com`, is now refused everywhere, the payment webhook included: if Stripe ever sent one, the webhook would answer 500 and the purchase would not be recorded (not checked whether Stripe accepts such an address).

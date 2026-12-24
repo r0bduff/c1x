@@ -45,6 +45,7 @@ public class PaidLockDatabaseTests(PostgresFixture postgres)
     [InlineData("\"A\" <name@example.com>")]
     [InlineData("\"name\"@example.com")]
     [InlineData("\"n\\ame\"@example.com")]
+    [InlineData("name@example.com.")]
     [InlineData("name@\uFF45xample.com")]
     [InlineData("name@exam\u00ADple.com")]
     public void DF011_AC1_AnAddressWrittenWithANameIsRefused(string email) => Assert.Null(People.NormalizeEmail(email));
