@@ -41,7 +41,7 @@ public sealed class EmailSender(
     /// <summary>A form's one attempt, at most 10 seconds unless <paramref name="limit"/> says otherwise, with no retry
     /// (EP-Paid-Plans/CR-14). True once the email service has the message. Takes no request token: leaving the page
     /// doesn't cancel the send.</summary>
-    public async Task<bool> TrySendAsync(string recipient, EmailContent email, string replyTo, TimeSpan? limit = null)
+    public async Task<bool> TrySendAsync(string recipient, EmailContent email, string? replyTo, TimeSpan? limit = null)
     {
         if (string.IsNullOrWhiteSpace(host))
         {

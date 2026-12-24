@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Net.Mail;
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.RateLimiting;
@@ -123,7 +125,10 @@ public sealed class ShareYourBuildController(
         lines.Add(story); // last: it may hold any number of lines
 
         var email = new EmailContent($"Build photos: {plan.Name}", string.Join('\n', lines), null, files);
-        if (!await sender.TrySendAsync(configuration["Support:To"]!, email, plan.Email, TimeSpan.FromSeconds(30)))
+        // SmtpClient can't send some addresses My plans accepts as Reply-To, and the visitor can't change theirs here.
+        // Send without it: the email's text has the address.
+        var replyTo = Ascii.IsValid(plan.Email) && MailAddress.TryCreate(plan.Email, out _) ? plan.Email : null;
+        if (!await sender.TrySendAsync(configuration["Support:To"]!, email, replyTo, TimeSpan.FromSeconds(30)))
             return Problem(statusCode: StatusCodes.Status503ServiceUnavailable, detail: SupportController.NotSent);
         // ST-18 replaces these words once a code goes out; until then, promise none.
         return Accepted(new SupportSubmissionDto("Your build is on its way to us."));

@@ -126,6 +126,50 @@ public sealed class ShareYourBuildTests(PostgresFixture postgres)
     }
 
     [DockerFact]
+    public async Task ST16_AC4_AOneLetterEmailNameIsHiddenEntirely()
+    {
+        using var app = await CreateAppAsync();
+        using var client = await DeviceAsync(app, "r@example.test", saved: Free);
+
+        var plan = Assert.Single((await client.GetJson(Endpoint)).Items("plans"));
+
+        Assert.Equal("•••@example.test", plan.Str("email"));
+    }
+
+    [DockerFact]
+    public async Task ST16_Req8_AnEmailThatCantBeReplyToIsSentWithoutItAndNamedInTheText()
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        using var app = await CreateAppAsync(smtp);
+        using var client = await DeviceAsync(app, "josé@example.test", saved: Free);
+
+        var receiving = smtp.ReceiveAsync();
+        using var response = await client.PostAsync(Endpoint, ShareForm.Valid(Free).Content());
+        await Http.Read(response, HttpStatusCode.Accepted);
+        var mail = await receiving;
+
+        Assert.DoesNotContain("Reply-To:", mail);
+        Assert.Contains("Email: josé@example.test\n", TestSmtpServer.ReadPart(mail, "plain"));
+    }
+
+    [DockerFact]
+    public async Task ST16_Req4_ALineBreakCountsAsOneCharacterAndALongBuildLinkIsLeftOut()
+    {
+        using var smtp = new TestSmtpServer(Inbox);
+        using var app = await CreateAppAsync(smtp);
+        using var client = await DeviceAsync(app, Builder, saved: Free);
+        var form = ShareForm.Valid(Free);
+        form.Fields["story"] = new string('x', 2499) + "\r\n" + new string('y', 2500);
+        form.Fields["buildLink"] = "https://cutonce.example/tote-wall?q=".PadRight(501, 'z');
+
+        var receiving = smtp.ReceiveAsync();
+        using var response = await client.PostAsync(Endpoint, form.Content());
+        await Http.Read(response, HttpStatusCode.Accepted);
+
+        Assert.DoesNotContain("Build link:", TestSmtpServer.ReadPart(await receiving, "plain"));
+    }
+
+    [DockerFact]
     public async Task ST16_AC9_ARefusingEmailServerIs503AndTheLogsHoldNothingTheVisitorSent()
     {
         using var smtp = new TestSmtpServer(Inbox);
