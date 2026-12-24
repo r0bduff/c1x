@@ -74,6 +74,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plans/{id}/pdf/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PdfEmailRequest"];
+                    "text/json": components["schemas"]["PdfEmailRequest"];
+                    "application/*+json": components["schemas"]["PdfEmailRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PdfEmailDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/builds/{id}": {
         parameters: {
             query?: never;
@@ -1630,6 +1702,23 @@ export interface components {
         PartRole: "cut" | "reference" | "hardware" | "context";
         /** @enum {string} */
         PartShape: "box" | "cylinder" | "tool";
+        PdfEmailDto: {
+            buildId?: null | string;
+            deviceKey?: null | string;
+        };
+        PdfEmailRequest: {
+            email?: null | string;
+            /** Format: int32 */
+            version?: null | number;
+            inputs?: null | {
+                [key: string]: string;
+            };
+            groups?: null | {
+                [key: string]: {
+                    [key: string]: string;
+                }[];
+            };
+        };
         PivotDto: {
             id: string;
             axis: components["schemas"]["Axis"];

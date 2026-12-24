@@ -124,7 +124,7 @@ public static class PlanPdf
     });
 
     /// <summary>The page address that reopens this build: the plan page leaves defaults out of its query.</summary>
-    private static string PageAddress(string planId, IReadOnlyDictionary<string, string> inputs, InputSchema schema)
+    public static string PageAddress(string planId, IReadOnlyDictionary<string, string> inputs, InputSchema schema)
     {
         var query = string.Join('&', Changed(inputs, schema)
             .Select(input => $"{Uri.EscapeDataString(input.Key)}={Uri.EscapeDataString(input.Value)}"));
