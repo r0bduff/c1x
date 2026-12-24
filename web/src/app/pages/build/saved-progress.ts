@@ -40,6 +40,10 @@ export function isAtSize(build: SavedBuild, size: BuildSize, address: string): b
   return query === size.query || query === address;
 }
 
+/** A saved build's version when it isn't the plan's newest: only then do its link and size line name it (CR-13). */
+export const olderVersion = (build: { version: number }, newest: number | undefined): number | undefined =>
+  build.version === newest ? undefined : build.version;
+
 /** What is done on a build: the server's copy, or this device's when it has a newer change the server hasn't taken yet. */
 export function progressOf(build: SavedBuild): Progress {
   const start = `${planKeys(build.planId)}${build.version}?`;
@@ -256,6 +260,12 @@ export function injectSavedProgress(source: ReturnType<typeof injectBuildSource>
         const { have, done } = progressOf(other);
         if (have.length || done?.length) {
           openSavePage();
+          return EMPTY;
+        }
+        // A change of size goes to the newest version (CR-13), whose own page makes it: the size is then saved as its links write it.
+        const spelled = source.spelledOut();
+        if (spelled) {
+          void router.navigate([], { relativeTo: route, queryParams: spelled, replaceUrl: true });
           return EMPTY;
         }
         // Nothing done yet: the build takes this size without a question (DF-010 Req 3).

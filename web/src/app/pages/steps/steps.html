@@ -3,7 +3,7 @@
 } @else if (result(); as r) {
   <main #player class="page-wide player" (window:keydown)="onKey($event)">
     <header class="bar">
-      <a class="close" [routerLink]="['/', planId(), 'build']" [queryParams]="query()">
+      <a class="close" [routerLink]="['/', planId(), 'build']" [queryParams]="stayQuery()">
         <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
         Build guide
       </a>
@@ -141,7 +141,7 @@
         <span aria-hidden="true">←</span>Back
       </button>
       @if (finished()) {
-        <a class="btn btn-orange" [routerLink]="['/', planId(), 'build']" [queryParams]="query()">Back to the build guide</a>
+        <a class="btn btn-orange" [routerLink]="['/', planId(), 'build']" [queryParams]="stayQuery()">Back to the build guide</a>
       } @else {
         <button type="button" class="btn btn-orange" [attr.aria-disabled]="gated()" [attr.aria-describedby]="gated() ? 'gate-reason' : null" (click)="next()">
           {{ at() === steps().length - 1 ? 'Finish' : 'Next' }}<span aria-hidden="true">→</span>
@@ -156,6 +156,6 @@
   <main class="page-wide player failed">
     <h1 class="title">Step player: {{ name() }}</h1>
     <p class="text">This size can't be built yet. The build guide lists what to fix.</p>
-    <a class="btn btn-orange" [routerLink]="['/', planId(), 'build']" [queryParams]="query()">Back to the build guide</a>
+    <a class="btn btn-orange" [routerLink]="['/', planId(), 'build']" [queryParams]="stayQuery()">Back to the build guide</a>
   </main>
 }
