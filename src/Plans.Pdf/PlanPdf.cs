@@ -341,8 +341,9 @@ public static class PlanPdf
                 {
                     Box(layers, x, i * step, width, tall);
                     Label(layers, x + width / 2, i * step + tall / 2, letter, Math.Min(9, tall * 0.8f));
+                    if (i > 0)
+                        Kerf(layers, x, i * step - (step - tall), width, step - tall);
                 }
-                Kerf(layers, x, tall, width, step - tall);
                 Label(layers, x + width / 2, below, length, 8);
             }
             else
