@@ -1,4 +1,5 @@
 using System.Buffers.Text;
+using System.Linq.Expressions;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         await using var db = await contexts.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var purchases = await db.Purchases.FromSql(
-            $"SELECT * FROM purchases WHERE id = {purchase.Id} AND person_id = {person.Id} AND refunded_at IS NULL FOR SHARE").ToListAsync();
+            $"SELECT * FROM purchases WHERE id = {purchase.Id} AND person_id = {person.Id} AND refunded_at IS NULL AND payment_failed_at IS NULL FOR SHARE").ToListAsync();
         if (purchases.Count == 0)
             throw new InvalidOperationException("The purchase is unavailable for an unlock link.");
 
@@ -95,7 +96,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
 
         return await db.Links.AnyAsync(link => link.TokenHash == hash && link.PersonId == personId
             && link.RevokedAt == null && (link.PurchaseId == null
-                || db.Purchases.Any(p => p.Id == link.PurchaseId && p.RefundedAt == null)));
+                || db.Purchases.Any(p => p.Id == link.PurchaseId && p.RefundedAt == null && p.PaymentFailedAt == null)));
     }
 
     public async Task<(Person? Person, IReadOnlyList<RecoveryLink> Links)> RecoverAsync(string normalizedEmail, Uri siteUrl)
@@ -106,9 +107,9 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
             return (null, []);
 
         await using var transaction = await db.Database.BeginTransactionAsync();
-        // The lock orders issuance against full refunds, which update the purchase before revoking links.
+        // The lock orders issuance against full refunds and failed payments, which update the purchase before revoking links.
         var purchases = await db.Purchases.FromSql(
-            $"SELECT * FROM purchases WHERE person_id = {person.Id} AND refunded_at IS NULL ORDER BY created_at DESC, id DESC FOR SHARE")
+            $"SELECT * FROM purchases WHERE person_id = {person.Id} AND refunded_at IS NULL AND payment_failed_at IS NULL ORDER BY created_at DESC, id DESC FOR SHARE")
             .ToListAsync();
         var builds = await db.Builds.Where(b => b.PersonId == person.Id)
             .OrderByDescending(b => b.UpdatedAt).ThenByDescending(b => b.Id).Take(10).ToListAsync();
@@ -125,21 +126,28 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
     }
 
     /// <summary>ST-02 calls this for a confirmed full refund. Repeats keep the original timestamps.</summary>
-    public async Task RefundPurchaseAsync(long purchaseId)
+    public Task RefundPurchaseAsync(long purchaseId) => CloseAsync(purchaseId, p => p.RefundedAt);
+
+    /// <summary>Closes a purchase whose slow payment failed (CR-15). False when it was already closed.</summary>
+    public Task<bool> FailPurchaseAsync(long purchaseId) => CloseAsync(purchaseId, p => p.PaymentFailedAt);
+
+    private async Task<bool> CloseAsync(long purchaseId, Expression<Func<Purchase, DateTimeOffset?>> closedAt)
     {
         await using var db = await contexts.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var now = clock.GetUtcNow();
-        await db.Purchases.Where(p => p.Id == purchaseId && p.RefundedAt == null)
-            .ExecuteUpdateAsync(p => p.SetProperty(row => row.RefundedAt, now));
+        var closed = await db.Purchases
+            .Where(p => p.Id == purchaseId && p.RefundedAt == null && p.PaymentFailedAt == null)
+            .ExecuteUpdateAsync(p => p.SetProperty(closedAt, now));
         await db.Links.Where(l => l.PurchaseId == purchaseId && l.RevokedAt == null)
             .ExecuteUpdateAsync(l => l.SetProperty(row => row.RevokedAt, now));
         await transaction.CommitAsync();
+        return closed > 0;
     }
 
     private static async Task<bool> IsUsableAsync(PlansDbContext db, Link link) =>
         link.RevokedAt is null && (link.PurchaseId is null ||
-            await db.Purchases.AnyAsync(p => p.Id == link.PurchaseId && p.RefundedAt == null));
+            await db.Purchases.AnyAsync(p => p.Id == link.PurchaseId && p.RefundedAt == null && p.PaymentFailedAt == null));
 
     internal static Uri Add(PlansDbContext db, long personId, Uri siteUrl, long? purchaseId = null, string? buildId = null)
     {

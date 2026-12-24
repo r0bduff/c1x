@@ -49,6 +49,9 @@ public sealed class Purchase
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? RefundedAt { get; set; }
+
+    /// <summary>When a slow payment, opened before it cleared, failed (PA-D28). Closes the purchase as a refund does.</summary>
+    public DateTimeOffset? PaymentFailedAt { get; set; }
 }
 
 /// <summary>One purchase a device may open without being joined to its buyer: what claim gives (PA-D25).</summary>
