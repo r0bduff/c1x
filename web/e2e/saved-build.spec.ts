@@ -128,6 +128,12 @@ test.describe('when the server refuses', () => {
     await page.getByRole('button', { name: /Pick up at step/ }).click();
     await expect(shown).toHaveText(words);
     await fits('player-elsewhere');
+
+    // Its emailed link was opened in another tab: the next save works, so the message goes.
+    await page.route(write, (route) => route.fulfill({ status: 204 }));
+    await page.route(save, (route) => route.fulfill({ json: { buildId, revision: 0 } }));
+    await page.getByRole('button', { name: /^Next/ }).click();
+    await expect(shown).toHaveCount(0);
   });
 });
 

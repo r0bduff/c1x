@@ -156,6 +156,7 @@ export class SavedProgress {
         const saved = id ? of(id) : this.api.saveBuild(size).pipe(map(({ buildId, revision }) => {
           identityRevision++;
           keep({ ...local(), buildId, revision });
+          elsewhere.set('');
           return buildId;
         }));
         saved.pipe(switchMap((id) => {
