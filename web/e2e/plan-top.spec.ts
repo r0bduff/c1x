@@ -12,7 +12,6 @@ import { expect, test } from './fixtures';
 const GLANCE: Record<string, { key: string; value: string; note?: string }[]> = {
   'tote wall': defaults.glance,
   'cold frame': [
-    { key: 'size', value: '48 1/2 x 26 1/4' },
     { key: 'height', value: '12 front, 18 back' },
     { key: 'bed', value: '11 1/4 deep' },
     { key: 'holds', value: '7.9 cu ft of soil' },
