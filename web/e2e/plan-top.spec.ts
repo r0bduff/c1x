@@ -1,5 +1,5 @@
 // EP-Plan-Page/CR-10: the top half of the plan page in a real browser at phone (375 x 812, touch) and desktop
-// (1280 x 800). The fixtures answer as UAT (health.json), so the draft cells and the Build step show here.
+// (1280 x 800). The fixtures answer as UAT (health.json), so the Build step shows here.
 // Screenshots: test-results/shots/<size>-plan-top.png.
 import type { Page } from '@playwright/test';
 import cabinet from '../src/testing/fixtures/file-cabinet-workbench-default.json';
@@ -27,13 +27,13 @@ const GLANCE: Record<string, { key: string; value: string; note?: string }[]> = 
 };
 
 /** Opens the page with a plan's facts and returns every piece of text that leaves its own cell. */
-async function spilled(page: Page, plan: string, environment: string) {
+async function spilled(page: Page, plan: string, environment: string, glance = GLANCE[plan]) {
   await page.route('**/api/v1/health', (route) => route.fulfill({ json: { ...health, environment } }));
   await page.route('**/api/v1/plans/tote-wall/configure', (route) =>
-    route.fulfill({ json: { ...defaults, glance: GLANCE[plan] } }),
+    route.fulfill({ json: { ...defaults, glance } }),
   );
   await page.goto('/tote-wall');
-  await expect(page.locator('.glance .cell dt', { hasText: GLANCE[plan].at(-1)!.key }).first()).toBeVisible();
+  await expect(page.locator('.glance .cell dt', { hasText: glance.at(-1)!.key }).first()).toBeVisible();
   // Production has no UAT banner.
   await expect(page.locator('app-env-banner > *').first()).toBeVisible({ visible: environment === 'UAT' });
   return page.locator('.glance .cell').evaluateAll((cells) =>
@@ -90,7 +90,9 @@ const box = async (page: Page, selector: string) => (await page.locator(selector
 test('CR16_AC1 Req 1: facts that do not fit one row wrap, and every row fills the strip', async ({ page, isMobile }, info) => {
   test.skip(isMobile, 'desktop only');
   await page.setViewportSize({ width: 900, height: 800 });
-  expect(await spilled(page, 'cold frame', 'UAT')).toEqual([]);
+  // No plan's own facts wrap at this width, so two more are added.
+  const more = [{ key: 'people', value: '2 to lift it' }, { key: 'cost', value: '$180 to $240' }];
+  expect(await spilled(page, 'cold frame', 'UAT', [...GLANCE['cold frame'], ...more])).toEqual([]);
   const strip = await box(page, '.glance dl');
   const cells = await page.locator('.glance .cell').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
   const rows = [...new Set(cells.map((c) => Math.round(c.y)))];
