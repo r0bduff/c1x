@@ -3,21 +3,14 @@ import type { ConfigureResponse, PlanDetail, PlanSummary } from '../../api/model
 import { formatMoney } from '../../core/format-money';
 import { areaName } from '../../plans/areas';
 import { defaultText } from '../../settings/plan-settings';
-import { ASSEMBLY_SAMPLE, LETTERS_SAMPLE, type LetterRow } from '../../drafts/samples/assembly';
-import { GLANCE_SAMPLE } from '../../drafts/samples/glance';
 
-type GlanceCellFact = NonNullable<ConfigureResponse['glance']>[number];
-
-export interface GlanceCell extends GlanceCellFact {
-  /** From a sample file, so it carries the "Sample" tag (SS-D18). */
-  sample?: boolean;
-}
+export type GlanceCell = NonNullable<ConfigureResponse['glance']>[number];
 
 /**
  * The glance strip in the board's order: Size, Holds, Time, Skill, then what the server sends as `glance` (a fact with a
- * key already here replaces it), then, outside production, the sample cells for the keys still missing.
+ * key already here replaces it).
  */
-export function glanceCells(detail: PlanDetail | null, result: ConfigureResponse | null, drafts: boolean): GlanceCell[] {
+export function glanceCells(detail: PlanDetail | null, result: ConfigureResponse | null): GlanceCell[] {
   const cells: GlanceCell[] = [];
   const e = result?.extent;
   if (e) cells.push({ key: 'size', value: `${e.widthText} × ${e.heightText} × ${e.depthText}` });
@@ -32,8 +25,13 @@ export function glanceCells(detail: PlanDetail | null, result: ConfigureResponse
     if (at >= 0) cells[at] = fact;
     else cells.push(fact);
   }
-  if (drafts) cells.push(...GLANCE_SAMPLE.filter((s) => !cells.some((c) => c.key === s.key)).map((s) => ({ ...s, sample: true })));
   return cells;
+}
+
+interface LetterRow {
+  letter: string;
+  name: string;
+  count: number;
 }
 
 /** One lettered part for "How it goes together": its name (what the parts of that letter share), how many, and the plan's sentence. */
@@ -62,16 +60,9 @@ export function letterRows(result: ConfigureResponse | null): LetterRow[] {
     .sort((a, b) => a.letter.length - b.letter.length || a.letter.localeCompare(b.letter));
 }
 
-/**
- * The rows to draw and whether they are a sample. Live letters win. The plan's sentences are the response's `assembly`;
- * without it, outside production, the sample sentences (flagged by `noteSample`).
- */
-export function assembly(result: ConfigureResponse | null, drafts: boolean) {
-  const live = letterRows(result);
-  const notes = result?.assembly ?? (drafts ? ASSEMBLY_SAMPLE : []);
-  const base = live.length ? live : drafts ? LETTERS_SAMPLE : [];
-  const rows: AssemblyRow[] = base.map((r) => ({ ...r, text: notes.find((n) => n.letters.includes(r.letter))?.text }));
-  return { rows, sample: !live.length && rows.length > 0, noteSample: !result?.assembly && drafts };
+/** The rows to draw: the lettered parts, each with the plan's sentence from the response's `assembly`. */
+export function assembly(result: ConfigureResponse | null): AssemblyRow[] {
+  return letterRows(result).map((r) => ({ ...r, text: result?.assembly?.find((n) => n.letters.includes(r.letter))?.text }));
 }
 
 /** The address's query for the design an answer built: defaults left out, unknown keys dropped (ST-04). The plan and build pages share it. */

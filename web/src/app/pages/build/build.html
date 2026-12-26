@@ -91,9 +91,6 @@
                 @if (cell.note) {
                   <dd class="note">{{ cell.note }}</dd>
                 }
-                @if (cell.sample) {
-                  <dd class="sample"><span class="chip chip-shop" role="note" aria-label="Sample data">Sample</span></dd>
-                }
               </div>
             }
           </dl>
@@ -130,23 +127,21 @@
           </div>
         }
 
-        <app-draft-section [live]="tools()" [sample]="toolsSample">
-          <ng-template let-tools>
-            <div class="tools">
-              <h3 class="type-label">Tools</h3>
-              <ul>
-                @for (t of tools; track t.name) {
-                  <li>
-                    {{ t.name }}
-                    @if (t.cheaper) {
-                      <span class="cheaper">Cheaper: {{ t.cheaper }}</span>
-                    }
-                  </li>
-                }
-              </ul>
-            </div>
-          </ng-template>
-        </app-draft-section>
+        @if (tools(); as tools) {
+          <div class="tools">
+            <h3 class="type-label">Tools</h3>
+            <ul>
+              @for (t of tools; track t.name) {
+                <li>
+                  {{ t.name }}
+                  @if (t.cheaper) {
+                    <span class="cheaper">Cheaper: {{ t.cheaper }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
       </section>
 
       @if (cut().length) {
@@ -193,110 +188,108 @@
         <p class="wall-notice">{{ detail()?.wallHungNotice }}</p>
       }
 
-      <app-draft-section [live]="guide()" [sample]="stepsSample()">
-        <ng-template let-g>
-          <section id="steps" class="guide" aria-labelledby="steps-h">
-            <div class="guide-head">
-              <h2 id="steps-h" class="display display-md">Build steps</h2>
-              <p class="cut-lead">{{ g.steps.length }} steps in {{ g.phases.length }} phases. Each one shows what to add, what it uses and what to check before you move on.</p>
-              <div class="noprint guide-nav">
-                <ol class="chips" aria-label="Build phases">
-                  @for (p of g.phases; track p.id) {
-                    <li>
-                      <a class="phase-chip" [routerLink]="[]" queryParamsHandling="preserve" [fragment]="p.id">
-                        <span class="phase-chip-name">{{ p.label }}</span>
-                        <span class="phase-chip-count">{{ phaseDone(p.id) }}/{{ p.count }} done</span>
-                      </a>
-                    </li>
+      @if (guide(); as g) {
+        <section id="steps" class="guide" aria-labelledby="steps-h">
+          <div class="guide-head">
+            <h2 id="steps-h" class="display display-md">Build steps</h2>
+            <p class="cut-lead">{{ g.steps.length }} steps in {{ g.phases.length }} phases. Each one shows what to add, what it uses and what to check before you move on.</p>
+            <div class="noprint guide-nav">
+              <ol class="chips" aria-label="Build phases">
+                @for (p of g.phases; track p.id) {
+                  <li>
+                    <a class="phase-chip" [routerLink]="[]" queryParamsHandling="preserve" [fragment]="p.id">
+                      <span class="phase-chip-name">{{ p.label }}</span>
+                      <span class="phase-chip-count">{{ phaseDone(p.id) }}/{{ p.count }} done</span>
+                    </a>
+                  </li>
+                }
+              </ol>
+              <div class="player">
+                <a class="btn btn-orange" [routerLink]="['/', planId(), 'build', 'steps']" [queryParams]="stayQuery()">Walk through it in 3D<span aria-hidden="true">→</span></a>
+                <span class="player-note">Or follow the written steps below. The step player shows one step per screen, for a phone on a stand, and keeps your place.</span>
+              </div>
+            </div>
+            <p class="legend noprint">
+              <span><i class="swatch new" aria-hidden="true"></i>new this step</span>
+              <span><i class="swatch built" aria-hidden="true"></i>built so far</span>
+            </p>
+          </div>
+
+          @for (s of g.steps; track s.id) {
+            @if (s.first) {
+              <div class="phase" [id]="s.phaseId">
+                <span class="phase-name">Phase {{ s.phaseNumber }}: {{ s.phaseLabel }}</span>
+                <span class="phase-count">{{ s.of }} {{ s.of === 1 ? 'step' : 'steps' }}</span>
+              </div>
+            }
+            <section [id]="s.id" class="step-card" [attr.aria-labelledby]="s.id + '-h'">
+              <div class="step-head">
+                <h3 [id]="s.id + '-h'">Step {{ s.number }}: {{ s.title }}</h3>
+                @if (s.anchor) {
+                  <span class="anchor-badge">Into the studs</span>
+                } @else {
+                  <label class="noprint tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />Done</label>
+                }
+                <span class="pill mono">Step {{ s.place }} of {{ s.of }} in this phase</span>
+                @if (s.first) {
+                  <span class="pill">First in {{ s.phaseLabel }}</span>
+                }
+                @if (s.people >= 2) {
+                  <span class="pill people">
+                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3" /><circle cx="17" cy="8" r="2.5" /><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 1.5 4 5" /></svg>
+                    {{ s.people }} people
+                  </span>
+                }
+              </div>
+              <div class="step-body">
+                @if (s.still.length) {
+                  <figure class="still">
+                    <div class="still-frame">
+                      <app-parts-viewer
+                        [parts]="s.still"
+                        [direction]="s.view ?? r.defaultView"
+                        [extent]="r.extent"
+                        mode="still"
+                        [eager]="true"
+                        [label]="'Step ' + s.number + ' in 3D: ' + s.title + '. Built so far in wood, new parts in orange.'"
+                      />
+                    </div>
+                    <figcaption>Step {{ s.number }}, new parts in orange</figcaption>
+                  </figure>
+                }
+                <div class="step-text">
+                  <p class="caption-text">{{ s.caption }}</p>
+                  @if (s.uses.length) {
+                    <p class="uses">
+                      USES ·
+                      @for (u of s.uses; track $index) {
+                        @if (!$first) { · }<span class="use">@if (u.letter) {<b>{{ u.letter }}</b> · }{{ u.name }} ×{{ u.count }}</span>
+                      }
+                    </p>
                   }
-                </ol>
-                <div class="player">
-                  <a class="btn btn-orange" [routerLink]="['/', planId(), 'build', 'steps']" [queryParams]="stayQuery()">Walk through it in 3D<span aria-hidden="true">→</span></a>
-                  <span class="player-note">Or follow the written steps below. The step player shows one step per screen, for a phone on a stand, and keeps your place.</span>
+                  @if (s.check) {
+                    <p class="note check">
+                      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7 12.5l3.2 3.2L17 9" /></svg>
+                      <span><strong>Check:</strong> {{ s.check }}</span>
+                    </p>
+                  }
+                  @if (s.anchor) {
+                    <!-- The step's one tick (ST-10): printed as an empty box. -->
+                    <label class="tick anchor-tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />I checked it's in the studs</label>
+                  }
+                  @if (s.caution) {
+                    <p class="note caution">
+                      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 21h20L12 3z" /><path d="M12 10v5M12 17.5v.5" /></svg>
+                      <span><strong>Caution:</strong> {{ s.caution }}</span>
+                    </p>
+                  }
+                  <p class="noprint"><a class="report" [href]="report(s)">Report a problem with this step</a></p>
                 </div>
               </div>
-              <p class="legend noprint">
-                <span><i class="swatch new" aria-hidden="true"></i>new this step</span>
-                <span><i class="swatch built" aria-hidden="true"></i>built so far</span>
-              </p>
-            </div>
-
-            @for (s of g.steps; track s.id) {
-              @if (s.first) {
-                <div class="phase" [id]="s.phaseId">
-                  <span class="phase-name">Phase {{ s.phaseNumber }}: {{ s.phaseLabel }}</span>
-                  <span class="phase-count">{{ s.of }} {{ s.of === 1 ? 'step' : 'steps' }}</span>
-                </div>
-              }
-              <section [id]="s.id" class="step-card" [attr.aria-labelledby]="s.id + '-h'">
-                <div class="step-head">
-                  <h3 [id]="s.id + '-h'">Step {{ s.number }}: {{ s.title }}</h3>
-                  @if (s.anchor) {
-                    <span class="anchor-badge">Into the studs</span>
-                  } @else {
-                    <label class="noprint tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />Done</label>
-                  }
-                  <span class="pill mono">Step {{ s.place }} of {{ s.of }} in this phase</span>
-                  @if (s.first) {
-                    <span class="pill">First in {{ s.phaseLabel }}</span>
-                  }
-                  @if (s.people >= 2) {
-                    <span class="pill people">
-                      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3" /><circle cx="17" cy="8" r="2.5" /><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 1.5-5 3-5s4 1.5 4 5" /></svg>
-                      {{ s.people }} people
-                    </span>
-                  }
-                </div>
-                <div class="step-body">
-                  @if (s.still.length) {
-                    <figure class="still">
-                      <div class="still-frame">
-                        <app-parts-viewer
-                          [parts]="s.still"
-                          [direction]="s.view ?? r.defaultView"
-                          [extent]="r.extent"
-                          mode="still"
-                          [eager]="true"
-                          [label]="'Step ' + s.number + ' in 3D: ' + s.title + '. Built so far in wood, new parts in orange.'"
-                        />
-                      </div>
-                      <figcaption>Step {{ s.number }}, new parts in orange</figcaption>
-                    </figure>
-                  }
-                  <div class="step-text">
-                    <p class="caption-text">{{ s.caption }}</p>
-                    @if (s.uses.length) {
-                      <p class="uses">
-                        USES ·
-                        @for (u of s.uses; track $index) {
-                          @if (!$first) { · }<span class="use">@if (u.letter) {<b>{{ u.letter }}</b> · }{{ u.name }} ×{{ u.count }}</span>
-                        }
-                      </p>
-                    }
-                    @if (s.check) {
-                      <p class="note check">
-                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7 12.5l3.2 3.2L17 9" /></svg>
-                        <span><strong>Check:</strong> {{ s.check }}</span>
-                      </p>
-                    }
-                    @if (s.anchor) {
-                      <!-- The step's one tick (ST-10): printed as an empty box. -->
-                      <label class="tick anchor-tick"><input type="checkbox" [checked]="done().has(s.number)" (change)="tick(s.number)" />I checked it's in the studs</label>
-                    }
-                    @if (s.caution) {
-                      <p class="note caution">
-                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 21h20L12 3z" /><path d="M12 10v5M12 17.5v.5" /></svg>
-                        <span><strong>Caution:</strong> {{ s.caution }}</span>
-                      </p>
-                    }
-                    <p class="noprint"><a class="report" [href]="report(s)">Report a problem with this step</a></p>
-                  </div>
-                </div>
-              </section>
-            }
-          </section>
-        </ng-template>
-      </app-draft-section>
+            </section>
+          }
+        </section>
+      }
 
       <section id="finish" class="finish noprint" aria-labelledby="finish-h">
         <h2 id="finish-h" class="display display-md">Finish line</h2>
@@ -305,12 +298,6 @@
             <app-parts-viewer [parts]="r.parts" [extent]="r.extent" [direction]="r.defaultView" mode="still" [eager]="true" label="Your finished build in 3D." />
           </div>
         </figure>
-        <app-draft-section [live]="null" [sample]="finishSample">
-          <ng-template let-f>
-            <p class="caption">{{ f.caption }}</p>
-            <p class="finish-lead">{{ f.lead }}</p>
-          </ng-template>
-        </app-draft-section>
         @if (offer()) {
           <app-share-offer [level]="3" [plan]="planId()" [build]="address()" />
         }

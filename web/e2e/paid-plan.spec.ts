@@ -213,7 +213,6 @@ test('ST03_AC5 the buy panel shows current and full prices and the plan facts', 
   await expect(page.locator('.includes li')).toContainText('build steps');
   const resend = page.locator('.buy').getByRole('link', { name: 'Get my plans back' });
   await expect(resend).toHaveAttribute('href', '/resend');
-  await expect(page.locator('.buy [aria-label="Sample data"], .caution [aria-label="Sample data"], .includes [aria-label="Sample data"]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
   for (const target of [buyButton(page), resend]) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   const buy = (await page.locator('.buy').boundingBox())!;
@@ -228,7 +227,7 @@ test('ST03_AC5 the buy panel shows current and full prices and the plan facts', 
   await page.screenshot({ path: info.outputPath('buy-preview.png'), fullPage: true });
 });
 
-test('ST03_AC6 production shows the live paid plan without the draft route or toggle', async ({ page }, info) => {
+test('ST03_AC6 production shows the live paid plan without the toggle', async ({ page }) => {
   await servePaidPlan(page);
   await page.route('**/api/v1/health', (route) => route.fulfill({
     json: { status: 'ok', environment: 'Production', version: '0.6.0', commit: 'abc1234', builtAt: '2026-12-15T00:00:00Z' },
@@ -236,8 +235,4 @@ test('ST03_AC6 production shows the live paid plan without the draft route or to
   await page.goto(planPath);
   await expect(buyButton(page)).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Sample owned' })).toHaveCount(0);
-  await page.goto('/drafts/paid-plan');
-  await expect(page.locator('h1')).toHaveText('Measured twice. Still not here.');
-  await expect(page.locator('.buy')).toHaveCount(0);
-  await page.screenshot({ path: info.outputPath('removed-draft.png') });
 });

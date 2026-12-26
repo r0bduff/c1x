@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, combineLatest, distinctUntilChanged, forkJoin, map, of, startWith, switchMap } from 'rxjs';
-import type { ConfigureResponse, PlanDetail } from '../../api/models';
+import type { ConfigureResponse } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';

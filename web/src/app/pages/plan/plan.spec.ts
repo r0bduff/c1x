@@ -636,7 +636,7 @@ describe('PlanPage', () => {
     const cellsOf = () => texts('.glance .cell dt');
     const cell = (key: string) => [...el.querySelectorAll('.glance .cell')].find((c) => clean(c.querySelector('dt')!).toLowerCase() === key);
 
-    it('CR10_AC1 UAT: the top row, kicker, lead, At a glance, Dimensions and How it goes together show in the board order, samples tagged', async () => {
+    it('CR10_AC1 UAT: the top row, kicker, lead, At a glance, Dimensions and How it goes together show in the board order', async () => {
       env.drafts = true;
       await open('/tote-wall');
       answer('tote-wall', detail, build);
@@ -650,10 +650,7 @@ describe('PlanPage', () => {
       order.slice(1).forEach((next, i) => {
         expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
       });
-      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people', 'cost']);
-      expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(1); // Cost is still a sample
-      expect(cell('time')!.querySelector('[role="note"]')).toBeNull();
-      expect(el.querySelector('.assembly .letters [role="note"]')).toBeNull();
+      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people']);
       expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']);
     });
 
@@ -1140,7 +1137,6 @@ describe('PlanPage', () => {
 
   describe('CR-13 tools, ready to build, finishing, questions, more plans, share and the PDF box', () => {
     const headings = () => [...el.querySelectorAll('main h2')].map(clean);
-    const tag = (section: string) => el.querySelector(`${section} [role="note"]`);
     const other = (id: string, name: string, priceCents: number | null): PlanSummary =>
       ({ ...plans[0], id, name, summary: `About ${name}.`, access: priceCents === null ? 'free' : 'paid', priceCents, priceNowCents: priceCents }) as PlanSummary;
     const withoutContent = { ...detail, tools: undefined, finishing: undefined, questions: undefined };
@@ -1154,17 +1150,11 @@ describe('PlanPage', () => {
       questions: [{ question: 'Why?', answer: 'Because.' }],
     };
 
-    it('CR13_AC1 UAT: with no tools, finishing or questions the sections show their samples tagged; production draws none of them', async () => {
+    it('CR13_AC1 the sections show in the board order', async () => {
       env.drafts = true;
       await open('/tote-wall');
-      answer('tote-wall', withoutContent);
+      answer('tote-wall', withContent);
       expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Tools', 'Ready to build', 'Finishing', 'Questions', 'Share this build']));
-      for (const s of ['[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
-        expect(el.querySelector(s)?.parentElement?.querySelector('.sample-tag'), s).not.toBeNull();
-      }
-      // None on Ready to build, More plans or Share this build.
-      expect(tag('[aria-labelledby="go-h"]')).toBeNull();
-      expect(tag('[aria-labelledby="share-title-inline"]')).toBeNull();
       // Board order: the shopping list, the PDF box, Tools, Ready to build, Finishing, Questions, Share this build.
       const order = ['app-shopping-list', '.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="go-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]', '#share-build'];
       order.slice(1).forEach((s, i) => {
@@ -1172,17 +1162,14 @@ describe('PlanPage', () => {
       });
     });
 
-    it('CR13_AC1 production: Tools, Finishing and Questions are not drawn; the PDF box and Share this build are', async () => {
+    it('CR13_AC1 with none sent, Tools, Finishing and Questions are not drawn; the PDF box and Share this build are', async () => {
       await open('/tote-wall');
       answer('tote-wall', withoutContent);
       for (const h of ['Tools', 'Finishing', 'Questions']) expect(headings(), h).not.toContain(h);
       expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Share this build']));
-      expect(el.querySelector('.sample-tag')).toBeNull();
     });
 
-    /** CR13_AC2 in either environment: the plan's own tools, finishing and questions, with no Sample tag on them. */
-    async function showsPlanContent(drafts: boolean) {
-      env.drafts = drafts;
+    it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one', async () => {
       await open('/tote-wall');
       answer('tote-wall', withContent);
       const rows = [...el.querySelectorAll('[aria-labelledby="tools-h"] li')];
@@ -1192,10 +1179,7 @@ describe('PlanPage', () => {
       expect(parts(rows[1])).toEqual(['Pencil', 'Helpful', 'Marks the boards.']); // no "Cheaper:" without one
       expect(clean(el.querySelector('[aria-labelledby="fin-h"] p')!)).toBe('Sand it. Edges first.');
       expect(clean(el.querySelector('.faq button span')!)).toBe('Why?');
-      expect(el.querySelectorAll('app-plan-tail .sample-tag')).toHaveLength(0);
-    }
-    it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (production)', () => showsPlanContent(false));
-    it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (UAT)', () => showsPlanContent(true));
+    });
 
     it('CR13_AC4 More plans shows the other live plans with their names, words and prices, up to three, in the list order', async () => {
       const list = [plans[0], other('a', 'Plan A', 1000), { ...other('soon', 'Not yet', 500), status: 'coming' } as PlanSummary, other('b', 'Plan B', null), other('c', 'Plan C', 1500), other('d', 'Plan D', 2000)];

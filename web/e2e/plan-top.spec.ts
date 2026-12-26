@@ -34,7 +34,7 @@ async function spilled(page: Page, plan: string, environment: string) {
   );
   await page.goto('/tote-wall');
   await expect(page.locator('.glance .cell dt', { hasText: GLANCE[plan].at(-1)!.key }).first()).toBeVisible();
-  // Production has no sample cells and no UAT banner.
+  // Production has no UAT banner.
   await expect(page.locator('app-env-banner > *').first()).toBeVisible({ visible: environment === 'UAT' });
   return page.locator('.glance .cell').evaluateAll((cells) =>
     cells.flatMap((cell) => {
@@ -102,7 +102,7 @@ test('CR16_AC1 Req 1: facts that do not fit one row wrap, and every row fills th
   await page.locator('.glance').screenshot({ path: `test-results/shots/${info.project.name}-glance-wrapped-900.png` });
 });
 
-test('CR10_AC1 the sections show in the board order, with nothing sideways, 44 px targets and the sample cells tagged', async ({
+test('CR10_AC1 the sections show in the board order, with nothing sideways and 44 px targets', async ({
   page,
   isMobile,
 }, info) => {
@@ -118,8 +118,7 @@ test('CR10_AC1 the sections show in the board order, with nothing sideways, 44 p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 
   await expect(page.locator('.kicker')).toHaveText('Free plan · Garage and home');
-  await expect(page.locator('.glance .cell dt')).toHaveText(['size', 'holds', 'time', 'skill', 'people', 'cost']);
-  await expect(page.locator('.glance [role="note"]')).toHaveCount(1); // the Cost sample
+  await expect(page.locator('.glance .cell dt')).toHaveText(['size', 'holds', 'time', 'skill', 'people']);
   await expect(page.getByRole('heading', { name: 'Dimensions' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'How it goes together' })).toBeVisible();
   expect(await page.locator('body').innerText()).not.toMatch(/coming soon/i);

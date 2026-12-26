@@ -130,7 +130,7 @@ it('CR18_AC8 parts with a null or omitted step stay in place and are absent from
     expect(h.position).toEqual(positions[i]);
     expect(surface(h).material).toBe(paints[i]);
   });
-  const cards = stepCards({ ...response, parts }, steps).steps;
+  const cards = stepCards({ ...response, parts, steps }).steps;
   expect(cards[0].uses.map((use) => use.name)).toEqual(['Leaf-a']);
   expect(cards[0].still.slice(0, 2)).toEqual(fixed);
   expect(cards[1].still.find((p) => p.id === 'roof')?.appearance).toBe('clear');

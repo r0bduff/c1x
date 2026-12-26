@@ -195,11 +195,10 @@ function layoutAt(layout: Part[]): { parts: Part[]; extent: Extent } {
 
 /**
  * The step cards, grouped in phases in the order they first appear (ST-02 req 1, 2). A step with no `caption` isn't drawn
- * (AC8), so a response that carries them for some steps shows those and never fails. `steps` is the response's, or the
- * UAT sample when it has none.
+ * (AC8), so a response that carries them for some steps shows those and never fails.
  */
-export function stepCards(result: ConfigureResponse | null, steps: AssemblyStep[] = result?.steps ?? []): StepGuide {
-  const shown = steps.filter((s) => !!s.caption);
+export function stepCards(result: ConfigureResponse | null): StepGuide {
+  const shown = (result?.steps ?? []).filter((s) => !!s.caption);
   const label = (s: AssemblyStep) => s.phase || 'Steps';
   const names = [...new Set(shown.map(label))];
   const phases = names.map((name, i) => ({ id: `phase-${i + 1}`, label: name, count: shown.filter((s) => label(s) === name).length }));

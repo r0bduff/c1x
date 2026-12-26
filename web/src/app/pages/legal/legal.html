@@ -60,24 +60,18 @@
   </section>
   }
 
-  <app-draft-section [sample]="true">
-    <ng-template>
-      <section class="text-page-section" id="store-links" aria-labelledby="store-links-h">
-        <h2 id="store-links-h">Store links</h2>
-        <p>C1X is paid a commission by Home Depot and Lowe’s when you buy through store links on this site. It doesn’t change your price or what we recommend.</p>
-        <p>Shopping lists show C1X’s own price estimates, as a rough guide. Prices change by store and by day, so you can type your own over any of them, and the total is only an estimate. The tote line links to Costco, which pays C1X nothing.</p>
-      </section>
-    </ng-template>
-  </app-draft-section>
+  @if (health.showDrafts()) {
+    <section class="text-page-section" id="store-links" aria-labelledby="store-links-h">
+      <h2 id="store-links-h">Store links</h2>
+      <p>C1X is paid a commission by Home Depot and Lowe’s when you buy through store links on this site. It doesn’t change your price or what we recommend.</p>
+      <p>Shopping lists show C1X’s own price estimates, as a rough guide. Prices change by store and by day, so you can type your own over any of them, and the total is only an estimate. The tote line links to Costco, which pays C1X nothing.</p>
+    </section>
 
-  <app-draft-section [sample]="true">
-    <ng-template>
-      <section class="text-page-section" id="email" aria-labelledby="email-h">
-        <h2 id="email-h">Email</h2>
-        <p>C1X emails you when you ask: saving a build emails you its link, and asking for a PDF emails it to you and keeps your email. It also keeps an email list, only for people who opt in at the end of a build. Every list email has an unsubscribe link, and one click takes you off. To ask about an email, write to <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
-      </section>
-    </ng-template>
-  </app-draft-section>
+    <section class="text-page-section" id="email" aria-labelledby="email-h">
+      <h2 id="email-h">Email</h2>
+      <p>C1X emails you when you ask: saving a build emails you its link, and asking for a PDF emails it to you and keeps your email. It also keeps an email list, only for people who opt in at the end of a build. Every list email has an unsubscribe link, and one click takes you off. To ask about an email, write to <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
+    </section>
+  }
 
   <section class="text-page-section" id="privacy" aria-labelledby="privacy-h">
     <h2 id="privacy-h">Privacy</h2>

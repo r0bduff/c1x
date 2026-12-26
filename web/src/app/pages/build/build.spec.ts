@@ -355,7 +355,7 @@ describe('BuildPage', () => {
     const url = new URL(href);
     return { subject: url.searchParams.get('subject')!, body: url.searchParams.get('body')! };
   };
-  /** Opens the page as UAT (drafts shown). */
+  /** Opens the page as UAT, where a half-built plan opens too. */
   async function openUat(result: ConfigureResponse) {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -503,16 +503,14 @@ describe('BuildPage', () => {
     expect(cards().map((c) => c.id)).toEqual(['step-1', 'step-2']);
   });
 
-  it('ST02 on UAT a response without step captions shows the sample steps and finish words under Sample tags', async () => {
+  it('ST02 on UAT a response without step captions opens the page with no made-up steps', async () => {
     await openUat(withoutCaptions());
-    expect(cards().length).toBeGreaterThan(0);
-    expect(el.querySelector('.draft:has(#steps) [role="note"]')).not.toBeNull();
-    expect(el.querySelector('#finish .draft [role="note"]')).not.toBeNull();
+    expect(el.querySelector('#finish')).not.toBeNull();
+    expect(el.querySelector('#steps')).toBeNull();
   });
 
-  it('ST02 production draws no finish caption or lead (drafts until CR-27) but keeps the still', async () => {
+  it('ST02 the finish line shows the still', async () => {
     await open('/tote-wall/build');
-    expect(el.querySelector('.finish-lead')).toBeNull();
     expect(el.querySelector('.finish-still')).not.toBeNull();
   });
 

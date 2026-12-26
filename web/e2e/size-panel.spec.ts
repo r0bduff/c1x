@@ -3,7 +3,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import detail from '../src/testing/fixtures/tote-wall-plan.json';
-import health from '../src/testing/fixtures/health.json';
 import first from '../src/testing/fixtures/tote-wall-default.json';
 import overHeight from '../src/testing/fixtures/tote-wall-over-height.json';
 
@@ -41,18 +40,9 @@ test('CR11_AC2 CR11_AC9 common sizes: two to a row on a phone, 44 px tall, and C
   expect([address.get('rows'), address.get('gap')]).toEqual(['4', '2']);
 });
 
-test('CR11_AC1 UAT with no commonSizes draws the sample with its tag; production draws no row', async ({ page }, info) => {
+test('CR11_AC1 no commonSizes draws no row', async ({ page }) => {
   const empty = { ...detail, commonSizes: [] };
   await page.route('**/api/v1/plans/tote-wall', (route) => route.fulfill({ json: empty }));
-
-  await page.route('**/api/v1/health', (route) => route.fulfill({ json: { ...health, environment: 'UAT' } }));
-  await open(page);
-  await expect(panel(page).locator('.size')).toHaveCount(4);
-  await expect(panel(page).getByRole('note', { name: 'Sample data' })).toHaveText('Sample');
-  await shot(page, '-sample', info);
-
-  await page.unroute('**/api/v1/health');
-  await page.route('**/api/v1/health', (route) => route.fulfill({ json: { ...health, environment: 'Production' } }));
   await open(page);
   await expect(panel(page).locator('.size')).toHaveCount(0);
   await expect(panel(page).getByText('Start from a common size')).toHaveCount(0);

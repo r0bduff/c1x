@@ -5,14 +5,6 @@
   padding-block: var(--space-16) var(--space-64);
 }
 
-/* Phone: the back link, the steps under it, then Share link; from 900 px they share one row. */
-.top {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-12);
-}
-
 .back {
   display: inline-flex;
   align-items: center;
@@ -21,72 +13,6 @@
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
-}
-
-.steps {
-  display: flex;
-  justify-content: center;
-}
-
-.steps ol {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 0 18px 0 10px;
-  border-radius: var(--radius-pill);
-  background: var(--paper-tint);
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 15px;
-  text-decoration: none;
-}
-
-.step.current {
-  background: var(--blade);
-  color: var(--paper);
-}
-
-.step .num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-pill);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 12px;
-}
-
-.step.current .num {
-  background: var(--orange);
-  color: var(--on-orange);
-}
-
-.bar {
-  width: 28px;
-  height: 2px;
-  background: var(--border-strong);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8) var(--space-12);
 }
 
 /* Phone: "Start building" is a full-width pill under the title block; desktop has it in the top row. */
@@ -172,10 +98,6 @@
   font-size: 13px;
   line-height: 18px;
   color: var(--graphite);
-}
-
-.cell .sample {
-  align-self: flex-start;
 }
 
 h1 {
@@ -540,10 +462,6 @@ h1 {
     linear-gradient(var(--grid-fine) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
   background-size: 24px 24px;
-}
-
-.sample-tag {
-  align-self: flex-end;
 }
 
 .letters {

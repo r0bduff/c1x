@@ -2,7 +2,6 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSign
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { formatMoney } from '../../core/format-money';
-import { STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import type { ViewerPreset } from '../../viewer/viewer-types';
 import { NotFound } from '../not-found/not-found';
@@ -43,11 +42,8 @@ export class StepsPage {
   protected readonly stayQuery = this.source.stayQuery;
   protected readonly stamp = this.source.stamp;
 
-  /** The captioned steps in phases; outside production a response without captions shows the sample, as the build page does. */
-  protected readonly guide = computed(() => {
-    const live = stepCards(this.result());
-    return live.steps.length || !this.source.health.showDrafts() ? live : stepCards(this.result(), STEPS_SAMPLE);
-  });
+  /** The captioned steps in phases. */
+  protected readonly guide = computed(() => stepCards(this.result()));
   protected readonly steps = computed(() => this.guide().steps);
   private readonly done = computed(() => new Set(this.progress.build()?.local().done));
   private readonly opened = computed(() => [this.steps(), this.progress.build()?.serverUpdate()]);
