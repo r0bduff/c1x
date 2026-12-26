@@ -21,15 +21,7 @@ public sealed record ConfigureRequest
     [JsonConverter(typeof(InputValuesConverter))]
     public IReadOnlyDictionary<string, string>? Inputs { get; init; }
 
-    /// <summary>Repeating-group items by group key, e.g. <c>{ "drawers": [ { "height": "4" } ] }</c>.</summary>
-    [JsonConverter(typeof(GroupValuesConverter))]
-    public IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups { get; init; }
-
-    public RawInputs ToRawInputs() => new()
-    {
-        Values = Inputs ?? RawInputs.Empty.Values,
-        Groups = Groups ?? RawInputs.Empty.Groups,
-    };
+    public RawInputs ToRawInputs() => Inputs is null ? RawInputs.Empty : new() { Values = Inputs };
 }
 
 /// <summary>
@@ -84,49 +76,6 @@ internal sealed class InputValuesConverter : JsonConverter<IReadOnlyDictionary<s
         writer.WriteStartObject();
         foreach (var (key, text) in value)
             writer.WriteString(key, text);
-        writer.WriteEndObject();
-    }
-}
-
-/// <summary>Reads <c>{ group: [ { key: value } ] }</c>, each item read like the top-level inputs.</summary>
-internal sealed class GroupValuesConverter : JsonConverter<IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>>
-{
-    private static readonly InputValuesConverter Item = new();
-
-    public override IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> Read(
-        ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        if (reader.TokenType != JsonTokenType.StartObject)
-            throw new JsonException("Groups must be a JSON object of group key → list of items.");
-
-        var groups = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>(StringComparer.Ordinal);
-        while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
-        {
-            var key = reader.GetString()!;
-            reader.Read();
-            if (reader.TokenType != JsonTokenType.StartArray)
-                throw new JsonException($"Group \"{key}\" must be a list of items.");
-
-            var items = new List<IReadOnlyDictionary<string, string>>();
-            while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
-                items.Add(Item.Read(ref reader, typeof(IReadOnlyDictionary<string, string>), options));
-            groups[key] = items;
-        }
-        return groups;
-    }
-
-    public override void Write(Utf8JsonWriter writer, IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> value,
-        JsonSerializerOptions options)
-    {
-        writer.WriteStartObject();
-        foreach (var (key, items) in value)
-        {
-            writer.WritePropertyName(key);
-            writer.WriteStartArray();
-            foreach (var item in items)
-                Item.Write(writer, item, options);
-            writer.WriteEndArray();
-        }
         writer.WriteEndObject();
     }
 }

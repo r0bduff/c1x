@@ -3,7 +3,6 @@ using Plans.Core.Inputs;
 using Plans.Core.Plans.PowerWall;
 using Plans.Core.Shopping;
 using Plans.Core.Tests;
-using Plans.Data.Reference;
 
 namespace Plans.Data.Tests;
 

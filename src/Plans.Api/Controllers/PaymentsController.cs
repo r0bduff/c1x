@@ -113,7 +113,7 @@ public sealed partial class PaymentsController(
             return await IsAwaitingStripe(sessionId) ? Accepted() : NoPurchase();
 
         // No person means they asked to be deleted (PA-D21).
-        if (purchase.RefundedAt is not null || purchase.PaymentFailedAt is not null || purchase.PersonId is null
+        if (!purchase.IsOpen || purchase.PersonId is null
             || clock.GetUtcNow() - purchase.CreatedAt >= ClaimWindow)
             return NoPurchase();
 

@@ -9,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Plans.Api.Tests.Infrastructure;
-using Plans.Core.Tests;
 using Plans.Core.Tests.ToteWall;
 using Plans.Core.Units;
 using Plans.Data.Accounts;
@@ -84,7 +83,7 @@ public sealed class PdfEmailTests(PostgresFixture postgres)
 
         Assert.Equal(first.Str("buildId"), resized.Str("buildId"));
         Assert.Contains("Your saved build: ", text);
-        Assert.Contains("Open this PDF's size: https://www.cutonce.build/tote-wall?bays=3", text);
+        Assert.Contains("Open this PDF's size: https://cutonce.example/tote-wall?bays=3", text);
         Assert.Contains("tote-wall?bays=3", PdfText(message));
         await using var db = Database(app);
         Assert.Equal("", (await db.Builds.SingleAsync()).Query);

@@ -19,7 +19,7 @@ public sealed class NormalizedInputs
     private readonly InputSchema _schema;
 
     // Visible inputs only. Values: decimal? (number; null = optional and unset), string
-    // (choice or catalog id), bool, or IReadOnlyList<NormalizedInputs> (group items).
+    // (choice or catalog id) or bool.
     private readonly IReadOnlyDictionary<string, object?> _values;
 
     internal NormalizedInputs(InputSchema schema, IReadOnlyDictionary<string, object?> values)
@@ -51,19 +51,15 @@ public sealed class NormalizedInputs
     /// <summary>A catalog ref's id, or <see cref="CatalogRefInput.Custom"/>.</summary>
     public string GetCatalogRef(string key) => (string)Get(key, InputType.CatalogRef)!;
 
-    /// <summary>A repeating group's items, each read with the same getters using the item field keys.</summary>
-    public IReadOnlyList<NormalizedInputs> GetGroup(string key) => (IReadOnlyList<NormalizedInputs>)Get(key, InputType.RepeatingGroup)!;
-
     /// <summary>
     /// A deterministic text form of these inputs (ST-04 Req 6), used later for URLs and build
     /// hashes: keys sorted ordinally; numbers in invariant culture without trailing zeros;
-    /// <c>true</c>/<c>false</c>; group fields as <c>key[i].field</c> (i 0-based); hidden inputs
-    /// and unset optional numbers left out. Equivalent raw inputs give identical forms.
+    /// <c>true</c>/<c>false</c>; hidden inputs and unset optional numbers left out. Equivalent raw inputs give identical forms.
     /// </summary>
     public IReadOnlyDictionary<string, string> ToCanonical()
     {
         var canonical = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        AddCanonical(canonical, keyPrefix: "", inchText: false);
+        AddCanonical(canonical, inchText: false);
         return new ReadOnlyDictionary<string, string>(canonical);
     }
 
@@ -75,11 +71,11 @@ public sealed class NormalizedInputs
     public IReadOnlyDictionary<string, string> ToInchText()
     {
         var text = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        AddCanonical(text, keyPrefix: "", inchText: true);
+        AddCanonical(text, inchText: true);
         return new ReadOnlyDictionary<string, string>(text);
     }
 
-    private void AddCanonical(SortedDictionary<string, string> canonical, string keyPrefix, bool inchText)
+    private void AddCanonical(SortedDictionary<string, string> canonical, bool inchText)
     {
         foreach (var (key, value) in _values)
         {
@@ -87,17 +83,13 @@ public sealed class NormalizedInputs
             {
                 case null:
                     break;   // optional number not set
-                case IReadOnlyList<NormalizedInputs> items:
-                    for (var i = 0; i < items.Count; i++)
-                        items[i].AddCanonical(canonical, $"{keyPrefix}{key}[{i}].", inchText);
-                    break;
                 case decimal inches when inchText && Definition(key) is NumberInput { Unit: NumberUnit.Inches }:
-                    canonical.Add(keyPrefix + key, InchFormatter.Format(inches)[..^1]);   // [..^1]: drop the " (the box has its own "in")
+                    canonical.Add(key, InchFormatter.Format(inches)[..^1]);   // [..^1]: drop the " (the box has its own "in")
                     break;
                 case object when inchText:
                     break;   // not an inch number
                 default:
-                    canonical.Add(keyPrefix + key, InputValues.Format(value));
+                    canonical.Add(key, InputValues.Format(value));
                     break;
             }
         }

@@ -97,7 +97,7 @@ public sealed record AssemblyStep
 /// Like every result record that holds a list (<see cref="Part"/>, <see cref="AssemblyStep"/>,
 /// <see cref="TableSummaryValue"/>, <see cref="ValidationMessage"/>), the compiler-generated
 /// <c>Equals</c> compares those lists by reference, so two separately generated results are never
-/// <c>==</c>. Compare their contents (as <see cref="PlanResultChecker"/> does for cuts).
+/// <c>==</c>. Compare their contents (as the tests' <c>PlanResultChecker</c> does for cuts).
 /// </remarks>
 public sealed record PlanResult
 {
@@ -173,10 +173,9 @@ public sealed record PlanResult
     /// How many of a part number the build has (CR-B): each distinct <see cref="Part.Group"/> counts
     /// once ("6 drills", not 18 boxes) and each ungrouped part counts once. 0 if no part has the number.
     /// </summary>
-    public int QuantityOf(string partNumber)
-    {
-        var numbered = Parts.Where(p => p.PartNumber == partNumber).ToList();
-        return numbered.Count(p => p.Group is null)
-            + numbered.Where(p => p.Group is not null).Select(p => p.Group).Distinct(StringComparer.Ordinal).Count();
-    }
+    public int QuantityOf(string partNumber) => QuantityOf(Parts.Where(p => p.PartNumber == partNumber));
+
+    /// <summary>How many things these parts are, counted the same way.</summary>
+    internal static int QuantityOf(IEnumerable<Part> parts) =>
+        parts.DistinctBy(p => (p.Group, p.Group is null ? p.Id : null)).Count();
 }

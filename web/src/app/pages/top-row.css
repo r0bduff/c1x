@@ -1,0 +1,73 @@
+/* The top row the plan page and the build page share: stacked on a phone, one row from 900 px. */
+.top {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-12);
+}
+
+.steps {
+  display: flex;
+  justify-content: center;
+}
+
+.steps ol {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 18px 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.step.current {
+  background: var(--blade);
+  color: var(--paper);
+}
+
+.step .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.step.current .num {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+.bar {
+  width: 28px;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}

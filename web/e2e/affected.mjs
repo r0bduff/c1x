@@ -31,12 +31,12 @@ export const AREAS = [
   [/^src\/app\/share\//, 'share share-removed'],
   [/^src\/app\/plans\//, 'plans home-plans plan-price'],
   [/^src\/app\/share-offer\//, 'share-offer'],
-  [/^src\/app\/drafts\//, 'drafts plan-top plan-tail build-steps paid-plan'],
   [/^src\/app\/core\/spam-check\.ts$/, 'support share-build'],
   [/^src\/app\/(core|api)\//, ANY_PAGE],
 
   [/^src\/app\/pages\/home\//, 'home home-explainer home-plans shared-look'],
   [/^src\/app\/pages\/plan\//, 'plan plan-top plan-tail pdf-box plan-price paid-plan address settings share size-panel'],
+  [/^src\/app\/pages\/top-row\.css$/, 'plan plan-top build saved-build'],
   [/^src\/app\/pages\/plans\//, 'plans plans-recovery saved-versions'],
   [/^src\/app\/pages\/build\//, 'build build-extra build-steps progress saved-build saved-versions wall-hung no-tip-jar'],
   [/^src\/app\/pages\/steps\//, 'steps progress exploded-view saved-versions wall-hung no-tip-jar'],
@@ -48,7 +48,6 @@ export const AREAS = [
   [/^src\/app\/pages\/support\//, 'support'],
   [/^src\/app\/pages\/not-found\//, 'not-found'],
   [/^src\/app\/pages\/drawing-test\//, 'drawing'],
-  [/^src\/app\/pages\/draft-test\//, 'drafts'],
 
   [/^src\/app\/layout\/|^src\/app\/app\.|^src\/(index\.html|main\.ts|styles)|^public\//, SITE],
 

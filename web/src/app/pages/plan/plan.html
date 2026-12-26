@@ -55,9 +55,6 @@
               @if (cell.note) {
                 <dd class="note">{{ cell.note }}</dd>
               }
-              @if (cell.sample) {
-                <dd class="sample"><span class="chip chip-shop" role="note" aria-label="Sample data">Sample</span></dd>
-              }
             </div>
           }
         </dl>
@@ -178,7 +175,7 @@
                 </dl>
               }
             </section>
-            @if (assembly().rows.length || health.showDrafts()) {
+            @if (assembly().length) {
               <section class="assembly card" aria-labelledby="asm-h">
                 <h2 id="asm-h" class="display">How it goes together</h2>
                 @if (r.extent && r.parts.length) {
@@ -196,21 +193,14 @@
                     }
                   </div>
                 }
-                @if (assembly().sample) {
-                  <span class="chip chip-shop sample-tag" role="note" aria-label="Sample data">Sample</span>
-                }
                 <ul class="letters">
-                  @for (row of assembly().rows; track row.letter) {
+                  @for (row of assembly(); track row.letter) {
                     <li>
                       <span class="letter type-dimension">{{ row.letter }}</span>
                       <span class="what">
                         {{ row.name }} × {{ row.count }}
                         @if (row.text) {
-                          <span class="sentence">{{ row.text }}
-                            @if (assembly().noteSample) {
-                              <span class="chip chip-shop" role="note" aria-label="Sample data">Sample</span>
-                            }
-                          </span>
+                          <span class="sentence">{{ row.text }}</span>
                         }
                       </span>
                     </li>

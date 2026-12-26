@@ -52,6 +52,16 @@ public sealed class Purchase
 
     /// <summary>When a slow payment, opened before it cleared, failed (PA-D28). Closes the purchase as a refund does.</summary>
     public DateTimeOffset? PaymentFailedAt { get; set; }
+
+    /// <summary>Whether it still opens its plan (PA-D18, PA-D28). In a query use <see cref="OpenPurchases"/>.</summary>
+    public bool IsOpen => RefundedAt is null && PaymentFailedAt is null;
+}
+
+public static class OpenPurchases
+{
+    /// <summary><see cref="Purchase.IsOpen"/> as a query. The raw SQL in <see cref="Links"/> spells the same rule out: change them together.</summary>
+    public static IQueryable<Purchase> Open(this IQueryable<Purchase> purchases) =>
+        purchases.Where(p => p.RefundedAt == null && p.PaymentFailedAt == null);
 }
 
 /// <summary>One purchase a device may open without being joined to its buyer: what claim gives (PA-D25).</summary>

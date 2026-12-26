@@ -33,7 +33,7 @@ async function open(page: Page, path = '/tote-wall') {
 }
 const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!;
 
-test('CR13_AC7 the sections stack in the board order with nothing sideways and 44 px targets; Sample tags only on the drafts', async ({
+test('CR13_AC7 the sections stack in the board order with nothing sideways and 44 px targets', async ({
   page,
   isMobile,
 }, info) => {
@@ -59,11 +59,6 @@ test('CR13_AC7 the sections stack in the board order with nothing sideways and 4
     expect(b.x + b.width, s).toBeLessThanOrEqual(width);
   }
 
-  // The PDF box is live (ST-13) and the plan supplies the written sections.
-  await expect(page.locator('app-plan-tail .sample-tag')).toHaveCount(0);
-  for (const s of ['[aria-labelledby="go-h"]', '[aria-labelledby="more-h"]', '#share-build']) {
-    await expect(page.locator(`${s} [role="note"]`), s).toHaveCount(0);
-  }
   await expect(page.locator('[aria-labelledby="more-h"] li')).toHaveCount(2);
   await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('New project');
   await expect(page.locator('[aria-labelledby="more-h"] li').first()).toContainText('$7.50');
@@ -138,7 +133,7 @@ test('CR13_Req7 the top row Share link opens the dialog on a phone and scrolls t
   }
 });
 
-test('CR13_AC1 in production supplied plan content is visible, with no Sample tag', async ({
+test('CR13_AC1 in production supplied plan content is visible', async ({
   page,
 }) => {
   await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', environment: 'Production', version: '0.5.0' } }));
@@ -149,5 +144,4 @@ test('CR13_AC1 in production supplied plan content is visible, with no Sample ta
   for (const s of ['[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
     await expect(page.locator(s), s).toBeVisible();
   }
-  await expect(page.locator('.sample-tag')).toHaveCount(0);
 });

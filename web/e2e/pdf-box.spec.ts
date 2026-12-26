@@ -42,10 +42,9 @@ async function open(page: Page, path = '/tote-wall') {
   await expect(box(page)).toBeVisible();
 }
 
-test('ST13_AC1 production and the tote wall: the box shows with no Sample tag, and 44 px targets', async ({ page, isMobile }, info) => {
+test('ST13_AC1 production and the tote wall: the box shows, with 44 px targets', async ({ page, isMobile }, info) => {
   await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', environment: 'Production', version: '0.7.0' } }));
   await open(page);
-  await expect(page.locator('app-plan-tail .sample-tag')).toHaveCount(0);
   for (const target of await box(page).locator('button, input').all()) {
     expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
@@ -118,7 +117,7 @@ test('ST13_AC4 Email it sends once and the line names the email; a bad address s
 });
 
 for (const [status, line, emailed] of [
-  [429, 'Too many tries. Try again in an hour.', 'Too many tries. Try again in an hour.'],
+  [429, 'Too many tries. Try again in a minute.', 'Too many tries. Try again in an hour.'],
   [500, 'The PDF couldn’t be made just now. Try Email it to me instead.', 'That didn’t send. Try again.'],
 ] as const) {
   test.describe(`a ${status}`, () => {

@@ -1,7 +1,5 @@
 using System.Text.Json;
-using Plans.Core.Plans.ToteWall;
 using Plans.Core.Results;
-using Plans.Core.Tests.Engine;
 
 namespace Plans.Core.Tests.ToteWall;
 

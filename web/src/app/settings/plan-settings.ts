@@ -1,7 +1,5 @@
 import { Component, Injector, afterNextRender, computed, inject, input, model, signal } from '@angular/core';
 import type { Check, InputGroup, InputNotice, PlanDetail, PlanInput, ReferenceSnapshot, ValidationMessage } from '../api/models';
-import { DraftSection } from '../drafts/draft-section';
-import { commonSizesSample } from '../drafts/samples/common-sizes';
 import { Length } from '../length/length';
 
 type NumberInput = Extract<PlanInput, { type: 'number' }>;
@@ -17,8 +15,6 @@ const MARKS = { warn: { icon: '!', say: 'Warning: ' }, fail: { icon: '×', say: 
 
 /** The engine's reserved catalogue value for "the person enters the sizes" (EP-Plan-Engine ST-04). */
 const CUSTOM = 'custom';
-/** The input types this panel draws. A repeating group has no control yet: no plan declares one. */
-const DRAWN = new Set<PlanInput['type']>(['number', 'choice', 'bool', 'catalog-ref']);
 
 /**
  * The plan's settings (EP-Plan-Page/ST-02): one control per input the plan declares, in its groups and order, with
@@ -28,7 +24,7 @@ const DRAWN = new Set<PlanInput['type']>(['number', 'choice', 'bool', 'catalog-r
  */
 @Component({
   selector: 'app-plan-settings',
-  imports: [DraftSection, Length],
+  imports: [Length],
   templateUrl: './plan-settings.html',
   styleUrl: './plan-settings.css',
 })
@@ -48,7 +44,6 @@ export class PlanSettings {
   readonly checks = input<Check[]>([]);
   /** Show the purchase note for a paid preview (CR-15 req 2). */
   readonly preview = input(false);
-  protected readonly sample = commonSizesSample;
 
   private readonly injector = inject(Injector);
   /** Groups the person opened or closed; the rest follow `changed` (ST-02 req 4). */
@@ -63,13 +58,10 @@ export class PlanSettings {
     return this.plan()
       .groups.map((group) => ({
         group,
-        inputs: inputs.filter((i) => i.group === group.name && DRAWN.has(i.type) && this.shown(i, values)),
+        inputs: inputs.filter((i) => i.group === group.name && this.shown(i, values)),
       }))
       .filter((g) => g.inputs.length);
   });
-
-  /** The plan's common sizes; null while it has none, so the draft section shows its sample (UAT only). */
-  protected readonly commonSizes = computed(() => (this.plan().commonSizes.length ? this.plan().commonSizes : null));
 
   /** Every check that isn't passed, in the order sent, with its mark. */
   protected readonly warnings = computed(() =>
@@ -209,5 +201,5 @@ export class PlanSettings {
 
 /** The plan's default for an input as text; none for an input with no default. */
 export function defaultText(i: PlanInput): string | undefined {
-  return i.type === 'repeating-group' || i.default === null ? undefined : String(i.default);
+  return i.default === null ? undefined : String(i.default);
 }

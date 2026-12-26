@@ -18,7 +18,7 @@ namespace Plans.Api.Controllers;
 [Route("api/v1/plans")]
 public class PlansController(
     IPlanCatalog catalog, IReferenceDataProvider referenceData, PlanEngine engine, IOptions<StoresOptions> stores,
-    Devices devices) : ControllerBase
+    Devices devices, IConfiguration configuration) : ControllerBase
 {
     /// <summary>Every served plan (latest version), ordered by position: released ones only, unless UAT shows the rest (CR-20).</summary>
     [HttpGet]
@@ -33,7 +33,7 @@ public class PlansController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<PlanDetailDto>> Get(string id, [FromQuery] int? version = null)
     {
-        if ((version is { } asked ? catalog.Get(id, asked) : catalog.Get(id)) is not { } plan)
+        if (catalog.Get(id, version) is not { } plan)
             return PlanNotFound(id, version);
 
         var dto = PlanDetailDto.From(plan, referenceData, engine);
@@ -56,7 +56,7 @@ public class PlansController(
     public async Task<ActionResult<ConfigureResponseDto>> Configure(string id, ConfigureRequest request)
     {
         // The paid check, after the released one: the database is only asked about a served paid plan.
-        var plan = request.Version is { } version ? catalog.Get(id, version) : catalog.Get(id);
+        var plan = catalog.Get(id, request.Version);
         var owned = plan?.Identity.Access == PlanAccess.Paid && await devices.OwnsAsync(Request.DeviceKey(), id);
         var result = engine.Configure(id, request.Version, request.ToRawInputs(), owned);
         return result.Outcome == ConfigureOutcome.NotFound
@@ -71,7 +71,7 @@ public class PlansController(
     /// </summary>
     [HttpPost("{id}/pdf")]
     [TakesDeviceKey]
-    [EnableRateLimiting(ConfigureRateLimit.Policy)]
+    [EnableRateLimiting(ConfigureRateLimit.PdfPolicy)]
     [Consumes("application/json")]
     [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "application/pdf")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -80,7 +80,7 @@ public class PlansController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public async Task<IActionResult> Pdf(string id, ConfigureRequest request)
     {
-        var plan = request.Version is { } version ? catalog.Get(id, version) : catalog.Get(id);
+        var plan = catalog.Get(id, request.Version);
         if (plan is null)
             return PlanNotFound(id, request.Version);
 
@@ -89,8 +89,7 @@ public class PlansController(
         string? orderNumber = null;
         if (plan.Identity.Access == PlanAccess.Paid)
         {
-            // Newest first, refunded and failed ones left out: the same rows OwnsAsync asks about.
-            orderNumber = (await devices.PurchasesForAsync(device)).FirstOrDefault(p => p.PlanId == planId)?.OrderNumber;
+            orderNumber = (await devices.PurchaseOfAsync(device, planId))?.OrderNumber;
             if (orderNumber is null)
                 return PlanNotFound(id, request.Version);
         }
@@ -104,13 +103,9 @@ public class PlansController(
         // Owned only when a purchase was found: any other path to here gets the locked preview, which makes no PDF.
         var result = engine.Configure(planId, request.Version, request.ToRawInputs(), owned: orderNumber is not null);
         if (result.Outcome != ConfigureOutcome.Ok)
-        {
-            foreach (var error in result.Validation.Where(v => v.Severity == Core.Results.ValidationSeverity.Error))
-                ModelState.AddModelError(error.Code, error.Message);
-            return ValidationProblem(ModelState);
-        }
+            return this.Refused(result);
 
-        var pdf = PlanPdf.Build(result, plan.Schema, orderNumber, DateOnly.FromDateTime(DateTime.UtcNow));
+        var pdf = PlanPdf.Build(result, plan.Schema, orderNumber, DateOnly.FromDateTime(DateTime.UtcNow), configuration.SiteUrl());
         // Set here: File(bytes, type, name) writes the name without the quotes the contract has.
         Response.Headers.ContentDisposition = $"attachment; filename=\"cutonce-{planId}.pdf\"";
         return File(pdf, "application/pdf");

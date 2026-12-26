@@ -104,7 +104,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
 
         return await db.Links.AnyAsync(link => link.TokenHash == hash && link.PersonId == personId
             && link.RevokedAt == null && (link.PurchaseId == null
-                || db.Purchases.Any(p => p.Id == link.PurchaseId && p.RefundedAt == null && p.PaymentFailedAt == null)));
+                || db.Purchases.Open().Any(p => p.Id == link.PurchaseId)));
     }
 
     public async Task<(Person? Person, IReadOnlyList<RecoveryLink> Links)> RecoverAsync(string normalizedEmail, Uri siteUrl)
@@ -144,8 +144,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         await using var db = await contexts.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var now = clock.GetUtcNow();
-        var closed = await db.Purchases
-            .Where(p => p.Id == purchaseId && p.RefundedAt == null && p.PaymentFailedAt == null)
+        var closed = await db.Purchases.Open().Where(p => p.Id == purchaseId)
             .ExecuteUpdateAsync(p => p.SetProperty(closedAt, now));
         await db.Links.Where(l => l.PurchaseId == purchaseId && l.RevokedAt == null)
             .ExecuteUpdateAsync(l => l.SetProperty(row => row.RevokedAt, now));
@@ -155,7 +154,7 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
 
     private static async Task<bool> IsUsableAsync(PlansDbContext db, Link link) =>
         link.RevokedAt is null && (link.PurchaseId is null ||
-            await db.Purchases.AnyAsync(p => p.Id == link.PurchaseId && p.RefundedAt == null && p.PaymentFailedAt == null));
+            await db.Purchases.Open().AnyAsync(p => p.Id == link.PurchaseId));
 
     internal static Uri Add(PlansDbContext db, long personId, Uri siteUrl, long? purchaseId = null, string? buildId = null)
     {

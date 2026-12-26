@@ -7,6 +7,7 @@ using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Reference;
 using Plans.Core.Results;
+using Plans.Core.Tests;
 using Plans.Core.Tests.ColdFrame;
 using Plans.Core.Tests.FileCabinetWorkbench;
 using Plans.Core.Tests.ToteWall;
@@ -23,6 +24,23 @@ namespace Plans.Api.Tests;
 public sealed class PdfTests
 {
     private static readonly DateOnly Day = new(2026, 12, 23);
+
+    [Fact]
+    public void ThePdfNamesALetterAsThePageDoes()
+    {
+        Assert.All(GoldenCases.Load("EP-Builds-and-Guide").GetProperty("partNames").EnumerateArray(), c =>
+            Assert.Equal(c.GetProperty("expected").GetString(),
+                PlanPdf.CommonName([.. c.GetProperty("names").EnumerateArray().Select(n => n.GetString()!)])));
+    }
+
+    [Fact]
+    public void ST08_TheCoverLinksToTheSiteThatMadeIt()
+    {
+        var (build, schema) = ToteWall();
+
+        Assert.Equal("https://uat.example/tote-wall", PlanPdf.PageAddress("tote-wall", build.Inputs, schema, new Uri("https://uat.example")));
+        Assert.Equal("https://www.cutonce.build/tote-wall", PlanPdf.PageAddress("tote-wall", build.Inputs, schema));
+    }
 
     [Fact]
     public void ST08_AC1_ThePdfTextHoldsEveryCutListLineAndEveryStepTitle()

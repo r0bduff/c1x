@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, combineLatest, distinctUntilChanged, forkJoin, map, of, startWith, switchMap } from 'rxjs';
-import type { ConfigureResponse, PlanDetail } from '../../api/models';
+import type { ConfigureResponse } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
@@ -19,7 +19,7 @@ export function injectBuildSource() {
   const route = inject(ActivatedRoute);
   const health = inject(HealthService);
 
-  /** The environment is known: until then the page behaves as production and shows nothing (SS-D18). */
+  /** The environment is known: until then the page behaves as production and shows nothing (SS-D26). */
   const environment = toSignal(health.settled, { initialValue: undefined });
   const planId$ = combineLatest([route.paramMap, route.queryParamMap]).pipe(
     map(([params, query]) => ({ id: params.get('planId')!, query: query.keys.map((k) => `${k}=${query.get(k)}`).join('&') })),
@@ -56,7 +56,7 @@ export function injectBuildSource() {
     const value = loaded();
     if (!value || !environment()) return undefined;
     if (value === 'missing') return 'missing' as const;
-    // Not live yet (ST-01 req 1): a draft page, a 404 in production.
+    // Not live yet (ST-01 req 1): UAT only, a 404 in production.
     if (value.result?.outcome === 'ok' && !buildLive(value.result) && !health.showDrafts()) return 'missing' as const;
     return value;
   });

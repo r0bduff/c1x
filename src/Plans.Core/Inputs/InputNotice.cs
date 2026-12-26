@@ -5,7 +5,7 @@ public enum InputNoticeKind
 {
     /// <summary>A number was moved to the nearest step.</summary>
     Snapped,
-    /// <summary>A number, or a group's item count, was moved into its allowed range.</summary>
+    /// <summary>A number was moved into its allowed range.</summary>
     Clamped,
     /// <summary>The value couldn't be read (not a number, not an option, not a catalog id), so the default was used.</summary>
     Invalid,
@@ -15,8 +15,7 @@ public enum InputNoticeKind
 
 /// <summary>
 /// Tells the user a value was changed, ignored or replaced: inputs are never silently altered
-/// (PE-D4). <see cref="InputKey"/> is the input's key, or <c>group[i].field</c> for a group item's
-/// field (i 0-based). <see cref="RawValue"/> is what was sent; <see cref="UsedValue"/> is what was
+/// (PE-D4). <see cref="InputKey"/> is the input's key. <see cref="RawValue"/> is what was sent; <see cref="UsedValue"/> is what was
 /// used, written as in the canonical form (null when nothing is used: ignored, or an optional
 /// number left unset).
 /// </summary>

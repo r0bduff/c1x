@@ -31,7 +31,7 @@ export type Health = Schemas['HealthDto'];
 export type PlanView = Schemas['PlanViewDto'];
 /** One thing the engine checked, with the size limit it checked against when it has one (EP-Plan-Engine CR-16). */
 export type Check = Schemas['CheckDto'];
-/** One input a plan declares: a union, narrow on `type` (`number`, `choice`, `bool`, `catalog-ref`, `repeating-group`). */
+/** One input a plan declares: a union, narrow on `type` (`number`, `choice`, `bool`, `catalog-ref`). */
 export type PlanInput = Schemas['InputDto'];
 /** A named group of inputs, in the plan's order; `collapsed` ones start closed (EP-Plan-Engine CR-19). */
 export type InputGroup = Schemas['InputGroupDto'];

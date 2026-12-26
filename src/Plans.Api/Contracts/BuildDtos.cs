@@ -56,10 +56,7 @@ public sealed class PdfEmailRequest
     [JsonConverter(typeof(InputValuesConverter))]
     public IReadOnlyDictionary<string, string>? Inputs { get; init; }
 
-    [JsonConverter(typeof(GroupValuesConverter))]
-    public IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups { get; init; }
-
-    public RawInputs ToRawInputs() => new ConfigureRequest { Inputs = Inputs, Groups = Groups }.ToRawInputs();
+    public RawInputs ToRawInputs() => new ConfigureRequest { Inputs = Inputs }.ToRawInputs();
 }
 
 /// <summary>A free plan's build, so the page can offer the download; empty for a paid plan.</summary>

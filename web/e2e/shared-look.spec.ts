@@ -1,4 +1,4 @@
-// EP-Site-Shell/ST-02: the shared pieces in styles.css (chips, buttons, links, text-page frame), measured in the
+// EP-Site-Shell/ST-02: the shared pieces in styles.css (buttons, links, text-page frame), measured in the
 // built app at both sizes. No page uses them yet, so the test puts a sample of each on the home page and
 // reads the browser's computed styles. Screenshots: test-results/shots/<size>-shared-look.png.
 import type { Locator, Page } from '@playwright/test';
@@ -14,10 +14,6 @@ const sample = `
       <a class="jump-pill" href="#look-safety">Safety</a><a class="jump-pill" href="#look-terms">Terms</a>
     </nav>
   </header>
-  <p>
-    <span class="chip chip-ready">Ready</span>
-    <span class="chip chip-shop">In the shop</span>
-  </p>
   <p>
     <a class="btn btn-orange" href="#look">Orange</a>
     <a class="btn btn-black" href="#look">Black</a>
@@ -58,26 +54,6 @@ function contrast(a: string, b: string): number {
   const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
-
-test('ST02_AC2 Ready chip is orange with black text, In the shop chip is dashed with graphite text', async ({ page }) => {
-  const look = await open(page);
-  const ready = look.getByText('Ready', { exact: true });
-  const shop = look.getByText('In the shop', { exact: true });
-  await expect(ready).toBeVisible();
-  await expect(shop).toBeVisible();
-
-  expect(await style(ready, 'background-color')).toBe('rgb(244, 122, 60)'); // --orange
-  expect(await style(ready, 'color')).toBe('rgb(0, 0, 0)'); // --on-orange
-  expect(await style(shop, 'border-top-style')).toBe('dashed');
-  expect(await style(shop, 'border-top-color')).toBe('rgb(138, 140, 144)'); // --border-strong
-  expect(await style(shop, 'color')).toBe('rgb(85, 87, 91)'); // --graphite
-  for (const chip of [ready, shop]) {
-    expect(await style(chip, 'font-size')).toBe('12px');
-    expect(await style(chip, 'font-family')).toContain('IBM Plex Mono');
-  }
-  // Same box either way, so a row of both lines up.
-  expect((await ready.boundingBox())!.height).toBe((await shop.boundingBox())!.height);
-});
 
 test('ST02_AC3 orange, black and outlined buttons are 48 px (44 px compact), text on orange is black', async ({ page }) => {
   const look = await open(page);

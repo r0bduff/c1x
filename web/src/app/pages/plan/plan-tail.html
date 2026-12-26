@@ -2,30 +2,28 @@
   <app-pdf-box [planId]="offer.planId" [request]="offer.request" [owned]="offer.owned" />
 }
 
-<app-draft-section [live]="tools()" [sample]="toolsSample">
-  <ng-template let-list>
-    <section class="block" aria-labelledby="tools-h">
-      <h2 id="tools-h" class="display">Tools</h2>
-      <p class="lead">What the build calls for, and the cheaper way to do each job if you don't own the bigger tool.</p>
-      <ul class="grid">
-        @for (tool of list; track $index) {
-          <li class="tile">
-            <div class="tile-head">
-              <h3 class="display">{{ tool.name }}</h3>
-              <span class="need" [class.required]="tool.needed === 'required'">{{ tool.needed === 'required' ? 'Required' : 'Helpful' }}</span>
-            </div>
-            @if (tool.use) {
-              <p>{{ tool.use }}</p>
-            }
-            @if (tool.cheaper) {
-              <p class="cheaper"><strong>Cheaper:</strong> {{ tool.cheaper }}</p>
-            }
-          </li>
-        }
-      </ul>
-    </section>
-  </ng-template>
-</app-draft-section>
+@if (tools(); as list) {
+  <section class="block" aria-labelledby="tools-h">
+    <h2 id="tools-h" class="display">Tools</h2>
+    <p class="lead">What the build calls for, and the cheaper way to do each job if you don't own the bigger tool.</p>
+    <ul class="grid">
+      @for (tool of list; track $index) {
+        <li class="tile">
+          <div class="tile-head">
+            <h3 class="display">{{ tool.name }}</h3>
+            <span class="need" [class.required]="tool.needed === 'required'">{{ tool.needed === 'required' ? 'Required' : 'Helpful' }}</span>
+          </div>
+          @if (tool.use) {
+            <p>{{ tool.use }}</p>
+          }
+          @if (tool.cheaper) {
+            <p class="cheaper"><strong>Cheaper:</strong> {{ tool.cheaper }}</p>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
 
 <!-- Ready to build follows the top row's rule: no Build link, no card (CR-10 req 1). -->
 @if (showBuild()) {
@@ -36,37 +34,33 @@
   </section>
 }
 
-<app-draft-section [live]="finishing()" [sample]="finishingSample">
-  <ng-template let-notes>
-    <section class="card" aria-labelledby="fin-h">
-      <h2 id="fin-h" class="display">Finishing</h2>
-      @for (note of notes; track $index) {
-        <p class="note"><strong>{{ note.title }}</strong> {{ note.text }}</p>
-      }
-    </section>
-  </ng-template>
-</app-draft-section>
+@if (finishing(); as notes) {
+  <section class="card" aria-labelledby="fin-h">
+    <h2 id="fin-h" class="display">Finishing</h2>
+    @for (note of notes; track $index) {
+      <p class="note"><strong>{{ note.title }}</strong> {{ note.text }}</p>
+    }
+  </section>
+}
 
-<app-draft-section [live]="questions()" [sample]="questionsSample">
-  <ng-template let-items>
-    <section class="block" aria-labelledby="faq-h">
-      <h2 id="faq-h" class="display">Questions</h2>
-      <ul class="faq">
-        @for (item of items; track $index; let i = $index) {
-          <li>
-            <h3 class="q">
-              <button type="button" [attr.aria-expanded]="open().has(i)" [attr.aria-controls]="'faq-a-' + i" (click)="toggle(i)">
-                <span>{{ item.question }}</span>
-                <span class="plus" aria-hidden="true">{{ open().has(i) ? '−' : '+' }}</span>
-              </button>
-            </h3>
-            <p class="a" [id]="'faq-a-' + i" [hidden]="!open().has(i)">{{ item.answer }}</p>
-          </li>
-        }
-      </ul>
-    </section>
-  </ng-template>
-</app-draft-section>
+@if (questions(); as items) {
+  <section class="block" aria-labelledby="faq-h">
+    <h2 id="faq-h" class="display">Questions</h2>
+    <ul class="faq">
+      @for (item of items; track $index; let i = $index) {
+        <li>
+          <h3 class="q">
+            <button type="button" [attr.aria-expanded]="open().has(i)" [attr.aria-controls]="'faq-a-' + i" (click)="toggle(i)">
+              <span>{{ item.question }}</span>
+              <span class="plus" aria-hidden="true">{{ open().has(i) ? '−' : '+' }}</span>
+            </button>
+          </h3>
+          <p class="a" [id]="'faq-a-' + i" [hidden]="!open().has(i)">{{ item.answer }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+}
 
 @if (others().length) {
   <section class="block" aria-labelledby="more-h">

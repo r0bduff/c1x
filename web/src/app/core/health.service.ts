@@ -29,8 +29,8 @@ export class HealthService {
   private readonly answered = signal(false);
 
   /**
-   * True on the live site, and until health has answered or if it fails, so production never flashes a draft
-   * (EP-Site-Shell/CR-13, SS-D18). Draft sections and links read `showDrafts`.
+   * True on the live site, and until health has answered or if it fails, so production never flashes what only UAT shows
+   * (EP-Site-Shell/CR-13, SS-D26). What only UAT shows reads `showDrafts`.
    */
   readonly isProduction = computed(() => {
     const environment = text(this.health()?.environment).toLowerCase();

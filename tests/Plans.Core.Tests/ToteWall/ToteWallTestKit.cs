@@ -3,7 +3,6 @@ using Plans.Core.Engine;
 using Plans.Core.Inputs;
 using Plans.Core.Plans.ToteWall;
 using Plans.Core.Reference;
-using Plans.Core.Results;
 using Plans.Core.Tests.Engine;
 
 namespace Plans.Core.Tests.ToteWall;

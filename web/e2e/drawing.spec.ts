@@ -256,3 +256,9 @@ test('ST01_AC12 the drawing is in its own chunk with no three.js, and the first 
   const first = loadedWith(files.find((f) => f.startsWith('main-'))!);
   expect([...first].filter((f) => read(f).includes('Nothing to draw yet.'))).toEqual([]);
 });
+
+test('production: the drawing test page is a 404', async ({ page }) => {
+  await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok', environment: 'Production', version: '0.7.0' } }));
+  await page.goto('/drawing-test');
+  await expect(page.locator('h1')).toHaveText('Measured twice. Still not here.');
+});

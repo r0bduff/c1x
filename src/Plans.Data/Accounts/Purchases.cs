@@ -20,8 +20,8 @@ public sealed class Purchases(IDbContextFactory<PlansDbContext> contexts, TimePr
     public async Task<string?> OpenOrderAsync(long personId, string planId)
     {
         await using var db = await contexts.CreateDbContextAsync();
-        return await db.Purchases
-            .Where(p => p.PersonId == personId && p.PlanId == planId && p.RefundedAt == null && p.PaymentFailedAt == null)
+        return await db.Purchases.Open()
+            .Where(p => p.PersonId == personId && p.PlanId == planId)
             .OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
             .Select(p => p.OrderNumber).FirstOrDefaultAsync();
     }

@@ -4,9 +4,6 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { PlanCard } from '../../plans/plan-card';
 import { ShareOffer } from '../../share-offer/share-offer';
-import { DraftSection } from '../../drafts/draft-section';
-import { FINISH_SAMPLE, STEPS_SAMPLE } from '../../drafts/samples/steps';
-import { TOOLS_SAMPLE } from '../../drafts/samples/tools';
 import { CutDiagram } from '../../drawing/cut-diagram';
 import { Length } from '../../length/length';
 import { PartsViewer } from '../../viewer/parts-viewer';
@@ -20,21 +17,19 @@ import { buyRows, cutRows, mailto, stepCards, type StepCard } from './build-data
 /**
  * The build page every live plan uses (EP-Builds-and-Guide/ST-01): `/:planId/build` makes the plan page's configure call
  * from the same address and draws the overview, "Do you have everything?", tools, cut list and cutting diagram. It names
- * no plan. Sections whose data doesn't exist yet are drafts (SS-D18).
+ * no plan.
  */
 @Component({
   selector: 'app-build',
-  imports: [RouterLink, Length, PartsViewer, NotFound, DraftSection, CutDiagram, PlanCard, ShareOffer],
+  imports: [RouterLink, Length, PartsViewer, NotFound, CutDiagram, PlanCard, ShareOffer],
   templateUrl: './build.html',
-  styleUrl: './build.css',
+  styleUrls: ['../top-row.css', './build.css'],
 })
 export class BuildPage {
   private readonly source = injectBuildSource();
   private readonly progress = injectSavedProgress(this.source);
   protected readonly health = this.source.health;
   protected readonly viewer = viewChild(PartsViewer);
-  protected readonly toolsSample = TOOLS_SAMPLE;
-  protected readonly finishSample = FINISH_SAMPLE;
 
   /** What the page shows: nothing yet, the 404, or the build (its answer may be a failed one). */
   protected readonly page = this.progress.page;
@@ -54,16 +49,15 @@ export class BuildPage {
   protected readonly query = this.source.planQuery;
   protected readonly stayQuery = this.source.stayQuery;
   protected readonly stamp = this.source.stamp;
-  protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
+  protected readonly glance = computed(() => glanceCells(this.detail(), this.result()));
   protected readonly buy = computed(() => buyRows(this.result()));
   protected readonly cut = computed(() => cutRows(this.result()));
   protected readonly tools = computed(() => this.detail()?.tools);
-  /** The steps the response captions, in phases; null when it has none, so UAT shows the sample (req 8). */
+  /** The steps the response captions, in phases; null when it has none. */
   protected readonly guide = computed(() => {
     const guide = stepCards(this.result());
     return guide.steps.length ? guide : null;
   });
-  protected readonly stepsSample = computed(() => stepCards(this.result(), STEPS_SAMPLE));
   /** The next paid plans that are live, as the plans list sends them (req 4); none draws no card. */
   protected readonly nextBuilds = this.source.nextBuilds;
   protected readonly offer = toSignal(this.source.plans.offer$, { initialValue: false });

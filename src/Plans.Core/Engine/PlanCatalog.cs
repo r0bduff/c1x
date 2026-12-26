@@ -66,17 +66,11 @@ public sealed class PlanCatalog : IPlanCatalog
     public IReadOnlyList<IPlanGenerator> List() =>
         [.. _byId.Values.Select(versions => versions.FirstOrDefault(Served)).OfType<IPlanGenerator>()];
 
-    public IPlanGenerator? Get(string id)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        return _byId.TryGetValue(id, out var versions) ? versions.FirstOrDefault(Served) : null;
-    }
-
-    public IPlanGenerator? Get(string id, int version)
+    public IPlanGenerator? Get(string id, int? version = null)
     {
         ArgumentNullException.ThrowIfNull(id);
         return _byId.TryGetValue(id, out var versions)
-            && versions.FirstOrDefault(p => p.Identity.Version == version) is { } plan && Served(plan) ? plan : null;
+            ? versions.FirstOrDefault(p => (version is null || p.Identity.Version == version) && Served(p)) : null;
     }
 
     // CR-20 Req 5: the one place the released check lives, so no endpoint can forget it.
@@ -108,9 +102,9 @@ public sealed class PlanCatalog : IPlanCatalog
             foreach (var problem in schema.Check())
                 yield return $"input \"{problem.InputKey}\": {problem.Message}";
 
-            foreach (var (key, catalogRef) in CatalogRefs(schema))
+            foreach (var catalogRef in schema.Inputs.OfType<CatalogRefInput>())
                 if (!ReferenceCatalogs.IsSupported(catalogRef.Catalog))
-                    yield return UnsupportedCatalog(key, catalogRef.Catalog);
+                    yield return UnsupportedCatalog(catalogRef.Key, catalogRef.Catalog);
 
             // CR-13 Req 8: a build page's address carries the plan's version under this name.
             if (schema.TryGet("version", out _))
@@ -274,13 +268,8 @@ public sealed class PlanCatalog : IPlanCatalog
             foreach (var (key, value) in preset.Inputs)
             {
                 // A null schema is already reported, and leaves nothing to check keys against.
-                if (plan.Schema is { } schema)
-                {
-                    if (!schema.TryGet(key, out var input))
-                        yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", which isn't an input of this plan.";
-                    else if (input is RepeatingGroupInput)
-                        yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", a repeating group, which can't be preset.";
-                }
+                if (plan.Schema is { } schema && !schema.TryGet(key, out _))
+                    yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", which isn't an input of this plan.";
 
                 // The normalizer reads blank as "not sent" and uses the default without a notice,
                 // so the preset test could never catch it.
@@ -298,19 +287,6 @@ public sealed class PlanCatalog : IPlanCatalog
     /// <summary>The problem text for a catalog ref the engine can't serve (also used by <see cref="PlanEngine"/>).</summary>
     internal static string UnsupportedCatalog(string inputKey, string? catalog) =>
         $"input \"{inputKey}\" names catalog \"{catalog}\", which the engine can't supply (only \"{ReferenceCatalogs.Totes}\").";
-
-    /// <summary>Every catalog-ref input, top level and inside repeating groups (as <c>group[].field</c>).</summary>
-    internal static IEnumerable<(string Key, CatalogRefInput Input)> CatalogRefs(InputSchema schema)
-    {
-        foreach (var input in schema.Inputs)
-        {
-            if (input is CatalogRefInput catalogRef)
-                yield return (input.Key, catalogRef);
-            else if (input is RepeatingGroupInput group)
-                foreach (var item in group.Items.OfType<CatalogRefInput>())
-                    yield return ($"{group.Key}[].{item.Key}", item);
-        }
-    }
 
     private static string Name(IPlanGenerator? plan) =>
         plan?.Identity is { } identity ? identity.ToString() : "(unnamed plan)";

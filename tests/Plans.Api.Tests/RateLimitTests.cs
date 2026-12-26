@@ -68,6 +68,34 @@ public class RateLimitTests
     }
 
     [Fact]
+    public async Task ST08_Req4_AnIpv6NetworkIsOneClient()
+    {
+        using var app = App(permitLimit: 1);
+        using var client = app.CreateClient();
+
+        Assert.Equal(HttpStatusCode.OK, await PostConfigure(client, "2001:db8:0:1::1"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await PostConfigure(client, "2001:db8:0:1:ffff::2"));   // same /64
+        Assert.Equal(HttpStatusCode.OK, await PostConfigure(client, "2001:db8:0:2::1"));
+
+        // An IPv4 address written as IPv6 is still that one address.
+        Assert.Equal(HttpStatusCode.OK, await PostConfigure(client, "::ffff:203.0.113.1"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await PostConfigure(client, "203.0.113.1"));
+        Assert.Equal(HttpStatusCode.OK, await PostConfigure(client, "::ffff:203.0.113.2"));
+    }
+
+    [Fact]
+    public async Task ST08_ThePdfHasItsOwnLimitOf10AMinute()
+    {
+        using var app = App(permitLimit: 1);
+        using var client = app.CreateClient();
+        await PostConfigure(client);
+
+        for (var i = 0; i < 10; i++)
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, (await client.PostRaw("/api/v1/plans/no-such-plan/pdf", "{}")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.PostRaw("/api/v1/plans/no-such-plan/pdf", "{}")).StatusCode);
+    }
+
+    [Fact]
     public async Task ST08_Req4_WithoutTheHeaderTheRemoteAddressIsTheClient()
     {
         using var app = App(permitLimit: 1);

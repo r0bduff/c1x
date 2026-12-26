@@ -27,16 +27,6 @@ public sealed class PlanEngine
         _referenceData = referenceData ?? throw new ArgumentNullException(nameof(referenceData));
     }
 
-    /// <summary>The pipeline with the raw values and groups passed separately, as ST-05 Req 5 writes it.</summary>
-    public ConfigureResult Configure(string planId, int? version, IReadOnlyDictionary<string, string> rawInputs,
-        IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? rawGroups)
-    {
-        ArgumentNullException.ThrowIfNull(rawInputs);
-        return Configure(planId, version, rawGroups is null
-            ? new RawInputs { Values = rawInputs }
-            : new RawInputs { Values = rawInputs, Groups = rawGroups });
-    }
-
     /// <summary>
     /// Configures plan <paramref name="planId"/> at <paramref name="version"/> (the latest when
     /// null) from the inputs exactly as the browser sent them.
@@ -57,7 +47,7 @@ public sealed class PlanEngine
         ArgumentNullException.ThrowIfNull(raw);
 
         // 1. Resolve the plan version.
-        var plan = version is { } v ? _catalog.Get(planId, v) : _catalog.Get(planId);
+        var plan = _catalog.Get(planId, version);
         if (plan is null)
             return ConfigureResult.NotFound();
 
@@ -137,40 +127,32 @@ public sealed class PlanEngine
     /// </summary>
     private CatalogOptions CatalogOptionsFor(IPlanGenerator plan)
     {
-        var refs = PlanCatalog.CatalogRefs(plan.Schema).ToList();
+        var refs = plan.Schema.Inputs.OfType<CatalogRefInput>().ToList();
 
         // PlanCatalog refuses these at startup; checked again for any other IPlanCatalog.
-        foreach (var (key, catalogRef) in refs)
+        foreach (var catalogRef in refs)
             if (!ReferenceCatalogs.IsSupported(catalogRef.Catalog))
-                throw new InvalidOperationException($"{plan.Identity}: {PlanCatalog.UnsupportedCatalog(key, catalogRef.Catalog)}");
+                throw new InvalidOperationException($"{plan.Identity}: {PlanCatalog.UnsupportedCatalog(catalogRef.Key, catalogRef.Catalog)}");
 
         if (refs.Count == 0)
             return CatalogOptions.Empty;
 
         var toteIds = _referenceData.ActiveTotes().Select(t => t.Id)
-            .Concat(refs.Select(r => r.Input.Default))
+            .Concat(refs.Select(r => r.Default))
             .ToList();
         return new CatalogOptions(new Dictionary<string, IEnumerable<string>> { [ReferenceCatalogs.Totes] = toteIds });
     }
 
     /// <summary>
     /// The tote behind every visible catalog ref that isn't <c>custom</c>, and every declared stock.
-    /// Visible values are read from the canonical form, which already leaves hidden inputs out and
-    /// names group fields <c>group[i].field</c>, the same keys the notices use.
+    /// Visible values are read from the canonical form, which already leaves hidden inputs out.
     /// </summary>
     private ReferenceValues ResolveReference(IPlanGenerator plan, IReadOnlyDictionary<string, string> canonical)
     {
         var totes = new List<KeyValuePair<string, ToteSpec>>();
 
-        foreach (var input in plan.Schema.Inputs)
-        {
-            if (input is CatalogRefInput)
-                AddTote(input.Key);
-            else if (input is RepeatingGroupInput group)
-                for (var i = 0; i < group.MaxItems; i++)
-                    foreach (var field in group.Items.OfType<CatalogRefInput>())
-                        AddTote($"{group.Key}[{i}].{field.Key}");
-        }
+        foreach (var input in plan.Schema.Inputs.OfType<CatalogRefInput>())
+            AddTote(input.Key);
 
         var stock = plan.StockIds.Select(id => KeyValuePair.Create(id,
             _referenceData.StockById(id)

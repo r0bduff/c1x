@@ -41,7 +41,7 @@ export const SETTLE_MS = 300;
   selector: 'app-plan',
   imports: [RouterLink, Length, ShareLink, PartsViewer, WatchBuild, PlanFigures, PlanSettings, ShoppingList, NotFound, PlanTail],
   templateUrl: './plan.html',
-  styleUrl: './plan.css',
+  styleUrls: ['../top-row.css', './plan.css'],
 })
 export class PlanPage {
   private readonly api = inject(PlansApi);
@@ -193,8 +193,8 @@ export class PlanPage {
     () => !!this.answer() && !this.preview() && (!this.paid() || this.owned()) && (this.health.showDrafts() || buildLive(this.result())),
   );
   protected readonly planId = computed(() => this.answer()?.plan.id);
-  protected readonly glance = computed(() => glanceCells(this.detail(), this.result(), this.health.showDrafts()));
-  protected readonly assembly = computed(() => assembly(this.result(), this.health.showDrafts()));
+  protected readonly glance = computed(() => glanceCells(this.detail(), this.result()));
+  protected readonly assembly = computed(() => assembly(this.result()));
   /** The API's single summary values, shown as one line. */
   protected readonly summary = computed(() => (this.result()?.summary ?? []).filter((v) => v.kind === 'single'));
   /** The summary line as plain text, for the share panel. */

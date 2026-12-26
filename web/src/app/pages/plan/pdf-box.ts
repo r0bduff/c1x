@@ -12,6 +12,8 @@ const NEEDS_EMAIL = 'Enter your email to get the PDF.';
 const EMAILED = 'We’ve emailed it to you. Check your inbox.';
 const BAD_EMAIL = 'Enter an email address like name@example.com.';
 const TOO_MANY = 'Too many tries. Try again in an hour.';
+/** The download's limit is by the minute, the email's by the hour (ST-08, ST-12). */
+const TOO_MANY_PDFS = 'Too many tries. Try again in a minute.';
 const NO_PDF = 'The PDF couldn’t be made just now. Try Email it to me instead.';
 const NOT_SENT = 'That didn’t send. Try again.';
 
@@ -49,7 +51,7 @@ export class PdfBox {
       error: (error: HttpErrorResponse) =>
         error.status === 403 && !this.owned()
           ? this.emailThenDownload(request)
-          : this.fail(error.status === 429 ? TOO_MANY : NO_PDF),
+          : this.fail(error.status === 429 ? TOO_MANY_PDFS : NO_PDF),
     });
   }
 
@@ -65,7 +67,7 @@ export class PdfBox {
           error: (error: HttpErrorResponse) => {
             // Saved with this email on another device (PA-D18): the email just sent is the way in.
             if (error.status === 403) this.say(EMAILED);
-            else this.fail(error.status === 429 ? TOO_MANY : NO_PDF);
+            else this.fail(error.status === 429 ? TOO_MANY_PDFS : NO_PDF);
           },
         }),
       error: (error: HttpErrorResponse) => this.emailFailed(error),

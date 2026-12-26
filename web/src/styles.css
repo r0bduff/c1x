@@ -173,31 +173,6 @@ a:where(:not([class])):is(:hover, :focus-visible) {
   color: var(--ink);
 }
 
-/* Status chips (mono 12 px, pill). Ready = orange fill; In the shop = dashed outline. The words carry the
-   meaning; colour is never the only signal. Same box size either way (1 px border on both). */
-.chip {
-  display: inline-block;
-  padding: 4px 9px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-}
-
-.chip-ready {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: var(--on-orange);
-}
-
-.chip-shop {
-  border: 1px dashed var(--border-strong);
-  color: var(--graphite);
-}
-
 /* Eyebrow: a .type-label line above a heading, in orange-ink. */
 .eyebrow {
   color: var(--orange-ink);

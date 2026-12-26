@@ -1891,21 +1891,6 @@
             "additionalProperties": {
               "type": "string"
             }
-          },
-          "groups": {
-            "type": [
-              "null",
-              "object"
-            ],
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "string"
-                }
-              }
-            }
           }
         }
       },
@@ -2496,9 +2481,6 @@
           },
           {
             "$ref": "#/components/schemas/InputDtoCatalogRefInputDto"
-          },
-          {
-            "$ref": "#/components/schemas/InputDtoRepeatingGroupInputDto"
           }
         ],
         "discriminator": {
@@ -2507,8 +2489,7 @@
             "number": "#/components/schemas/InputDtoNumberInputDto",
             "choice": "#/components/schemas/InputDtoChoiceInputDto",
             "bool": "#/components/schemas/InputDtoBoolInputDto",
-            "catalog-ref": "#/components/schemas/InputDtoCatalogRefInputDto",
-            "repeating-group": "#/components/schemas/InputDtoRepeatingGroupInputDto"
+            "catalog-ref": "#/components/schemas/InputDtoCatalogRefInputDto"
           }
         }
       },
@@ -2730,76 +2711,6 @@
           },
           "optional": {
             "type": "boolean"
-          },
-          "key": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "group": {
-            "type": "string"
-          },
-          "order": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "help": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "visibleWhen": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/VisibleWhenDto"
-              }
-            ]
-          }
-        }
-      },
-      "InputDtoRepeatingGroupInputDto": {
-        "required": [
-          "items",
-          "minItems",
-          "maxItems",
-          "defaultItems",
-          "key",
-          "label",
-          "group",
-          "order",
-          "help",
-          "visibleWhen",
-          "type"
-        ],
-        "properties": {
-          "type": {
-            "enum": [
-              "repeating-group"
-            ],
-            "type": "string"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InputDto"
-            }
-          },
-          "minItems": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "maxItems": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "defaultItems": {
-            "type": "integer",
-            "format": "int32"
           },
           "key": {
             "type": "string"
@@ -3231,21 +3142,6 @@
             ],
             "additionalProperties": {
               "type": "string"
-            }
-          },
-          "groups": {
-            "type": [
-              "null",
-              "object"
-            ],
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "string"
-                }
-              }
             }
           }
         }

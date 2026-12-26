@@ -1,4 +1,4 @@
-/* The sections stack with their own gap; each draft section draws no box when it has nothing to show. */
+/* The sections stack with their own gap; a section with no data draws no box. */
 :host {
   display: flex;
   flex-direction: column;

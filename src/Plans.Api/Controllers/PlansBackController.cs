@@ -39,7 +39,7 @@ public sealed class PlansBackController(
         {
             var rows = issued.Select(item =>
             {
-                var plan = item.Version is { } version ? catalog.Get(item.PlanId, version) : catalog.Get(item.PlanId);
+                var plan = catalog.Get(item.PlanId, item.Version);
                 // A build's row shows its size (ST-04 Req 5); its id only if it no longer configures.
                 var build = plan is null || item.Query is null ? null
                     : engine.Configure(item.PlanId, item.Version,
