@@ -66,19 +66,11 @@ public sealed class PlanCatalog : IPlanCatalog
     public IReadOnlyList<IPlanGenerator> List() =>
         [.. _byId.Values.Select(versions => versions.FirstOrDefault(Served)).OfType<IPlanGenerator>()];
 
-    public IPlanGenerator? Get(string id)
+    public IPlanGenerator? Get(string id, int? version = null)
     {
         ArgumentNullException.ThrowIfNull(id);
-        return _byId.TryGetValue(id, out var versions) ? versions.FirstOrDefault(Served) : null;
-    }
-
-    public IPlanGenerator? Get(string id, int? version)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        if (version is null)
-            return Get(id);
         return _byId.TryGetValue(id, out var versions)
-            && versions.FirstOrDefault(p => p.Identity.Version == version) is { } plan && Served(plan) ? plan : null;
+            ? versions.FirstOrDefault(p => (version is null || p.Identity.Version == version) && Served(p)) : null;
     }
 
     // CR-20 Req 5: the one place the released check lives, so no endpoint can forget it.
@@ -276,11 +268,8 @@ public sealed class PlanCatalog : IPlanCatalog
             foreach (var (key, value) in preset.Inputs)
             {
                 // A null schema is already reported, and leaves nothing to check keys against.
-                if (plan.Schema is { } schema)
-                {
-                    if (!schema.TryGet(key, out _))
-                        yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", which isn't an input of this plan.";
-                }
+                if (plan.Schema is { } schema && !schema.TryGet(key, out _))
+                    yield return $"showcase preset \"{preset.Name}\" sets \"{key}\", which isn't an input of this plan.";
 
                 // The normalizer reads blank as "not sent" and uses the default without a notice,
                 // so the preset test could never catch it.

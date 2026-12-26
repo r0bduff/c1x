@@ -407,8 +407,8 @@ public class PlanEngineTests
     {
         public IReadOnlyList<IPlanGenerator> List() => [plan];
         public IReadOnlyList<PlanIdentity> Listed() => [plan.Identity];
-        public IPlanGenerator? Get(string id) => id == plan.Identity.Id ? plan : null;
-        public IPlanGenerator? Get(string id, int? version) => version is null || version == plan.Identity.Version ? Get(id) : null;
+        public IPlanGenerator? Get(string id, int? version = null) =>
+            id == plan.Identity.Id && (version is null || version == plan.Identity.Version) ? plan : null;
     }
 
     /// <summary>Records what the engine hands it; validation returns one message of the given severity, if any.</summary>

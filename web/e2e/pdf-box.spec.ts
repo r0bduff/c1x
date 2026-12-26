@@ -117,7 +117,7 @@ test('ST13_AC4 Email it sends once and the line names the email; a bad address s
 });
 
 for (const [status, line, emailed] of [
-  [429, 'Too many tries. Try again in an hour.', 'Too many tries. Try again in an hour.'],
+  [429, 'Too many tries. Try again in a minute.', 'Too many tries. Try again in an hour.'],
   [500, 'The PDF couldn’t be made just now. Try Email it to me instead.', 'That didn’t send. Try again.'],
 ] as const) {
   test.describe(`a ${status}`, () => {

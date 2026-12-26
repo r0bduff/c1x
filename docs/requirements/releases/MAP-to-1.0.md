@@ -26,7 +26,7 @@ Combined card review, 2026-12-15. Applied on Robert's go-ahead the same day (the
 | Photo email link (78) and email sign-up (79), 0.10 | 78 in 0.5's finish line (BG ST-02); 79 with the email sender | A mailto needs no back end; customer build counts start from it |
 | Size panel warnings (19), common sizes (20) and wording bugs #191, #198, #241 | DF-003 fixes the text in 0.4; PP CR-11 shows checks and sizes in 0.5, fed by PE CR-26 | The board-length error already shows in 0.4 |
 | Print stylesheet (36) and the server PDF (35) | 36 only hides the site frame, inside the build page story | The PDF is the real print path |
-| Wireframed pages (0.5) and the data that fills them (0.5 to 0.7) | Pages built once in 0.5; sections without data are UAT-only samples shaped like the future field (SS-D18) | A display section goes live by itself when its field arrives, so no second front-end card; only actions (buy, email, resend, PDF) need a wiring card |
+| Wireframed pages (0.5) and the data that fills them (0.5 to 0.7) | Pages built once in 0.5; sections without data show nothing (SS-D26; UAT-only samples until 0.7) | A display section goes live by itself when its field arrives, so no second front-end card; only actions (buy, email, resend, PDF) need a wiring card |
 | Save design and detail figures, said to be 0.5 in 0.4 docs | After 1.0 (items 85, 91); docs corrected in this PR | The address and share link are the saved design until then |
 
 ## Moves, item by item

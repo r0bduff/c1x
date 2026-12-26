@@ -176,6 +176,6 @@ public sealed record PlanResult
     public int QuantityOf(string partNumber) => QuantityOf(Parts.Where(p => p.PartNumber == partNumber));
 
     /// <summary>How many things these parts are, counted the same way.</summary>
-    internal static int QuantityOf(IEnumerable<Part> parts) => 
+    internal static int QuantityOf(IEnumerable<Part> parts) =>
         parts.DistinctBy(p => (p.Group, p.Group is null ? p.Id : null)).Count();
 }

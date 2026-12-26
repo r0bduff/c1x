@@ -12,9 +12,6 @@ public interface IPlanCatalog
     /// <summary>Every served plan (latest version), by position then id (CR-17, CR-20, CR-24).</summary>
     IReadOnlyList<PlanIdentity> Listed();
 
-    /// <summary>The latest version of plan <paramref name="id"/>; null when there is no such plan or it isn't served (CR-20).</summary>
-    IPlanGenerator? Get(string id);
-
-    /// <summary>One exact version, or the latest when <paramref name="version"/> is null; null when it isn't registered or isn't served (CR-20).</summary>
-    IPlanGenerator? Get(string id, int? version);
+    /// <summary>One exact version of a plan, or its latest served one when <paramref name="version"/> is null; null when it isn't registered or isn't served (CR-20).</summary>
+    IPlanGenerator? Get(string id, int? version = null);
 }
