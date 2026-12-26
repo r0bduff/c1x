@@ -17,7 +17,7 @@ namespace Plans.Pdf;
 /// </summary>
 public static class PlanPdf
 {
-    private const string SiteUrl = "https://www.cutonce.build";
+    private static readonly Uri LiveSite = new("https://www.cutonce.build");
     private const string Font = "Barlow";
 
     /// <summary>The width inside the margins of a Letter page, in points: 8.5in less two 0.5in margins.</summary>
@@ -48,7 +48,8 @@ public static class PlanPdf
     /// <param name="schema">The inputs of the plan version that answered.</param>
     /// <param name="orderNumber">The purchase's order number for a paid plan; null for a free one.</param>
     /// <param name="date">The date it was made.</param>
-    public static byte[] Build(ConfigureResult build, InputSchema schema, string? orderNumber, DateOnly date)
+    /// <param name="siteUrl">The site the cover's link opens; the live site when null.</param>
+    public static byte[] Build(ConfigureResult build, InputSchema schema, string? orderNumber, DateOnly date, Uri? siteUrl = null)
     {
         ArgumentNullException.ThrowIfNull(build);
         ArgumentNullException.ThrowIfNull(schema);
@@ -73,7 +74,7 @@ public static class PlanPdf
             });
             page.Content().Column(column =>
             {
-                column.Item().Element(c => Cover(c, build, plan, schema, extent, orderNumber, date, result));
+                column.Item().Element(c => Cover(c, build, plan, schema, extent, orderNumber, date, result, siteUrl));
                 column.Item().PageBreak();
                 column.Item().Element(c => Shopping(c, shopping, result));
                 column.Item().PageBreak();
@@ -90,7 +91,7 @@ public static class PlanPdf
         column.Item().PaddingBottom(8).Text(text).FontSize(18).SemiBold();
 
     private static void Cover(IContainer container, ConfigureResult build, PlanIdentity plan, InputSchema schema,
-        PlanExtent extent, string? orderNumber, DateOnly date, PlanResult result) => container.Column(column =>
+        PlanExtent extent, string? orderNumber, DateOnly date, PlanResult result, Uri? siteUrl) => container.Column(column =>
     {
         column.Spacing(8);
         column.Item().Width(130).Svg(Logo);
@@ -109,7 +110,7 @@ public static class PlanPdf
                 column.Item().Text(line);
         }
 
-        var address = PageAddress(plan.Id, build.Inputs, schema);
+        var address = PageAddress(plan.Id, build.Inputs, schema, siteUrl);
         column.Item().PaddingTop(8).Text("Open this build again").SemiBold();
         column.Item().Hyperlink(address).Text(address);
         column.Item().PaddingTop(8).Text($"Made {date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)}");
@@ -124,17 +125,19 @@ public static class PlanPdf
     });
 
     /// <summary>The page address that reopens this build: the plan page leaves defaults out of its query.</summary>
-    public static string PageAddress(string planId, IReadOnlyDictionary<string, string> inputs, InputSchema schema)
+    public static string PageAddress(string planId, IReadOnlyDictionary<string, string> inputs, InputSchema schema,
+        Uri? siteUrl = null)
     {
+        var page = new Uri(siteUrl ?? LiveSite, $"/{planId}").AbsoluteUri;
         var query = string.Join('&', Changed(inputs, schema)
             .Select(input => $"{Uri.EscapeDataString(input.Key)}={Uri.EscapeDataString(input.Value)}"));
-        return query.Length == 0 ? $"{SiteUrl}/{planId}" : $"{SiteUrl}/{planId}?{query}";
+        return query.Length == 0 ? page : $"{page}?{query}";
     }
 
     /// <summary>The canonical inputs that differ from their default, in the order the plan page's address has them.</summary>
     private static IEnumerable<KeyValuePair<string, string>> Changed(
         IReadOnlyDictionary<string, string> inputs, InputSchema schema) =>
-        inputs.Where(input => Definition(schema, input.Key) is { } definition && input.Value != DefaultText(definition));
+        inputs.Where(input => input.Value != DefaultText(Definition(schema, input.Key)));
 
     private static string? DefaultText(InputDefinition input) => input switch
     {
@@ -149,12 +152,11 @@ public static class PlanPdf
     /// <summary>"Bays: 3" for each changed input, in the form's order.</summary>
     private static List<string> Changes(ConfigureResult build, InputSchema schema) =>
         [.. Changed(build.Inputs, schema)
-            .Select(input => (Definition: Definition(schema, input.Key)!, input.Value))
+            .Select(input => (Definition: Definition(schema, input.Key), input.Value))
             .OrderBy(input => input.Definition.Order)
             .Select(input => $"{input.Definition.Label}: {Words(build, input.Definition, input.Value)}")];
 
-    /// <summary>Null for a repeating group's field: no plan has groups yet, so none is listed or addressed.</summary>
-    private static InputDefinition? Definition(InputSchema schema, string key) => schema.Inputs.FirstOrDefault(i => i.Key == key);
+    private static InputDefinition Definition(InputSchema schema, string key) => schema.Inputs.First(i => i.Key == key);
 
     private static string Words(ConfigureResult build, InputDefinition input, string value) => input switch
     {
@@ -256,8 +258,8 @@ public static class PlanPdf
 
     private static string StockName(ConfigureResult build, string stock) => build.Reference!.Stock[stock].DisplayName;
 
-    /// <summary>One name for parts that share a letter, as the build page words it (commonName in plan-top.ts).</summary>
-    private static string CommonName(IReadOnlyList<string> names)
+    /// <summary>One name for parts that share a letter, as the build page words it (commonName in plan-top.ts; both pass the epic's golden cases).</summary>
+    internal static string CommonName(IReadOnlyList<string> names)
     {
         var heads = names.Select(n => n.Split(',')[0]).ToList();
         var words = heads.Select(h => h.Split(' ')).ToList();

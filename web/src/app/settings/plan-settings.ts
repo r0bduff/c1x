@@ -15,8 +15,6 @@ const MARKS = { warn: { icon: '!', say: 'Warning: ' }, fail: { icon: '×', say: 
 
 /** The engine's reserved catalogue value for "the person enters the sizes" (EP-Plan-Engine ST-04). */
 const CUSTOM = 'custom';
-/** The input types this panel draws. A repeating group has no control yet: no plan declares one. */
-const DRAWN = new Set<PlanInput['type']>(['number', 'choice', 'bool', 'catalog-ref']);
 
 /**
  * The plan's settings (EP-Plan-Page/ST-02): one control per input the plan declares, in its groups and order, with
@@ -60,7 +58,7 @@ export class PlanSettings {
     return this.plan()
       .groups.map((group) => ({
         group,
-        inputs: inputs.filter((i) => i.group === group.name && DRAWN.has(i.type) && this.shown(i, values)),
+        inputs: inputs.filter((i) => i.group === group.name && this.shown(i, values)),
       }))
       .filter((g) => g.inputs.length);
   });
@@ -203,5 +201,5 @@ export class PlanSettings {
 
 /** The plan's default for an input as text; none for an input with no default. */
 export function defaultText(i: PlanInput): string | undefined {
-  return i.type === 'repeating-group' || i.default === null ? undefined : String(i.default);
+  return i.default === null ? undefined : String(i.default);
 }

@@ -1390,11 +1390,6 @@ export interface components {
             inputs?: null | {
                 [key: string]: string;
             };
-            groups?: null | {
-                [key: string]: {
-                    [key: string]: string;
-                }[];
-            };
         };
         ConfigureResponseDto: {
             plan: components["schemas"]["PlanRefDto"];
@@ -1540,7 +1535,7 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
-        InputDto: components["schemas"]["InputDtoNumberInputDto"] | components["schemas"]["InputDtoChoiceInputDto"] | components["schemas"]["InputDtoBoolInputDto"] | components["schemas"]["InputDtoCatalogRefInputDto"] | components["schemas"]["InputDtoRepeatingGroupInputDto"];
+        InputDto: components["schemas"]["InputDtoNumberInputDto"] | components["schemas"]["InputDtoChoiceInputDto"] | components["schemas"]["InputDtoBoolInputDto"] | components["schemas"]["InputDtoCatalogRefInputDto"];
         InputDtoBoolInputDto: {
             /** @enum {string} */
             type: "bool";
@@ -1593,24 +1588,6 @@ export interface components {
             /** Format: double */
             default: null | number;
             optional: boolean;
-            key: string;
-            label: string;
-            group: string;
-            /** Format: int32 */
-            order: number;
-            help: null | string;
-            visibleWhen: null | components["schemas"]["VisibleWhenDto"];
-        };
-        InputDtoRepeatingGroupInputDto: {
-            /** @enum {string} */
-            type: "repeating-group";
-            items: components["schemas"]["InputDto"][];
-            /** Format: int32 */
-            minItems: number;
-            /** Format: int32 */
-            maxItems: number;
-            /** Format: int32 */
-            defaultItems: number;
             key: string;
             label: string;
             group: string;
@@ -1712,11 +1689,6 @@ export interface components {
             version?: null | number;
             inputs?: null | {
                 [key: string]: string;
-            };
-            groups?: null | {
-                [key: string]: {
-                    [key: string]: string;
-                }[];
             };
         };
         PivotDto: {

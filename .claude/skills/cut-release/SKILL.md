@@ -35,8 +35,11 @@ Arguments: $ARGUMENTS — a version like `0.3.0` or `0.3.1`, or nothing for the 
    `release/<version>` titled `Release <version>: set version`,
    `run-checks`, merge (`--squash --delete-branch`). This merge deploys `<version>-rc.1` once CR-06
    is live; before that, run `deploy-uat`.
-7. **Start the loop** if any card for this version is Ready: `bash .claude/scripts/run-loop.sh start`.
-8. **Read back.** `board.sh release` returns the new version; `Directory.Build.props` on the branch
+7. **Packages.** On a `chore/packages-<version>` branch, list what is behind: `npm outdated` in `web/` and
+   `dotnet list Plans.sln package --outdated`. Take the patch and minor updates, `run-checks`, and PR them into the
+   release. List major updates in the recap and don't take them: each needs its own card. A patch release skips this.
+8. **Start the loop** if any card for this version is Ready: `bash .claude/scripts/run-loop.sh start`.
+9. **Read back.** `board.sh release` returns the new version; `Directory.Build.props` on the branch
    says it.
 
 ## Recap
@@ -44,6 +47,7 @@ Arguments: $ARGUMENTS — a version like `0.3.0` or `0.3.1`, or nothing for the 
 ```text
 Release <version> is open
 - record REL-<version> (Planned); branch release/<version>; version set
+- packages: <n> updated; major updates waiting: <names | none>
 - <k> cards planned: <Ready count> ready to build, <Backlog count> in backlog
 Steps the agent does
 - the build/review loop (started) builds Ready cards for <version>

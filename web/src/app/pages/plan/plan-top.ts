@@ -42,6 +42,7 @@ export interface AssemblyRow extends LetterRow {
 /**
  * One name for the parts that share a letter. Parts of a kind are numbered or sided ("Upright 1, back", "Left rail, bay 2
  * row 1"): drop locations and keep the shared words. When a cut serves different jobs and no words match, name each job.
+ * The PDF words them the same way (PlanPdf.CommonName); both pass the golden cases in EP-Builds-and-Guide.
  */
 export function commonName(names: string[]): string {
   const heads = names.map((n) => n.split(',')[0]);

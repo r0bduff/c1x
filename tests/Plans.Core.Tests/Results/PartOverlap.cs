@@ -1,3 +1,4 @@
+// The namespace of the results it checks, so a test that reads results already sees it.
 namespace Plans.Core.Results;
 
 /// <summary>

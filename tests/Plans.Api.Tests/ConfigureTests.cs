@@ -254,21 +254,6 @@ public class ConfigureTests
     }
 
     [Fact]
-    public async Task ST08_Req3_GroupItemsAreSentUnderGroups()
-    {
-        var result = await Configure(
-            """{ "inputs": { "wheels": "false" }, "groups": { "bins": [ { "tote": "hdx-27", "height": "7" } ] } }""",
-            "/api/v1/plans/form-plan/configure");
-
-        Assert.Equal("ok", result.Str("outcome"));
-        var inputs = result.GetProperty("inputs");
-        Assert.Equal("false", inputs.Str("wheels"));
-        Assert.Equal("hdx-27", inputs.Str("bins[0].tote"));
-        Assert.Equal("7", inputs.Str("bins[0].height"));
-        Assert.Equal("hdx-27", result.GetProperty("reference").GetProperty("totes").GetProperty("bins[0].tote").Str("id"));
-    }
-
-    [Fact]
     public async Task ST08_Req3_DecimalsAreJsonNumbers()
     {
         var result = await Configure("{}");
@@ -296,7 +281,6 @@ public class ConfigureTests
     [InlineData("""{ "inputs": { "width": [30] } }""")]    // a value that is neither text nor a number
     [InlineData("""{ "inputs": { "width": { } } }""")]
     [InlineData("""{ "version": "one" }""")]
-    [InlineData("""{ "groups": { "bins": { } } }""")]      // a group must be a list of items
     public async Task ST08_Req3_MalformedJsonIs400ProblemDetails(string body)
     {
         using var app = new ApiFactory();

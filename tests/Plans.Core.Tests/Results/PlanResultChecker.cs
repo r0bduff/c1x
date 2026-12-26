@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Plans.Core.Engine;
 using Plans.Core.Reference;
 
+// The namespace of the results it checks, so a test that reads results already sees it.
 namespace Plans.Core.Results;
 
 /// <summary>The consistency rule a <see cref="ResultProblem"/> breaks (ST-03 Req 2, with CR-A/B/C).</summary>

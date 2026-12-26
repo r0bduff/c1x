@@ -91,9 +91,7 @@ public static class ShoppingListBuilder
         {
             var tote = totes[byStock.Key];
             var offer = Priced(planId, $"tote \"{tote.Id}\"", tote.Offer);
-            // A group of parts is one item (PlanResult.QuantityOf).
-            var quantity = byStock.Count(p => p.Group is null) + byStock.Where(p => p.Group is not null).Select(p => p.Group).Distinct(StringComparer.Ordinal).Count();
-            held.Add(new(tote.Id, tote.DisplayName, null, quantity, ShoppingUnit.Each, offer.PriceCents, offer.Links));
+            held.Add(new(tote.Id, tote.DisplayName, null, PlanResult.QuantityOf(byStock), ShoppingUnit.Each, offer.PriceCents, offer.Links));
         }
         if (held.Count > 0)
             groups.Add(new("reference", text.ReferenceTitle, text.ReferenceNote, held));

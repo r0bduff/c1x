@@ -1,5 +1,4 @@
 using Plans.Core.Engine;
-using Plans.Core.Inputs;
 
 namespace Plans.Core.Tests.Engine;
 
@@ -102,21 +101,6 @@ public class ShowcaseTests
         var message = RegistrationError(Preset("A", ("width", value!)));
 
         Assert.Contains("test-shelf@1: showcase preset \"A\" gives \"width\" no value", message);
-    }
-
-    [Fact]
-    public void CR10_Req2_PresettingARepeatingGroupFailsRegistration()
-    {
-        var group = new RepeatingGroupInput
-        {
-            Key = "drawers", Label = "Drawers", Group = "Size", Order = 1, MinItems = 1, MaxItems = 2, DefaultItems = 1,
-            Items = [new BoolInput { Key = "lid", Label = "Lid", Group = "Size", Order = 1, Default = true }],
-        };
-        var plan = new StubPlan("stub", 1, new InputSchema([group])) { Showcase = [Preset("A", ("drawers", "3"))] };
-
-        var message = Assert.Throws<InvalidOperationException>(() => new PlanCatalog([plan])).Message;
-
-        Assert.Contains("stub@1: showcase preset \"A\" sets \"drawers\", a repeating group, which can't be preset.", message);
     }
 
     [Fact]

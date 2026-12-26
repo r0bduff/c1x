@@ -18,14 +18,6 @@ public class InputSchemaCheckTests
         Options = [new("a", "A"), new("b", "B")], Default = @default,
     };
 
-    private static RepeatingGroupInput Group(string key, int order, int min, int max, int @default,
-        params InputDefinition[] items) => new()
-    {
-        Key = key, Label = key, Group = "G", Order = order,
-        MinItems = min, MaxItems = max, DefaultItems = @default,
-        Items = items.Length > 0 ? items : [Number("height", 1)],
-    };
-
     private static IReadOnlyList<SchemaProblem> Check(params InputDefinition[] inputs) => new InputSchema(inputs).Check();
 
     private static void AssertOnlyProblem(IReadOnlyList<SchemaProblem> problems, string key, SchemaProblemKind kind)
@@ -59,7 +51,6 @@ public class InputSchemaCheckTests
             Number("minAboveMax", 10, min: 5, max: 4, @default: 4),
             Number("defaultTooHigh", 11, @default: 11),
             Choice("badChoice", 12, @default: "c"),
-            Group("tooFewMax", 13, min: 3, max: 2, @default: 2),
         ]);
 
         var problems = schema.Check().Select(p => (p.InputKey, p.Kind)).ToList();
@@ -75,7 +66,6 @@ public class InputSchemaCheckTests
             ("minAboveMax", SchemaProblemKind.MinGreaterThanMax),
             ("defaultTooHigh", SchemaProblemKind.DefaultOutOfRange),
             ("badChoice", SchemaProblemKind.ChoiceDefaultNotAnOption),
-            ("tooFewMax", SchemaProblemKind.MinItemsGreaterThanMaxItems),
         ], problems);
     }
 
@@ -133,13 +123,6 @@ public class InputSchemaCheckTests
             "a", SchemaProblemKind.VisibleWhenImpossibleValue);
     }
 
-    [Fact]
-    public void ST04_CRD_VisibleWhenOnARepeatingGroupIsNotSupported()
-    {
-        AssertOnlyProblem(Check(Group("g", 1, 0, 2, 1), Number("a", 2) with { VisibleWhen = new("g", "1") }),
-            "a", SchemaProblemKind.VisibleWhenUnsupportedType);
-    }
-
     [Theory]
     [InlineData(2)]    // same Order: not earlier
     [InlineData(3)]    // later
@@ -189,49 +172,6 @@ public class InputSchemaCheckTests
     public void ST04_Req2_ChoiceDefaultNotAnOption()
     {
         AssertOnlyProblem(Check(Choice("a", 1, @default: "z")), "a", SchemaProblemKind.ChoiceDefaultNotAnOption);
-    }
-
-    [Fact]
-    public void ST04_Req2_MinItemsGreaterThanMaxItems()
-    {
-        AssertOnlyProblem(Check(Group("g", 1, min: 3, max: 2, @default: 2)), "g", SchemaProblemKind.MinItemsGreaterThanMaxItems);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(4)]
-    public void ST04_Req2_DefaultItemsOutOfRange(int defaultItems)
-    {
-        AssertOnlyProblem(Check(Group("g", 1, min: 1, max: 3, @default: defaultItems)), "g", SchemaProblemKind.DefaultOutOfRange);
-    }
-
-    // ---- item fields are checked with the same rules ----
-
-    [Fact]
-    public void ST04_Req2_GroupItemProblemsAreReportedWithTheItemPath()
-    {
-        var problems = Check(Group("drawers", 1, 0, 3, 1,
-            Number("height", 1, @default: 1.1m),
-            Number("height", 2),
-            new BoolInput { Key = "divided", Label = "Divided", Group = "G", Order = 3, Default = false },
-            Number("depth", 4) with { VisibleWhen = new("divided", "yes") }));
-
-        Assert.Equal(
-        [
-            ("drawers[].height", SchemaProblemKind.OffStepGrid),
-            ("drawers[].height", SchemaProblemKind.DuplicateKey),
-            ("drawers[].depth", SchemaProblemKind.VisibleWhenImpossibleValue),
-        ], problems.Select(p => (p.InputKey, p.Kind)));
-    }
-
-    [Fact]
-    public void ST04_Req2_GroupItemVisibleWhenMayNotReferenceTopLevelInputs()
-    {
-        // An item field's VisibleWhen names another field of the same item.
-        var problems = Check(Choice("finish", 1),
-            Group("drawers", 2, 0, 3, 1, Number("height", 1) with { VisibleWhen = new("finish", "a") }));
-
-        AssertOnlyProblem(problems, "drawers[].height", SchemaProblemKind.VisibleWhenMissingKey);
     }
 
     // ---- things the ACs don't list that would still break normalization ----
@@ -316,22 +256,6 @@ public class InputSchemaCheckTests
 
         AssertOnlyProblem(Check(tote), "tote", SchemaProblemKind.InvalidDefinition);
         Assert.Empty(Check(tote with { AllowCustom = true }));
-    }
-
-    [Fact]
-    public void ST04_Req1_GroupsCannotNest()
-    {
-        var nested = Group("drawers", 1, 0, 3, 1, Group("bins", 1, 0, 2, 1));
-
-        AssertOnlyProblem(Check(nested), "drawers[].bins", SchemaProblemKind.InvalidDefinition);
-    }
-
-    [Fact]
-    public void ST04_Req1_GroupNeedsItems()
-    {
-        var empty = Group("drawers", 1, 0, 3, 1) with { Items = [] };
-
-        AssertOnlyProblem(Check(empty), "drawers", SchemaProblemKind.InvalidDefinition);
     }
 
     // ---- immutability ----

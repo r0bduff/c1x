@@ -218,21 +218,4 @@ public class PlanCatalogTests
         Assert.Contains("bin-wall@1", error.Message);
         Assert.Contains("\"bins\"", error.Message);
     }
-
-    [Fact]
-    public void ST05_Req4_CatalogRefInsideAGroupIsCheckedToo()
-    {
-        var schema = new InputSchema(
-        [
-            new RepeatingGroupInput
-            {
-                Key = "rows", Label = "Rows", Group = "g", Order = 1, MaxItems = 2, DefaultItems = 1,
-                Items = [new CatalogRefInput { Key = "bin", Label = "Bin", Group = "g", Order = 1, Catalog = "bins", Default = "small" }],
-            },
-        ]);
-
-        var error = Assert.Throws<InvalidOperationException>(() => new PlanCatalog([new StubPlan("bin-wall", 1, schema)]));
-
-        Assert.Contains("rows[].bin", error.Message);
-    }
 }

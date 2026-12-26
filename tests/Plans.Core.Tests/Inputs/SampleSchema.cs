@@ -57,30 +57,9 @@ internal static class SampleSchema
         Unit = NumberUnit.Inches, Min = 48, Max = 192, Step = 0.5m, Optional = true,
     };
 
-    public static readonly RepeatingGroupInput Drawers = new()
-    {
-        Key = "drawers", Label = "Drawers", Group = "Drawers", Order = 70,
-        MinItems = 1, MaxItems = 3, DefaultItems = 2,
-        Items =
-        [
-            new NumberInput
-            {
-                Key = "height", Label = "Height", Group = "Drawers", Order = 1,
-                Unit = NumberUnit.Inches, Min = 2, Max = 12, Step = 0.25m, Default = 4,
-            },
-            new BoolInput { Key = "divided", Label = "Divided", Group = "Drawers", Order = 2, Default = false },
-            new NumberInput
-            {
-                Key = "dividers", Label = "Dividers", Group = "Drawers", Order = 3,
-                VisibleWhen = new VisibleWhen("divided", "true"),
-                Unit = NumberUnit.Count, Min = 1, Max = 4, Step = 1, Default = 2,
-            },
-        ],
-    };
-
     /// <summary>Declared out of Order on purpose: the schema sorts by Order.</summary>
     public static InputSchema Create() =>
-        new([Gap, Bays, Tote, CustomDepth, CustomHeight, RipRails, Finish, CeilingHeight, Drawers]);
+        new([Gap, Bays, Tote, CustomDepth, CustomHeight, RipRails, Finish, CeilingHeight]);
 
     public static readonly CatalogOptions Catalogs = new(new Dictionary<string, IEnumerable<string>>
     {
@@ -95,6 +74,4 @@ internal static class SampleSchema
 
     public static NormalizationResult Normalize(params (string Key, string Value)[] values) =>
         Normalize(Raw(values));
-
-    public static IReadOnlyList<IReadOnlyDictionary<string, string>> Items(params Dictionary<string, string>[] items) => items;
 }

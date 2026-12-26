@@ -151,7 +151,7 @@ public class OpenApiTests
     [InlineData("CutDto", "kind", new[] { "hole", "slot", "clip", "bevel" })]
     [InlineData("SummaryValueDto", "kind", new[] { "single", "table" })]
     [InlineData("SummaryCellDto", "kind", new[] { "text", "number" })]
-    [InlineData("InputDto", "type", new[] { "number", "choice", "bool", "catalog-ref", "repeating-group" })]
+    [InlineData("InputDto", "type", new[] { "number", "choice", "bool", "catalog-ref" })]
     public async Task ST08_Req5_PolymorphicTypesHaveADiscriminatorEveryVariantRequires(string type, string discriminator, string[] kinds)
     {
         var document = await Document();

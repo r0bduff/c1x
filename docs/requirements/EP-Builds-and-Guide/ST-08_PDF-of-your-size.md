@@ -79,7 +79,8 @@ This change is complete when a device that has saved a tote wall build, or owns 
 **Choices made in the build**
 - The 400 is a `ValidationProblemDetails` keyed by the validation code, as saving a build answers.
 - A paid plan's order number comes from the device's purchases, the rows `OwnsAsync` asks about (newest first, refunded and failed left out).
-- The PDF calls count against configure's rate limit, one budget for both.
+- The PDF has its own limit, 10 a minute per network address: one PDF is about as much work for the server as 100 configures. (It first shared configure's 120 a minute; changed 2026-12-26 after the code review.)
+- The links on the cover open the site that made the PDF (`SITE_URL`), so a UAT PDF opens UAT.
 - Every board is drawn on its own, not collapsed to "× N". A board's offcut is in its heading; a sheet's offcut is grey without sizes.
 - Holes and slots are counted by size; where they go is in the steps.
 - The hardware is also listed with the exact counts the build uses, beside the packs to buy.

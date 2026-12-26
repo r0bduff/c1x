@@ -58,19 +58,22 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
 
         await using var db = await contexts.CreateDbContextAsync();
         // Its person's, and any it paid for (PA-D25) or kept from an earlier person (DF-012). A deleted person's orders have no person: never match on null.
-        return await db.Purchases.AsNoTracking()
-            .Where(p => p.RefundedAt == null && p.PaymentFailedAt == null
-                && ((device.PersonId != null && p.PersonId == device.PersonId)
-                    || db.DevicePurchases.Any(g => g.DeviceId == device.Id && g.PurchaseId == p.Id)))
+        return await db.Purchases.AsNoTracking().Open()
+            .Where(p => (device.PersonId != null && p.PersonId == device.PersonId)
+                || db.DevicePurchases.Any(g => g.DeviceId == device.Id && g.PurchaseId == p.Id))
             // Callers take the first of a plan as the buyer: its own person comes before one it kept (DF-012).
             .OrderByDescending(p => p.PersonId != null && p.PersonId == device.PersonId)
             .ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
             .ToListAsync();
     }
 
+    /// <summary>The purchase that opens this plan on this device, any version (PA-D2); null when it owns none.</summary>
+    public async Task<Purchase?> PurchaseOfAsync(Device? device, string planId) =>
+        (await PurchasesForAsync(device)).FirstOrDefault(p => p.PlanId == planId);
+
     /// <summary>Whether this device owns the plan, any version (PA-D2), by a purchase that isn't refunded or failed (PA-D18).</summary>
     public async Task<bool> OwnsAsync(string? key, string planId) =>
-        (await PurchasesAsync(key)).Any(p => p.PlanId == planId);
+        await PurchaseOfAsync(await ResolveAsync(key), planId) is not null;
 
     /// <summary>The builds this device may see (PA-D18), one per plan: the last one worked on (PA-D30), newest first.</summary>
     public async Task<IReadOnlyList<SavedBuild>> BuildsForAsync(Device? device, string[] accessiblePlans)

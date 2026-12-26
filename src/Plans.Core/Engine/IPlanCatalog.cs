@@ -15,6 +15,6 @@ public interface IPlanCatalog
     /// <summary>The latest version of plan <paramref name="id"/>; null when there is no such plan or it isn't served (CR-20).</summary>
     IPlanGenerator? Get(string id);
 
-    /// <summary>One exact version; null when that plan or version isn't registered or isn't served (CR-20).</summary>
-    IPlanGenerator? Get(string id, int version);
+    /// <summary>One exact version, or the latest when <paramref name="version"/> is null; null when it isn't registered or isn't served (CR-20).</summary>
+    IPlanGenerator? Get(string id, int? version);
 }

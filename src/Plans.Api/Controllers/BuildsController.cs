@@ -8,7 +8,6 @@ using Plans.Api.Contracts;
 using Plans.Api.Email;
 using Plans.Core.Engine;
 using Plans.Core.Inputs;
-using Plans.Core.Results;
 using Plans.Data.Accounts;
 using Plans.Pdf;
 
@@ -41,14 +40,14 @@ public sealed class BuildsController(
     public async Task<ActionResult<SaveBuildDto>> Save(SaveBuildRequest request)
     {
         var plan = request.PlanId is not { } id ? null
-            : request.Version is { } version ? catalog.Get(id, version) : catalog.Get(id);
+            : catalog.Get(id, request.Version);
         if (plan is null)
             return PlanNotFound();
 
         var identity = plan.Identity;
         var device = await devices.ResolveAsync(Request.DeviceKey());
         var paid = identity.Access == PlanAccess.Paid;
-        var purchase = paid ? (await devices.PurchasesForAsync(device)).FirstOrDefault(p => p.PlanId == identity.Id) : null;
+        var purchase = paid ? await devices.PurchaseOfAsync(device, identity.Id) : null;
         if (paid && purchase is null)
             return PlanNotFound();
 
@@ -108,14 +107,14 @@ public sealed class BuildsController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public async Task<ActionResult<PdfEmailDto>> EmailPdf(string id, PdfEmailRequest request)
     {
-        var plan = request.Version is { } version ? catalog.Get(id, version) : catalog.Get(id);
+        var plan = catalog.Get(id, request.Version);
         if (plan is null)
             return PlanNotFound();
 
         var identity = plan.Identity;
         var device = await devices.ResolveAsync(Request.DeviceKey());
         var paid = identity.Access == PlanAccess.Paid;
-        var purchase = paid ? (await devices.PurchasesForAsync(device)).FirstOrDefault(p => p.PlanId == identity.Id) : null;
+        var purchase = paid ? await devices.PurchaseOfAsync(device, identity.Id) : null;
         if (paid && (purchase?.PersonId is null || purchase.Email is null))
             return PlanNotFound();
         if (!paid && People.NormalizeEmail(request.Email) is null)
@@ -124,7 +123,7 @@ public sealed class BuildsController(
 
         var result = engine.Configure(identity.Id, identity.Version, request.ToRawInputs(), owned: paid);
         if (result.Outcome != ConfigureOutcome.Ok)
-            return Refused(result);
+            return this.Refused(result);
 
         var person = paid
             ? (await people.FindAsync(purchase!.PersonId!.Value))!
@@ -137,7 +136,7 @@ public sealed class BuildsController(
                 detail: ConfigureRateLimit.TryInAnHour);
 
         // The PDF cover's address; its query is this size's saved-build query.
-        var address = new Uri(PlanPdf.PageAddress(identity.Id, result.Inputs, plan.Schema));
+        var address = new Uri(PlanPdf.PageAddress(identity.Id, result.Inputs, plan.Schema, configuration.SiteUrl()));
         var build = await builds.FindAsync(person.Id, identity.Id);
         string? newKey = null;
         if (!paid)
@@ -152,7 +151,7 @@ public sealed class BuildsController(
         }
         else
         {
-            var pdf = PlanPdf.Build(result, plan.Schema, purchase?.OrderNumber, DateOnly.FromDateTime(DateTime.UtcNow));
+            var pdf = PlanPdf.Build(result, plan.Schema, purchase?.OrderNumber, DateOnly.FromDateTime(DateTime.UtcNow), siteUrl);
             var link = purchase is null
                 ? await links.IssueAsync(person, build!, siteUrl)
                 : await links.IssueAsync(person, purchase, siteUrl);
@@ -194,7 +193,7 @@ public sealed class BuildsController(
             return BuildNotFound();
         // A refunded plan's build is out of reach, as in /me.
         if (plan.Identity.Access == PlanAccess.Paid
-            && (await devices.PurchasesForAsync(device)).All(p => p.PlanId != build.PlanId))
+            && await devices.PurchaseOfAsync(device, build.PlanId) is null)
             return BuildNotFound();
         if (Size(request.Query, plan, out var query) is { } refused)
             return refused;
@@ -261,17 +260,10 @@ public sealed class BuildsController(
         var values = BuildSize.Values(address, plan.Schema);
         var configured = engine.Configure(plan.Identity.Id, plan.Identity.Version, new RawInputs { Values = values }, owned: true);
         if (configured.Outcome != ConfigureOutcome.Ok)
-            return Refused(configured);
+            return this.Refused(configured);
 
         query = Canonical(values);
         return null;
-    }
-
-    private ActionResult Refused(ConfigureResult configured)
-    {
-        foreach (var error in configured.Validation.Where(v => v.Severity == Core.Results.ValidationSeverity.Error))
-            ModelState.AddModelError(error.Code, error.Message);
-        return ValidationProblem(ModelState);
     }
 
     /// <summary>The build at its own size; null if it no longer configures.</summary>

@@ -157,7 +157,6 @@ public sealed record CatalogsDto(IReadOnlyList<ToteOptionDto>? Totes)
     public static CatalogsDto For(InputSchema schema, IReferenceDataProvider referenceData)
     {
         var toteRefs = schema.Inputs
-            .SelectMany(input => input is RepeatingGroupInput group ? group.Items : [input])
             .OfType<CatalogRefInput>()
             .Where(input => input.Catalog == ReferenceCatalogs.Totes)
             .ToList();

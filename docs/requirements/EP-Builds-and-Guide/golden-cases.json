@@ -1,0 +1,60 @@
+{
+  "epic": "EP-Builds-and-Guide",
+  "notes": [
+    "One name for the parts that share a letter. The page (commonName in plan-top.ts) and the PDF (PlanPdf.CommonName) each work it out, so both are tested on these cases and can't word a cut list differently.",
+    "Recorded from what the page and the PDF say today."
+  ],
+  "partNames": [
+    {
+      "id": "BG-GC-01",
+      "status": "proposed",
+      "description": "Location words after the comma are dropped, and only the words every part shares stay.",
+      "names": [
+        "Upright 1, back",
+        "Upright 2, back",
+        "Upright 1, front"
+      ],
+      "expected": "Upright"
+    },
+    {
+      "id": "BG-GC-02",
+      "status": "proposed",
+      "description": "Sides drop out too.",
+      "names": [
+        "Left rail, bay 2 row 1",
+        "Right rail, bay 2 row 1"
+      ],
+      "expected": "Rail"
+    },
+    {
+      "id": "BG-GC-03",
+      "status": "proposed",
+      "description": "One part keeps its own name, without its place.",
+      "names": [
+        "Long brace, back"
+      ],
+      "expected": "Long brace"
+    },
+    {
+      "id": "BG-GC-04",
+      "status": "proposed",
+      "description": "Names of different lengths that share no pattern name each job once.",
+      "names": [
+        "Shelf side",
+        "Divider",
+        "Divider"
+      ],
+      "expected": "Shelf side / Divider"
+    },
+    {
+      "id": "BG-GC-05",
+      "status": "proposed",
+      "description": "The same number of words but none shared: each job is named.",
+      "names": [
+        "Top rail",
+        "Bottom stretcher"
+      ],
+      "expected": "Top rail / Bottom stretcher"
+    }
+  ]
+}

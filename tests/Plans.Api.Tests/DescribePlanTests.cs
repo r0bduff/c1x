@@ -130,7 +130,7 @@ public class DescribePlanTests
     }
 
     [Fact]
-    public async Task ST08_Req2_DescribesBoolAndRepeatingGroupInputs()
+    public async Task ST08_Req2_DescribesBoolAndCatalogRefInputs()
     {
         using var app = new ApiFactory { Plans = [new FormPlan()], ShowUnreleased = true };
         var plan = await app.CreateClient().GetJson("/api/v1/plans/form-plan");
@@ -144,16 +144,7 @@ public class DescribePlanTests
         Assert.True(wheels.GetProperty("default").GetBoolean());
         Assert.Equal("Adds a caster under each corner.", wheels.Str("help"));
 
-        var bins = inputs[1];
-        Assert.Equal("repeating-group", bins.Str("type"));
-        Assert.Equal(1, bins.GetProperty("minItems").GetInt32());
-        Assert.Equal(4, bins.GetProperty("maxItems").GetInt32());
-        Assert.Equal(2, bins.GetProperty("defaultItems").GetInt32());
-        var items = bins.Items("items");
-        Assert.Equal(["catalog-ref", "number"], items.Select(i => i.Str("type")));
-        Assert.Equal("height", items[1].Str("key"));
-
-        // A catalog referenced only inside a group is still served.
+        Assert.Equal("catalog-ref", inputs[1].Str("type"));
         Assert.Equal(2, plan.GetProperty("catalogs").Items("totes").Length);
     }
 
