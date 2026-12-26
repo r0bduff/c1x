@@ -25,14 +25,14 @@ for (const path of ['/tote-wall', '/']) {
     await expect(label).toBeVisible(); // placed, so no longer at opacity 0
   });
 
-  test(`ST06_AC3 ${path} the label stays inside the canvas as the model turns`, async ({ page }) => {
+  test(`ST06_AC3 ${path} the label stays inside the canvas while the build arrives`, async ({ page }) => {
     await open(page, path);
     await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded();
     await expect(page.locator('app-parts-viewer canvas[data-ready]').first()).toBeVisible();
     const label = page.locator('app-parts-viewer .dimension').first();
     await expect(label).toBeVisible();
 
-    // The model spins by itself: look at every frame it draws for 6 s (and at least 12), all inside the page.
+    // Look at every frame it draws while the parts arrive, for 3 s (and at least 12), all inside the page.
     // One call instead of two box reads per look: each read waits on a frame, about 1 s on CI's software graphics (CR-14).
     const outside = await page.evaluate(
       () =>
@@ -40,7 +40,7 @@ for (const path of ['/tote-wall', '/']) {
           const canvas = document.querySelector('app-parts-viewer canvas')!;
           const label = document.querySelector('app-parts-viewer .dimension')!;
           const misses: string[] = [];
-          const end = performance.now() + 6000;
+          const end = performance.now() + 3000;
           let look = 0;
           const check = () => {
             const c = canvas.getBoundingClientRect();

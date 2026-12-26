@@ -251,7 +251,7 @@ test('ST04_AC7 reduced motion: the model is finished and still, and the handle s
   const canvas = await open(page);
   const first = await settled(canvas);
   await page.waitForTimeout(1500);
-  expect((await canvas.screenshot()).equals(first)).toBe(true); // no assembly, no sway
+  expect((await canvas.screenshot()).equals(first)).toBe(true); // no assembly
 
   await slider(page).focus();
   await page.keyboard.press('ArrowRight');

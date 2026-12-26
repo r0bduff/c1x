@@ -138,7 +138,7 @@ test('CR21_AC4 the zoom buttons step by 0.8 and 1.25 and disable at the limits',
   await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(2, 6);
 });
 
-test('CR21_AC5 Reset restores the initial camera and the spin stays stopped', async ({ page, isMobile }) => {
+test('CR21_AC5 Reset restores the initial camera and it stays there', async ({ page, isMobile }) => {
   const canvas = await open(page, plan, false);
   const initial = standard.defaultView;
   const startYaw = initial ? -Math.atan2(initial.x, initial.z) : -0.5;

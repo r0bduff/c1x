@@ -110,21 +110,6 @@ test('CR20_AC1 AC2 the default workbench fills the plan page frame', async ({ pa
   }
 });
 
-test('CR20_AC3 left alone, the workbench stays in the frame as it spins', async ({ page }) => {
-  const canvas = await drawn(page, '/file-cabinet-workbench', false);
-  const frame = frameOf(workbench.extent!);
-  const yaws: number[] = [];
-  for (let i = 0; i < 6; i++) {
-    await page.waitForTimeout(1500);
-    const { direction, distance, aspect } = await camera(canvas);
-    const { yaw, elevation } = startView(direction);
-    yaws.push(yaw);
-    // Past 1 it is in the 6% inset; 1 / 0.88 is the frame's edge.
-    expect(reach(frame, aspect, elevation, yaw, distance)).toBeLessThan(1 / 0.88);
-  }
-  expect(Math.max(...yaws) - Math.min(...yaws)).toBeGreaterThan(0.2); // it did spin
-});
-
 for (const [name, path] of [
   ['tote-wall', '/tote-wall'],
   ['workbench', '/file-cabinet-workbench'],
@@ -150,13 +135,9 @@ for (const [name, build] of [
     await expect(canvas.locator('..').locator('.dimension').first()).toBeVisible();
     await expect.poll(async () => (await modelBounds(canvas)).x1).toBeGreaterThan(0);
     await page.waitForTimeout(2500); // the build arrives over 2 s, its last parts dropping in from above the frame
-    // It sways all the time, so look a few times over part of a sway.
-    for (let i = 0; i < 4; i++) {
-      const b = await modelBounds(canvas);
-      expect(Math.min(b.x0, b.y0)).toBeGreaterThan(0);
-      expect(Math.max(b.x1, b.y1)).toBeLessThan(1);
-      await page.waitForTimeout(1500);
-    }
+    const b = await modelBounds(canvas);
+    expect(Math.min(b.x0, b.y0)).toBeGreaterThan(0);
+    expect(Math.max(b.x1, b.y1)).toBeLessThan(1);
     const { distance, aspect } = await canvas.evaluate((el: HTMLCanvasElement) => {
       el.dispatchEvent(new CustomEvent('c1x:camera'));
       return { distance: JSON.parse(el.dataset['distance']!).distance as number, aspect: el.clientWidth / el.clientHeight };

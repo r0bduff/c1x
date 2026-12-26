@@ -11,7 +11,7 @@ test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the 
 const open = (page: Page) => page.getByRole('button', { name: 'Open', exact: true });
 const close = (page: Page) => page.locator('.watch').getByRole('button', { name: 'Close', exact: true });
 
-/** The plan page drawing the test plan, turned to the 3D view so the spin has stopped. */
+/** The plan page drawing the test plan, turned to the 3D view squared up. */
 async function openPage(page: Page, reduced = false) {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await page.route('**/api/v1/plans/tote-wall/configure', (route) =>
@@ -116,7 +116,7 @@ test('CR17_AC2 the build page has the same button under its model', async ({ pag
     route.fulfill({ path: join(__dirname, '../src/testing/fixtures/moving-parts.json') }),
   );
   await savedAs(page, 'moving-parts');
-  await page.emulateMedia({ reducedMotion: 'reduce' }); // no spin, so the picture settles
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // so the picture settles
   await page.goto('/tote-wall/build');
   const canvas = page.locator('section.model canvas[data-ready]');
   await page.locator('section.model canvas').scrollIntoViewIfNeeded();

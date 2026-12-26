@@ -365,31 +365,6 @@ describe('Home opener', () => {
     expect(handle()).toBeNull();
   });
 
-  it('ST04_AC4 the sway is held while the handle is hovered, focused or dragged, and goes on after', () => {
-    HTMLElement.prototype.setPointerCapture = () => {};
-    load();
-    const fire = (type: string) => {
-      handle()!.dispatchEvent(new MouseEvent(type, { button: 0, bubbles: false }));
-      fixture.detectChanges();
-    };
-    expect(viewer()!.paused()).toBe(false);
-
-    fire('pointerenter');
-    expect(viewer()!.paused()).toBe(true);
-    fire('pointerleave');
-    expect(viewer()!.paused()).toBe(false);
-
-    fire('focus');
-    expect(viewer()!.paused()).toBe(true);
-    fire('blur');
-    expect(viewer()!.paused()).toBe(false);
-
-    pointer('pointerdown', 0);
-    expect(viewer()!.paused()).toBe(true);
-    pointer('pointerup', 0);
-    expect(viewer()!.paused()).toBe(false);
-  });
-
   it('ST04_AC8 no plan switcher, arrows, dots or "01 / 03", and nothing cycles builds', () => {
     vi.useFakeTimers();
     load();

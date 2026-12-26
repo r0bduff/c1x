@@ -12,7 +12,7 @@ test.describe.configure({ timeout: 60_000 }); // software WebGL in CI, like the 
 
 type Preset = '3D' | 'Front' | 'Side';
 
-/** Opens a page with the model drawn and still (reduced motion: no spin, and a turn lands at once). */
+/** Opens a page with the model drawn and still (reduced motion: a turn lands at once). */
 async function open(page: Page, path = '/tote-wall') {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // On `/` the plan has no showcase, so the home model holds the default build (ST-08 would change it every 6 s).
