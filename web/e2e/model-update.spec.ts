@@ -16,7 +16,7 @@ async function open(page: Page): Promise<Locator> {
   await expect(canvas).toBeVisible();
   // Keep screen overlays out of the model-only screenshots.
   await page.addStyleTag({ content: '.dimension, .frame-hint, app-parts-viewer .zoom { visibility: hidden; }' });
-  await showView(page, 'Front'); // stops the spin, so every look is the same view
+  await showView(page, 'Front'); // so every look is the same view
   return canvas;
 }
 

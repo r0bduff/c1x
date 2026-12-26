@@ -128,11 +128,6 @@ export class Home {
 
   /** The 3D model can't run: the flat drawing stands in. */
   protected readonly noGl = computed(() => !!this.viewer()?.cannotDraw());
-  protected readonly hovered = signal(false);
-  protected readonly focused = signal(false);
-  private readonly dragging = signal(false);
-  /** The sway holds still while the handle is in use. */
-  protected readonly paused = computed(() => this.hovered() || this.focused() || this.dragging());
   private drag: { x: number; from: number; perStep: number } | null = null;
   /** The caption's lead: two spaces after the number, which a template would collapse to one. */
   protected readonly figure = 'Fig. 1  ';
@@ -195,7 +190,6 @@ export class Home {
     const edge = this.viewer()?.edge();
     const bay = edge ? edge.width / (this.shown()!.value || 1) : FALLBACK_STEP_PX;
     this.drag = { x: e.clientX, from: this.want(), perStep: Math.max(bay, MIN_STEP_PX) };
-    this.dragging.set(true);
   }
 
   protected move(e: PointerEvent, input: NumberInput): void {
@@ -206,7 +200,6 @@ export class Home {
 
   protected release(): void {
     this.drag = null;
-    this.dragging.set(false);
   }
 
   /** The width the no-3D drawing may use: the model area, up to a sensible size. */

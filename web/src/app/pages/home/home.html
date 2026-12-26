@@ -26,7 +26,6 @@
           [direction]="shown()?.answer?.defaultView ?? null"
           [failed]="!shown()"
           mode="hero"
-          [paused]="paused()"
           [steps]="shown()?.answer?.steps ?? []"
           [guide]="guideLive()"
           [label]="
@@ -51,10 +50,6 @@
               (pointermove)="move($event, s.input)"
               (pointerup)="release()"
               (pointercancel)="release()"
-              (pointerenter)="hovered.set(true)"
-              (pointerleave)="hovered.set(false)"
-              (focus)="focused.set(true)"
-              (blur)="focused.set(false)"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg>
             </div>

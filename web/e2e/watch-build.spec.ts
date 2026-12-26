@@ -95,39 +95,6 @@ test('CR16_AC3 AC9 Home: Skip to the end shows the finished model, the handle an
   await page.screenshot({ path: `test-results/shots/${info.project.name}-home-skipped.png` });
 });
 
-test('CR16_AC5 Home: the sway holds still while the build plays and carries on after it', async ({ page }) => {
-  test.slow();
-  const canvas = await openHome(page);
-  await watch(page).click();
-  await expect(caption(page)).toHaveText(FIRST);
-  await page.waitForTimeout(2500); // the pile has formed and the turn has settled; steps 1 to 5 move nothing
-
-  const spread = async (seconds: number) => {
-    const xs: number[] = [];
-    for (let i = 0; i < 5; i++) {
-      xs.push((await where(canvas, PART)).x);
-      await page.waitForTimeout((seconds * 1000) / 4);
-    }
-    return Math.max(...xs) - Math.min(...xs);
-  };
-  const playing = await spread(1.5);
-  await skip(page).click();
-  await page.waitForTimeout(500);
-
-  // A phone's model is small, so the sway moves a part only a few pixels there; held still it moves under one.
-  expect(playing).toBeLessThan(1.5);
-
-  // Software WebGL advances the sway more slowly when frames are delayed. Keep sampling until it moves far enough.
-  let min = Infinity;
-  let max = -Infinity;
-  await expect.poll(async () => {
-    const { x } = await where(canvas, PART);
-    min = Math.min(min, x);
-    max = Math.max(max, x);
-    return max - min;
-  }, { timeout: 30_000, intervals: [250] }).toBeGreaterThan(2);
-});
-
 test('CR16_AC7 AC9 Home: with reduced motion the button shows the finished model and the line, and nothing plays', async ({ page }) => {
   const canvas = await openHome(page, true);
   const before = await placesOf(canvas);

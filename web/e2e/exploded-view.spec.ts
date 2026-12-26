@@ -59,7 +59,7 @@ test('BG_ST07_AC1 TW-GC-01 shows one letter per part group and no Sample tag', a
 });
 
 test('BG_ST07_AC2 the 44 px pill toggles both ways and hides during playback', async ({ page, isMobile }, info) => {
-  // Still picture for the screenshot: no build-in or spin. The 0.6 s move is timed in model-stage.spec.ts.
+  // Still picture for the screenshot: no build-in. The 0.6 s move is timed in model-stage.spec.ts.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(planPath);
   await openViewer(page);

@@ -26,26 +26,33 @@ for (const path of ['/', '/tote-wall']) {
 
 test('ST02_AC6 with reduced motion nothing spins or animates', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const canvas = await open(page, '/'); // the home model spins when it can
+  const canvas = await open(page, '/');
   const first = await settled(canvas); // already drawn in full: nothing arrives piece by piece
   await page.waitForTimeout(1500);
   expect((await canvas.screenshot()).equals(first)).toBe(true);
 });
 
-test('ST02_AC6 without reduced motion the same model does spin (so the check above can fail)', async ({
-  page,
-}) => {
-  const canvas = await open(page, '/');
-  const first = await canvas.screenshot();
-  await page.waitForTimeout(1500);
-  expect((await canvas.screenshot()).equals(first)).toBe(false);
-});
+for (const path of ['/', '/tote-wall', '/tote-wall/build']) {
+  test(`MV-D23 ${path} left alone, the model neither turns nor zooms`, async ({ page }) => {
+    const canvas = await open(page, path);
+    const look = () =>
+      canvas.evaluate((el: HTMLCanvasElement) => {
+        el.dispatchEvent(new CustomEvent('c1x:camera'));
+        return { direction: el.dataset['direction'], distance: el.dataset['distance'] };
+      });
+    await page.waitForTimeout(3000); // the parts have arrived
+    const first = await look();
+    expect(first.distance).toBeTruthy();
+    await page.waitForTimeout(1500);
+    expect(await look()).toEqual(first);
+  });
+}
 
 test('ST02_AC9 a sideways touch drag on the model turns it', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
   await page.emulateMedia({ reducedMotion: 'reduce' }); // so only the finger moves it
   const canvas = await open(page, '/tote-wall');
-  await showView(page, 'Front'); // stops the auto-spin and squares the model up
+  await showView(page, 'Front'); // squares the model up
   const before = await settled(canvas);
 
   const box = (await canvas.boundingBox())!;

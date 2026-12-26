@@ -65,7 +65,7 @@ test('ST10_AC6 screenshot tote-wall tote out', async ({ page, isMobile }, info) 
   const canvas = page.locator('section.model canvas[data-ready]');
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(canvas).toBeVisible();
-  await showView(page, 'Front'); // stops the spin
+  await showView(page, 'Front');
   await page.waitForTimeout(2500);
   await canvas.evaluate((el) => el.dispatchEvent(new CustomEvent('c1x:locate', { detail: 'tote-b2-r3' })));
   const [x, y] = (await canvas.getAttribute('data-at'))!.split(',').map(Number);

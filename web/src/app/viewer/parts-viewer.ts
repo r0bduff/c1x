@@ -31,7 +31,7 @@ interface Popup {
 }
 
 /**
- * Generic 3D parts viewer: give it the API's part list and it draws, assembles and spins the build.
+ * Generic 3D parts viewer: give it the API's part list and it draws and assembles the build.
  * It knows nothing about any plan (ADR 1): every shape, place, turn and look comes from the parts' own fields.
  * With no parts, or when told the load failed, it shows a quiet message and never draws stand-in geometry (MV-D5).
  *
@@ -40,8 +40,8 @@ interface Popup {
  * `drag` mode all three by view. The viewer does no size maths of its own.
  *
  * Give it new `parts` and `extent` and it changes in place (ST-07): parts are matched by id, kept ones move and
- * resize, new ones arrive, gone ones fade, and the camera eases to centre and fit the new extent, keeping the
- * user's spin. With reduced motion the change lands in one frame.
+ * resize, new and gone ones appear and disappear, and the camera eases to centre and fit the new extent, keeping the
+ * user's turn. With reduced motion the change lands in one frame.
  *
  * Usage: <app-parts-viewer [parts]="response.parts" [extent]="response.extent" mode="hero" label="3D model of ..." />
  */
@@ -315,8 +315,6 @@ export class PartsViewer {
   readonly offsetX = input(0);
   /** Scale the model away, e.g. while the home switcher shows a plan that isn't ready. */
   readonly hidden = input(false);
-  /** Holds the hero's sway still (the page's handle is hovered, focused or being dragged). */
-  readonly paused = input(false);
   /**
    * Content the page puts inside the viewer and names `#follow` is kept on the build's right edge at mid-height as the
    * model turns and resizes (EP-Home-and-About/ST-04). The page styles and runs it; the viewer only places it.
@@ -495,7 +493,6 @@ export class PartsViewer {
     });
     effect(() => this.scene?.setOffsetX(this.offsetX()));
     effect(() => this.scene?.setHidden(this.hidden()));
-    effect(() => this.scene?.setPaused(this.paused()));
     effect(() => this.scene?.setFollow(this.follow()?.nativeElement ?? null));
     effect(() => this.scene?.setLimits(this.limits()));
 
@@ -547,7 +544,6 @@ export class PartsViewer {
       scene.setParts(this.empty() ? [] : this.parts(), this.extent(), this.moves());
       scene.setOffsetX(this.offsetX());
       scene.setHidden(this.hidden());
-      scene.setPaused(this.paused());
       scene.setFollow(this.follow()?.nativeElement ?? null);
       scene.setLimits(this.limits());
       if (this.preset) scene.setView(this.preset); // a button pressed while three.js was downloading

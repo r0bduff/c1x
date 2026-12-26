@@ -19,6 +19,7 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 - 2026-12-22, Robert: ST-09 draws a step's own pieces laid out when the step has a layout (EP-Plan-Engine CR-40, added to 0.6.0 after the review above), so the PDF matches the step player.
 - 2026-12-23, the coordinator, under Robert's go-ahead to push things along: on a second device that may not open the saved build, the PDF is emailed and the page says to check the inbox (ST-12, ST-13); follow-up #437 joins 0.7.0 as EP-Paid-Plans CR-12.
 - 2026-12-25, Robert ("lets fix all this except #8"): the code review's cleanup joins 0.7.0. Unused code goes (samples, SS-D26; repeating groups, PE-D39), the PDF gets its own rate limit, limits count an IPv6 network as one visitor, and PDF links open the site that made them.
+- 2026-12-25, Robert, testing on UAT: the 3D models sit still and change size at once (EP-Model-Viewer MV-D23).
 
 ## Build order
 First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan): the PDF's email gate, EP-Paid-Plans CR-12 and CR-13 rely on it.
