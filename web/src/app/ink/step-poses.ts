@@ -154,7 +154,7 @@ export function stepPoses({ parts, steps: all }: Pick<ConfigureResponse, 'parts'
     const { pos, turn } = moved(p, b, b, 0);
     const from = b?.from ?? scenes[j].picture.from;
     if (from) pos.addScaledVector(vec(from), 1 - ease(clamp((own - 0.25) / 0.75)));
-    return { turn, pos, ...sized(ease(clamp(own / (from ? 0.4 : 1)))) };
+    return { turn, pos, ...sized(ease(clamp(own / (from ? 0.4 : swap && whole ? 0.35 : 1)))) };
   }
 
   /** What stands where it belongs at each step and casts a shadow; null while the parts lie on the page or the floor. */

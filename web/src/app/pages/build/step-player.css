@@ -75,6 +75,14 @@ dialog li[aria-current] button { font-weight: 600; }
 dialog li small { color: var(--graphite); font-size: 15px; }
 dialog .report { padding: 0 24px 24px; }
 
+@media (min-width: 901px) and (max-height: 820px) {
+  .card h3 { margin: 6px 0 10px; font-size: 44px; }
+  .card .cap, .card .nums { font-size: 17px; }
+  .card .note, .card .studs { margin-top: 8px; font-size: 15px; }
+  .card .studs { min-height: 36px; }
+  .uses, .key { margin-top: 10px; }
+}
+
 @media (max-width: 900px) {
   .veil { display: none; }
   .bar { top: 12px; }
