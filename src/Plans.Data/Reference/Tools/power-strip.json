@@ -1,0 +1,14 @@
+{
+ "id": "power-strip",
+ "version": 1,
+ "name": "Power strip",
+ "notes": "A power strip, its back flat on the wall behind it.",
+ "footprint": {
+  "width": 13.2,
+  "height": 2.34,
+  "depth": 1.735
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "model": "/models/power-strip-1.glb",
+ "pieces": []
+}

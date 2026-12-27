@@ -1,0 +1,17 @@
+{
+ "id": "jigsaw",
+ "version": 1,
+ "name": "Jigsaw",
+ "notes": "A jigsaw, drawn from its model file. \"blade\" is the middle of its blade.",
+ "footprint": {
+  "width": 2.991,
+  "height": 8.303,
+  "depth": 11.396
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "blade": [1.495, -0.1, 10.162]
+ },
+ "model": "/models/jigsaw-1.glb",
+ "pieces": []
+}

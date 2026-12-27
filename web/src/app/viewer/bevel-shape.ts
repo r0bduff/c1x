@@ -4,6 +4,7 @@ import type { Axis, Cut, Part } from '../api/models';
 import { partOutline } from './part-outline';
 
 type Slot = Extract<Cut, { kind: 'slot' }>;
+type Hole = Extract<Cut, { kind: 'hole' }>;
 type Point = [number, number, number];
 type Ring = [number, number][];
 type Height = (u: number, v: number) => number;
@@ -45,7 +46,14 @@ function slotOutline(slot: Slot, u: number, v: number): Ring {
   });
 }
 
-/** Flat and sloped faces bound the height over the clipped, slotted footprint in (u, v). */
+function holeOutline(hole: Hole, u: number, v: number): Ring {
+  return Array.from({ length: 24 }, (_, i) => {
+    const angle = Math.PI * i / 12;
+    return [hole.u - u + Math.cos(angle) * hole.diameter / 2, hole.v - v + Math.sin(angle) * hole.diameter / 2];
+  });
+}
+
+/** Flat and sloped faces bound the height over the clipped, slotted and drilled footprint in (u, v). */
 export function beveledBlank(part: Part, thicknessAxis: Axis): BufferGeometry {
   const u = part[part.orientation[part.faceAxes.u]] / 2;
   const v = part[part.orientation[part.faceAxes.v]] / 2;
@@ -53,9 +61,10 @@ export function beveledBlank(part: Part, thicknessAxis: Axis): BufferGeometry {
   const rectangle: Ring = [[-u, -v], [u, -v], [u, v], [-u, v]];
   const lower: Height[] = [() => -half];
   const upper: Height[] = [() => half];
-  const slots: Ring[][] = [];
+  const open: Ring[][] = [];
   for (const cut of part.cuts) {
-    if (cut.kind === 'slot') slots.push([slotOutline(cut, u, v)]);
+    if (cut.kind === 'slot') open.push([slotOutline(cut, u, v)]);
+    if (cut.kind === 'hole') open.push([holeOutline(cut, u, v)]);
     if (cut.kind !== 'bevel') continue;
     const acrossU = cut.edge.startsWith('u');
     const atMin = cut.edge.endsWith('min');
@@ -64,7 +73,7 @@ export function beveledBlank(part: Part, thicknessAxis: Axis): BufferGeometry {
     if (cut.longFace === 'front') lower.push((x, y) => half - inset(x, y));
     else upper.push((x, y) => -half + inset(x, y));
   }
-  const profile = difference([partOutline(part)], ...slots);
+  const profile = difference([partOutline(part)], ...open);
   const vertices: number[] = [];
   const world = ([u, v, thickness]: Point) => {
     const point = { [part.faceAxes.u]: u, [part.faceAxes.v]: v, [thicknessAxis]: thickness };
@@ -98,7 +107,7 @@ export function beveledBlank(part: Part, thicknessAxis: Axis): BufferGeometry {
     }
   }
 
-  // Vertical faces along the footprint (including the sides of the slots).
+  // Vertical faces along the footprint (including the sides of the slots and holes).
   for (const polygon of profile) {
     for (const ring of polygon) {
       for (let i = 1; i < ring.length; i++) {

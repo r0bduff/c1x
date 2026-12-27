@@ -134,7 +134,7 @@ for (const [status, line, emailed] of [
   });
 }
 
-const paid = { ...plans[0], id: 'power-wall', name: 'Power tool and battery wall', access: 'paid', build: 'firstBuild', priceCents: 1500, priceNowCents: 750 };
+const paid = { ...plans[0], id: 'power-wall', name: 'Power tool shelf', access: 'paid', build: 'firstBuild', priceCents: 1500, priceNowCents: 750 };
 
 async function servePaid(page: Page, owned: boolean) {
   await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [...plans, paid] }));

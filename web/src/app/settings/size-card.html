@@ -49,6 +49,9 @@
       }
       @case ('choice') {
         @if (segmented(i)) {
+          @if (!isMain(i)) {
+            <b aria-hidden="true">{{ i.label }}</b>
+          }
           <div class="two" role="group" [attr.aria-label]="i.label">
             @for (o of i.options; track o.value) {
               <button type="button" [attr.aria-pressed]="text(i) === o.value" (click)="set(i.key, o.value)">{{ short(o.label) }}</button>
@@ -76,7 +79,7 @@
 </ng-template>
 
 <ng-template #sizes>
-  <div class="sizes" role="group" [attr.aria-label]="sizesFirst() ? 'Common sizes' : null" [attr.aria-labelledby]="sizesFirst() ? null : 'common'">
+  <div class="sizes" [class.three]="plan().commonSizes.length === 3" role="group" [attr.aria-label]="sizesFirst() ? 'Common sizes' : null" [attr.aria-labelledby]="sizesFirst() ? null : 'common'">
     @for (z of plan().commonSizes; track $index) {
       <button type="button" [attr.aria-pressed]="matches(z.inputs)" (click)="apply(z.inputs)"><b>{{ z.name }}</b>{{ z.label }}</button>
     }

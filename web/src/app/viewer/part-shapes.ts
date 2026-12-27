@@ -265,7 +265,10 @@ export function buildPart(part: Part, look: Look): THREE.Group {
     part.min.y + part.size.y / 2,
     part.min.z + part.size.z / 2,
   );
-  if (part.shape === 'tool') return buildTool(holder, part, look);
+  if (part.shape === 'tool') {
+    holder.quaternion.copy(turnQuaternion(part));
+    return buildTool(holder, part, look);
+  }
   const axis = thicknessAxis(part);
   const upright = axis === 'y' && !part.rotation;
   const context = part.role === 'context';
@@ -288,7 +291,7 @@ export function buildPart(part: Part, look: Look): THREE.Group {
   const edge = context ? look.contextEdge : look.edge;
   const mesh = part.shape === 'cylinder'
     ? cylinder(part, look, material, edge)
-    : solid(part.cuts.some((cut) => cut.kind === 'bevel')
+    : solid(part.cuts.some((cut) => cut.kind !== 'clip')
       ? beveledBlank(part, axis) : extrudedBlank(part, axis), material, edge);
   if (appearance === 'clear') mesh.add(roofRibs(part, axis, look.ribs));
   if (context) {

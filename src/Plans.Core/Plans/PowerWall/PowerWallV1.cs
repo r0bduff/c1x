@@ -20,14 +20,14 @@ public static class PowerWallCodes
 /// <c>drill-battery-wall@1</c>: a plywood rack hung on a French cleat, with tools in slots and chargers on a shelf
 /// that tilts toward you (EP-Power-Wall/ST-01).
 /// </summary>
-public sealed class PowerWallV1 : IPlanGenerator
+public class PowerWallV1 : IPlanGenerator
 {
     public const string Id = "drill-battery-wall";
 
     public const string PlywoodStock = "plywood-3-4";
     public const string LipStock = "1x2";
 
-    public PlanIdentity Identity { get; } = new()
+    public virtual PlanIdentity Identity { get; } = new()
     {
         DefaultView = new(0.55m, 0.32m, 1m),
         Id = Id, Version = 1, Name = "Power tool and battery wall", Status = PlanStatus.Live,
@@ -49,9 +49,9 @@ public sealed class PowerWallV1 : IPlanGenerator
         ]),
     };
 
-    public InputSchema Schema { get; } = PowerWallInputs.Schema();
+    public virtual InputSchema Schema { get; } = PowerWallInputs.Schema();
 
-    public IReadOnlyList<string> StockIds { get; } = [PlywoodStock, LipStock];
+    public virtual IReadOnlyList<string> StockIds { get; } = [PlywoodStock, LipStock];
 
     /// <summary>PW-D45.</summary>
     public bool CrosscutSheetsFirst => true;
@@ -65,14 +65,14 @@ public sealed class PowerWallV1 : IPlanGenerator
 
     public IReadOnlyDictionary<string, string> PartLetters => Letters;
 
-    public string ShortName => "tool wall";
+    public virtual string ShortName => "tool wall";
 
-    public IReadOnlyList<PlanTool> Tools => PowerWallContent.Tools;
-    public IReadOnlyList<FinishingNote> Finishing => PowerWallContent.Finishing;
-    public IReadOnlyList<PlanQuestion> Questions => PowerWallContent.Questions;
+    public virtual IReadOnlyList<PlanTool> Tools => PowerWallContent.Tools;
+    public virtual IReadOnlyList<FinishingNote> Finishing => PowerWallContent.Finishing;
+    public virtual IReadOnlyList<PlanQuestion> Questions => PowerWallContent.Questions;
 
     /// <summary>The showcase builds are golden cases PW-GC-02, PW-GC-01 (the default) and PW-GC-03.</summary>
-    public IReadOnlyList<ShowcasePreset> Showcase { get; } =
+    public virtual IReadOnlyList<ShowcasePreset> Showcase { get; } =
     [
         Preset("4 tools", "4", "10", "yellow", "1"),
         Preset("6 tools", "6", "10", "red", "2"),
@@ -88,7 +88,7 @@ public sealed class PowerWallV1 : IPlanGenerator
     ];
 
     /// <summary>Every check, in PW-D40's order.</summary>
-    public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
+    public virtual IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
@@ -114,7 +114,7 @@ public sealed class PowerWallV1 : IPlanGenerator
         ];
     }
 
-    public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
+    public virtual PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
@@ -122,7 +122,7 @@ public sealed class PowerWallV1 : IPlanGenerator
             new PowerWallGeometry(inputs, reference), inputs.GetChoice(WallInputs.StudSpacingKey)!);
     }
 
-    private static ValidationMessage Check(
+    protected static ValidationMessage Check(
         bool failed, ValidationSeverity severity, string code, string key,
         (string Title, string Message) bad, (string Title, string Message) good) => new()
     {

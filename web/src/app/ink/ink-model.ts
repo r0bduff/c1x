@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { Extent, Part, ToolFile } from '../api/models';
 import { createPieces } from './ink-plan';
-import { BACK, type InkStage, type Room } from './ink-stage';
+import { BACK, HUNG, type InkStage, type Room } from './ink-stage';
 import { type Ground, type Placed, type Pose, placed } from './step-poses';
 
 export interface Piece extends Placed { obj: THREE.Group; paint: (hot: boolean) => void }
@@ -65,9 +65,10 @@ export function createModel(stage: InkStage, tool: (id: string) => ToolFile | un
       const [x, y] = stage.screen(world.x, world.y, world.z);
       return [x, y, world.distanceTo(stage.camera.position)];
     },
-    shadow(strength: number, { left, right, height }: Ground = { left: box.min.x, right: box.min.x + box.size.x, height: box.min.y + box.size.y }): void {
+    shadow(strength: number, { left, right, height, foot }: Ground = { left: box.min.x, right: box.min.x + box.size.x, height: box.top?.y ?? box.min.y + box.size.y, foot: box.top?.foot ?? 0 }): void {
       shade.mesh.position.x = (left + right) / 2;
-      shade.floor(right - left, height, box.min.z, box.min.z + box.size.z, strength);
+      if (foot > HUNG) shade.wall(right - left, foot, height, box.size.z, box.min.z, strength);
+      else shade.floor(right - left, height, box.min.z, box.min.z + box.size.z, strength);
     },
   };
 }

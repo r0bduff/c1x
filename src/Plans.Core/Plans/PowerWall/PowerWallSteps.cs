@@ -67,8 +67,8 @@ internal static class PowerWallSteps
 
         // ---- words ----
         // The sides' marks, up from their bottom edge: the turned shelf's underside at the back and front edges.
-        var backMark = g.ChargerShelfBackBottom - y0 + t * G.ShelfRise / G.ShelfRun;
-        var frontMark = g.ChargerShelfBackBottom - y0 - (g.Depth - t) * G.ShelfRise / G.ShelfRun;
+        var backMark = g.ChargerShelfBackBottom - y0 + t * g.ShelfRise / g.ShelfRun;
+        var frontMark = g.ChargerShelfBackBottom - y0 - (g.Depth - t) * g.ShelfRise / g.ShelfRun;
         var topMark = g.TopShelfUnderside - y0;
 
         var defs = new List<StepDef>();

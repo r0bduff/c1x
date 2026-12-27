@@ -26,6 +26,12 @@
     <p class="where">Step {{ at() + 1 }} of {{ cards().length }}@if (step().people > 1) {. <b>{{ step().people }} people</b>}</p>
     <h3>{{ step().title }}</h3>
     <p class="cap"><app-plan-text [text]="step().caption" /></p>
+    @if (step().key; as key) {
+      <p class="key">
+        <svg width="34" height="18" viewBox="0 0 34 18" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path [attr.d]="step().crosses ? 'M8 9h18M17 1v16' : 'M2 9h30'" /></svg>
+        <app-plan-text [text]="key" />
+      </p>
+    }
     @if (step().lines.length) {
       <ul class="nums">
         @for (line of step().lines; track line) {
@@ -54,6 +60,9 @@
     }
     @if (step().caution; as caution) {
       <p class="note care"><i aria-hidden="true">!</i><span><b>Caution:</b>&ngsp;<app-plan-text [text]="caution" /></span></p>
+    }
+    @if (step().tip; as tip) {
+      <p class="note"><i aria-hidden="true">+</i><span><b>Tip:</b>&ngsp;<app-plan-text [text]="tip" /></span></p>
     }
     @if (step().anchor) {
       <label class="studs"><input type="checkbox" [checked]="inStuds()" (change)="inStuds.set(!inStuds())" />I checked it's in the studs</label>

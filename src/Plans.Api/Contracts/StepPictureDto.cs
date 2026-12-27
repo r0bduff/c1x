@@ -22,6 +22,10 @@ public sealed record StepPictureDto(Vec3Dto View, IReadOnlyList<PictureMoveDto> 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Hides { get; init; }
 
+    /// <summary>What the builder does with the orange lines. When absent, there are none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Key { get; init; }
+
     public static StepPictureDto Of(StepPicture picture) => new(
         Vec3Dto.From(picture.View),
         [.. picture.Moves.Select(m => new PictureMoveDto(m.PartIds, Vec3Dto.From(m.Shift))
@@ -29,12 +33,13 @@ public sealed record StepPictureDto(Vec3Dto View, IReadOnlyList<PictureMoveDto> 
             Turn = m.Turn is { } turn ? new(turn.About, Vec3Dto.From(turn.Origin), turn.Degrees) : null,
             From = m.From is { } start ? Vec3Dto.From(start) : null,
         })],
-        [.. picture.Marks.Select(m => new PictureMarkDto(Vec3Dto.From(m.From), Vec3Dto.From(m.To), m.Text, m.Measure))],
+        [.. picture.Marks.Select(m => new PictureMarkDto(Vec3Dto.From(m.From), Vec3Dto.From(m.To), m.Text, m.Measure) { Dashed = m.Dashed })],
         [.. picture.Props.Select(PartDto.From)])
     {
         Focus = picture.Focus is { } box ? new(Vec3Dto.From(box.Min), Vec3Dto.From(box.Size)) : null,
         From = picture.From is { } from ? Vec3Dto.From(from) : null,
         Hides = picture.Hides.Count > 0 ? picture.Hides : null,
+        Key = picture.Key,
     };
 }
 
@@ -54,5 +59,13 @@ public sealed record PictureMoveDto(IReadOnlyList<string> PartIds, Vec3Dto Shift
 /// <summary>A turn about the line through <c>origin</c> along <c>about</c>, right-hand rule.</summary>
 public sealed record PictureTurnDto(Axis About, Vec3Dto Origin, decimal Degrees);
 
-/// <summary>An orange line: a measurement with a tick at both ends and its words at the middle, or a pencil mark with its words at <c>to</c>.</summary>
-public sealed record PictureMarkDto(Vec3Dto From, Vec3Dto To, string Text, bool Measure);
+/// <summary>
+/// A measurement, thin with a tick at both ends and its words at the middle (left of one drawn upward, above one drawn to
+/// the right, else on the other side), or an orange line the builder draws, cuts or screws along, its words at <c>to</c>.
+/// One that starts where it ends is only its words, centred there.
+/// </summary>
+public sealed record PictureMarkDto(Vec3Dto From, Vec3Dto To, string Text, bool Measure)
+{
+    /// <summary>Whether it is a thin dashed line that only points something out.</summary>
+    public bool Dashed { get; init; }
+}

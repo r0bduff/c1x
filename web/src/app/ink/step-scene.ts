@@ -1,5 +1,8 @@
 /* The build steps' drawing: one camera and one set of parts per step, and the way from each to the next. Knows no plan. */
 import * as THREE from 'three';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import type { ConfigureResponse, ToolFile } from '../api/models';
 import { createModel } from './ink-model';
 import { type Shot, type View, blend, createStage } from './ink-stage';
@@ -7,8 +10,8 @@ import { clamp, ease } from './ink-style';
 import { stepPoses, vec } from './step-poses';
 
 
-/** A step's words on the drawing: a measurement's beside its middle, a pencil mark's at its end. */
-export interface Label { text: string; x: number; y: number; side: 'above' | 'left' | 'right' }
+/** A step's words on the drawing: a measurement's beside its middle, a drawn line's at its end, bare words where they belong. */
+export interface Label { text: string; x: number; y: number; side: 'above' | 'below' | 'left' | 'right' | 'on' }
 export interface Tag { letter: string; x: number; y: number; small?: boolean }
 
 export interface StepSceneOptions {
@@ -32,12 +35,17 @@ export function createStepScene(host: HTMLElement, answer: ConfigureResponse, fi
   const build = () => model.set(poses.pieces.map((p) => p.part), answer.extent!);
   build();
 
-  const lines = new THREE.LineSegments(
+  // Measurements are thin and black; what the builder draws, cuts or screws is thick and orange (Robert, 2026-12-27).
+  const measures = new THREE.LineSegments(
     stage.ink.own(new THREE.BufferGeometry()),
-    stage.ink.own(new THREE.LineBasicMaterial({ color: stage.ink.mark, depthTest: false })),
+    stage.ink.own(new THREE.LineBasicMaterial({ color: stage.ink.ink, depthTest: false })),
   );
-  lines.renderOrder = 9;
-  lines.frustumCulled = false;
+  const strokes = new LineSegments2(new LineSegmentsGeometry(), stage.ink.own(new LineMaterial({ color: stage.ink.mark, linewidth: 4, depthTest: false })));
+  const lines = new THREE.Group().add(measures, strokes);
+  for (const o of [measures, strokes]) {
+    o.renderOrder = 9;
+    o.frustumCulled = false;
+  }
   model.rack.add(lines);
 
   let views: View[] = [];
@@ -62,10 +70,13 @@ export function createStepScene(host: HTMLElement, answer: ConfigureResponse, fi
 
   const ray = new THREE.Raycaster();
   ray.params.Line.threshold = 0;
-  /** Nothing stands between the page and the middle of this part. */
-  const inSight = (p: (typeof model.pieces)[number]) => {
+  /** A point on a part's middle line: its middle, or `n` of the way to one end or the other. */
+  const along = (p: (typeof model.pieces)[number], n: number) =>
+    new THREE.Vector3().setComponent('xyz'.indexOf(p.along), (n * p.part.length) / 2).applyQuaternion(p.obj.quaternion).add(p.obj.position);
+  /** Nothing stands between the page and that point of this part. */
+  const inSight = (p: (typeof model.pieces)[number], n = 0) => {
     const from = stage.camera.position;
-    ray.set(from, p.obj.getWorldPosition(new THREE.Vector3()).sub(from).normalize());
+    ray.set(from, along(p, n).add(model.rack.position).sub(from).normalize());
     let hit: THREE.Object3D | null | undefined = ray.intersectObjects(model.pieces.filter((o) => o.obj.visible).map((o) => o.obj))[0]?.object;
     while (hit && hit !== p.obj) hit = hit.parent;
     return !!hit;
@@ -86,15 +97,21 @@ export function createStepScene(host: HTMLElement, answer: ConfigureResponse, fi
     }
     for (const letter of letters) {
       const all = named(letter);
-      const open = all.filter(inSight);
+      const open = all.filter((p) => inSight(p));
+      // Only an end of it shows.
+      const end = open.length ? null : all.flatMap((p) => [-0.999, 0.999].map((n) => ({ p, n }))).find(({ p, n }) => inSight(p, n));
+      if (end) {
+        const [x, y] = model.screen(along(end.p, end.n));
+        out.push({ letter, x, y });
+        continue;
+      }
       const spots = (open.length ? open : all).map((p) => ({ p, at: model.screen(p.obj.position) }));
       if (!spots.length) continue;
       const near = Math.min(...spots.map((s) => s.at[2]));
       const front = spots.filter((s) => s.at[2] < near + 1);
       const { p } = front[Math.floor(front.length / 2)];
       // On its middle, or a little along it when that is off the page or another letter or a measurement is there.
-      const half = p.part.length * 0.3;
-      const step = (n: number) => model.screen(new THREE.Vector3().setComponent('xyz'.indexOf(p.along), n * half).applyQuaternion(p.obj.quaternion).add(p.obj.position));
+      const step = (n: number) => model.screen(along(p, n * 0.6));
       const { l, r } = options.room(shown);
       const room = ([x, y]: number[]) => (x < l || x > r ? -1 : Math.min(41, ...[...out, ...words].map((o) => Math.hypot(o.x - x, o.y - y))));
       const at = [0, -1, 1, -1.5, 1.5].map(step).reduce((best, next) => (room(best) < 40 && room(next) > room(best) + 1 ? next : best));
@@ -107,22 +124,37 @@ export function createStepScene(host: HTMLElement, answer: ConfigureResponse, fi
     return poses.scenes[shown].picture.marks.filter((m) => m.text).map((m): Label => {
       const [a, b] = [vec(m.from), vec(m.to)];
       const [x, y] = model.screen(m.measure ? a.clone().lerp(b, 0.5) : b);
-      const upright = Math.abs(b.y - a.y) > Math.abs(b.x - a.x);
-      return { text: m.text, x, y, side: !m.measure ? 'right' : upright ? 'left' : 'above' };
+      if (!m.measure) return { text: m.text, x, y, side: a.equals(b) ? 'on' : 'right' };
+      // A measurement drawn upward has its words to the left, one drawn to the right has them above; drawn the other way, the other side.
+      const [[ax, ay], [bx, by]] = [model.screen(a), model.screen(b)];
+      return { text: m.text, x, y, side: Math.abs(by - ay) > Math.abs(bx - ax) ? (by < ay ? 'left' : 'right') : bx > ax ? 'above' : 'below' };
     });
   }
 
   function mark(): void {
-    const at = poses.scenes[shown].picture.marks.flatMap((m) => {
+    const { marks, view, focus } = poses.scenes[shown].picture;
+    const { x, y, z } = (focus ?? answer.extent!).size;
+    const tick = Math.min(1.2, Math.max(x, y, z) / 40);
+    const thin = marks.filter((m) => m.measure || m.dashed).flatMap((m) => {
       const [a, b] = [vec(m.from), vec(m.to)];
-      const tick = Math.abs(b.y - a.y) > Math.abs(b.x - a.x) ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1.25, 0);
-      return [a, b, ...(m.measure ? [a, b].flatMap((end) => [end.clone().sub(tick), end.clone().add(tick)]) : [])];
+      if (m.dashed) {
+        const n = 2 * Math.ceil(a.distanceTo(b) / tick / 2) + 1;
+        return Array.from({ length: n + 1 }, (_, i) => a.clone().lerp(b, i / n));
+      }
+      // Its two end ticks lie across it, as seen from this view.
+      const across = b.clone().sub(a).cross(vec(view)).setLength(tick);
+      return [a, b, ...[a, b].flatMap((end) => [end.clone().sub(across), end.clone().add(across)])];
     });
+    const thick = marks.filter((m) => !m.measure && !m.dashed && !vec(m.from).equals(vec(m.to))).flatMap((m) => [m.from, m.to]).flatMap((p) => [p.x, p.y, p.z]);
     // A new buffer: three.js writes a shorter list over the old one and keeps its tail.
-    lines.geometry.dispose();
-    lines.geometry.deleteAttribute('position');
-    lines.geometry.setFromPoints(at);
-    lines.visible = at.length > 0;
+    measures.geometry.dispose();
+    measures.geometry.deleteAttribute('position');
+    measures.geometry.setFromPoints(thin);
+    measures.visible = thin.length > 0;
+    strokes.geometry.dispose();
+    strokes.geometry = new LineSegmentsGeometry();
+    if (thick.length) strokes.geometry.setPositions(thick);
+    strokes.visible = thick.length > 0;
   }
 
   function draw(): void {
@@ -143,7 +175,7 @@ export function createStepScene(host: HTMLElement, answer: ConfigureResponse, fi
 
   function frame(time: number): void {
     if (move) {
-      const k = clamp((time - (move.start ??= time)) / ((options.ms ?? 1900) * Math.abs(move.to - move.from)));
+      const k = clamp((time - (move.start ??= time)) / ((options.ms ?? 1900) * (poses.turns[Math.ceil(Math.max(move.from, move.to))] ? 1.6 : 1) * Math.abs(move.to - move.from)));
       u = k === 1 ? move.to : move.from + (move.to - move.from) * k;
       if (k === 1) {
         move = null;
@@ -203,6 +235,7 @@ export function createStepScene(host: HTMLElement, answer: ConfigureResponse, fi
     },
     dispose(): void {
       seen.disconnect();
+      strokes.geometry.dispose();
       stage.dispose();
     },
   };

@@ -260,7 +260,7 @@ internal static class ToteWallPictureSteps
             var right = moves[^1].X + g.Thickness;
             return new()
             {
-                View = Straight,
+                View = Straight, Key = "Draw these lines in pencil",
                 Moves = [.. moves.Select(m => new PictureMove([m.Part.Id], new Vec3(m.X - m.Part.Min.X, -g.Thickness, -m.Part.Min.Z)))],
                 Marks = [.. marks.Select(y => new PictureMark(new(moves[0].X, y, g.Width + 0.25m), new(right + MarkRun, y, g.Width + 0.25m), Cut(y), Measure: false))],
                 Focus = new(new(-4, -1, 0), new(all.Count * side + 26, g.UprightLength + 2, g.Width)),

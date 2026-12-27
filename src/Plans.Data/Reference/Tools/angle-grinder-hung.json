@@ -1,0 +1,18 @@
+{
+ "id": "angle-grinder-hung",
+ "version": 1,
+ "name": "Angle grinder",
+ "notes": "An angle grinder hanging nose down by its battery foot. \"hang\" is the point that lands on the front edge of the board it hangs from, on its top.",
+ "footprint": {
+  "width": 5.226,
+  "height": 15.484,
+  "depth": 5.249
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "hang": [2.613, 12.494, 5.4]
+ },
+ "model": "/models/angle-grinder-1.glb",
+ "turn": [90, 0, 0],
+ "pieces": []
+}

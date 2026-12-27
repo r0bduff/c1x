@@ -21,7 +21,7 @@ function createShapes(tool: (id: string) => ToolFile | undefined) {
   /** A tool's file carries its own colours; take the nearest of the drawing's few. */
   const nearest = (m: THREE.Material, finished: boolean): Tone => {
     const { s, l } = (m as THREE.MeshStandardMaterial).color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace);
-    return s > 0.4 ? 'orange' : l > 0.7 ? 'light' : l > 0.45 ? 'grey' : finished && l < 0.24 ? 'black' : 'dark';
+    return s > 0.4 ? 'orange' : l > (finished ? 0.85 : 0.7) ? 'light' : l > 0.45 ? 'grey' : finished && l < 0.24 ? 'black' : 'dark';
   };
   /** One mesh as its faces, its thin edges and the shape its heavy line grows from (none for glass). */
   const inked = (o: THREE.Mesh, seed: number) => {
@@ -65,7 +65,8 @@ export function createPieces(ink: Ink, tool: (id: string) => ToolFile | undefine
       holder.position.set(0, 0, 0);
       holder.updateMatrixWorld(true);
       holder.traverse((o) => {
-        if (o instanceof THREE.Mesh) set!.push({ ...inked(o, seed), at: o.matrixWorld.clone() });
+        // What stands in a wall behind the build is pale.
+        if (o instanceof THREE.Mesh) set!.push({ ...inked(o, seed), ...(part.appearance === 'wall' && { tone: 'light' as const }), at: o.matrixWorld.clone() });
       });
       for (const { face, edges, hull } of set) [face, edges, hull].forEach((g) => g && ink.own(g));
       cache.set(key, set);

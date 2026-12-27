@@ -1,0 +1,18 @@
+{
+ "id": "battery-compact-docked",
+ "version": 1,
+ "name": "Battery",
+ "notes": "A compact battery pack upside down on a charger. \"charger\" is where the middle of that charger's underside is.",
+ "footprint": {
+  "width": 2.991,
+  "height": 2.83,
+  "depth": 4.547
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "charger": [2.766, -1.388, 2.265]
+ },
+ "model": "/models/battery-compact-1.glb",
+ "turn": [17.189, 0, 180],
+ "pieces": []
+}

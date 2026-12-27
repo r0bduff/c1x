@@ -246,8 +246,7 @@ export function createHomeScene({ root, walls: [first, second], shelf, still, ne
   }
   function shade({ plan: p, shade: s }: Hung): void {
     if (!p.hangs) return s.floor(p.width, p.high, 0, p.depth);
-    const [half, dx, dy, z] = [p.width / 2, p.depth * 0.2, -p.depth * 0.75, 0.1];
-    s.set([-half, p.high, z, half, p.high, z, half + dx, p.high + dy, z, half + dx, p.foot + dy, z, -half + dx, p.foot + dy, z, -half, p.foot, z]);
+    s.wall(p.width, p.foot, p.high, p.depth);
   }
   function leaveShelf() {
     shown = 0;

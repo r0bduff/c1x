@@ -6,7 +6,7 @@ import { PlanSettings } from './plan-settings';
 
 /**
  * The settings as the card beside the model in the ink look. What the build holds, how many, and a choice between a few
- * ways are on the card; the rest, and the common sizes, are under More options. It names no plan or input.
+ * ways are on the card; the rest, a collapsed group's choices and the common sizes, are under More options. It names no plan or input.
  */
 @Component({
   selector: 'app-size-card',
@@ -44,8 +44,9 @@ export class SizeCard extends PlanSettings {
   private fitted(i: PlanInput): boolean {
     return this.fits().some((f) => f.inputs.includes(i as never));
   }
-  private isMain(i: PlanInput): boolean {
-    return this.picks(i) || (i.type === 'choice' && this.segmented(i)) || this.counts(i);
+  protected isMain(i: PlanInput): boolean {
+    const hidden = this.plan().groups.some((g) => g.name === i.group && g.collapsed);
+    return this.picks(i) || (i.type === 'choice' && !hidden && this.segmented(i)) || this.counts(i);
   }
   protected counts(i: PlanInput): boolean {
     return i.type === 'number' && i.unit === 'count';

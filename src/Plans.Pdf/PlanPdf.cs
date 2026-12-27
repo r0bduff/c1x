@@ -500,6 +500,8 @@ public static class PlanPdf
                             words.Item().Text($"Check: {step.Check}");
                         if (step.Caution is not null)
                             words.Item().Text($"Caution: {step.Caution}");
+                        if (step.Tip is not null)
+                            words.Item().Text($"Tip: {step.Tip}");
                         if (step.Anchor)
                             words.Item().Text("Anchor: tick only when it's into the studs").SemiBold();
                     });

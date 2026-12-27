@@ -31,9 +31,9 @@ public class PowerWallTests
     /// <summary>The plan's stock and hardware as they are seeded; the API tests use it too.</summary>
     public static InMemoryReferenceDataProvider ReferenceData(decimal sheetLength = 96m) => new(
         [InMemoryReferenceDataProvider.Greenmade27],
-        [Sheet(PowerWallV1.PlywoodStock, 0.71875m, 48m, sheetLength), Board(PowerWallV1.LipStock, 0.75m, 1.5m, 96m)],
-        hardware: [.. new[] { "wood-glue", "wood-screw-1-5-8in", "wood-screw-1-1-4in", "wall-screw" }
-            .Select(code => new HardwareSpec(code, null, InMemoryReferenceDataProvider.PricedOffer(100)))]);
+        [Sheet(PowerWallV1.PlywoodStock, 0.71875m, 48m, sheetLength), Sheet(PowerWallV2.CabinetPlywood, 0.71875m, 48m, sheetLength), Board(PowerWallV1.LipStock, 0.75m, 1.5m, 96m)],
+        hardware: [.. new[] { "wood-glue", "wood-screw-1-5-8in", "wood-screw-1-1-4in", "wall-screw", "exterior-screw-3-1-2in" }
+            .Select(code => new HardwareSpec(code, null, InMemoryReferenceDataProvider.PricedOffer(100)))], tools: [.. new PowerWallV2().ToolIds.Select(ReadTool)]);
 
     private static ConfigureResult Configure(string id, decimal sheetLength = 96m)
     {

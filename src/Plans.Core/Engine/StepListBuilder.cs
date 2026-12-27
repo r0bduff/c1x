@@ -21,6 +21,8 @@ public sealed record StepDef(string Phase, string Title, string Caption)
 
     public string? Check { get; init; }
     public string? Caution { get; init; }
+    public string? Tip { get; init; }
+    public bool Anchor { get; init; }
     public int People { get; init; } = 1;
     public Vec3? View { get; init; }
     public string[] Lines { get; init; } = [];
@@ -67,6 +69,8 @@ public static class StepListBuilder
                 Caption = def.Caption,
                 Check = def.Check,
                 Caution = def.Caution,
+                Tip = def.Tip,
+                Anchor = def.Anchor,
                 People = def.People,
                 View = def.View,
                 Lines = def.Lines,

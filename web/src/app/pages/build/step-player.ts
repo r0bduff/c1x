@@ -39,9 +39,12 @@ export class StepPlayer {
       return {
         ...card,
         lines: step.lines ?? [],
-        uses: [...card.uses, ...props(step.picture, card.uses)]
+        tip: step.tip,
+        key: step.picture?.key,
+        crosses: crosses(step.picture),
+        uses: merged([...card.uses, ...props(step.picture, card.uses)])
           .map((u) => ({ letter: u.letter, text: counted(u.count, (u.letter ? lower(u.name) : u.name).replace(/ \d+$/, '')) })),
-        screws: Object.entries(step.hardwareCounts ?? {}).map(([code, count]) => `${name.get(code) ?? code} × ${count}`),
+        screws: (step.hardwareCodes ?? []).map((code) => (name.get(code) ?? code) + (step.hardwareCounts?.[code] ? ` × ${step.hardwareCounts[code]}` : '')),
       };
     });
   });
@@ -196,10 +199,23 @@ export class StepPlayer {
   }
 }
 
+/** Things with no letter and the same name are one row, such as two sizes of battery pack. */
+const merged = (rows: UseRow[]) => rows.reduce<UseRow[]>((out, row) => {
+  const same = row.letter ? undefined : out.find((o) => !o.letter && o.name === row.name);
+  if (!same) return [...out, { ...row }];
+  same.count += row.count;
+  return out;
+}, []);
+
+/** Whether the lines a picture draws are all short, as crosses are. */
+const crosses = (picture: StepPicture | null | undefined) =>
+  !!picture?.marks.filter((m) => !m.measure && !m.dashed).every(({ from: a, to: b }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 3);
+
 /** The tools a picture brings for its step only, and any part the step doesn't name otherwise: a row for each kind. The rest is scenery. */
 function props(picture: StepPicture | null | undefined, uses: UseRow[]) {
   const rows = new Map<string, { letter: string | null; name: string; count: number }>();
-  for (const { letter = null, name, shape } of picture?.props ?? []) {
+  for (const { letter = null, name, shape, stock } of picture?.props ?? []) {
+    if (stock === 'drawn-only' && !letter) continue;
     if (shape !== 'tool' && (!letter || uses.some((u) => u.letter === letter))) continue;
     const row = rows.get(`${letter} ${name}`) ?? { letter, name, count: 0 };
     rows.set(`${letter} ${name}`, { ...row, count: row.count + 1 });

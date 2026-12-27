@@ -14,10 +14,16 @@ public sealed record PictureMove(IReadOnlyList<string> PartIds, Vec3 Shift, Pict
 }
 
 /// <summary>
-/// An orange line with its words. A measurement (<see cref="Measure"/>) has an end tick at both ends and its words at
-/// the middle; a pencil mark is a plain line with its words, if any, at <see cref="To"/>.
+/// A line with its words. A measurement (<see cref="Measure"/>) is thin and black, with a tick at both ends and its words
+/// at the middle: on the left of one drawn upward and above one drawn to the right, else on the other side. Any other line
+/// is one the builder draws, cuts or screws along, thick and orange, with its words, if any, at <see cref="To"/>. A mark
+/// that starts where it ends is only its words, centred there.
 /// </summary>
-public sealed record PictureMark(Vec3 From, Vec3 To, string Text, bool Measure = true);
+public sealed record PictureMark(Vec3 From, Vec3 To, string Text, bool Measure = true)
+{
+    /// <summary>Thin, black and dashed: it only points something out, such as where the build will hang.</summary>
+    public bool Dashed { get; init; }
+}
 
 /// <summary>
 /// What a step's picture shows (PE-D40), so a client draws any plan's steps without knowing the plan. Drawn: every part
@@ -43,6 +49,9 @@ public sealed record StepPicture
     public Vec3? From { get; init; }
 
     public IReadOnlyList<PictureMark> Marks { get; init; } = [];
+
+    /// <summary>What the builder does with the orange lines, e.g. "Cut on these lines".</summary>
+    public string? Key { get; init; }
 
     /// <summary>Extra pieces drawn for this step only and never counted, e.g. a board not cut to size yet.</summary>
     public IReadOnlyList<Part> Props { get; init; } = [];

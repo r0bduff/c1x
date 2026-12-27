@@ -1,0 +1,17 @@
+{
+ "id": "table-saw-bevel",
+ "version": 1,
+ "name": "Table saw",
+ "notes": "A table saw, its blade tilted 45 degrees and its guard off. \"table\" is on its table, where the blade comes through.",
+ "footprint": {
+  "width": 26.6,
+  "height": 15.75,
+  "depth": 25.471
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "table": [13.3, 12.75, 12.35]
+ },
+ "model": "/models/table-saw-bevel-1.glb",
+ "pieces": []
+}

@@ -138,7 +138,7 @@ public sealed record ConfigureResponseDto
             Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
-            Extent = result.Extent is { } extent ? ExtentDto.From(extent) with { Top = result.Result?.Top is { } top ? new(top, DisplayText.Inches(top)) : null } : null,
+            Extent = result.Extent is { } extent ? ExtentDto.From(extent) with { Top = ExtentTopDto.From(result.Result) } : null,
             BoardLayout = preview ? null : result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
             Locked = result.Locked,
             BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
@@ -184,8 +184,16 @@ public sealed record ExtentDto(Vec3Dto Min, Vec3Dto Size, string WidthText, stri
         DisplayText.Inches(extent.Size.Z));
 }
 
-/// <summary>How high the build itself is, as a number and as a tape measure reads it.</summary>
-public sealed record ExtentTopDto(decimal Y, string Text);
+/// <summary>The build's own top, and its height as a tape measure reads it.</summary>
+public sealed record ExtentTopDto(decimal Y, string Text)
+{
+    /// <summary>Where that height is measured from, for a build with things hanging below it. When absent, the build's lowest part.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? Foot { get; init; }
+
+    public static ExtentTopDto? From(PlanResult? result) =>
+        result?.Top is { } top ? new(top, DisplayText.Inches(top - (result.Foot ?? 0))) { Foot = result.Foot } : null;
+}
 
 /// <summary>The boards of one stock, all <c>boardLength</c> inches long, each with its pieces in cutting order.</summary>
 public sealed record StockBoardsDto(string Stock, decimal BoardLength, int BoardCount, IReadOnlyList<BoardDto> Boards)
@@ -445,6 +453,10 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Caution { get; init; }
 
+    /// <summary>A shortcut or reason that helps. When absent, the step has none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Tip { get; init; }
+
     public int People { get; init; } = 1;
 
     public IReadOnlyList<string> WorksOn { get; init; } = [];
@@ -471,7 +483,7 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
     public static AssemblyStepDto From(AssemblyStep step) =>
         new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
         {
-            Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
+            Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution, Tip = step.Tip,
             People = step.People, WorksOn = step.WorksOn, Anchor = step.Anchor,
             View = step.View is { } view ? Vec3Dto.From(view) : null,
             Layout = step.Layout is { } layout ? [.. layout.Select(PartDto.From)] : null,

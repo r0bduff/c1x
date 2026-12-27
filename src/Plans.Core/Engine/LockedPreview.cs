@@ -16,7 +16,7 @@ internal static class LockedPreview
         Slides = [.. result.Slides.Select(slide => slide with { OpenDistance = Position(slide.OpenDistance) })],
         Steps = [.. result.Steps.Select(step => step with
         {
-            Caption = null, Check = null, Caution = null, Layout = null, Lines = [], Picture = step.Picture is { Free: true } picture ? Blur(picture) : null,
+            Caption = null, Check = null, Caution = null, Tip = null, Layout = null, Lines = [], Picture = step.Picture is { Free: true } picture ? Blur(picture) : null,
         })],
     };
 
@@ -28,7 +28,7 @@ internal static class LockedPreview
             Shift = Position(move.Shift),
             Turn = move.Turn is { } turn ? turn with { Origin = Position(turn.Origin) } : null,
         })],
-        Marks = [], Props = [],
+        Marks = [], Props = [], Key = null,
     };
 
     private static Part BlurPart(Part part)

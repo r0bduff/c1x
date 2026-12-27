@@ -110,7 +110,7 @@ export type Ink = ReturnType<typeof createInk>;
 export function createInk() {
   const ink = new THREE.Color(token('--blade', 'black'));
   const orange = new THREE.Color(token('--orange', 'orange'));
-  const mark = new THREE.Color(token('--orange-ink', 'orange')); // the measuring marks: orange dark enough for a thin line
+  const mark = new THREE.Color(token('--orange-ink', 'orange')); // what the builder draws, cuts or screws
   const made: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(thing: T): T => {
     made.push(thing);

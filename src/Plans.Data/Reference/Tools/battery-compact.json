@@ -1,0 +1,14 @@
+{
+ "id": "battery-compact",
+ "version": 1,
+ "name": "Battery",
+ "notes": "A compact battery pack, drawn from its model file.",
+ "footprint": {
+  "width": 2.991,
+  "height": 1.875,
+  "depth": 4.547
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "model": "/models/battery-compact-1.glb",
+ "pieces": []
+}

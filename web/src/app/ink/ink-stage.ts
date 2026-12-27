@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { clamp, createInk, lerp } from './ink-style';
 
+/** A build or a picture that starts higher than this over the floor, in inches, hangs: its shadow is on the wall. */
+export const HUNG = 10;
 /** Where the wall stands: every build's own back is at 0. */
 export const BACK = -16.5;
 const GRID = 1600;
@@ -91,6 +93,13 @@ export function createStage(host: HTMLElement, resized: () => void) {
         material.opacity = 0.13 * strength;
         set([-half, 0, front, half, 0, front, half + sx, 0, front - sz, half + sx, 0, back - sz, -half + sx, 0, back - sz, -half, 0, back]);
       },
+      /** On the wall at `back`, by a build this wide and deep hung from `foot` to `high`. */
+      wall(width: number, foot: number, high: number, depth: number, back = 0, strength = 1) {
+        const [half, dx, dy, z] = [width / 2, depth * 0.2, -depth * 0.75, back + 0.1];
+        mesh.visible = strength > 0.01;
+        material.opacity = 0.13 * strength;
+        set([-half, high, z, half, high, z, half + dx, high + dy, z, half + dx, foot + dy, z, -half + dx, foot + dy, z, -half, foot, z]);
+      },
     };
   }
 
@@ -123,10 +132,11 @@ export function createStage(host: HTMLElement, resized: () => void) {
   }
   /** The camera that makes these rooms fill the shot. */
   function fit(rooms: Room[], shot: Shot, z = 0): View {
+    const low = Math.min(...rooms.map((b) => b.b));
     const v: View = {
       az: shot.az, el: shot.el, z, d: 1500, ox: 0, oy: 0,
       x: (Math.min(...rooms.map((b) => b.l)) + Math.max(...rooms.map((b) => b.r))) / 2,
-      y: (Math.min(0, ...rooms.map((b) => b.b)) + Math.max(...rooms.map((b) => b.t))) / 2,
+      y: ((low > HUNG ? low : Math.min(0, low)) + Math.max(...rooms.map((b) => b.t))) / 2,
     };
     camera.clearViewOffset();
     for (let n = 0; n < 7; n++) {

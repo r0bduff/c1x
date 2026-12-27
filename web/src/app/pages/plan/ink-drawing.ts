@@ -39,6 +39,7 @@ const REST_MS = 1400;
     .none { position: absolute; left: 24px; right: 24px; top: 45%; text-align: center; }
     .lab { position: absolute; z-index: 2; font-weight: 600; font-size: clamp(13px, 1.2vw, 18px); white-space: nowrap; pointer-events: none; }
     :host(.big) .lab { font-size: clamp(17px, 1.5vw, 24px); }
+    .above { transform: translate(-50%, calc(-100% - 4px)); }
     .below { transform: translate(-50%, 7px); }
     .left { transform: translate(calc(-100% - 6px), -50%); }
     .right { transform: translate(8px, -50%); }

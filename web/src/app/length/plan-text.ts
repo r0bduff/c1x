@@ -3,12 +3,14 @@ import { Length } from './length';
 
 type Token = { kind: 'text' | 'length' | 'letter'; text: string };
 
-/** A step's sentence in pieces: plain words, lengths to draw with built-up fractions, and part letters ("(A)"). */
+/** A step's sentence in pieces: plain words, lengths to draw with built-up fractions, and part letters ("(A)", "(D, E)"). */
 export function tokens(text: string): Token[] {
   return text
-    .split(/(\([A-Z]{1,2}\)|(?:\d+ )?\d+\/\d+"|\d+")/)
+    .split(/(\([A-Z]{1,2}(?:, [A-Z]{1,2})*\)|(?:\d+ )?\d+\/\d+"|\d+")/)
     .filter(Boolean)
-    .map((t): Token => (/^\([A-Z]/.test(t) ? { kind: 'letter', text: t.slice(1, -1) } : /^\d.*"$/.test(t) ? { kind: 'length', text: t } : { kind: 'text', text: t }));
+    .flatMap((t): Token[] =>
+      /^\([A-Z,\s]+\)$/.test(t) ? t.slice(1, -1).split(', ').map((text) => ({ kind: 'letter', text }))
+      : [{ kind: /^\d.*"$/.test(t) ? 'length' : 'text', text: t }]);
 }
 
 /** A plan's sentence with its fractions built up and its part letters in circles that can be pointed at. */
