@@ -214,7 +214,7 @@ internal static class PowerWallPictureSteps
                 $"Glue one cleat (G) across the backer, its top 1/2\" below the top of the sides. Keep its wide face up and its sloped edge toward the bottom. Drive {run} of the 1 1/4\" screws through it into the backer.")
             {
                 Key = "rack-cleat", Adds = Is("unit-cleat"), Uses = [Glue], Hardware = [(ShortScrew, run)],
-                Picture = OnItsFace(0.55) with
+                Picture = OnItsFace(0.55, "spacer") with
                 {
                     From = FromAbove, Focus = Lying(d, right: 3), Marks = [new(OnFace(w + 1, h - 0.5m, 0), OnFace(w + 1, h, 0), "1/2\"")],
                 },
@@ -281,7 +281,11 @@ internal static class PowerWallPictureSteps
             Free = true, View = Look(0.5, 0.3), From = FromFront, Focus = Room(-1, w + 1, 0, h, stand.Z + t, stand.Z + t + d), Moves = [Posed(ids, null)],
         };
 
-        StepPicture OnItsFace(double up) => new() { View = Look(0.45, up), Focus = Lying(t + d), Moves = [Posed(Ids(OfTheRack), onFace)] };
+        // A picture draws whatever it moves, so a part that goes on later is not named.
+        StepPicture OnItsFace(double up, params string[] later) => new()
+        {
+            View = Look(0.45, up), Focus = Lying(t + d), Moves = [Posed(Ids(p => OfTheRack(p) && !later.Contains(p.Id)), onFace)],
+        };
 
         // Three rows of screws, each measured from the rack's bottom end on a line of its own.
         StepPicture BackerRows()
@@ -293,7 +297,7 @@ internal static class PowerWallPictureSteps
             })).ToList();
             marks.AddRange(rows.Select((up, k) => new PictureMark(OnFace(w + 2 + k * 4, 0, t), OnFace(w + 2 + k * 4, up, t), Cut(up))));
             marks.Add(Pencil(OnFace(w / 2, -2.5m, t), OnFace(w / 2, -2.5m, t), "Rack's bottom end"));
-            return OnItsFace(0.6) with { Focus = Lying(t + d, right: 10), Marks = marks, Key = ScrewsHere };
+            return OnItsFace(0.6, "unit-cleat", "spacer") with { Focus = Lying(t + d, right: 10), Marks = marks, Key = ScrewsHere };
         }
 
         IEnumerable<Part> WallStuds() => g.Studs.Select((x, i) => Prop($"stud-{i + 1}", "Stud", new(x - 0.75m, 27, -4.15m), new(1.5m, 62, 3.5m), Appearance.Wall));
@@ -341,8 +345,8 @@ internal static class PowerWallPictureSteps
                 Props = [Placed("drill", new(x - drill.Footprint.Width / 2, y, z), "one-drill", ToolFacing.NegativeZ)],
                 Marks =
                 [
-                    new(new(x - 0.625m, 3.4m, z + 6.8m), new(x + 0.625m, 3.4m, z + 6.8m), Cut(1.25m)),
-                    new(new(x + 1.25m, -0.6m, z + 7.7m), new(x - 1.25m, -0.6m, z + 7.7m), Cut(2.5m)),
+                    new(new(x - 0.625m, 3.4m, z + 6.8m), new(x + 0.625m, 3.4m, z + 6.8m), $"{Cut(1.25m)} or less"),
+                    new(new(x + 1.25m, -0.6m, z + 7.7m), new(x - 1.25m, -0.6m, z + 7.7m), $"{Cut(2.5m)} or more"),
                 ],
             };
         }
@@ -442,7 +446,8 @@ internal static class PowerWallPictureSteps
             var fall = Slope.FromRiseRun(1m, 1m);
             Part Half(string id, decimal left, SlotEdge edge, LongFace wide) => new()
             {
-                Id = id, PartNumber = "X-92", Name = "Cleat", Role = PartRole.Reference, Stock = Drawn, Letter = letters["CL-01"],
+                Id = id, PartNumber = "X-92", Name = "Cleat", Role = PartRole.Reference, Stock = Drawn,
+                Letter = id == "rip-left" ? letters["CL-01"] : null,
                 Length = g.CleatLength, Width = G.CleatWidth, Thickness = t, Min = new(left, high, z + 0.5m - g.CleatLength),
                 Orientation = new(PartDimension.Width, PartDimension.Thickness, PartDimension.Length), Cuts = [new Bevel(edge, fall, wide)],
                 Appearance = Appearance.Sheet, Assemble = AssembleStyle.Drop, Step = null,
@@ -459,7 +464,7 @@ internal static class PowerWallPictureSteps
                 Marks =
                 [
                     new(new(x - 0.3m, up, z - 0.5m), new(x + 3.2m, up, z - 0.5m), Cut(3.5m)),
-                    Pencil(new(x - 3.6m, up, z + 3), new(x - 3.6m, up, z + 3), "45 degrees"),
+                    Pencil(new(x - 3.6m, up, z + 3), new(x - 3.6m, up, z + 3), "45°"),
                 ],
             };
         }
@@ -476,7 +481,6 @@ internal static class PowerWallPictureSteps
                 Props =
                 [
                     Prop("bottom-blank", "Slotted bottom", new(0, -dep, 0), new(iw, dep, t), Appearance.Sheet) with { Letter = letters["BT-01"] },
-                    .. PencilAt("slot-pencil", new(centres[half], cross + 1.4m, z)),
                 ],
                 Marks =
                 [
@@ -587,7 +591,7 @@ internal static class PowerWallPictureSteps
             return new()
             {
                 View = Straight, Key = DrawLines, Focus = Room(-end - 5, end + 5, -2.5m, h + 2.4m, -1, 1),
-                Props = [FlatSide("side-left-blank", "SD-01", -apart, left: true), FlatSide("side-right-blank", "SD-02", apart, left: false), .. PencilAt("side-pencil", new(apart + t, backMark, z))],
+                Props = [FlatSide("side-left-blank", "SD-01", -apart, left: true), FlatSide("side-right-blank", "SD-02", apart, left: false)],
                 Marks =
                 [
                     .. new[] { -1, 1 }.SelectMany(s => new[]

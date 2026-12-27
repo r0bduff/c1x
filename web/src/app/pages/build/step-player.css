@@ -17,6 +17,12 @@
 .phases button.ticked::before { content: '✓ '; font-weight: 600; }
 
 .card { position: absolute; z-index: 3; left: var(--pad); top: 50%; width: min(35vw, 540px); transform: translateY(-46%); }
+/* Between the phases and the buttons, never under them: on a short screen the words scroll. */
+@media (min-width: 901px) {
+  .card { display: flex; flex-direction: column; justify-content: safe center; top: 80px; bottom: 96px; transform: none; overflow: auto; }
+  .card > * { flex: none; }
+  .card .studs { position: sticky; bottom: 0; background: var(--paper); }
+}
 .card .where { font-size: 17px; }
 .card h3 { margin: 12px 0 18px; font-size: clamp(38px, min(4.5vw, 8.4vh), 76px); }
 .card .cap { font-size: clamp(18px, 1.45vw, 23px); line-height: 1.42; }

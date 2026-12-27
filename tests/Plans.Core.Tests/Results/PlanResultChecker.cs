@@ -821,7 +821,7 @@ public static class PlanResultChecker
             foreach (var mark in picture.Marks.Where(m => m.Measure))
             {
                 var (x, y, z) = ((double)(mark.To.X - mark.From.X), (double)(mark.To.Y - mark.From.Y), (double)(mark.To.Z - mark.From.Z));
-                if (InchFormatter.Format((decimal)Math.Sqrt(x * x + y * y + z * z)) != mark.Text)
+                if (InchFormatter.Format((decimal)Math.Sqrt(x * x + y * y + z * z)) != mark.Text.Replace(" or less", "").Replace(" or more", ""))
                     Add($"mark '{mark.Text}' isn't that long");
             }
             if (step.Lines.Any(l => string.IsNullOrWhiteSpace(l) || l.Any(c => c is < ' ' or > '~')))

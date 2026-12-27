@@ -35,3 +35,12 @@ it('PE40 a part a picture hides slides off to its side, and is back at the next 
   expect(Math.abs(poses.pose(piece, last - 1.4)!.pos.x - piece.home.x)).toBeGreaterThan(1);
   expect(poses.pose(piece, last)!.pos.distanceTo(piece.home)).toBeCloseTo(0);
 });
+
+it('PE40 between pages with nothing built yet, the old picture is gone before the new one comes in', () => {
+  const poses = stepPoses(build);
+  const loose = (i: number) => !poses.pieces.some((p) => p.part.step != null && p.part.step <= build.steps[i].number && poses.pose(p, i));
+  const i = build.steps.findIndex((_, k) => k + 1 < poses.count && loose(k) && loose(k + 1));
+  const only = (k: number, other: number) => poses.pieces.filter((p) => poses.pose(p, k) && !poses.pose(p, other));
+  expect(only(i, i + 1).length + only(i + 1, i).length).toBeGreaterThan(0);
+  for (const p of [...only(i, i + 1), ...only(i + 1, i)]) expect(poses.pose(p, i + 0.4), p.part.id).toBeNull();
+});
