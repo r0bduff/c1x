@@ -54,3 +54,18 @@ test('ST10 the step that screws the build to the wall waits for its tick', async
   await page.getByLabel("I checked it's in the studs").check();
   await expect(next).toBeEnabled();
 });
+
+test('finishing saves the last step, and never a position past it', async ({ page }) => {
+  await serveDrawn(page);
+  const sent: { done: number[]; last: number }[] = [];
+  await page.route('**/api/v1/builds/*/progress', (r) => {
+    sent.push(r.request().postDataJSON());
+    return r.fulfill({ status: 204 });
+  });
+  await page.goto('/tote-wall/build');
+  await page.getByRole('button', { name: 'All steps' }).click();
+  await page.locator('dialog[open] li button').last().click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await expect.poll(() => sent.at(-1)?.done).toContain(build.steps.length);
+  expect(sent.at(-1)!.last).toBe(build.steps.length);
+});
