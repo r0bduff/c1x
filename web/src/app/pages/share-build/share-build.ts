@@ -8,7 +8,8 @@ import type { MeBuild, PlanSummary, SharePlan } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
 import { injectSpamCheck } from '../../core/spam-check';
-import { PlanCard } from '../../plans/plan-card';
+import { formatMoney } from '../../core/format-money';
+import { PlanPicture } from '../../plans/plan-picture';
 import { olderVersion } from '../build/saved-progress';
 import { NotFound } from '../not-found/not-found';
 import { LINK_ON_THE_WAY } from '../resend/resend';
@@ -36,7 +37,7 @@ const fields: Record<Field, { id: string; needs: string }> = {
  */
 @Component({
   selector: 'app-share-build',
-  imports: [RouterLink, NotFound, PlanCard, CodeTicket],
+  imports: [RouterLink, NotFound, PlanPicture, CodeTicket],
   templateUrl: './share-build.html',
   styleUrl: './share-build.css',
 })
@@ -52,7 +53,6 @@ export class ShareBuild {
   protected readonly view = signal<View>('loading');
   protected readonly plans = signal<SharePlan[]>([]);
   protected readonly chosen = signal('');
-  protected readonly email = computed(() => this.plans().find((p) => p.planId === this.chosen())?.email ?? '');
   protected readonly photos = signal<{ jpeg: Blob; url: string }[]>([]);
   protected readonly reading = signal(0);
   protected readonly unreadable = signal(false);
@@ -64,18 +64,23 @@ export class ShareBuild {
   private builds: MeBuild[] = [];
   private listed: PlanSummary[] = [];
 
-  /** "Your next build": up to two paid plans on sale that this device hasn't bought. */
+  /** "Your next build": up to two paid plans on sale that this device hasn't purchased. */
   protected readonly nextBuilds = computed(() => {
     const bought = this.plans().filter((p) => p.bought).map((p) => p.planId);
     return this.onSale().filter((p) => !bought.includes(p.id)).slice(0, 2);
   });
   private readonly onSale = signal<PlanSummary[]>([]);
+  protected readonly money = formatMoney;
+  private readonly service = inject(PlansService);
+  protected path(plan: PlanSummary): string {
+    return this.service.pagePath(plan);
+  }
 
   protected readonly askState = signal<'ask' | 'sending' | 'done' | 'error'>('ask');
   protected readonly onTheWay = LINK_ON_THE_WAY;
 
   constructor() {
-    inject(PlansService).plans$.pipe(
+    this.service.plans$.pipe(
       switchMap((list) => {
         // The shared list is empty only when it failed: the site always has a plan.
         if (!list.length) return of('failed' as const);

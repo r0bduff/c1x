@@ -34,9 +34,15 @@ import { Component, input } from '@angular/core';
       font-size: 14px;
       line-height: 20px;
     }
+    /* The ink look's ticket (SS-D27); the older one above is for the build page's finish line. */
+    :host-context(.ink) { justify-self: center; width: min(100%, 430px); border-width: 2px; border-radius: 12px; transform: rotate(3deg); }
+    :host-context(.ink) .top { display: block; padding: 24px 28px; }
+    :host-context(.ink) :is(.eyebrow, .under) { color: inherit; font: inherit; letter-spacing: 0; text-transform: none; }
+    :host-context(.ink) .big { display: block; font: 700 clamp(56px, 7.4vw, 112px) / 0.95 var(--big); letter-spacing: -0.045em; text-transform: none; }
+    :host-context(.ink) .stub { padding: 24px 28px; border-top-color: var(--ink); font: 400 15px/1.45 var(--text); }
     @media (min-width: 900px) {
-      :host { transform: rotate(2deg); }
-      .big { font-size: 96px; }
+      :host-context(app-share-offer) { transform: rotate(2deg); }
+      :host-context(app-share-offer) .big { font-size: 96px; }
     }
   `,
 })

@@ -2,19 +2,20 @@ import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, of } from 'rxjs';
+import { catchError, map, of } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
 import { PlansService } from '../../core/plans.service';
 import { olderVersion } from '../build/saved-progress';
 import { AREAS } from '../../plans/areas';
-import { PlanCards } from '../../plans/plan-cards';
-import { OFFER_WORDS } from '../../share-offer/share-offer';
+import { PlanPicture } from '../../plans/plan-picture';
+import { formatMoney } from '../../core/format-money';
+import { CodeTicket } from '../share-build/ticket';
 import type { PlanSummary } from '../../api/models';
 
-/** EP-Home-and-About/ST-03: every plan as a card, with an area filter. The list comes from the shared service. */
+/** EP-Home-and-About/ST-03, in the ink look (HA-D19): the plans on this device, then every plan as a card with an area filter. */
 @Component({
   selector: 'app-plans-page',
-  imports: [AsyncPipe, PlanCards, RouterLink],
+  imports: [AsyncPipe, CodeTicket, PlanPicture, RouterLink],
   templateUrl: './plans.html',
   styleUrl: './plans.css',
 })
@@ -23,40 +24,57 @@ export class PlansPage {
   /** Undefined while the list loads; empty when it failed. */
   protected readonly all = toSignal(this.plans.plans$);
   protected readonly offer = toSignal(this.plans.offer$, { initialValue: false });
-  protected readonly offerWords = OFFER_WORDS;
-  private readonly me = toSignal(inject(PlansApi).me().pipe(catchError(() => of(null))));
+  protected readonly money = formatMoney;
+  /** Undefined while it loads; null when it failed, and then the page says nothing about this device's plans. */
+  protected readonly me = toSignal(inject(PlansApi).me().pipe(catchError(() => of(null))));
   protected readonly area = signal<PlanSummary['area'] | null>(null);
 
+  /** The plans this device has: empty when it has none, null while that isn't known. */
   protected readonly mine = computed(() => {
     const all = this.all();
     const me = this.me();
-    if (!all || !me || !(me.plans.length || me.builds.length)) return null;
+    if (!all || !me) return null;
     const catalog = new Map(all.map((plan) => [plan.id, plan]));
 
-    // One card per plan (DF-010 Req 8): the bought ones, then the rest being built. Both API lists are already newest first.
-    const owned = new Set(me.plans.map((plan) => plan.planId));
-    return [...new Set([...owned, ...me.builds.map((build) => build.planId)])].map((planId) => {
-      const plan = { planId, name: catalog.get(planId)?.name ?? planId };
-      const page = this.plans.pagePath({ id: planId });
-      const build = me.builds.find((b) => b.planId === planId);
-      if (!build) return { ...plan, state: 'Owned', path: [page], inputs: {}, size: of(''), action: 'Open the plan →' };
+    // One row per plan (DF-010 Req 8): the owned ones, then the rest being built. Both API lists are already newest first.
+    const owned = me.plans.map((plan) => plan.planId);
+    return [...new Set([...owned, ...me.builds.map((build) => build.planId)])].map((id) => {
+      const listed = catalog.get(id);
+      const plan = { id, name: listed?.name ?? id };
+      const page = this.plans.pagePath({ id });
+      const build = me.builds.find((b) => b.planId === id);
+      if (!build) return { ...plan, path: [page], inputs: {}, note: of(listed?.access === 'free' ? 'Free plan' : 'Purchased'), action: 'Open plan', building: false };
       const inputs = Object.fromEntries(new URLSearchParams(build.query));
-      const free = catalog.get(planId)?.access === 'free';
-      const version = olderVersion(build, catalog.get(planId)?.version);
+      const version = olderVersion(build, listed?.version);
+      const step = Math.max(1, build.progress.last);
       return {
         ...plan,
-        state: owned.has(planId) ? 'Owned · building' : free ? 'Building · free' : 'Building',
         path: [page, 'build'],
         inputs: { ...inputs, ...(version ? { version } : {}) },
-        size: this.plans.sizeLine(planId, inputs, version),
-        action: `Pick up at step ${Math.max(1, build.progress.last)} →`,
+        note: this.plans.buildWith(id, inputs, version).pipe(
+          map((answer) => `You're on step ${step}${answer?.steps.length ? ` of ${answer.steps.length}` : ''}`),
+        ),
+        action: 'Keep building',
+        building: true,
       };
     });
   });
 
-  /** One button per area that holds a plan, in the design's order, with its count. */
+  protected path(plan: PlanSummary): string {
+    return this.plans.pagePath(plan);
+  }
+
+  protected owned(plan: PlanSummary): boolean {
+    return !!this.me()?.plans.some((mine) => mine.planId === plan.id);
+  }
+
+  protected onSale(plan: PlanSummary): boolean {
+    return plan.priceCents != null && plan.priceNowCents != null && plan.priceCents > plan.priceNowCents;
+  }
+
+  /** One button per area that holds a plan, in the design's order. */
   protected readonly areas = computed(() =>
-    AREAS.map((a) => ({ ...a, count: (this.all() ?? []).filter((p) => p.area === a.id).length })).filter((a) => a.count),
+    AREAS.filter((a) => this.all()?.some((p) => p.area === a.id)),
   );
   protected readonly shown = computed(() => {
     const area = this.area();
@@ -69,9 +87,5 @@ export class PlansPage {
     const chosen = this.areas().find((a) => a.id === this.area());
     const what = chosen ? `${chosen.name.toLowerCase()} ` : '';
     return `Showing ${chosen ? n : `all ${n}`} ${what}${n === 1 ? 'plan' : 'plans'}`;
-  });
-  protected readonly count = computed(() => {
-    const n = this.all()?.length;
-    return n ? `${n} ${n === 1 ? 'plan' : 'plans'}` : '';
   });
 }

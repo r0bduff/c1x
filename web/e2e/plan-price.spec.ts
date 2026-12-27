@@ -23,11 +23,10 @@ async function servePaidPlan(page: Page) {
   await page.route('**/api/v1/plans/paid-shelf/configure', (route) => route.fulfill({ json: build }));
 }
 
-test('CR09_AC7 Home, Plans, More plans and Your next build share the paid card', async ({ page, isMobile }, info) => {
+test('CR09_AC7 Home, More plans and Your next build share the paid card', async ({ page, isMobile }, info) => {
   test.slow();
   await servePaidPlan(page);
   const screens = [
-    ['/plans', 'plans', 'main'],
     ['/', 'home', '#projects'],
     ['/tote-wall', 'more', '[aria-labelledby="more-h"]'],
     ['/tote-wall/build', 'build', '.next'],
@@ -65,7 +64,7 @@ test('CR33_AC1 CR12_AC2 CR12_AC5 the buy panel shows the price charged now and t
   await page.locator('.buy').screenshot({ path: info.outputPath('cr09-buy.png') });
 });
 
-test('CR09_AC6 a purchase listed for this device changes the card to Unlocked', async ({ page }, info) => {
+test('CR09_AC6 a purchase listed for this device changes the card to Purchased', async ({ page }, info) => {
   await servePaidPlan(page);
   await page.addInitScript(() => localStorage.setItem('c1x-device', 'test-device'));
   let owned = false;
@@ -74,16 +73,16 @@ test('CR09_AC6 a purchase listed for this device changes the card to Unlocked', 
     return route.fulfill({ json: { plans: owned ? [{ planId: paid.id, orderNumber: 'C1X-1' }] : [], builds: [] } });
   });
   await page.goto('/plans');
-  const card = page.locator('app-plan-card').filter({ hasText: paid.name });
-  await expect(card.locator('.look')).toHaveText('Unlock · $7.50 →');
+  const card = page.locator('.cards .card').filter({ hasText: paid.name });
+  await expect(card.locator('.price')).toHaveText(/\$7\.50/);
 
   owned = true;
   await page.reload();
-  await expect(card.locator('.look')).toHaveText('Unlocked →');
+  await expect(card.locator('.price')).toHaveText('Purchased');
   await card.scrollIntoViewIfNeeded();
-  await expect(card.locator('app-parts-viewer img')).toBeVisible();
+  await expect(card.locator('app-parts-viewer img')).toBeVisible(); // no drawing for this plan: its model instead
   await card.screenshot({ path: info.outputPath('cr09-unlocked.png') });
-  await card.getByRole('link', { name: paid.name }).click();
+  await card.click();
   await expect(page).toHaveURL('/paid-shelf');
 });
 
