@@ -20,6 +20,8 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 - 2026-12-23, the coordinator, under Robert's go-ahead to push things along: on a second device that may not open the saved build, the PDF is emailed and the page says to check the inbox (ST-12, ST-13); follow-up #437 joins 0.7.0 as EP-Paid-Plans CR-12.
 - 2026-12-25, Robert ("lets fix all this except #8"): the code review's cleanup joins 0.7.0. Unused code goes (samples, SS-D26; repeating groups, PE-D39), the PDF gets its own rate limit, limits count an IPv6 network as one visitor, and PDF links open the site that made them.
 - 2026-12-25, Robert, testing on UAT: the 3D models sit still and change size at once (EP-Model-Viewer MV-D23).
+- 2026-12-26, Robert ("This goes straight to 0.7 release"): the ink look on eight pages, built from the mockup without story files (EP-Site-Shell SS-D27), in three steps: Support, Get my plans back and Legal with the header and footer; Plans and Show us your build; About and Home. Not in it: attaching an image on Support, which the server can't take yet.
+- 2026-12-26, Robert ("This needs to go in and we will be building this into 0.7"): Show us your build says a 50% code works only for the email on file and covers the whole order, however many plans. The server does neither yet, so **0.7.0 can't go live until both are built**.
 
 ## Build order
 First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan): the PDF's email gate, EP-Paid-Plans CR-12 and CR-13 rely on it.

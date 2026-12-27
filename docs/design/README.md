@@ -3,6 +3,7 @@
 Approved brand and screen designs for the C1X front end. Unzip into the repo at `docs/design/`, replacing any earlier handoff there.
 
 ## Read in this order
+0. **Newest:** the ink look (EP-Site-Shell SS-D27), in `web/src/styles/ink.css`, on every page but the plan and build pages. The older look below still applies to those.
 0. **Newer than everything below:** `system/DESIGN-SYSTEM.md` (the design system, approved 2026-12-14) and `revised/` (the revised page boards that 0.5.0 builds). Where they differ from the files below, they win.
 1. `brand/BRAND.md`: voice, colours, type, logos, corners, navigation and motion.
 2. `SPEC.md`: the header, the three screens (Home, Configurator, Show us your build) and the 3D viewer.

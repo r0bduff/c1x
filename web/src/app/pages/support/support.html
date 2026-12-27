@@ -1,39 +1,57 @@
-<main class="page-narrow text-page">
-  <header class="text-page-head">
-    <span class="type-label eyebrow">Help</span>
-    <h1 class="display display-xl">Support</h1>
-    <p class="intro">C1X is made and run by one person. Write to me and I will read it.</p>
-  </header>
+<main class="ink">
+  <div class="open grid">
+    <div class="in">
+      <div>
+        <h1>Support</h1>
+        <p class="lead">C1X is made and run by one person. Write to me and I will read it.</p>
+      </div>
+      <div class="frame"><img src="drawings/tote-measured.webp" width="1680" height="1120" alt="Ink drawing of a tote with its width and lip height measured"></div>
+    </div>
+  </div>
 
   <app-support-form />
 
-  <section class="text-page-section" id="contact">
-    <h2>Contact</h2>
-    <ul class="contacts">
-      @for (c of contacts; track c.address) {
-        <li>
-          <a class="address" href="mailto:{{ c.address }}">{{ c.address }}</a>
-          <span>{{ c.purpose }}</span>
-        </li>
-      }
-    </ul>
+  <section class="part" id="include" aria-labelledby="include-h">
+    <h2 id="include-h">Help me help you with your question</h2>
+    <div>
+      <p class="first">Information to include in your message.</p>
+      <ul class="tell">
+        <li>The page address. It holds your plan's settings, so I can see what you saw.</li>
+        <li>Which phone, tablet or computer and browser you used.</li>
+        <li>What you expected, and what happened instead.</li>
+        <li>A photo, if it is about a build or a cut.</li>
+      </ul>
+    </div>
   </section>
 
-  <section class="text-page-section" id="include">
-    <h2>Helping me help you</h2>
-    <ul>
-      <li>The page address. It holds your plan's settings, so I can see what you saw.</li>
-      <li>Which phone, tablet or computer and browser you used.</li>
-      <li>What you expected, and what happened instead.</li>
-      <li>A photo, if it is about a build or a cut.</li>
-    </ul>
+  <section class="part" id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">Contact</h2>
+    <div>
+      <ul class="contacts">
+        @for (c of contacts; track c.address) {
+          <li>
+            <a class="address" href="mailto:{{ c.address }}">{{ c.address }}</a>
+            <span>{{ c.purpose }}</span>
+          </li>
+        }
+      </ul>
+    </div>
   </section>
 
-  <section class="text-page-section" id="before-you-cut">
-    <h2>Before you cut</h2>
-    <p>
-      Plans are for guidance. Check every measurement against your own lumber and space, and read the
-      <a routerLink="/legal" fragment="safety">safety notes</a>.
-    </p>
+  <section class="part" id="lost" aria-labelledby="lost-h">
+    <h2 id="lost-h">Lost your plan link?</h2>
+    <div>
+      <p><a routerLink="/resend">Get my plans back</a> emails a fresh link for every plan you purchased and any build you saved.</p>
+    </div>
+  </section>
+
+  <section class="part" id="before-you-cut" aria-labelledby="before-h">
+    <h2 id="before-h">Before you cut</h2>
+    <div>
+      <p>
+        Plans are for guidance. Check every measurement against your own lumber and space, and read the
+        <a routerLink="/legal" fragment="safety">safety notes</a>.
+      </p>
+    </div>
   </section>
 </main>

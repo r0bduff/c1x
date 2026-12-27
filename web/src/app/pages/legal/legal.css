@@ -1,12 +1,80 @@
-/* A section reached by a plain browser jump (a pill) stops below the sticky UAT banner; app.config.ts does the same
-   for router jumps (Angular ignores scroll-margin). */
-.text-page-section,
-#ai {
-  scroll-margin-top: var(--env-banner-height, 0px);
+.open .hint { margin-top: 16px; }
+
+.index {
+  position: sticky;
+  top: var(--env-banner-height, 0px);
+  z-index: 5;
+  padding: 10px var(--pad);
+  background: var(--paper);
+  border-block: 2px solid var(--ink);
 }
 
-.intro {
-  margin: 0;
-  font-size: 20px;
-  line-height: 30px;
+.index div {
+  display: inline-flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-tint);
+  overflow-x: auto;
+  scrollbar-width: none;
+  vertical-align: top;
+}
+
+.index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.index a[aria-current] { background: var(--surface-raised); font-weight: 600; }
+.index a:focus-visible { outline-offset: -3px; } /* the bar clips what sits outside it */
+
+/* A plain browser jump stops below the banner and the index; app.config.ts does the same for router jumps. */
+.law { scroll-margin-top: calc(var(--env-banner-height, 0px) + 72px); }
+
+.law {
+  display: grid;
+  grid-template-columns: 1fr 2.5fr;
+  gap: 24px clamp(28px, 4vw, 72px);
+  padding: clamp(44px, 8vh, 92px) var(--pad);
+}
+
+.law + .law { border-top: 2px solid var(--ink); }
+.law h2 { font-size: clamp(36px, 4.2vw, 72px); }
+.law > h2 { position: sticky; top: calc(var(--env-banner-height, 0px) + 96px); align-self: start; }
+.law > div { min-width: 0; }
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 15em) minmax(0, 38em);
+  gap: 8px clamp(20px, 3vw, 48px);
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row:first-child { border-top: 0; padding-top: 4px; }
+.row.intro { display: block; max-width: calc(53em + 48px); font-size: clamp(18px, 1.45vw, 21px); }
+.row h3 { font: 600 18px/1.35 var(--text); letter-spacing: 0; }
+.row :is(p, ul) + p { margin-top: 14px; }
+.row li { position: relative; padding: 0 0 9px 22px; }
+.row li::before { content: ''; position: absolute; left: 0; top: 0.52em; width: 9px; height: 9px; border-radius: 2px; background: var(--orange); }
+.address { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; font-weight: 600; }
+
+@media (max-width: 899.98px) {
+  .law,
+  .row { grid-template-columns: 1fr; }
+  .law > h2 { position: static; }
+  .law h2 { font-size: min(12vw, 60px); }
+  .index { padding: 8px var(--pad); }
+  .index a { padding: 0 13px; font-size: 15px; }
+  .open h1 { font-size: min(17vw, 110px); }
+}
+
+@media print {
+  .index { display: none; }
 }
