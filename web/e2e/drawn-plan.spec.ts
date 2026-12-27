@@ -113,3 +113,13 @@ test('on a short screen the size card says there is more, and brings it into vie
   }).toPass();
   await expect(card.locator('details.more .control').last()).toBeInViewport();
 });
+
+test('boxes measured together line up, under labels without the repeated word', async ({ page }) => {
+  await page.route('**/api/v1/plans', (r) => r.fulfill({ json: [...plans, { ...paidPlan, picturesFrom: paidPlan.version }] }));
+  await page.goto(`/${paidPlan.id}`);
+  const boxes = page.locator('.trio input');
+  await expect(boxes).toHaveCount(3);
+  expect(await page.locator('.trio label').allInnerTexts()).toEqual(['Width', 'Depth', 'Height']);
+  const tops = await boxes.evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});
