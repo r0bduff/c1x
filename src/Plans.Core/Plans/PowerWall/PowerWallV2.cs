@@ -9,18 +9,41 @@ using Keys = Plans.Core.Plans.PowerWall.PowerWallInputs.Keys;
 
 namespace Plans.Core.Plans.PowerWall;
 
-/// <summary>
-/// <c>drill-battery-wall@2</c>, the power tool shelf (PW-D53 to PW-D57): every cut lands on an eighth, the last slot of a
-/// rack for 4 tools or more is wider and holds a jigsaw, wood screws go into the studs, one stud is a warning, the tools
-/// are finished models and each step describes its picture. Version 1 stays for builds saved on it.
-/// </summary>
-public sealed class PowerWallV2 : PowerWallV1, IPlanGenerator
+/// <summary>The power wall's own validation codes. Stable once released.</summary>
+public static class PowerWallCodes
 {
-    public const string CabinetPlywood = "cabinet-plywood-3-4";
+    public const string PanelTooLong = "PANEL_TOO_LONG";
+    public const string ChargerRoomTight = "CHARGER_ROOM_TIGHT";
+    public const string ChargersReduced = "CHARGERS_REDUCED";
+}
 
-    public override PlanIdentity Identity { get; } = new PowerWallV1().Identity with
+/// <summary>
+/// <c>drill-battery-wall@2</c>, the power tool shelf (EP-Power-Wall, PW-D53 to PW-D57): a plywood rack hung on a French
+/// cleat, with tools in slots and chargers on a shelf that tilts toward you. Every cut lands on an eighth, the last slot of a
+/// rack for 4 tools or more is wider and holds a jigsaw, wood screws go into the studs, one stud is a warning, the tools
+/// are finished models and each step describes its picture. Version 1 was removed before it was ever sold (PW-D58).
+/// </summary>
+public sealed class PowerWallV2 : IPlanGenerator
+{
+    public const string Id = "drill-battery-wall";
+
+    public const string CabinetPlywood = "cabinet-plywood-3-4";
+    public const string LipStock = "1x2";
+
+    public PlanIdentity Identity { get; } = new()
     {
-        Version = 2, PicturesFrom = 2, Name = "Power tool shelf",
+        DefaultView = new(0.55m, 0.32m, 1m),
+        Id = Id, Version = 2, PicturesFrom = 2, Name = "Power tool shelf", Status = PlanStatus.Live,
+        Access = PlanAccess.Paid, PriceCents = 1000, Build = PlanBuild.FirstBuild, Category = "Storage", Position = 2,
+        Summary = "Tools hang through slots in the bottom, with chargers and spare packs on a shelf that tilts toward you.",
+        Area = PlanArea.GarageAndHome, Skill = PlanSkill.BeginnerPlus, Time = "One day", WallHung = true,
+
+        // The buy panel (EP-Plan-Engine/CR-33 Req 9). Draft wording.
+        Includes =
+        [
+            new(PlanIncludeCount.Parts, "parts to cut, lettered to the 3D model"),
+            new(PlanIncludeCount.Steps, "build steps, in order"),
+        ],
         Caution = new("Check first",
         [
             "The wall cleat must screw into wood studs. Most racks reach two or more.",
@@ -29,24 +52,44 @@ public sealed class PowerWallV2 : PowerWallV1, IPlanGenerator
         ]),
     };
 
-    public override InputSchema Schema { get; } = PowerWallInputs.SchemaV2();
+    public InputSchema Schema { get; } = PowerWallInputs.Schema();
 
-    public override IReadOnlyList<string> StockIds { get; } = [CabinetPlywood, LipStock];
+    public IReadOnlyList<string> StockIds { get; } = [CabinetPlywood, LipStock];
 
-    public IReadOnlyList<string> ToolIds { get; } = [.. PowerWallGearV2.ToolIds, .. PowerWallPictureSteps.ToolIds];
+    public IReadOnlyList<string> ToolIds { get; } = [.. PowerWallGear.ToolIds, .. PowerWallPictureSteps.ToolIds];
 
-    public override string ShortName => "tool shelf";
+    /// <summary>PW-D45.</summary>
+    public bool CrosscutSheetsFirst => true;
 
-    public override IReadOnlyList<PlanTool> Tools => PowerWallContent.ToolsV2;
-    public override IReadOnlyList<PlanQuestion> Questions => PowerWallContent.QuestionsV2;
+    /// <summary>PW-D42: the order the parts are first cut, skipping I and O.</summary>
+    internal static readonly IReadOnlyDictionary<string, string> Letters = new Dictionary<string, string>
+    {
+        ["BT-01"] = "A", ["SH-01"] = "B", ["BK-01"] = "C", ["SD-01"] = "D", ["SD-02"] = "E",
+        ["CS-01"] = "F", ["CL-01"] = "G", ["SP-01"] = "H", ["LP-01"] = "J",
+    };
 
-    /// <summary>The same three sizes, without a battery kit to choose.</summary>
-    public override IReadOnlyList<ShowcasePreset> Showcase { get; } =
+    public IReadOnlyDictionary<string, string> PartLetters => Letters;
+
+    public string ShortName => "tool shelf";
+
+    public IReadOnlyList<PlanTool> Tools => PowerWallContent.Tools;
+    public IReadOnlyList<FinishingNote> Finishing => PowerWallContent.Finishing;
+    public IReadOnlyList<PlanQuestion> Questions => PowerWallContent.Questions;
+
+    /// <summary>The showcase builds are golden cases PW-GC-02, PW-GC-01 (the default) and PW-GC-03.</summary>
+    public IReadOnlyList<ShowcasePreset> Showcase { get; } =
     [
-        .. new PowerWallV1().Showcase.Select(preset => preset with
-        {
-            Inputs = preset.Inputs.Where(input => input.Key != Keys.Kit).ToDictionary(input => input.Key, input => input.Value),
-        }),
+        Preset("4 tools", "4", "10", "1"),
+        Preset("6 tools", "6", "10", "2"),
+        Preset("8 tools", "8", "10.5", "3"),
+    ];
+
+    /// <summary>CR-02: each sets only the tools and chargers, so the builder's other settings stay.</summary>
+    public IReadOnlyList<CommonSize> CommonSizes { get; } =
+    [
+        Size("4 tools", "1 charger", "4", "1"),
+        Size("6 tools", "2 chargers", "6", "2"),
+        Size("8 tools", "3 chargers", "8", "3"),
     ];
 
     public ShoppingText Shopping { get; } = ShoppingText.Default with
@@ -60,12 +103,12 @@ public sealed class PowerWallV2 : PowerWallV1, IPlanGenerator
         },
     };
 
-    public override IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
+    public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
 
-        var g = new PowerWallGeometryV2(inputs, reference);
+        var g = new PowerWallGeometry(inputs, reference);
         string Inches(decimal inches) => InchFormatter.Format(inches);
         var room = Inches(Math.Max(0, Math.Floor(g.RoomOverSeatedPack * 8) / 8));
 
@@ -85,22 +128,22 @@ public sealed class PowerWallV2 : PowerWallV1, IPlanGenerator
         ];
     }
 
-    public override PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
+    public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
 
-        var g = new PowerWallGeometryV2(inputs, reference);
+        var g = new PowerWallGeometry(inputs, reference);
         List<Part> cut = PowerWallGenerator.CutParts(g);
-        var (steps, parts, hardware) = PowerWallPictureSteps.Build(g, reference, [.. cut, .. PowerWallGearV2.Parts(g, reference)]);
+        var (steps, parts, hardware) = PowerWallPictureSteps.Build(g, reference, [.. cut, .. PowerWallGear.Parts(g, reference)]);
         return new PlanResult
         {
             Parts = parts,
             Steps = steps,
             Hardware = hardware,
             Summary = PowerWallGenerator.Summary(g, cut),
-            Glance = PowerWallContent.GlanceV2(steps.First(step => step.People > 1).Number),
-            Assembly = PowerWallContent.AssemblyV2,
+            Glance = PowerWallContent.Glance(steps.First(step => step.People > 1).Number),
+            Assembly = PowerWallContent.Assembly,
             Top = g.Top,
             Foot = PowerWallGeometry.BottomHeight,
         };
@@ -119,44 +162,32 @@ public sealed class PowerWallV2 : PowerWallV1, IPlanGenerator
             _ => $"This lands on {count} studs.",
         },
     };
-}
 
-/// <summary>
-/// Version 2's numbers: plywood counts as 3/4", its sold size, so everything a builder measures lands on an eighth, and
-/// the chargers and packs are as big as the models drawn (PW-D53).
-/// </summary>
-internal sealed class PowerWallGeometryV2(NormalizedInputs inputs, ReferenceValues reference)
-    : PowerWallGeometry(inputs, reference, PowerWallV2.CabinetPlywood, cleatLeft: 0.75m)
-{
-    /// <summary>A jigsaw's body right under its battery is 2 3/8" wide; the other tools hang by a narrower neck.</summary>
-    public const decimal WideSlot = 2.5m;
+    private static ValidationMessage Check(
+        bool failed, ValidationSeverity severity, string code, string key,
+        (string Title, string Message) bad, (string Title, string Message) good) => new()
+    {
+        Severity = failed ? severity : ValidationSeverity.Pass,
+        Code = code,
+        InputKey = key,
+        Title = (failed ? bad : good).Title,
+        Message = (failed ? bad : good).Message,
+    };
 
-    /// <summary>What a charger and a loose pack take along the shelf, with the gap after each.</summary>
-    public const decimal ChargerSpace = 5.875m + GearGap, PackSpace = 3m + GearGap;
+    private static CommonSize Size(string name, string label, string slots, string chargers) => new()
+    {
+        Name = name,
+        Label = label,
+        Inputs = new Dictionary<string, string> { [Keys.Slots] = slots, [Keys.Chargers] = chargers },
+    };
 
-    /// <summary>A large pack standing on a charger: how high its back corner is over the shelf's underside, and how far out.</summary>
-    private const decimal SeatedPackHeight = 5.85m, SeatedPackBack = 3.3m;
-
-    public override decimal T => 0.75m;
-    protected override int Grid => 8;
-
-    /// <summary>As long as the backer (PW-D53), so more sizes come out of one sheet.</summary>
-    public override decimal CleatLength => InnerWidth;
-
-    /// <summary>A rack that only reaches one stud hangs centered on it (PW-D55).</summary>
-    public override IReadOnlyList<decimal> Studs => base.Studs.Count == 1 ? [Width / 2] : base.Studs;
-
-    /// <summary>About 1 in 4, so both ends of its line are on eighths.</summary>
-    public override decimal ShelfRun => ShelfDepth;
-    public override decimal ShelfRise => Math.Round(ShelfDepth * 2, MidpointRounding.AwayFromZero) / 8;
-
-    public bool Jigsaw => Slots > 3;
-    public override decimal WidthOfSlot(int slot) => Jigsaw && slot == Slots - 1 ? WideSlot : SlotWidth;
-    public IReadOnlyList<decimal> SlotCentres => [.. Enumerable.Range(0, Slots).Select(k => Pitch / 2 + k * Pitch)];
-
-    public override int Chargers => Math.Min(ChargersAsked, Math.Max(1, (int)decimal.Floor((InnerWidth - GearGap) / ChargerSpace)));
-    public override int SparePacks => Math.Max(0, (int)decimal.Floor((InnerWidth - GearGap - Chargers * ChargerSpace) / PackSpace));
-
-    public override decimal RoomOverSeatedPack =>
-        TopShelfUnderside - (ChargerShelfBackBottom + SeatedPackHeight * Cos - SeatedPackBack * Sin);
+    private static ShowcasePreset Preset(string name, string slots, string depth, string chargers) => new()
+    {
+        Name = name,
+        Inputs = new Dictionary<string, string>
+        {
+            [Keys.Slots] = slots, [Keys.SlotPitch] = "4.5", [Keys.Depth] = depth, [Keys.ToolHeight] = "6",
+            [Keys.ChargerGap] = "6.5", [Keys.Chargers] = chargers,
+        },
+    };
 }

@@ -5,10 +5,10 @@ using Plans.Core.Rules;
 
 namespace Plans.Core.Tests.PowerWall;
 
-/// <summary>EP-Power-Wall/CR-02. AC4 is in <c>ReleasedPlansTests</c>, beside the recordings it reads.</summary>
+/// <summary>EP-Power-Wall/CR-02.</summary>
 public class PowerWallCommonSizesTests
 {
-    private static IReadOnlyList<CommonSize> Sizes => new PowerWallV1().CommonSizes;
+    private static IReadOnlyList<CommonSize> Sizes => new PowerWallV2().CommonSizes;
 
     [Fact]
     public void CR02_AC1_TheCommonSizesAreFourSixAndEightToolsInOrder() => Assert.Equal(
@@ -19,11 +19,11 @@ public class PowerWallCommonSizesTests
     public void CR02_AC2_EveryCommonSizeConfiguresWithTheDefaultsForEverythingElse()
     {
         var engine = new PlanEngine(
-            new PlanCatalog([new PowerWallV1()], released: [PowerWallV1.Id]), PowerWallTests.ReferenceData());
+            new PlanCatalog([new PowerWallV2()], released: [PowerWallV2.Id]), PowerWallTestKit.ReferenceData());
 
         Assert.All(Sizes, size =>
         {
-            var result = engine.Configure(PowerWallV1.Id, version: null, new RawInputs { Values = size.Inputs }, owned: true);
+            var result = engine.Configure(PowerWallV2.Id, version: null, new RawInputs { Values = size.Inputs }, owned: true);
             Assert.Equal(ConfigureOutcome.Ok, result.Outcome);
         });
     }

@@ -4,7 +4,7 @@ using G = Plans.Core.Plans.PowerWall.PowerWallGeometry;
 namespace Plans.Core.Plans.PowerWall;
 
 /// <summary>
-/// The power wall's parts and summary (EP-Power-Wall/ST-01 Req 6 to 11); <see cref="PowerWallSteps"/> has the build.
+/// The power wall's parts and summary (EP-Power-Wall/ST-01 Req 6 to 11); <see cref="PowerWallPictureSteps"/> has the build.
 /// The wall face is at Z 0, X runs right from the rack's left end.
 /// </summary>
 internal static class PowerWallGenerator
@@ -13,26 +13,6 @@ internal static class PowerWallGenerator
     public static readonly Orientation Flat = new(PartDimension.Length, PartDimension.Thickness, PartDimension.Width);
     public static readonly Orientation Upright = new(PartDimension.Length, PartDimension.Width, PartDimension.Thickness);
     public static readonly Orientation Side = new(PartDimension.Thickness, PartDimension.Length, PartDimension.Width);
-
-    public static PlanResult Build(G g, string studSpacing)
-    {
-        var cut = CutParts(g);
-        var parts = new List<Part>(cut);
-        parts.AddRange(Screws(g));
-        parts.AddRange(Studs(g));
-        parts.AddRange(PowerWallGear.Parts(g));
-        var (steps, hardware) = PowerWallSteps.Build(g, parts, studSpacing);
-
-        return new PlanResult
-        {
-            Parts = parts,
-            Steps = steps,
-            Hardware = hardware,
-            Summary = Summary(g, cut),
-            Glance = PowerWallContent.Glance,
-            Assembly = PowerWallContent.Assembly,
-        };
-    }
 
     /// <summary>Listed in the sheet layout's order, C, A, B, F, D, E, G, H (PW-D45), then the lip.</summary>
     public static List<Part> CutParts(G g)
@@ -70,7 +50,7 @@ internal static class PowerWallGenerator
             Panel(g, "spacer", "SP-01", "Bottom spacer", new(g.CleatLeft, y0, 0), new(length, cw, t), Upright, 15, new(0, -1, 3)),
             TurnedWithShelf(g, Panel(g, "lip", "LP-01", "Charger lip",
                 new(t, ybk + t, zb + s - g.LipThickness), new(iw, g.LipHeight, g.LipThickness), Upright, 11, new(0, 4, 13))
-                with { Stock = PowerWallV1.LipStock, Appearance = Appearance.Lumber }),
+                with { Stock = PowerWallV2.LipStock, Appearance = Appearance.Lumber }),
         ];
     }
 
@@ -100,22 +80,6 @@ internal static class PowerWallGenerator
     private static Part Panel(
         G g, string id, string number, string name, Vec3 min, Vec3 size, Orientation orientation, int step, Vec3 explode) =>
         Make(id, number, name, PartRole.Cut, g.Plywood.Id, min, size, orientation, step, explode, Appearance.Sheet);
-
-    /// <summary>Two stud screw heads in the wall cleat at each stud (PW-D27).</summary>
-    private static IEnumerable<Part> Screws(G g) => g.Studs.SelectMany((x, i) =>
-        new[] { 0.8m, G.CleatWidth - 1.2m }.Select((up, j) =>
-            Make($"wall-screw-{i}-{j + 1}", "HW-01", "Screw head", PartRole.Hardware, "wall-screw",
-                new(x - 0.2m, g.WallCleatBottom + up, g.T - 0.06m), new(0.4m, 0.4m, 0.06m),
-                new(PartDimension.Thickness, PartDimension.Width, PartDimension.Length), 16, new(0, 0, 0), Appearance.Metal)
-            with { Shape = PartShape.Cylinder }));
-
-    /// <summary>The used studs, from below the hanging tools to above the rack (PW-D26).</summary>
-    private static IEnumerable<Part> Studs(G g)
-    {
-        var low = G.BottomHeight - 16;
-        return g.Studs.Select((x, i) => Make($"stud-{i}", "WS-01", "Stud", PartRole.Context, "stud",
-            new(x - 0.75m, low, -4), new(1.5m, g.Top + 6 - low, 3.5m), Side, step: null, explode: null, Appearance.Wall));
-    }
 
     public static List<SummaryValue> Summary(G g, IEnumerable<Part> cut)
     {

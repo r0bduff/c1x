@@ -50,7 +50,7 @@ public class CheckoutApiTests
     public async Task CR04_AC2_WorkbenchCheckoutAsksStripeForFullPrice()
     {
         var stripe = new FakeStripe();
-        using var app = App(stripe, new FileCabinetWorkbenchV1());
+        using var app = App(stripe, new FileCabinetWorkbenchV2());
         using var client = app.CreateClient();
 
         using var response = await client.PostAsJsonAsync("/api/v1/plans/file-cabinet-workbench/checkout", new { query = "" });

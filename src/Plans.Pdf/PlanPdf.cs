@@ -505,6 +505,8 @@ public static class PlanPdf
                         if (step.Anchor)
                             words.Item().Text("Anchor: tick only when it's into the studs").SemiBold();
                     });
+                    if (picture.Faces.Count == 0)
+                        return; // a step before anything is cut, such as checking your tools
                     row.ConstantItem(PlanPictures.StepBox).AlignCenter().Width(picture.Width).Height(picture.Height)
                         .Svg(picture.Svg());
                 });

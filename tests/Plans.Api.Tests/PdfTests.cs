@@ -133,7 +133,7 @@ public sealed class PdfTests
     [Fact]
     public void ST08_AC6_APaidWallHungPlansPdfHasItsOrderNoticeCutNotesAndSheets()
     {
-        var (build, schema) = Default(new Core.Plans.PowerWall.PowerWallV1(), Core.Tests.PowerWall.PowerWallTests.ReferenceData());
+        var (build, schema) = Default(new Core.Plans.PowerWall.PowerWallV2(), Core.Tests.PowerWall.PowerWallTestKit.ReferenceData());
 
         var pdf = PlanPdf.Build(build, schema, "C1X-ST0801", Day);
         var text = TextOf(pdf);
@@ -174,8 +174,8 @@ public sealed class PdfTests
     [Fact]
     public void ST08_Req1_ALockedPreviewMakesNoPdf()
     {
-        var plan = new Core.Plans.PowerWall.PowerWallV1();
-        var locked = new PlanEngine(new PlanCatalog([plan], released: [plan.Identity.Id]), Core.Tests.PowerWall.PowerWallTests.ReferenceData())
+        var plan = new Core.Plans.PowerWall.PowerWallV2();
+        var locked = new PlanEngine(new PlanCatalog([plan], released: [plan.Identity.Id]), Core.Tests.PowerWall.PowerWallTestKit.ReferenceData())
             .Configure(plan.Identity.Id, null, RawInputs.Empty);
 
         Assert.Throws<ArgumentException>(() => PlanPdf.Build(locked, plan.Schema, null, Day));
@@ -323,7 +323,8 @@ public sealed class PdfTests
             var pdf = PlanPdf.Build(build, schema, orderNumber: null, Day);
             Assert.True(pdf.Length < 2 * 1024 * 1024, $"{build.Plan!.Id} is {pdf.Length} bytes.");
             var (cover, steps) = PicturesOf(build);
-            Assert.All(steps.Append(cover), picture => Assert.NotEmpty(picture.Faces));
+            var first = build.Result!.Parts.Where(p => p.Role is PartRole.Cut or PartRole.Reference).Min(p => p.Step ?? 1);
+            Assert.All(steps.Skip(first - 1).Append(cover), picture => Assert.NotEmpty(picture.Faces));
         }
     }
 
@@ -433,8 +434,8 @@ public sealed class PdfTests
     private static (ConfigureResult Build, InputSchema Schema)[] EveryPlan() =>
     [
         ToteWall(),
-        Default(new Core.Plans.PowerWall.PowerWallV1(), Core.Tests.PowerWall.PowerWallTests.ReferenceData()),
-        Default(new Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchV1(), FileCabinetWorkbenchTestKit.ReferenceData()),
+        Default(new Core.Plans.PowerWall.PowerWallV2(), Core.Tests.PowerWall.PowerWallTestKit.ReferenceData()),
+        Default(new Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchV2(), FileCabinetWorkbenchTestKit.ReferenceData()),
         Default(new Core.Plans.ColdFrame.ColdFrameV1(), ColdFrameTestKit.ReferenceData()),
     ];
 

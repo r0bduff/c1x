@@ -12,21 +12,14 @@ public static class PowerWallInputs
         public const string Depth = "depth";
         public const string ToolHeight = "toolHeight";
         public const string ChargerGap = "chargerGap";
-        public const string Kit = "kit";
         public const string Chargers = "chargers";
-    }
-
-    public static class KitOptions
-    {
-        public const string Red = "red";
-        public const string Yellow = "yellow";
-        public const string Teal = "teal";
     }
 
     private const string Rack = "Rack";
     private const string Gear = "Gear";
     private const string Size = "Rack size";
 
+    /// <summary>The sizes and the wall sit under More options (PW-D53).</summary>
     public static InputSchema Schema() => new(
     [
         new NumberInput
@@ -36,50 +29,34 @@ public static class PowerWallInputs
         },
         new NumberInput
         {
-            Key = Keys.SlotPitch, Label = "Slot spacing", Group = Rack, Order = 20,
-            Help = "Centre to centre. Match your widest tool head.",
+            Key = Keys.SlotPitch, Label = "Space per tool", Group = Size, Order = 20,
+            Help = "Center to center. Match your widest tool.",
             Unit = NumberUnit.Inches, Min = 4, Max = 8, Step = 0.25m, Default = 4.5m,
         },
         new NumberInput
         {
-            Key = Keys.Depth, Label = "Depth", Group = Rack, Order = 30, Help = "Front edge to the wall side of the backer.",
+            Key = Keys.Depth, Label = "Rack depth", Group = Size, Order = 30, Help = "Front edge to the back of the rack box.",
             Unit = NumberUnit.Inches, Min = 9.5m, Max = 14, Step = 0.25m, Default = 10,
         },
         new NumberInput
         {
-            Key = Keys.ToolHeight, Label = "Tool height", Group = Rack, Order = 40,
-            Help = "Clear height above the bottom, under the charger shelf's low front edge.",
+            Key = Keys.ToolHeight, Label = "Room for tool heads", Group = Size, Order = 40,
+            Help = "Clear height above the slots, under the charger shelf.",
             Unit = NumberUnit.Inches, Min = 5, Max = 9, Step = 0.25m, Default = 6,
         },
         new NumberInput
         {
-            Key = Keys.ChargerGap, Label = "Charger gap", Group = Rack, Order = 50,
+            Key = Keys.ChargerGap, Label = "Room over the chargers", Group = Size, Order = 50,
             Help = "Clear height from the charger shelf to the top shelf.",
             Unit = NumberUnit.Inches, Min = 5, Max = 12, Step = 0.25m, Default = 6.5m,
-        },
-        new ChoiceInput
-        {
-            Key = Keys.Kit, Label = "Battery kit", Group = Gear, Order = 60, Help = "Pick the kit closest to your packs.",
-            Options = [new(KitOptions.Red, "Red 18V kit"), new(KitOptions.Yellow, "Yellow 20V kit"), new(KitOptions.Teal, "Teal 18V kit")],
-            Default = KitOptions.Red,
         },
         new NumberInput
         {
             Key = Keys.Chargers, Label = "Chargers", Group = Gear, Order = 70,
             Unit = NumberUnit.Count, Min = 1, Max = 3, Step = 1, Default = 2,
         },
-        .. WallInputs.Define(firstStud: 2),
-    ]);
-
-    /// <summary>Version 2: plainer labels, no battery kit to choose, the sizes and the wall under More options, and the first stud on an eighth (PW-D53).</summary>
-    public static InputSchema SchemaV2() => new(
-    [
-        .. Schema().Inputs.Where(input => input.Key != Keys.Kit).Select(input => input.Key switch
+        .. WallInputs.Define(firstStud: 2).Select(input => input.Key switch
         {
-            Keys.SlotPitch => input with { Group = Size, Label = "Space per tool", Help = "Center to center. Match your widest tool." },
-            Keys.Depth => input with { Group = Size, Label = "Rack depth", Help = "Front edge to the back of the rack box." },
-            Keys.ToolHeight => input with { Group = Size, Label = "Room for tool heads", Help = "Clear height above the slots, under the charger shelf." },
-            Keys.ChargerGap => input with { Group = Size, Label = "Room over the chargers", Help = "Clear height from the charger shelf to the top shelf." },
             WallInputs.StudSpacingKey => (ChoiceInput)input with
             {
                 Label = "Wall studs", Help = "Center of one stud to the center of the next.",

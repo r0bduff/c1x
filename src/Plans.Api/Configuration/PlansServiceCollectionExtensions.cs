@@ -23,9 +23,7 @@ public static class PlansServiceCollectionExtensions
         // Real plans go here, one line per version.
         services.AddSingleton<IPlanGenerator, ToteWallV1>();
         services.AddSingleton<IPlanGenerator, ToteWallV2>();
-        services.AddSingleton<IPlanGenerator, FileCabinetWorkbenchV1>();
         services.AddSingleton<IPlanGenerator, FileCabinetWorkbenchV2>();
-        services.AddSingleton<IPlanGenerator, PowerWallV1>();
         services.AddSingleton<IPlanGenerator, PowerWallV2>();
         services.AddSingleton<IPlanGenerator, ColdFrameV1>();
 

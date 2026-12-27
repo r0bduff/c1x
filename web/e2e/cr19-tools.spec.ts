@@ -8,7 +8,7 @@ import { DRAW_LIMIT, giveModel, settled, showView } from './helpers';
 
 const recorded = join(__dirname, '../../tests/Plans.Api.Tests/Fixtures/CR38');
 const plan = JSON.parse(readFileSync(join(recorded, 'tools-and-looks.json'), 'utf8'));
-const TOOLS = ['miter-saw-12-slider', 'shop-vac-16gal'];
+const TOOLS = ['arrow-down', 'sawhorse'];
 
 /** Serves the test plan and its tools; returns the tool requests as they are made. */
 async function servePlan(page: Page, build: object = plan): Promise<string[]> {
@@ -62,7 +62,7 @@ test('CR19_AC7 the test plan draws its tools and new looks within 3 seconds', as
 
 test('CR19_AC1 a page with several viewers asks for each tool once', async ({ page }, info) => {
   const steps = [1, 2].map((number) => ({ ...plan.steps[0], number, caption: `Place the parts ${number}` }));
-  const parts = plan.parts.map((p: { id: string }) => (p.id === 'vac' ? { ...p, step: 2 } : p));
+  const parts = plan.parts.map((p: { id: string }) => (p.id === 'arrow' ? { ...p, step: 2 } : p));
   const asked = await servePlan(page, { ...plan, parts, steps });
   await savedAs(page, plan.plan.id);
   await page.goto('/tote-wall/build');
@@ -106,7 +106,7 @@ test('CR19 tapping a tool highlights the whole tool', async ({ page, isMobile },
   const before = await settled(canvas);
 
   const at = await canvas.evaluate((el) => {
-    el.dispatchEvent(new CustomEvent('c1x:locate', { detail: 'vac' }));
+    el.dispatchEvent(new CustomEvent('c1x:locate', { detail: 'arrow' }));
     const [x, y] = el.getAttribute('data-at')!.split(',').map(Number);
     return { x, y };
   });
@@ -114,7 +114,7 @@ test('CR19 tapping a tool highlights the whole tool', async ({ page, isMobile },
   else await canvas.click({ position: at });
   expect((await settled(canvas)).equals(before)).toBe(false);
   await expect(page.getByRole('dialog')).toBeHidden(); // a glow only: the container pop-up would change the picture too
-  await canvas.screenshot({ path: info.outputPath('vac-highlighted.png') });
+  await canvas.screenshot({ path: info.outputPath('arrow-highlighted.png') });
 });
 
 // DF-009: the recorded workbench is a locked preview, so its sizes are rounded to 1/2" and the saw shelf's laminate

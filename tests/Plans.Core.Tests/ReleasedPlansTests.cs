@@ -22,7 +22,8 @@ namespace Plans.Core.Tests;
 /// EP-Plan-Engine/CR-42: a released plan version never changes what it tells someone to cut, buy or do (PE-D38).
 /// Recordings/released-plans.json holds a hash for every golden case of every released version, first made from
 /// v0.6.0. A new version or case adds an entry; an existing entry is never edited or removed. A change to a released
-/// plan ships as a new version. Words, prices, links, looks and camera views are not held and can be corrected in place.
+/// plan ships as a new version. The one exception: version 1 of the workbench and the tool shelf, removed before either
+/// was ever sold (PW-D58, FC-D63). Words, prices, links, looks and camera views are not held and can be corrected in place.
 /// </summary>
 public class ReleasedPlansTests
 {
@@ -32,10 +33,8 @@ public class ReleasedPlansTests
     [
         new(new ToteWallV1(), () => ToteWallTestKit.ReferenceData(), "EP-Tote-Wall"),
         new(new ToteWallV2(), () => ToteWallTestKit.ReferenceData(), "EP-Tote-Wall"),
-        new(new FileCabinetWorkbenchV1(), () => FileCabinetWorkbenchTestKit.ReferenceData(), "EP-File-Cabinet-Workbench"),
         new(new FileCabinetWorkbenchV2(), () => FileCabinetWorkbenchTestKit.ReferenceData(), "EP-File-Cabinet-Workbench"),
-        new(new PowerWallV1(), () => PowerWallTests.ReferenceData(), "EP-Power-Wall"),
-        new(new PowerWallV2(), () => PowerWallTests.ReferenceData(), "EP-Power-Wall"),
+        new(new PowerWallV2(), () => PowerWallTestKit.ReferenceData(), "EP-Power-Wall"),
         new(new ColdFrameV1(), () => ColdFrameTestKit.ReferenceData(), "EP-Cold-Frame"),
     ];
 
@@ -56,11 +55,6 @@ public class ReleasedPlansTests
     [MemberData(nameof(GoldenCaseIds))]
     public void CR42_AC1_EveryGoldenCaseOfAReleasedPlanMatchesItsRecording(string version, string caseId) =>
         Assert.Null(Problem(Recordings, version, caseId, Configured(version, caseId)));
-
-    [Fact]
-    public void CR02_AC4_EveryPowerWallGoldenCaseStillMatchesItsRecording() =>
-        Assert.All(GoldenCases.Load("EP-Power-Wall").GetProperty("cases").EnumerateArray().Select(c => c.GetProperty("id").GetString()!),
-            caseId => Assert.Null(Problem(Recordings, "drill-battery-wall@1", caseId, Configured("drill-battery-wall@1", caseId))));
 
     [Fact]
     public void CR42_AC2_APartASixteenthLongerFailsNamingThePlanAndCase()

@@ -49,14 +49,14 @@
   },
   "parts": [
     {
-      "id": "saw",
+      "id": "horse",
       "partNumber": "T-01",
-      "name": "Miter saw",
+      "name": "Sawhorse",
       "role": "reference",
-      "stock": "miter-saw-12-slider",
-      "length": 22,
-      "width": 24.1875,
-      "thickness": 24.35,
+      "stock": "sawhorse",
+      "length": 15,
+      "width": 23,
+      "thickness": 29,
       "min": {
         "x": 40,
         "y": 0,
@@ -72,33 +72,33 @@
       "appearance": "reference-body",
       "assemble": "drop",
       "shape": "tool",
-      "tool": "miter-saw-12-slider",
+      "tool": "sawhorse",
       "facing": "\u002Bz",
       "step": 1,
       "group": null,
       "containerHints": null,
       "size": {
-        "x": 22,
-        "y": 24.35,
-        "z": 24.1875
+        "x": 15,
+        "y": 29,
+        "z": 23
       },
       "faceAxes": {
         "u": "x",
         "v": "z"
       },
-      "lengthText": "22\u0022",
-      "widthText": "24 3/16\u0022",
-      "thicknessText": "24 3/8\u0022"
+      "lengthText": "15\u0022",
+      "widthText": "23\u0022",
+      "thicknessText": "29\u0022"
     },
     {
-      "id": "vac",
+      "id": "arrow",
       "partNumber": "T-02",
-      "name": "Shop vac",
+      "name": "Arrow",
       "role": "reference",
-      "stock": "shop-vac-16gal",
-      "length": 23.8,
-      "width": 20.8,
-      "thickness": 27.8,
+      "stock": "arrow-down",
+      "length": 3.4,
+      "width": 0.3,
+      "thickness": 5,
       "min": {
         "x": 10,
         "y": 0,
@@ -114,23 +114,23 @@
       "appearance": "reference-body",
       "assemble": "drop",
       "shape": "tool",
-      "tool": "shop-vac-16gal",
+      "tool": "arrow-down",
       "facing": "\u002Bx",
       "step": 1,
       "group": null,
       "containerHints": null,
       "size": {
-        "x": 23.8,
-        "y": 27.8,
-        "z": 20.8
+        "x": 3.4,
+        "y": 5,
+        "z": 0.3
       },
       "faceAxes": {
         "u": "x",
         "v": "z"
       },
-      "lengthText": "23 13/16\u0022",
-      "widthText": "20 13/16\u0022",
-      "thicknessText": "27 13/16\u0022"
+      "lengthText": "3 3/8\u0022",
+      "widthText": "5/16\u0022",
+      "thicknessText": "5\u0022"
     },
     {
       "id": "mdf",
@@ -321,13 +321,13 @@
       "z": 0
     },
     "size": {
-      "x": 62,
-      "y": 27.8,
-      "z": 26.1875
+      "x": 55,
+      "y": 29,
+      "z": 25
     },
-    "widthText": "62\u0022",
-    "heightText": "27 13/16\u0022",
-    "depthText": "26 3/16\u0022"
+    "widthText": "55\u0022",
+    "heightText": "29\u0022",
+    "depthText": "25\u0022"
   },
   "boardLayout": [],
   "buyList": [
