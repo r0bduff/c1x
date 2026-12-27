@@ -54,6 +54,13 @@ export class SizeCard extends PlanSettings {
   protected short(label: string): string {
     return label.split(',')[0];
   }
+  /** "Cabinet width, depth, height" share a first word the group's heading already says. */
+  protected boxLabel(all: { label: string }[], label: string): string {
+    const [first, ...rest] = this.short(label).split(' ');
+    if (!rest.length || !all.every((i) => i.label.startsWith(first + ' '))) return this.short(label);
+    const words = rest.join(' ');
+    return words[0].toUpperCase() + words.slice(1);
+  }
   protected ended(text: string): string {
     return /[.!?]$/.test(text) ? text : text + '.';
   }

@@ -33,7 +33,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round
 .field select { appearance: none; padding-right: 38px; background: var(--surface-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 14px center; }
 .fits { margin-top: 8px; font-weight: 600; font-size: 16px; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 4px; }
-.trio label { font-size: 14px; }
+.trio label { display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; }
 .trio input { width: 100%; min-height: 44px; margin-top: 3px; padding: 0 10px; border: 1.25px solid var(--ink); border-radius: 10px; background: var(--surface-raised); color: inherit; font: 600 17px var(--text); }
 /* A laptop's screen is short: closer rows, so every option shows. */
 @media (min-width: 901px) and (max-height: 860px) {

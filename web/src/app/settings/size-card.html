@@ -93,7 +93,7 @@
   <p class="fits" [id]="'f-' + $index">{{ f.name }}, in inches</p>
   <div class="trio" role="group" [attr.aria-labelledby]="'f-' + $index">
     @for (i of f.inputs; track i.key) {
-      <label [attr.data-key]="i.key">{{ short(i.label) }}
+      <label [attr.data-key]="i.key">{{ boxLabel(f.inputs, i.label) }}
         <input type="text" inputmode="decimal" autocomplete="off" [attr.aria-description]="i.help" [value]="inputText()[i.key] ?? text(i)"
           (change)="commit(i, $any($event.target).value)" (keydown.enter)="commit(i, $any($event.target).value)" />
       </label>
