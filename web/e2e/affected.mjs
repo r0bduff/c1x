@@ -13,7 +13,7 @@ const words = (list) => list.trim().split(/\s+/).filter(Boolean);
 const VIEWER = `parts-viewer orbit model-fills-frame model-update model-follows dimension-lines frame-by-extent limit-box
   exploded-view moving-parts watch-build tote-pull turned-parts wall-hung bevels-and-hardware cr19-tools shared-look`;
 const SITE = 'smoke site-header site-footer favicon not-found'; // one load of each page, and the frame around it
-const ANY_PAGE = 'smoke home plans plan paid-plan build steps saved-build'; // services most pages call
+const ANY_PAGE = 'drawn-build smoke home plans plan paid-plan build steps saved-build'; // services most pages call
 const EVERYTHING = 'everything';
 
 // First match wins. '' = no browser test can notice this file.
@@ -24,9 +24,9 @@ export const AREAS = [
   [/^e2e\//, 'smoke plan parts-viewer'], // the shared helpers; a changed test always runs itself
 
   [/^src\/app\/viewer\//, VIEWER],
-  [/^src\/app\/ink\//, 'home about'],
+  [/^src\/app\/ink\//, 'home about drawn-build'],
   [/^src\/app\/drawing\//, 'drawing build figures'],
-  [/^src\/app\/length\//, 'fractions figures shopping drawing dimension-lines'],
+  [/^src\/app\/length\//, 'drawn-build fractions figures shopping drawing dimension-lines'],
   [/^src\/app\/settings\//, 'settings size-panel limit-box model-follows address'],
   [/^src\/app\/shopping\//, 'shopping plan-price'],
   [/^src\/app\/share\//, 'share share-removed'],
@@ -39,7 +39,8 @@ export const AREAS = [
   [/^src\/app\/pages\/plan\//, 'plan plan-top plan-tail pdf-box plan-price paid-plan address settings share size-panel'],
   [/^src\/app\/pages\/top-row\.css$/, 'plan plan-top build saved-build'],
   [/^src\/app\/pages\/plans\//, 'plans plans-recovery saved-versions'],
-  [/^src\/app\/pages\/build\//, 'build build-extra build-steps progress saved-build saved-versions wall-hung no-tip-jar'],
+  [/^src\/app\/pages\/build\/(drawn-build|step-player)/, 'drawn-build'],
+  [/^src\/app\/pages\/build\//, 'drawn-build build build-extra build-steps progress saved-build saved-versions wall-hung no-tip-jar'],
   [/^src\/app\/pages\/steps\//, 'steps progress exploded-view saved-versions wall-hung no-tip-jar'],
   [/^src\/app\/pages\/about\//, 'about no-tip-jar'],
   [/^src\/app\/pages\/legal\//, 'legal'],
@@ -54,6 +55,7 @@ export const AREAS = [
 
   [/^src\/testing\/fixtures\/plans\.json$/, 'plans home plan-price'],
   [/^src\/testing\/fixtures\/tote-wall-plan\.json$/, 'plan settings size-panel'],
+  [/^src\/testing\/fixtures\/drawn-/, 'drawn-build'],
   [/^src\/testing\/fixtures\/(bevels|moving|turned|viewer)-/, 'bevels-and-hardware moving-parts turned-parts'],
   [/^src\/testing\/fixtures\//, 'plan build build-steps figures shopping'], // recorded sample builds
   [/^src\/testing\//, 'saved-build model-fills-frame'],

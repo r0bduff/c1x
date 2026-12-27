@@ -1,0 +1,76 @@
+:host { display: block; position: relative; scroll-margin-top: var(--env-banner-height, 0px); border-top: 2px solid var(--ink); }
+.sticky { position: relative; height: calc(100svh - var(--env-banner-height, 0px)); min-height: 520px; overflow: hidden; overflow: clip; }
+.canvas { position: absolute; inset: 0; pointer-events: none; }
+.no-drawing { position: absolute; left: 50%; top: 45%; right: var(--pad); }
+
+.bar { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); top: 22px; display: flex; }
+.phases { max-width: 100%; padding: 4px; border-radius: 999px; background: var(--paper-tint); }
+.track {
+  position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-radius: 999px;
+  mask: linear-gradient(90deg, transparent, black var(--l, 0px), black calc(100% - var(--r, 0px)), transparent);
+}
+.phases button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.phases button[aria-current] { background: var(--surface-raised); font-weight: 600; }
+.phases button.ticked::before { content: '✓ '; font-weight: 600; }
+
+.card { position: absolute; z-index: 3; left: var(--pad); top: 50%; width: min(35vw, 540px); transform: translateY(-46%); }
+.card .where { font-size: 17px; }
+.card h3 { margin: 12px 0 18px; font-size: clamp(38px, min(4.5vw, 8.4vh), 76px); }
+.card .cap { font-size: clamp(18px, 1.45vw, 23px); line-height: 1.42; }
+.card .note { display: grid; grid-template-columns: 24px 1fr; gap: 11px; margin-top: 16px; font-size: 16.5px; line-height: 1.4; }
+.card .note i { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 14px/24px var(--text); text-align: center; }
+.card .note.care i { background: var(--orange); color: var(--on-orange); }
+.card .studs { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; font-weight: 600; cursor: pointer; }
+.card .studs input { width: 24px; height: 24px; accent-color: var(--ink); }
+.nums { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-weight: 600; font-size: clamp(18px, 1.45vw, 23px); }
+
+.uses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.uses li > * { display: flex; gap: 8px; align-items: center; min-height: 34px; padding: 5px 14px; border: 0; border-radius: 999px; background: var(--paper-tint); color: inherit; font: inherit; font-size: 15.5px; }
+.uses button { padding-left: 6px; cursor: pointer; }
+.uses i { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 13px/24px var(--text); text-align: center; }
+
+:host ::ng-deep .lt, .tag { border: 0; border-radius: 50%; padding: 0; background: var(--ink); color: var(--paper); font: 600 0.72em/1 var(--text); cursor: pointer; }
+:host ::ng-deep .lt { width: 1.75em; height: 1.75em; vertical-align: 0.12em; }
+.tag { position: absolute; left: 0; top: 0; z-index: 2; width: 32px; height: 32px; font-size: 16px; animation: show 0.16s; }
+.tag.on, .uses .on i { background: var(--orange); color: var(--on-orange); }
+.lab { position: absolute; z-index: 2; font-weight: 600; font-size: clamp(14px, 1.3vw, 20px); white-space: nowrap; animation: show 0.16s; }
+.lab.above { transform: translate(-50%, -115%); }
+.lab.left { transform: translate(-100%, -50%); padding-right: 14px; }
+.lab.right { transform: translate(6px, -50%); }
+@keyframes show { from { opacity: 0; } }
+
+.nav { position: absolute; z-index: 4; left: var(--pad); bottom: 30px; display: flex; gap: 10px; align-items: center; }
+.nav .btn { min-height: 54px; min-width: 170px; font-size: 18px; }
+.nav .btn:disabled { cursor: not-allowed; opacity: 0.4; }
+.nav .round { display: grid; place-items: center; width: 54px; height: 54px; border: 0; border-radius: 50%; background: var(--paper-tint); color: inherit; cursor: pointer; }
+.nav .round:disabled { opacity: 0.4; }
+@media (hover: hover) {
+  .nav .round:not(:disabled):hover { background: var(--ink); color: var(--paper); }
+}
+.nav .link { margin-left: 10px; }
+
+dialog { width: min(560px, calc(100vw - 32px)); max-height: min(80vh, 760px); padding: 0; border: 2px solid var(--ink); border-radius: 14px; background: var(--surface-raised); color: inherit; }
+dialog::backdrop { background: color-mix(in srgb, var(--blade) 40%, transparent); }
+dialog .h { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 18px 24px 10px; background: var(--surface-raised); }
+dialog h2 { font-size: 30px; }
+dialog ol { padding: 0 14px 18px; }
+dialog li button { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; width: 100%; min-height: 46px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+dialog li button:hover, dialog li[aria-current] button { background: var(--paper-tint); }
+dialog li[aria-current] button { font-weight: 600; }
+dialog li small { color: var(--graphite); font-size: 15px; }
+dialog .report { padding: 0 24px 24px; }
+
+@media (max-width: 900px) {
+  .bar { top: 12px; }
+  .phases button { padding: 0 13px; font-size: 15px; }
+  .card { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 58svh; overflow: auto; transform: none; padding: 18px var(--pad) 86px; border-top: 2px solid var(--ink); border-radius: 18px 18px 0 0; background: var(--surface-raised); }
+  .card h3 { margin: 4px 0 10px; font-size: min(9vw, 40px); }
+  .card .where { font-size: 15px; }
+  .card .cap, .nums { font-size: 17px; }
+  .card .note { margin-top: 11px; font-size: 15.5px; }
+  .uses { margin-top: 12px; }
+  .nav { left: 0; right: 0; bottom: 0; padding: 12px var(--pad) 16px; background: var(--surface-raised); }
+  .nav .btn { flex: 1; min-width: 0; }
+  .nav .link { margin-left: 4px; }
+}
+@media print { :host { display: none; } }

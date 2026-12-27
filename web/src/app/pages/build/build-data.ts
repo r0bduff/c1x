@@ -1,6 +1,7 @@
 // What the build page draws, worked out from the configure response (EP-Builds-and-Guide/ST-01). Nothing here names a plan.
 import type { AssemblyStep, ConfigureResponse, Extent, Part, Vec3 } from '../../api/models';
 import { CONTACTS } from '../fine-print/fine-print';
+import { inchText } from '../../length/length';
 import { commonName } from '../plan/plan-top';
 import { planKeys } from './progress';
 
@@ -107,6 +108,34 @@ export function buyRows(result: ConfigureResponse | null): BuyRow[] {
       qty: `× ${h.quantity}${h.unit === 'ft' ? ' ft' : ''}`,
     })),
   ];
+}
+
+/** "1 rail", "4 rails". */
+export const counted = (count: number, name: string) => `${count} ${name}${count === 1 ? '' : 's'}`;
+
+interface CutPiece { letter: string; length: string; /** Share of the board, and where it starts, in percent. */ wide: number; at: number; ripped: boolean }
+
+/** The boards to cut, the ones cut the same way drawn once with their number: a heading per stock and length. */
+export function boardRows(result: ConfigureResponse | null) {
+  return (result?.boardLayout ?? []).map(({ stock, boardLength, boardCount, boards }) => {
+    const rows = new Map<string, { count: number; pieces: CutPiece[] }>();
+    for (const board of boards) {
+      const key = board.pieces.map((p) => `${p.partNumber}:${p.length}:${p.parts}`).join();
+      const same = rows.get(key);
+      if (same) {
+        same.count++;
+        continue;
+      }
+      let at = 0;
+      const pieces = board.pieces.map((p) => {
+        const wide = (p.length / boardLength) * 100;
+        at += wide;
+        return { letter: p.letter ?? '', length: inchText(p.length), wide, at: at - wide, ripped: p.parts > 1 };
+      });
+      rows.set(key, { count: 1, pieces });
+    }
+    return { title: `${counted(boardCount, 'board')}, ${stockName(stock)}, ${feet(boardLength)}`, rows: [...rows.values()] };
+  });
 }
 
 /** Local storage key for a build's progress (ST-04 req 1): the same build always gets the same key. */

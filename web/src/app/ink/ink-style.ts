@@ -52,6 +52,9 @@ function pineCanvas(): HTMLCanvasElement {
   return pine;
 }
 
+/** The same grain as a picture, for boards drawn with CSS. */
+export const pineImage = (): string => pineCanvas().toDataURL('image/jpeg', 0.8);
+
 /** Lays the grain along the board at real scale, starting somewhere different on each board. */
 export function layGrain(geo: THREE.BufferGeometry, size: Vec3, seed: number): void {
   const { position, normal, uv } = geo.attributes;
@@ -107,6 +110,7 @@ export type Ink = ReturnType<typeof createInk>;
 export function createInk() {
   const ink = new THREE.Color(token('--blade', 'black'));
   const orange = new THREE.Color(token('--orange', 'orange'));
+  const mark = new THREE.Color(token('--orange-ink', 'orange')); // the measuring marks: orange dark enough for a thin line
   const made: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(thing: T): T => {
     made.push(thing);
@@ -210,5 +214,5 @@ export function createInk() {
     return drawn(set[0], set[1], set[2], mixed).add(new THREE.LineSegments(set[3], ribs));
   }
 
-  return { ink, tones, pixel, outline, heavy, thin, ribs, board, tote, own, dispose: () => made.forEach((thing) => thing.dispose()) };
+  return { ink, mark, tones, pixel, outline, heavy, thin, ribs, board, tote, own, dispose: () => made.forEach((thing) => thing.dispose()) };
 }

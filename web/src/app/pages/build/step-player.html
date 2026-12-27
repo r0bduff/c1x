@@ -1,0 +1,78 @@
+<section class="sticky" id="steps" [attr.aria-label]="'Build steps, step ' + (at() + 1) + ': ' + step().title">
+  <div class="canvas" #canvas role="img" aria-label="3D ink drawing of the build at this step"></div>
+  @if (noDrawing()) {
+    <p class="no-drawing">This browser can't draw in 3D. The words have everything you need.</p>
+  }
+  @for (t of tags(); track t.letter) {
+    <button type="button" class="tag" [class.on]="t.letter === lit()" [attr.data-letter]="t.letter" [style.transform]="'translate(' + t.x + 'px,' + t.y + 'px) translate(-50%,-50%)'" [attr.aria-label]="'Show part ' + t.letter">{{ t.letter }}</button>
+  }
+  @for (l of labels(); track $index) {
+    <span class="lab" [class]="l.side" [style.left.px]="l.x" [style.top.px]="l.y"><app-plan-text [text]="l.text" /></span>
+  }
+
+  <div class="bar">
+    <div class="phases" role="group" aria-label="Build phases">
+      <div class="track" #track (scroll)="ends()">
+        @for (p of phases(); track p.label) {
+          <button type="button" [attr.aria-current]="p.label === step().phaseLabel ? 'step' : null" [class.ticked]="p.done" (click)="go(p.first)">{{ p.label }}</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="card" #card aria-live="polite" [attr.data-lit]="lit() || null">
+    <p class="where">Step {{ at() + 1 }} of {{ cards().length }}@if (step().people > 1) {. <b>{{ step().people }} people</b>}</p>
+    <h3>{{ step().title }}</h3>
+    <p class="cap"><app-plan-text [text]="step().caption" /></p>
+    @if (step().lines.length) {
+      <ul class="nums">
+        @for (line of step().lines; track line) {
+          <li><app-plan-text [text]="line" /></li>
+        }
+      </ul>
+    }
+    @if (step().uses.length || step().screws.length) {
+      <ul class="uses" aria-label="Uses">
+        @for (u of step().uses; track $index) {
+          <li>
+            @if (u.letter) {
+              <button type="button" [class.on]="u.letter === lit()" [attr.data-letter]="u.letter"><i>{{ u.letter }}</i>{{ u.text }}</button>
+            } @else {
+              <span>{{ u.text }}</span>
+            }
+          </li>
+        }
+        @for (s of step().screws; track s) {
+          <li><span>{{ s }}</span></li>
+        }
+      </ul>
+    }
+    @if (step().check; as check) {
+      <p class="note"><i aria-hidden="true">✓</i><span><b>Check:</b>&ngsp;<app-plan-text [text]="check" /></span></p>
+    }
+    @if (step().caution; as caution) {
+      <p class="note care"><i aria-hidden="true">!</i><span><b>Caution:</b>&ngsp;<app-plan-text [text]="caution" /></span></p>
+    }
+    @if (step().anchor) {
+      <label class="studs"><input type="checkbox" [checked]="inStuds()" (change)="inStuds.set(!inStuds())" />I checked it's in the studs</label>
+    }
+  </div>
+
+  <div class="nav">
+    <button type="button" class="round" aria-label="Back one step" [disabled]="at() === 0" (click)="go(at() - 1)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button type="button" class="btn" [disabled]="!inStuds()" (click)="next()">{{ at() === cards().length - 1 ? 'Finish' : 'Next step' }}</button>
+    <button type="button" class="link" (click)="all()">All steps</button>
+  </div>
+</section>
+
+<dialog #list aria-labelledby="all-h" (click)="$event.target === list && list.close()">
+  <div class="h"><h2 id="all-h">All steps</h2><button type="button" class="link" (click)="list.close()">Close</button></div>
+  <ol>
+    @for (c of cards(); track c.id; let i = $index) {
+      <li [attr.aria-current]="i === at() ? 'step' : null"><button type="button" (click)="pick(i)"><span>{{ i + 1 }}</span>{{ c.title }}<small>{{ done().has(c.number) ? 'Done' : '' }}</small></button></li>
+    }
+  </ol>
+  <p class="report"><a [href]="report()(step())">Report a problem with step {{ at() + 1 }}</a></p>
+</dialog>
