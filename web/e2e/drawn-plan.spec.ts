@@ -69,3 +69,31 @@ test('PE40 a paid plan shows its overall sizes, letters and price, never a part\
   await expect(page.locator('.say')).toContainText('Buy the plan to see every step.', { timeout: 20_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
+
+test('DF009 the shelf under the saw stays dark: no MDF shows through its laminate', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 }); // the shelf is found by its place on this page
+  await page.route('**/api/v1/plans', (r) => r.fulfill({ json: [...plans, { ...paidPlan, picturesFrom: paidPlan.version }] }));
+  await page.route('**/api/v1/tools/*', (r) => r.fulfill({ path: join(__dirname, '../../src/Plans.Data/Reference/Tools', `${r.request().url().split('/').pop()}.json`) }));
+  await page.goto(`/${paidPlan.id}`);
+  await expect(page.locator('.model .lab')).toHaveCount(2);
+
+  await page.mouse.move(500, 450);
+  await page.mouse.down();
+  await page.mouse.move(700, 470, { steps: 6 });
+  await page.mouse.up();
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Zoom in' }).click();
+  // The open bit of shelf beside the saw: how much redder than blue its reddest point is. Laminate is a grey.
+  const brown = async () => {
+    const shot = await page.screenshot({ clip: { x: 322, y: 388, width: 12, height: 10 } });
+    return page.evaluate(async (base64) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+      const pen = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+      pen.drawImage(bitmap, 0, 0);
+      const { data } = pen.getImageData(0, 0, bitmap.width, bitmap.height);
+      const reds = Array.from({ length: data.length / 4 }, (_, i) => data[i * 4]);
+      return { reddest: Math.max(...reds), warmth: Math.max(...reds.map((r, i) => r - data[i * 4 + 2])) };
+    }, shot.toString('base64'));
+  };
+  await expect.poll(async () => (await brown()).reddest).toBeLessThan(110);
+  expect((await brown()).warmth).toBeLessThan(20);
+});

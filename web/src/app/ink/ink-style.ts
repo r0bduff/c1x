@@ -140,7 +140,8 @@ export function createInk() {
     light: toon(hex(0xf4f4f1)),
     dark: toon(hex(0x46474b)),
     black: toon(hex(0x2f3034)),
-    mdf: toon(hex(0xcfae7c)),
+    // DF-009: a locked preview's rounded sizes can end MDF and the laminate on it at one height, so the MDF steps back more.
+    mdf: Object.assign(toon(hex(0xcfae7c)), { polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
     clear: own(new THREE.MeshBasicMaterial({ color: hex(0xe9eeec), transparent: true, opacity: 0.34, depthWrite: false })),
   };
 
@@ -149,7 +150,7 @@ export function createInk() {
   /** The heavy outside line: the shape again, inside out, pushed a few pixels wider. */
   const outline = () => own(new THREE.ShaderMaterial({
     side: THREE.BackSide,
-    polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2, // behind its own faces, however thin the part
+    polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3, // behind its own faces, however thin the part
     uniforms: { uInk: { value: ink }, uPx: pixel, uW: { value: 1 } },
     vertexShader: `uniform vec2 uPx; uniform float uW; attribute vec3 push;
       void main(){ vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.);
