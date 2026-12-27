@@ -76,7 +76,7 @@ public static class PlanPdf
             {
                 column.Item().Element(c => Cover(c, build, plan, schema, extent, orderNumber, date, result, siteUrl));
                 column.Item().PageBreak();
-                column.Item().Element(c => Shopping(c, shopping, result));
+                column.Item().Element(c => Shopping(c, shopping, build, result));
                 column.Item().PageBreak();
                 column.Item().Element(c => CutList(c, build, result));
                 column.Item().PageBreak();
@@ -98,8 +98,11 @@ public static class PlanPdf
         column.Item().PaddingTop(16).Text(plan.Name).FontSize(30).SemiBold();
         column.Item().Text($"Version {plan.Version}");
         column.Item().PaddingTop(8).Text("Overall size").SemiBold();
-        column.Item().Text(
-            $"{InchFormatter.Format(extent.Size.X)} W × {InchFormatter.Format(extent.Size.Y)} H × {InchFormatter.Format(extent.Size.Z)} D")
+        // Where something it holds stands taller, like a saw over a counter, the plan's own sizes say it.
+        column.Item().Text(result.Top is null
+            ? $"{InchFormatter.Format(extent.Size.X)} W × {InchFormatter.Format(extent.Size.Y)} H × {InchFormatter.Format(extent.Size.Z)} D"
+            : string.Join(" × ", result.Summary.OfType<SingleSummaryValue>().Where(s => s.Unit == SummaryUnit.Inches).Take(3)
+                .Select(s => $"{InchFormatter.Format(s.Value)} {s.Label.ToLowerInvariant()}")))
             .FontSize(20);
 
         var changes = Changes(build, schema);
@@ -168,10 +171,18 @@ public static class PlanPdf
         _ => value,
     };
 
-    private static void Shopping(IContainer container, ShoppingList shopping, PlanResult result) => container.Column(column =>
+    private static void Shopping(IContainer container, ShoppingList shopping, ConfigureResult build, PlanResult result) => container.Column(column =>
     {
         Heading(column, "Shopping list");
-        foreach (var group in shopping.Groups)
+        // The plans with the redesigned pages list lumber and hardware apart, as those pages do (SS-D28).
+        var lumber = build.Layout!.BuyList.Select(ShoppingListBuilder.LumberId).ToHashSet(StringComparer.Ordinal);
+        var groups = result.Steps.All(s => s.Picture is null) ? shopping.Groups : shopping.Groups.SelectMany(group =>
+            group.Key != ShoppingList.MaterialsKey ? [group] : new[]
+            {
+                group with { Title = "Lumber", Lines = [.. group.Lines.Where(l => lumber.Contains(l.Id))] },
+                group with { Title = "Hardware", Lines = [.. group.Lines.Where(l => !lumber.Contains(l.Id))] },
+            }).Where(group => group.Lines.Count > 0);
+        foreach (var group in groups)
         {
             column.Item().PaddingTop(8).Text(group.Note is null ? group.Title : $"{group.Title} · {group.Note}").SemiBold();
             column.Item().Table(table =>
@@ -386,6 +397,12 @@ public static class PlanPdf
             var along = 0m;
             foreach (var part in strip.Parts)
             {
+                if (part.At is { } at)
+                {
+                    Placed(at, part);
+                    continue;
+                }
+
                 // Cut first across: strips run across the sheet's width and follow one another along its length.
                 var (x, y, width, height) = across
                     ? ((float)over * scale, (float)along * scale, (float)part.Width * scale, (float)part.Length * scale)
@@ -397,11 +414,7 @@ public static class PlanPdf
                         across ? (float)strip.Width * scale : (float)kerf * scale,
                         across ? (float)kerf * scale : (float)strip.Width * scale);
 
-                var text = $"{part.Letter ?? part.PartNumber} · {InchFormatter.Format(part.Length)} × {InchFormatter.Format(part.Width)}";
-                var turn = across && height > width;
-                var (longSide, shortSide) = turn ? (height, width) : (width, height);
-                var size = Math.Clamp(Math.Min((longSide - 4) / (text.Length * CharWidth), shortSide * 0.7f), 4, 10);
-                Label(layers, x + width / 2, y + height / 2, text, size, turn);
+                SheetLabel(part, x, y, width, height, turn: across && height > width);
                 along += part.Length + kerf;
             }
             // The cut that frees the strip.
@@ -412,6 +425,26 @@ public static class PlanPdf
                     (float)(across ? kerf : run) * scale, (float)(across ? run : kerf) * scale);
             }
             over += strip.Width + kerf;
+        }
+
+        // A part with a place of its own, and the cuts along its two far sides.
+        void Placed(Core.Layout.SheetSpot at, Core.Layout.SheetPart part)
+        {
+            var (x, y, width, height) = ((float)at.Along * scale, (float)at.Across * scale, (float)part.Length * scale, (float)part.Width * scale);
+            Box(layers, x, y, width, height);
+            if (at.Along + part.Length + kerf <= stock.Length)
+                Kerf(layers, x + width, y, (float)kerf * scale, height);
+            if (at.Across + part.Width + kerf <= stock.Width)
+                Kerf(layers, x, y + height, width, (float)kerf * scale);
+            SheetLabel(part, x, y, width, height, turn: height > width);
+        }
+
+        void SheetLabel(Core.Layout.SheetPart part, float x, float y, float width, float height, bool turn)
+        {
+            var text = $"{part.Letter ?? part.PartNumber} · {InchFormatter.Format(part.Length)} × {InchFormatter.Format(part.Width)}";
+            var (longSide, shortSide) = turn ? (height, width) : (width, height);
+            var size = Math.Clamp(Math.Min((longSide - 4) / (text.Length * CharWidth), shortSide * 0.7f), 4, 10);
+            Label(layers, x + width / 2, y + height / 2, text, size, turn);
         }
     }
 

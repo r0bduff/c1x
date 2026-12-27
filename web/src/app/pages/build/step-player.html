@@ -3,12 +3,14 @@
   @if (noDrawing()) {
     <p class="no-drawing">This browser can't draw in 3D. The words have everything you need.</p>
   }
-  @for (t of tags(); track t.letter) {
-    <button type="button" class="tag" [class.on]="t.letter === lit()" [attr.data-letter]="t.letter" [style.transform]="'translate(' + t.x + 'px,' + t.y + 'px) translate(-50%,-50%)'" [attr.aria-label]="'Show part ' + t.letter">{{ t.letter }}</button>
+  @for (t of tags(); track $index) {
+    <button type="button" class="tag" [class.small]="t.small" [class.on]="t.letter === lit()" [attr.data-letter]="t.letter" [style.transform]="'translate(' + t.x + 'px,' + t.y + 'px) translate(-50%,-50%)'" [attr.aria-label]="'Show part ' + t.letter">{{ t.letter }}</button>
   }
   @for (l of labels(); track $index) {
     <span class="lab" [class]="l.side" [style.left.px]="l.x" [style.top.px]="l.y"><app-plan-text [text]="l.text" /></span>
   }
+
+  <div class="veil" [class.on]="crowded()"></div>
 
   <div class="bar">
     <div class="phases" role="group" aria-label="Build phases">

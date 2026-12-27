@@ -75,8 +75,33 @@
   </div>
 </ng-template>
 
+<ng-template #sizes>
+  <div class="sizes" role="group" [attr.aria-label]="sizesFirst() ? 'Common sizes' : null" [attr.aria-labelledby]="sizesFirst() ? null : 'common'">
+    @for (z of plan().commonSizes; track $index) {
+      <button type="button" [attr.aria-pressed]="matches(z.inputs)" (click)="apply(z.inputs)"><b>{{ z.name }}</b>{{ z.label }}</button>
+    }
+  </div>
+</ng-template>
+
+@if (sizesFirst() && plan().commonSizes.length) {
+  <ng-container [ngTemplateOutlet]="sizes" />
+}
 @for (i of main(); track i.key) {
   <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: i }" />
+}
+@for (f of fits(); track f.name) {
+  <p class="fits" [id]="'f-' + $index">{{ f.name }}, in inches</p>
+  <div class="trio" role="group" [attr.aria-labelledby]="'f-' + $index">
+    @for (i of f.inputs; track i.key) {
+      <label [attr.data-key]="i.key">{{ short(i.label) }}
+        <input type="text" inputmode="decimal" autocomplete="off" [attr.aria-description]="i.help" [value]="inputText()[i.key] ?? text(i)"
+          (change)="commit(i, $any($event.target).value)" (keydown.enter)="commit(i, $any($event.target).value)" />
+      </label>
+    }
+  </div>
+  @for (i of f.inputs; track i.key) {
+    <ng-container [ngTemplateOutlet]="said_" [ngTemplateOutletContext]="{ $implicit: i }" />
+  }
 }
 <div aria-live="polite">
   @for (w of warnings(); track w.check.code) {
@@ -100,13 +125,9 @@
 @if (more().length) {
   <details class="more" [open]="moreOpen()">
     <summary><span>More options</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></summary>
-    @if (plan().commonSizes.length) {
+    @if (!sizesFirst() && plan().commonSizes.length) {
       <b id="common">Start from a common size</b>
-      <div class="sizes" role="group" aria-labelledby="common">
-        @for (z of plan().commonSizes; track z.name) {
-          <button type="button" [attr.aria-pressed]="matches(z.inputs)" (click)="apply(z.inputs)"><b>{{ z.name }}</b>{{ z.label }}</button>
-        }
-      </div>
+      <ng-container [ngTemplateOutlet]="sizes" />
     }
     @for (i of more(); track i.key) {
       <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: i }" />

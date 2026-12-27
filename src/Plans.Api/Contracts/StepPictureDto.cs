@@ -18,17 +18,23 @@ public sealed record StepPictureDto(Vec3Dto View, IReadOnlyList<PictureMoveDto> 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Vec3Dto? From { get; init; }
 
+    /// <summary>Installed parts left out of this step's picture. When absent, none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Hides { get; init; }
+
     public static StepPictureDto Of(StepPicture picture) => new(
         Vec3Dto.From(picture.View),
         [.. picture.Moves.Select(m => new PictureMoveDto(m.PartIds, Vec3Dto.From(m.Shift))
         {
             Turn = m.Turn is { } turn ? new(turn.About, Vec3Dto.From(turn.Origin), turn.Degrees) : null,
+            From = m.From is { } start ? Vec3Dto.From(start) : null,
         })],
         [.. picture.Marks.Select(m => new PictureMarkDto(Vec3Dto.From(m.From), Vec3Dto.From(m.To), m.Text, m.Measure))],
         [.. picture.Props.Select(PartDto.From)])
     {
         Focus = picture.Focus is { } box ? new(Vec3Dto.From(box.Min), Vec3Dto.From(box.Size)) : null,
         From = picture.From is { } from ? Vec3Dto.From(from) : null,
+        Hides = picture.Hides.Count > 0 ? picture.Hides : null,
     };
 }
 
@@ -39,6 +45,10 @@ public sealed record PictureMoveDto(IReadOnlyList<string> PartIds, Vec3Dto Shift
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PictureTurnDto? Turn { get; init; }
+
+    /// <summary>How far away these parts start, when not where the picture's own <c>from</c> says.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Vec3Dto? From { get; init; }
 }
 
 /// <summary>A turn about the line through <c>origin</c> along <c>about</c>, right-hand rule.</summary>

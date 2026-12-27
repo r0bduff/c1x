@@ -23,3 +23,15 @@ it('PE40 each step shows what is built so far, a part the picture moves is elsew
   expect(steps.filter((_, i) => poses.glows[i]).map((s) => s.phase)).not.toContain('Cut');
   expect(poses.glows).toContain(true);
 });
+
+it('PE40 a part a picture hides slides off to its side, and is back at the next step without it', () => {
+  const steps = structuredClone(build.steps);
+  const last = steps.length - 1;
+  const part = build.parts.find((p) => p.step === steps[0].number || (p.role !== 'context' && p.step != null && p.step < steps[last - 1].number))!;
+  steps[last - 1].picture!.hides = [part.id];
+  const poses = stepPoses({ ...build, steps });
+  const piece = poses.pieces.find((p) => p.part.id === part.id)!;
+  expect(poses.pose(piece, last - 1)).toBeNull();
+  expect(Math.abs(poses.pose(piece, last - 1.4)!.pos.x - piece.home.x)).toBeGreaterThan(1);
+  expect(poses.pose(piece, last)!.pos.distanceTo(piece.home)).toBeCloseTo(0);
+});

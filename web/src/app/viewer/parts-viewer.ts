@@ -588,7 +588,7 @@ export class PartsViewer {
   }
 
   private loadTools(parts: Part[]): Promise<unknown> {
-    return Promise.all(parts.flatMap((p) => (p.tool ? [this.tools.load(p.tool)] : [])));
+    return this.tools.loadAll(parts);
   }
 
   /** The API's text for a dimension, with " in" added if it came without a unit. */

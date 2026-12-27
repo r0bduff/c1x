@@ -25,9 +25,10 @@ async function drawn(page: Page, path: string, reduced = true): Promise<Locator>
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   // The workbench's tools are drawn from their own files (CR-19).
   await page.route('**/api/v1/tools/*', (route) =>
-    route.fulfill({ path: join(__dirname, '../../tests/Plans.Api.Tests/Fixtures/CR38', `${route.request().url().split('/').pop()}.json`) }),
+    route.fulfill({ path: join(__dirname, '../../src/Plans.Data/Reference/Tools', `${route.request().url().split('/').pop()}.json`) }),
   );
-  // The recorded list has only the tote wall; a plan's page is a 404 unless the list has it.
+  // The recorded list has only the tote wall; a plan's page is a 404 unless the list has it. Listed without
+  // `picturesFrom`, it keeps the page whose viewer is measured here.
   if (path === '/file-cabinet-workbench') {
     await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [...plans, workbenchPlan] }));
   }

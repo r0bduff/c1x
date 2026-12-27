@@ -52,25 +52,48 @@ function moved(p: Placed, a: PictureMove | undefined, b: PictureMove | undefined
   return { pos: start.pos.lerp(end.pos, e), turn: start.turn.slerp(end.turn, e) };
 }
 
-interface Scene { picture: StepPicture; moves: Map<string, PictureMove>; props: Set<string>; from: THREE.Vector3 }
+/** What a shadow falls from: how far it reaches along the wall, and its height. */
+export interface Ground { left: number; right: number; height: number }
+
+interface Scene { picture: StepPicture; moves: Map<string, PictureMove>; props: Set<string>; hides: Set<string> }
+
+/** How far to the side a part slides when a step leaves it out of the picture, in inches. */
+const ASIDE = 130;
 
 export type StepPoses = ReturnType<typeof stepPoses>;
 
-export function stepPoses({ parts, steps }: Pick<ConfigureResponse, 'parts' | 'steps'>) {
-  const scenes: Scene[] = steps.map(({ number, picture }) => {
-    if (!picture) throw new Error(`Step ${number} has no picture.`);
+/** The steps that have a picture: all of them, or the first few of a paid plan's preview. */
+export function stepPoses({ parts, steps: all }: Pick<ConfigureResponse, 'parts' | 'steps'>) {
+  const steps = all.filter((s) => s.picture);
+  const scenes: Scene[] = steps.map((s) => {
+    const picture = s.picture!;
     return {
       picture,
       moves: new Map(picture.moves.flatMap((m) => m.partIds.map((id) => [id, m] as const))),
       props: new Set(picture.props.map((p) => p.id)),
-      from: picture.from ? vec(picture.from) : new THREE.Vector3(),
+      hides: new Set(picture.hides),
     };
   });
   // The drawing has its own wall and floor, so a plan's are left out.
-  const pieces = [...parts.filter((p) => p.role !== 'context'), ...steps.flatMap((s) => s.picture!.props)].map(placed);
+  const pieces = [...parts.filter((p) => p.role !== 'context'), ...new Map(scenes.flatMap((s) => s.picture.props.map((p) => [p.id, p] as const))).values()].map(placed);
   const fixed = new Set(parts.map((p) => p.id));
   const installed = (p: Placed, i: number) => fixed.has(p.part.id) && (p.part.step == null || p.part.step <= steps[i].number);
-  const drawn = (p: Placed, i: number) => scenes[i].props.has(p.part.id) || scenes[i].moves.has(p.part.id) || installed(p, i);
+  const drawn = (p: Placed, i: number) =>
+    scenes[i].props.has(p.part.id) || scenes[i].moves.has(p.part.id) || (installed(p, i) && !scenes[i].hides.has(p.part.id));
+
+  const middle = (list: Part[]) => (Math.min(...list.map((p) => p.min.x)) + Math.max(...list.map((p) => p.min.x + p.size.x))) / 2;
+  const centre = parts.length ? middle(parts) : 0;
+  /** Which way each part left out of a step's picture slides: what stands together goes together, to its own side. */
+  const aside = scenes.map(({ hides }) => {
+    const groups: Part[][] = [];
+    let end = -Infinity;
+    for (const part of parts.filter((p) => hides.has(p.id)).sort((a, b) => a.min.x - b.min.x)) {
+      if (part.min.x > end + 1) groups.push([]);
+      groups.at(-1)!.push(part);
+      end = Math.max(end, part.min.x + part.size.x);
+    }
+    return new Map(groups.flatMap((g) => g.map((p) => [p.id, middle(g) > centre + 1 ? ASIDE : -ASIDE] as const)));
+  });
 
   /** What a step is about: the parts it adds, works on or holds up. */
   const fresh = steps.map((s, i) => new Set(
@@ -81,11 +104,11 @@ export function stepPoses({ parts, steps }: Pick<ConfigureResponse, 'parts' | 's
     // One kind: one letter, or one name with its number off (braces of two lengths have a letter each).
     const one = (word: (p: Placed) => string) => new Set(mine.map(word)).size === 1;
     return (one((p) => p.part.letter ?? '') || one((p) => p.part.name.split(',')[0].replace(/ \d+$/, ''))) && mine.every((p) => p.part.letter)
-      && pieces.filter((p) => installed(p, i) && !fresh[i].has(p.part.id)).length >= 3;
+      && !scenes[i].picture.marks.length && pieces.filter((p) => installed(p, i) && drawn(p, i) && !fresh[i].has(p.part.id)).length >= 3;
   });
   /** Parts that show up at a step go in one after another, from the floor up and left to right. */
   const order = steps.map((_, i) => {
-    const mine = pieces.filter((p) => drawn(p, i) && !(i && drawn(p, i - 1)))
+    const mine = pieces.filter((p) => drawn(p, i) && !(i && (drawn(p, i - 1) || aside[i - 1].has(p.part.id))))
       .sort((a, b) => a.home.y - b.home.y || a.home.x - b.home.x);
     return new Map(mine.map((p, k) => [p.part.id, mine.length > 1 ? k / (mine.length - 1) : 0]));
   });
@@ -100,21 +123,37 @@ export function stepPoses({ parts, steps }: Pick<ConfigureResponse, 'parts' | 's
     const whole = p.part.appearance === 'container' || p.part.shape === 'tool';
     const sized = (n: number) => ({ scale: whole ? n : 1, long: whole ? 1 : n });
     if (here && next) return { ...(t ? moved(p, a, b, ease(t)) : moved(p, a, a, 0)), scale: 1, long: 1 };
+    // Left out for a while: it slides off to its side, and back when it is wanted again.
+    const [off, back] = [here ? aside[j].get(p.part.id) : undefined, here ? undefined : aside[i].get(p.part.id)];
+    if (off || back) {
+      const { pos, turn } = off ? moved(p, a, a, 0) : moved(p, b, b, 0);
+      return { turn, pos: pos.setX(pos.x + (off ? off * ease(t) : back! * (1 - ease(t)))), scale: 1, long: 1 };
+    }
     if (here) return { ...moved(p, a, a, 0), ...sized(1 - ease(clamp(t / 0.3))) };
     // It arrives: drawn along its length, then moved home the way it would really go in.
     const own = clamp((t - order[j].get(p.part.id)! * 0.5) / 0.5);
     const { pos, turn } = moved(p, b, b, 0);
-    return { turn, pos: pos.addScaledVector(scenes[j].from, 1 - ease(clamp((own - 0.25) / 0.75))), ...sized(ease(clamp(own / (scenes[j].picture.from ? 0.4 : 1)))) };
+    const from = b?.from ?? scenes[j].picture.from;
+    if (from) pos.addScaledVector(vec(from), 1 - ease(clamp((own - 0.25) / 0.75)));
+    return { turn, pos, ...sized(ease(clamp(own / (from ? 0.4 : 1)))) };
   }
 
-  /** 1 once the build stands where it belongs and casts its shadow, 0 while its parts lie on the page or the floor. */
-  const stands = steps.map((_, i) => (pieces.some((p) => installed(p, i) && !scenes[i].moves.has(p.part.id)) ? 1 : 0));
+  /** What stands where it belongs at each step and casts a shadow; null while the parts lie on the page or the floor. */
+  const stands = steps.map((_, i): Ground | null => {
+    const up = pieces.filter((p) => installed(p, i) && drawn(p, i) && !scenes[i].moves.has(p.part.id)).map((p) => p.part);
+    if (!up.length) return null;
+    const [left, right] = [Math.min(...up.map((p) => p.min.x)), Math.max(...up.map((p) => p.min.x + p.size.x))];
+    return { left, right, height: Math.max(...up.map((p) => p.min.y + p.size.y)) };
+  });
   return {
-    pieces, scenes, fresh, glows, pose,
+    pieces, steps, scenes, fresh, glows, pose,
     count: steps.length,
-    standing(u: number): number {
+    standing(u: number): Ground & { strength: number } {
       const i = Math.min(Math.floor(u), steps.length - 1);
-      return lerp(stands[i], stands[Math.min(i + 1, steps.length - 1)], ease(clamp((u - i - 0.6) / 0.4)));
+      const [here, next, e] = [stands[i], stands[Math.min(i + 1, steps.length - 1)], ease(clamp((u - i - 0.6) / 0.4))];
+      const [a, b] = [here ?? next, next ?? here];
+      if (!a || !b) return { left: 0, right: 0, height: 0, strength: 0 };
+      return { left: lerp(a.left, b.left, e), right: lerp(a.right, b.right, e), height: lerp(a.height, b.height, e), strength: lerp(here ? 1 : 0, next ? 1 : 0, e) };
     },
   };
 }

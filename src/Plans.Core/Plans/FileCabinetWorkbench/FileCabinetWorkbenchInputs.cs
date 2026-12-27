@@ -13,6 +13,7 @@ public static class FileCabinetWorkbenchInputs
         public const string CabinetsPerUnit = "cabinetsPerUnit";
         public const string Layout = "layout";
         public const string BaseHeight = "baseHeight";
+        public const string CounterHeight = "counterHeight";
         public const string StationWidth = "stationWidth";
         public const string SawDrop = "sawDrop";
     }
@@ -79,5 +80,38 @@ public static class FileCabinetWorkbenchInputs
             Help = "Measure your saw from the bottom of its base to the top of its table.", VisibleWhen = WhenStation,
             Unit = NumberUnit.Inches, Min = 2, Max = 6, Step = Sixteenth, Default = 3.75m,
         },
+    ]);
+
+    /// <summary>
+    /// Version 2 (FC-D58): the counter's height in place of the base's, and every size in eighths, so every cut and mark
+    /// lands on one.
+    /// </summary>
+    public static InputSchema SchemaV2() => new(
+    [
+        .. Schema().Inputs.Select(input => input switch
+        {
+            { Key: Keys.BaseHeight } => new NumberInput
+            {
+                Key = Keys.CounterHeight, Label = "Counter height", Group = "Counter", Order = input.Order,
+                Help = "Floor to the top of the counter. The feet make up whatever your cabinets don't.",
+                Unit = NumberUnit.Inches, Min = 30, Max = 42, Step = 0.5m, Default = 37,
+            },
+            NumberInput { Key: Keys.CabinetsPerUnit } count => count with { Label = "Cabinets in each box" },
+            NumberInput { Step: Sixteenth } inches => inches with
+            {
+                Step = 0.125m,
+                Label = inches.Key switch
+                {
+                    Keys.StationWidth => "Saw station width",
+                    Keys.SawDrop => "Saw base to table",
+                    _ => inches.Label,
+                },
+            },
+            ChoiceInput layout => layout with
+            {
+                Options = [new(LayoutOptions.OneUnit, "One box"), new(LayoutOptions.TwoUnitsSaw, "With a miter saw")],
+            },
+            _ => input,
+        }),
     ]);
 }

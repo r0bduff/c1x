@@ -1,0 +1,14 @@
+{
+ "id": "shop-vac",
+ "version": 1,
+ "name": "Shop vac",
+ "notes": "A wheeled shop vac, drawn from its model file.",
+ "footprint": {
+  "width": 23.24,
+  "height": 28.816,
+  "depth": 27.921
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "model": "/models/shop-vac-1.glb",
+ "pieces": []
+}

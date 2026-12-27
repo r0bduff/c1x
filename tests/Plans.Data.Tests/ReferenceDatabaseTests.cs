@@ -22,7 +22,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
 
     private static readonly string[] SeededStockIds =
     [
-        "1x2", "2x4", "2x4-treated", "4x4", "birch-plywood-3-4", "cedar-1x2", "cedar-1x6", "cedar-2x2", "cedar-2x4",
+        "1x2", "2x4", "2x4-treated", "4x4", "birch-plywood-3-4", "cabinet-plywood-3-4", "cedar-1x2", "cedar-1x6", "cedar-2x2", "cedar-2x4",
         "hardboard-1-4", "laminate", "mdf-3-4", "pegboard-1-4", "plywood-1-2", "plywood-1-4", "plywood-3-4",
         "poly-corrugated-6ft", "poly-corrugated-8ft",
     ];
@@ -46,9 +46,9 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.Equal(db.Database.GetMigrations(), await db.Database.GetAppliedMigrationsAsync());
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(18, await Count(connectionString, "lumber_stock"));
-        Assert.Equal(24, await Count(connectionString, "lumber_stock_lengths"));
-        Assert.Equal(17, await Count(connectionString, "hardware_products"));
+        Assert.Equal(19, await Count(connectionString, "lumber_stock"));
+        Assert.Equal(25, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(18, await Count(connectionString, "hardware_products"));
     }
 
     [DockerFact]
@@ -62,7 +62,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         }
 
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(24, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(25, await Count(connectionString, "lumber_stock_lengths"));
     }
 
     [DockerFact]

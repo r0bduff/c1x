@@ -1,0 +1,21 @@
+{
+ "id": "miter-saw",
+ "version": 1,
+ "name": "Miter saw",
+ "notes": "A sliding miter saw, drawn from its model file. \"table\" is the middle of a board lying on its table against the fence.",
+ "footprint": {
+  "width": 30.6,
+  "height": 23.528,
+  "depth": 28.083
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "table": [
+   15.3,
+   4.2,
+   14.65
+  ]
+ },
+ "model": "/models/miter-saw-1.glb",
+ "pieces": []
+}

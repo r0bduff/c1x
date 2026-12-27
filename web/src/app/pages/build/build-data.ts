@@ -39,6 +39,8 @@ function numbers(list: number[]): string {
   return out.join(', ');
 }
 
+/** The saw's cut, in inches (EP-Cut-Optimizer ST-01 Req 2). */
+const KERF = 0.125;
 const stockName = (stock: string) => stock.replace(/-/g, ' ');
 const feet = (inches: number) => (inches % 12 === 0 ? `${inches / 12} ft` : `${inches} in`);
 
@@ -110,8 +112,18 @@ export function buyRows(result: ConfigureResponse | null): BuyRow[] {
   ];
 }
 
-/** "1 rail", "4 rails". */
-export const counted = (count: number, name: string) => `${count} ${name}${count === 1 ? '' : 's'}`;
+const ODD: Record<string, string> = { foot: 'feet', shelf: 'shelves' };
+const plural = (name: string) => name.replace(/(\w+)$/, (word) => ODD[word] ?? (word.endsWith('s') ? word : `${word}s`));
+
+/** A part's name inside a sentence: "Back brace" to "back brace", "MDF top" as it is. */
+export const lower = (name: string) => name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+
+/** "1 rail", "4 rails", "8 strips between cabinets", "2 MDF tops". */
+export function counted(count: number, name: string): string {
+  const [what, ...where] = name.split(' between ');
+  const many = count === 1 ? what : what.split(' and ').map(plural).join(' and ');
+  return `${count} ${[many, ...where].join(' between ')}`;
+}
 
 interface CutPiece { letter: string; length: string; /** Share of the board, and where it starts, in percent. */ wide: number; at: number; ripped: boolean }
 
@@ -136,6 +148,32 @@ export function boardRows(result: ConfigureResponse | null) {
     }
     return { title: `${counted(boardCount, 'board')}, ${stockName(stock)}, ${feet(boardLength)}`, rows: [...rows.values()] };
   });
+}
+
+/** The sheets to cut, each with its parts where the layout puts them, in percent of the sheet. */
+export function sheetRows(result: ConfigureResponse | null) {
+  return (result?.sheetLayout ?? []).map(({ stock, width, length, sheets }) => ({
+    title: `${counted(sheets.length, 'sheet')}, ${result!.reference?.stock?.[stock]?.displayName ?? stockName(stock)}, ${width / 12} by ${length / 12} ft`,
+    ratio: `${length} / ${width}`,
+    look: result!.parts.find((p) => p.stock === stock)?.appearance ?? '',
+    sheets: sheets.map(({ strips }) => {
+      let across = 0;
+      return strips.flatMap((strip) => {
+        let along = 0;
+        const from = across;
+        across += strip.width + KERF;
+        // shortcut: strips are ripped the long way; a plan with pictures and strips cut across needs its own turn here.
+        return strip.parts.map((p) => {
+          const at = p.at ?? { along, across: 0 };
+          along += p.length + KERF;
+          return {
+            letter: p.letter ?? '', left: (at.along / length) * 100, top: ((from + at.across) / width) * 100,
+            wide: (p.length / length) * 100, high: (p.width / width) * 100, slim: Math.min(p.length, p.width) < 6,
+          };
+        });
+      });
+    }),
+  }));
 }
 
 /** Local storage key for a build's progress (ST-04 req 1): the same build always gets the same key. */

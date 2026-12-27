@@ -78,6 +78,19 @@ public sealed class PdfTests
     }
 
     [Fact]
+    public void PE40_APlanWithStepPicturesListsLumberAndHardwareApartAndMeasuresToItsCounter()
+    {
+        var (build, schema) = Default(new Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchV2(), FileCabinetWorkbenchTestKit.ReferenceData());
+        using var document = PdfDocument.Open(PlanPdf.Build(build, schema, orderNumber: null, Day));
+        var pages = document.GetPages().Select(p => Squash(p.Text)).ToList();
+
+        Assert.Contains(Squash("128 1/4\" long × 37\" counter × 24 3/4\" deep"), pages[0]);
+        var list = pages.Single(p => p.StartsWith("Shoppinglist", StringComparison.Ordinal));
+        Assert.StartsWith("ShoppinglistLumberQty", list);
+        Assert.InRange(list.IndexOf("HardwareQty", StringComparison.Ordinal), list.IndexOf(Squash("4x4"), StringComparison.Ordinal), list.IndexOf(Squash("Wood glue"), StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ST08_AC2_TheCuttingDiagramHasEveryBoardAndEveryPiecesLetter()
     {
         var (build, schema) = ToteWall();

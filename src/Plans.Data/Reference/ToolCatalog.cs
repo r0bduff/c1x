@@ -18,6 +18,7 @@ public sealed class ToolCatalog
     };
     private static readonly Regex ToolId = new(@"\A[a-z0-9]+(?:-[a-z0-9]+)*\z", RegexOptions.CultureInvariant);
     private static readonly Regex Color = new(@"\A#[0-9a-fA-F]{6}\z", RegexOptions.CultureInvariant);
+    private static readonly Regex ModelFile = new(@"\A/models/[a-z0-9-]+\.glb\z", RegexOptions.CultureInvariant);
     private readonly Dictionary<string, Entry> _tools = new(StringComparer.Ordinal);
 
     public ToolCatalog(string directory)
@@ -59,6 +60,7 @@ public sealed class ToolCatalog
         Require(!string.IsNullOrWhiteSpace(tool.Name), "Tool name must be present.");
         var bounds = new[] { tool.Footprint.Width, tool.Footprint.Height, tool.Footprint.Depth };
         Require(bounds.All(dimension => dimension > 0), "Footprint dimensions must be positive.");
+        Require(tool.Model is null ? tool.Pieces.Length > 0 : ModelFile.IsMatch(tool.Model), "A tool needs pieces, or a model at /models/<name>.glb.");
         if (tool.Points is not null)
             foreach (var (name, point) in tool.Points)
                 Require(!string.IsNullOrWhiteSpace(name) && point is { Length: 3 },

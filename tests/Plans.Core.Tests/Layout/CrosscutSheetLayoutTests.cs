@@ -52,7 +52,7 @@ public class CrosscutSheetLayoutTests
         var result = engine.Configure(plan.Identity.Id, null, new RawInputs());
         var layout = Assert.Single(result.Layout!.Sheets);
         var actual = JsonSerializer.SerializeToElement(layout.Sheets.Select(sheet => sheet.Strips),
-            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            new JsonSerializerOptions(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
 
         Assert.Equal(expectedSheets.GetProperty("cutFirst").GetString(), layout.CutFirst.ToString().ToLowerInvariant());
         Assert.Equal(expectedSheets.GetProperty("count").GetInt32(), layout.Sheets.Count);

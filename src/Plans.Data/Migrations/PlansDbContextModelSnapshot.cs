@@ -581,6 +581,16 @@ namespace Plans.Data.Migrations
                             LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F8%20in%20closed%20cell%20foam%20weatherstrip",
                             PriceCents = 0,
                             PriceCheckedOn = new DateOnly(2026, 12, 21)
+                        },
+                        new
+                        {
+                            Id = "exterior-screw-3-1-2in",
+                            BoxSize = 53,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 27, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            HomeDepotUrl = "https://www.homedepot.com/p/Grip-Rite-10-x-3-1-2-in-2-Phillips-Bugle-Head-Coarse-Thread-Coated-Exterior-Wood-Screws-1lb-Box-PTN312S1/100161193",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=%2310%20x%203%201%2F2%20in%20wood%20deck%20screws",
+                            PriceCents = 997,
+                            PriceCheckedOn = new DateOnly(2026, 12, 26)
                         });
                 });
 
@@ -850,6 +860,18 @@ namespace Plans.Data.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DisplayName = "Corrugated polycarbonate roof panel, 26 in x 8 ft",
                             Glazing = true,
+                            Kind = "sheet",
+                            Retired = false,
+                            Treated = false
+                        },
+                        new
+                        {
+                            Id = "cabinet-plywood-3-4",
+                            ActualThickness = 0.71875m,
+                            ActualWidth = 48m,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 27, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DisplayName = "3/4 cabinet plywood",
+                            Glazing = false,
                             Kind = "sheet",
                             Retired = false,
                             Treated = false
@@ -1131,6 +1153,16 @@ namespace Plans.Data.Migrations
                             PriceCents = 3298,
                             PriceCheckedOn = new DateOnly(2026, 12, 21),
                             ShopName = "Corrugated polycarbonate roof panel, 26 in x 8 ft"
+                        },
+                        new
+                        {
+                            StockId = "cabinet-plywood-3-4",
+                            Length = 96m,
+                            HomeDepotUrl = "https://www.homedepot.com/p/23-32-in-x-4-ft-x-8-ft-Cabinet-Grade-Plywood-Panel-Actual-0-688-in-x-48-in-x-96-in-1077486/302610611",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20cabinet%20plywood%204x8",
+                            PriceCents = 4977,
+                            PriceCheckedOn = new DateOnly(2026, 12, 26),
+                            ShopName = "3/4\" cabinet plywood 4x8 ft sheet"
                         });
                 });
 

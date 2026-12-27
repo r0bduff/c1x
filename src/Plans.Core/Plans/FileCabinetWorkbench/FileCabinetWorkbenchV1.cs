@@ -12,13 +12,14 @@ public static class FileCabinetWorkbenchCodes
     public const string SheetPartTooBig = "SHEET_PART_TOO_BIG";
     public const string BoardTooLong = "BOARD_TOO_LONG";
     public const string SawShelfTooLow = "SAW_SHELF_TOO_LOW";
+    public const string CounterHeight = "COUNTER_HEIGHT";
 }
 
 /// <summary>
 /// <c>file-cabinet-workbench@1</c>: a plywood box around the desk cabinets the builder owns, on a 2x4 base, with an
 /// optional miter saw station between two boxes (EP-File-Cabinet-Workbench/ST-01, ST-02).
 /// </summary>
-public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
+public class FileCabinetWorkbenchV1 : IPlanGenerator
 {
     public const string Id = "file-cabinet-workbench";
 
@@ -45,7 +46,7 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
         ["N-02"] = "N", ["MD-01"] = "Q", ["N-03"] = "T", ["LA-03"] = "U", ["N-04"] = "V",
     };
 
-    public PlanIdentity Identity { get; } = new()
+    public virtual PlanIdentity Identity { get; } = new()
     {
         DefaultView = View,
         Id = Id, Version = 1, Name = "File cabinet workbench", Status = PlanStatus.Live,
@@ -67,11 +68,11 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
         ]),
     };
 
-    public InputSchema Schema { get; } = FileCabinetWorkbenchInputs.Schema();
+    public virtual InputSchema Schema { get; } = FileCabinetWorkbenchInputs.Schema();
 
-    public IReadOnlyList<string> StockIds { get; } = [PlywoodStock, MdfStock, LaminateStock, StudStock, FootStock, TrimStock];
+    public virtual IReadOnlyList<string> StockIds { get; } = [PlywoodStock, MdfStock, LaminateStock, StudStock, FootStock, TrimStock];
 
-    public IReadOnlyList<string> ToolIds { get; } = [SawTool, VacTool];
+    public virtual IReadOnlyList<string> ToolIds { get; } = [SawTool, VacTool];
 
     public IReadOnlyDictionary<string, string> PartLetters => Letters;
 
@@ -79,7 +80,7 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
 
     public IReadOnlyList<PlanTool> Tools => FileCabinetWorkbenchContent.Tools;
     public IReadOnlyList<FinishingNote> Finishing => FileCabinetWorkbenchContent.Finishing;
-    public IReadOnlyList<PlanQuestion> Questions => FileCabinetWorkbenchContent.Questions;
+    public virtual IReadOnlyList<PlanQuestion> Questions => FileCabinetWorkbenchContent.Questions;
 
     /// <summary>FC-D34: the showcase builds are golden cases FC-GC-02, FC-GC-10 and FC-GC-01.</summary>
     public IReadOnlyList<ShowcasePreset> Showcase { get; } =
@@ -90,7 +91,7 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
             (Keys.StationWidth, "30"), (Keys.SawDrop, "3.75")),
     ];
 
-    public IReadOnlyList<CommonSize> CommonSizes { get; } =
+    public virtual IReadOnlyList<CommonSize> CommonSizes { get; } =
     [
         Size("2 cabinets", "2", FileCabinetWorkbenchInputs.LayoutOptions.OneUnit),
         Size("3 cabinets", "3", FileCabinetWorkbenchInputs.LayoutOptions.OneUnit),
@@ -99,12 +100,16 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
     ];
 
     /// <summary>ST-01 Req 5: one message per code and input key, naming every part it covers.</summary>
-    public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
+    public virtual IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
 
-        var g = new FileCabinetWorkbenchGeometry(inputs, reference);
+        return Check(new FileCabinetWorkbenchGeometry(inputs, reference), reference);
+    }
+
+    private protected static IReadOnlyList<ValidationMessage> Check(FileCabinetWorkbenchGeometry g, ReferenceValues reference)
+    {
         var sheets = new List<(string Key, Part Part)>();
         var boards = new List<(string Key, Part Part)>();
 
@@ -167,7 +172,7 @@ public sealed class FileCabinetWorkbenchV1 : IPlanGenerator
                 Message = "The saw shelf would sit too low for its cleats to fit on the box sides. Check your saw drop.",
             };
 
-    public PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
+    public virtual PlanResult Generate(NormalizedInputs inputs, ReferenceValues reference)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);

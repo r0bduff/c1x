@@ -138,7 +138,7 @@ public sealed record ConfigureResponseDto
             Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
-            Extent = result.Extent is { } extent ? ExtentDto.From(extent) : null,
+            Extent = result.Extent is { } extent ? ExtentDto.From(extent) with { Top = result.Result?.Top is { } top ? new(top, DisplayText.Inches(top)) : null } : null,
             BoardLayout = preview ? null : result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
             Locked = result.Locked,
             BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
@@ -172,6 +172,10 @@ public sealed record SlideDto(
 /// </summary>
 public sealed record ExtentDto(Vec3Dto Min, Vec3Dto Size, string WidthText, string HeightText, string DepthText)
 {
+    /// <summary>The height to mark in place of <c>heightText</c>, when something the build only holds stands taller than it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExtentTopDto? Top { get; init; }
+
     public static ExtentDto From(PlanExtent extent) => new(
         Vec3Dto.From(extent.Min),
         Vec3Dto.From(extent.Size),
@@ -179,6 +183,9 @@ public sealed record ExtentDto(Vec3Dto Min, Vec3Dto Size, string WidthText, stri
         DisplayText.Inches(extent.Size.Y),
         DisplayText.Inches(extent.Size.Z));
 }
+
+/// <summary>How high the build itself is, as a number and as a tape measure reads it.</summary>
+public sealed record ExtentTopDto(decimal Y, string Text);
 
 /// <summary>The boards of one stock, all <c>boardLength</c> inches long, each with its pieces in cutting order.</summary>
 public sealed record StockBoardsDto(string Stock, decimal BoardLength, int BoardCount, IReadOnlyList<BoardDto> Boards)
@@ -236,8 +243,18 @@ public sealed record SheetPartDto(string PartNumber, decimal Width, decimal Leng
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Letter { get; init; }
 
-    public static SheetPartDto From(SheetPart part) => new(part.PartNumber, part.Width, part.Length, part.Turned) { Letter = part.Letter };
+    /// <summary>Where it lies on its strip. When absent, the parts follow one another along it, a saw cut apart.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SheetSpotDto? At { get; init; }
+
+    public static SheetPartDto From(SheetPart part) => new(part.PartNumber, part.Width, part.Length, part.Turned)
+    {
+        Letter = part.Letter, At = part.At is { } at ? new(at.Along, at.Across) : null,
+    };
 }
+
+/// <summary>A place on a strip, in inches: how far along it and how far across.</summary>
+public sealed record SheetSpotDto(decimal Along, decimal Across);
 
 /// <summary>What a buy-list line is bought as.</summary>
 public enum BuyKindDto

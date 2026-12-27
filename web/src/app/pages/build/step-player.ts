@@ -1,8 +1,9 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, linkedSignal, output, signal, untracked, viewChild } from '@angular/core';
-import type { ConfigureResponse } from '../../api/models';
+import type { ConfigureResponse, StepPicture } from '../../api/models';
+import { ToolStore } from '../../viewer/tool-store';
 import type { Label, StepScene, Tag } from '../../ink/step-scene';
 import { PlanText } from '../../length/plan-text';
-import { counted, stepCards, type StepCard } from './build-data';
+import { counted, lower, stepCards, type StepCard, type UseRow } from './build-data';
 
 /**
  * The build steps, one to a screen (EP-Plan-Engine PE-D40): the words at the side, the drawing going together behind
@@ -38,8 +39,8 @@ export class StepPlayer {
       return {
         ...card,
         lines: step.lines ?? [],
-        uses: [...card.uses, ...(step.picture?.props ?? []).map((p) => ({ letter: p.letter ?? null, name: p.name, count: 1 }))]
-          .map((u) => ({ letter: u.letter, text: counted(u.count, u.letter ? u.name.toLowerCase().replace(/ \d+$/, '') : u.name) })),
+        uses: [...card.uses, ...props(step.picture, card.uses)]
+          .map((u) => ({ letter: u.letter, text: counted(u.count, (u.letter ? lower(u.name) : u.name).replace(/ \d+$/, '')) })),
         screws: Object.entries(step.hardwareCounts ?? {}).map(([code, count]) => `${name.get(code) ?? code} × ${count}`),
       };
     });
@@ -63,9 +64,11 @@ export class StepPlayer {
   protected readonly tags = signal<Tag[]>([]);
   protected readonly labels = signal<Label[]>([]);
   protected readonly moving = signal(false);
+  protected readonly crowded = signal(false);
   protected readonly lit = signal('');
   protected readonly noDrawing = signal(false);
 
+  private readonly tools = inject(ToolStore);
   private readonly root = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
   private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
@@ -95,13 +98,18 @@ export class StepPlayer {
       if (this.gone) return;
       this.scene = createStepScene(this.canvas().nativeElement, this.result(), this.at(), {
         still: this.still,
+        tool: (id) => this.tools.get(id),
         room: () => this.room(),
         rest: (at) => {
           this.moving.set(!at);
+          if (at) this.crowded.set(this.scene!.crowded(this.at()));
           this.tags.set(at?.tags ?? []);
           this.labels.set(at?.labels ?? []);
         },
       });
+      const { parts, steps } = this.result();
+      await this.tools.loadAll([...parts, ...steps.flatMap((s) => s.picture?.props ?? [])]);
+      if (!this.gone) this.scene.redraw();
     } catch {
       if (!this.gone) this.noDrawing.set(true);
     }
@@ -124,6 +132,7 @@ export class StepPlayer {
       this.card().nativeElement.scrollTop = 0;
       if (innerWidth <= 900) this.scene?.refit();
       this.scene?.go(to);
+      this.crowded.set(this.scene?.crowded(to) ?? false);
       this.middle(false);
     });
     this.root.scrollIntoView({ behavior: this.still ? 'instant' : 'smooth' });
@@ -185,4 +194,15 @@ export class StepPlayer {
     if (key === 'ArrowRight') this.next();
     if (key === 'ArrowLeft' && this.at() > 0) this.go(this.at() - 1);
   }
+}
+
+/** The tools a picture brings for its step only, and any part the step doesn't name otherwise: a row for each kind. The rest is scenery. */
+function props(picture: StepPicture | null | undefined, uses: UseRow[]) {
+  const rows = new Map<string, { letter: string | null; name: string; count: number }>();
+  for (const { letter = null, name, shape } of picture?.props ?? []) {
+    if (shape !== 'tool' && (!letter || uses.some((u) => u.letter === letter))) continue;
+    const row = rows.get(`${letter} ${name}`) ?? { letter, name, count: 0 };
+    rows.set(`${letter} ${name}`, { ...row, count: row.count + 1 });
+  }
+  return rows.values();
 }

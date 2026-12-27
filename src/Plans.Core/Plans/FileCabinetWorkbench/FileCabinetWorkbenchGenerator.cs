@@ -52,11 +52,13 @@ internal static class FileCabinetWorkbenchGenerator
 
             foreach (var (side, x, sign) in new[] { ("left", x0, -1), ("right", x0 + w - p, 1) })
                 parts.Add(Sheet($"{unit}-side-{side}", "S-01", "Box side", g.Plywood.Id,
-                    new(p, g.SideHeight, d), Axis.X, new(x, bT, 0), new(10 * sign, 2, 0)));
+                    new(p, g.SideHeight - g.SideStart, d), Axis.X, new(x, bT + g.SideStart, 0), new(10 * sign, 2, 0)));
 
-            parts.Add(Sheet($"{unit}-bottom", "B-01", "Box bottom", g.Plywood.Id,
-                new(w - 2 * p, p, d), Axis.Y, new(x0 + p, bT, 0), new(0, 2, 0)));
-            parts.Add(Sheet($"{unit}-top", "T-01", "Box top", g.Plywood.Id,
+            // As wide as the box, the bottom and the top are one piece.
+            var (topNumber, bottomName, topName) = g.BottomInset == 0 ? ("B-01", "Box top and bottom", "Box top and bottom") : ("T-01", "Box bottom", "Box top");
+            parts.Add(Sheet($"{unit}-bottom", "B-01", bottomName, g.Plywood.Id,
+                new(w - 2 * g.BottomInset, p, d), Axis.Y, new(x0 + g.BottomInset, bT, 0), new(0, 2, 0)));
+            parts.Add(Sheet($"{unit}-top", topNumber, topName, g.Plywood.Id,
                 new(w, p, d), Axis.Y, new(x0, g.SideTop, 0), new(0, 10, 0)));
 
             foreach (var (face, z, explode) in new[] { ("front", d - G.StripDepth, 10), ("back", 0m, -10) })
@@ -182,7 +184,7 @@ internal static class FileCabinetWorkbenchGenerator
     /// A size can make two kinds the same piece (a 2-cabinet box top as wide as a side is tall): the later letter takes
     /// the earlier one's number (FC-D16). Only square-cut parts can coincide; the mitered trims share numbers up front.
     /// </summary>
-    private static List<Part> ShareNumbersOfIdenticalParts(List<Part> parts)
+    public static List<Part> ShareNumbersOfIdenticalParts(List<Part> parts)
     {
         var letters = FileCabinetWorkbenchV1.Letters;
         var first = new Dictionary<(string, decimal, decimal, decimal), string>();
@@ -200,7 +202,7 @@ internal static class FileCabinetWorkbenchGenerator
 
     // ---- reference parts (ST-01 Req 8) ----------------------------------------------------------
 
-    private static void AddCabinets(List<Part> parts, G g)
+    public static void AddCabinets(List<Part> parts, G g)
     {
         var (cw, cd, ch) = (g.CabinetWidth, g.CabinetDepth, g.CabinetHeight);
         decimal[] frontHeights = [5.75m, 5.75m, ch - 2m - 11.5m - 0.5m];
@@ -212,7 +214,7 @@ internal static class FileCabinetWorkbenchGenerator
             {
                 var group = $"u{u + 1}-cabinet-{j + 1}";
                 var at = new Vec3(
-                    g.UnitX(u) + g.P + j * (g.SlotWidth + g.P) + G.Clearance, g.BaseTop + g.P, g.BoxDepth - cd);
+                    g.UnitX(u) + g.CabinetOffset(j), g.BaseTop + g.P, g.BoxDepth - cd);
                 var opens = u == 0 && j == 0;
 
                 void Add(string suffix, Vec3 offset, Vec3 size, bool slides = false, Appearance look = Appearance.Metal, Axis? round = null) =>
@@ -301,15 +303,16 @@ internal static class FileCabinetWorkbenchGenerator
 
     // ---- summary --------------------------------------------------------------------------------
 
-    private static List<SummaryValue> Summary(G g)
+    /// <param name="counter">Version 2: the height is the counter's, and the overall sizes are the ones to show before the plan is purchased.</param>
+    public static List<SummaryValue> Summary(G g, bool counter = false)
     {
         var summary = new List<SummaryValue>
         {
             new SingleSummaryValue("overallLength", "Long", true, g.OverallLength, SummaryUnit.Inches),
             new SingleSummaryValue("cabinetCount", "Cabinets", true, g.Units * g.Cabinets, SummaryUnit.Count) { ShowInHolds = true },
             // Heights round up to the 1/16; the model stays exact (FC-D51).
-            new SingleSummaryValue("counterHeight", "High", false, G.RoundUpForDisplay(g.CounterHeight), SummaryUnit.Inches),
-            new SingleSummaryValue("overallDepth", "Deep", false, g.OverallDepth, SummaryUnit.Inches),
+            new SingleSummaryValue("counterHeight", counter ? "Counter" : "High", counter, G.RoundUpForDisplay(g.CounterHeight), SummaryUnit.Inches),
+            new SingleSummaryValue("overallDepth", "Deep", counter, g.OverallDepth, SummaryUnit.Inches),
             new SingleSummaryValue("unitWidth", "Each box", false, g.BoxWidth, SummaryUnit.Inches),
         };
 

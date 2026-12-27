@@ -109,7 +109,7 @@ export class Home {
     for (const plan of all.slice(1)) {
       const parts = drawable(await firstValueFrom(this.plans.defaultBuild(plan.id)));
       if (!parts) continue;
-      await Promise.all(parts.flatMap((p) => (p.shape === 'tool' && p.tool ? [this.tools.load(p.tool)] : [])));
+      await this.tools.loadAll(parts);
       ready.push(plan);
       builds.push({ parts, tool: (id) => this.tools.get(id) });
     }

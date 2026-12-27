@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.StaticFiles;
 using System.Reflection;
 using Microsoft.Extensions.Options;
 using Plans.Api.Configuration;
@@ -85,7 +86,11 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment(AppEnvironm
 
 // Serves the built Angular app from wwwroot (copied in by the Dockerfile; empty in dev,
 // where you use `ng serve` instead).
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    // The tools' models (web/public/models): a type it doesn't know isn't served.
+    ContentTypeProvider = new FileExtensionContentTypeProvider { Mappings = { [".glb"] = "model/gltf-binary" } },
+});
 
 // Only endpoints that opt in are limited.
 app.UseRateLimiter();
