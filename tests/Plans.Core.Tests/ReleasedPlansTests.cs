@@ -31,6 +31,7 @@ public class ReleasedPlansTests
     private static readonly Released[] Plans =
     [
         new(new ToteWallV1(), () => ToteWallTestKit.ReferenceData(), "EP-Tote-Wall"),
+        new(new ToteWallV2(), () => ToteWallTestKit.ReferenceData(), "EP-Tote-Wall"),
         new(new FileCabinetWorkbenchV1(), () => FileCabinetWorkbenchTestKit.ReferenceData(), "EP-File-Cabinet-Workbench"),
         new(new PowerWallV1(), () => PowerWallTests.ReferenceData(), "EP-Power-Wall"),
         new(new ColdFrameV1(), () => ColdFrameTestKit.ReferenceData(), "EP-Cold-Frame"),

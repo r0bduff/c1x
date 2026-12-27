@@ -16,7 +16,7 @@ public class StepViewsApiTests
         };
         var inputs = ToteWallTestKit.InputsOf(ToteWallTestKit.Case("TW-GC-01"));
         var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure",
-            JsonSerializer.Serialize(new { inputs }));
+            JsonSerializer.Serialize(new { version = 1, inputs }));
 
         Assert.Equal((0.6m, 0.35m, 1m), Vector(response.GetProperty("defaultView")));
         var parts = response.Items("parts").ToArray();

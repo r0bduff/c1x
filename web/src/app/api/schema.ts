@@ -1275,6 +1275,11 @@ export interface components {
             worksOn?: string[];
             anchor?: boolean;
             layout?: null | components["schemas"]["PartDto"][];
+            lines?: null | string[];
+            hardwareCounts?: null | {
+                [key: string]: number;
+            };
+            picture?: null | components["schemas"]["StepPictureDto"];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
@@ -1691,6 +1696,27 @@ export interface components {
                 [key: string]: string;
             };
         };
+        PictureBoxDto: {
+            min: components["schemas"]["Vec3Dto"];
+            size: components["schemas"]["Vec3Dto"];
+        };
+        PictureMarkDto: {
+            from: components["schemas"]["Vec3Dto"];
+            to: components["schemas"]["Vec3Dto"];
+            text: string;
+            measure: boolean;
+        };
+        PictureMoveDto: {
+            partIds: string[];
+            shift: components["schemas"]["Vec3Dto"];
+            turn?: null | components["schemas"]["PictureTurnDto"];
+        };
+        PictureTurnDto: {
+            about: components["schemas"]["Axis"];
+            origin: components["schemas"]["Vec3Dto"];
+            /** Format: double */
+            degrees: number;
+        };
         PivotDto: {
             id: string;
             axis: components["schemas"]["Axis"];
@@ -1786,6 +1812,8 @@ export interface components {
             priceCents?: null | number;
             /** Format: int32 */
             priceNowCents?: null | number;
+            /** Format: int32 */
+            picturesFrom?: null | number;
         };
         PlanToolDto: {
             name: string;
@@ -1918,6 +1946,14 @@ export interface components {
         };
         /** @enum {string} */
         SlotEdge: "u-min" | "u-max" | "v-min" | "v-max";
+        StepPictureDto: {
+            view: components["schemas"]["Vec3Dto"];
+            moves: components["schemas"]["PictureMoveDto"][];
+            marks: components["schemas"]["PictureMarkDto"][];
+            props: components["schemas"]["PartDto"][];
+            focus?: null | components["schemas"]["PictureBoxDto"];
+            from?: null | components["schemas"]["Vec3Dto"];
+        };
         StockBoardsDto: {
             stock: string;
             /** Format: double */

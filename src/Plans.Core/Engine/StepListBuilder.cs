@@ -23,6 +23,8 @@ public sealed record StepDef(string Phase, string Title, string Caption)
     public string? Caution { get; init; }
     public int People { get; init; } = 1;
     public Vec3? View { get; init; }
+    public string[] Lines { get; init; } = [];
+    public StepPicture? Picture { get; init; }
 }
 
 /// <summary>Numbers a plan's steps and totals the hardware they count (CR-44).</summary>
@@ -67,6 +69,8 @@ public static class StepListBuilder
                 Caution = def.Caution,
                 People = def.People,
                 View = def.View,
+                Lines = def.Lines,
+                Picture = def.Picture,
                 PartNumbers = [.. added.Select(p => p.PartNumber).Distinct()],
                 WorksOn = def.WorksOn is null ? [] : [.. parts.Where(def.WorksOn).Select(p => p.Id)],
                 HardwareCodes = [.. def.Uses, .. counts.Keys],

@@ -47,7 +47,7 @@ public sealed record AssemblyStep
         init => _hardwareCodes = Immutable.Copy(value);
     }
 
-    /// <summary>How many of each code this step uses, for a plan that counts them. Not sent by the API.</summary>
+    /// <summary>How many of each code this step uses, for a plan that counts them.</summary>
     public IReadOnlyDictionary<string, int> HardwareCounts { get; init; } = ReadOnlyDictionary<string, int>.Empty;
 
     /// <summary>Phase title, 1 to 3 words ("Cut", "Frames"); steps of one phase are consecutive (CR-21). Null until the plan declares phases.</summary>
@@ -87,6 +87,12 @@ public sealed record AssemblyStep
         init => _layout = value is null ? null : Immutable.Copy(value.Select(p =>
             p with { Role = PartRole.Context, Step = null, Explode = null, MovesWith = null }));
     }
+
+    /// <summary>Short lines the caption points at ("the heights below"), read as a list (PE-D40).</summary>
+    public IReadOnlyList<string> Lines { get; init; } = [];
+
+    /// <summary>What this step's picture shows. Null for a plan whose steps don't describe their pictures (PE-D40).</summary>
+    public StepPicture? Picture { get; init; }
 }
 
 /// <summary>

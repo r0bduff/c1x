@@ -25,11 +25,16 @@ public sealed record PlanSummaryDto(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? PriceNowCents { get; init; }
 
+    /// <summary>The first version whose steps carry a <c>picture</c>. When absent, no version's steps do.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PicturesFrom { get; init; }
+
     public static PlanSummaryDto From(PlanIdentity identity) => new(
         identity.Id, identity.Version, identity.Name, identity.Status, identity.Access, identity.Category, identity.Summary,
         identity.Area, identity.Build, identity.Skill, DisplayText.For(identity.Skill), identity.Time, identity.IsReleased)
     {
         PriceCents = identity.PriceCents,
         PriceNowCents = identity.PriceNowCents,
+        PicturesFrom = identity.PicturesFrom,
     };
 }

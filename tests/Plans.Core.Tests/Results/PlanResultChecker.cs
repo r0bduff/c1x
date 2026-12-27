@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Plans.Core.Units;
 using Plans.Core.Engine;
 using Plans.Core.Reference;
 
@@ -780,6 +781,47 @@ public static class PlanResultChecker
     private const int MaxCheckOrCaution = 200;
 
     /// <summary>
+    /// PE-D40: when one step describes its picture, all do; each only moves parts the build has, once each, and what
+    /// it measures is as long as it says.
+    /// </summary>
+    private static void CheckPictures(PlanResult result, List<ResultProblem> problems)
+    {
+        if (result.Steps.All(s => s.Picture is null))
+            return;
+
+        var ids = result.Parts.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var step in result.Steps)
+        {
+            void Add(string what) => problems.Add(new(CheckRule.StepText, $"Step {step.Number}: {what}."));
+            if (step.Picture is not { } picture)
+            {
+                Add("has no picture");
+                continue;
+            }
+
+            var moved = picture.Moves.SelectMany(m => m.PartIds).ToList();
+            if (moved.FirstOrDefault(id => !ids.Contains(id)) is { } unknown)
+                Add($"picture moves unknown part '{unknown}'");
+            if (moved.Count != moved.Distinct(StringComparer.Ordinal).Count())
+                Add("picture moves a part twice");
+            if (picture.Props.Any(p => ids.Contains(p.Id)))
+                Add("picture reuses a part's id");
+            if (moved.Count == 0 && !result.Parts.Any(p => p.Step <= step.Number))
+                Add("picture is empty");
+            if (picture.View == default || picture.Focus is { Size: var size } && (size.X <= 0 || size.Y <= 0 || size.Z <= 0))
+                Add("picture looks at nothing");
+            foreach (var mark in picture.Marks.Where(m => m.Measure))
+            {
+                var (x, y, z) = ((double)(mark.To.X - mark.From.X), (double)(mark.To.Y - mark.From.Y), (double)(mark.To.Z - mark.From.Z));
+                if (InchFormatter.Format((decimal)Math.Sqrt(x * x + y * y + z * z)) != mark.Text)
+                    Add($"mark '{mark.Text}' isn't that long");
+            }
+            if (step.Lines.Any(l => string.IsNullOrWhiteSpace(l) || l.Any(c => c is < ' ' or > '~')))
+                Add("a line is empty or not plain ASCII");
+        }
+    }
+
+    /// <summary>
     /// Checks camera directions even when the plan has no step text. Once a step sets any CR-21
     /// text field, every step needs a phase and caption.
     /// </summary>
@@ -791,6 +833,8 @@ public static class PlanResultChecker
         foreach (var step in result.Steps)
             if (step.View == new Vec3())
                 problems.Add(new(CheckRule.StepText, $"Step {step.Number}: view must be nonzero."));
+
+        CheckPictures(result, problems);
 
         // Before the text opt-in: a plan can draw a layout without declaring words (CR-40).
         foreach (var step in result.Steps)
@@ -868,7 +912,7 @@ public static class PlanResultChecker
             }
 
             CheckText(step, "caption", step.Caption, MaxCaption, required: true, maxSentences: 3);
-            CheckText(step, "check", step.Check, MaxCheckOrCaution, required: false, maxSentences: 2);
+            CheckText(step, "check", step.Check, MaxCheckOrCaution, required: false, maxSentences: 3);   // "Tight?" counts as one (TW-D40)
             CheckText(step, "caution", step.Caution, MaxCheckOrCaution, required: false, maxSentences: 2);
 
             if (step.People is not (1 or 2))

@@ -7917,7 +7917,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wall-screw": 16
+      }
     },
     {
       "number": 11,
@@ -7937,7 +7940,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wall-screw": 16
+      }
     },
     {
       "number": 12,
@@ -8009,7 +8015,11 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 10,
+        "wood-glue": 1
+      }
     },
     {
       "number": 15,
@@ -8029,7 +8039,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 8
+      }
     },
     {
       "number": 16,
@@ -8049,7 +8062,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 18
+      }
     },
     {
       "number": 17,
@@ -8076,7 +8092,10 @@
         "u1-strip-back-1",
         "u1-strip-back-2"
       ],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wood-screw-2in": 12
+      }
     },
     {
       "number": 18,
@@ -8096,7 +8115,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wood-screw-1-1-4in": 18
+      }
     },
     {
       "number": 19,
@@ -8117,7 +8139,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "brad-1-1-4in": 15
+      }
     },
     {
       "number": 20,
@@ -8137,7 +8162,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "contact-cement": 1
+      }
     },
     {
       "number": 21,
@@ -8208,7 +8236,14 @@
       },
       "people": 2,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wall-screw": 32,
+        "pocket-screw-1-1-4in": 36,
+        "wood-screw-2in": 12,
+        "wood-screw-1-1-4in": 18,
+        "brad-1-1-4in": 15
+      }
     },
     {
       "number": 24,
@@ -8323,7 +8358,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wood-screw-2in": 10
+      }
     },
     {
       "number": 26,
@@ -8344,7 +8382,10 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "brad-1-1-4in": 5
+      }
     },
     {
       "number": 27,
@@ -8384,7 +8425,10 @@
         "station-laminate",
         "station-band"
       ],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wood-screw-1-5-8in": 10
+      }
     },
     {
       "number": 29,
@@ -8408,7 +8452,10 @@
         "saw-stop-left",
         "saw-stop-right"
       ],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "saw-bolt": 4
+      }
     },
     {
       "number": 30,

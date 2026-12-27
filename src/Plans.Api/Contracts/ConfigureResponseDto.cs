@@ -439,6 +439,18 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<PartDto>? Layout { get; init; }
 
+    /// <summary>Short lines the caption points at. When absent, the step has none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Lines { get; init; }
+
+    /// <summary>How many of each hardware code the step uses. When absent, the step doesn't count them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? HardwareCounts { get; init; }
+
+    /// <summary>What the step's picture shows. When absent, the plan's steps don't describe their pictures.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StepPictureDto? Picture { get; init; }
+
     public static AssemblyStepDto From(AssemblyStep step) =>
         new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
         {
@@ -446,6 +458,9 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
             People = step.People, WorksOn = step.WorksOn, Anchor = step.Anchor,
             View = step.View is { } view ? Vec3Dto.From(view) : null,
             Layout = step.Layout is { } layout ? [.. layout.Select(PartDto.From)] : null,
+            Lines = step.Lines.Count > 0 ? step.Lines : null,
+            HardwareCounts = step.HardwareCounts.Count > 0 ? step.HardwareCounts : null,
+            Picture = step.Picture is { } picture ? StepPictureDto.Of(picture) : null,
         };
 }
 
