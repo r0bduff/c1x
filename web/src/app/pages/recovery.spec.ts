@@ -40,6 +40,7 @@ describe('ST-08 recovery failures', () => {
 
   it('ST08_AC5 a network error lets the visitor retry and an HTTP reply shows the generic confirmation', async () => {
     const harness = await RouterTestingHarness.create('/resend');
+    http.expectOne('/api/v1/plans').flush([]);
     submit(harness);
     http.expectOne('/api/v1/plans-back').error(new ProgressEvent('error'));
     harness.detectChanges();

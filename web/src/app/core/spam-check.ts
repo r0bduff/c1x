@@ -55,7 +55,7 @@ export function injectSpamCheck(slot: () => ElementRef<HTMLElement> | undefined)
         };
         const id = turnstile.render(el, {
           sitekey,
-          // The flexible widget needs 300 px, which a 360 px phone's card doesn't have. The form is measured: the empty slot is hidden.
+          // The flexible widget needs 300 px, which a 320 px phone does not have. The form is measured: the empty slot is hidden.
           size: el.parentElement!.clientWidth < 300 ? 'compact' : 'flexible',
           callback: (passed: string) => (token = passed),
           'expired-callback': forget,

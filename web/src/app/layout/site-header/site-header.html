@@ -1,29 +1,7 @@
-<header class="header" [class.floating]="floating()" [class.open]="open()">
-  <div class="bar">
-    <a routerLink="/" class="logo-link" (click)="close()">
-      <img src="brand/cut-once-logo.svg" alt="Cut Once" width="150" height="89">
-    </a>
+<header class="header" [class.floating]="floating()" [class.home]="currentPath() === '/'">
+  <a routerLink="/" class="logo-link"><img src="brand/cut-once-logo.svg" alt="Cut Once" width="118" height="70"></a>
 
-    <button
-      #menuButton
-      type="button"
-      class="menu-pill"
-      aria-controls="site-menu"
-      [attr.aria-expanded]="open()"
-      (click)="toggle()"
-    >
-      {{ open() ? 'Close' : 'Menu' }}
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-        @if (open()) {
-          <path d="M5 5l10 10M15 5L5 15" />
-        } @else {
-          <path d="M3 6h14M3 10h14M3 14h14" />
-        }
-      </svg>
-    </button>
-  </div>
-
-  <div id="site-menu" class="panel">
+  <div class="right">
     <nav class="links" aria-label="Main">
       @for (link of links; track link.path) {
         <a
@@ -31,13 +9,12 @@
           [routerLink]="link.path"
           [class.current]="currentPath() === link.path"
           [attr.aria-current]="currentPath() === link.path ? 'page' : null"
-          (click)="close()"
         >{{ link.label }}</a>
       }
     </nav>
 
-    @if (!onPlanPage()) {
-      <a [routerLink]="planYourBuild()" class="btn btn-orange plan-button" (click)="close()">Plan your build</a>
+    @if (planYourBuild(); as to) {
+      <a [routerLink]="to" class="plan-button">Plan your build</a>
     }
   </div>
 </header>

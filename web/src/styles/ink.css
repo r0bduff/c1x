@@ -1,0 +1,112 @@
+/* The ink look (Robert, 2026-12-26: design/home-mockup-source). Every rule sits under .ink, the class on a new page's
+   <main>, so the plan and build pages keep the older look until they are redrawn. */
+:root {
+  --big: 'Stack Sans Headline', 'Arial Narrow', sans-serif;
+  --text: 'Stack Sans Text', system-ui, sans-serif;
+  --pad: clamp(16px, 3.4vw, 52px);
+}
+
+.ink {
+  --ink: var(--blade);
+  --line: color-mix(in srgb, var(--blade) 19%, transparent);
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--ink);
+  font: 400 17px/1.45 var(--text);
+  -webkit-text-size-adjust: 100%;
+
+  & *,
+  & *::before,
+  & *::after { box-sizing: border-box; }
+  & :is(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; }
+  & :is(ul, ol) { list-style: none; }
+  & :is(h1, h2, h3) { font-family: var(--big); font-weight: 700; letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }
+  & p { text-wrap: pretty; }
+  & :is(b, strong) { font-weight: 600; }
+  & :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  & [hidden] { display: none; }
+
+  & a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+  /* A link inside a sentence keeps a 44 px touch area without stretching its line. */
+  & p a:not(.btn) { position: relative; }
+  & p a:not(.btn)::after { content: ''; position: absolute; inset: -14px -4px; }
+
+  & .btn { gap: 10px; min-height: 48px; padding: 0 24px; border: 0; background: var(--orange); color: var(--on-orange); font: inherit; font-weight: 600; cursor: pointer; }
+  & .btn.quiet { background: var(--paper-tint); }
+  & .btn:disabled { cursor: wait; opacity: 0.7; }
+  @media (hover: hover) {
+    & .btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  }
+
+  /* Drafting paper: a fine line every 24 px, a darker one every 96. */
+  & .grid {
+    --l: color-mix(in srgb, var(--blade) 12%, transparent);
+    --s: color-mix(in srgb, var(--blade) 6%, transparent);
+    background-image: linear-gradient(var(--l) 1px, transparent 1px), linear-gradient(90deg, var(--l) 1px, transparent 1px),
+      linear-gradient(var(--s) 1px, transparent 1px), linear-gradient(90deg, var(--s) 1px, transparent 1px);
+    background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+    background-position: -1px -1px;
+  }
+
+  & .orange { background-color: var(--orange); border-block: 2px solid var(--ink); }
+  & .orange .btn { background: var(--ink); color: var(--paper); }
+  @media (hover: hover) {
+    & .orange .btn:hover:not(:disabled) { background: var(--paper); color: var(--ink); }
+  }
+
+  /* The opening of a page with words or a form. Its paper runs up behind the header, which floats over it. */
+  & .open { overflow-x: clip; padding: var(--header-height) 0 clamp(44px, 8vh, 88px); }
+  & .open .in { padding: clamp(16px, 4vh, 48px) var(--pad) 0; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 4vw, 72px); align-items: center; }
+  & .open h1 { font-size: clamp(60px, 8.6vw, 156px); margin-left: -0.04em; line-height: 0.93; }
+  & .open .lead { font-size: clamp(18px, 1.55vw, 23px); line-height: 1.5; margin-top: clamp(20px, 3.4vh, 34px); max-width: 32em; }
+  & .open .eyebrow { color: inherit; font-size: 18px; margin-bottom: 12px; }
+  & .frame { border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--surface-raised); }
+  & .frame img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+
+  /* One part of a page: its heading at the left, its words or fields at the right. */
+  & .part { padding: clamp(40px, 7.5vh, 84px) var(--pad); display: grid; grid-template-columns: 1fr 1.7fr; gap: 20px clamp(28px, 5vw, 96px); border-top: 2px solid var(--ink); }
+  & .part > h2 { font-size: clamp(34px, 3.9vw, 66px); }
+  & .part > div { max-width: 700px; min-width: 0; }
+  & .part p + p { margin-top: 16px; }
+
+  /* Form fields. */
+  & .f { display: block; margin: 0 0 24px; padding: 0; border: 0; min-width: 0; }
+  & .f > :is(label, legend, .label) { display: block; font-weight: 600; margin: 0 0 8px; padding: 0; }
+  & .f :is(input:not([type='radio'], [type='file']), select, textarea) {
+    display: block; width: 100%; min-height: 52px; padding: 0 16px;
+    border: 1.25px solid var(--ink); border-radius: 12px; background: var(--surface-raised); color: inherit; font: inherit;
+  }
+  & .f textarea { padding: 13px 16px; resize: vertical; }
+  & .f select {
+    appearance: none; padding-right: 42px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center;
+  }
+  & .hint { color: var(--graphite); font-size: 16px; line-height: 1.45; margin-top: 8px; }
+  & .err { color: var(--error-ink); font-weight: 600; font-size: 16px; margin-top: 8px; }
+  & .err:empty { display: none; }
+  & .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  & .said { font: 700 clamp(24px, 2.2vw, 34px) / 1.18 var(--big); letter-spacing: -0.03em; }
+
+  @media (max-width: 899.98px) {
+    & .open .in,
+    & .part,
+    & .two { grid-template-columns: 1fr; }
+    & .open h1 { font-size: min(17.5vw, 112px); }
+    & .open .btn,
+    & .part .btn { width: 100%; }
+  }
+}
+
+/* The header floats over these pages; each leaves this much room for it. */
+:root { --header-height: 114px; }
+@media (max-width: 899.98px) {
+  :root { --header-height: 96px; }
+}
+app-root:has(> * > main.ink) app-site-header .header {
+  position: absolute;
+  z-index: 6;
+  top: var(--env-banner-height, 0px);
+  left: 0;
+  right: 0;
+}

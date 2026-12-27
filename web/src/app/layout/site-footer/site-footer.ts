@@ -15,7 +15,7 @@ import { PlansService } from '../../core/plans.service';
   styleUrl: './site-footer.css',
 })
 export class SiteFooter {
-  /** "Show us your build" joins the Site column while there is an offer (EP-Site-Shell/ST-19). */
+  /** "Show us your build" joins the Plans column while there is an offer (EP-Site-Shell/ST-19). */
   protected readonly offer = toSignal(inject(PlansService).offer$, { initialValue: false });
   /** `v<version>` in production only (EP-Release-Pipeline/ST-04); the app shell starts the health call. */
   protected readonly build = inject(HealthService).build;

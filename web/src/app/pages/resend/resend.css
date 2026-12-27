@@ -1,0 +1,41 @@
+form { margin-top: 34px; }
+form label { font-weight: 600; }
+.one { display: flex; gap: 10px; margin-top: 8px; max-width: 600px; }
+.one input { flex: 1; min-width: 0; min-height: 58px; padding: 0 24px; border: 1.25px solid var(--ink); border-radius: var(--radius-pill); background: var(--surface-raised); color: inherit; font: inherit; font-size: 19px; }
+.one .btn { min-height: 58px; font-size: 18px; }
+.hint { max-width: 36em; }
+.said { margin-top: 34px; max-width: 24em; }
+
+/* The plans' cards, dealt out like a hand. The first plan lands last, on top. */
+.fan { position: relative; justify-self: center; width: 100%; max-width: 620px; aspect-ratio: 1 / 0.92; }
+.fan img {
+  position: absolute;
+  left: 17%;
+  top: 22%;
+  width: 66%;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  animation: deal 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--w) both;
+}
+.fan img:nth-last-child(1) { --x: -14%; --y: 52%; --r: -3deg; --w: 0.05s; }
+.fan img:nth-last-child(2) { --x: 22%; --y: 20%; --r: 4deg; --w: 0.15s; }
+.fan img:nth-last-child(3) { --x: -24%; --y: -26%; --r: -6deg; --w: 0.25s; }
+.fan img:nth-last-child(4) { --x: 24%; --y: -46%; --r: 7deg; --w: 0.35s; }
+.fan img:only-child { --x: 0; --y: 0; }
+
+@keyframes deal {
+  from { transform: rotate(-3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan img { animation: none; }
+}
+
+@media (max-width: 899.98px) {
+  .open h1 { font-size: min(16vw, 104px); }
+  .one { flex-direction: column; }
+  .fan { max-width: 360px; aspect-ratio: 1 / 0.86; }
+}

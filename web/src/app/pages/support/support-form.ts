@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import type { PlanSummary } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
@@ -11,16 +11,16 @@ import { injectSpamCheck } from '../../core/spam-check';
 /** The Support page's form (EP-Paid-Plans/ST-05, board `Support`): posts to ST-11's endpoint with a spam check. */
 @Component({
   selector: 'app-support-form',
-  imports: [RouterLink],
   templateUrl: './support-form.html',
-  styleUrls: ['../recovery.css', './support-form.css'],
+  styleUrl: './support-form.css',
 })
 export class SupportForm {
   private readonly api = inject(PlansApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly check = viewChild<ElementRef<HTMLElement>>('check');
 
-  protected readonly topic = signal('question');
+  /** `/support#refund` opens on a refund. */
+  protected readonly topic = signal(inject(ActivatedRoute).snapshot.fragment === 'refund' ? 'refund' : 'question');
   protected readonly refund = computed(() => this.topic() === 'refund');
   protected readonly paidPlans = toSignal(
     inject(PlansService).plans$.pipe(map((plans) => plans.filter((p) => p.access === 'paid' && p.released))),
