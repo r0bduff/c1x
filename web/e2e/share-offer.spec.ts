@@ -52,20 +52,10 @@ test('ST19_AC2 the finish line has the offer card above "Your next build", carry
   expect(href.searchParams.get('build')).toBe(page.url());
 });
 
-test('ST19_AC1 Home, Plans, About and the footer link to /share', async ({ page }, info) => {
+test('ST19_AC1 Plans, About and the footer link to /share', async ({ page }, info) => {
   await serve(page, true);
 
   await page.goto('/');
-  const card = page.locator('app-home app-share-offer');
-  await expect(card.locator('h2')).toHaveText(WORDS);
-  await expect(card.locator('.btn')).toHaveAttribute('href', '/share');
-  await card.scrollIntoViewIfNeeded();
-  const [plansBox, offer, about] = await Promise.all(
-    ['#projects', 'app-home app-share-offer', '#about-c1x'].map(async (s) => (await page.locator(s).boundingBox())!),
-  );
-  expect(offer.y).toBeGreaterThanOrEqual(plansBox.y + plansBox.height);
-  expect(about.y).toBeGreaterThanOrEqual(offer.y + offer.height);
-  await shot(page, info, 'app-home app-share-offer', 'home');
   const footer = page.locator('footer.site-footer');
   await expect(footer.getByRole('link', { name: 'Show us your build' })).toHaveAttribute('href', '/share');
   await expect(footer.locator('.col li')).toContainText(['All plans', 'Show us your build', 'Home', 'About']);
@@ -83,12 +73,12 @@ test('ST19_AC1 Home, Plans, About and the footer link to /share', async ({ page 
   await expect(link).toHaveText('share your build form on the website');
   await expect(page.locator('.story').last()).toContainText('or fill out the share your build form on the website!');
   await expect(page.locator('app-about')).not.toContainText('50% off');
-  await shot(page, info, '.story-block', 'about');
+  await shot(page, info, '.words', 'about');
 });
 
 test('ST19_AC3 with only the tote wall listed no page links to /share and the finish line keeps its email', async ({ page }) => {
   await serve(page, false);
-  for (const [path, ready] of [['/', '#about-c1x'], ['/plans', '.cards'], ['/about', '.story']]) {
+  for (const [path, ready] of [['/', 'h1'], ['/plans', '.cards'], ['/about', '.story']]) {
     await page.goto(path);
     await expect(page.locator(ready).first()).toBeVisible();
     await expect(page.locator('a[href^="/share"]')).toHaveCount(0);

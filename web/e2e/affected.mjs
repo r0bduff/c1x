@@ -24,17 +24,18 @@ export const AREAS = [
   [/^e2e\//, 'smoke plan parts-viewer'], // the shared helpers; a changed test always runs itself
 
   [/^src\/app\/viewer\//, VIEWER],
-  [/^src\/app\/drawing\//, 'drawing build figures home-explainer'],
+  [/^src\/app\/ink\//, 'home about'],
+  [/^src\/app\/drawing\//, 'drawing build figures'],
   [/^src\/app\/length\//, 'fractions figures shopping drawing dimension-lines'],
   [/^src\/app\/settings\//, 'settings size-panel limit-box model-follows address'],
   [/^src\/app\/shopping\//, 'shopping plan-price'],
   [/^src\/app\/share\//, 'share share-removed'],
-  [/^src\/app\/plans\//, 'plans home-plans plan-price share-build'],
+  [/^src\/app\/plans\//, 'plans home plan-price share-build'],
   [/^src\/app\/share-offer\//, 'share-offer'],
   [/^src\/app\/core\/spam-check\.ts$/, 'support share-build'],
   [/^src\/app\/(core|api)\//, ANY_PAGE],
 
-  [/^src\/app\/pages\/home\//, 'home home-explainer home-plans shared-look'],
+  [/^src\/app\/pages\/home\//, 'home shared-look'],
   [/^src\/app\/pages\/plan\//, 'plan plan-top plan-tail pdf-box plan-price paid-plan address settings share size-panel'],
   [/^src\/app\/pages\/top-row\.css$/, 'plan plan-top build saved-build'],
   [/^src\/app\/pages\/plans\//, 'plans plans-recovery saved-versions'],
@@ -51,7 +52,7 @@ export const AREAS = [
 
   [/^src\/app\/layout\/|^src\/app\/app\.|^src\/(index\.html|main\.ts|styles)|^public\//, SITE],
 
-  [/^src\/testing\/fixtures\/plans\.json$/, 'plans home-plans plan-price'],
+  [/^src\/testing\/fixtures\/plans\.json$/, 'plans home plan-price'],
   [/^src\/testing\/fixtures\/tote-wall-plan\.json$/, 'plan settings size-panel'],
   [/^src\/testing\/fixtures\/(bevels|moving|turned|viewer)-/, 'bevels-and-hardware moving-parts turned-parts'],
   [/^src\/testing\/fixtures\//, 'plan build build-steps figures shopping'], // recorded sample builds

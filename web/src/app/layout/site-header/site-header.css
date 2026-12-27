@@ -75,23 +75,6 @@
   outline-offset: 3px;
 }
 
-/* Floating over the old Home opener, which shows its own logo. */
-.header.floating {
-  position: absolute;
-  top: var(--env-banner-height, 0px);
-  z-index: 5;
-  justify-content: flex-end;
-  pointer-events: none; /* drags reach the model under the empty parts */
-}
-
-.floating .logo-link {
-  display: none;
-}
-
-.floating .right {
-  pointer-events: auto;
-}
-
 /* A touch screen this wide (a tablet) still gets 44px targets. */
 @media (pointer: coarse) {
   .link {

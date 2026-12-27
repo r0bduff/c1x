@@ -18,7 +18,7 @@ async function open(page: Page, path: string): Promise<Locator> {
   return canvas;
 }
 
-for (const path of ['/', '/tote-wall']) {
+for (const path of ['/tote-wall']) {
   test(`ST02_AC9 ${path} draws the model with no console errors`, async ({ page }) => {
     await open(page, path); // fixtures.ts fails the test on any console error
   });
@@ -26,13 +26,13 @@ for (const path of ['/', '/tote-wall']) {
 
 test('ST02_AC6 with reduced motion nothing spins or animates', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const canvas = await open(page, '/');
+  const canvas = await open(page, '/tote-wall');
   const first = await settled(canvas); // already drawn in full: nothing arrives piece by piece
   await page.waitForTimeout(1500);
   expect((await canvas.screenshot()).equals(first)).toBe(true);
 });
 
-for (const path of ['/', '/tote-wall', '/tote-wall/build']) {
+for (const path of ['/tote-wall', '/tote-wall/build']) {
   test(`MV-D23 ${path} left alone, the model neither turns nor zooms`, async ({ page }) => {
     const canvas = await open(page, path);
     const look = () =>

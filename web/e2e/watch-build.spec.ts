@@ -1,4 +1,4 @@
-// EP-Model-Viewer/CR-16: Watch it build on the Home opener and the plan page, in a real browser at phone (375 x 812, touch)
+// EP-Model-Viewer/CR-16: Watch it build on the plan page, in a real browser at phone (375 x 812, touch)
 // and desktop (1280 x 800). The answers are the endpoint's own recordings (fixtures.ts). How the parts move step by step
 // is proved without a screen in viewer/model-stage-watch.spec.ts; these prove the buttons, captions, what hides and what
 // comes back.
@@ -19,20 +19,9 @@ const PART = 'tote-b4-r5'; // waits in the pile until the last step, however slo
 const watch = (page: Page) => page.getByRole('button', { name: 'Watch it build' });
 const skip = (page: Page) => page.getByRole('button', { name: 'Skip to the end' });
 
-/** Home with the model drawn and the handle on its edge. */
-async function openHome(page: Page, reduced = false) {
-  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
-  await page.goto('/');
-  const canvas = page.locator('.stage canvas[data-ready]');
-  await canvas.scrollIntoViewIfNeeded();
-  await expect(canvas).toBeVisible();
-  await expect(watch(page)).toBeVisible();
-  return canvas;
-}
-
 /** The plan page with the model drawn. */
-async function openPlan(page: Page) {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+async function openPlan(page: Page, reduced = false) {
+  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await page.goto('/tote-wall');
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   const canvas = page.locator('section.model canvas[data-ready]');
@@ -42,7 +31,6 @@ async function openPlan(page: Page) {
   return canvas;
 }
 
-const slider = (page: Page) => page.getByRole('slider', { name: 'Bays' });
 const lines = (page: Page) => page.locator('app-parts-viewer .dimension:visible');
 const caption = (page: Page) => page.locator('app-watch-build span');
 
@@ -61,52 +49,6 @@ async function placesOf(canvas: Locator) {
   };
   return [await at(PART), await at('rail-b1-r1-L'), await at('tote-b1-r1')];
 }
-
-test('CR16_AC1 AC9 Home: pressing Watch it build shows step 1, the Skip button, and hides the handle and its hint', async ({
-  page,
-}, info) => {
-  await openHome(page);
-  await expect(slider(page)).toBeVisible();
-  const button = await watch(page).boundingBox();
-  expect(button!.height).toBeGreaterThanOrEqual(44); // a full-size tap target
-
-  await watch(page).click();
-
-  await expect(caption(page)).toHaveText(FIRST);
-  await expect(skip(page)).toBeVisible();
-  await expect(slider(page)).toBeHidden();
-  await expect(page.locator('.hint')).toBeHidden();
-  const words = await caption(page).boundingBox();
-  expect(words!.height).toBeLessThanOrEqual(2 * 24 + 2); // one or two lines at any width
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-home-watching.png` });
-});
-
-test('CR16_AC3 AC9 Home: Skip to the end shows the finished model, the handle and Watch it build again', async ({ page }, info) => {
-  await openHome(page);
-  await watch(page).click();
-  await expect(caption(page)).toHaveText(FIRST);
-
-  await skip(page).click();
-
-  await expect(watch(page)).toBeVisible();
-  await expect(caption(page)).toHaveText('');
-  await expect(slider(page)).toBeVisible();
-  await expect(page.locator('.hint')).toBeVisible();
-  await page.screenshot({ path: `test-results/shots/${info.project.name}-home-skipped.png` });
-});
-
-test('CR16_AC7 AC9 Home: with reduced motion the button shows the finished model and the line, and nothing plays', async ({ page }) => {
-  const canvas = await openHome(page, true);
-  const before = await placesOf(canvas);
-
-  await watch(page).click();
-
-  await expect(caption(page)).toHaveText(CALM);
-  await expect(watch(page)).toBeVisible(); // it never became Skip to the end
-  await page.waitForTimeout(1500);
-  await expect(caption(page)).toHaveText(CALM); // no step caption ever replaced it
-  expect(await placesOf(canvas)).toEqual(before);
-});
 
 test('CR16_AC1 AC3 AC9 plan page: the dimension lines hide while the build plays and come back on skip, with no list of steps', async ({
   page,
@@ -128,6 +70,19 @@ test('CR16_AC1 AC3 AC9 plan page: the dimension lines hide while the build plays
   await expect(caption(page)).toHaveText('');
   await expect(lines(page).first()).toBeVisible();
   await page.screenshot({ path: `test-results/shots/${info.project.name}-plan-skipped.png` });
+});
+
+test('CR16_AC7 plan page: with reduced motion the button shows the finished model and the line, and nothing plays', async ({ page }) => {
+  const canvas = await openPlan(page, true);
+  const before = await placesOf(canvas);
+
+  await watch(page).click();
+
+  await expect(caption(page)).toHaveText(CALM);
+  await expect(watch(page)).toBeVisible(); // it never became Skip to the end
+  await page.waitForTimeout(1500);
+  await expect(caption(page)).toHaveText(CALM); // no step caption ever replaced it
+  expect(await placesOf(canvas)).toEqual(before);
 });
 
 test('CR16_AC6 plan page: changing a setting while it plays ends play and shows the new size', async ({ page }) => {

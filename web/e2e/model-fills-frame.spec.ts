@@ -6,13 +6,12 @@ import type { ConfigureResponse, Vec3 } from '../src/app/api/models';
 import { INSET, LabelSize, frameOf } from '../src/app/viewer/framing';
 import bigWall from '../src/testing/fixtures/tote-wall-5x5.json';
 import plans from '../src/testing/fixtures/plans.json';
-import totePlan from '../src/testing/fixtures/tote-wall-plan.json';
 import workbenchPlan from '../src/testing/fixtures/file-cabinet-workbench-plan.json';
 import toteJson from '../src/testing/fixtures/tote-wall-default.json';
 import workbenchJson from '../src/testing/fixtures/file-cabinet-workbench-default.json';
 import movingJson from '../src/testing/fixtures/moving-parts.json';
 import { startView } from '../src/app/viewer/orbit';
-import { corners, reach, sphereDistance, widthShare } from '../src/testing/project';
+import { corners, reach, widthShare } from '../src/testing/project';
 import { expect, test } from './fixtures';
 import { DRAW_LIMIT, giveModel, modelBounds, settled } from './helpers';
 
@@ -121,29 +120,6 @@ for (const [name, path] of [
     expect(Date.now() - start).toBeLessThan(DRAW_LIMIT);
     await settled(canvas);
     await page.screenshot({ path: `test-results/shots/${info.project.name}-cr20-${name}.png` });
-  });
-}
-
-for (const [name, build] of [
-  ['tote wall', tote],
-  ['workbench', workbench],
-] as const) {
-  test(`CR20_AC4 the home hero draws the ${name} closer than the sphere did, and keeps it in`, async ({ page }, info) => {
-    await page.route('**/api/v1/plans/tote-wall', (route) => route.fulfill({ json: { ...totePlan, showcase: [] } }));
-    await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: build }));
-    const canvas = await drawn(page, '/', false);
-    await expect(canvas.locator('..').locator('.dimension').first()).toBeVisible();
-    await expect.poll(async () => (await modelBounds(canvas)).x1).toBeGreaterThan(0);
-    await page.waitForTimeout(2500); // the build arrives over 2 s, its last parts dropping in from above the frame
-    const b = await modelBounds(canvas);
-    expect(Math.min(b.x0, b.y0)).toBeGreaterThan(0);
-    expect(Math.max(b.x1, b.y1)).toBeLessThan(1);
-    const { distance, aspect } = await canvas.evaluate((el: HTMLCanvasElement) => {
-      el.dispatchEvent(new CustomEvent('c1x:camera'));
-      return { distance: JSON.parse(el.dataset['distance']!).distance as number, aspect: el.clientWidth / el.clientHeight };
-    });
-    expect(distance).toBeLessThan(sphereDistance(frameOf(build.extent!), aspect));
-    await page.screenshot({ path: `test-results/shots/${info.project.name}-cr20-home-${name.replace(' ', '-')}.png` });
   });
 }
 

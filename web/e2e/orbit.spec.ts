@@ -259,19 +259,6 @@ test('CR21_AC9 resizing preserves yaw, tilt and half the new fitted distance', a
   expect(after.tilt).toBeCloseTo(before.tilt, 4);
 });
 
-test('CR21_AC10 the Home hero has no zoom controls and ignores tilt, wheel and pinch', async ({ page, isMobile }) => {
-  const canvas = await open(page, '/');
-  await expect(zoom(page)).toHaveCount(0);
-  const before = await camera(canvas);
-  const at = await point(canvas);
-  if (isMobile) await pair(page, at, { endSpan: 45, dy: -30 });
-  else {
-    await drag(page, at, 0, -70);
-    await page.mouse.wheel(0, -100);
-  }
-  expect(await camera(canvas)).toEqual(before);
-});
-
 test('CR21 a label behind the zoomed-in camera hides, and comes back on Reset', async ({ page, isMobile }) => {
   await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: { ...standard, checks: [{
     ...overHeight.checks.find((c) => c.limit)!, status: 'ok',

@@ -23,11 +23,10 @@ async function servePaidPlan(page: Page) {
   await page.route('**/api/v1/plans/paid-shelf/configure', (route) => route.fulfill({ json: build }));
 }
 
-test('CR09_AC7 Home, More plans and Your next build share the paid card', async ({ page, isMobile }, info) => {
+test('CR09_AC7 More plans and Your next build share the paid card', async ({ page, isMobile }, info) => {
   test.slow();
   await servePaidPlan(page);
   const screens = [
-    ['/', 'home', '#projects'],
     ['/tote-wall', 'more', '[aria-labelledby="more-h"]'],
     ['/tote-wall/build', 'build', '.next'],
   ];

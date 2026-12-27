@@ -15,8 +15,6 @@ type Preset = '3D' | 'Front' | 'Side';
 /** Opens a page with the model drawn and still (reduced motion: a turn lands at once). */
 async function open(page: Page, path = '/tote-wall') {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  // On `/` the plan has no showcase, so the home model holds the default build (ST-08 would change it every 6 s).
-  if (path === '/') await page.route('**/api/v1/plans/tote-wall', (r) => r.fulfill({ json: { ...plan, showcase: [] } }));
   await page.goto(path);
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded();
   const canvas = page.locator('app-parts-viewer canvas[data-ready]').first();
@@ -68,16 +66,6 @@ test('ST09_AC3 when the model changes, the width label reads the new extent', as
   expect(big.extent.widthText).not.toBe(defaultWall.extent.widthText);
   await expect(m.width).toHaveText(big.extent.widthText); // 114"
   await expect(m.width).toBeVisible();
-});
-
-test('ST09_AC4 the home hero draws only its floor width line', async ({ page }) => {
-  const m = await open(page, '/');
-
-  await expect(m.width).toHaveText('91 1/2"');
-  await expect(m.width).toBeVisible();
-  await expect(m.width).toHaveCSS('opacity', '1');
-  await expect(m.height).toBeHidden();
-  await expect(m.depth).toBeHidden();
 });
 
 for (const preset of ['3D', 'Front', 'Side'] as const) {

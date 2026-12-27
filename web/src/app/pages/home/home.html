@@ -1,121 +1,96 @@
-<!-- 1. Grid opener. Scrolls with the page; nothing pinned, nothing slides over it. The header floats over it (no logo of its own). -->
-<section class="opener" aria-label="Intro">
-  <a routerLink="/" class="opener-logo"><img src="brand/cut-once-logo.svg" alt="Cut Once" width="150" height="89"></a>
-
-  <div class="opener-text">
-    <span class="type-label eyebrow">Woodworking plans, drawn to your numbers</span>
-    <h1 class="title">Build it <br>to fit.</h1>
-    <ol id="how" class="steps">
-      <li><span class="num">01</span><span><b>Pick a plan</b> to start your build.</span></li>
-      <li><span class="num">02</span><span><b>Adjust it</b> to your wall, ceiling and stock.</span></li>
-      <li><span class="num">03</span><span><b>Download</b> the cut list, shopping list and steps.</span></li>
-    </ol>
-    <div class="cta-row">
-      <a routerLink="/plans" class="btn btn-orange btn-big">Plan your build</a>
-    </div>
-  </div>
-
-  <div class="model">
-    <div #stage class="stage">
-      @if (setup() !== undefined) {
-        <!-- Loading shows nothing yet, so the quiet message doesn't flash. A failure shows the viewer's own message. -->
-        <app-parts-viewer
-          [class.gone]="drawing()"
-          [parts]="shown()?.answer?.parts ?? []"
-          [extent]="shown()?.answer?.extent ?? null"
-          [direction]="shown()?.answer?.defaultView ?? null"
-          [failed]="!shown()"
-          mode="hero"
-          [steps]="shown()?.answer?.steps ?? []"
-          [guide]="guideLive()"
-          [label]="
-            '3D model of the ' + setup()?.plan?.name + ', ' + shown()?.answer?.extent?.widthText + ' wide. Drag to turn it.'
-          "
-        >
-          @if (slider(); as s) {
-            <!-- The viewer keeps #follow on the build's right edge; the handle is a slider (HA-D14). -->
-            <div
-              #follow
-              class="handle"
-              [class.away]="viewer()?.watching()"
-              role="slider"
-              tabindex="0"
-              [attr.aria-label]="s.input.label"
-              [attr.aria-valuemin]="s.input.min"
-              [attr.aria-valuemax]="s.input.max"
-              [attr.aria-valuenow]="s.value"
-              [attr.aria-valuetext]="s.text"
-              (keydown)="key($event, s.input)"
-              (pointerdown)="down($event)"
-              (pointermove)="move($event, s.input)"
-              (pointerup)="release()"
-              (pointercancel)="release()"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg>
-            </div>
-          }
-        </app-parts-viewer>
-      }
-      @if (drawing(); as d) {
-        <div class="flat">
-          <app-plan-drawing
-            [parts]="d.answer.parts"
-            [view]="d.view"
-            [extent]="d.answer.extent"
-            [summary]="d.answer.summary"
-            [checks]="d.answer.checks"
-            [width]="drawingWidth()"
-          />
-          <p class="type-dimension flat-note">This browser can't show the 3D model, so here is a drawing of the default size.</p>
+@if (plain()) {
+  <main class="ink plain">
+    <div class="open grid">
+      <div class="in">
+        <div>
+          <h1>Build it<br> to fit.</h1>
+          <p class="lead">Woodworking plans, 3D modeled and written to your dimensions.</p>
+          <a class="btn" routerLink="/plans">Plan your build</a>
         </div>
-      }
-    </div>
-
-    @if (shown(); as s) {
-      @if (!noGl()) {
-        <div class="under">
-          <!-- The design's bar: the figure caption and the button on one row, the step's words under them. -->
-          <div class="bar">
-            <span class="type-dimension caption" aria-live="polite">{{ figure }}{{ setup()!.plan.name }},&ngsp;<app-length [text]="s.answer.extent!.widthText" /> wide</span>
-            @if (viewer(); as v) {
-              <app-watch-build [viewer]="v" />
-            }
-          </div>
-          @if (slider()) {
-            <span class="hint" [class.away]="viewer()?.watching()">Drag the orange handle, or use the arrow keys, to change the width.</span>
-          }
-        </div>
-      }
-    }
-  </div>
-</section>
-
-<!-- 2. The sheet: everything after the opener. -->
-<div class="sheet">
-  <app-home-explainer [elevation]="elevation()" [cuts]="cuts()" />
-  <section id="projects" class="plans" aria-labelledby="plans-title">
-    <div class="plans-head">
-      <div class="section-head">
-        <span class="type-label eyebrow">Plans</span>
-        <h2 id="plans-title" class="big-h2">Projects to build with C1X</h2>
+        <div class="frame"><img src="/drawings/tote-wall.webp" alt="Ink drawing of a tote storage wall" width="1600" height="1000"></div>
       </div>
-      <a routerLink="/plans" class="all-plans">All plans →</a>
     </div>
-    <app-plan-cards [plans]="cards()" form="home" [level]="3" />
-  </section>
+    <section class="part orange"><h2>Customize your plan for your space, needs, and wants.</h2></section>
+    <section class="part">
+      <h2>Download your custom cut list, shopping list, and build steps.</h2>
+      <div><p>Every board, every length, provided in an easy to use cut and assembly list.</p></div>
+    </section>
+    <section class="everything">
+      <h2>Plan it. Then build it.</h2>
+      <p>The tote wall is free.@if (lowest()) { Plans start at {{ lowest() }}.}</p>
+      <ul>
+        @for (plan of all(); track plan.id) {
+          <li>
+            <a [routerLink]="path(plan)">
+              <app-plan-picture [plan]="plan" [named]="false" />
+              <h3>{{ plan.name }} <span>{{ price(plan) }}</span></h3>
+            </a>
+          </li>
+        }
+      </ul>
+      <a class="btn" routerLink="/plans">See all project plans</a>
+    </section>
+  </main>
+} @else {
+  <main class="ink story">
+    <section class="scroller" [class.short]="!several()">
+      <div class="sticky">
+        <div class="flood"></div>
+        <div class="chapter c1 on">
+          <h1>Build it<br> to fit.</h1>
+          <p>Woodworking plans, 3D modeled and written to your dimensions.</p>
+          <a class="btn" routerLink="/plans">Plan your build</a>
+          <p class="cap">Fig. 1. Tote storage wall, 4 bays by 5 rows.</p>
+        </div>
+        <div class="chapter c2">
+          <h2>Customize your plan for your space, needs, and wants.</h2>
+          <p class="cap">Fig. 2. Tote storage wall, 6 bays by 4 rows.</p>
+        </div>
+        <div class="chapter c3">
+          <div class="free">
+            <h2>Download your custom cut list, shopping list, and build steps.</h2>
+            <p class="cap">Fig. 3. Every board, every length, provided in an easy to use cut and assembly list.</p>
+          </div>
+        </div>
+        <div class="chapter c4">
+          <h2>Plan it.<br> Then build it.</h2>
+          <p class="grab">This one’s free.@if (lowest()) {<br> Plans start at {{ lowest() }}.}</p>
+          <a class="btn" routerLink="/plans">See all project plans</a>
+        </div>
+        <div class="chapter c4 c6">
+          @if (several()) {
+            <h2>Everything you can build with Cut Once.</h2>
+          }
+          <p>@if (several()) {Each project plan is modeled in 3D and customizable.}</p>
+        </div>
 
-  @if (offer()) {
-    <div class="offer"><app-share-offer /></div>
-  }
+        <div class="canvas" role="img" aria-label="Ink drawing of a tote storage wall. As you scroll it changes size, comes apart into its parts, and goes back together."></div>
+        <span class="dim dim-w" aria-hidden="true"></span>
+        <span class="dim dim-h" aria-hidden="true"></span>
+        @for (kind of ['stringer', 'brace', 'upright', 'rail', 'tote']; track kind) {
+          <span class="note" [attr.data-kind]="kind" aria-hidden="true"><span></span> <i></i></span>
+        }
 
-  <section id="about-c1x" class="about" aria-labelledby="about-title">
-    <div class="about-story">
-      <h2 id="about-title" class="big-h2">About</h2>
-      <p class="story">
-        C1X started with one wall of tote shelving in my own basement. I wanted plans I could size to my space
-        instead of redrawing someone else's, so I built the tool to do it.
-      </p>
-      <p class="sign-off">— Robert</p>
-      <a routerLink="/about" class="more">More about C1X →</a>
-    </div>  </section>
-</div>
+        <!-- Each build on the last slide is a link the size of its drawing. The button below is the one the keyboard uses. -->
+        @for (plan of shelf(); track plan.id) {
+          <a class="pin" [routerLink]="path(plan)" tabindex="-1" aria-hidden="true" draggable="false"></a>
+        }
+        <div class="shelf">
+          <p><span>{{ middle()?.name }}</span>&ngsp;<span>{{ middle() ? price(middle()!) : '' }}</span></p>
+          <div>
+            <button type="button" aria-label="Previous plan">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <a class="btn" [routerLink]="middle() ? path(middle()!) : '/plans'" [attr.aria-label]="'View project plan: ' + middle()?.name">View project plan</a>
+            <button type="button" aria-label="Next plan">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <button type="button" class="next" aria-label="Next slide">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+    </button>
+  </main>
+}
