@@ -83,6 +83,7 @@ C1X will carry many configurable plans. Every plan must run on the same machiner
 | [CR-43](CR-43_One-overlap-check.md) | One check that no two cut parts overlap, for every plan (→ ST-03), for release 0.7.0 | Back end | Tracked on the board |
 | [CR-44](CR-44_One-way-to-number-steps.md) | One shared way to number steps and total hardware (→ ST-05, CR-21), for release 0.7.0 | Back end | Tracked on the board |
 | [CR-45](CR-45_Paid-plans-stay-hidden-until-released.md) | A paid plan stays hidden on the live site until it is switched on (→ CR-20, EP-Paid-Plans ST-01), for release 0.6.0 | Back end | Ready (Robert, 2026-12-23) |
+| [CR-46](CR-46_Code-review-cleanup.md) | The code review's cleanup: no repeating groups or samples, the PDF's own limits, IPv6 visitors (→ ST-04), for release 0.7.0; built before it was written (#558) | Back end, Front end | In UAT |
 
 Order and gates: [BUILD-ORDER.md](../BUILD-ORDER.md).
 

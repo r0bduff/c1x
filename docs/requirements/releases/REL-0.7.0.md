@@ -56,6 +56,15 @@ They don't depend on the PDF.
 ## The redesign, added by Robert, 2026-12-26
 The new site pages, then the tote wall's and the file cabinet workbench's plan and build pages, each plan as a new version whose engine describes every step's picture (PE-D40 to PE-D43, TW-D40, FC-D58 to FC-D62). The cold frame and the power tool wall keep their pages until Robert finalizes their revisions.
 
+### Written after they were built
+The redesign and the other changes made straight on this branch were built before their stories existed. These stories record what was built, so the board matches the code (2026-12-27):
+- [EP-Ink-Look](../EP-Ink-Look/epic.md) (new): ST-01 the header, footer, Support, Get my plans back and Legal (#560); ST-02 Plans and Show us your build (#561); ST-03 Home and About (#562).
+- [EP-Drawn-Plans](../EP-Drawn-Plans/epic.md) (new): ST-01 steps describe their pictures (#563, #566); ST-02 the drawn build page (#564, #569); ST-03 the drawn plan page (#565, #569); ST-04 fewest sheets, ST-05 tools as finished 3D models, ST-06 a paid plan on the drawn pages, ST-07 the PDF's lumber and hardware (all #566).
+- [EP-Tote-Wall](../EP-Tote-Wall/epic.md) CR-12 (tote wall version 2, #563) and [EP-File-Cabinet-Workbench](../EP-File-Cabinet-Workbench/epic.md) CR-05 (workbench version 2, #566).
+- [EP-Model-Viewer](../EP-Model-Viewer/epic.md) CR-22 (models sit still, #559), [EP-Plan-Engine](../EP-Plan-Engine/epic.md) CR-46 (the code review's cleanup, #558), [EP-Site-Shell](../EP-Site-Shell/epic.md) CR-20 (robots.txt and llms.txt, #568).
+- Already covered: DF-009's fix (#567) is in its defect file. The build loop's fix (#549) is tooling with no card, like the loop's earlier fixes.
+- Still to write: the server half of Show us your build's code (only the email on file, the whole order), which blocks going live (scope change of 2026-12-26).
+
 ## Rolling back
 Going back to 0.6.0 needs one step more than changing the image. [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) lets the database hold only one build per person and plan, and 0.6.0 adds one for every size, so without this step a returning builder gets an error when they start a new size. Stop the app, run this on the database, then start 0.6.0:
 

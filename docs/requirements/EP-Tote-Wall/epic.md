@@ -70,6 +70,7 @@ Constraints from the dev review, for writing these up:
 | [CR-09](CR-09_Tote-wall-build-steps-and-part-letters.md) | Tote wall build steps, one action each (→ ST-02), for release 0.5.0 | Back end | Backlog (needs EP-Plan-Engine/CR-21, CR-10) |
 | [CR-10](CR-10_Tote-wall-part-letters.md) | Tote wall part letters (→ ST-02), for release 0.5.0; split out of CR-09 | Back end | Backlog (needs EP-Plan-Engine/CR-22) |
 | [CR-11](CR-11_Tote-presets-for-more-brands.md) | Tote presets for HDX, Commander and Member's Mark (→ ST-01), for release 0.5.0 | Back end | Backlog |
+| [CR-12](CR-12_Tote-wall-version-2.md) | Tote wall version 2, in up to 18 steps that describe their pictures (→ CR-09), for release 0.7.0; built before it was written (#563) | Back end | In UAT |
 
 ## Release
 Not released alone: it ships in **0.3.0** with EP-Model-Viewer, which draws its default build on the home page and `/tote-wall` (see [REL-0.3.0](../releases/REL-0.3.0.md)). Adjusting it comes with EP-Configurator in 0.4.0. Gate TW-G2 reviews the model through EP-Model-Viewer, locally or in UAT.

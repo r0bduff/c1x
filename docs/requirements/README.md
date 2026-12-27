@@ -25,7 +25,7 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 
 ## Epic types
 
-- **Platform epics** build shared machinery used by every plan: `EP-Plan-Engine`, `EP-Release-Pipeline`, `EP-Model-Viewer`, `EP-Configurator`, `EP-Builds-and-Guide`, `EP-Cut-Optimizer`.
+- **Platform epics** build shared machinery used by every plan: `EP-Plan-Engine`, `EP-Release-Pipeline`, `EP-Model-Viewer`, `EP-Configurator`, `EP-Builds-and-Guide`, `EP-Cut-Optimizer`, `EP-Ink-Look`, `EP-Drawn-Plans`.
 - **Plan epics** build one plan: `EP-Tote-Wall`, later `EP-Lumber-Cart`, etc. A plan's first release is its own epic; later changes to it are change requests or a new epic.
 
 ## IDs
@@ -42,7 +42,7 @@ Background design for the platform: [`docs/superpowers/specs/2026-12-06-plan-eng
 | Release | `REL-<version>` | `REL-0.3.0` | site-wide; version rules in [releases/](releases/README.md) |
 
 Outside its own epic, qualify an ID: `EP-Tote-Wall/ST-01`, `EP-Tote-Wall/TW-GC-01`.
-Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `FR` = Cold-Frame, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer, `PP` = Plan-Page, `DR` = Drawings, `SS` = Site-Shell, `HA` = Home-and-About, `PA` = Paid-Plans, `PW` = Power-Wall, `FB` = Fold-Down-Bench, `FC` = File-Cabinet-Workbench.
+Epic keys: `PE` = Plan-Engine, `RP` = Release-Pipeline, `TW` = Tote-Wall, `CF` = Configurator, `FR` = Cold-Frame, `BG` = Builds-and-Guide, `CO` = Cut-Optimizer, `MV` = Model-Viewer, `PP` = Plan-Page, `DR` = Drawings, `SS` = Site-Shell, `HA` = Home-and-About, `PA` = Paid-Plans, `PW` = Power-Wall, `FB` = Fold-Down-Bench, `FC` = File-Cabinet-Workbench, `IL` = Ink-Look, `DP` = Drawn-Plans.
 
 ## Statuses
 
