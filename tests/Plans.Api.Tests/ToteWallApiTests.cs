@@ -102,7 +102,7 @@ public class ToteWallApiTests
 
         var plan = plans.EnumerateArray().First();   // CR-17: it sorts first by position
         Assert.Equal("tote-wall", plan.Str("id"));
-        Assert.Equal(1, plan.GetProperty("version").GetInt32());
+        Assert.Equal((2, 2), (plan.GetProperty("version").GetInt32(), plan.GetProperty("picturesFrom").GetInt32()));
         Assert.Equal("Tote storage wall", plan.Str("name"));
         Assert.Equal("live", plan.Str("status"));
         Assert.Equal("free", plan.Str("access"));

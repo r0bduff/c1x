@@ -112,6 +112,9 @@ public sealed record PlanIdentity
     /// <summary>Where the plan sits in the plans list; lowest first (CR-17).</summary>
     public required int Position { get; init; }
 
+    /// <summary>The first version whose steps describe their pictures (PE-D40); null while none does.</summary>
+    public int? PicturesFrom { get; init; }
+
     /// <summary><c>id@version</c>, e.g. <c>tote-wall@1</c>: how plans are named in messages and logs.</summary>
     public override string ToString() => $"{Id}@{Version}";
 }

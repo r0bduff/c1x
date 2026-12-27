@@ -1444,6 +1444,35 @@
             "items": {
               "$ref": "#/components/schemas/PartDto"
             }
+          },
+          "lines": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "hardwareCounts": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "picture": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StepPictureDto"
+              }
+            ]
           }
         }
       },
@@ -3146,6 +3175,92 @@
           }
         }
       },
+      "PictureBoxDto": {
+        "required": [
+          "min",
+          "size"
+        ],
+        "type": "object",
+        "properties": {
+          "min": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "size": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          }
+        }
+      },
+      "PictureMarkDto": {
+        "required": [
+          "from",
+          "to",
+          "text",
+          "measure"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "text": {
+            "type": "string"
+          },
+          "measure": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PictureMoveDto": {
+        "required": [
+          "partIds",
+          "shift"
+        ],
+        "type": "object",
+        "properties": {
+          "partIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shift": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "turn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PictureTurnDto"
+              }
+            ]
+          }
+        }
+      },
+      "PictureTurnDto": {
+        "required": [
+          "about",
+          "origin",
+          "degrees"
+        ],
+        "type": "object",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/Axis"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "degrees": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "PivotDto": {
         "required": [
           "id",
@@ -3534,6 +3649,13 @@
             "format": "int32"
           },
           "priceNowCents": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "picturesFrom": {
             "type": [
               "null",
               "integer"
@@ -4033,6 +4155,58 @@
           "v-max"
         ],
         "type": "string"
+      },
+      "StepPictureDto": {
+        "required": [
+          "view",
+          "moves",
+          "marks",
+          "props"
+        ],
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/components/schemas/Vec3Dto"
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PictureMoveDto"
+            }
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PictureMarkDto"
+            }
+          },
+          "props": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartDto"
+            }
+          },
+          "focus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PictureBoxDto"
+              }
+            ]
+          },
+          "from": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vec3Dto"
+              }
+            ]
+          }
+        }
       },
       "StockBoardsDto": {
         "required": [

@@ -21,7 +21,7 @@ public class ToteWallTests(UatFixture uat)
 
         var listed = plans.EnumerateArray().Where(p => UatFixture.Text(p, "id", "A plan in GET /api/v1/plans") == id).ToList();
         Assert.True(listed.Count == 1, $"GET /api/v1/plans lists \"{id}\" {listed.Count} times, expected once.");
-        Assert.Equal(version, listed[0].GetProperty("version").GetInt32());
+        Assert.True(listed[0].GetProperty("version").GetInt32() >= version, "The golden file's version or a later one.");
         Assert.Equal("live", UatFixture.Text(listed[0], "status", $"The {id} plan"));
     }
 

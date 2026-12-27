@@ -461,6 +461,8 @@ public static class PlanPdf
                             .FontSize(11).SemiBold();
                         if (step.Caption is not null)
                             words.Item().Text(step.Caption);
+                        if (step.Lines.Count > 0)
+                            words.Item().Text(string.Join("; ", step.Lines));
                         if (step.Check is not null)
                             words.Item().Text($"Check: {step.Check}");
                         if (step.Caution is not null)

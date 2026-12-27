@@ -36,7 +36,7 @@ public static class ToteWallCodes
 /// rails (EP-Tote-Wall). ST-01 gave it its identity, inputs and safety checks; ST-02 builds its
 /// parts, hardware, steps and summary (see <see cref="ToteWallGenerator"/>).
 /// </summary>
-public sealed class ToteWallV1 : IPlanGenerator
+public class ToteWallV1 : IPlanGenerator
 {
     public const string Id = "tote-wall";
 
@@ -52,7 +52,7 @@ public sealed class ToteWallV1 : IPlanGenerator
     /// <summary>Taller than this many times its depth, an unanchored rack can tip (TW-D14 rule 5).</summary>
     public const decimal MaxTipRatio = 3m;
 
-    public PlanIdentity Identity { get; } = new()
+    public virtual PlanIdentity Identity { get; } = new()
     {
         DefaultView = new(0.6m, 0.35m, 1m),
         Id = Id, Version = 1, Name = "Tote storage wall", Status = PlanStatus.Live,
@@ -185,7 +185,7 @@ public sealed class ToteWallV1 : IPlanGenerator
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
-        return ToteWallGenerator.Build(inputs, reference, PartLetters);
+        return ToteWallGenerator.Build(inputs, reference, PartLetters, Identity.Version);
     }
 
     private static CommonSize Size(string name, int bays, int rows) => new()

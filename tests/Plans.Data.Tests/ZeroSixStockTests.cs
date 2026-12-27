@@ -104,7 +104,7 @@ public class ZeroSixStockTests(PostgresFixture postgres)
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
             .AddPlans().BuildServiceProvider();
         var engine = new PlanEngine(services.GetRequiredService<IPlanCatalog>(), TestRows.Seeded());
-        var plan = services.GetServices<IPlanGenerator>().Single(p => p.Identity.Id == "tote-wall");
+        var plan = services.GetServices<IPlanGenerator>().Last(p => p.Identity.Id == "tote-wall");
 
         var shopping = engine.Configure(plan.Identity.Id, plan.Identity.Version, new RawInputs { Values = new Dictionary<string, string>() }).Shopping!;
 

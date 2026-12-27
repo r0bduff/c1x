@@ -18,7 +18,8 @@ namespace Plans.Api.Tests;
 /// <remarks>
 /// To re-record both, run this class with <c>C1X_RECORD_FIXTURES=1</c> set
 /// (<c>dotnet test tests/Plans.Api.Tests -e C1X_RECORD_FIXTURES=1 --filter ToteWallFixtureTests</c>),
-/// then commit the changed files under <c>web/src/testing/fixtures/</c>.
+/// then commit the changed files under <c>web/src/testing/fixtures/</c>. The <c>tote-wall-</c> files are version 1,
+/// drawn by the pages the other plans still use; the <c>drawn-</c> files are the newest version (PE-D40).
 /// </remarks>
 public class ToteWallFixtureTests
 {
@@ -54,6 +55,18 @@ public class ToteWallFixtureTests
         await AssertFixture("tote-wall-on-the-wall.json", GoldenInputs("TW-GC-13"), expectedBays: 4, expectedRows: 5);
     }
 
+    /// <summary>PE-D40: the plan whose steps describe their pictures, standing on its own and screwed to the wall.</summary>
+    [Fact]
+    public async Task TheDrawnFixturesAreWhatTheEndpointReturns()
+    {
+        using var app = Factory();
+        var client = app.CreateClient();
+        await CheckOrRecord("drawn-plan.json", await client.GetJson("/api/v1/plans/tote-wall"));
+        await CheckOrRecord("drawn-default.json", await client.PostJson("/api/v1/plans/tote-wall/configure", "{}"));
+        await CheckOrRecord("drawn-on-the-wall.json",
+            await client.PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{GoldenInputs("TW-GC-13")}} }"""));
+    }
+
     // EP-Drawings/ST-01: the smallest rack, which DR-GC-02 draws.
     [Fact]
     public async Task DrawingsST01_TheOneByOneFixtureIsWhatTheEndpointReturnsForTWGC02()
@@ -70,7 +83,7 @@ public class ToteWallFixtureTests
     public async Task PlanPageST03_TheRecordedAnswerIsWhatTheEndpointReturns(string id, string fileName, string outcome)
     {
         using var app = Factory();
-        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{GoldenInputs(id)}} }""");
+        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "version": 1, "inputs": {{GoldenInputs(id)}} }""");
         Assert.Equal(outcome, response.Str("outcome"));
         await CheckOrRecord(fileName, response);
     }
@@ -79,7 +92,7 @@ public class ToteWallFixtureTests
     public async Task ST08_ThePlanFixtureIsWhatTheEndpointReturnsForTheToteWall()
     {
         using var app = Factory();
-        var plan = await app.CreateClient().GetJson("/api/v1/plans/tote-wall");
+        var plan = await app.CreateClient().GetJson("/api/v1/plans/tote-wall?version=1");
         Assert.Equal(4, plan.GetProperty("showcase").GetArrayLength());
         await CheckOrRecord("tote-wall-plan.json", plan);
     }
@@ -96,9 +109,9 @@ public class ToteWallFixtureTests
     {
         using var app = Factory();
         var client = app.CreateClient();
-        var plan = await client.GetJson("/api/v1/plans/tote-wall");
+        var plan = await client.GetJson("/api/v1/plans/tote-wall?version=1");
         var inputs = plan.GetProperty("showcase").EnumerateArray().Single(p => p.Str("name") == preset).GetProperty("inputs");
-        var response = await client.PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{inputs.GetRawText()}} }""");
+        var response = await client.PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "version": 1, "inputs": {{inputs.GetRawText()}} }""");
         await CheckOrRecord(fileName, response);
     }
 
@@ -139,7 +152,7 @@ public class ToteWallFixtureTests
     private static async Task AssertFixture(string fileName, string inputsJson, int expectedBays, int expectedRows)
     {
         using var app = Factory();
-        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "inputs": {{inputsJson}} }""");
+        var response = await app.CreateClient().PostJson("/api/v1/plans/tote-wall/configure", $$"""{ "version": 1, "inputs": {{inputsJson}} }""");
 
         // A sanity check that the recorded build is the one the file's name says.
         Assert.Equal("ok", response.Str("outcome"));
