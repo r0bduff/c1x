@@ -116,6 +116,7 @@ test('on a short screen the size card says there is more, and brings it into vie
 
 test('boxes measured together line up, under labels without the repeated word', async ({ page }) => {
   await page.route('**/api/v1/plans', (r) => r.fulfill({ json: [...plans, { ...paidPlan, picturesFrom: paidPlan.version }] }));
+  await page.route('**/api/v1/tools/*', (r) => r.fulfill({ path: join(__dirname, '../../src/Plans.Data/Reference/Tools', `${r.request().url().split('/').pop()}.json`) }));
   await page.goto(`/${paidPlan.id}`);
   const boxes = page.locator('.trio input');
   await expect(boxes).toHaveCount(3);
