@@ -1,0 +1,17 @@
+# Cut Once (C1X)
+
+> Woodworking plans you can resize in 3D. Set your own numbers and the model, cut list, shopping list and build steps follow.
+
+Cut Once is made by Robert, who started it to plan a tote shelving wall in their own basement. AI was used to help design and build the website.
+
+## Free plan
+
+- [Tote storage wall](https://www.cutonce.build/tote-wall): A 2x4 rack for 27-gallon storage totes that pull out on rails, free-standing or screwed to the wall. Beginner, one weekend.
+- [Tote storage wall build page](https://www.cutonce.build/tote-wall/build): How to build it, step by step.
+
+## Pages
+
+- [Plans](https://www.cutonce.build/plans): The plans on offer.
+- [About](https://www.cutonce.build/about): Who makes Cut Once and why.
+- [Support](https://www.cutonce.build/support): Questions and plan ideas, or email support@cutonce.build.
+- [Legal and privacy](https://www.cutonce.build/legal)

@@ -1,0 +1,10 @@
+User-agent: *
+# The pages are drawn from these, so a crawler that renders them needs them.
+Allow: /api/v1/plans
+Allow: /api/v1/health
+Allow: /api/v1/tools
+Disallow: /api/
+# Private or one-time pages.
+Disallow: /unlock
+Disallow: /resend
+Disallow: /*/build/save
