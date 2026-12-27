@@ -63,7 +63,7 @@ The redesign and the other changes made straight on this branch were built befor
 - [EP-Tote-Wall](../EP-Tote-Wall/epic.md) CR-12 (tote wall version 2, #563) and [EP-File-Cabinet-Workbench](../EP-File-Cabinet-Workbench/epic.md) CR-05 (workbench version 2, #566).
 - [EP-Model-Viewer](../EP-Model-Viewer/epic.md) CR-22 (models sit still, #559), [EP-Plan-Engine](../EP-Plan-Engine/epic.md) CR-46 (the code review's cleanup, #558), [EP-Site-Shell](../EP-Site-Shell/epic.md) CR-20 (robots.txt and llms.txt, #568).
 - Already covered: DF-009's fix (#567) is in its defect file. The build loop's fix (#549) is tooling with no card, like the loop's earlier fixes.
-- Still to write: the server half of Show us your build's code (only the email on file, the whole order), which blocks going live (scope change of 2026-12-26).
+- Not part of this write-up: the server half of Show us your build's code (only the email on file, the whole order), which isn't built yet and still blocks going live (scope change of 2026-12-26).
 
 ## Rolling back
 Going back to 0.6.0 needs one step more than changing the image. [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) lets the database hold only one build per person and plan, and 0.6.0 adds one for every size, so without this step a returning builder gets an error when they start a new size. Stop the app, run this on the database, then start 0.6.0:
