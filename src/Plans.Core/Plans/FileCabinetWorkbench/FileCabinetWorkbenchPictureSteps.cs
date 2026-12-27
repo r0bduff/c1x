@@ -51,7 +51,6 @@ internal static class FileCabinetWorkbenchPictureSteps
         static bool In(Part p, int unit) => p.Id.StartsWith($"u{unit}-", StringComparison.Ordinal);
         static bool Base(Part p) => Is(p, "rail-") || Is(p, "cross-") || Is(p, "foot-");
         static bool Box(Part p) => Is(p, "side-") || Is(p, "bottom") || Is(p, "strip-") || p.Id.EndsWith("-top", StringComparison.Ordinal);
-        static bool Counter(Part p) => p.Id[0] == 'u' && Is(p, "laminate");
         List<string> Ids(Func<Part, bool> which) => [.. parts.Where(which).Select(p => p.Id)];
         Part Get(string id) => parts.First(p => p.Id == id);
         string Letter(string id) => letters[Get(id).PartNumber];

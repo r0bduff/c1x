@@ -76,7 +76,7 @@ public static class PlanPdf
             {
                 column.Item().Element(c => Cover(c, build, plan, schema, extent, orderNumber, date, result, siteUrl));
                 column.Item().PageBreak();
-                column.Item().Element(c => Shopping(c, shopping, result));
+                column.Item().Element(c => Shopping(c, shopping, build, result));
                 column.Item().PageBreak();
                 column.Item().Element(c => CutList(c, build, result));
                 column.Item().PageBreak();
@@ -98,8 +98,11 @@ public static class PlanPdf
         column.Item().PaddingTop(16).Text(plan.Name).FontSize(30).SemiBold();
         column.Item().Text($"Version {plan.Version}");
         column.Item().PaddingTop(8).Text("Overall size").SemiBold();
-        column.Item().Text(
-            $"{InchFormatter.Format(extent.Size.X)} W × {InchFormatter.Format(extent.Size.Y)} H × {InchFormatter.Format(extent.Size.Z)} D")
+        // Where something it holds stands taller, like a saw over a counter, the plan's own sizes say it.
+        column.Item().Text(result.Top is null
+            ? $"{InchFormatter.Format(extent.Size.X)} W × {InchFormatter.Format(extent.Size.Y)} H × {InchFormatter.Format(extent.Size.Z)} D"
+            : string.Join(" × ", result.Summary.OfType<SingleSummaryValue>().Where(s => s.Unit == SummaryUnit.Inches).Take(3)
+                .Select(s => $"{InchFormatter.Format(s.Value)} {s.Label.ToLowerInvariant()}")))
             .FontSize(20);
 
         var changes = Changes(build, schema);
@@ -168,10 +171,18 @@ public static class PlanPdf
         _ => value,
     };
 
-    private static void Shopping(IContainer container, ShoppingList shopping, PlanResult result) => container.Column(column =>
+    private static void Shopping(IContainer container, ShoppingList shopping, ConfigureResult build, PlanResult result) => container.Column(column =>
     {
         Heading(column, "Shopping list");
-        foreach (var group in shopping.Groups)
+        // The plans with the redesigned pages list lumber and hardware apart, as those pages do (SS-D28).
+        var lumber = build.Layout!.BuyList.Select(ShoppingListBuilder.LumberId).ToHashSet(StringComparer.Ordinal);
+        var groups = result.Steps.All(s => s.Picture is null) ? shopping.Groups : shopping.Groups.SelectMany(group =>
+            group.Key != ShoppingList.MaterialsKey ? [group] : new[]
+            {
+                group with { Title = "Lumber", Lines = [.. group.Lines.Where(l => lumber.Contains(l.Id))] },
+                group with { Title = "Hardware", Lines = [.. group.Lines.Where(l => !lumber.Contains(l.Id))] },
+            }).Where(group => group.Lines.Count > 0);
+        foreach (var group in groups)
         {
             column.Item().PaddingTop(8).Text(group.Note is null ? group.Title : $"{group.Title} · {group.Note}").SemiBold();
             column.Item().Table(table =>
