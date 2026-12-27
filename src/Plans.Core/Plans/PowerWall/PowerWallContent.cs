@@ -58,4 +58,36 @@ internal static class PowerWallContent
         new(["H"], "The bottom spacer holds the rack plumb on the wall."),
         new(["J"], "The lip stops chargers and packs sliding off their shelf."),
     ]);
+
+    public static IReadOnlyList<PlanTool> ToolsV2 { get; } = Array.AsReadOnly<PlanTool>(
+    [
+        .. Tools.Select(tool => tool.Name == "Clamps" ? tool with { Use = "Hold the saw guide, the scrap under the slots and the box while the glue sets." } : tool),
+    ]);
+
+    public static IReadOnlyList<PlanQuestion> QuestionsV2 { get; } = Array.AsReadOnly<PlanQuestion>(
+    [
+        new("Which tools fit?", "Handles up to 1 1/4 in wide and battery feet at least 2 1/2 in wide. Measure yours, and give each tool more space if the heads are bulky. From 4 tools up, the right-hand slot is cut 2 1/2 in wide, so a jigsaw can hang there by its battery."),
+        new("Can I hang it on drywall alone?", "No. The wall cleat screws into wood studs, two or more on most racks. Drywall anchors alone will not hold a loaded rack."),
+        new("My studs don't match the plan. What now?", "Change the stud spacing or the first stud under More options before you cut, so every screw lands in a stud."),
+        .. Questions.Where(q => q.Question is "Will it work on a concrete or block wall?" or "How do the chargers get power?"),
+        new("Can it be wider than 4 ft?", "Yes, as long as it fits an 8 ft sheet. Past 4 ft the sheet is cut along its length instead of across."),
+    ]);
+
+    public static IReadOnlyList<GlanceFact> GlanceV2(int hanging) =>
+    [
+        Glance[0], new("people", "2 to hang it", $"A second pair of hands for step {hanging}."),
+    ];
+
+    public static IReadOnlyList<AssemblyNote> AssemblyV2 { get; } = Array.AsReadOnly<AssemblyNote>(
+    [
+        new(["A"], "Holds the tools, one to a slot."),
+        new(["B"], "Holds the bit cases."),
+        new(["C"], "Squares the rack and takes the screws for the cleat and the spacer."),
+        new(["D"], "Has the cord hole for the chargers."),
+        new(["E"], "Mirrors the left, without the hole."),
+        new(["F"], "Tilts toward you, so packs are easy to grab."),
+        new(["G"], "One goes on the rack and one on the studs, and their slopes lock together."),
+        new(["H"], "Keeps the rack straight on the wall."),
+        new(["J"], "Stops chargers and packs sliding off their shelf."),
+    ]);
 }

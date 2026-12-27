@@ -22,6 +22,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round
 .more > summary span { text-decoration: underline; text-underline-offset: 5px; }
 .more[open] > summary svg { transform: rotate(180deg); }
 .sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0 10px; }
+.sizes.three { grid-template-columns: repeat(3, 1fr); }
 .sizes button { padding: 9px 12px; border: 0; border-radius: 10px; background: var(--paper-tint); color: inherit; font: inherit; font-size: 14px; line-height: 1.25; text-align: left; cursor: pointer; }
 .sizes b { display: block; font-size: 16px; }
 .sizes button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }

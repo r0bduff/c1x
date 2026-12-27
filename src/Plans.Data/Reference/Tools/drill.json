@@ -1,0 +1,17 @@
+{
+ "id": "drill",
+ "version": 1,
+ "name": "Drill",
+ "notes": "A drill driver, drawn from its model file. \"hang\" is the point that lands on the front edge of the board it hangs from, on its top.",
+ "footprint": {
+  "width": 2.88,
+  "height": 8.913,
+  "depth": 7.615
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "hang": [1.44, 6.45, 0.428]
+ },
+ "model": "/models/drill-1.glb",
+ "pieces": []
+}

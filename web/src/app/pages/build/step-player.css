@@ -27,6 +27,9 @@
 .card .studs input { width: 24px; height: 24px; accent-color: var(--ink); }
 .nums { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-weight: 600; font-size: clamp(18px, 1.45vw, 23px); }
 
+.key { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-weight: 600; font-size: 16.5px; color: var(--orange-ink); }
+.key svg { flex: none; }
+
 .uses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
 .uses li > * { display: flex; gap: 8px; align-items: center; min-height: 34px; padding: 5px 14px; border: 0; border-radius: 999px; background: var(--paper-tint); color: inherit; font: inherit; font-size: 15.5px; }
 .uses button { padding-left: 6px; cursor: pointer; }
@@ -40,7 +43,9 @@
 .lab { position: absolute; z-index: 2; padding: 0 5px; border-radius: 6px; background: var(--paper); font-weight: 600; font-size: clamp(14px, 1.3vw, 20px); white-space: nowrap; animation: show 0.16s; }
 .lab.above { transform: translate(-50%, -120%); }
 .lab.left { transform: translate(calc(-100% - 10px), -50%); }
-.lab.right { transform: translate(6px, -50%); }
+.lab.right { transform: translate(8px, -50%); }
+.lab.below { transform: translate(-50%, 20%); }
+.lab.on { transform: translate(-50%, -50%); }
 @keyframes show { from { opacity: 0; } }
 
 .nav { position: absolute; z-index: 4; left: var(--pad); bottom: 30px; display: flex; gap: 10px; align-items: center; }
@@ -73,7 +78,7 @@ dialog .report { padding: 0 24px 24px; }
   .card .where { font-size: 15px; }
   .card .cap, .nums { font-size: 17px; }
   .card .note { margin-top: 11px; font-size: 15.5px; }
-  .uses { margin-top: 12px; }
+  .uses, .key { margin-top: 12px; }
   .nav { left: 0; right: 0; bottom: 0; padding: 12px var(--pad) 16px; background: var(--surface-raised); }
   .nav .btn { flex: 1; min-width: 0; }
   .nav .link { margin-left: 4px; }

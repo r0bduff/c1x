@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { ConfigureResponse, Extent, ToolFile } from '../api/models';
 import { createModel, type Piece } from './ink-model';
-import { type Shot, type View, blend, createStage } from './ink-stage';
+import { HUNG, type Shot, type View, blend, createStage } from './ink-stage';
 import { clamp } from './ink-style';
 
 type Side = 'above' | 'below' | 'left' | 'right';
@@ -99,7 +99,7 @@ export function createModelScene(host: HTMLElement, options: ModelSceneOptions) 
   function measure(px: number): Place[] {
     const { min, size, widthText, top } = box;
     const heightText = top?.text ?? box.heightText;
-    const [l, r, b, t, f] = [min.x, min.x + size.x, min.y, top?.y ?? min.y + size.y, min.z + size.z];
+    const [l, r, b, t, f] = [min.x, min.x + size.x, top?.foot ?? min.y, top?.y ?? min.y + size.y, min.z + size.z];
     const at: THREE.Vector3[] = [];
     const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     const words: Place[] = [];
@@ -120,9 +120,15 @@ export function createModelScene(host: HTMLElement, options: ModelSceneOptions) 
     } else if (kind === 'size' && !apart && Math.cos(az) > 0.25 && el < 0.9) {
       const [z, side] = [f + 8, Math.sin(az) >= 0 ? -1 : 1]; // the height stands on the side you can see past
       const x = side < 0 ? l - 7 : r + 7;
-      at.push(v(l, 0, z), v(r, 0, z), v(l, 0, z - 3), v(l, 0, z + 3), v(r, 0, z - 3), v(r, 0, z + 3));
+      // The width: on the floor, or over a build that hangs.
+      if (b > HUNG) {
+        at.push(v(l, t + 4, f), v(r, t + 4, f), v(l, t + 2.5, f), v(l, t + 5.5, f), v(r, t + 2.5, f), v(r, t + 5.5, f));
+        word('w', widthText, v((l + r) / 2, t + 5, f), 'above');
+      } else {
+        at.push(v(l, 0, z), v(r, 0, z), v(l, 0, z - 3), v(l, 0, z + 3), v(r, 0, z - 3), v(r, 0, z + 3));
+        word('w', widthText, v((l + r) / 2, 0, f + 11), 'below');
+      }
       at.push(v(x, b, f), v(x, t, f), v(x - 2.5, b, f), v(x + 2.5, b, f), v(x - 2.5, t, f), v(x + 2.5, t, f));
-      word('w', widthText, v((l + r) / 2, 0, f + 11), 'below');
       word('h', heightText, v(x + side * 2, (b + t) / 2, f), side < 0 ? 'left' : 'right');
     }
     lines.visible = at.length > 0;

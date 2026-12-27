@@ -1423,6 +1423,12 @@
               "string"
             ]
           },
+          "tip": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "people": {
             "type": "integer",
             "format": "int32"
@@ -2349,6 +2355,13 @@
           },
           "text": {
             "type": "string"
+          },
+          "foot": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -3235,6 +3248,9 @@
             "type": "string"
           },
           "measure": {
+            "type": "boolean"
+          },
+          "dashed": {
             "type": "boolean"
           }
         }
@@ -4277,6 +4293,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -4735,6 +4757,16 @@
               "null",
               "string"
             ]
+          },
+          "turn": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "number",
+              "format": "double"
+            }
           },
           "pieces": {
             "type": "array",

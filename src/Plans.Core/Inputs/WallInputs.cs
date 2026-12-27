@@ -37,13 +37,16 @@ public static class WallInputs
         },
     ];
 
-    /// <summary>Returns usable stud centres from left to right, measured from the build's left end.</summary>
-    public static IEnumerable<decimal> StudCentres(decimal width, NormalizedInputs inputs)
+    /// <summary>
+    /// Returns usable stud centres from left to right, measured from the build's left end. What is screwed to the wall is
+    /// <paramref name="width"/> wide and starts at <paramref name="left"/>.
+    /// </summary>
+    public static IEnumerable<decimal> StudCentres(decimal width, NormalizedInputs inputs, decimal left = 0)
     {
         var spacing = inputs.GetChoice(StudSpacingKey) == "16" ? 16m : 24m;
         var firstStud = inputs.GetNumber(FirstStudKey)!.Value;
-        var firstCentre = firstStud + decimal.Ceiling((EdgeClearance - firstStud) / spacing) * spacing;
-        var lastCentre = width - EdgeClearance;
+        var firstCentre = firstStud + decimal.Ceiling((left + EdgeClearance - firstStud) / spacing) * spacing;
+        var lastCentre = left + width - EdgeClearance;
 
         for (var centre = firstCentre; centre <= lastCentre; centre += spacing)
             yield return centre;

@@ -1270,6 +1270,7 @@ export interface components {
             caption?: null | string;
             check?: null | string;
             caution?: null | string;
+            tip?: null | string;
             /** Format: int32 */
             people?: number;
             worksOn?: string[];
@@ -1497,6 +1498,8 @@ export interface components {
             /** Format: double */
             y: number;
             text: string;
+            /** Format: double */
+            foot?: null | number;
         };
         FaceAxesDto: {
             u: components["schemas"]["Axis"];
@@ -1711,6 +1714,7 @@ export interface components {
             to: components["schemas"]["Vec3Dto"];
             text: string;
             measure: boolean;
+            dashed?: boolean;
         };
         PictureMoveDto: {
             partIds: string[];
@@ -1968,6 +1972,7 @@ export interface components {
             focus?: null | components["schemas"]["PictureBoxDto"];
             from?: null | components["schemas"]["Vec3Dto"];
             hides?: null | string[];
+            key?: null | string;
         };
         StockBoardsDto: {
             stock: string;
@@ -2082,6 +2087,7 @@ export interface components {
                 [key: string]: number[];
             };
             model?: null | string;
+            turn?: null | number[];
             pieces: components["schemas"]["ToolPiece"][];
         };
         ToolFootprint: {

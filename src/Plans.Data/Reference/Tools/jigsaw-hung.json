@@ -1,0 +1,19 @@
+{
+ "id": "jigsaw-hung",
+ "version": 1,
+ "name": "Jigsaw",
+ "notes": "A jigsaw hanging by its battery, blade to the back. \"hang\" is the point that lands on the front edge of the board it hangs from, on its top. \"blade\" is the middle of its blade.",
+ "footprint": {
+  "width": 2.991,
+  "height": 10.125,
+  "depth": 9.665
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "hang": [1.495, 8.97, 8.323],
+  "blade": [1.495, 2.692, 0.286]
+ },
+ "model": "/models/jigsaw-1.glb",
+ "turn": [110.626, 0, 0],
+ "pieces": []
+}

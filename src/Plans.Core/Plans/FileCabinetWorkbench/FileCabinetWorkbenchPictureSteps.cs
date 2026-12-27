@@ -3,6 +3,7 @@ using Plans.Core.Layout;
 using Plans.Core.Reference;
 using Plans.Core.Results;
 using Plans.Core.Units;
+using static Plans.Core.Engine.Pictures;
 using G = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchGeometryV2;
 using Plan = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchV2;
 
@@ -205,6 +206,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     {
                         View = Look(0.5, 0.62), From = Above, Hides = gone, Free = first, Focus = Around(high: 5, front: g.BaseDepth),
                         Moves = [new(Ids(p => In(p, unit) && Base(p) && !Is(p, "foot-")), new(0, g.RailHeight - g.BaseTop, 0))],
+                        Key = n > 1 ? "Draw these lines in pencil" : null,
                         Marks = [.. inner.Select(k => (At: x0 + FrameMark(k), Text: frameMarks[k - 1]))
                             .Select(m => Pencil(new(m.At, g.RailHeight + 0.05m, 0), new(m.At, g.RailHeight + 0.05m, g.BaseDepth + 1.25m), m.Text))],
                     },
@@ -378,7 +380,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     Key = "shelf-lines", WorksOn = p => p.Id is "u1-side-right" or "u2-side-left",
                     Picture = new()
                     {
-                        View = Look(0.42, 0.2), Focus = Gap(),
+                        View = Look(0.42, 0.2), Focus = Gap(), Key = "Draw these lines in pencil",
                         Marks =
                         [
                             Pencil(new(left + 0.05m, g.ShelfBottom, 0), new(left + 0.05m, g.ShelfBottom, d)),
@@ -428,6 +430,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     {
                         View = Look(0.42, 0.42), From = Above, Focus = Gap(low: g.ShelfBottom - 6, high: g.ShelfSurface + 44),
                         Moves = [new(["saw-tool"], new(0, 20, 0))],
+                        Key = "Drill on these crosses",
                         Marks = [.. from x in new[] { middle - 8.5m, middle + 8.5m } from z in new[] { 8.5m, 19.5m } from mark in SawHole(x, z) select mark],
                     },
                 },
@@ -449,7 +452,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                 var y = g.ShelfSurface + 0.05m;
                 yield return Pencil(new(x - 1, y, z), new(x + 1, y, z));
                 yield return Pencil(new(x, y, z - 1), new(x, y, z + 1));
-                yield return Pencil(new(x, y, z), new(x, y + 9, z));
+                yield return Pencil(new(x, y, z), new(x, y + 9, z)) with { Dashed = true };
             }
 
             List<Part> Sawhorses()
@@ -492,7 +495,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                 Focus = Room(x - 21, x + 13, -1, saw.Size.Y + 2, saw.Min.Z, saw.Min.Z + saw.Size.Z),
                 Marks =
                 [
-                    Pencil(new(x + 11, g.SawDrop, z + 10), new(side, g.SawDrop, z + 10)),
+                    Pencil(new(x + 11, g.SawDrop, z + 10), new(side, g.SawDrop, z + 10)) with { Dashed = true },
                     new(new(side, 0, z + 10), new(side, g.SawDrop, z + 10), Cut(g.SawDrop)),
                 ],
             };
@@ -512,7 +515,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                 var look = sheet.Stock == g.Mdf ? Appearance.Mdf : Appearance.Sheet;
                 props.Add(Prop($"sheet-{i + 1}", sheet.Name, new(x, y - sheet.Stock.ActualWidth, -0.25m),
                     new(sheet.Stock.LengthsAvailable.Max(), sheet.Stock.ActualWidth, 0.25m), look));
-                names.Add(Pencil(new(x, y + 3, thick), new(x, y + 3, thick), sheet.Name));
+                names.Add(Words(x + sheet.Stock.LengthsAvailable.Max() / 2, y + 3, sheet.Name));
                 props.AddRange(sheet.Parts.Select((p, k) =>
                     Prop($"sheet-{i + 1}-{k + 1}", "Part on its sheet", new(x + p.At!.Along, y - p.At.Across - p.Width, 0), new(p.Length, p.Width, thick), look)
                         with { Letter = letters[p.PartNumber] }));
@@ -601,7 +604,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                 [
                     .. trims.Select((p, i) => new PictureMark(new(p.Min.X + Shift(i), low, 1), new(p.Min.X + Shift(i) + p.Length, low, 1), Cut(p.Length))),
                     new(new(right, -ends.Length, 1), new(right, 0, 1), Cut(ends.Length)),
-                    Words(x0 + 1, 2.5m, "Back edge, no trim"), Words(x0 + 1, -d + 3, "45 degrees"),
+                    Words((x0 + right) / 2, 2.5m, "Back edge, no trim"), Words(x0 + 8, -d + 3, "45 degrees"),
                 ],
                 Focus = Room(-out_ - 2, right + 5, low - 3, 5, -2, 2),
             };
@@ -630,8 +633,7 @@ internal static class FileCabinetWorkbenchPictureSteps
             var ls = g.StripLength;
             var marks = new List<PictureMark>();
             void Hole(decimal x, decimal from, decimal to) =>
-                marks.AddRange([Pencil(new(x - 0.3m, from, 1), new(x - 0.3m, to, 1)), Pencil(new(x + 0.3m, from, 1), new(x + 0.3m, to, 1)),
-                    Pencil(new(x - 0.3m, from, 1), new(x + 0.3m, from, 1)), Pencil(new(x - 0.3m, to, 1), new(x + 0.3m, to, 1))]);
+                marks.Add(Pencil(new(x, from, 1), new(x, to, 1)));
             void Ends(decimal x)
             {
                 Hole(x, 0.6m, 2.1m);
@@ -648,10 +650,10 @@ internal static class FileCabinetWorkbenchPictureSteps
                 right = d + 10;
             }
 
-            marks.Add(Words(1, ls + 2.5m, "Inside face"));
+            marks.Add(Words(d / 2, ls + 2.5m, "Inside face"));
             return new()
             {
-                View = Straight, Marks = marks, Focus = Room(-1, right + 1, -1, ls + 5, -1, 1),
+                View = Straight, Marks = marks, Key = "Pocket holes go here", Focus = Room(-1, right + 1, -1, ls + 5, -1, 1),
                 Moves = [Turned("u1-side-left", 0), .. n > 1 ? [Turned("u1-strip-front-1", d + 6)] : Array.Empty<PictureMove>()],
             };
 
@@ -669,11 +671,11 @@ internal static class FileCabinetWorkbenchPictureSteps
             var x0 = g.UnitX(0);
             return new()
             {
-                View = Straight, Moves = [new(["u1-bottom"], new(-x0, 0, -g.BaseTop - g.P), new(Axis.X, default, 90))],
+                View = Straight, Moves = [new(["u1-bottom"], new(-x0, 0, -g.BaseTop - g.P), new(Axis.X, default, 90))], Key = "Draw these lines in pencil",
                 Marks =
                 [
                     .. inner.Select(k => Pencil(new(g.StripOffset(k), -d, 0.25m), new(g.StripOffset(k), 1.5m, 0.25m), stripMarks[k - 1])),
-                    Words(0.5m, -d / 2, "left"),
+                    Words(3, -d / 2, "Left end"),
                 ],
                 Focus = Room(0, w, -d, 6, -1, 1),
             };
@@ -696,29 +698,4 @@ internal static class FileCabinetWorkbenchPictureSteps
     /// <summary>A rip's width as it is measured: half a sheet counts as whole, though the saw takes a hair of it.</summary>
     private static decimal Whole(decimal rip, StockSpec stock) =>
         rip * 2 + BoardLayouter.Kerf == stock.ActualWidth ? stock.ActualWidth / 2 : rip;
-
-    private static PictureMark Pencil(Vec3 from, Vec3 to, string text = "") => new(from, to, text, Measure: false);
-
-    /// <summary>Words on a flat drawing, starting at a point.</summary>
-    private static PictureMark Words(decimal x, decimal y, string text) => Pencil(new(x, y, 1), new(x, y, 1), text);
-
-    private static PlanExtent Room(decimal left, decimal right, decimal low, decimal high, decimal back, decimal front) =>
-        new(new(left, low, back), new(right - left, high - low, front - back));
-
-    /// <summary>A camera direction from how far round it is to the right and how far up, in radians.</summary>
-    private static Vec3 Look(double round, double up) => new(
-        Math.Round((decimal)(Math.Sin(round) * Math.Cos(up)), 3), Math.Round((decimal)Math.Sin(up), 3), Math.Round((decimal)(Math.Cos(round) * Math.Cos(up)), 3));
-
-    /// <summary>A piece drawn for one step only; its longest side is its length.</summary>
-    private static Part Prop(string id, string name, Vec3 min, Vec3 size, Appearance look)
-    {
-        var by = Enum.GetValues<Axis>().OrderByDescending(size.Along).ToArray();
-        PartDimension On(Axis axis) => axis == by[0] ? PartDimension.Length : axis == by[1] ? PartDimension.Width : PartDimension.Thickness;
-        return new()
-        {
-            Id = id, PartNumber = "X-92", Name = name, Role = PartRole.Reference, Stock = "drawn-only",
-            Length = size.Along(by[0]), Width = size.Along(by[1]), Thickness = size.Along(by[2]), Min = min,
-            Orientation = new(On(Axis.X), On(Axis.Y), On(Axis.Z)), Appearance = look, Assemble = AssembleStyle.Drop, Step = null,
-        };
-    }
 }

@@ -1,0 +1,14 @@
+{
+ "id": "battery-large",
+ "version": 1,
+ "name": "Battery",
+ "notes": "A large battery pack, drawn from its model file.",
+ "footprint": {
+  "width": 3.03,
+  "height": 2.913,
+  "depth": 4.95
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "model": "/models/battery-large-1.glb",
+ "pieces": []
+}

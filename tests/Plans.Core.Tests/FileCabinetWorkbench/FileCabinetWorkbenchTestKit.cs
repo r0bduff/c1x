@@ -35,7 +35,7 @@ public static class FileCabinetWorkbenchTestKit
 
     private static readonly ToolSpec[] Tools = [.. new FileCabinetWorkbenchV1().ToolIds.Concat(new FileCabinetWorkbenchV2().ToolIds).Select(ReadTool)];
 
-    private static ToolSpec ReadTool(string id)
+    public static ToolSpec ReadTool(string id)
     {
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ToolCatalog", $"{id}.json")));
         var model = json.RootElement;

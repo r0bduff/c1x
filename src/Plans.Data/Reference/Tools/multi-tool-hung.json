@@ -1,0 +1,18 @@
+{
+ "id": "multi-tool-hung",
+ "version": 1,
+ "name": "Multi-tool",
+ "notes": "A multi-tool hanging nose down by its battery foot. \"hang\" is the point that lands on the front edge of the board it hangs from, on its top.",
+ "footprint": {
+  "width": 2.991,
+  "height": 13.979,
+  "depth": 5.099
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "hang": [1.495, 11.589, 5.458]
+ },
+ "model": "/models/multi-tool-1.glb",
+ "turn": [90, 0, 0],
+ "pieces": []
+}

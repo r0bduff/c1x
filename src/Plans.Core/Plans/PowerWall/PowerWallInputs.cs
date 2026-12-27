@@ -25,6 +25,7 @@ public static class PowerWallInputs
 
     private const string Rack = "Rack";
     private const string Gear = "Gear";
+    private const string Size = "Rack size";
 
     public static InputSchema Schema() => new(
     [
@@ -69,4 +70,27 @@ public static class PowerWallInputs
         },
         .. WallInputs.Define(firstStud: 2),
     ]);
+
+    /// <summary>Version 2: plainer labels, no battery kit to choose, the sizes and the wall under More options, and the first stud on an eighth (PW-D47).</summary>
+    public static InputSchema SchemaV2() => new(
+    [
+        .. Schema().Inputs.Where(input => input.Key != Keys.Kit).Select(input => input.Key switch
+        {
+            Keys.SlotPitch => input with { Group = Size, Label = "Space per tool", Help = "Center to center. Match your widest tool." },
+            Keys.Depth => input with { Group = Size, Label = "Rack depth", Help = "Front edge to the back of the rack box." },
+            Keys.ToolHeight => input with { Group = Size, Label = "Room for tool heads", Help = "Clear height above the slots, under the charger shelf." },
+            Keys.ChargerGap => input with { Group = Size, Label = "Room over the chargers", Help = "Clear height from the charger shelf to the top shelf." },
+            WallInputs.StudSpacingKey => (ChoiceInput)input with
+            {
+                Label = "Wall studs", Help = "Center of one stud to the center of the next.",
+                Options = [new("16", "16 in on center"), new("24", "24 in on center")],
+            },
+            WallInputs.FirstStudKey => (NumberInput)input with
+            {
+                Label = "First stud", Help = "From the rack's left end to the center of any stud to its right.", Step = 0.125m,
+            },
+            WallInputs.FreeWallKey => input with { Label = "Clear wall width", Help = "How much clear wall you have, or leave it blank." },
+            _ => input,
+        }),
+    ], collapsedGroups: ["Wall"]);
 }

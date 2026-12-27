@@ -61,6 +61,7 @@ public sealed class ToolCatalog
         var bounds = new[] { tool.Footprint.Width, tool.Footprint.Height, tool.Footprint.Depth };
         Require(bounds.All(dimension => dimension > 0), "Footprint dimensions must be positive.");
         Require(tool.Model is null ? tool.Pieces.Length > 0 : ModelFile.IsMatch(tool.Model), "A tool needs pieces, or a model at /models/<name>.glb.");
+        Require(tool.Turn is null || tool is { Turn.Length: 3, Model: not null }, "Only a model can be turned, by [x, y, z] degrees.");
         if (tool.Points is not null)
             foreach (var (name, point) in tool.Points)
                 Require(!string.IsNullOrWhiteSpace(name) && point is { Length: 3 },

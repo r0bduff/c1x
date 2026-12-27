@@ -148,7 +148,7 @@ public static class PlanResultChecker
 
                 if (part.Tool is not { } id || reference is null || !reference.Tools.TryGetValue(id, out var spec))
                     Add(part, $"has an unknown tool id '{part.Tool}'");
-                else if (validFacing && !MatchesFootprint(part.Size, spec.SizeFor(facing)))
+                else if (validFacing && !MatchesFootprint((part with { Rotation = null }).Size, spec.SizeFor(facing)))
                     Add(part, "has a blank that differs from the turned tool footprint");
             }
             else if (part.Tool is not null || part.Facing is not null)
@@ -681,7 +681,8 @@ public static class PlanResultChecker
                 continue;
             }
 
-            if (part.Thickness != sheet.ActualThickness)
+            // PW-D47: 23/32" plywood may count as the 3/4" it is sold as.
+            if (part.Thickness != sheet.ActualThickness && part.Thickness != Math.Ceiling(sheet.ActualThickness * 8m) / 8m)
             {
                 problems.Add(new(CheckRule.SheetFit,
                     $"Part '{part.Id}' is {part.Thickness} thick but {sheet.DisplayName} is {sheet.ActualThickness}."));
@@ -790,6 +791,7 @@ public static class PlanResultChecker
             return;
 
         var ids = result.Parts.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var props = new Dictionary<string, Part>(StringComparer.Ordinal);
         foreach (var step in result.Steps)
         {
             void Add(string what) => problems.Add(new(CheckRule.StepText, $"Step {step.Number}: {what}."));
@@ -808,6 +810,10 @@ public static class PlanResultChecker
                 Add($"picture hides '{wrong}', which isn't a part or is moved too");
             if (picture.Props.Any(p => ids.Contains(p.Id)))
                 Add("picture reuses a part's id");
+            // The drawing has one of each id for the whole build.
+            foreach (var prop in picture.Props)
+                if (props.TryAdd(prop.Id, prop) is false && (props[prop.Id].Min, props[prop.Id].Size, props[prop.Id].Stock) != (prop.Min, prop.Size, prop.Stock))
+                    Add($"picture draws another '{prop.Id}' than an earlier step");
             if (moved.Count == 0 && picture.Props.Count == 0 && !result.Parts.Any(p => p.Step <= step.Number))
                 Add("picture is empty");
             if (picture.View == default || picture.Focus is { Size: var size } && (size.X <= 0 || size.Y <= 0 || size.Z <= 0))

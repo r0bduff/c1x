@@ -19,6 +19,12 @@ public sealed record ToolFile
     /// </summary>
     public string? Model { get; init; }
 
+    /// <summary>
+    /// How the model is turned to make this tool, in degrees about X, Y and Z (about Z first, then X, then Y), e.g. one
+    /// hanging nose down. The footprint and points are the turned tool's.
+    /// </summary>
+    public decimal[]? Turn { get; init; }
+
     public required ToolPiece[] Pieces { get; init; }
 }
 

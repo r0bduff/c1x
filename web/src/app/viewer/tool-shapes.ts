@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Part, ToolFile, ToolPiece } from '../api/models';
 import type { Look } from './part-shapes';
-import { toolModel } from './tool-model';
+import { type ToolDrawing, type ToolSkin, toolModel } from './tool-model';
 
 /** The turn about Y that points the tool's front (+Z as stored) the way the part faces. */
 const TURN: Record<string, number> = { '+z': 0, '-z': Math.PI, '+x': Math.PI / 2, '-x': -Math.PI / 2 };
@@ -62,6 +62,24 @@ function finish(look: Look, { color, metalness, roughness, opacity }: Pick<ToolP
   return material;
 }
 
+/** A finished model lying the way its file says, such as a drill hung nose down, on its middle again (PE-D44). */
+function turned(skins: ToolSkin[], [x, y, z]: number[]): ToolSkin[] {
+  const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...[x, y, z].map(THREE.MathUtils.degToRad) as [number, number, number], 'YXZ'));
+  const copies = skins.map(({ geometry, ...rest }) => ({ ...rest, geometry: geometry.clone().applyMatrix4(turn) }));
+  const box = new THREE.Box3();
+  for (const { geometry } of copies) box.union(new THREE.Box3().setFromBufferAttribute(geometry.attributes['position'] as THREE.BufferAttribute));
+  const middle = box.getCenter(new THREE.Vector3()).negate();
+  copies.forEach(({ geometry }, i) => {
+    geometry.translate(...middle.toArray());
+    const { lines, hull } = skins[i].geometry.userData as ToolDrawing;
+    const own = (g: THREE.BufferGeometry) => g.clone().applyMatrix4(turn).translate(...middle.toArray());
+    const outline = hull && own(hull);
+    (outline?.attributes['push'] as THREE.BufferAttribute | undefined)?.applyMatrix3(new THREE.Matrix3().setFromMatrix4(turn));
+    geometry.userData = { lines: own(lines), hull: outline } satisfies ToolDrawing;
+  });
+  return copies;
+}
+
 /** The tool's pieces, built once per tool and version and shared by every placement (look.shapes owns them). */
 function model(file: ToolFile, part: Part, look: Look): THREE.Group {
   const key = `tool|${file.id}|${file.version}`;
@@ -69,7 +87,7 @@ function model(file: ToolFile, part: Part, look: Look): THREE.Group {
   let pieces = look.shapes.get(key);
   if (!pieces) {
     const { width, height, depth } = file.footprint;
-    pieces = finished?.map(({ color, geometry }) => ({ name: color, paint: 'body' as const, geometry })) ?? file.pieces.map((piece) => ({
+    pieces = (finished && file.turn ? turned(finished, file.turn) : finished)?.map(({ color, geometry }) => ({ name: color, paint: 'body' as const, geometry })) ?? file.pieces.map((piece) => ({
       name: piece.id,
       paint: 'body' as const,
       geometry: pieceGeometry(piece).translate(-width / 2, -height / 2, -depth / 2),

@@ -1,0 +1,17 @@
+{
+ "id": "impact-driver",
+ "version": 1,
+ "name": "Impact driver",
+ "notes": "An impact driver, drawn from its model file. \"hang\" is the point that lands on the front edge of the board it hangs from, on its top.",
+ "footprint": {
+  "width": 2.991,
+  "height": 8.797,
+  "depth": 5.289
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "hang": [1.495, 6.85, 0.369]
+ },
+ "model": "/models/impact-driver-1.glb",
+ "pieces": []
+}

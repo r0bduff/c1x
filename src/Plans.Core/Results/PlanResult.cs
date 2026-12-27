@@ -62,6 +62,9 @@ public sealed record AssemblyStep
     /// <summary>An optional safety line; up to 200 characters (CR-21).</summary>
     public string? Caution { get; init; }
 
+    /// <summary>An optional shortcut or reason that helps, one line; up to 200 characters.</summary>
+    public string? Tip { get; init; }
+
     /// <summary>How many people the step needs, 1 or 2 (CR-21).</summary>
     public int People { get; init; } = 1;
 
@@ -177,6 +180,9 @@ public sealed record PlanResult
 
     /// <summary>The height a drawing marks, when something the build only holds stands taller than the build itself.</summary>
     public decimal? Top { get; init; }
+
+    /// <summary>Where that height is measured from, for a build with things hanging below it. Null: the lowest part.</summary>
+    public decimal? Foot { get; init; }
 
     /// <summary>
     /// How many of a part number the build has (CR-B): each distinct <see cref="Part.Group"/> counts
