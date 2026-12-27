@@ -178,7 +178,7 @@ test('ST10_AC4 a confirmed device draws local progress first, then shows the new
   await page.getByLabel('Your email').fill(email);
   await page.getByRole('button', { name: 'Unlock my plans' }).click();
   await page.getByRole('link', { name: /Go to my plans/ }).click();
-  await page.getByRole('link', { name: /Pick up at step 1/ }).click();
+  await page.getByRole('link', { name: /Keep building/ }).click();
   // The held /me reply waits on two checks of its own while software WebGL draws the model.
   await expect(tick(page)).toBeChecked({ timeout: 20_000 });
   await expect(page.locator('#step-2 .tick input')).not.toBeChecked();
