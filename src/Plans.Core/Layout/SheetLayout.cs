@@ -10,7 +10,16 @@ namespace Plans.Core.Layout;
 public sealed record SheetPart(string PartNumber, decimal Width, decimal Length, bool Turned)
 {
     public string? Letter { get; init; }
+
+    /// <summary>
+    /// Where it lies on its strip, from the strip's start and its near edge, when the parts don't simply follow one
+    /// another (<see cref="FewestSheets"/>).
+    /// </summary>
+    public SheetSpot? At { get; init; }
 }
+
+/// <summary>A place on a strip: how far along it and how far across.</summary>
+public sealed record SheetSpot(decimal Along, decimal Across);
 
 /// <summary>A strip and its parts in cutting order.</summary>
 public sealed record SheetStrip(decimal Width, IReadOnlyList<SheetPart> Parts);
@@ -108,7 +117,7 @@ internal static class SheetLayouter
     }
 
     // A blank occupies the position of its first member in the plan's part order.
-    private static IEnumerable<Part> Pieces(IEnumerable<Part> parts)
+    internal static IEnumerable<Part> Pieces(IEnumerable<Part> parts)
     {
         var blanks = new Dictionary<string, Part>(StringComparer.Ordinal);
         foreach (var part in parts)

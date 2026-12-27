@@ -2,12 +2,11 @@ import { Component, afterNextRender, computed, effect, inject, signal, viewChild
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { CutDiagram } from '../../drawing/cut-diagram';
 import { PlanText } from '../../length/plan-text';
 import { NextPlan } from '../../plans/next-plan';
 import { NotFound } from '../not-found/not-found';
 import { CodeTicket } from '../share-build/ticket';
-import { boardRows, buyRows, counted, cutRows, mailto, type BuyRow, type StepCard } from './build-data';
+import { boardRows, buyRows, counted, cutRows, lower, mailto, sheetRows, type BuyRow, type StepCard } from './build-data';
 import { injectBuildSource } from './build-source';
 import { injectSavedProgress } from './saved-progress';
 import { StepPlayer } from './step-player';
@@ -18,7 +17,7 @@ import { StepPlayer } from './step-player';
  */
 @Component({
   selector: 'app-drawn-build',
-  imports: [CodeTicket, CutDiagram, NextPlan, NotFound, PlanText, RouterLink, StepPlayer],
+  imports: [CodeTicket, NextPlan, NotFound, PlanText, RouterLink, StepPlayer],
   templateUrl: './drawn-build.html',
   styleUrl: './drawn-build.css',
 })
@@ -35,12 +34,14 @@ export class DrawnBuild {
   );
   /** The plan's name, what it holds, its size and how long it takes. */
   protected readonly size = computed(() => {
-    const [e, r] = [this.result()?.extent, this.result()];
+    const r = this.result();
     const holds = r?.summary.find((v) => v.kind === 'single' && v.showInHolds);
+    // The plan's own overall sizes: something it holds can stand taller.
+    const overall = (r?.summary ?? []).flatMap((v) => (v.kind === 'single' && v.unit === 'in' ? [`${v.text} ${v.label.toLowerCase()}`] : [])).slice(0, 3);
     const people = Math.max(1, ...(r?.steps ?? []).map((s) => s.people ?? 1));
     return [
       this.source.name() + (holds?.kind === 'single' ? `, ${holds.text} ${holds.label.toLowerCase()}` : ''),
-      e ? `${e.widthText} wide, ${e.heightText} tall, ${e.depthText} deep` : '',
+      overall.join(', '),
       (this.source.detail()?.time ?? '') + (people > 1 ? `, with ${people} people for some steps` : ''),
     ].filter(Boolean).map((s) => `${s}.`).join(' ');
   });
@@ -67,7 +68,7 @@ export class DrawnBuild {
 
   protected readonly cut = computed(() => cutRows(this.result()));
   protected readonly boards = computed(() => boardRows(this.result()));
-  protected readonly sheets = computed(() => (this.result()?.sheetLayout?.length ? { ...this.result()!, boardLayout: undefined } : null));
+  protected readonly sheets = computed(() => sheetRows(this.result()));
   protected readonly ripped = computed(() => this.boards().some((b) => b.rows.some((r) => r.pieces.some((p) => p.ripped))));
   protected readonly lit = signal<string | null>(null);
   protected readonly grain = signal<string | null>(null);
@@ -80,6 +81,7 @@ export class DrawnBuild {
   });
   protected readonly offer = toSignal(this.source.plans.offer$, { initialValue: false });
   protected readonly counted = counted;
+  protected readonly lower = lower;
   protected readonly address = () => window.location.href;
 
   constructor() {

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Part, ToolFile } from '../api/models';
 import { buildPart, createLook } from '../viewer/part-shapes';
+import type { ToolDrawing } from '../viewer/tool-model';
 import { type Ink, type Tone, bare, clamp, layGrain, pushOut } from './ink-style';
 
 const TONES: Record<string, Tone> = {
@@ -18,19 +19,22 @@ function createShapes(tool: (id: string) => ToolFile | undefined) {
     [look.lid, 'orange'], [look.slot, 'slot'], [look.glazing, 'clear'],
   ]);
   /** A tool's file carries its own colours; take the nearest of the drawing's few. */
-  const nearest = (m: THREE.Material): Tone => {
+  const nearest = (m: THREE.Material, finished: boolean): Tone => {
     const { s, l } = (m as THREE.MeshStandardMaterial).color.getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace);
-    return s > 0.4 ? 'orange' : l > 0.7 ? 'light' : l > 0.45 ? 'grey' : 'dark';
+    return s > 0.4 ? 'orange' : l > 0.7 ? 'light' : l > 0.45 ? 'grey' : finished && l < 0.24 ? 'black' : 'dark';
   };
   /** One mesh as its faces, its thin edges and the shape its heavy line grows from (none for glass). */
   const inked = (o: THREE.Mesh, seed: number) => {
-    const tone = toneOf.get(o.material as THREE.Material) ?? nearest(o.material as THREE.Material);
+    const tone = toneOf.get(o.material as THREE.Material) ?? nearest(o.material as THREE.Material, 'lines' in o.geometry.userData);
     const face = bare(o.geometry, ['position', 'normal', 'uv']);
     if (!face.attributes['normal']) face.computeVertexNormals();
     if (!face.attributes['uv']) face.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(face.attributes['position'].count * 2), 2));
     face.computeBoundingBox();
     const size = face.boundingBox!.getSize(new THREE.Vector3());
     if (tone === 'wood' || tone === 'ply') layGrain(face, size, seed);
+    // A finished model brings its own lines and outline.
+    const { lines, hull } = o.geometry.userData as Partial<ToolDrawing>;
+    if (lines) return { tone, face, edges: lines.clone(), hull: hull?.clone() ?? null };
     return {
       tone, face,
       edges: new THREE.EdgesGeometry(face, o.geometry.type.startsWith('Cyl') ? 50 : 30),
@@ -43,15 +47,16 @@ function createShapes(tool: (id: string) => ToolFile | undefined) {
 export type InkPieces = ReturnType<typeof createPieces>;
 
 /** Draws one part at a time, square to the room and centred on the origin, so a page can move and turn it. */
-export function createPieces(ink: Ink, tool: (id: string) => ToolFile | undefined = () => undefined) {
+export function createPieces(ink: Ink, tool: (id: string) => ToolFile | undefined) {
   const { look, inked } = createShapes(tool);
   ink.own(look);
   const cache = new Map<string, { tone: Tone; face: THREE.BufferGeometry; edges: THREE.BufferGeometry; hull: THREE.BufferGeometry | null; at: THREE.Matrix4 }[]>();
   /** Two parts with the same key are drawn from the same shapes. */
   const keyOf = (part: Part, seed: number) => JSON.stringify(
-    [part.length, part.width, part.thickness, part.orientation, part.cuts, part.appearance, part.shape, part.tool, part.containerHints, seed]);
+    [part.length, part.width, part.thickness, part.orientation, part.cuts, part.appearance, part.shape, part.tool && tool(part.tool)?.version, part.tool, part.facing, part.containerHints, seed]);
   function draw(part: Part, seed: number): { obj: THREE.Group; paint: (hot: boolean) => void } {
     if (part.appearance === 'container') return { obj: ink.tote(part), paint: () => undefined };
+    if (part.shape === 'tool' && !tool(part.tool ?? '')) return { obj: new THREE.Group(), paint: () => undefined };
     const key = keyOf(part, seed);
     let set = cache.get(key);
     if (!set) {

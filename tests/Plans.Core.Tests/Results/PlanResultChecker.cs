@@ -804,9 +804,11 @@ public static class PlanResultChecker
                 Add($"picture moves unknown part '{unknown}'");
             if (moved.Count != moved.Distinct(StringComparer.Ordinal).Count())
                 Add("picture moves a part twice");
+            if (picture.Hides.FirstOrDefault(id => !ids.Contains(id) || moved.Contains(id)) is { } wrong)
+                Add($"picture hides '{wrong}', which isn't a part or is moved too");
             if (picture.Props.Any(p => ids.Contains(p.Id)))
                 Add("picture reuses a part's id");
-            if (moved.Count == 0 && !result.Parts.Any(p => p.Step <= step.Number))
+            if (moved.Count == 0 && picture.Props.Count == 0 && !result.Parts.Any(p => p.Step <= step.Number))
                 Add("picture is empty");
             if (picture.View == default || picture.Focus is { Size: var size } && (size.X <= 0 || size.Y <= 0 || size.Z <= 0))
                 Add("picture looks at nothing");
@@ -883,9 +885,9 @@ public static class PlanResultChecker
         foreach (var step in result.Steps)
         {
             var phase = step.Phase?.Trim();
-            if (string.IsNullOrEmpty(phase) || phase.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 3)
+            if (string.IsNullOrEmpty(phase) || phase.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length > 4)
             {
-                Add(step, "phase must be 1 to 3 words");
+                Add(step, "phase must be 1 to 4 words");
             }
             else if (phase.Any(c => c is < ' ' or > '~'))
             {
@@ -911,7 +913,7 @@ public static class PlanResultChecker
                 Add(step, "title is empty");
             }
 
-            CheckText(step, "caption", step.Caption, MaxCaption, required: true, maxSentences: 3);
+            CheckText(step, "caption", step.Caption, MaxCaption, required: true, maxSentences: 4);   // the workbench's strips (FC-D61)
             CheckText(step, "check", step.Check, MaxCheckOrCaution, required: false, maxSentences: 3);   // "Tight?" counts as one (TW-D40)
             CheckText(step, "caution", step.Caution, MaxCheckOrCaution, required: false, maxSentences: 2);
 

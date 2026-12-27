@@ -1,6 +1,6 @@
 {
   "id": "file-cabinet-workbench",
-  "version": 1,
+  "version": 2,
   "name": "File cabinet workbench",
   "status": "live",
   "access": "paid",
@@ -18,7 +18,7 @@
       "unit": "in",
       "min": 12,
       "max": 18,
-      "step": 0.0625,
+      "step": 0.125,
       "default": 15,
       "optional": false,
       "key": "cabinetWidth",
@@ -33,7 +33,7 @@
       "unit": "in",
       "min": 18,
       "max": 30,
-      "step": 0.0625,
+      "step": 0.125,
       "default": 19,
       "optional": false,
       "key": "cabinetDepth",
@@ -48,7 +48,7 @@
       "unit": "in",
       "min": 24,
       "max": 30,
-      "step": 0.0625,
+      "step": 0.125,
       "default": 27.5,
       "optional": false,
       "key": "cabinetHeight",
@@ -67,7 +67,7 @@
       "default": 3,
       "optional": false,
       "key": "cabinetsPerUnit",
-      "label": "Cabinets per unit",
+      "label": "Cabinets in each box",
       "group": "Your cabinets",
       "order": 40,
       "help": "As many as fit an 8 ft sheet: the plan tells you when yours are too many.",
@@ -82,7 +82,7 @@
         },
         {
           "value": "two-units-saw",
-          "label": "Two boxes with a miter saw station"
+          "label": "With a miter saw"
         }
       ],
       "default": "two-units-saw",
@@ -96,16 +96,16 @@
     {
       "type": "number",
       "unit": "in",
-      "min": 3.5,
-      "max": 10,
-      "step": 0.25,
-      "default": 7,
+      "min": 30,
+      "max": 42,
+      "step": 0.5,
+      "default": 37,
       "optional": false,
-      "key": "baseHeight",
-      "label": "Base height",
-      "group": "Base",
+      "key": "counterHeight",
+      "label": "Counter height",
+      "group": "Counter",
       "order": 60,
-      "help": "How high the base lifts the boxes. At 3 1/2 the 2x4 frame sits on the floor and needs no feet.",
+      "help": "Floor to the top of the counter. The feet make up whatever your cabinets don\u0027t.",
       "visibleWhen": null
     },
     {
@@ -113,11 +113,11 @@
       "unit": "in",
       "min": 24,
       "max": 36,
-      "step": 0.0625,
+      "step": 0.125,
       "default": 30,
       "optional": false,
       "key": "stationWidth",
-      "label": "Station width",
+      "label": "Saw station width",
       "group": "Miter saw station",
       "order": 70,
       "help": "Clear space between the units for the saw, with the shop vac below.",
@@ -131,11 +131,11 @@
       "unit": "in",
       "min": 2,
       "max": 6,
-      "step": 0.0625,
+      "step": 0.125,
       "default": 3.75,
       "optional": false,
       "key": "sawDrop",
-      "label": "Saw drop",
+      "label": "Saw base to table",
       "group": "Miter saw station",
       "order": 80,
       "help": "Measure your saw from the bottom of its base to the top of its table.",
@@ -155,7 +155,7 @@
       "collapsed": false
     },
     {
-      "name": "Base",
+      "name": "Counter",
       "collapsed": false
     },
     {
@@ -204,7 +204,7 @@
   "commonSizes": [
     {
       "name": "2 cabinets",
-      "label": "2 cabinets",
+      "label": "One box",
       "inputs": {
         "layout": "one-unit",
         "cabinetsPerUnit": "2"
@@ -212,7 +212,7 @@
     },
     {
       "name": "3 cabinets",
-      "label": "3 cabinets",
+      "label": "One box",
       "inputs": {
         "layout": "one-unit",
         "cabinetsPerUnit": "3"
@@ -220,15 +220,15 @@
     },
     {
       "name": "6 cabinets",
-      "label": "6 cabinets",
+      "label": "One long box",
       "inputs": {
         "layout": "one-unit",
         "cabinetsPerUnit": "6"
       }
     },
     {
-      "name": "6 cabinets and a saw",
-      "label": "6 cabinets and a saw",
+      "name": "6 cabinets",
+      "label": "And a miter saw",
       "inputs": {
         "layout": "two-units-saw",
         "cabinetsPerUnit": "3"
@@ -242,7 +242,7 @@
       "text": "parts to cut, lettered to the 3D model"
     },
     {
-      "figure": "30",
+      "figure": "42",
       "text": "build steps, in order"
     }
   ],
@@ -354,11 +354,11 @@
     },
     {
       "question": "How tall should a workbench be?",
-      "answer": "Many people like the top near their wrist with their arms hanging, often 34 to 38 in. This plan\u0027s height comes from your cabinets and the base height, so check it on the plan before you build."
+      "answer": "Many people like the top near their wrist with their arms hanging, often 34 to 38 in. This plan starts at 37 in, and you can change it under More options."
     },
     {
       "question": "How high is the counter?",
-      "answer": "Your cabinet height plus the base and about 2 1/2 in for the box and the top: 37 1/16 in with 27 1/2 in cabinets on the 7 in base."
+      "answer": "37 in, unless you change it under More options. The feet are cut to reach that height, whatever size your cabinets are."
     },
     {
       "question": "Do the drawers still open?",

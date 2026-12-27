@@ -70,14 +70,29 @@ internal static class FileCabinetWorkbenchContent
         (["N"], "The pine band covers the saw shelf's front edge."),
     ];
 
+    private const string SidesOnBottom =
+        "The sides stand on the bottom and hold up the top, so the weight goes straight down through them to the base. Pocket screws from hidden faces join them.";
+
+    /// <summary>Version 2's answers: its counter height is an input and the feet make up the rest (FC-D58).</summary>
+    public static IReadOnlyList<PlanQuestion> QuestionsV2 { get; } = Array.AsReadOnly<PlanQuestion>(
+    [
+        .. Questions.Select(q => q.Question switch
+        {
+            "How tall should a workbench be?" => q with { Answer = "Many people like the top near their wrist with their arms hanging, often 34 to 38 in. This plan starts at 37 in, and you can change it under More options." },
+            "How high is the counter?" => q with { Answer = "37 in, unless you change it under More options. The feet are cut to reach that height, whatever size your cabinets are." },
+            _ => q,
+        }),
+    ]);
+
     /// <summary>Each note keeps only the letters this build has; a note left with none is dropped.</summary>
-    public static IReadOnlyList<AssemblyNote> Assembly(IReadOnlyList<Part> parts)
+    public static IReadOnlyList<AssemblyNote> Assembly(IReadOnlyList<Part> parts, bool sidesOnBottom = false)
     {
         var present = parts.Where(p => p.Role == PartRole.Cut)
             .Select(p => FileCabinetWorkbenchV1.Letters[p.PartNumber]).ToHashSet(StringComparer.Ordinal);
         return
         [
-            .. Notes.Select(n => (Letters: n.Letters.Where(present.Contains).ToList(), n.Text))
+            .. Notes.Select(n => (Letters: n.Letters.Where(present.Contains).ToList(),
+                    Text: sidesOnBottom && n.Letters[0] == "A" ? SidesOnBottom : n.Text))
                 .Where(n => n.Letters.Count > 0)
                 .Select(n => new AssemblyNote(n.Letters, n.Text)),
         ];

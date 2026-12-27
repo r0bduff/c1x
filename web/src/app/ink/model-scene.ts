@@ -1,7 +1,7 @@
 /* A whole build on the drafting paper: the plan page's big model, its front view with measurements, and the parts pulled
    apart. Turned by a drag, zoomed by the wheel, a pinch or buttons. Knows no plan. */
 import * as THREE from 'three';
-import type { ConfigureResponse, Extent } from '../api/models';
+import type { ConfigureResponse, Extent, ToolFile } from '../api/models';
 import { createModel, type Piece } from './ink-model';
 import { type Shot, type View, blend, createStage } from './ink-stage';
 import { clamp } from './ink-style';
@@ -15,6 +15,8 @@ export type Kind = 'size' | 'front' | 'apart';
 export interface ModelSceneOptions {
   kind: Kind;
   still: boolean;
+  /** A tool's file, once it is in: until then the tool isn't drawn. */
+  tool: (id: string) => ToolFile | undefined;
   /** The part of the page the build may fill, in pixels. */
   room: () => Pick<Shot, 'l' | 'r' | 't' | 'b'>;
   /** After every picture: where its words go, how far in it is zoomed and whether it was turned or zoomed. */
@@ -31,7 +33,7 @@ export function createModelScene(host: HTMLElement, options: ModelSceneOptions) 
   const { kind, still } = options;
   const home = VIEWS[kind];
   const stage = createStage(host, () => fit(true));
-  const model = createModel(stage);
+  const model = createModel(stage, options.tool);
   const lines = new THREE.LineSegments(
     stage.ink.own(new THREE.BufferGeometry()),
     stage.ink.own(new THREE.LineBasicMaterial({ color: stage.ink.ink })),
@@ -95,8 +97,9 @@ export function createModelScene(host: HTMLElement, options: ModelSceneOptions) 
 
   /** The measurements at this view: their lines, and where their words go. */
   function measure(px: number): Place[] {
-    const { min, size, widthText, heightText } = box;
-    const [l, r, b, t, f] = [min.x, min.x + size.x, min.y, min.y + size.y, min.z + size.z];
+    const { min, size, widthText, top } = box;
+    const heightText = top?.text ?? box.heightText;
+    const [l, r, b, t, f] = [min.x, min.x + size.x, min.y, top?.y ?? min.y + size.y, min.z + size.z];
     const at: THREE.Vector3[] = [];
     const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     const words: Place[] = [];

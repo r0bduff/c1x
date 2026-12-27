@@ -12,6 +12,13 @@ public sealed record ToolFile
     public required ToolFootprint Footprint { get; init; }
     public string? Origin { get; init; }
     public Dictionary<string, decimal[]>? Points { get; init; }
+
+    /// <summary>
+    /// The finished model to draw instead of <see cref="Pieces"/>, a .glb on this site as big as the footprint. A changed
+    /// model gets a new file name, so a browser never keeps an old one.
+    /// </summary>
+    public string? Model { get; init; }
+
     public required ToolPiece[] Pieces { get; init; }
 }
 

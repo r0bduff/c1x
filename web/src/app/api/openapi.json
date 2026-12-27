@@ -2323,6 +2323,32 @@
           },
           "depthText": {
             "type": "string"
+          },
+          "top": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExtentTopDto"
+              }
+            ]
+          }
+        }
+      },
+      "ExtentTopDto": {
+        "required": [
+          "y",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -3238,6 +3264,16 @@
                 "$ref": "#/components/schemas/PictureTurnDto"
               }
             ]
+          },
+          "from": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vec3Dto"
+              }
+            ]
           }
         }
       },
@@ -3980,6 +4016,33 @@
               "null",
               "string"
             ]
+          },
+          "at": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SheetSpotDto"
+              }
+            ]
+          }
+        }
+      },
+      "SheetSpotDto": {
+        "required": [
+          "along",
+          "across"
+        ],
+        "type": "object",
+        "properties": {
+          "along": {
+            "type": "number",
+            "format": "double"
+          },
+          "across": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -4205,6 +4268,15 @@
                 "$ref": "#/components/schemas/Vec3Dto"
               }
             ]
+          },
+          "hides": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -4657,6 +4729,12 @@
                 "format": "double"
               }
             }
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "pieces": {
             "type": "array",

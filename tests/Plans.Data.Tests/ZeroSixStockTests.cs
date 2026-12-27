@@ -84,7 +84,7 @@ public class ZeroSixStockTests(PostgresFixture postgres)
         await db.GetService<IMigrator>().MigrateAsync("20261216132500_TotePresetPrices");
         var before = await Rows(connectionString);
 
-        await db.Database.MigrateAsync();
+        await db.GetService<IMigrator>().MigrateAsync("20261224010058_SharedBuilds");   // the last migration before later releases add rows
         var after = await Rows(connectionString);
 
         Assert.All(before, row => Assert.Equal(row.Value, after[row.Key]));

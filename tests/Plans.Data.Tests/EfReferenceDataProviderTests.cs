@@ -34,6 +34,7 @@ public class EfReferenceDataProviderTests
         (string Id, string Name, decimal Thickness)[] sheets =
         [
             ("plywood-3-4", "3/4 plywood", 23m / 32m),
+            ("cabinet-plywood-3-4", "3/4 cabinet plywood", 23m / 32m),
             ("plywood-1-2", "1/2 plywood", 15m / 32m),
             ("plywood-1-4", "1/4 plywood", 7m / 32m),
             ("hardboard-1-4", "1/4 hardboard", 0.25m),
@@ -53,7 +54,7 @@ public class EfReferenceDataProviderTests
         Assert.Equal(StockKind.Board, stock["2x4-treated"].Kind);
         // The rest of the sheets are CR-37's five.
         Assert.Equal(sheets.Length + 5, stock.Values.Count(s => s.Kind == StockKind.Sheet));
-        Assert.Equal(18, stock.Count);
+        Assert.Equal(19, stock.Count);
     }
 
     [Fact]

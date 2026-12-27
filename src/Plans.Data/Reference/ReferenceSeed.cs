@@ -79,6 +79,11 @@ internal static class ReferenceSeed
 
     private static DateTimeOffset ZeroSixSeeded => new(2026, 12, 21, 0, 0, 0, TimeSpan.Zero);
 
+    // The workbench's version 2: Robert's own picks, their price and count from the store's page.
+    private static DateOnly ShelfChecked => new(2026, 12, 26);
+
+    private static DateTimeOffset ShelfSeeded => new(2026, 12, 27, 0, 0, 0, TimeSpan.Zero);
+
     private static string HomeDepot(string search) => $"https://www.homedepot.com/s/{Uri.EscapeDataString(search)}";
 
     private static string Lowes(string search) => $"https://www.lowes.com/search?searchTerm={Uri.EscapeDataString(search)}";
@@ -123,6 +128,12 @@ internal static class ReferenceSeed
         ZeroSixItem("closure-strip", null, 398, "corrugated polycarbonate foam closure strip 36 in"),
         // No price: the line shows the feet needed (CR-37 Req 3).
         ZeroSixItem("foam-weatherstrip", null, 0, "3/8 in closed cell foam weatherstrip"),
+        new()
+        {
+            Id = "exterior-screw-3-1-2in", BoxSize = 53, PriceCents = 997, PriceCheckedOn = ShelfChecked, CreatedAt = ShelfSeeded,
+            LowesUrl = Lowes("#10 x 3 1/2 in wood deck screws"),
+            HomeDepotUrl = "https://www.homedepot.com/p/Grip-Rite-10-x-3-1-2-in-2-Phillips-Bugle-Head-Coarse-Thread-Coated-Exterior-Wood-Screws-1lb-Box-PTN312S1/100161193",
+        },
     ];
 
     private static readonly DateTimeOffset SheetsSeeded = new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero);
@@ -201,7 +212,10 @@ internal static class ReferenceSeed
         .. Sheets,
         .. ZeroSixBoards.Select(b => b.Row),
         .. ZeroSixSheets.Select(s => s.Row),
+        Sheet(CabinetPlywood, "3/4 cabinet plywood", 0.71875m, added: ShelfSeeded),
     ];
+
+    private const string CabinetPlywood = "cabinet-plywood-3-4";
 
     // Sheet prices in cents, by stock id (a sheet has the one length, SheetLength).
     private static readonly Dictionary<string, int> SheetCents = new()
@@ -217,5 +231,11 @@ internal static class ReferenceSeed
         .. Sheets.Select(s => Length(s.Id, SheetLength, $"{s.DisplayName} 4x8 ft sheet", SheetCents[s.Id])),
         .. ZeroSixBoards.Select(b => Length(b.Row.Id, 96m, b.ShopName, b.Cents, ZeroSixChecked)),
         .. ZeroSixSheets.Select(s => Length(s.Row.Id, s.Length, s.ShopName, s.Cents, ZeroSixChecked)),
+        new()
+        {
+            StockId = CabinetPlywood, Length = SheetLength, ShopName = "3/4\" cabinet plywood 4x8 ft sheet", PriceCents = 4977, PriceCheckedOn = ShelfChecked,
+            LowesUrl = Lowes("3/4 cabinet plywood 4x8"),
+            HomeDepotUrl = "https://www.homedepot.com/p/23-32-in-x-4-ft-x-8-ft-Cabinet-Grade-Plywood-Panel-Actual-0-688-in-x-48-in-x-96-in-1077486/302610611",
+        },
     ];
 }

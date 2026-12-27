@@ -175,6 +175,9 @@ public sealed record PlanResult
         ? null
         : PlanExtent.Union(Parts.Where(p => p.Role != PartRole.Context).Select(FinishedOutline.BoundsOf));
 
+    /// <summary>The height a drawing marks, when something the build only holds stands taller than the build itself.</summary>
+    public decimal? Top { get; init; }
+
     /// <summary>
     /// How many of a part number the build has (CR-B): each distinct <see cref="Part.Group"/> counts
     /// once ("6 drills", not 18 boxes) and each ungrouped part counts once. 0 if no part has the number.

@@ -28,6 +28,9 @@ public interface IPlanGenerator
     /// <summary>Request crosscut-first layout for this plan's sheet stocks (CR-03).</summary>
     bool CrosscutSheetsFirst => false;
 
+    /// <summary>Lay this plan's sheet stocks out on as few sheets as possible, reusing what is left beside a part (PE-D41).</summary>
+    bool FewestSheets => false;
+
     /// <summary>Every fixed tool id the plan may place or use for measurements.</summary>
     IReadOnlyList<string> ToolIds => [];
 

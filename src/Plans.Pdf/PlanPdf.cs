@@ -386,6 +386,12 @@ public static class PlanPdf
             var along = 0m;
             foreach (var part in strip.Parts)
             {
+                if (part.At is { } at)
+                {
+                    Placed(at, part);
+                    continue;
+                }
+
                 // Cut first across: strips run across the sheet's width and follow one another along its length.
                 var (x, y, width, height) = across
                     ? ((float)over * scale, (float)along * scale, (float)part.Width * scale, (float)part.Length * scale)
@@ -397,11 +403,7 @@ public static class PlanPdf
                         across ? (float)strip.Width * scale : (float)kerf * scale,
                         across ? (float)kerf * scale : (float)strip.Width * scale);
 
-                var text = $"{part.Letter ?? part.PartNumber} · {InchFormatter.Format(part.Length)} × {InchFormatter.Format(part.Width)}";
-                var turn = across && height > width;
-                var (longSide, shortSide) = turn ? (height, width) : (width, height);
-                var size = Math.Clamp(Math.Min((longSide - 4) / (text.Length * CharWidth), shortSide * 0.7f), 4, 10);
-                Label(layers, x + width / 2, y + height / 2, text, size, turn);
+                SheetLabel(part, x, y, width, height, turn: across && height > width);
                 along += part.Length + kerf;
             }
             // The cut that frees the strip.
@@ -412,6 +414,26 @@ public static class PlanPdf
                     (float)(across ? kerf : run) * scale, (float)(across ? run : kerf) * scale);
             }
             over += strip.Width + kerf;
+        }
+
+        // A part with a place of its own, and the cuts along its two far sides.
+        void Placed(Core.Layout.SheetSpot at, Core.Layout.SheetPart part)
+        {
+            var (x, y, width, height) = ((float)at.Along * scale, (float)at.Across * scale, (float)part.Length * scale, (float)part.Width * scale);
+            Box(layers, x, y, width, height);
+            if (at.Along + part.Length + kerf <= stock.Length)
+                Kerf(layers, x + width, y, (float)kerf * scale, height);
+            if (at.Across + part.Width + kerf <= stock.Width)
+                Kerf(layers, x, y + height, width, (float)kerf * scale);
+            SheetLabel(part, x, y, width, height, turn: height > width);
+        }
+
+        void SheetLabel(Core.Layout.SheetPart part, float x, float y, float width, float height, bool turn)
+        {
+            var text = $"{part.Letter ?? part.PartNumber} · {InchFormatter.Format(part.Length)} × {InchFormatter.Format(part.Width)}";
+            var (longSide, shortSide) = turn ? (height, width) : (width, height);
+            var size = Math.Clamp(Math.Min((longSide - 4) / (text.Length * CharWidth), shortSide * 0.7f), 4, 10);
+            Label(layers, x + width / 2, y + height / 2, text, size, turn);
         }
     }
 

@@ -44,6 +44,13 @@ h2 { font-size: clamp(38px, 4.4vw, 72px); }
 .piece.rip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px dashed var(--ink); }
 .piece > span { position: relative; z-index: 1; display: flex; gap: 7px; padding: 0 9px; border-radius: 99px; background: color-mix(in srgb, var(--pine) 60%, var(--surface-raised)); line-height: 23px; }
 .piece.on > span { background: var(--orange); }
+.sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.ply { position: relative; overflow: hidden; border: 2px solid var(--ink); border-radius: 2px; background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--line) 6px 7px), var(--surface-raised); break-inside: avoid; }
+.ply .piece { position: absolute; border: 1.5px solid var(--ink); }
+.ply.mdf .piece { background: var(--pine); }
+.ply.laminate .piece { background: var(--graphite); }
+.ply .slim > span { padding: 0 4px; line-height: 14px; }
+.ply .slim i { font-size: 11px; }
 .off { flex: 1; background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--line) 6px 7px); }
 .fig { margin-top: 14px; font-size: 15px; }
 .wall { padding: 0 var(--pad) clamp(40px, 8vh, 84px); max-width: 60em; }

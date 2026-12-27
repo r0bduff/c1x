@@ -1,18 +1,18 @@
 /* A plan's build on the drafting paper, part by part: what the plan page and the build steps both draw. Knows no plan. */
 import * as THREE from 'three';
-import type { Extent, Part } from '../api/models';
+import type { Extent, Part, ToolFile } from '../api/models';
 import { createPieces } from './ink-plan';
 import { BACK, type InkStage, type Room } from './ink-stage';
-import { type Placed, type Pose, placed } from './step-poses';
+import { type Ground, type Placed, type Pose, placed } from './step-poses';
 
 export interface Piece extends Placed { obj: THREE.Group; paint: (hot: boolean) => void }
 
 export type InkModel = ReturnType<typeof createModel>;
 
-export function createModel(stage: InkStage) {
+export function createModel(stage: InkStage, tool: (id: string) => ToolFile | undefined) {
   const rack = new THREE.Group();
   const shade = stage.shadow(rack);
-  const shapes = createPieces(stage.ink);
+  const shapes = createPieces(stage.ink, tool);
   stage.scene.add(rack);
   let pieces: Piece[] = [];
   let box: Extent = { min: { x: 0, y: 0, z: 0 }, size: { x: 1, y: 1, z: 1 }, widthText: '', heightText: '', depthText: '' };
@@ -65,7 +65,9 @@ export function createModel(stage: InkStage) {
       const [x, y] = stage.screen(world.x, world.y, world.z);
       return [x, y, world.distanceTo(stage.camera.position)];
     },
-    shadow: (strength: number) =>
-      shade.floor(box.size.x, box.min.y + box.size.y, box.min.z, box.min.z + box.size.z, strength),
+    shadow(strength: number, { left, right, height }: Ground = { left: box.min.x, right: box.min.x + box.size.x, height: box.min.y + box.size.y }): void {
+      shade.mesh.position.x = (left + right) / 2;
+      shade.floor(right - left, height, box.min.z, box.min.z + box.size.z, strength);
+    },
   };
 }

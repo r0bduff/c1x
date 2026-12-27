@@ -1491,6 +1491,12 @@ export interface components {
             widthText: string;
             heightText: string;
             depthText: string;
+            top?: null | components["schemas"]["ExtentTopDto"];
+        };
+        ExtentTopDto: {
+            /** Format: double */
+            y: number;
+            text: string;
         };
         FaceAxesDto: {
             u: components["schemas"]["Axis"];
@@ -1710,6 +1716,7 @@ export interface components {
             partIds: string[];
             shift: components["schemas"]["Vec3Dto"];
             turn?: null | components["schemas"]["PictureTurnDto"];
+            from?: null | components["schemas"]["Vec3Dto"];
         };
         PictureTurnDto: {
             about: components["schemas"]["Axis"];
@@ -1898,6 +1905,13 @@ export interface components {
             length: number;
             turned: boolean;
             letter?: null | string;
+            at?: null | components["schemas"]["SheetSpotDto"];
+        };
+        SheetSpotDto: {
+            /** Format: double */
+            along: number;
+            /** Format: double */
+            across: number;
         };
         SheetStripDto: {
             /** Format: double */
@@ -1953,6 +1967,7 @@ export interface components {
             props: components["schemas"]["PartDto"][];
             focus?: null | components["schemas"]["PictureBoxDto"];
             from?: null | components["schemas"]["Vec3Dto"];
+            hides?: null | string[];
         };
         StockBoardsDto: {
             stock: string;
@@ -2066,6 +2081,7 @@ export interface components {
             points?: null | {
                 [key: string]: number[];
             };
+            model?: null | string;
             pieces: components["schemas"]["ToolPiece"][];
         };
         ToolFootprint: {

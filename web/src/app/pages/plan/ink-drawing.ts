@@ -3,6 +3,7 @@ import type { ConfigureResponse } from '../../api/models';
 import type { Kind, ModelScene, Place } from '../../ink/model-scene';
 import type { StepScene } from '../../ink/step-scene';
 import { PlanText } from '../../length/plan-text';
+import { ToolStore } from '../../viewer/tool-store';
 import type { Shot } from '../../ink/ink-stage';
 
 type Area = Pick<Shot, 'l' | 'r' | 't' | 'b'>;
@@ -23,7 +24,7 @@ const REST_MS = 1400;
     @if (!watching()) {
       @for (p of places(); track p.key) {
         @if (p.letter) {
-          <span class="bub" [class.on]="p.text === lit()" [style.left.px]="p.x" [style.top.px]="p.y" aria-hidden="true">{{ p.text }}</span>
+          <span class="bub" [class.on]="lit().includes(p.text)" [style.left.px]="p.x" [style.top.px]="p.y" aria-hidden="true">{{ p.text }}</span>
         } @else {
           <span class="lab" [class]="p.side" [style.left.px]="p.x" [style.top.px]="p.y"><app-plan-text [text]="p.text" /></span>
         }
@@ -52,8 +53,8 @@ export class InkDrawing {
   readonly label = input.required<string>();
   /** Height marks for the front view. */
   readonly heights = input<{ y: number; text: string }[]>([]);
-  /** The part letter being pointed at beside the drawing. */
-  readonly lit = input<string | null>(null);
+  /** The part letters being pointed at beside the drawing. */
+  readonly lit = input<string[]>([]);
   /** The part of the drawing the build may fill; left out, most of it. */
   readonly room = input<(host: HTMLElement) => Area>();
   /** What the drawing is showing, in words, while the build plays. */
@@ -66,12 +67,15 @@ export class InkDrawing {
   readonly watching = signal(false);
   readonly zoom = signal(1);
   readonly moved = signal(false);
+  /** The steps with a picture: a paid plan's preview has only a few. */
+  private readonly shown = computed(() => this.answer().steps.filter((s) => s.picture));
   /** The first step that puts a part of the build in place: watching starts there, past the measuring and cutting. */
   readonly firstStep = computed(() => {
-    const { steps, parts } = this.answer();
-    return steps.findIndex((s) => s.picture && parts.some((p) => p.step === s.number));
+    const { parts } = this.answer();
+    return this.shown().findIndex((s) => parts.some((p) => p.step === s.number));
   });
 
+  private readonly tools = inject(ToolStore);
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private scene?: ModelScene;
@@ -91,6 +95,12 @@ export class InkDrawing {
       if (!this.ready() || !answer.extent) return;
       this.stop();
       this.scene!.set(answer, heights);
+      // Its tools' own files are slower: the build is drawn first.
+      if (answer.parts.some((p) => p.tool && !this.tools.get(p.tool))) {
+        void this.tools.loadAll(answer.parts).then(() => {
+          if (!this.gone && answer === this.answer()) this.scene!.set(answer, heights);
+        });
+      }
     });
   }
 
@@ -104,6 +114,7 @@ export class InkDrawing {
       this.scene = createModelScene(this.canvas().nativeElement, {
         kind: this.kind(),
         still: this.still,
+        tool: (id) => this.tools.get(id),
         room: () => this.area(),
         drawn: ({ places, zoom, moved }) => {
           this.places.set(this.kept(places));
@@ -131,7 +142,7 @@ export class InkDrawing {
   private kept(places: Place[]): Place[] {
     if (this.kind() !== 'size') return places;
     const w = this.canvas().nativeElement.clientWidth;
-    return places.flatMap((p) => (p.x < 20 || p.x > w - 20 ? [] : [{ ...p, x: p.side === 'left' ? Math.max(p.x, 82) : p.side === 'right' ? Math.min(p.x, w - 90) : p.x }]));
+    return places.flatMap((p) => (p.x < 20 || p.x > w - 20 ? [] : [{ ...p, x: p.side === 'left' ? Math.max(p.x, 26 + 8 * p.text.length) : p.side === 'right' ? Math.min(p.x, w - 90) : p.x }]));
   }
 
   refit(): void {
@@ -158,11 +169,12 @@ export class InkDrawing {
     if (this.apart()) this.toggleApart();
     this.watching.set(true);
     this.scene.hide(true);
-    const { steps } = this.answer();
+    const steps = this.shown();
     let at = this.firstStep();
     const say = () => this.says.emit(`Step ${steps[at].number}. ${steps[at].title}`);
     this.steps = createStepScene(this.canvas().nativeElement, this.answer(), at, {
       still: this.still,
+      tool: (id) => this.tools.get(id),
       ms: WATCH_MS,
       room: () => this.area(),
       rest: (there) => {
@@ -170,7 +182,11 @@ export class InkDrawing {
         clearTimeout(this.timer);
         const last = at === steps.length - 1;
         this.timer = setTimeout(() => {
-          if (last) return this.stop();
+          if (last) {
+            this.stop();
+            if (this.answer().locked) this.says.emit('Buy the plan to see every step.');
+            return;
+          }
           at++;
           say();
           this.steps?.go(at);

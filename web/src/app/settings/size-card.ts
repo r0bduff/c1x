@@ -20,7 +20,7 @@ export class SizeCard extends PlanSettings {
     const front = this.shownInputs().filter((i) => this.isMain(i));
     return [...front.filter((i) => this.picks(i)), ...front.filter((i) => !this.picks(i))];
   });
-  protected readonly more = computed(() => this.shownInputs().filter((i) => !this.isMain(i)));
+  protected readonly more = computed(() => this.shownInputs().filter((i) => !this.isMain(i) && !this.fitted(i)));
   /** Open while something under it isn't the plan's own value, or needs a look. */
   protected readonly moreOpen = computed(() => {
     const flagged = new Set([...this.notices(), ...this.errors()].map((n) => n.inputKey));
@@ -31,6 +31,18 @@ export class SizeCard extends PlanSettings {
   private picks(i: PlanInput): boolean {
     const when = this.plan().inputs.find((o) => o.key === i.visibleWhen?.key);
     return i.type === 'catalog-ref' || when?.type === 'catalog-ref';
+  }
+  /** Sizes of what the build has to fit, in the same group as how many of them: side by side on the card. */
+  protected readonly fits = computed(() =>
+    this.groups().flatMap(({ group, inputs }) => {
+      const sizes = inputs.filter((i) => i.type === 'number' && i.unit === 'in');
+      return sizes.length && inputs.some((i) => this.counts(i)) ? [{ name: group.name, inputs: sizes }] : [];
+    }),
+  );
+  /** Nothing to pick on the card: the common sizes go there instead of under More options. */
+  protected readonly sizesFirst = computed(() => !this.main().some((i) => this.picks(i)));
+  private fitted(i: PlanInput): boolean {
+    return this.fits().some((f) => f.inputs.includes(i as never));
   }
   private isMain(i: PlanInput): boolean {
     return this.picks(i) || (i.type === 'choice' && this.segmented(i)) || this.counts(i);

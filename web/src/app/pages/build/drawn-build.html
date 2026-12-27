@@ -64,13 +64,25 @@
             @for (row of cut(); track row.letter + row.length) {
               <li [attr.data-letter]="row.letter" [class.on]="row.letter === lit()">
                 <span class="bub">{{ row.letter }}</span>
-                <b>{{ counted(row.count, row.name.toLowerCase()) }}</b>
+                <b>{{ counted(row.count, lower(row.name)) }}</b>
                 <span class="len"><app-plan-text [text]="row.length" /></span>
                 <small><app-plan-text [text]="row.thickness + ' × ' + row.width + (row.note ? '. ' + row.note : '')" /></small>
               </li>
             }
           </ul>
           <div class="boards">
+            @for (stock of sheets(); track stock.title) {
+              <h3><app-plan-text [text]="stock.title" /></h3>
+              <div class="sheets">
+                @for (sheet of stock.sheets; track $index) {
+                  <div class="ply" [class]="stock.look" [style.aspect-ratio]="stock.ratio">
+                    @for (p of sheet; track $index) {
+                      <div class="piece" [class.slim]="p.slim" [class.on]="p.letter === lit()" [attr.data-letter]="p.letter" [style]="{ left: p.left + '%', top: p.top + '%', width: p.wide + '%', height: p.high + '%' }" [style.background-position]="-90 * $index + 'px ' + -60 * $index + 'px'"><span><i>{{ p.letter }}</i></span></div>
+                    }
+                  </div>
+                }
+              </div>
+            }
             @for (stock of boards(); track stock.title) {
               <h3>{{ stock.title }}</h3>
               @for (board of stock.rows; track $index) {
@@ -89,9 +101,6 @@
             }
             @if (boards().length) {
               <p class="fig">The number is how many boards to cut that way. @if (ripped()) {A dashed line is a rip down the middle.&ngsp;} Hatching is offcut.</p>
-            }
-            @if (sheets(); as sheets) {
-              <app-cut-diagram [result]="sheets" />
             }
           </div>
         </div>

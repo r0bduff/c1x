@@ -53,6 +53,9 @@ They don't depend on the PDF.
 
 **Robert, before UAT of ST-18, and again in live before release:** if the Stripe key is a restricted one, let it write coupons and promotion codes (ST-18's handoff). The server makes the coupon itself.
 
+## The redesign, added by Robert, 2026-12-26
+The new site pages, then the tote wall's and the file cabinet workbench's plan and build pages, each plan as a new version whose engine describes every step's picture (PE-D40 to PE-D43, TW-D40, FC-D58 to FC-D62). The cold frame and the power tool wall keep their pages until Robert finalizes their revisions.
+
 ## Rolling back
 Going back to 0.6.0 needs one step more than changing the image. [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) lets the database hold only one build per person and plan, and 0.6.0 adds one for every size, so without this step a returning builder gets an error when they start a new size. Stop the app, run this on the database, then start 0.6.0:
 

@@ -78,7 +78,7 @@ public sealed class PlanEngine
         var result = plan.Generate(inputs, reference)
             ?? throw new InvalidOperationException($"{plan.Identity}: Generate returned null.");
         result = WithLetters(plan, result);
-        var layout = BoardLayouter.Build(result.Parts, reference, plan.CrosscutSheetsFirst);
+        var layout = BoardLayouter.Build(result.Parts, reference, plan.CrosscutSheetsFirst, plan.FewestSheets);
         var shopping = ShoppingListBuilder.Build(plan.Identity.Id, plan.Shopping, layout, result, reference, _referenceData);
         var extent = result.Extent;
         if (locked == true)
