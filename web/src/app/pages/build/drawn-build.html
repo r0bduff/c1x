@@ -1,0 +1,147 @@
+@if (page() === 'missing') {
+  <app-not-found />
+} @else if (page()) {
+  <main class="ink" [class.unfinished]="result() && !ended()">
+    <div class="top grid">
+      <h1>Build guide</h1>
+      @if (result()) {
+        <p class="size"><app-plan-text [text]="size()" /></p>
+        @if (orderNumber(); as order) {
+          <p class="order">Order {{ order }}</p>
+        }
+        <p class="print-only">{{ address() }}</p>
+        <div class="go">
+          <a class="btn" [routerLink]="['/', source.planId()]" [queryParams]="source.planQuery()">Edit this plan</a>
+          @if (!allDone()) {
+            <button type="button" class="link" (click)="start()">Go to the next step</button>
+          }
+          <button type="button" class="link" (click)="print()">Print this page</button>
+        </div>
+      } @else {
+        <p class="size">{{ failedChecks().length ? "This size can't be built yet. Fix these on the plan and come back." : "This build didn't load. Reload the page to try again." }}</p>
+        @for (c of failedChecks(); track c.code) {
+          <p class="failed"><strong>{{ c.title }}</strong> {{ c.detail }}</p>
+        }
+        <div class="go"><a class="btn" [routerLink]="['/', source.planId()]" [queryParams]="source.planQuery()">Edit this plan</a></div>
+      }
+    </div>
+
+    @if (result(); as r) {
+      <section class="ready" aria-labelledby="ready-h">
+        <div>
+          <h2 id="ready-h">Do you have everything?</h2>
+          <p class="sum">
+            @if (r.hardware.length) {Screw counts are exact, so buy boxes that hold about 10% more.&ngsp;}
+            <a [routerLink]="['/', source.planId()]" [queryParams]="source.planQuery()" fragment="shopping-h">Prices and store links are on the plan page</a>
+          </p>
+          <p class="count" role="status">{{ ready() }}</p>
+        </div>
+        <div class="have">
+          @for (list of lists(); track list.name) {
+            <h3>{{ list.name }}</h3>
+            <ul>
+              @for (b of list.rows; track b.id) {
+                <li>
+                  <label>
+                    <input type="checkbox" [checked]="have().has(b.id)" (change)="toggle(b.id)" />
+                    <span><b>{{ b.item }}</b>@if (b.detail) {<small>{{ b.detail }}</small>}</span>
+                    <span class="q">{{ b.qty.replace('× ', '') }}</span>
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+
+      <section class="cutlist" aria-labelledby="cut-h">
+        <div class="head">
+          <h2 id="cut-h">Cut list</h2>
+          <p>Pencil each part's letter on it as you cut. Move the stop block for each run of identical parts.</p>
+        </div>
+        <div class="cuts" [style.--grain]="grain()" (pointerover)="light($event)" (pointerleave)="lit.set(null)">
+          <ul class="rows">
+            @for (row of cut(); track row.letter + row.length) {
+              <li [attr.data-letter]="row.letter" [class.on]="row.letter === lit()">
+                <span class="bub">{{ row.letter }}</span>
+                <b>{{ counted(row.count, row.name.toLowerCase()) }}</b>
+                <span class="len"><app-plan-text [text]="row.length" /></span>
+                <small><app-plan-text [text]="row.thickness + ' × ' + row.width + (row.note ? '. ' + row.note : '')" /></small>
+              </li>
+            }
+          </ul>
+          <div class="boards">
+            @for (stock of boards(); track stock.title) {
+              <h3>{{ stock.title }}</h3>
+              @for (board of stock.rows; track $index) {
+                <div class="board">
+                  <b>{{ board.count }}</b>
+                  <div class="wood">
+                    @for (p of board.pieces; track $index) {
+                      <div class="piece" [class.rip]="p.ripped" [class.on]="p.letter === lit()" [attr.data-letter]="p.letter" [style.width.%]="p.wide" [style.background-position]="-9 * p.at + 'px ' + -47 * $index + 'px'">
+                        <span><i>{{ p.letter }}</i>@if (p.wide > 24) {<app-plan-text [text]="p.length" />}</span>
+                      </div>
+                    }
+                    <div class="off"></div>
+                  </div>
+                </div>
+              }
+            }
+            @if (boards().length) {
+              <p class="fig">The number is how many boards to cut that way. @if (ripped()) {A dashed line is a rip down the middle.&ngsp;} Hatching is offcut.</p>
+            }
+            @if (sheets(); as sheets) {
+              <app-cut-diagram [result]="sheets" />
+            }
+          </div>
+        </div>
+      </section>
+
+      @if (source.detail()?.wallHung) {
+        <p class="wall">{{ source.detail()?.wallHungNotice }}</p>
+      }
+
+      <app-step-player [result]="r" [done]="done()" [report]="report" (finished)="finished($event)" (end)="toEnd()" />
+
+      @if (ended()) {
+        <div id="finish" class="noprint">
+          @if (offer()) {
+            <section class="done orange grid" aria-labelledby="done-h">
+              <div>
+                <h2 id="done-h">Show us your build.</h2>
+                <p>Share some pictures of your build with us and we'll give you 50% off your next purchase!</p>
+                <a class="btn" routerLink="/share" [queryParams]="{ plan: source.planId(), build: address() }">Show us your build</a>
+              </div>
+              <app-code-ticket top="Built one?" />
+            </section>
+          } @else {
+            <section class="done orange grid" aria-labelledby="done-h">
+              <div>
+                <h2 id="done-h">You built it.</h2>
+                <a class="btn" href="mailto:support@cutonce.build">Send a photo</a>
+              </div>
+            </section>
+          }
+          @if (source.nextBuilds().length) {
+            <section class="after" aria-labelledby="after-h">
+              <h2 id="after-h">Your next build</h2>
+              <ul>
+                @for (p of source.nextBuilds(); track p.id) {
+                  <li>
+                    <a [routerLink]="source.plans.pagePath(p)">
+                      <app-plan-picture [plan]="p" [named]="false" />
+                      <h3>{{ p.name }}@if (p.priceNowCents != null) {<span>{{ money(p.priceNowCents) }}</span>}</h3>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+    }
+    @if (elsewhere(); as words) {
+      <p class="elsewhere noprint" role="alert">{{ words }}</p>
+    }
+  </main>
+}

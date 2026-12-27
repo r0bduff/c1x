@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { map, take } from 'rxjs';
 import { PlansService } from './core/plans.service';
+import { drawsItsSteps, stepsOnBuildPage } from './core/draws-its-steps';
 import { notInProduction } from './core/not-in-production';
 
 // Each route maps a URL path to a page component. `title` sets the browser tab text.
@@ -77,6 +78,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/save-build/save-build').then((m) => m.SaveBuildPage),
   },
   {
+    // The build page of a plan that draws its own steps (PE-D40): the step player is on it.
+    path: ':planId/build',
+    canMatch: [drawsItsSteps],
+    loadComponent: () => import('./pages/build/drawn-build').then((m) => m.DrawnBuild),
+  },
+  {
     // A plan's build page (EP-Builds-and-Guide/ST-01). It decides for itself whether it is live: a 404 in production until the plan's answer has step captions and a board layout.
     path: ':planId/build',
     loadComponent: () => import('./pages/build/build').then((m) => m.BuildPage),
@@ -84,6 +91,7 @@ export const routes: Routes = [
   {
     // A plan's step player (EP-Builds-and-Guide/ST-03): live under the build page's rule, a 404 otherwise.
     path: ':planId/build/steps',
+    canMatch: [stepsOnBuildPage],
     loadComponent: () => import('./pages/steps/steps').then((m) => m.StepsPage),
   },
   {

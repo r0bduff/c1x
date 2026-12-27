@@ -45,17 +45,18 @@ export function createStage(host: HTMLElement, resized: () => void) {
 
   // 6 in squares with a darker line every 24 in, drawn at real scale.
   const flat = { value: 0 };
+  const facing = { value: 1 }; // 0 from behind the wall: its paper is gone and the floor's goes on under it
   const paper = (isFloor: boolean) => {
     const sheet = new THREE.Mesh(
       ink.own(new THREE.PlaneGeometry(2 * GRID, 2 * GRID)),
       ink.own(new THREE.ShaderMaterial({
-        transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uFlat: flat, uInk: { value: ink.ink } },
+        transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uFlat: flat, uWall: facing, uInk: { value: ink.ink } },
         vertexShader: 'varying vec3 vW; void main(){ vec4 q = modelMatrix * vec4(position,1.); vW = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
-        fragmentShader: `varying vec3 vW; uniform float uFlat; uniform vec3 uInk;
+        fragmentShader: `varying vec3 vW; uniform float uFlat, uWall; uniform vec3 uInk;
           float rule(vec2 q, float px){ vec2 d = abs(fract(q - .5) - .5) / fwidth(q); return 1. - clamp(min(d.x, d.y) - px + .5, 0., 1.); }
           void main(){ vec2 q = ${isFloor ? 'vec2(vW.x, vW.z + 16.55)' : 'vW.xy'} / 6.; vec2 f = fwidth(q);
             float a = max(rule(q, .55) * .085 * (1. - smoothstep(.12, .3, max(f.x, f.y))), rule(q / 4., .6) * .17);
-            a *= ${isFloor ? '1. - uFlat' : 'vW.y < 0. ? uFlat : 1.'};
+            a *= ${isFloor ? '(1. - uFlat) * (vW.z < -16.6 ? 1. - uWall : 1.)' : 'uWall * (vW.y < 0. ? uFlat : 1.)'};
             gl_FragColor = vec4(uInk, a);
             #include <colorspace_fragment>
           }`,
@@ -63,7 +64,7 @@ export function createStage(host: HTMLElement, resized: () => void) {
     );
     if (isFloor) {
       sheet.rotation.x = -Math.PI / 2;
-      sheet.position.set(0, -0.05, GRID + BACK - 0.05);
+      sheet.position.set(0, -0.05, BACK - 0.05);
     } else sheet.position.z = BACK - 0.05;
     sheet.renderOrder = -2;
     scene.add(sheet);
@@ -149,6 +150,7 @@ export function createStage(host: HTMLElement, resized: () => void) {
     ink.heavy.uniforms['uW'].value = clamp(n * 0.15, 0.5, 1.15);
     ink.ribs.opacity = clamp(v.el / 0.28) * clamp((n - 1) / 4); // the ribs fade out before they can crowd a lid seen edge on
     flat.value = 1 - clamp((v.el - 0.01) / 0.09);
+    facing.value = clamp((Math.cos(v.az) - 0.02) / 0.25);
     for (const p of papers) p.position.x = Math.round(v.x / 24) * 24;
   }
   /** The light moves along with the view, and its shadows reach this far to each side of it. */

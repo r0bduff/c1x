@@ -123,3 +123,9 @@ test('ST02_AC5 the check itself catches each kind of plan knowledge', () => {
   }
   assert.equal(planLines('const spin = angle * 0.18').length, 0);
 });
+
+test('PE40 the step player and what draws it name no plan, part id, stock id or tote', () => {
+  const read = (path) => readFileSync(join(web, 'src', 'app', path), 'utf8');
+  const files = ['ink/ink-model.ts', 'ink/step-poses.ts', 'ink/step-scene.ts', ...['step-player', 'drawn-build'].flatMap((f) => ['ts', 'html', 'css'].map((ext) => `pages/build/${f}.${ext}`))];
+  assert.deepEqual(files.flatMap((f) => planLines(read(f)).map(({ line, text }) => `${f}:${line}: ${text.trim()}`)), []);
+});

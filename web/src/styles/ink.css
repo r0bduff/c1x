@@ -38,6 +38,9 @@
     & .btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
   }
 
+  /* A button that reads as a link. */
+  & button.link { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; }
+
   /* Drafting paper: a fine line every 24 px, a darker one every 96. */
   & .grid {
     --l: color-mix(in srgb, var(--blade) 12%, transparent);
@@ -122,3 +125,6 @@ app-root:has(> * > main.ink.no-header) app-site-header .header {
   transform: translateY(-24px);
   transition-delay: 0s, 0s, 0.3s;
 }
+
+/* A build guide ends at its steps until the last one is done. */
+app-root:has(> * > main.ink.unfinished) app-site-footer { display: none; }
