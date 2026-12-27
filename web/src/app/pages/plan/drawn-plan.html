@@ -32,6 +32,8 @@
 
       @if (detail(); as plan) {
         <section class="size" #size>
+          <div class="body" #body (scroll)="peek()">
+          <div>
           <app-size-card [plan]="plan" [values]="values()" [inputText]="inputText()" (valuesChange)="change($event)" [notices]="notices()" [errors]="errors()"
             [reference]="answer()?.reference ?? null" [checks]="answer()?.checks ?? []" />
           <div role="status">
@@ -45,6 +47,11 @@
               <p class="note">That update didn't go through. <button type="button" class="link" (click)="retry()">Try again</button></p>
             }
           </div>
+          </div>
+          </div>
+          @if (below()) {
+            <button type="button" class="below" (click)="body.scrollBy({ top: body.clientHeight * 0.8 })">More below <span aria-hidden="true">↓</span></button>
+          }
           <div class="pay">
             @if (paid() && owned()) {
               <p class="est"><span>You own this plan</span></p>

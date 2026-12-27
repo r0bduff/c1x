@@ -97,3 +97,19 @@ test('DF009 the shelf under the saw stays dark: no MDF shows through its laminat
   await expect.poll(async () => (await brown()).reddest).toBeLessThan(110);
   expect((await brown()).warmth).toBeLessThan(20);
 });
+
+test('on a short screen the size card says there is more, and brings it into view', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'on a phone the card is part of the page');
+  await page.setViewportSize({ width: 1024, height: 620 });
+  await serveDrawn(page);
+  await page.goto('/tote-wall');
+  const card = page.locator('section.size');
+  await card.getByText('More options').click();
+  const more = card.getByRole('button', { name: 'More below' });
+  await expect(more).toBeVisible();
+  await expect(async () => {
+    if (await more.isVisible()) await more.click({ timeout: 500 });
+    await expect(more).toHaveCount(0, { timeout: 500 });
+  }).toPass();
+  await expect(card.locator('details.more .control').last()).toBeInViewport();
+});

@@ -30,6 +30,9 @@ export class DrawnPlan extends PlanPage {
   protected readonly big = viewChild<InkDrawing>('bigModel');
   private readonly sizeCard = viewChild<ElementRef<HTMLElement>>('size');
   private readonly named = viewChild<ElementRef<HTMLElement>>('named');
+  private readonly body = viewChild<ElementRef<HTMLElement>>('body');
+  /** Options are out of sight under the price. */
+  protected readonly below = signal(false);
 
   protected readonly facts = computed(() => {
     const cell = (key: string) => this.glance().find((c) => c.key === key)?.value ?? '';
@@ -87,6 +90,19 @@ export class DrawnPlan extends PlanPage {
     effect(() => {
       if (this.page() !== 'missing' && this.name()) title.setTitle(`${this.name()} · Cut Once`);
     });
+    effect((onCleanup) => {
+      const body = this.body()?.nativeElement;
+      if (!body || typeof ResizeObserver === 'undefined') return;
+      const watch = new ResizeObserver(() => this.peek());
+      watch.observe(body);
+      watch.observe(body.firstElementChild!);
+      onCleanup(() => watch.disconnect());
+    });
+  }
+
+  protected peek(): void {
+    const body = this.body()?.nativeElement;
+    this.below.set(!!body && body.scrollHeight - body.clientHeight - body.scrollTop > 4);
   }
 
   protected point(rows: AssemblyRow[]): void {

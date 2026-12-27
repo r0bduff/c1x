@@ -101,7 +101,9 @@ export class DrawnBuild {
   }
 
   protected finished(step: number): void {
-    this.progress.build()?.change({ done: [...new Set([...this.done(), step])], last: step + 1 });
+    // The server refuses a position past the last step, and with it every later save.
+    const last = Math.min(step + 1, this.result()!.steps.length);
+    this.progress.build()?.change({ done: [...new Set([...this.done(), step])], last });
   }
 
   protected start(): void {

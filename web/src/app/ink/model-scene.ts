@@ -267,8 +267,8 @@ export function createModelScene(host: HTMLElement, options: ModelSceneOptions) 
       heights = marks;
       box = next.extent!;
       let parts = next.parts.filter((p) => p.role !== 'context');
-      // Pulled apart, one of each thing the build holds is enough: a full set hides the parts it is about.
-      if (kind === 'apart') parts = parts.filter((p, i) => p.role === 'cut' || parts.findIndex((q) => q.partNumber === p.partNumber) === i);
+      // Pulled apart shows only what you cut: the things the build holds hide the parts it is about.
+      if (kind === 'apart') parts = parts.filter((p) => p.role === 'cut');
       model.set(parts, box);
       fit(first);
       if (kind === 'apart') letters();
