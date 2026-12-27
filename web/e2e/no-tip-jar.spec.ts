@@ -11,17 +11,9 @@ async function noTipJar(page: Page, info: TestInfo, name: string) {
   await page.screenshot({ path: `test-results/shots/${info.project.name}-cr11-${name}.png`, fullPage: true });
 }
 
-test('CR11_AC1 CR11_AC2 Home has no tip jar and the About story spans the section', async ({ page }, info) => {
+test('CR11_AC1 Home has no tip jar', async ({ page }, info) => {
   await page.goto('/');
-  await page.locator('#about-c1x').scrollIntoViewIfNeeded();
-  const [story, content] = await page.locator('#about-c1x').evaluate((section) => {
-    const css = getComputedStyle(section);
-    return [
-      section.querySelector('.story')!.getBoundingClientRect().width,
-      section.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight),
-    ];
-  });
-  expect(Math.abs(story - content)).toBeLessThan(1);
+  await expect(page.locator('h1')).toBeVisible();
   await noTipJar(page, info, 'home');
 });
 

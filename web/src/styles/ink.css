@@ -110,3 +110,15 @@ app-root:has(> * > main.ink) app-site-header .header {
   left: 0;
   right: 0;
 }
+/* On Home it stays over the drawing, leaves while the drawing is at work, and goes up with it at the end (home-scene.ts). */
+app-root:has(> * > main.ink.story) app-site-header .header {
+  position: fixed;
+  top: var(--home-header-top, var(--env-banner-height, 0px));
+  transition: opacity 0.3s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+}
+app-root:has(> * > main.ink.no-header) app-site-header .header {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-24px);
+  transition-delay: 0s, 0s, 0.3s;
+}

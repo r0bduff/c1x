@@ -1,348 +1,140 @@
-/* Home page. Sizes and spacing come from docs/design/mockups/home.mockup.html. */
-:host {
-  display: block;
+/* Home (EP-Home-and-About HA-D20). home-scene.ts moves everything in .sticky; the shared rules are in styles/ink.css. */
+:host { display: block; }
+
+/* 7.2 screens of story, 1 to step back to all the plans, and the one you see. */
+.scroller { height: 920vh; }
+.scroller.short { height: 820vh; }
+.sticky {
+  position: sticky; top: var(--env-banner-height, 0px); height: calc(100vh - var(--env-banner-height, 0px)); height: calc(100svh - var(--env-banner-height, 0px));
+  overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom;
+}
+.flood { position: absolute; inset: 0; background: var(--orange); transform: translateY(100%); }
+.canvas { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+/* The words of each slide. Off, they stay readable to a screen reader; only their links leave. */
+.chapter {
+  position: absolute; z-index: 3; left: var(--pad); opacity: 0; pointer-events: none; transform: translateY(26px);
+  transition: opacity 0.3s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.chapter.on { opacity: 1; pointer-events: auto; transform: none; }
+.chapter .btn { visibility: hidden; }
+.chapter.on .btn { visibility: visible; }
+.chapter p { text-wrap: balance; }
+.c1 { top: clamp(130px, 19vh, 190px); }
+.c1 h1 { font-size: min(11.6vw, 25vh); line-height: 0.95; }
+.c1 p { max-width: 23em; margin: clamp(24px, 4.5vh, 44px) 0 24px; font-size: clamp(18px, 1.6vw, 24px); }
+.c2 { top: clamp(40px, 7vh, 72px); }
+.c2 h2 { max-width: 13em; font-size: min(6.2vw, 12.2vh); line-height: 1.03; }
+.c3 { inset: 0; }
+.chapter.c3 { transform: none; }
+.c3 h2 { max-width: 9.6em; font-size: min(3.7vw, 7vh); line-height: 1.02; }
+.free { position: absolute; left: 0; top: 0; z-index: 3; width: min(38vw, 560px); }
+.c4 { left: 55%; right: 16px; top: 24%; }
+.c4 h2 { font-size: min(5.6vw, 12.2vh); line-height: 0.95; white-space: nowrap; }
+.c4 p { margin: 28px 0 22px; font-size: clamp(18px, 1.6vw, 24px); }
+.c4 .grab { font: 700 min(2.9vw, 6vh) / 1.05 var(--big); letter-spacing: -0.035em; }
+.c6 { left: var(--pad); right: var(--pad); top: clamp(96px, 14vh, 140px); }
+.c6 h2 { font-size: min(4vw, 8.5vh); }
+.c6 p { margin: 14px 0 0; }
+:is(.c1, .c2) { bottom: 70px; }
+.chapter .cap { font-size: 17px; line-height: 1.4; }
+:is(.c1, .c2) .cap { position: absolute; bottom: 0; left: 0; max-width: none; margin: 0; white-space: nowrap; }
+.c3 .cap { margin-top: 18px; }
+
+/* What the drawing says: its size, and how many of each part. */
+.dim, .note { position: absolute; z-index: 3; left: 0; top: 0; opacity: 0; white-space: nowrap; pointer-events: none; }
+.dim { font-size: clamp(15px, 2vw, 28px); font-weight: 600; }
+.note { font-size: clamp(12.5px, 1.2vw, 17px); font-weight: 600; }
+.note i { margin-left: 0.3em; font-style: normal; font-weight: 400; opacity: 0.62; }
+
+/* The last slide */
+.pin { position: absolute; z-index: 3; left: 0; top: 0; visibility: hidden; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.shelf { position: absolute; z-index: 4; left: 0; right: 0; bottom: 40px; visibility: hidden; text-align: center; }
+.shelf p {
+  min-height: 1.15em; margin: 0 0 14px; padding: 0 16px;
+  font: 700 clamp(28px, 2.4vw, 40px) / 1.15 var(--big); letter-spacing: -0.035em; transition: opacity 0.16s;
+}
+.shelf p span:last-child { font: 400 0.85em var(--text); letter-spacing: 0; }
+.shelf div { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.shelf button {
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+  border: 1.25px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer;
+}
+svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The arrow sits quietly at the bottom; the space around it lights it up. */
+.next {
+  position: fixed; z-index: 5; left: 50%; bottom: 0; display: flex; align-items: flex-end; justify-content: center;
+  width: 260px; height: 84px; margin-left: -130px; padding: 0 0 16px; border: 0; background: none; color: var(--ink); cursor: pointer; transition: opacity 0.25s;
+}
+.next svg {
+  box-sizing: content-box; padding: 9px; border: 1.25px solid var(--ink); border-radius: 50%; background: var(--paper);
+  opacity: 0.55; transition: opacity 0.2s, background 0.2s, transform 0.2s;
+}
+.next:focus-visible { outline: none; }
+.next:focus-visible svg { opacity: 1; outline: 3px solid var(--orange); outline-offset: 3px; }
+.next.off { opacity: 0; pointer-events: none; }
+@media (hover: hover) {
+  .next:hover svg { opacity: 1; background: var(--ink); color: var(--paper); transform: translateY(-4px); }
+  .shelf button:hover { background: var(--ink); color: var(--paper); }
+}
+@media (hover: none) {
+  .next { width: 120px; height: 68px; margin-left: -60px; padding-bottom: 12px; }
+  .next svg { opacity: 0.85; }
 }
 
-.eyebrow {
-  color: var(--orange-ink);
+/* A tall page, whatever its width: the drawing goes under the words. home-scene.ts uses the same shape. */
+@media (max-aspect-ratio: 17/20) {
+  .c1 { top: 104px; }
+  .c1 h1 { font-size: 19.6vw; }
+  .c1 p { margin: 14px 0 0; font-size: min(17px, 4.4vw); }
+  .c2 { top: 44px; right: 16px; }
+  .c2 h2 { font-size: 10.8vw; }
+  .c3 { padding: 22px 16px; }
+  .free { position: static; width: auto; }
+  .c3 h2 { max-width: none; font-size: 6.4vw; }
+  .c4 { left: 16px; right: 16px; top: 104px; }
+  .c4 h2 { font-size: 12.6vw; }
+  .c4 p { margin: 16px 0; }
+  .c4 .grab { font-size: 7vw; }
+  .c6 h2 { font-size: 8.6vw; white-space: normal; }
+  .c6 p { margin: 14px 0 0; }
+  :is(.c1, .c2) { bottom: 74px; }
+  .chapter .cap { font-size: min(15px, 3.9vw); }
+  .c3 .cap { margin-top: 8px; }
+  .shelf { bottom: 24px; }
+  .shelf p { font-size: min(24px, 6vw); }
 }
-
-.num {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--orange-ink);
+/* A phone on its side has room for little more than the heading and the drawing. */
+@media (max-height: 499.98px) {
+  .c1 { top: 84px; }
+  .c1 h1 { font-size: 20vh; }
+  .c1 p:not(.cap) { max-width: 17em; margin: 14px 0; font-size: 16px; }
+  .c1 .cap { display: none; }
+  .c2 { top: 16px; }
+  .c2 h2 { max-width: none; font-size: 8vh; }
+  .c4 { top: 74px; }
+  .c4 p { margin: 12px 0; }
+  .c6 { left: 134px; right: 190px; top: 34px; } /* between the logo and the button */
+  .c6 h2 { font-size: 3.2vw; }
+  .c6 p { display: none; }
+  .shelf { bottom: 12px; }
+  .shelf p { margin-bottom: 8px; font-size: 22px; }
 }
-
-/* ---------- 1. Grid opener ---------- */
-.opener {
-  /* Scrolls with the page like everything else (Robert's call: no pinned opener, no sheet sliding over it). */
-  position: relative;
-  height: 860px;
-  overflow: hidden;
-  background-color: var(--paper);
-  /* Four 1px line patterns: strong lines every 120px, fine lines every 24px. */
-  background-image:
-    linear-gradient(var(--hairline) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hairline) 1px, transparent 1px),
-    linear-gradient(var(--grid-fine) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  background-position: -1px -1px;
-}
-
-/* The Cut Once logo, top left (the header floats over the opener without one). The opener already starts below the
-   UAT banner, so the logo is placed from the opener's own top. */
-.opener-logo {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: max(32px, calc((100% - 1320px) / 2 + 32px));
-  display: block;
-}
-
-.opener-logo img {
-  display: block;
-  width: 150px;
-  height: auto;
-}
-
-.opener-text {
-  position: absolute;
-  /* Align with the 1320px content column. */
-  left: max(32px, calc((100% - 1320px) / 2 + 32px));
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 1;
-  max-width: 480px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 120px;
-  line-height: 0.9;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.steps {
-  list-style: none;
-  margin: 0;
-  padding: 20px 0 0;
-  border-top: 1px solid var(--hairline);
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  scroll-margin-top: 120px;
-}
-
-.steps li {
-  display: flex;
-  gap: var(--space-16);
-  align-items: baseline;
-  font-size: 17px;
-  line-height: 26px;
-}
-
-.cta-row {
-  display: flex;
-  gap: var(--space-16);
-  align-items: center;
-  flex-wrap: wrap;
-  min-height: 52px;
-}
-
-/* The model sits right of the words on wide screens (below 900px it follows them). Its canvas is the stage, so the
-   camera frames the build in that space and backs off as the build grows. */
-.model {
-  position: absolute;
-  top: 96px; /* clear of the floating header */
-  bottom: 40px;
-  right: 0;
-  /* Where the words end: their left edge plus their 480px column. */
-  left: calc(max(32px, (100% - 1320px) / 2 + 32px) + 480px);
-  display: flex;
-  flex-direction: column;
-}
-
-.stage {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-}
-
-app-parts-viewer.gone {
-  display: none;
-}
-
-/* The orange handle (HA-D14): the viewer places it on the build's right edge; opacity 0 until it has. */
-.handle {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 44px;
-  height: 44px;
-  opacity: 0;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  background: var(--orange);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 25%, transparent);
-  cursor: ew-resize;
-  touch-action: none; /* a finger on the handle resizes; it never scrolls the page */
-}
-
-/* While the build plays (CR-16) they are out of sight but keep their place, so nothing moves. */
-.handle.away,
-.hint.away {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.handle path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.handle:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.flat {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-16);
-  padding: var(--space-16);
-}
-
-.flat-note {
-  margin: 0;
-  max-width: 420px;
-  text-align: center;
-  color: var(--graphite);
-}
-
-.under {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  padding-top: var(--space-8);
-  text-align: center;
-}
-
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8) var(--space-16);
-  /* Watch it build's words (CR-16) take the row above the caption and the button: the opener's lowest row can sit below
-     the fold of a 1280 x 800 screen, and the words must not. */
-  --watch-text: 1 1 100%;
-  --watch-text-order: -1;
-}
-
-.caption {
-  color: var(--ink);
-  white-space: pre-wrap; /* the two spaces after "Fig. 1" */
-}
-
-.hint {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--graphite);
-}
-
-/* ---------- 2. Everything after the opener ---------- */
-.sheet {
-  background: var(--paper);
-}
-
-.section-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.big-h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 56px;
-  line-height: 0.95;
-  text-transform: uppercase;
-}
-
-/* Plans */
-.plans {
-  max-width: 1320px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  padding: 80px 32px var(--space-40);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-32);
-}
-
-.plans-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-24);
-  flex-wrap: wrap;
-}
-
-.all-plans,
-.more {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  min-height: 44px;
-  color: var(--orange-ink);
-  font-weight: 600;
-}
-
-/* About */
-.about {
-  max-width: 1320px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  padding: var(--space-40) 32px 96px;
-  scroll-margin-top: 96px;
-}
-
-.offer {
-  max-width: 1320px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  padding: var(--space-32) 32px 0;
-}
-
-.about-story {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.story {
-  margin: 0;
-  font-size: 18px;
-  line-height: 28px;
-}
-
-.sign-off {
-  margin: 0;
-  color: var(--graphite);
-}
-
-/* ---------- Phones ---------- */
+/* A narrow page's header has this button (EP-Site-Shell SS-D27). */
 @media (max-width: 899.98px) {
-  .opener {
-    position: relative;
-    height: auto;
-    padding: 112px var(--space-24) 56px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-24);
-  }
-
-  .opener-text {
-    position: relative;
-    left: auto;
-    top: auto;
-    transform: none;
-    gap: 20px;
-  }
-
-  .title {
-    font-size: 72px;
-  }
-
-  /* Full width below the words. The canvas lets a vertical swipe scroll the page (touch-action: pan-y), so the
-     model takes touches without trapping them. */
-  .model {
-    position: relative;
-    inset: auto;
-    margin-inline: calc(-1 * var(--space-24));
-  }
-
-  .stage {
-    flex: none;
-    height: 360px;
-  }
-
-  .under {
-    padding-inline: var(--space-24);
-    /* Held open while the plan loads: caption and hint. */
-    min-height: 68px;
-  }
-
-  .plans,
-  .offer,
-  .about {
-    padding-inline: var(--space-24);
-  }
-
-  .plans {
-    padding-block: var(--space-64) var(--space-40);
-  }
-
-  .big-h2 {
-    font-size: 44px;
-  }
+  .c1 .btn { display: none; }
 }
+
+/* Without the drawing */
+.plain .part.orange { border-top: 2px solid var(--ink); grid-template-columns: 1fr; }
+.plain .part.orange h2 { max-width: 13em; }
+.plain .part + .part { border-top: 0; }
+.everything { padding: clamp(40px, 7.5vh, 84px) var(--pad); border-top: 2px solid var(--ink); }
+.everything h2 { font-size: clamp(38px, 4.6vw, 80px); }
+.everything > p { margin: 18px 0 28px; font-size: clamp(18px, 1.6vw, 24px); }
+.everything ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 26px 20px; margin-bottom: 34px; }
+.everything li a { display: block; text-decoration: none; }
+.everything app-plan-picture { border: 2px solid var(--ink); border-radius: 14px; }
+.everything h3 { display: flex; justify-content: space-between; gap: 14px; margin-top: 14px; font-size: clamp(21px, 1.7vw, 28px); line-height: 1.1; }
+.everything h3 span { white-space: nowrap; }

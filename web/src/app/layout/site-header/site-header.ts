@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -26,9 +26,6 @@ const links = [
 export class SiteHeader {
   private readonly router = inject(Router);
   private readonly plansService = inject(PlansService);
-
-  /** Float over the top of the page: no background and no logo (the page shows its own). */
-  readonly floating = input(false);
 
   protected readonly links = links;
 

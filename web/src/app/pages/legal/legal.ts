@@ -45,7 +45,8 @@ export class Legal {
   }
 
   protected mark(): void {
-    const ids = this.parts().map(({ id }) => id);
+    const ids = this.parts().map(({ id }) => id).filter((id) => document.getElementById(id)); // none once the reader has left
+    if (!ids.length) return;
     const atEnd = innerHeight + scrollY > document.documentElement.scrollHeight - 4;
     const reached = ids.filter((id) => document.getElementById(id)!.getBoundingClientRect().top < innerHeight * 0.35);
     const now = (scrollY > 0 && atEnd ? ids : reached).at(-1) ?? null;
@@ -53,7 +54,7 @@ export class Legal {
     this.current.set(now);
     // On a phone the index scrolls sideways: bring the marked link into it.
     const bar = this.index().nativeElement.firstElementChild as HTMLElement;
-    const link = bar.children[ids.indexOf(now ?? '')] as HTMLElement | undefined;
+    const link = bar.children[this.parts().findIndex(({ id }) => id === now)] as HTMLElement | undefined;
     bar.scrollLeft = link ? link.offsetLeft - bar.offsetLeft - 60 : 0;
   }
 }

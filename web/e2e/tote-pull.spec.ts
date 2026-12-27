@@ -180,16 +180,3 @@ test('ST10_AC1 desktop: a right-click on a tote opens nothing', async ({ page, i
   await expect(popup).toBeHidden();
 });
 
-test('ST10_AC4 the home page model has no taps', async ({ page, isMobile }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const canvas = page.locator('app-parts-viewer canvas[data-ready]').first();
-  await canvas.scrollIntoViewIfNeeded();
-  await expect(canvas).toBeVisible();
-  await page.waitForTimeout(500);
-  const box = (await canvas.boundingBox())!;
-
-  await tap(page, isMobile, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
-
-  await expect(page.getByRole('dialog')).toBeHidden();
-});

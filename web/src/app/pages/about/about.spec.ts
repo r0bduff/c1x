@@ -34,7 +34,7 @@ describe('About', () => {
   });
 
   it('ST02_AC4_the_support_address_is_a_mail_link', async () => {
-    const link = (await open()).querySelector('a.address') as HTMLAnchorElement;
+    const link = (await open()).querySelector('main a.btn') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('mailto:support@cutonce.build');
     expect(link.textContent).toBe('support@cutonce.build');
   });
@@ -46,8 +46,8 @@ describe('About', () => {
     expect(page.textContent).not.toContain('[Your tip link]');
   });
 
-  it('CR11_AC3_source_order_is_story_photo_questions', async () => {
-    const order = [...(await open()).querySelector('main')!.children].map((e) => e.className.split(' ')[0] || e.tagName);
-    expect(order).toEqual(['story-block', 'photo', 'questions']);
+  it('CR11_AC3_source_order_is_story_drawing_questions', async () => {
+    const order = [...(await open()).querySelectorAll('main .head, main .wall, main .words, main .questions')].map((e) => e.className.split(' ')[0]);
+    expect(order).toEqual(['head', 'wall', 'words', 'questions']);
   });
 });

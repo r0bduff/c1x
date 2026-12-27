@@ -29,11 +29,6 @@ const plan = (id: string, status: PlanSummary['status'] = 'live'): PlanSummary =
 @Component({ template: '' })
 class Page {}
 
-@Component({ imports: [SiteHeader], template: '<app-site-header [floating]="floating()" />' })
-class FloatingHost {
-  floating = signal(true);
-}
-
 describe('SiteHeader', () => {
   let http: HttpTestingController;
 
@@ -183,17 +178,5 @@ describe('SiteHeader', () => {
   it('CR11_AC3 "Plans" shows the current style on a plan page', async () => {
     const { el } = await render('/tote-wall');
     expect(el.querySelector('nav a.current')?.textContent?.trim()).toBe('Plans');
-  });
-
-  it('ST03_AC7 the floating placement is a switch on the header', async () => {
-    const fixture = TestBed.createComponent(FloatingHost);
-    fixture.detectChanges();
-    http.expectOne('/api/v1/plans').flush(recorded);
-    const header = (fixture.nativeElement as HTMLElement).querySelector('header')!;
-    expect(header.classList).toContain('floating');
-
-    fixture.componentInstance.floating.set(false);
-    fixture.detectChanges();
-    expect(header.classList).not.toContain('floating');
   });
 });

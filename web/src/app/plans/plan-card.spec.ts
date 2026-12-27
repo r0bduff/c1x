@@ -1,7 +1,8 @@
 // EP-Home-and-About/CR-07: what the plan cards show and how they ask for it. Layout, the still picture itself and the
-// drawing surfaces are measured in the browser (e2e/plan-cards.spec.ts); jsdom has neither layout nor WebGL.
+// drawing surfaces are measured in the browser (e2e/plan-price.spec.ts); jsdom has neither layout nor WebGL.
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -12,13 +13,21 @@ import { DeviceKey, deviceKeyInterceptor } from '../core/device-key';
 import { PlansService } from '../core/plans.service';
 import { formatMoney } from '../core/format-money';
 import { PartsViewer } from '../viewer/parts-viewer';
-import { PlanCards } from './plan-cards';
+import { PlanCard } from './plan-card';
 
 const build = defaultJson as unknown as ConfigureResponse; // TW-GC-01, the default build
 const live = (plansJson as unknown as PlanSummary[])[0];
 const paid: PlanSummary = { ...live, id: 'paid-plan', name: 'Paid plan', access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' };
 const down = { status: 502, statusText: 'Bad Gateway' };
 const configureUrl = `/api/v1/plans/${live.id}/configure`;
+
+@Component({
+  imports: [PlanCard],
+  template: `<ul>@for (plan of plans(); track plan.id) {<li><app-plan-card [plan]="plan" /></li>}</ul>`,
+})
+class PlanCards {
+  readonly plans = input.required<PlanSummary[]>();
+}
 
 describe('Plan cards', () => {
   let http: HttpTestingController;
@@ -51,14 +60,13 @@ describe('Plan cards', () => {
     }
   }
 
-  /** The cards for `list` in `form`, with the tote wall's default build answered by `configure`. */
+  /** The cards for `list` with the tote wall's default build answered by `configure`. */
   async function render(
-    list: PlanSummary[] | undefined,
-    { form = 'plans', configure }: { form?: 'plans' | 'home'; configure?: ConfigureResponse | 'fail' } = {},
+    list: PlanSummary[],
+    { configure }: { configure?: ConfigureResponse | 'fail' } = {},
   ) {
     const fixture = TestBed.createComponent(PlanCards);
     fixture.componentRef.setInput('plans', list);
-    fixture.componentRef.setInput('form', form);
     await settle(fixture);
     if (configure) {
       const request = http.expectOne(configureUrl);
@@ -69,7 +77,7 @@ describe('Plan cards', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('CR07_AC1 the Plans form shows the pill, area, name, summary, skill and time, button, and one link to the plan', async () => {
+  it('CR07_AC1 a card shows the pill, area, name, summary, skill and time, button, and one link to the plan', async () => {
     const { fixture, el } = await render([live], { configure: build });
     const card = el.querySelector('li')!;
 
@@ -86,17 +94,6 @@ describe('Plan cards', () => {
     expect(viewer.nativeElement.querySelector('canvas').getAttribute('aria-label')).toBe(
       '3D model of the tote storage wall at its default size',
     );
-  });
-
-  it('CR07_AC2 the Home form shows "Free" and the button, and no area or skill line', async () => {
-    const { el } = await render([live], { form: 'home', configure: build });
-    const card = el.querySelector('li')!;
-
-    expect(card.querySelector('.pill')!.textContent).toBe('Free');
-    expect(card.querySelector('.name')!.textContent).toBe(live.name);
-    expect(card.querySelector('.look')!.textContent).toContain('Plan your build');
-    expect(card.querySelector('.area')).toBeNull();
-    expect(card.querySelector('.facts')).toBeNull();
   });
 
   async function renderPaid(plan: PlanSummary = paid) {
@@ -124,14 +121,11 @@ describe('Plan cards', () => {
     expect([750, 1000, 125000].map(formatMoney)).toEqual(['$7.50', '$10.00', '$1,250.00']);
   });
 
-  it('CR09_AC4 keeps the tote wall free in both card forms', async () => {
-    const { fixture, el } = await render([live], { configure: build });
+  it('CR09_AC4 keeps the tote wall free', async () => {
+    const { el } = await render([live], { configure: build });
     expect(el.querySelector('.pill')!.textContent).toBe('Free plan');
     expect(el.querySelector('del, .status')).toBeNull();
     expect(el.querySelector('.look')!.textContent!.trim()).toBe('Plan your build →');
-    fixture.componentRef.setInput('form', 'home');
-    await settle(fixture);
-    expect(el.querySelector('.pill')!.textContent).toBe('Free');
     http.expectNone('/api/v1/me');
   });
 
@@ -181,18 +175,6 @@ describe('Plan cards', () => {
     expect(fixture.debugElement.query(By.directive(PartsViewer)).componentInstance.parts()).toEqual(build.parts);
   });
 
-  it('CR07_AC6 (ST01_AC4) an empty list says the plans are taking a break; a list still loading holds its place', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const empty = await render([]);
-    expect(empty.el.querySelector('li')).toBeNull();
-    expect(empty.el.textContent).toContain('The plans are taking a break. Try again in a moment.');
-
-    const loading = await render(undefined);
-    expect(loading.el.querySelector('.holding')!.getAttribute('aria-busy')).toBe('true');
-    expect(log).not.toHaveBeenCalled();
-    log.mockRestore();
-  });
-
   it('CR07_AC6 (ST01_AC5) a default build that fails keeps the words and the link, and the picture says so', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { el } = await render([live], { configure: 'fail' });
@@ -211,14 +193,4 @@ describe('Plan cards', () => {
     expect(el.querySelector('a')).not.toBeNull();
   });
 
-  it('CR07 featureFree spans only free plans', async () => {
-    const fixture = TestBed.createComponent(PlanCards);
-    fixture.componentRef.setInput('plans', [live, paid]);
-    fixture.componentRef.setInput('featureFree', true);
-    await settle(fixture);
-    http.match(() => true).forEach((r) => r.flush(build));
-
-    const items = [...(fixture.nativeElement as HTMLElement).querySelectorAll('li')];
-    expect(items.map((li) => li.classList.contains('featured'))).toEqual([true, false]);
-  });
 });

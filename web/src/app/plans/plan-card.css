@@ -20,7 +20,7 @@
   border-color: var(--blade);
 }
 
-/* The drafting-grid panel: strong lines every 120px, fine lines every 24px (as on the home opener). */
+/* The drafting-grid panel: strong lines every 120px, fine lines every 24px. */
 .picture {
   position: relative;
   flex: none;
@@ -109,10 +109,6 @@
 .name {
   font-size: 32px;
   line-height: 0.95;
-}
-
-.featured .name {
-  font-size: 44px;
 }
 
 .blurb {
