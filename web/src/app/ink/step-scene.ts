@@ -1,12 +1,11 @@
 /* The build steps' drawing: one camera and one set of parts per step, and the way from each to the next. Knows no plan. */
 import * as THREE from 'three';
-import type { ConfigureResponse, ToolFile } from '../api/models';
+import type { ConfigureResponse } from '../api/models';
 import { createModel } from './ink-model';
 import { type Shot, type View, blend, createStage } from './ink-stage';
 import { clamp, ease } from './ink-style';
 import { stepPoses, vec } from './step-poses';
 
-const STEP_MS = 1900;
 
 /** A step's words on the drawing: a measurement's beside its middle, a pencil mark's at its end. */
 export interface Label { text: string; x: number; y: number; side: 'above' | 'left' | 'right' }
@@ -18,7 +17,8 @@ export interface StepSceneOptions {
   room: (step: number) => Pick<Shot, 'l' | 'r' | 't' | 'b'>;
   /** The drawing has come to rest on a step (null while it moves): where its letters and words go. */
   rest: (at: { tags: Tag[]; labels: Label[] } | null) => void;
-  tool?: (id: string) => ToolFile | undefined;
+  /** How long a step takes to go together. */
+  ms?: number;
 }
 
 export type StepScene = ReturnType<typeof createStepScene>;
@@ -26,7 +26,7 @@ export type StepScene = ReturnType<typeof createStepScene>;
 export function createStepScene(host: HTMLElement, answer: ConfigureResponse, first: number, options: StepSceneOptions) {
   const poses = stepPoses(answer);
   const stage = createStage(host, () => refit());
-  const model = createModel(stage, options.tool);
+  const model = createModel(stage);
   model.set(poses.pieces.map((p) => p.part), answer.extent!);
 
   const lines = new THREE.LineSegments(
@@ -114,7 +114,7 @@ export function createStepScene(host: HTMLElement, answer: ConfigureResponse, fi
 
   function frame(time: number): void {
     if (move) {
-      const k = clamp((time - (move.start ??= time)) / (STEP_MS * Math.abs(move.to - move.from)));
+      const k = clamp((time - (move.start ??= time)) / ((options.ms ?? 1900) * Math.abs(move.to - move.from)));
       u = k === 1 ? move.to : move.from + (move.to - move.from) * k;
       if (k === 1) {
         move = null;

@@ -181,7 +181,7 @@ export function createStage(host: HTMLElement, resized: () => void) {
   watch.observe(host);
 
   return {
-    ink, scene, camera, size, shadow, screen, look, ppi, spread, fit, aim, light,
+    ink, renderer, scene, camera, size, shadow, screen, look, ppi, spread, fit, aim, light,
     render: () => renderer.render(scene, camera),
     loop: (frame: ((time: number) => void) | null) => renderer.setAnimationLoop(frame),
     dispose() {

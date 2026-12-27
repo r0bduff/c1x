@@ -19,9 +19,11 @@ describe('NotFound', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [provideRouter(table), provideHttpClient(), provideHttpClientTesting()] });
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(url);
-    // A one-word address goes to the plan page, which asks the plans list whether it is a plan (EP-Plan-Page/ST-01).
+    const arrived = harness.navigateByUrl(url);
+    // An address that could be a plan's waits for the plans list, which says which plan page it gets (PE-D40).
+    await new Promise((tick) => setTimeout(tick));
     TestBed.inject(HttpTestingController).match('/api/v1/plans').forEach((call) => call.flush([]));
+    await arrived;
     harness.detectChanges();
     return harness;
   }

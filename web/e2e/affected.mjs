@@ -13,7 +13,7 @@ const words = (list) => list.trim().split(/\s+/).filter(Boolean);
 const VIEWER = `parts-viewer orbit model-fills-frame model-update model-follows dimension-lines frame-by-extent limit-box
   exploded-view moving-parts watch-build tote-pull turned-parts wall-hung bevels-and-hardware cr19-tools shared-look`;
 const SITE = 'smoke site-header site-footer favicon not-found'; // one load of each page, and the frame around it
-const ANY_PAGE = 'drawn-build smoke home plans plan paid-plan build steps saved-build'; // services most pages call
+const ANY_PAGE = 'drawn-build drawn-plan smoke home plans plan paid-plan build steps saved-build'; // services most pages call
 const EVERYTHING = 'everything';
 
 // First match wins. '' = no browser test can notice this file.
@@ -24,19 +24,23 @@ export const AREAS = [
   [/^e2e\//, 'smoke plan parts-viewer'], // the shared helpers; a changed test always runs itself
 
   [/^src\/app\/viewer\//, VIEWER],
-  [/^src\/app\/ink\//, 'home about drawn-build'],
+  [/^src\/app\/ink\//, 'home about drawn-build drawn-plan'],
   [/^src\/app\/drawing\//, 'drawing build figures'],
-  [/^src\/app\/length\//, 'drawn-build fractions figures shopping drawing dimension-lines'],
-  [/^src\/app\/settings\//, 'settings size-panel limit-box model-follows address'],
-  [/^src\/app\/shopping\//, 'shopping plan-price'],
+  [/^src\/app\/length\//, 'drawn-build drawn-plan fractions figures shopping drawing dimension-lines'],
+  [/^src\/app\/settings\/size-card/, 'drawn-plan'],
+  [/^src\/app\/settings\//, 'drawn-plan settings size-panel limit-box model-follows address'],
+  [/^src\/app\/shopping\/receipt/, 'drawn-plan'],
+  [/^src\/app\/shopping\//, 'drawn-plan shopping plan-price'],
   [/^src\/app\/share\//, 'share share-removed'],
+  [/^src\/app\/plans\/next-plan/, 'drawn-plan drawn-build'],
   [/^src\/app\/plans\//, 'plans home plan-price share-build'],
   [/^src\/app\/share-offer\//, 'share-offer'],
   [/^src\/app\/core\/spam-check\.ts$/, 'support share-build'],
   [/^src\/app\/(core|api)\//, ANY_PAGE],
 
   [/^src\/app\/pages\/home\//, 'home shared-look'],
-  [/^src\/app\/pages\/plan\//, 'plan plan-top plan-tail pdf-box plan-price paid-plan address settings share size-panel'],
+  [/^src\/app\/pages\/plan\/(drawn-plan|ink-drawing|take-it)/, 'drawn-plan'],
+  [/^src\/app\/pages\/plan\//, 'drawn-plan plan plan-top plan-tail pdf-box plan-price paid-plan address settings share size-panel'],
   [/^src\/app\/pages\/top-row\.css$/, 'plan plan-top build saved-build'],
   [/^src\/app\/pages\/plans\//, 'plans plans-recovery saved-versions'],
   [/^src\/app\/pages\/build\/(drawn-build|step-player)/, 'drawn-build'],
@@ -55,7 +59,7 @@ export const AREAS = [
 
   [/^src\/testing\/fixtures\/plans\.json$/, 'plans home plan-price'],
   [/^src\/testing\/fixtures\/tote-wall-plan\.json$/, 'plan settings size-panel'],
-  [/^src\/testing\/fixtures\/drawn-/, 'drawn-build'],
+  [/^src\/testing\/fixtures\/drawn-/, 'drawn-build drawn-plan'],
   [/^src\/testing\/fixtures\/(bevels|moving|turned|viewer)-/, 'bevels-and-hardware moving-parts turned-parts'],
   [/^src\/testing\/fixtures\//, 'plan build build-steps figures shopping'], // recorded sample builds
   [/^src\/testing\//, 'saved-build model-fills-frame'],

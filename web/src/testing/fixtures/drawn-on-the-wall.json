@@ -64,8 +64,8 @@
     {
       "code": "REACH_HIGH",
       "status": "warn",
-      "title": "Top row needs a step stool",
-      "detail": "At 79 7/8\u0022, above 72\u0022",
+      "title": "You\u0027ll need a step stool for this layout to access any totes above 72\u0022",
+      "detail": "",
       "inputKey": "rows",
       "view": null,
       "limit": null,

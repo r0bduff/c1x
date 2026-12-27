@@ -1,0 +1,116 @@
+<h2>{{ heading() }}</h2>
+
+<ng-template #said_ let-i>
+  @for (n of noticesFor(i); track $index) {
+    <p class="notice" role="status"><app-plan-text [text]="n.message" /></p>
+  }
+  @for (e of errorsFor(i); track $index) {
+    <p class="error" role="alert"><app-plan-text [text]="e.message" /></p>
+  }
+</ng-template>
+
+<ng-template #field let-i>
+  <div class="control" [attr.data-key]="i.key">
+    @switch (i.type) {
+      @case ('catalog-ref') {
+        <label class="field"><b>{{ i.label }}</b>
+          <select (change)="set(i.key, $any($event.target).value)">
+            @for (o of options(i); track o.id) {
+              <option [value]="o.id" [selected]="text(i) === o.id">{{ o.displayName }}</option>
+            }
+            @if (i.allowCustom) {
+              <option [value]="custom" [selected]="text(i) === custom">Custom size</option>
+            }
+          </select>
+        </label>
+        @if (facts(i)?.note; as note) {
+          <small>{{ note }}</small>
+        }
+      }
+      @case ('number') {
+        @if (counts(i)) {
+          <div class="line">
+            <span [id]="'l-' + i.key">{{ i.label }}</span>
+            <span class="step" role="group" [attr.aria-labelledby]="'l-' + i.key">
+              <button type="button" [attr.aria-label]="'Decrease ' + i.label" [attr.aria-disabled]="atMin(i)" (click)="step(i, -1)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+              <output>{{ text(i) }}</output>
+              <button type="button" [attr.aria-label]="'Increase ' + i.label" [attr.aria-disabled]="atMax(i)" (click)="step(i, 1)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+            </span>
+          </div>
+        } @else {
+          <label class="field"><b>{{ i.label }}{{ i.unit === 'in' ? ', in' : '' }}</b>
+            <input type="text" inputmode="decimal" autocomplete="off" [attr.placeholder]="i.optional ? 'No max' : null" [attr.aria-describedby]="i.help ? 'h-' + i.key : null"
+              [value]="inputText()[i.key] ?? text(i)" (change)="typed(i, $any($event.target).value)" (keydown.enter)="typed(i, $any($event.target).value)" />
+          </label>
+          @if (i.help) {
+            <small [id]="'h-' + i.key">{{ i.help }}</small>
+          }
+        }
+      }
+      @case ('choice') {
+        @if (segmented(i)) {
+          <div class="two" role="group" [attr.aria-label]="i.label">
+            @for (o of i.options; track o.value) {
+              <button type="button" [attr.aria-pressed]="text(i) === o.value" (click)="set(i.key, o.value)">{{ short(o.label) }}</button>
+            }
+          </div>
+        } @else {
+          <label class="field"><b>{{ i.label }}</b>
+            <select (change)="set(i.key, $any($event.target).value)">
+              @for (o of i.options; track o.value) {
+                <option [value]="o.value" [selected]="text(i) === o.value">{{ o.label }}</option>
+              }
+            </select>
+          </label>
+        }
+      }
+      @case ('bool') {
+        <label class="tick">
+          <span><b>{{ i.label }}</b>@if (i.help) {<small>{{ i.help }}</small>}</span>
+          <input type="checkbox" [checked]="text(i) === 'true'" (change)="set(i.key, $any($event.target).checked ? 'true' : 'false')" />
+        </label>
+      }
+    }
+    <ng-container [ngTemplateOutlet]="said_" [ngTemplateOutletContext]="{ $implicit: i }" />
+  </div>
+</ng-template>
+
+@for (i of main(); track i.key) {
+  <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: i }" />
+}
+<div aria-live="polite">
+  @for (w of warnings(); track w.check.code) {
+    <div class="warn">
+      <i aria-hidden="true">!</i>
+      <div>
+        <span class="sr-only">{{ w.mark.say }}</span>
+        @if (w.check.detail) {
+          <b>{{ ended(w.check.title) }}</b>&ngsp;<app-plan-text [text]="ended(w.check.detail)" />
+        } @else {
+          <app-plan-text [text]="ended(w.check.title)" />
+        }
+        @if (w.check.fix; as fix) {
+          {{ fix.text }}
+          <button type="button" class="fix" (click)="apply(fix.inputs)">{{ fix.label }}</button>
+        }
+      </div>
+    </div>
+  }
+</div>
+@if (more().length) {
+  <details class="more" [open]="moreOpen()">
+    <summary><span>More options</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></summary>
+    @if (plan().commonSizes.length) {
+      <b id="common">Start from a common size</b>
+      <div class="sizes" role="group" aria-labelledby="common">
+        @for (z of plan().commonSizes; track z.name) {
+          <button type="button" [attr.aria-pressed]="matches(z.inputs)" (click)="apply(z.inputs)"><b>{{ z.name }}</b>{{ z.label }}</button>
+        }
+      </div>
+    }
+    @for (i of more(); track i.key) {
+      <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: i }" />
+    }
+  </details>
+}
+<p class="sr-only" aria-live="polite">{{ said() }}</p>
