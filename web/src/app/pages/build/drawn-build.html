@@ -127,12 +127,7 @@
               <h2 id="after-h">Your next build</h2>
               <ul>
                 @for (p of source.nextBuilds(); track p.id) {
-                  <li>
-                    <a [routerLink]="source.plans.pagePath(p)">
-                      <app-plan-picture [plan]="p" [named]="false" />
-                      <h3>{{ p.name }}@if (p.priceNowCents != null) {<span>{{ money(p.priceNowCents) }}</span>}</h3>
-                    </a>
-                  </li>
+                  <li><app-next-plan [plan]="p" /></li>
                 }
               </ul>
             </section>

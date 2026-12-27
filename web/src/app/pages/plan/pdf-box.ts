@@ -118,7 +118,7 @@ export class PdfBox {
   }
 
   /** The email box is what's wrong: say so and put the person in it. */
-  private askAgain(message: string): void {
+  protected askAgain(message: string): void {
     this.invalid.set(true);
     this.fail(message);
     this.field()?.nativeElement.focus();

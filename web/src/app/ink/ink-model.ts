@@ -1,6 +1,6 @@
 /* A plan's build on the drafting paper, part by part: what the plan page and the build steps both draw. Knows no plan. */
 import * as THREE from 'three';
-import type { Extent, Part, ToolFile } from '../api/models';
+import type { Extent, Part } from '../api/models';
 import { createPieces } from './ink-plan';
 import { BACK, type InkStage, type Room } from './ink-stage';
 import { type Placed, type Pose, placed } from './step-poses';
@@ -9,10 +9,10 @@ export interface Piece extends Placed { obj: THREE.Group; paint: (hot: boolean) 
 
 export type InkModel = ReturnType<typeof createModel>;
 
-export function createModel(stage: InkStage, tool?: (id: string) => ToolFile | undefined) {
+export function createModel(stage: InkStage) {
   const rack = new THREE.Group();
   const shade = stage.shadow(rack);
-  const shapes = createPieces(stage.ink, tool);
+  const shapes = createPieces(stage.ink);
   stage.scene.add(rack);
   let pieces: Piece[] = [];
   let box: Extent = { min: { x: 0, y: 0, z: 0 }, size: { x: 1, y: 1, z: 1 }, widthText: '', heightText: '', depthText: '' };
@@ -46,7 +46,10 @@ export function createModel(stage: InkStage, tool?: (id: string) => ToolFile | u
         kept.set(key, piece);
         return piece;
       });
-      for (const { obj } of old.values()) rack.remove(obj);
+      for (const { obj } of old.values()) {
+        rack.remove(obj);
+        obj.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); // a changed size would otherwise pile up on the graphics card
+      }
       // The build stands in the middle of the page with its back on the wall.
       rack.position.set(-(extent.min.x + extent.size.x / 2), 0, BACK - extent.min.z);
       for (const p of pieces) place(p, { pos: p.home, turn: p.turn, scale: 1, long: 1 });

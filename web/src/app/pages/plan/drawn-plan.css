@@ -1,0 +1,82 @@
+/* The plan page in the ink look. The shared rules are in styles/ink.css. */
+.stage { position: relative; height: max(calc(100svh - var(--env-banner-height, 0px)), 700px); max-height: 1080px; overflow: hidden; border-bottom: 2px solid var(--ink); }
+.model { position: absolute; inset: 0; }
+.stale { opacity: 0.45; }
+.name { position: relative; z-index: 3; padding: calc(var(--header-height) + clamp(4px, 1.6vh, 20px)) var(--pad) 0; pointer-events: none; transition: opacity 0.2s; }
+.name.away { opacity: 0; }
+.name h1 { font-size: clamp(48px, min(5.3vw, 10vh), 92px); }
+.name p { margin-top: 12px; font-size: clamp(17px, 1.35vw, 21px); }
+.empty { position: absolute; left: var(--pad); top: 50%; }
+
+.tools { position: absolute; z-index: 3; left: var(--pad); bottom: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tools .btn { min-height: 44px; padding: 0 20px; }
+.say { padding: 0 6px; border-radius: 999px; background: var(--paper); font-weight: 600; }
+.zoom { display: flex; gap: 6px; }
+.zoom button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--paper-tint); color: inherit; cursor: pointer; }
+.zoom button:disabled { opacity: 0.45; cursor: default; }
+@media (hover: hover) { .zoom button:not(:disabled):hover { background: var(--ink); color: var(--paper); } }
+svg { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.size { position: absolute; z-index: 4; right: var(--pad); top: 50%; width: min(372px, 31vw); max-height: calc(100% - 136px); overflow: auto; scrollbar-width: thin; transform: translateY(calc(-50% + 46px)); padding: 26px 26px 0; border: 2px solid var(--ink); border-radius: 14px; background: var(--surface-raised); }
+.note { margin-top: 8px; font-size: 15px; line-height: 1.35; }
+.pay { position: sticky; bottom: 0; margin-top: 14px; padding-bottom: 24px; background: var(--surface-raised); }
+.est { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 -26px; padding: 16px 26px 14px; border-top: 2px dashed var(--ink); font-weight: 600; }
+.est b { font: 700 28px/1 var(--big); letter-spacing: -0.035em; white-space: nowrap; }
+.size .btn { width: 100%; min-height: 54px; font-size: 18px; }
+
+.sheet { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(28px, 5vw, 84px); align-items: center; padding: clamp(56px, 11vh, 120px) var(--pad) 0; }
+.sheet.flip { grid-template-columns: 1fr 1.55fr; }
+.sheet.flip figure { order: 2; }
+.sheet figure { min-width: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); }
+.sheet app-ink-drawing { aspect-ratio: 1 / 0.78; }
+h2 { font-size: clamp(38px, 4.4vw, 72px); }
+.nums { display: grid; grid-template-columns: auto 1fr; gap: 12px 22px; align-items: baseline; margin-top: 26px; }
+.nums dd { font: 700 clamp(28px, 2.6vw, 42px) / 1.1 var(--big); letter-spacing: -0.035em; }
+.letters { margin-top: 20px; }
+.letters li { display: grid; grid-template-columns: 30px 1fr; gap: 14px; margin: 0 -10px; padding: 11px 10px; border-radius: 10px; }
+.letters b { font-size: 18px; line-height: 30px; }
+.letters p { font-size: 15.5px; line-height: 1.4; color: var(--graphite); }
+.bub { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 15px/30px var(--text); text-align: center; }
+@media (hover: hover) { .letters li:hover { background: var(--paper-tint); } }
+
+.shop { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 5vw, 84px); align-items: center; margin-top: clamp(64px, 12vh, 130px); padding: clamp(48px, 9vh, 104px) var(--pad); }
+.shop h2 { font-size: clamp(44px, 6.2vw, 104px); }
+.sum { max-width: 22em; margin: 20px 0 26px; font-size: clamp(18px, 1.6vw, 24px); }
+
+.know { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 100px); align-items: start; padding: clamp(60px, 12vh, 130px) var(--pad) 0; }
+.know ul { margin-top: 22px; }
+.know details { border-bottom: 1.25px solid var(--ink); }
+.know summary { display: flex; align-items: center; gap: 14px; min-height: 58px; list-style: none; font-weight: 600; font-size: 18px; cursor: pointer; }
+.know summary::-webkit-details-marker { display: none; }
+.know small { margin-left: auto; font-weight: 400; font-size: 15px; color: var(--graphite); }
+.know svg { flex: none; margin-left: auto; transition: transform 0.2s; }
+.know small + svg { margin-left: 0; }
+.know details[open] svg { transform: rotate(45deg); }
+.know p { padding: 0 40px 18px 0; color: var(--graphite); }
+.know p b { color: var(--ink); }
+
+.last { margin-top: clamp(64px, 13vh, 140px); padding: clamp(56px, 11vh, 120px) var(--pad); border-block: 2px solid var(--ink); text-align: center; }
+.last h2 { font-size: clamp(52px, 8vw, 136px); }
+.last p { max-width: 28em; margin: 20px auto 28px; font-size: clamp(18px, 1.6vw, 23px); }
+.last .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.after { padding: clamp(56px, 11vh, 120px) var(--pad); }
+.after ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; }
+
+@media (max-width: 900px) {
+  .stage { --model: max(min(68svh, 600px), 440px); height: auto; max-height: none; overflow: visible; border: 0; }
+  .model { inset: 0 0 auto; height: var(--model); mask: linear-gradient(black 86%, transparent); }
+  .name { min-height: var(--model); }
+  .name h1 { font-size: min(12vw, 60px); letter-spacing: -0.045em; }
+  .name p { margin-top: 8px; font-size: 16px; }
+  .tools { left: 0; right: 0; bottom: auto; top: calc(var(--model) - 16px); transform: translateY(-100%); justify-content: center; gap: 7px; }
+  .tools .btn { padding: 0 13px; font-size: 15px; }
+  .zoom .reset { position: absolute; right: var(--pad); bottom: 54px; }
+  .say { order: -1; width: 100%; text-align: center; }
+  .size { position: relative; right: auto; top: auto; width: auto; max-height: none; margin: 0 var(--pad); padding: 16px 20px 0; transform: none; }
+  .pay { position: static; margin-top: 10px; padding-bottom: 20px; }
+  .est { margin: 0 -20px; padding: 14px 20px; }
+  .sheet, .sheet.flip, .shop, .know, .after ul { grid-template-columns: minmax(0, 1fr); }
+  .sheet.flip figure { order: 0; }
+  .sheet app-ink-drawing { aspect-ratio: 1; }
+}
+@media (max-width: 480px) { .last .btn { flex: 1 1 100%; } }

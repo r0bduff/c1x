@@ -1,0 +1,169 @@
+@if (page() === 'missing') {
+  <app-not-found />
+} @else {
+  <main class="ink">
+    <section class="stage" aria-label="Your plan">
+      <div class="name" [class.away]="(big()?.zoom() ?? 1) > 1.12">
+        <h1>{{ name() }}</h1>
+        <p #named>{{ facts() }}</p>
+      </div>
+      @if (result(); as r) {
+        <app-ink-drawing #bigModel class="model" [class.stale]="stale()" kind="size" [answer]="r" [room]="room" (says)="saying.set($event)"
+          label="3D ink drawing of your build. Drag to turn it, scroll or pinch to zoom." />
+        @if (big()?.ready()) {
+          <div class="tools">
+            <button type="button" class="btn quiet" [attr.aria-pressed]="big()!.apart()" (click)="big()!.toggleApart()">{{ big()!.apart() ? 'Assembled' : 'Exploded' }}</button>
+            @if (big()!.firstStep() >= 0) {
+              <button type="button" class="btn quiet" (click)="big()!.watch()">{{ big()!.watching() ? 'Stop' : 'Watch it build' }}</button>
+            }
+            <span class="zoom" role="group" aria-label="Zoom">
+              <button type="button" aria-label="Zoom out" [disabled]="big()!.zoom() <= 0.51" (click)="big()!.zoomBy(1 / 1.25)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+              <button type="button" aria-label="Zoom in" [disabled]="big()!.zoom() >= 3.99" (click)="big()!.zoomBy(1.25)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
+              @if (big()!.moved()) {
+                <button type="button" class="reset" aria-label="Reset view" (click)="big()!.reset()"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5M4.6 9A8 8 0 1 1 4 13.5" /></svg></button>
+              }
+            </span>
+            <span class="say" role="status">{{ saying() }}</span>
+          </div>
+        }
+      } @else if (page()) {
+        <p class="empty" role="alert">This plan didn't load. Reload the page to try again.</p>
+      }
+
+      @if (detail(); as plan) {
+        <section class="size" #size>
+          <app-size-card [plan]="plan" [values]="values()" [inputText]="inputText()" (valuesChange)="change($event)" [notices]="notices()" [errors]="errors()"
+            [reference]="answer()?.reference ?? null" [checks]="answer()?.checks ?? []" />
+          <div role="status">
+            @if (stale()) {
+              <p class="note">Showing your last working design.</p>
+              @for (e of planErrors(); track $index) {
+                <p class="note"><b>{{ e.message }}</b></p>
+              }
+            }
+            @if (failed()) {
+              <p class="note">That update didn't go through. <button type="button" class="link" (click)="retry()">Try again</button></p>
+            }
+          </div>
+          <div class="pay">
+            <p class="est"><span>Plan price</span><b>{{ priceText() || 'Free' }}</b></p>
+            @if (showBuild()) {
+              <a class="btn" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building</a>
+            }
+          </div>
+        </section>
+      }
+    </section>
+
+    @if (result(); as r) {
+      <section class="sheet" aria-labelledby="dim-h">
+        <figure><app-ink-drawing kind="front" [answer]="r" [heights]="heights()" label="Front view with its measurements" /></figure>
+        <div>
+          <h2 id="dim-h">Dimensions</h2>
+          <dl class="nums">
+            @for (n of numbers(); track n.name) {
+              <dt>{{ n.name }}</dt>
+              <dd><app-plan-text [text]="n.text" /></dd>
+            }
+          </dl>
+        </div>
+      </section>
+
+      @if (assembly().length) {
+        <section class="sheet flip" aria-labelledby="asm-h">
+          <figure><app-ink-drawing kind="apart" [answer]="r" [lit]="lit()" label="The parts pulled apart, each with its letter. Drag to turn it." /></figure>
+          <div>
+            <h2 id="asm-h">How it goes together</h2>
+            <ul class="letters" (pointerleave)="lit.set(null)">
+              @for (row of assembly(); track row.letter) {
+                <li (pointerenter)="lit.set(row.letter)">
+                  <span class="bub">{{ row.letter }}</span>
+                  <div><b>{{ counted(row.count, row.name.toLowerCase()) }}</b>@if (row.text) {<p>{{ row.text }}</p>}</div>
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+      }
+
+      @if (shopping(); as shop) {
+        <section class="shop orange grid" aria-labelledby="shopping-h">
+          <div>
+            <h2 id="shopping-h">Shopping list</h2>
+            <p class="sum">Prices are our guesses. Change any to match your store, or set it to 0 if you already have the materials on hand.</p>
+            @if (pdfOffer(); as pdf) {
+              <app-take-it [planId]="pdf.planId" [request]="pdf.request" [owned]="pdf.owned" />
+            }
+          </div>
+          <app-receipt [shopping]="shop" [failed]="stale()" [heading]="settingsHeading()" />
+        </section>
+      }
+    }
+
+    @if (detail(); as plan) {
+      <section class="know">
+        @if (plan.tools?.length) {
+          <div>
+            <h2>Tools</h2>
+            <ul>
+              @for (t of plan.tools; track t.name) {
+                <li>
+                  <details>
+                    <summary>{{ t.name }}@if (t.needed !== 'required') {<small>Helpful</small>}<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+                    <p>{{ t.use }}@if (t.cheaper) {&ngsp;<b>Cheaper:</b> {{ t.cheaper }}}</p>
+                  </details>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        @if (plan.questions?.length || plan.finishing?.length) {
+          <div>
+            <h2>Questions</h2>
+            <ul>
+              @for (q of plan.questions; track q.question) {
+                <li>
+                  <details>
+                    <summary>{{ q.question }}<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+                    <p><app-plan-text [text]="q.answer" /></p>
+                  </details>
+                </li>
+              }
+              @if (plan.finishing?.length) {
+                <li>
+                  <details>
+                    <summary>How do I finish it?<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+                    @for (f of plan.finishing; track f.title) {
+                      <p><b>{{ f.title }}</b> {{ f.text }}</p>
+                    }
+                  </details>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+    }
+
+    @if (showBuild()) {
+      <section class="last grid" aria-labelledby="go-h">
+        <h2 id="go-h">Ready to build</h2>
+        <p>The build guide has every step, with the model building as you go and a check-off for each part.</p>
+        <div class="go">
+          <a class="btn" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building</a>
+          <button type="button" class="btn quiet" (click)="copy()">{{ copied() || 'Copy a link to this size' }}</button>
+        </div>
+      </section>
+    }
+    @if (others().length) {
+      <section class="after" aria-labelledby="more-h">
+        <h2 id="more-h">More plans</h2>
+        <ul>
+          @for (p of others(); track p.id) {
+            <li><app-next-plan [plan]="p" /></li>
+          }
+        </ul>
+      </section>
+    }
+  </main>
+}

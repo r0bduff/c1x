@@ -95,6 +95,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/steps/steps').then((m) => m.StepsPage),
   },
   {
+    path: ':planId',
+    canMatch: [drawsItsSteps],
+    loadComponent: () => import('./pages/plan/drawn-plan').then((m) => m.DrawnPlan),
+  },
+  {
     // Any one-word address: a live plan's page, or the 404 when it isn't one (EP-Plan-Page/ST-01). Pages with
     // their own word go above this: `legal`, `about`, `plans`, `support`, `privacy`, `resend`, `share`, and no plan may use one as its id. No `title`: the page sets its own from the plan's name.
     path: ':planId',

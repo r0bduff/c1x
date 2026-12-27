@@ -2,10 +2,9 @@ import { Component, afterNextRender, computed, effect, inject, signal, viewChild
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { formatMoney } from '../../core/format-money';
 import { CutDiagram } from '../../drawing/cut-diagram';
 import { PlanText } from '../../length/plan-text';
-import { PlanPicture } from '../../plans/plan-picture';
+import { NextPlan } from '../../plans/next-plan';
 import { NotFound } from '../not-found/not-found';
 import { CodeTicket } from '../share-build/ticket';
 import { boardRows, buyRows, counted, cutRows, mailto, type BuyRow, type StepCard } from './build-data';
@@ -19,7 +18,7 @@ import { StepPlayer } from './step-player';
  */
 @Component({
   selector: 'app-drawn-build',
-  imports: [CodeTicket, CutDiagram, NotFound, PlanPicture, PlanText, RouterLink, StepPlayer],
+  imports: [CodeTicket, CutDiagram, NextPlan, NotFound, PlanText, RouterLink, StepPlayer],
   templateUrl: './drawn-build.html',
   styleUrl: './drawn-build.css',
 })
@@ -81,7 +80,6 @@ export class DrawnBuild {
   });
   protected readonly offer = toSignal(this.source.plans.offer$, { initialValue: false });
   protected readonly counted = counted;
-  protected readonly money = formatMoney;
   protected readonly address = () => window.location.href;
 
   constructor() {

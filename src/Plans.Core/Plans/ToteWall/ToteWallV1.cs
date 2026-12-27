@@ -167,7 +167,11 @@ public class ToteWallV1 : IPlanGenerator
         // free-standing racks can tip.
         messages.Add(TotesSlideOut(geometry));
         messages.Add(LidRoom(geometry));
-        messages.Add(SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row", Keys.Rows));
+        var reach = SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row", Keys.Rows);
+        // Version 2 says it Robert's way (2026-12-26, TW-D40); version 1's words are locked.
+        messages.Add(Identity.Version >= 2 && reach.Severity == ValidationSeverity.Warning
+            ? reach with { Title = $"You'll need a step stool for this layout to access any totes above {InchFormatter.Format(ReachLimit)}", Detail = "" }
+            : reach);
         messages.Add(SharedRules.CheckTipOver(
             geometry.OverallHeight, geometry.FrameDepth, MaxTipRatio, isAnchored: !geometry.FreeStanding, Keys.Rows));
         messages.Add(SharedRules.CheckSizeLimit(
