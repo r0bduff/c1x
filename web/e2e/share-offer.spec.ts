@@ -52,7 +52,7 @@ test('ST19_AC2 the finish line has the offer card above "Your next build", carry
   expect(href.searchParams.get('build')).toBe(page.url());
 });
 
-test('ST19_AC1 Home, My plans, About and the footer link to /share in the same words', async ({ page }, info) => {
+test('ST19_AC1 Home, Plans, About and the footer link to /share', async ({ page }, info) => {
   await serve(page, true);
 
   await page.goto('/');
@@ -68,15 +68,15 @@ test('ST19_AC1 Home, My plans, About and the footer link to /share in the same w
   await shot(page, info, 'app-home app-share-offer', 'home');
   const footer = page.locator('footer.site-footer');
   await expect(footer.getByRole('link', { name: 'Show us your build' })).toHaveAttribute('href', '/share');
-  await expect(footer.locator('.col li')).toContainText(['All plans', 'Home', 'About', 'Show us your build']);
+  await expect(footer.locator('.col li')).toContainText(['All plans', 'Show us your build', 'Home', 'About']);
   await shot(page, info, 'footer.site-footer', 'footer');
 
   await page.goto('/plans');
-  const line = page.locator('.mine .offer-line a');
-  await expect(line).toHaveText(WORDS);
-  await expect(line).toHaveAttribute('href', '/share');
-  await tall(page, '.mine .offer-line a');
-  await shot(page, info, '.mine', 'my-plans');
+  const share = page.getByRole('region', { name: 'Show us your build.' });
+  await expect(share).toContainText("Share some pictures of your build with us and we'll give you 50% off your next purchase!");
+  await expect(share.getByRole('link')).toHaveAttribute('href', '/share');
+  await tall(page, '.share .btn');
+  await shot(page, info, '.share', 'plans');
 
   await page.goto('/about');
   const link = page.locator('.story a[href="/share"]');
@@ -88,7 +88,7 @@ test('ST19_AC1 Home, My plans, About and the footer link to /share in the same w
 
 test('ST19_AC3 with only the tote wall listed no page links to /share and the finish line keeps its email', async ({ page }) => {
   await serve(page, false);
-  for (const [path, ready] of [['/', '#about-c1x'], ['/plans', '.mine'], ['/about', '.story']]) {
+  for (const [path, ready] of [['/', '#about-c1x'], ['/plans', '.cards'], ['/about', '.story']]) {
     await page.goto(path);
     await expect(page.locator(ready).first()).toBeVisible();
     await expect(page.locator('a[href^="/share"]')).toHaveCount(0);
@@ -97,14 +97,6 @@ test('ST19_AC3 with only the tote wall listed no page links to /share and the fi
   await page.goto('/tote-wall/build');
   await expect(page.getByRole('link', { name: 'Built it? Send a photo' })).toHaveAttribute('href', /^mailto:/, { timeout: 30_000 });
   await expect(page.locator('a[href^="/share"]')).toHaveCount(0);
-});
-
-test('ST19_AC4 with no plans on the device neither My plans nor its line shows', async ({ page }) => {
-  await serve(page, true);
-  await page.route('**/api/v1/me', (route) => route.fulfill({ json: { plans: [], builds: [] } }));
-  await page.goto('/plans');
-  await expect(page.locator('app-plan-card').first()).toBeVisible();
-  await expect(page.locator('.mine, .offer-line')).toHaveCount(0);
 });
 
 test('ST19_AC5 the header has no "Show us your build"', async ({ page }) => {

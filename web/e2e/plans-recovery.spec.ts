@@ -69,7 +69,7 @@ test('ST08_AC3 a match saves the device key and Go to my plans sends it to /me',
   await snapshot(page, info, 'confirmed');
   await page.getByRole('link', { name: 'Go to my plans →' }).click();
   await expect(page).toHaveURL(/\/plans$/);
-  await expect(page.getByRole('region', { name: 'My plans' }).getByText('Owned')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'My plans' }).getByText('Free plan')).toBeVisible();
 });
 
 test('ST08_AC4 five misses lock the device until one hour after the first miss, including after reload', async ({ page }, info) => {
@@ -137,13 +137,13 @@ test('ST08_AC6 My plans precedes the catalog, with the owned plan first and the 
   const mine = page.getByRole('region', { name: 'My plans' });
   const cards = mine.getByRole('listitem');
   await expect(cards).toHaveCount(2);
-  await expect(cards.nth(0)).toContainText('Owned');
+  await expect(cards.nth(0)).toContainText('Purchased');
   await expect(cards.nth(0).getByRole('link')).toHaveAttribute('href', '/power-wall');
-  await expect(cards.nth(1)).toContainText(`${savedSize.summary[0].text} ${savedSize.summary[0].label}`);
-  const build = cards.nth(1).getByRole('link', { name: /Pick up at step 8/ });
+  await expect(cards.nth(1)).toContainText(`You're on step 8 of ${savedSize.steps.length}`);
+  const build = cards.nth(1).getByRole('link', { name: /Keep building/ });
   await expect(build).toHaveAttribute('href', '/tote-wall/build?bays=3&rows=4');
-  await expect(page.locator('main > section.mine + app-plan-cards')).toBeAttached();
-  await expect(page.locator('app-plan-card').first().getByRole('img')).toBeVisible();
+  await expect(page.locator('section.mine + ul.cards')).toBeAttached();
+  await expect(page.locator('.cards .card').first().getByRole('img')).toBeVisible();
   await snapshot(page, info, 'my-plans');
   await build.click();
   await expect(page).toHaveURL(/\/tote-wall\/build\?bays=3&rows=4$/);
@@ -153,6 +153,7 @@ test('ST08_AC6 My plans precedes the catalog, with the owned plan first and the 
   const response = page.waitForResponse('**/api/v1/me');
   await page.goto('/plans');
   await response;
+  await expect(page.getByRole('region', { name: 'Previously purchased or saved plans?' }).getByRole('link', { name: 'Get my plans back' })).toHaveAttribute('href', '/resend');
   await expect(mine).toHaveCount(0);
   const footer = page.locator('footer.site-footer');
   await footer.screenshot({ path: `test-results/shots/${info.project.name}-st08-footer.png` });

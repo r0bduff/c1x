@@ -153,7 +153,7 @@ test('BG_ST07_AC6 a response without offsets keeps the still and its letters and
   await expect(assembly.locator('.part-letter')).toHaveText(labels);
 });
 
-test('BG_ST07_AC7 plan, guide, Home and plan card viewers open at the plan default', async ({ page }, info) => {
+test('BG_ST07_AC7 plan, guide and Home viewers open at the plan default', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of [planPath, planPath + '/build']) {
     await page.goto(path);
@@ -162,10 +162,4 @@ test('BG_ST07_AC7 plan, guide, Home and plan card viewers open at the plan defau
   await page.goto('/');
   expectView(await direction(await openViewer(page, 'app-parts-viewer canvas >> nth=0')), build.defaultView);
   await page.screenshot({ path: shot(info, 'home') });
-  await page.goto('/plans');
-  const card = page.locator('app-plan-card').first();
-  await card.scrollIntoViewIfNeeded();
-  await expect(card.locator('img.still')).toBeVisible();
-  expectView(await direction(card.locator('canvas')), build.defaultView);
-  await page.screenshot({ path: shot(info, 'plans') });
 });

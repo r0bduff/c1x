@@ -108,18 +108,17 @@ test('ST17_AC1 shows the opener and the note, with no star, no consent and no bu
   await expect(page).toHaveTitle('Show us your build · Cut Once');
   const main = page.locator('main');
   for (const words of [
-    'Built one?',
-    "Show us your build and we'll give you a code for 50% off your next purchase!",
-    'Add photos of your finished build.',
-    'Tell us how it went, good or bad.',
-    'Check your email for your code.',
+    "Share some pictures of your build with us and we'll give you 50% off your next purchase!",
     'Your code',
     '50% off',
     'your next purchase',
     'Works once',
     'Any plan',
-    'One code for each plan, the free one included. If we show your review, we\'ll say you got a discount for sending it.',
-    "Only the plans you've claimed or bought are listed.",
+    "We'll email your code for 50% off to the email we have attached to your plans. Your email will never be shown on the site or to the public in any way.",
+    'Each code is a one time use. Your 50% discount applies to your entire order with no limit on the number of plans you purchase.',
+    'Your 50% off discount is not shareable, it only applies to the email you have on file. You may share your build to receive a discount code once for each plan you have completed.',
+    "If we show your review, we'll say you got a discount for sending it.",
+    "Only the plans you've claimed or purchased are listed.",
     'Up to 3. The whole build, in good light.',
     'Did every part fit? Was any step unclear?',
     'First name and last initial.',
@@ -127,7 +126,7 @@ test('ST17_AC1 shows the opener and the note, with no star, no consent and no bu
     await expect(main).toContainText(words);
   }
   await expect(page.locator('h1')).toHaveText('Show us your build.');
-  await expect(planSelect(page).locator('option')).toHaveText(['Choose a plan', 'Tote storage wall (free)', 'Cold frame (bought)']);
+  await expect(planSelect(page).locator('option')).toHaveText(['Choose a plan', 'Tote storage wall (free)', 'Cold frame (purchased)']);
   await expect(page.locator('input[type="email"]')).toHaveCount(0);
   await expect(page.locator('input:checked')).toHaveCount(0);
   await expect(main).not.toContainText('/build');
@@ -264,8 +263,8 @@ test('ST17_AC5 a 202 shows the thank-you, reads it out, and offers no plan alrea
   await expect(page.locator('app-code-ticket')).toContainText('On its way');
   await expect(page.locator('form')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Your next build' })).toBeVisible();
-  await expect(page.locator('app-plan-card')).toHaveCount(1);
-  await expect(page.locator('app-plan-card')).toContainText('File cabinet workbench');
+  await expect(page.locator('.next li')).toHaveCount(1);
+  await expect(page.locator('.next li')).toContainText('File cabinet workbench');
   await expect(page.getByRole('link', { name: 'See the plans' })).toHaveAttribute('href', '/plans');
   await shot(page, 'thanks');
 });
@@ -298,7 +297,7 @@ test.describe('when the send fails', () => {
 
 async function noPlans(page: Page) {
   await expect(page.locator('.lead')).toHaveText(
-    "We can't find any plans on this device. Enter the email you bought or saved with, and we'll send your plans back. Then come back here.",
+    "We can't find any plans on this device. Enter the email you purchased or saved with, and we'll send your plans back. Then come back here.",
   );
   await expect(page.getByRole('button', { name: 'Send my build' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'See the plans' })).toHaveAttribute('href', '/plans');
@@ -330,16 +329,6 @@ test.describe('when the server no longer has the plan', () => {
   });
 });
 
-test('ST17_AC8 the hidden email follows the chosen plan', async ({ page }) => {
-  await open(page);
-  const note = page.locator('.send .hint').first();
-  await expect(note).toHaveText("We'll email your code to the email for the plan you pick. Your email is never shown on the site.");
-  await planSelect(page).selectOption('tote-wall');
-  await expect(note).toHaveText("We'll email your code to r•••@gmail.com. Your email is never shown on the site.");
-  await planSelect(page).selectOption('cold-frame');
-  await expect(note).toHaveText("We'll email your code to b•••@example.com. Your email is never shown on the site.");
-});
-
 test('ST17_AC9 a plan already sent cannot be picked', async ({ page }) => {
   await open(page, { mine: [tote, { ...frame, sent: true }] });
   const option = planSelect(page).locator('option', { hasText: 'Cold frame' });
@@ -353,7 +342,7 @@ test('ST17_AC9 with everything sent the page says so', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('All shown.');
   await expect(page.locator('.lead')).toHaveText("You've shown us every plan you have. Thank you! Your codes are in your email.");
   await expect(page.locator('form')).toHaveCount(0);
-  await expect(page.locator('app-plan-card')).toContainText('File cabinet workbench');
+  await expect(page.locator('.next li')).toContainText('File cabinet workbench');
   await shot(page, 'all-sent');
 });
 
@@ -405,7 +394,7 @@ test('ST17_AC12 a build is sent by keyboard alone, nothing scrolls sideways and 
   await page.keyboard.press('Space');
 
   const controls = ['#sb-plan', '.slot.empty', '.slot .remove', '.stars label', '#sb-story', '#sb-name', '#sb-place', '#sb-handle',
-    '.consent label', '.send .btn'];
+    '.tick', '.send .btn'];
   for (const selector of controls) {
     for (const control of await page.locator(selector).all()) {
       const box = (await control.boundingBox())!;

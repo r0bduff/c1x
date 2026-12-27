@@ -108,7 +108,6 @@ test('CR13_AC1 CR13_AC2 a version 1 build opens from My plans with its cut list 
   const server = await twoVersions(page);
   await page.goto('/plans');
   const card = page.getByRole('region', { name: 'My plans' }).getByRole('listitem');
-  await expect(card).toContainText(sizeLine(build));
   await expect(card.getByRole('link')).toHaveAttribute('href', guide + '?version=1');
   await card.scrollIntoViewIfNeeded();
   await shot(page, info, 'my-plans');
@@ -145,7 +144,7 @@ test('CR13_AC3 with no version the newest is used: My plans, the guide and a new
   expect(server.asked).not.toContainEqual(expect.objectContaining({ version: expect.anything() }));
 
   await page.goto('/plans');
-  const link = page.getByRole('region', { name: 'My plans' }).getByRole('link', { name: /Pick up at step/ });
+  const link = page.getByRole('region', { name: 'My plans' }).getByRole('link', { name: /Keep building/ });
   await expect(link).not.toHaveAttribute('href', /version/);
 });
 
