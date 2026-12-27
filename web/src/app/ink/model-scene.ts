@@ -109,9 +109,10 @@ export function createModelScene(host: HTMLElement, options: ModelSceneOptions) 
     };
     if (kind === 'front') {
       const [o, k, z] = [20 * px, 6 * px, f + 1];
-      at.push(v(l, b - o, z), v(r, b - o, z), v(l, b - o - k, z), v(l, b - o + k, z), v(r, b - o - k, z), v(r, b - o + k, z));
+      const w = b > HUNG ? t + o : b - o; // over a build that hangs, clear of what hangs under it
+      at.push(v(l, w, z), v(r, w, z), v(l, w - k, z), v(l, w + k, z), v(r, w - k, z), v(r, w + k, z));
       at.push(v(r + o, b, z), v(r + o, t, z), v(r + o - k, b, z), v(r + o + k, b, z), v(r + o - k, t, z), v(r + o + k, t, z));
-      word('w', widthText, v((l + r) / 2, b - o, z), 'below');
+      word('w', widthText, v((l + r) / 2, w, z), b > HUNG ? 'above' : 'below');
       word('h', heightText, v(r + o, (b + t) / 2, z), 'right');
       for (const { y, text } of heights) {
         at.push(v(l - o * 0.9, y, z), v(l + 1.5, y, z));

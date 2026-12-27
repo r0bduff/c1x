@@ -10,7 +10,7 @@ using Keys = Plans.Core.Plans.PowerWall.PowerWallInputs.Keys;
 namespace Plans.Core.Plans.PowerWall;
 
 /// <summary>
-/// <c>drill-battery-wall@2</c>, the power tool shelf (PW-D47 to PW-D51): every cut lands on an eighth, the last slot of a
+/// <c>drill-battery-wall@2</c>, the power tool shelf (PW-D53 to PW-D57): every cut lands on an eighth, the last slot of a
 /// rack for 4 tools or more is wider and holds a jigsaw, wood screws go into the studs, one stud is a warning, the tools
 /// are finished models and each step describes its picture. Version 1 stays for builds saved on it.
 /// </summary>
@@ -106,7 +106,7 @@ public sealed class PowerWallV2 : PowerWallV1, IPlanGenerator
         };
     }
 
-    /// <summary>PW-D49: none is an error; one is Robert's own warning.</summary>
+    /// <summary>PW-D55: none is an error; one is Robert's own warning.</summary>
     private static ValidationMessage Studs(int count) => SharedRules.CheckStudsHit(count) with
     {
         InputKey = WallInputs.FirstStudKey,
@@ -123,7 +123,7 @@ public sealed class PowerWallV2 : PowerWallV1, IPlanGenerator
 
 /// <summary>
 /// Version 2's numbers: plywood counts as 3/4", its sold size, so everything a builder measures lands on an eighth, and
-/// the chargers and packs are as big as the models drawn (PW-D47).
+/// the chargers and packs are as big as the models drawn (PW-D53).
 /// </summary>
 internal sealed class PowerWallGeometryV2(NormalizedInputs inputs, ReferenceValues reference)
     : PowerWallGeometry(inputs, reference, PowerWallV2.CabinetPlywood, cleatLeft: 0.75m)
@@ -140,8 +140,11 @@ internal sealed class PowerWallGeometryV2(NormalizedInputs inputs, ReferenceValu
     public override decimal T => 0.75m;
     protected override int Grid => 8;
 
-    /// <summary>As long as the backer (PW-D47), so more sizes come out of one sheet.</summary>
+    /// <summary>As long as the backer (PW-D53), so more sizes come out of one sheet.</summary>
     public override decimal CleatLength => InnerWidth;
+
+    /// <summary>A rack that only reaches one stud hangs centered on it (PW-D55).</summary>
+    public override IReadOnlyList<decimal> Studs => base.Studs.Count == 1 ? [Width / 2] : base.Studs;
 
     /// <summary>About 1 in 4, so both ends of its line are on eighths.</summary>
     public override decimal ShelfRun => ShelfDepth;

@@ -681,7 +681,7 @@ public static class PlanResultChecker
                 continue;
             }
 
-            // PW-D47: 23/32" plywood may count as the 3/4" it is sold as.
+            // PW-D53: 23/32" plywood may count as the 3/4" it is sold as.
             if (part.Thickness != sheet.ActualThickness && part.Thickness != Math.Ceiling(sheet.ActualThickness * 8m) / 8m)
             {
                 problems.Add(new(CheckRule.SheetFit,

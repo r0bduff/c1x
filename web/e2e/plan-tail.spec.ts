@@ -14,7 +14,7 @@ const search = changed.map(([k, v]) => `${k}=${v}`).join('&');
 /** The plans list with two more live plans after this one, so More plans has something to show. */
 const withOthers = [
   ...plans,
-  { ...plans[0], id: 'power-wall', name: 'Power tool and battery wall', summary: 'A wall rack for drills and their batteries.', access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' },
+  { ...plans[0], id: 'power-wall', name: 'Power tool shelf', summary: 'A wall rack for drills and their batteries.', access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' },
   { ...plans[0], id: 'bench', name: 'File cabinet workbench', summary: 'A shop counter built around old desk cabinets.', access: 'paid', priceCents: 1500, priceNowCents: 1500 },
 ];
 

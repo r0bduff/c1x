@@ -123,7 +123,7 @@ for (const body of ['', '{"sent":false}']) {
 
 test('ST08_AC6 My plans precedes the catalog, with the owned plan first and the saved build at its size', async ({ page }, info) => {
   const tote = plans[0];
-  const paid = { ...tote, id: 'power-wall', name: 'Power tool and battery wall', access: 'paid' };
+  const paid = { ...tote, id: 'power-wall', name: 'Power tool shelf', access: 'paid' };
   await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [tote, paid] }));
   await page.route('**/api/v1/plans/power-wall/configure', (route) => route.fulfill({ json: savedSize }));
   let me = {

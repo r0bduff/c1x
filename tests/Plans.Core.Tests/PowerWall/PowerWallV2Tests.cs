@@ -5,7 +5,7 @@ using Plans.Core.Results;
 
 namespace Plans.Core.Tests.PowerWall;
 
-/// <summary>PW-D47 to PW-D51: the power tool shelf's sizes, its tools and its steps at every size.</summary>
+/// <summary>PW-D53 to PW-D57: the power tool shelf's sizes, its tools and its steps at every size.</summary>
 public class PowerWallV2Tests
 {
     private static ConfigureResult Size(int slots = 6, int chargers = 2, decimal pitch = 4.5m, decimal depth = 10, bool owned = true, params (string Key, string Value)[] more) =>
@@ -74,19 +74,20 @@ public class PowerWallV2Tests
         Assert.Equal((9.25m, 8.875m, 8.875m), (parts["bottom"].Width, parts["charger-shelf"].Width, parts["charger-shelf"].Width));
         Assert.Equal((27m, 63.25m), (parts["wall-cleat"].Length, parts["wall-cleat"].Min.Y));
         Assert.Equal(1, build.Layout!.BuyList.Single(l => l.Stock == PowerWallV2.CabinetPlywood).Count);
-        Assert.Equal(["2 1/4\"; 6 3/4\"; 11 1/4\"; 15 3/4\"; 20 1/4\"; 24 3/4\""], Step(build, "mark-slots").Lines);
+        Assert.Equal(["2 1/4\"", "6 3/4\"", "11 1/4\"", "15 3/4\"", "20 1/4\"", "24 3/4\""], Step(build, "mark-slots").Lines);
         Assert.Equal([1.5m, 1.5m, 1.5m, 1.5m, 1.5m, 2.5m], parts["bottom"].Cuts.Cast<Slot>().Select(s => s.Width));
         Assert.Equal(["Drill", "Drill", "Impact driver", "Multi-tool", "Angle grinder", "Jigsaw"],
             result.Parts.Where(p => p.PartNumber.StartsWith("TL", StringComparison.Ordinal) && p.Id != "tool-blade").OrderBy(p => p.Min.X + p.Size.X / 2).Select(p => p.Name));
     }
 
-    /// <summary>PW-D49, in Robert's words.</summary>
+    /// <summary>PW-D55, in Robert's words.</summary>
     [Fact]
     public void OneStudIsAWarningAndNoneIsAnError()
     {
         var one = Size(slots: 2, chargers: 1);
         var warning = one.Validation.Single(v => v.Severity == ValidationSeverity.Warning);
         Assert.Equal("Only one stud lands behind a rack this wide. Ensure you have a strong mounting point for your French cleat with a shelf this small.", warning.Message);
+        Assert.Contains("5 1/4\" in from the rack's left end", Step(one, "find-studs").Caption, StringComparison.Ordinal);
         Assert.Contains("into the stud,", Step(one, "wall-cleat").Caption, StringComparison.Ordinal);
 
         Assert.Null(Size(slots: 2, chargers: 1, more: [("firstStud", "0"), ("studSpacing", "24")]).Result);

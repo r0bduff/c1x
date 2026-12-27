@@ -3708,7 +3708,8 @@
               "z": 30.25
             },
             "text": "20 1/4\u0022",
-            "measure": true
+            "measure": true,
+            "dashed": false
           },
           {
             "from": {
@@ -3722,7 +3723,8 @@
               "z": 30.25
             },
             "text": "12 7/8\u0022",
-            "measure": true
+            "measure": true,
+            "dashed": false
           }
         ],
         "props": [],
@@ -6731,7 +6733,8 @@
               "z": 3.75
             },
             "text": "14 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           },
           {
             "from": {
@@ -6745,7 +6748,8 @@
               "z": 3.75
             },
             "text": "30 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           },
           {
             "from": {
@@ -6759,7 +6763,8 @@
               "z": 3.75
             },
             "text": "46 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           },
           {
             "from": {
@@ -6773,7 +6778,8 @@
               "z": 3.75
             },
             "text": "62 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           },
           {
             "from": {
@@ -6787,7 +6793,8 @@
               "z": 3.75
             },
             "text": "78 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           }
         ],
         "props": [],
@@ -6802,7 +6809,8 @@
             "y": 83.500,
             "z": 3.5
           }
-        }
+        },
+        "key": "Draw these lines in pencil"
       }
     },
     {
@@ -6948,7 +6956,8 @@
               "z": 3.75
             },
             "text": "14 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           },
           {
             "from": {
@@ -6962,7 +6971,8 @@
               "z": 3.75
             },
             "text": "30 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           },
           {
             "from": {
@@ -6976,7 +6986,8 @@
               "z": 3.75
             },
             "text": "46 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           },
           {
             "from": {
@@ -6990,7 +7001,8 @@
               "z": 3.75
             },
             "text": "62 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           },
           {
             "from": {
@@ -7004,7 +7016,8 @@
               "z": 3.75
             },
             "text": "78 3/8\u0022",
-            "measure": false
+            "measure": false,
+            "dashed": false
           }
         ],
         "props": [],
@@ -7019,7 +7032,8 @@
             "y": 83.500,
             "z": 3.5
           }
-        }
+        },
+        "key": "Draw these lines in pencil"
       }
     },
     {

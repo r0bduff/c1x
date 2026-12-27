@@ -6,7 +6,7 @@ using Gen = Plans.Core.Plans.PowerWall.PowerWallGenerator;
 namespace Plans.Core.Plans.PowerWall;
 
 /// <summary>
-/// What the rack holds from version 2 (PW-D48), each a finished model from the tool library: drills and impact drivers
+/// What the rack holds from version 2 (PW-D54), each a finished model from the tool library: drills and impact drivers
 /// stand on their heads, chuck to the wall; the others hang nose down by the battery foot, and the jigsaw by its battery
 /// in the last, wider slot. Nothing here is cut or purchased.
 /// </summary>

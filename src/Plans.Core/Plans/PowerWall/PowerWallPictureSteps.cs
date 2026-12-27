@@ -12,7 +12,7 @@ using Wall = Plans.Core.Plans.PowerWall.PowerWallGeometry;
 namespace Plans.Core.Plans.PowerWall;
 
 /// <summary>
-/// The rack's build from version 2 (PW-D50): one job a step, with the words a builder reads and what each step's picture
+/// The rack's build from version 2 (PW-D56): one job a step, with the words a builder reads and what each step's picture
 /// shows, at every size. The box is built lying on its backer, stands up for its shelves and lies on its face for the
 /// screws and cleats, always over the edge that stays on the floor.
 /// </summary>
@@ -100,11 +100,11 @@ internal static class PowerWallPictureSteps
                 Check = $"Is a tool wider than {Cut(g.Pitch)}? Give each tool more space on the plan before you cut.",
             },
             new(Prepare, "Find the studs", oneStud
-                ? $"Find the stud where the rack will hang and mark its center. The plan expects it {Cut(first)} in from the rack's left end."
+                ? $"Find the stud where the rack will hang and mark its center. The rack hangs centered on it, so the stud is {Cut(first)} in from the rack's left end."
                 : $"Find each stud where the rack will hang and mark its center. The plan expects {g.Studs.Count} studs, {Cut(g.Studs[1] - first)} center to center, the first one {Cut(first)} in from the rack's left end.")
             {
                 Key = "find-studs", Picture = StudsBehind(),
-                Check = "Different studs? Change the stud spacing or the first stud on the plan before you cut.",
+                Check = oneStud ? null : "Different studs? Change the stud spacing or the first stud on the plan before you cut.",
                 Tip = "Leave about 13\" of clear wall below the rack for the hanging tools.",
             },
             new(Cutting, sheets.Sheets.Count == 1 ? "Cut the sheet" : "Cut the sheets", across

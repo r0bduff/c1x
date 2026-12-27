@@ -71,7 +71,7 @@ public static class PowerWallInputs
         .. WallInputs.Define(firstStud: 2),
     ]);
 
-    /// <summary>Version 2: plainer labels, no battery kit to choose, the sizes and the wall under More options, and the first stud on an eighth (PW-D47).</summary>
+    /// <summary>Version 2: plainer labels, no battery kit to choose, the sizes and the wall under More options, and the first stud on an eighth (PW-D53).</summary>
     public static InputSchema SchemaV2() => new(
     [
         .. Schema().Inputs.Where(input => input.Key != Keys.Kit).Select(input => input.Key switch
@@ -87,7 +87,7 @@ public static class PowerWallInputs
             },
             WallInputs.FirstStudKey => (NumberInput)input with
             {
-                Label = "First stud", Help = "From the rack's left end to the center of any stud to its right.", Step = 0.125m,
+                Label = "First stud", Help = "From the rack's left end to the center of any stud to its right. A rack on one stud is centered on it.", Step = 0.125m,
             },
             WallInputs.FreeWallKey => input with { Label = "Clear wall width", Help = "How much clear wall you have, or leave it blank." },
             _ => input,

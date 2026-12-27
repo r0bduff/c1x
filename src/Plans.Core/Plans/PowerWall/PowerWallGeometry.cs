@@ -88,7 +88,7 @@ internal class PowerWallGeometry
     public decimal Cos { get; }
     public decimal Sin { get; }
 
-    public IReadOnlyList<decimal> Studs { get; }
+    public virtual IReadOnlyList<decimal> Studs { get; }
 
     public decimal Width => InnerWidth + 2 * T;
     public decimal InnerWidth => Slots * Pitch;
