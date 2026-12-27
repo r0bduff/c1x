@@ -31,3 +31,4 @@
 - **Clipping, cause confirmed:** not the thin laminate. The workbench is a locked preview, which rounds sizes and positions to 1/2" (`LockedPreview.cs`), so the saw shelf's MDF and the laminate on it end at exactly the same height.
 - **Clipping, fix:** the viewer's MDF material is pushed back a hair (`polygonOffset`), so the laminate wins the tie. It covers the counter tops too. The preview's numbers are unchanged.
 - **Tests:** `DF009` in `viewer/cr19-tools.spec.ts` and `e2e/cr19-tools.spec.ts` (saw shelf seen from above and at 3D, no MDF-brown pixels, phone and desktop). The browser test failed on desktop before the fix.
+- **Came back in 0.7.0-rc.34** (Robert, 2026-12-27): the redesigned plan page draws with `web/src/app/ink/ink-style.ts`, which pushed every material back equally, so the tie returned. MDF now steps back further there too. Test: `DF009` in `e2e/drawn-plan.spec.ts`, which fails without the fix.
