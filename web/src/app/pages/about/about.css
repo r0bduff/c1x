@@ -10,7 +10,7 @@ h1 { margin: 10px 0 clamp(28px, 6vh, 64px) -0.04em; font-size: clamp(72px, 11vw,
 .sign-off { font: 700 clamp(32px, 3.2vw, 52px) / 1.05 var(--big); letter-spacing: -0.035em; }
 
 .wall { position: sticky; top: 0; grid-area: 1 / 2 / span 2; height: 100vh; height: 100svh; min-height: 480px; }
-.canvas { position: absolute; inset: 0; pointer-events: none; mask: linear-gradient(90deg, transparent, black 22%); }
+.canvas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mask: linear-gradient(90deg, transparent, black 22%); }
 .wall img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .wall figcaption { position: absolute; right: var(--pad); bottom: 26px; }
 
