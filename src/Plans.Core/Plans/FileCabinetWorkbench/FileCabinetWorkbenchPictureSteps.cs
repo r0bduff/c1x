@@ -4,13 +4,13 @@ using Plans.Core.Reference;
 using Plans.Core.Results;
 using Plans.Core.Units;
 using static Plans.Core.Engine.Pictures;
-using G = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchGeometryV2;
+using G = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchGeometry;
 using Plan = Plans.Core.Plans.FileCabinetWorkbench.FileCabinetWorkbenchV2;
 
 namespace Plans.Core.Plans.FileCabinetWorkbench;
 
 /// <summary>
-/// The workbench's build from version 2 (FC-D61): one job a step, with the words a builder reads and what each step's
+/// The workbench's build (FC-D61): one job a step, with the words a builder reads and what each step's
 /// picture shows, at every size. The second box is built like the first, so it gets the same steps again.
 /// </summary>
 internal static class FileCabinetWorkbenchPictureSteps
@@ -43,7 +43,7 @@ internal static class FileCabinetWorkbenchPictureSteps
     public static (List<AssemblyStep> Steps, List<Part> Parts, List<HardwareItem> Hardware) Build(
         G g, ReferenceValues reference, IReadOnlyList<Part> parts)
     {
-        var letters = FileCabinetWorkbenchV1.Letters;
+        var letters = FileCabinetWorkbenchV2.Letters;
         var n = g.Cabinets;
         var (d, w) = (g.BoxDepth, g.BoxWidth);
 

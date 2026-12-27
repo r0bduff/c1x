@@ -31,7 +31,7 @@ public class PowerWallApiTests
     {
         using var app = new ApiFactory
         {
-            Plans = [], KeepRegisteredPlans = true, ReferenceData = Core.Tests.PowerWall.PowerWallTests.ReferenceData(),
+            Plans = [], KeepRegisteredPlans = true, ReferenceData = Core.Tests.PowerWall.PowerWallTestKit.ReferenceData(),
         };
 
         var configured = await app.CreateClient().PostJson("/api/v1/plans/drill-battery-wall/configure", "{}");

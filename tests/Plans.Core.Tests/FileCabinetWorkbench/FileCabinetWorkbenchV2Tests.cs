@@ -9,11 +9,11 @@ public class FileCabinetWorkbenchV2Tests
 {
     private static ConfigureResult Size(int cabinets = 3, bool saw = true, decimal width = 15, decimal depth = 19, decimal height = 27.5m,
         decimal counter = 37, bool owned = true, params (string Key, string Value)[] more) =>
-        FileCabinetWorkbenchTestKit.ConfigureV2(new Dictionary<string, string>
+        FileCabinetWorkbenchTestKit.Configure(new Dictionary<string, string>
         {
             ["cabinetsPerUnit"] = $"{cabinets}", ["layout"] = saw ? "two-units-saw" : "one-unit", ["cabinetWidth"] = $"{width}",
             ["cabinetDepth"] = $"{depth}", ["cabinetHeight"] = $"{height}", ["counterHeight"] = $"{counter}",
-        }.Concat(more.Select(m => KeyValuePair.Create(m.Key, m.Value))).ToDictionary(), owned);
+        }.Concat(more.Select(m => KeyValuePair.Create(m.Key, m.Value))).ToDictionary(), owned: owned);
 
     private static AssemblyStep Step(ConfigureResult build, string key) => build.Result!.Steps.Single(s => s.TitleKey == key);
 

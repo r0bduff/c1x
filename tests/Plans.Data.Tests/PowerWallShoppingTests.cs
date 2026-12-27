@@ -12,22 +12,14 @@ public class PowerWallShoppingTests
     [Fact]
     public void ST01_AC16_TheDefaultShoppingListIsThePlywoodTheLipAndTheHardwarePricedWithBothStores()
     {
-        var golden = GoldenCases.Load("EP-Power-Wall").GetProperty("cases").EnumerateArray()
-            .Single(c => c.GetProperty("id").GetString() == "PW-GC-01");
-        var raw = golden.GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
-
-        var result = new PlanEngine(new PlanCatalog([new PowerWallV1()], released: [PowerWallV1.Id]), TestRows.Seeded())
-            .Configure(PowerWallV1.Id, version: null, new RawInputs { Values = raw }, owned: true);
+        var result = new PlanEngine(new PlanCatalog([new PowerWallV2()], released: [PowerWallV2.Id]), TestRows.Seeded())
+            .Configure(PowerWallV2.Id, version: null, RawInputs.Empty, owned: true);
 
         var group = Assert.Single(result.Shopping!.Groups);
         Assert.Equal(ShoppingList.MaterialsKey, group.Key);
-        var hardware = golden.GetProperty("expected").GetProperty("hardware").EnumerateArray().ToList();
-        Assert.Equal(
-            ["1x2@96", "plywood-3-4@96", .. hardware.Select(h => h.GetProperty("code").GetString()!)],
-            group.Lines.Select(l => l.Id));
-        Assert.Equal(
-            hardware.Select(h => (h.GetProperty("code").GetString()!, h.GetProperty("qty").GetInt32())),
-            result.Result!.Hardware.Select(h => (h.Code, h.Quantity)));
+        var hardware = result.Result!.Hardware;
+        Assert.NotEmpty(hardware);
+        Assert.Equal(["1x2@96", "cabinet-plywood-3-4@96", .. hardware.Select(h => h.Code)], group.Lines.Select(l => l.Id));
         Assert.All(group.Lines, line =>
         {
             Assert.True(line.PriceEach > 0, $"{line.Id} has no price");

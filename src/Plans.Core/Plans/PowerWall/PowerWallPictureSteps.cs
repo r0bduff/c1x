@@ -5,14 +5,13 @@ using Plans.Core.Reference;
 using Plans.Core.Results;
 using Plans.Core.Units;
 using static Plans.Core.Engine.Pictures;
-using G = Plans.Core.Plans.PowerWall.PowerWallGeometryV2;
-using Gear = Plans.Core.Plans.PowerWall.PowerWallGearV2;
-using Wall = Plans.Core.Plans.PowerWall.PowerWallGeometry;
+using G = Plans.Core.Plans.PowerWall.PowerWallGeometry;
+using Gear = Plans.Core.Plans.PowerWall.PowerWallGear;
 
 namespace Plans.Core.Plans.PowerWall;
 
 /// <summary>
-/// The rack's build from version 2 (PW-D56): one job a step, with the words a builder reads and what each step's picture
+/// The rack's build (PW-D56): one job a step, with the words a builder reads and what each step's picture
 /// shows, at every size. The box is built lying on its backer, stands up for its shelves and lies on its face for the
 /// screws and cleats, always over the edge that stays on the floor.
 /// </summary>
@@ -39,7 +38,7 @@ internal static class PowerWallPictureSteps
     private const string DrawLines = "Draw these lines in pencil", CutLines = "Cut on these lines", ScrewsHere = "Screws go here";
 
     /// <summary>How far in the middle of a slot's round end is, and what the hole saw cuts.</summary>
-    private const decimal HoleIn = Wall.SlotDepth - Wall.SlotWidth / 2, CordHole = 2.25m;
+    private const decimal HoleIn = G.SlotDepth - G.SlotWidth / 2, CordHole = 2.25m;
 
     /// <summary>How far out from the wall things lie while they are worked on.</summary>
     private const decimal Out = 16.5m;
@@ -49,9 +48,9 @@ internal static class PowerWallPictureSteps
     public static (List<AssemblyStep> Steps, List<Part> Parts, List<HardwareItem> Hardware) Build(
         G g, ReferenceValues reference, IReadOnlyList<Part> parts)
     {
-        const decimal floor = Wall.BottomHeight;
+        const decimal floor = G.BottomHeight;
         var (t, w, iw, d, h, dep) = (g.T, g.Width, g.InnerWidth, g.Depth, g.Height, g.ShelfDepth);
-        var letters = PowerWallV1.Letters;
+        var letters = PowerWallV2.Letters;
         var centres = g.SlotCentres;
         var half = g.Slots / 2;   // the slot being worked on; the ones before it are done
         var sheets = SheetLayouter.Build(g.Plywood, parts.Where(p => p.Role == PartRole.Cut && p.Stock == g.Plywood.Id), crosscutFirst: true);
@@ -444,7 +443,7 @@ internal static class PowerWallPictureSteps
             Part Half(string id, decimal left, SlotEdge edge, LongFace wide) => new()
             {
                 Id = id, PartNumber = "X-92", Name = "Cleat", Role = PartRole.Reference, Stock = Drawn, Letter = letters["CL-01"],
-                Length = g.CleatLength, Width = Wall.CleatWidth, Thickness = t, Min = new(left, high, z + 0.5m - g.CleatLength),
+                Length = g.CleatLength, Width = G.CleatWidth, Thickness = t, Min = new(left, high, z + 0.5m - g.CleatLength),
                 Orientation = new(PartDimension.Width, PartDimension.Thickness, PartDimension.Length), Cuts = [new Bevel(edge, fall, wide)],
                 Appearance = Appearance.Sheet, Assemble = AssembleStyle.Drop, Step = null,
             };
@@ -498,8 +497,8 @@ internal static class PowerWallPictureSteps
                 Letter = letters["BT-01"],
                 Cuts =
                 [
-                    .. centres.Take(open).Select((x, i) => new Slot(SlotEdge.VMax, x, g.WidthOfSlot(i), Wall.SlotDepth)),
-                    .. centres.Skip(open).Take(drilled - open).Select(x => new Hole(x, dep - HoleIn, Wall.SlotWidth)),
+                    .. centres.Take(open).Select((x, i) => new Slot(SlotEdge.VMax, x, g.WidthOfSlot(i), G.SlotDepth)),
+                    .. centres.Skip(open).Take(drilled - open).Select(x => new Hole(x, dep - HoleIn, G.SlotWidth)),
                 ],
             };
         }
@@ -553,7 +552,7 @@ internal static class PowerWallPictureSteps
             {
                 var (r, hole, over) = (g.WidthOfSlot(i) / 2, front - HoleIn, y + 0.05m);
                 lines.AddRange([Pencil(new(x - r, over, front), new(x - r, over, hole)), Pencil(new(x + r, over, front), new(x + r, over, hole))]);
-                if (r == Wall.SlotWidth / 2)
+                if (r == G.SlotWidth / 2)
                     continue;
                 // The wider slot's own round end, outside the hole.
                 var arc = Enumerable.Range(0, 13).Select(k => Math.PI * k / 12)
@@ -608,7 +607,7 @@ internal static class PowerWallPictureSteps
             return new()
             {
                 View = Straight, Key = "Draw this cross in pencil", Focus = Room(-d - 3, 5, -2, h + 3, -1, 1),
-                Props = [FlatSide("side-left-drilled", "SD-01", 0, left: true) with { Cuts = [new Hole(d - CordHole, cordUp, Wall.SlotWidth)] }],
+                Props = [FlatSide("side-left-drilled", "SD-01", 0, left: true) with { Cuts = [new Hole(d - CordHole, cordUp, G.SlotWidth)] }],
                 Marks =
                 [
                     Pencil(new(-CordHole - 1.2m, cordUp, z), new(-CordHole + 1.2m, cordUp, z)), Pencil(new(-CordHole, cordUp - 1.2m, z), new(-CordHole, cordUp + 1.2m, z)),

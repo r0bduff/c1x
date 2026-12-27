@@ -40,8 +40,8 @@ internal static class FileCabinetWorkbenchContent
     [
         new("What cabinets work?", "Any desk pedestal or small file cabinet that stands on its own, 12 to 18 in wide, 18 to 30 in deep and 24 to 30 in tall. Used ones are often cheap secondhand. Measure the largest one and enter its size; every bay is cut to fit it."),
         new("Do I build any drawers?", "No. The cabinets come with their drawers, are made to last, and slide in and out of their bays."),
-        new("How tall should a workbench be?", "Many people like the top near their wrist with their arms hanging, often 34 to 38 in. This plan's height comes from your cabinets and the base height, so check it on the plan before you build."),
-        new("How high is the counter?", "Your cabinet height plus the base and about 2 1/2 in for the box and the top: 37 1/16 in with 27 1/2 in cabinets on the 7 in base."),
+        new("How tall should a workbench be?", "Many people like the top near their wrist with their arms hanging, often 34 to 38 in. This plan starts at 37 in, and you can change it under More options."),
+        new("How high is the counter?", "37 in, unless you change it under More options. The feet are cut to reach that height, whatever size your cabinets are."),
         new("Do the drawers still open?", "Yes. Each cabinet slides into its own bay with room each side and above, and the top and its trim sit clear of the top drawer."),
         new("What is the miter saw station?", "A lower shelf between two units that holds a miter saw with its table level with the counter, so long boards rest on both sides. The shop vac parks underneath."),
         new("Why laminate on top?", "It's hard, smooth and easy to wipe clean, and glue and paint pop off it. The MDF under it keeps it flat."),
@@ -60,9 +60,8 @@ internal static class FileCabinetWorkbenchContent
     [
         (["H", "J"], "The base frame lifts the box off the floor, with a cross piece under each strip to carry it, and stops 3 in short of the front so your toes fit under the counter."),
         (["L"], "The 4x4 feet stand in the frame's inside corners, so the frame and the box both bear on them, and you can shim under them on an uneven floor. A bench over 6 ft long gets a pair in the middle too."),
-        (["A", "B"], "The sides sit outside the bottom, so the bottom carries the cabinets and the sides carry the top. Pocket screws from hidden faces join them."),
+        (["A", "B"], "The sides stand on the bottom and hold up the top, so the weight goes straight down through them to the base. Pocket screws from hidden faces join them."),
         (["D"], "A strip stands at the front and the back of every gap, so the top is held at the corners of every bay."),
-        (["C"], "The top covers the sides and strips, and sits clear of the cabinets."),
         (["Q"], "The MDF top is glued and screwed to the plywood top, for a thick, flat counter."),
         (["M", "T", "V"], "The 1x2 trim wraps the front and both ends of the top and covers the plywood and MDF edges."),
         (["F", "G", "U"], "Plastic laminate, stuck down with contact cement and trimmed flush, gives a hard, smooth face that glue and paint wipe off."),
@@ -70,29 +69,14 @@ internal static class FileCabinetWorkbenchContent
         (["N"], "The pine band covers the saw shelf's front edge."),
     ];
 
-    private const string SidesOnBottom =
-        "The sides stand on the bottom and hold up the top, so the weight goes straight down through them to the base. Pocket screws from hidden faces join them.";
-
-    /// <summary>Version 2's answers: its counter height is an input and the feet make up the rest (FC-D58).</summary>
-    public static IReadOnlyList<PlanQuestion> QuestionsV2 { get; } = Array.AsReadOnly<PlanQuestion>(
-    [
-        .. Questions.Select(q => q.Question switch
-        {
-            "How tall should a workbench be?" => q with { Answer = "Many people like the top near their wrist with their arms hanging, often 34 to 38 in. This plan starts at 37 in, and you can change it under More options." },
-            "How high is the counter?" => q with { Answer = "37 in, unless you change it under More options. The feet are cut to reach that height, whatever size your cabinets are." },
-            _ => q,
-        }),
-    ]);
-
     /// <summary>Each note keeps only the letters this build has; a note left with none is dropped.</summary>
-    public static IReadOnlyList<AssemblyNote> Assembly(IReadOnlyList<Part> parts, bool sidesOnBottom = false)
+    public static IReadOnlyList<AssemblyNote> Assembly(IReadOnlyList<Part> parts)
     {
         var present = parts.Where(p => p.Role == PartRole.Cut)
-            .Select(p => FileCabinetWorkbenchV1.Letters[p.PartNumber]).ToHashSet(StringComparer.Ordinal);
+            .Select(p => FileCabinetWorkbenchV2.Letters[p.PartNumber]).ToHashSet(StringComparer.Ordinal);
         return
         [
-            .. Notes.Select(n => (Letters: n.Letters.Where(present.Contains).ToList(),
-                    Text: sidesOnBottom && n.Letters[0] == "A" ? SidesOnBottom : n.Text))
+            .. Notes.Select(n => (Letters: n.Letters.Where(present.Contains).ToList(), n.Text))
                 .Where(n => n.Letters.Count > 0)
                 .Select(n => new AssemblyNote(n.Letters, n.Text)),
         ];

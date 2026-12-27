@@ -24,6 +24,7 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 - 2026-12-26, Robert ("This needs to go in and we will be building this into 0.7"): Show us your build says a 50% code works only for the email on file and covers the whole order, however many plans. The server does neither yet, so **0.7.0 can't go live until both are built**.
 - 2026-12-26, Robert ("go after building the tote wall changes first. I'll review then we can continue"): the tote wall's new plan page and build page, without story files (PE-D40, TW-D40, SS-D28), as version 2 of the plan. The engine says what each step's picture shows; the pages only draw it, at every size. Live builds saved at version 1 keep version 1's pages. The workbench follows after Robert's look in UAT; the cold frame and tool wall stay as they are.
 - 2026-12-27, Robert ("hand this off to that other thread to build it into 0.7"): the Power tool shelf (was the power tool and battery wall) gets the new plan page and build page, as version 2 of the plan, without story files (PW-D53 to PW-D57, PE-D44). Only the cold frame waits.
+- 2026-12-27, Robert ("We should ensure they get wiped away with this upgrade so only what is in use is in the repo"): version 1 of the Power tool shelf and the file cabinet workbench, never sold, is removed with its old tool models (PW-D58, FC-D63). The tote wall keeps version 1, since it is live.
 
 ## Build order
 First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan): the PDF's email gate, EP-Paid-Plans CR-12 and CR-13 rely on it.

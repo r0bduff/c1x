@@ -9,8 +9,8 @@ namespace Plans.Core.Tests.PowerWall;
 public class PowerWallV2Tests
 {
     private static ConfigureResult Size(int slots = 6, int chargers = 2, decimal pitch = 4.5m, decimal depth = 10, bool owned = true, params (string Key, string Value)[] more) =>
-        new PlanEngine(new PlanCatalog([new PowerWallV2()], released: [PowerWallV1.Id]), PowerWallTests.ReferenceData())
-            .Configure(PowerWallV1.Id, version: null, new RawInputs
+        new PlanEngine(new PlanCatalog([new PowerWallV2()], released: [PowerWallV2.Id]), PowerWallTestKit.ReferenceData())
+            .Configure(PowerWallV2.Id, version: null, new RawInputs
             {
                 Values = new Dictionary<string, string>
                 {

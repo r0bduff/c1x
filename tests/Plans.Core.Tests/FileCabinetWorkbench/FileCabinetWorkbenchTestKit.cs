@@ -24,16 +24,15 @@ public static class FileCabinetWorkbenchTestKit
         StockSpec? foot = null, StockSpec? trim = null, StockSpec? plywood = null, StockSpec? mdf = null, StockSpec? laminate = null) =>
         new([InMemoryReferenceDataProvider.Greenmade27],
         [
-            plywood ?? Sheet(FileCabinetWorkbenchV1.PlywoodStock, 0.71875m),
-            Sheet(FileCabinetWorkbenchV2.CabinetPlywood, 0.71875m),
-            mdf ?? Sheet(FileCabinetWorkbenchV1.MdfStock, 0.75m),
-            laminate ?? Sheet(FileCabinetWorkbenchV1.LaminateStock, 0.0625m),
+            plywood ?? Sheet(FileCabinetWorkbenchV2.CabinetPlywood, 0.71875m),
+            mdf ?? Sheet(FileCabinetWorkbenchV2.MdfStock, 0.75m),
+            laminate ?? Sheet(FileCabinetWorkbenchV2.LaminateStock, 0.0625m),
             InMemoryReferenceDataProvider.TwoByFour,
-            foot ?? Board(FileCabinetWorkbenchV1.FootStock, 3.5m, 3.5m, 96m),
-            trim ?? Board(FileCabinetWorkbenchV1.TrimStock, 0.75m, 1.5m, 96m),
+            foot ?? Board(FileCabinetWorkbenchV2.FootStock, 3.5m, 3.5m, 96m),
+            trim ?? Board(FileCabinetWorkbenchV2.TrimStock, 0.75m, 1.5m, 96m),
         ], hardware: Hardware, tools: Tools);
 
-    private static readonly ToolSpec[] Tools = [.. new FileCabinetWorkbenchV1().ToolIds.Concat(new FileCabinetWorkbenchV2().ToolIds).Select(ReadTool)];
+    private static readonly ToolSpec[] Tools = [.. new FileCabinetWorkbenchV2().ToolIds.Select(ReadTool)];
 
     public static ToolSpec ReadTool(string id)
     {
@@ -61,13 +60,8 @@ public static class FileCabinetWorkbenchTestKit
 
     public static ConfigureResult Configure(
         IReadOnlyDictionary<string, string> raw, IReferenceDataProvider? data = null, bool owned = true) =>
-        new PlanEngine(new PlanCatalog([new FileCabinetWorkbenchV1()], released: [FileCabinetWorkbenchV1.Id]), data ?? ReferenceData())
-            .Configure(FileCabinetWorkbenchV1.Id, version: null, new RawInputs { Values = raw }, owned);
-
-    /// <summary>The same inputs in version 2.</summary>
-    public static ConfigureResult ConfigureV2(IReadOnlyDictionary<string, string> raw, bool owned = true) =>
-        new PlanEngine(new PlanCatalog([new FileCabinetWorkbenchV2()], released: [FileCabinetWorkbenchV1.Id]), ReferenceData())
-            .Configure(FileCabinetWorkbenchV1.Id, version: null, new RawInputs { Values = raw }, owned);
+        new PlanEngine(new PlanCatalog([new FileCabinetWorkbenchV2()], released: [FileCabinetWorkbenchV2.Id]), data ?? ReferenceData())
+            .Configure(FileCabinetWorkbenchV2.Id, version: null, new RawInputs { Values = raw }, owned);
 
     private static readonly JsonElement Golden = GoldenCases.Load("EP-File-Cabinet-Workbench");
 

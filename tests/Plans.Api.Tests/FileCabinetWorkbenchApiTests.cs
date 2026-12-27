@@ -78,7 +78,7 @@ public class FileCabinetWorkbenchApiTests
     {
         using var app = App();
         var plan = await app.CreateClient().GetJson("/api/v1/plans/file-cabinet-workbench");
-        var built = FileCabinetWorkbenchTestKit.ConfigureV2(new Dictionary<string, string>()).Result!;
+        var built = FileCabinetWorkbenchTestKit.Configure(new Dictionary<string, string>()).Result!;
 
         Assert.Equal(
             [$"{built.Parts.Count(p => p.Role == Plans.Core.Results.PartRole.Cut)}", $"{built.Steps.Count}"],
