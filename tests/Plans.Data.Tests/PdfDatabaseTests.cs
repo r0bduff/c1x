@@ -113,7 +113,7 @@ public sealed class PdfDatabaseTests(PostgresFixture postgres)
         using var client = app.CreateClient();
         var id = await SaveAsync(client);
         using var written = await client.PutAsJsonAsync($"/api/v1/builds/{id}/progress",
-            new { have = new[] { "a" }, done = new[] { 1 }, last = 1, version = 1, query = "", revision = 0 });
+            new { have = new[] { "a" }, done = new[] { 1 }, last = 1, version = 2, query = "", revision = 0 });
         Assert.Equal(HttpStatusCode.NoContent, written.StatusCode);
         await using var db = Database(app);
         var before = await db.Builds.AsNoTracking().SingleAsync();

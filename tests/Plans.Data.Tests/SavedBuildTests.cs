@@ -26,6 +26,8 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
 {
     private const string Builder = "builder@example.test";
     private const string Stranger = "buyer@example.test";
+    /// <summary>The tote wall version a new build is saved at.</summary>
+    private const int ToteWall = 2;
 
     [DockerFact]
     public async Task ST09_AC1_SavingWithAnEmailMakesABuildADeviceAPersonAndOneEmail()
@@ -297,9 +299,9 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         // The write itself checks too, for a change that lands after the request was let in.
         var builds = app.Services.GetRequiredService<Builds>();
         const string late = """{"have":[],"done":[1],"last":1}""";
-        Assert.False(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, "bays=3"), 2, late));
-        Assert.False(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, ""), 0, late));
-        Assert.True(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", 1, ""), 2, late));
+        Assert.False(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", ToteWall, "bays=3"), 2, late));
+        Assert.False(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", ToteWall, ""), 0, late));
+        Assert.True(await builds.SetProgressAsync(id, Builds.QueryHash("tote-wall", ToteWall, ""), 2, late));
     }
 
     [DockerFact]
@@ -614,7 +616,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     }
 
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, string? email, string planId, string query = "") =>
-        client.PostAsJsonAsync("/api/v1/builds", new { email, planId, version = 1, query });
+        client.PostAsJsonAsync("/api/v1/builds", new { email, planId, query });
 
     private static async Task<JsonElement> SaveAsync(HttpClient client, string? email, string planId = "tote-wall", string query = "")
     {
@@ -626,7 +628,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
     private static Task<HttpResponseMessage> PutAsync(HttpClient client, string id, object progress, string query = "", int revision = 0)
     {
         var body = JsonSerializer.SerializeToNode(progress)!.AsObject();
-        (body["version"], body["query"], body["revision"]) = (1, query, revision);
+        (body["version"], body["query"], body["revision"]) = (ToteWall, query, revision);
         return client.PutAsJsonAsync($"/api/v1/builds/{id}/progress", body);
     }
 
