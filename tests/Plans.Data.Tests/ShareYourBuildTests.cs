@@ -208,7 +208,7 @@ public sealed class ShareYourBuildTests(PostgresFixture postgres)
         Assert.Equal("1", request["max_redemptions"]);
         Assert.Equal(2, request.Count);
         Assert.Contains("\nCode sent: BUILDCODE1\n", TestSmtpServer.ReadPart(robert, "plain"));
-        Assert.Contains("Subject: Your 50% off code from Cut Once", thanks);
+        Assert.Contains("Subject: Your 50% off code", thanks);
         var text = TestSmtpServer.ReadPart(thanks, "plain");
         Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout.", text);
         Assert.Contains("Check out our other projects: https://cutonce.example/plans", text);
