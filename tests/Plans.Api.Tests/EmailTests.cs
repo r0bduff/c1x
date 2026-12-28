@@ -94,7 +94,7 @@ public sealed class EmailTests
         var html = TestSmtpServer.ReadPart(message, "html");
         const string review = "If we show your review, we'll say you got a discount for sending it.";
         Assert.Contains("Thanks for showing us your build!", text);
-        Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout. It works once, on any plan.", text);
+        Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout. It works once and takes 50% off your whole order.", text);
         Assert.Contains(review, text);
         Assert.Contains("Thanks for showing us your build", html);
         Assert.Contains(">BUILDCODE1</p>", html);
