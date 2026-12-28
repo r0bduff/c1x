@@ -28,18 +28,30 @@ function pineCanvas(): HTMLCanvasElement {
   pine.height = h;
   const pen = pine.getContext('2d')!;
   const image = pen.createImageData(w, h);
-  const wander = (x: number, y: number) =>
-    Math.sin(x * 0.19 + y * 0.7) * 0.5 + Math.sin(x * 0.43 - y * 0.5 + 2) * 0.24 + Math.sin(x * 1.1 + y * 1.7) * 0.07;
+  // A million pixels, so each wave's share along the board is worked out once per column and row and joined as
+  // sin(x + y) = sin x cos y + cos x sin y. A sine per wave per pixel held up the first drawing.
+  const across = new Float64Array(w * 8); // sine and cosine of four waves, for every column
+  for (let i = 0; i < w; i++) {
+    const x = (i / w) * 64;
+    [x * 0.19, x * 0.43 + 2, x * 1.1, x * 0.6].forEach((a, n) => across.set([Math.sin(a), Math.cos(a)], i * 8 + n * 2));
+  }
   for (let j = 0; j < h; j++) {
+    const y = (j / h) * 16;
+    const plank = Math.floor(y / 4);
+    const v = y - plank * 4 - 1.7 + 0.5 * Math.sin(plank * 9);
+    const s1 = Math.sin(y * 0.7), c1 = Math.cos(y * 0.7), s2 = Math.sin(y * -0.5), c2 = Math.cos(y * -0.5);
+    const s3 = Math.sin(y * 1.7), c3 = Math.cos(y * 1.7), s4 = Math.sin(y * 3), c4 = Math.cos(y * 3);
     for (let i = 0; i < w; i++) {
-      const [x, y] = [(i / w) * 64, (j / h) * 16];
-      const plank = Math.floor(y / 4);
-      const v = y - plank * 4 - 1.7 + 0.5 * Math.sin(plank * 9);
+      const x = (i / w) * 64;
+      const n = i * 8;
       const along = (x - 14 - plank * 13) * 0.075;
-      const ring = Math.sqrt(v * v + along * along * 0.55 + 0.05) * 2.7 + wander(x, y) * 0.55 + plank * 3.1;
+      const wander = (across[n] * c1 + across[n + 1] * s1) * 0.5
+        + (across[n + 2] * c2 + across[n + 3] * s2) * 0.24
+        + (across[n + 4] * c3 + across[n + 5] * s3) * 0.07;
+      const ring = Math.sqrt(v * v + along * along * 0.55 + 0.05) * 2.7 + wander * 0.55 + plank * 3.1;
       const f = ring - Math.floor(ring); // slow darkening, then a sharp late-wood line
-      const line = Math.pow(f, 5) * (1 - Math.max(0, (f - 0.93) / 0.07));
-      const fibre = 0.5 + 0.5 * Math.sin(y * 61 + Math.sin(x * 0.6 + y * 3) * 1.4);
+      const line = f * f * f * f * f * (1 - Math.max(0, (f - 0.93) / 0.07));
+      const fibre = 0.5 + 0.5 * Math.sin(y * 61 + (across[n + 6] * c4 + across[n + 7] * s4) * 1.4);
       const k = 1 - 0.36 * line - 0.05 * f - 0.025 * fibre;
       const o = (j * w + i) * 4;
       image.data[o] = 255 * Math.min(1, k * 1.03);

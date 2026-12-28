@@ -4,6 +4,7 @@ import { ToolStore } from '../../viewer/tool-store';
 import type { Label, StepScene, Tag } from '../../ink/step-scene';
 import { PlanText } from '../../length/plan-text';
 import { counted, lower, stepCards, type StepCard, type UseRow } from './build-data';
+import { canDrawInk } from '../../ink/can-draw-ink';
 
 /**
  * The build steps, one to a screen (EP-Plan-Engine PE-D40): the words at the side, the drawing going together behind
@@ -94,7 +95,6 @@ export class StepPlayer {
 
   private async draw(): Promise<void> {
     try {
-      const { canDrawInk } = await import('../../ink/ink-stage');
       if (!canDrawInk()) throw new Error('no 3D');
       const { createStepScene } = await import('../../ink/step-scene');
       await document.fonts?.ready;
