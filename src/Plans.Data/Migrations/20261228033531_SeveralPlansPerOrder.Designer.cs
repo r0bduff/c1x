@@ -424,51 +424,51 @@ namespace Plans.Data.Migrations
                         new
                         {
                             Id = "screw-3in",
-                            BoxSize = 100,
+                            BoxSize = 72,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/3%20in%20construction%20screws",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=3%20in%20construction%20screws",
-                            PriceCents = 1198,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15)
+                            PriceCents = 1048,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "screw-2-5in",
-                            BoxSize = 100,
+                            BoxSize = 85,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/2%201%2F2%20in%20construction%20screws",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=2%201%2F2%20in%20construction%20screws",
-                            PriceCents = 998,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15)
+                            PriceCents = 1048,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "wall-screw",
-                            BoxSize = 25,
+                            BoxSize = 50,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20x%203%201%2F2%20in%20flat%20head%20structural%20screws",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20x%203%201%2F2%20in%20flat%20head%20structural%20screws",
-                            PriceCents = 2498,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=GRK%20RSS%201%2F4%20x%203-1%2F2",
+                            PriceCents = 2671,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "wood-glue",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/waterproof%20wood%20glue%208%20fl%20oz",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=waterproof%20wood%20glue%208%20fl%20oz",
-                            PriceCents = 598,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=titebond%20wood%20glue%208%20oz",
+                            PriceCents = 498,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "wood-screw-1-5-8in",
-                            BoxSize = 100,
+                            BoxSize = 175,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%201%205%2F8%20in%20wood%20screws",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%201%205%2F8%20in%20wood%20screws",
-                            PriceCents = 898,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCents = 1398,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
@@ -477,8 +477,8 @@ namespace Plans.Data.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%201%201%2F4%20in%20wood%20screws",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%201%201%2F4%20in%20wood%20screws",
-                            PriceCents = 798,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCents = 898,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
@@ -486,19 +486,19 @@ namespace Plans.Data.Migrations
                             BoxSize = 100,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%201%201%2F4%20in%20coarse%20thread%20pocket%20screws",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%201%201%2F4%20in%20coarse%20thread%20pocket%20screws",
-                            PriceCents = 798,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=Kreg%20pocket%20screws%201-1%2F4",
+                            PriceCents = 998,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "wood-screw-2in",
-                            BoxSize = 100,
+                            BoxSize = 125,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%202%20in%20flat%20head%20wood%20screws",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%202%20in%20flat%20head%20wood%20screws",
-                            PriceCents = 998,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCents = 1398,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
@@ -507,36 +507,36 @@ namespace Plans.Data.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/18%20gauge%201%201%2F4%20in%20brad%20nails",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=18%20gauge%201%201%2F4%20in%20brad%20nails",
-                            PriceCents = 598,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCents = 1148,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "contact-cement",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            HomeDepotUrl = "https://www.homedepot.com/s/contact%20cement%201%20gallon",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=contact%20cement%201%20gallon",
-                            PriceCents = 3998,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            HomeDepotUrl = "https://www.homedepot.com/s/contact%20cement%201%20qt",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=contact%20cement%20quart",
+                            PriceCents = 2598,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "saw-bolt",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            HomeDepotUrl = "https://www.homedepot.com/s/5%2F16%20x%203%20in%20hex%20bolt%20with%20flat%20washers%20and%20nylon%20lock%20nut",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=5%2F16%20x%203%20in%20hex%20bolt%20with%20flat%20washers%20and%20nylon%20lock%20nut",
+                            HomeDepotUrl = "https://www.homedepot.com/s/5%2F16%20x%203%20hex%20bolt",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=5%2F16%20x%203%20hex%20bolt",
                             PriceCents = 150,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "exterior-screw",
-                            BoxSize = 100,
+                            BoxSize = 153,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/%238%20x%201%205%2F8%20in%20exterior%20screws",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=%238%20x%201%205%2F8%20in%20exterior%20screws",
-                            PriceCents = 1198,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCents = 1098,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
@@ -545,18 +545,18 @@ namespace Plans.Data.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             HomeDepotUrl = "https://www.homedepot.com/s/%2310%20x%203%20in%20exterior%20screws",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=%2310%20x%203%20in%20exterior%20screws",
-                            PriceCents = 1298,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCents = 1398,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "roofing-screw",
                             BoxSize = 100,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            HomeDepotUrl = "https://www.homedepot.com/s/%2310%20x%201%201%2F2%20in%20washered%20roofing%20screws%20for%20polycarbonate%20panels",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=%2310%20x%201%201%2F2%20in%20washered%20roofing%20screws%20for%20polycarbonate%20panels",
-                            PriceCents = 1498,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            HomeDepotUrl = "https://www.homedepot.com/s/metal%20roofing%20screws%201-1%2F2%20in",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=metal%20roofing%20screws%201-1%2F2%20in",
+                            PriceCents = 1698,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
@@ -565,16 +565,16 @@ namespace Plans.Data.Migrations
                             HomeDepotUrl = "https://www.homedepot.com/s/4%20in%20galvanized%20T-hinge",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=4%20in%20galvanized%20T-hinge",
                             PriceCents = 648,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
                             Id = "closure-strip",
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 12, 21, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            HomeDepotUrl = "https://www.homedepot.com/s/corrugated%20polycarbonate%20foam%20closure%20strip%2036%20in",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=corrugated%20polycarbonate%20foam%20closure%20strip%2036%20in",
-                            PriceCents = 398,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            HomeDepotUrl = "https://www.homedepot.com/s/polycarbonate%20foam%20closure%20strip",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=polycarbonate%20foam%20closure%20strip",
+                            PriceCents = 325,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
@@ -583,7 +583,7 @@ namespace Plans.Data.Migrations
                             HomeDepotUrl = "https://www.homedepot.com/s/3%2F8%20in%20closed%20cell%20foam%20weatherstrip",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F8%20in%20closed%20cell%20foam%20weatherstrip",
                             PriceCents = 0,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21)
+                            PriceCheckedOn = new DateOnly(2026, 12, 27)
                         },
                         new
                         {
@@ -922,9 +922,9 @@ namespace Plans.Data.Migrations
                             StockId = "2x4",
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%208%20ft",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%208%20ft",
-                            PriceCents = 428,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4x8%20stud",
+                            PriceCents = 378,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 8 ft"
                         },
                         new
@@ -932,9 +932,9 @@ namespace Plans.Data.Migrations
                             StockId = "2x4",
                             Length = 120m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%2010%20ft",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%2010%20ft",
-                            PriceCents = 698,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4x10%20kiln%20dried%20lumber",
+                            PriceCents = 542,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 10 ft"
                         },
                         new
@@ -942,9 +942,9 @@ namespace Plans.Data.Migrations
                             StockId = "2x4",
                             Length = 144m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%2012%20ft",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%2012%20ft",
-                            PriceCents = 898,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4x12%20lumber",
+                            PriceCents = 572,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 12 ft"
                         },
                         new
@@ -952,9 +952,9 @@ namespace Plans.Data.Migrations
                             StockId = "2x4",
                             Length = 192m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%2016%20ft",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%2016%20ft",
-                            PriceCents = 1448,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=2x4x16%20kiln%20dried%20lumber",
+                            PriceCents = 758,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 16 ft"
                         },
                         new
@@ -963,8 +963,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%20pressure-treated%208%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20pressure-treated%208%20ft",
-                            PriceCents = 698,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            PriceCents = 468,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 pressure-treated 8 ft"
                         },
                         new
@@ -973,8 +973,8 @@ namespace Plans.Data.Migrations
                             Length = 120m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%20pressure-treated%2010%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20pressure-treated%2010%20ft",
-                            PriceCents = 1098,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            PriceCents = 778,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 pressure-treated 10 ft"
                         },
                         new
@@ -983,8 +983,8 @@ namespace Plans.Data.Migrations
                             Length = 144m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%20pressure-treated%2012%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20pressure-treated%2012%20ft",
-                            PriceCents = 1398,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            PriceCents = 938,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 pressure-treated 12 ft"
                         },
                         new
@@ -993,18 +993,18 @@ namespace Plans.Data.Migrations
                             Length = 192m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%20pressure-treated%2016%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20pressure-treated%2016%20ft",
-                            PriceCents = 2098,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            PriceCents = 1478,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 pressure-treated 16 ft"
                         },
                         new
                         {
                             StockId = "plywood-3-4",
                             Length = 96m,
-                            HomeDepotUrl = "https://www.homedepot.com/s/3%2F4%20plywood%204x8%20ft%20sheet",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20plywood%204x8%20ft%20sheet",
-                            PriceCents = 5498,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            HomeDepotUrl = "https://www.homedepot.com/s/3%2F4%20sanded%20plywood%204x8",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20sanded%20plywood%204x8",
+                            PriceCents = 4977,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "3/4 plywood 4x8 ft sheet"
                         },
                         new
@@ -1013,8 +1013,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/1%2F2%20plywood%204x8%20ft%20sheet",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F2%20plywood%204x8%20ft%20sheet",
-                            PriceCents = 3998,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            PriceCents = 4946,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "1/2 plywood 4x8 ft sheet"
                         },
                         new
@@ -1023,18 +1023,18 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20plywood%204x8%20ft%20sheet",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20plywood%204x8%20ft%20sheet",
-                            PriceCents = 2598,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            PriceCents = 3000,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "1/4 plywood 4x8 ft sheet"
                         },
                         new
                         {
                             StockId = "hardboard-1-4",
                             Length = 96m,
-                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20hardboard%204x8%20ft%20sheet",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20hardboard%204x8%20ft%20sheet",
-                            PriceCents = 1898,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20hardboard%20panel%204x8",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20hardboard%20panel%204x8",
+                            PriceCents = 2252,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "1/4 hardboard 4x8 ft sheet"
                         },
                         new
@@ -1043,18 +1043,18 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/1%2F4%20pegboard%204x8%20ft%20sheet",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=1%2F4%20pegboard%204x8%20ft%20sheet",
-                            PriceCents = 2298,
-                            PriceCheckedOn = new DateOnly(2026, 12, 15),
+                            PriceCents = 2598,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "1/4 pegboard 4x8 ft sheet"
                         },
                         new
                         {
                             StockId = "4x4",
                             Length = 96m,
-                            HomeDepotUrl = "https://www.homedepot.com/s/4x4%20untreated%20pine%208%20ft",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=4x4%20untreated%20pine%208%20ft",
-                            PriceCents = 1298,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            HomeDepotUrl = "https://www.homedepot.com/s/4x4x8%20douglas%20fir",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=4x4x8%20douglas%20fir",
+                            PriceCents = 1444,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "4x4 untreated pine 8 ft"
                         },
                         new
@@ -1063,8 +1063,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/1x2%20untreated%20pine%208%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=1x2%20untreated%20pine%208%20ft",
-                            PriceCents = 298,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 498,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "1x2 untreated pine 8 ft"
                         },
                         new
@@ -1073,8 +1073,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/1x6%20cedar%208%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=1x6%20cedar%208%20ft",
-                            PriceCents = 1298,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 1827,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "1x6 cedar 8 ft"
                         },
                         new
@@ -1083,8 +1083,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x2%20cedar%208%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=2x2%20cedar%208%20ft",
-                            PriceCents = 898,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 1628,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x2 cedar 8 ft"
                         },
                         new
@@ -1093,8 +1093,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/2x4%20cedar%208%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=2x4%20cedar%208%20ft",
-                            PriceCents = 1498,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 1798,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "2x4 cedar 8 ft"
                         },
                         new
@@ -1103,8 +1103,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/1x2%20cedar%208%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=1x2%20cedar%208%20ft",
-                            PriceCents = 548,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 474,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "1x2 cedar 8 ft"
                         },
                         new
@@ -1113,18 +1113,18 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/3%2F4%20birch%20plywood%204x8%20ft%20sheet",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20birch%20plywood%204x8%20ft%20sheet",
-                            PriceCents = 7498,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 8664,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "3/4 birch plywood 4x8 ft sheet"
                         },
                         new
                         {
                             StockId = "mdf-3-4",
                             Length = 96m,
-                            HomeDepotUrl = "https://www.homedepot.com/s/3%2F4%20MDF%204x8%20ft%20sheet",
-                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20MDF%204x8%20ft%20sheet",
-                            PriceCents = 4998,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            HomeDepotUrl = "https://www.homedepot.com/s/ultrastock%203%2F4%20MDF%204x8",
+                            LowesUrl = "https://www.lowes.com/search?searchTerm=3%2F4%20MDF%20panel",
+                            PriceCents = 5098,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "3/4 MDF 4x8 ft sheet"
                         },
                         new
@@ -1133,8 +1133,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/Plastic%20laminate%204x8%20ft%20sheet",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=Plastic%20laminate%204x8%20ft%20sheet",
-                            PriceCents = 7998,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 6976,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "Plastic laminate 4x8 ft sheet"
                         },
                         new
@@ -1143,8 +1143,8 @@ namespace Plans.Data.Migrations
                             Length = 72m,
                             HomeDepotUrl = "https://www.homedepot.com/s/Corrugated%20polycarbonate%20roof%20panel%2C%2026%20in%20x%206%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=Corrugated%20polycarbonate%20roof%20panel%2C%2026%20in%20x%206%20ft",
-                            PriceCents = 2498,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 3879,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "Corrugated polycarbonate roof panel, 26 in x 6 ft"
                         },
                         new
@@ -1153,8 +1153,8 @@ namespace Plans.Data.Migrations
                             Length = 96m,
                             HomeDepotUrl = "https://www.homedepot.com/s/Corrugated%20polycarbonate%20roof%20panel%2C%2026%20in%20x%208%20ft",
                             LowesUrl = "https://www.lowes.com/search?searchTerm=Corrugated%20polycarbonate%20roof%20panel%2C%2026%20in%20x%208%20ft",
-                            PriceCents = 3298,
-                            PriceCheckedOn = new DateOnly(2026, 12, 21),
+                            PriceCents = 2898,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ShopName = "Corrugated polycarbonate roof panel, 26 in x 8 ft"
                         },
                         new
@@ -1292,8 +1292,8 @@ namespace Plans.Data.Migrations
                             LipHeight = 13.625m,
                             Model = "Tough Tote 27 gal",
                             NominalGallons = 27m,
-                            PriceCents = 998,
-                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            PriceCents = 898,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ProductUrl = "https://www.homedepot.com/s/HDX%2027%20gal%20tough%20tote",
                             Retired = false,
                             RimThickness = 1.25m,
@@ -1312,8 +1312,8 @@ namespace Plans.Data.Migrations
                             LipHeight = 12.875m,
                             Model = "Commander 27 gal",
                             NominalGallons = 27m,
-                            PriceCents = 998,
-                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            PriceCents = 898,
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ProductUrl = "https://www.lowes.com/search?searchTerm=Project%20Source%20Commander%2027%20gallon%20tote",
                             Retired = false,
                             RimThickness = 1.25m,
@@ -1333,7 +1333,7 @@ namespace Plans.Data.Migrations
                             Model = "27 gal",
                             NominalGallons = 27m,
                             PriceCents = 798,
-                            PriceCheckedOn = new DateOnly(2026, 12, 16),
+                            PriceCheckedOn = new DateOnly(2026, 12, 27),
                             ProductUrl = "https://www.samsclub.com/s/members%20mark%2027%20gallon%20storage%20tote",
                             Retired = false,
                             RimThickness = 1.25m,

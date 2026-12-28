@@ -33,7 +33,7 @@ public sealed partial class PaymentsController(
     public async Task<ActionResult<CheckoutDto>> Checkout(CheckoutRequest request)
     {
         // Stripe takes 100 lines; the catalog holds far fewer plans.
-        if (request.PlanIds?.Distinct().ToArray() is not { Length: > 0 and <= 100 } ids)
+        if (request.PlanIds?.OfType<string>().Distinct().ToArray() is not { Length: > 0 and <= 100 } ids)
             return Problem(statusCode: StatusCodes.Status400BadRequest, title: "No plans", detail: "Send the plans to buy.");
 
         // UAT serves unreleased plans too (CR-20), so released is asked here as well.
