@@ -1252,64 +1252,6 @@
           }
         }
       }
-    },
-    "/api/v1/unlock/check": {
-      "post": {
-        "tags": [
-          "Unlock"
-        ],
-        "parameters": [
-          {
-            "name": "X-Device-Key",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UnlockCheckRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UnlockCheckRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UnlockCheckRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnlockLockoutDto"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnlockCheckDto"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -5028,28 +4970,6 @@
           }
         }
       },
-      "UnlockCheckDto": {
-        "required": [
-          "joined"
-        ],
-        "type": "object",
-        "properties": {
-          "joined": {
-            "type": "boolean"
-          }
-        }
-      },
-      "UnlockCheckRequest": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "UnlockConfirmDto": {
         "type": "object",
         "properties": {
@@ -5064,6 +4984,25 @@
               "null",
               "string"
             ]
+          },
+          "planId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "query": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -5071,12 +5010,6 @@
         "type": "object",
         "properties": {
           "token": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "email": {
             "type": [
               "null",
               "string"

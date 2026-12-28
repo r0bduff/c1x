@@ -9,14 +9,12 @@ describe('ST-08 recovery failures', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    localStorage.removeItem('c1x-confirm-tries');
     TestBed.configureTestingModule({ providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
     http.verify();
-    localStorage.removeItem('c1x-confirm-tries');
   });
 
   function submit(harness: RouterTestingHarness): void {
@@ -24,19 +22,6 @@ describe('ST-08 recovery failures', () => {
     form.querySelector('input')!.value = 'builder@example.com';
     form.dispatchEvent(new Event('submit', { cancelable: true }));
   }
-
-  it('ST08_AC4 a server 429 locks the device even with tries left', async () => {
-    const harness = await RouterTestingHarness.create('/unlock/example');
-    http.expectOne('/api/v1/unlock/check').flush({ joined: false });
-    harness.detectChanges();
-    submit(harness);
-    http.expectOne('/api/v1/unlock/confirm').flush({}, { status: 429, statusText: 'Too Many Requests' });
-    harness.detectChanges();
-
-    expect(harness.routeNativeElement!.querySelector('form')).toBeNull();
-    expect(harness.routeNativeElement!.querySelector('[role=status]')!.textContent).toContain('Too many tries on this device');
-    expect(JSON.parse(localStorage.getItem('c1x-confirm-tries')!).count).toBe(5);
-  });
 
   it('ST08_AC5 a network error lets the visitor retry and an HTTP reply shows the generic confirmation', async () => {
     const harness = await RouterTestingHarness.create('/resend');

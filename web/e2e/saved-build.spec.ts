@@ -160,10 +160,9 @@ test('ST10_AC4 a confirmed device draws local progress first, then shows the new
   await page.addInitScript(({ storage, buildId }) => {
     localStorage.setItem(storage, JSON.stringify({ have: [], done: [2], buildId }));
   }, { storage, buildId });
-  await page.route('**/api/v1/unlock/check', (route) => route.fulfill({ json: { joined: false } }));
   await page.route('**/api/v1/unlock/confirm', (route) => {
-    expect(route.request().postDataJSON()).toEqual({ token: 'saved-build-link', email });
-    return route.fulfill({ json: { deviceKey: key } });
+    expect(route.request().postDataJSON()).toEqual({ token: 'saved-build-link' });
+    return route.fulfill({ json: { deviceKey: key, planId: build.plan.id, query: saved.query, version: saved.version } });
   });
   const newer = { ...saved, progress: { ...empty, done: [1], last: 1 } };
   await page.route(me, async (route) => {
@@ -175,10 +174,6 @@ test('ST10_AC4 a confirmed device draws local progress first, then shows the new
     await route.fulfill({ json: { plans: [], builds: [newer] } });
   });
   await page.goto('/unlock/saved-build-link');
-  await page.getByLabel('Your email').fill(email);
-  await page.getByRole('button', { name: 'Unlock my plans' }).click();
-  await page.getByRole('link', { name: /Go to my plans/ }).click();
-  await page.getByRole('link', { name: /Keep building/ }).click();
   // The held /me reply waits on two checks of its own while software WebGL draws the model.
   await expect(tick(page)).toBeChecked({ timeout: 20_000 });
   await expect(page.locator('#step-2 .tick input')).not.toBeChecked();

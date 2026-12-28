@@ -97,7 +97,7 @@ public sealed class EmailTests
         var html = TestSmtpServer.ReadPart(message, "html");
         Assert.Contains(Build.Detail, text);
         Assert.Contains(Build.Detail, WebUtility.HtmlDecode(html));
-        Assert.Contains("Open it on any phone or computer. You'll confirm your email once.", text);
+        Assert.Contains("Open it on any phone or computer.", text);
         Assert.DoesNotContain("refund", text);
         Assert.DoesNotContain("refund", html);
         AssertLink(text, html, "Pick up my build", Build.Url);
