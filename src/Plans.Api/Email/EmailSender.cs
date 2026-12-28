@@ -129,8 +129,8 @@ public sealed class EmailSender(
             SubjectEncoding = Encoding.UTF8,
         };
         message.To.Add(new MailAddress(delivery.Address));
-        if (delivery.ReplyTo is not null)
-            message.ReplyToList.Add(new MailAddress(delivery.ReplyTo));
+        // The sender is donotreply@, so a reply goes to support unless the form names the customer.
+        message.ReplyToList.Add(new MailAddress(delivery.ReplyTo ?? EmailTemplates.SupportAddress));
         if (delivery.Email.Html is { } html)
         {
             message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(delivery.Email.Text, Encoding.UTF8, "text/plain"));
