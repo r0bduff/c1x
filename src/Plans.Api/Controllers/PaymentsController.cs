@@ -166,12 +166,13 @@ public sealed partial class PaymentsController(
         if (!stripe.HasKey || await stripe.GetPlansAsync(sessionId, HttpContext.RequestAborted) is not { } plans)
             return Unavailable(); // Stripe tries again.
 
-        if (await purchases.RecordAsync(person, sessionId, plans, email!, session.GetProperty("currency").GetString()!, siteUrl)
+        if (await purchases.RecordAsync(person, sessionId, [.. plans.Select(p => (p.PlanId, p.AmountCents))], email!, session.GetProperty("currency").GetString()!, siteUrl)
             is { } recorded)
         {
             var order = recorded[0].Purchase.OrderNumber;
-            emailSender.SendAfterResponse(Response, person, EmailTemplates.Purchase(
-                [.. recorded.Select(r => new PlanEmailLink(NameOf(r.Purchase), order, r.Link))]));
+            emailSender.SendAfterResponse(Response, person, EmailTemplates.Purchase(order, recorded[0].Purchase.CreatedAt,
+                [.. recorded.Select(r => LineOf(r.Purchase, plans) with { Url = r.Link })],
+                StripeApi.Text(session, "payment_status") != "unpaid"));
             logger.LogInformation("Order {OrderNumber} recorded.", order);
         }
 
@@ -198,10 +199,13 @@ public sealed partial class PaymentsController(
         logger.LogInformation("Order {OrderNumber} closed: its payment failed.", order[0].OrderNumber);
         if (person is not null)
         {
-            var plans = new List<(string, string?)>();
+            // Prices for the email only: without Stripe's answer, what was charged stands in.
+            var prices = stripe.HasKey ? await stripe.GetPlansAsync(sessionId, HttpContext.RequestAborted) : null;
+            var lines = new List<OrderLine>();
             foreach (var purchase in order)
-                plans.Add((NameOf(purchase), await purchases.OpenOrderAsync(person.Id, purchase.PlanId)));
-            emailSender.SendAfterResponse(Response, person, EmailTemplates.PaymentFailed(order[0].OrderNumber, plans,
+                lines.Add(LineOf(purchase, prices) with { OpenOrder = await purchases.OpenOrderAsync(person.Id, purchase.PlanId) });
+            emailSender.SendAfterResponse(Response, person, EmailTemplates.PaymentFailed(
+                order[0].OrderNumber, order[0].CreatedAt, lines,
                 new Uri(siteUrl, order.Count == 1 ? $"/{order[0].PlanId}" : "/plans")));
         }
 
@@ -239,6 +243,11 @@ public sealed partial class PaymentsController(
     }
 
     private string NameOf(Purchase purchase) => catalog.Get(purchase.PlanId)?.Identity.Name ?? purchase.PlanId;
+
+    private OrderLine LineOf(Purchase purchase, IReadOnlyList<SessionLine>? prices) =>
+        prices?.FirstOrDefault(p => p.PlanId == purchase.PlanId) is { } price
+            ? new(purchase.PlanId, NameOf(purchase), price.ListCents, price.DiscountCents, price.AmountCents)
+            : new(purchase.PlanId, NameOf(purchase), purchase.AmountCents, 0, purchase.AmountCents);
 
     /// <summary>Whether this site's checkout made the session.</summary>
     private static bool IsOurs(JsonElement session) =>
