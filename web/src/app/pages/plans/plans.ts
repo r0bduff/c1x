@@ -1,11 +1,13 @@
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, Location } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Subject, catchError, filter, map, of, repeat, startWith, switchMap, take, timeout } from 'rxjs';
 import { PlansApi } from '../../api/plans-api';
+import { Cart } from '../../core/cart';
 import { PlansService } from '../../core/plans.service';
-import { olderVersion } from '../build/saved-progress';
+import { olderVersion, progressOf } from '../build/saved-progress';
 import { AREAS } from '../../plans/areas';
 import { PlanPicture } from '../../plans/plan-picture';
 import { formatMoney } from '../../core/format-money';
@@ -21,12 +23,19 @@ import type { PlanSummary } from '../../api/models';
 })
 export class PlansPage {
   private readonly plans = inject(PlansService);
+  private readonly api = inject(PlansApi);
+  protected readonly cart = inject(Cart);
+  private readonly paid = new Subject<void>();
+  /** How a payment that came back from Stripe is doing (PA-D34). */
+  protected readonly payment = signal('');
   /** Undefined while the list loads; empty when it failed. */
   protected readonly all = toSignal(this.plans.plans$);
   protected readonly offer = toSignal(this.plans.offer$, { initialValue: false });
   protected readonly money = formatMoney;
   /** Undefined while it loads; null when it failed, and then the page says nothing about this device's plans. */
-  protected readonly me = toSignal(inject(PlansApi).me().pipe(catchError(() => of(null))));
+  protected readonly me = toSignal(
+    this.paid.pipe(startWith(undefined), switchMap(() => this.api.me().pipe(catchError(() => of(null))))),
+  );
   protected readonly area = signal<PlanSummary['area'] | null>(null);
 
   /** The plans this device has: empty when it has none, null while that isn't known. */
@@ -43,22 +52,60 @@ export class PlansPage {
       const plan = { id, name: listed?.name ?? id };
       const page = this.plans.pagePath({ id });
       const build = me.builds.find((b) => b.planId === id);
-      if (!build) return { ...plan, path: [page], inputs: {}, note: of(listed?.access === 'free' ? 'Free plan' : 'Purchased'), action: 'Open plan', building: false };
+      const kind = listed?.access === 'free' ? 'Free plan' : 'Purchased';
+      if (!build) {
+        const size = this.cart.size(id); // bought from this browser's cart, so its size is known
+        const note = of(kind === 'Purchased' ? 'Purchased, not started yet' : kind);
+        return size
+          ? { ...plan, path: [page, 'build'], inputs: size, note, action: 'Start building', building: false }
+          : { ...plan, path: [page], inputs: {}, note, action: 'Open plan', building: false };
+      }
       const inputs = Object.fromEntries(new URLSearchParams(build.query));
       const version = olderVersion(build, listed?.version);
-      const step = Math.max(1, build.progress.last);
+      const done = progressOf(build).done?.length ?? 0;
       return {
         ...plan,
         path: [page, 'build'],
         inputs: { ...inputs, ...(version ? { version } : {}) },
         note: this.plans.buildWith(id, inputs, version).pipe(
-          map((answer) => `You're on step ${step}${answer?.steps.length ? ` of ${answer.steps.length}` : ''}`),
+          map((answer) => `${kind}, ${done ? `${done}${answer?.steps.length ? ` of ${answer.steps.length}` : ''} steps done` : 'not started yet'}`),
         ),
-        action: 'Keep building',
-        building: true,
+        action: done ? 'Keep building' : 'Start building',
+        building: done > 0,
       };
     });
   });
+
+  constructor() {
+    const sessionId = inject(ActivatedRoute).snapshot.queryParamMap.get('session_id');
+    if (sessionId) this.claim(sessionId, inject(Location));
+  }
+
+  /** Back from Stripe: asks until the payment is recorded, then the plans are this device's and leave the cart. */
+  private claim(sessionId: string, location: Location): void {
+    this.payment.set('Confirming your payment…');
+    this.api.claim(sessionId).pipe(
+      repeat({ delay: 2_000 }), // 202 while Stripe's word is on its way
+      filter((response) => response.status !== 202),
+      take(1),
+      timeout({ first: 30_000 }),
+      takeUntilDestroyed(),
+    ).subscribe({
+      next: ({ body }) => {
+        location.replaceState('/plans');
+        this.cart.remove(body!.planIds);
+        this.payment.set(body!.planIds.length === 1
+          ? `It's yours. We've emailed your link too. Order ${body!.orderNumber}`
+          : `They're yours. We've emailed your links too. Order ${body!.orderNumber}`);
+        this.paid.next();
+      },
+      error: (error: unknown) => {
+        location.replaceState('/plans');
+        this.payment.set(error instanceof HttpErrorResponse && error.status === 404
+          ? '' : 'Your payment is still confirming. Your link is on its way by email.');
+      },
+    });
+  }
 
   protected path(plan: PlanSummary): string {
     return this.plans.pagePath(plan);

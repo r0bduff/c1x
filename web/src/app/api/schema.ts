@@ -389,7 +389,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/plans/{id}/checkout": {
+    "/api/v1/checkout": {
         parameters: {
             query?: never;
             header?: never;
@@ -404,9 +404,7 @@ export interface paths {
                 header?: {
                     "X-Device-Key"?: string;
                 };
-                path: {
-                    id: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody: {
@@ -428,15 +426,6 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1311,7 +1300,7 @@ export interface components {
             url: string;
         };
         CheckoutRequest: {
-            query?: null | string;
+            planIds?: null | string[];
         };
         /** @enum {string} */
         CheckStatus: "ok" | "warn" | "fail";
@@ -1320,7 +1309,7 @@ export interface components {
             label: string;
         };
         ClaimDto: {
-            planId: string;
+            planIds: string[];
             orderNumber: string;
             deviceKey?: null | string;
         };

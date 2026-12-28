@@ -526,7 +526,7 @@ export class PartsViewer {
           },
           caption: (text) => {
             this.watching.set(text !== null);
-            this.caption.set(text ?? (this.limited ? 'Buy the plan to see every step.' : ''));
+            this.caption.set(text ?? (this.limited ? 'Get the plan to see every step.' : ''));
           },
           lost: () => this.noDrawing.set(true),
         },

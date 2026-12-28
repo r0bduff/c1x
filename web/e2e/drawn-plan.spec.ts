@@ -62,11 +62,11 @@ test('PE40 a paid plan shows its overall sizes, letters and price, never a part\
   await page.route('**/api/v1/plans', (r) => r.fulfill({ json: [...plans, { ...paidPlan, picturesFrom: paidPlan.version }] }));
   await page.route('**/api/v1/tools/*', (r) => r.fulfill({ path: join(__dirname, '../../src/Plans.Data/Reference/Tools', `${r.request().url().split('/').pop()}.json`) }));
   await page.goto(`/${paidPlan.id}`);
-  await expect(page.getByRole('button', { name: 'Buy the plan' })).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'Add to cart' })).toHaveCount(3);
   await expect(page.locator('.model .lab')).toHaveText([paid.extent.widthText, paid.extent.top.text]);
   for (const summary of paid.summary) if (summary.kind === 'single' && !summary.isHeadline) await expect(page.locator('main')).not.toContainText(summary.label!);
   await page.getByRole('button', { name: 'Watch it build' }).click();
-  await expect(page.locator('.say')).toContainText('Buy the plan to see every step.', { timeout: 20_000 });
+  await expect(page.locator('.say')).toContainText('Get the plan to see every step.', { timeout: 20_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 

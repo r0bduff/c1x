@@ -321,7 +321,7 @@ test('DF010_AC7 an owned paid plan with a build is one card in My plans, and ask
   const card = page.getByRole('region', { name: 'My plans' }).getByRole('listitem');
   await page.goto('/plans');
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText(`You're on step 15 of ${build.steps.length}`);
+  await expect(card).toContainText(`Purchased, 15 of ${build.steps.length} steps done`);
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `../.uat/screenshots/df010-${info.project.name}-my-plans.png` });
 
@@ -331,7 +331,7 @@ test('DF010_AC7 an owned paid plan with a build is one card in My plans, and ask
   await expect(guideTitle(page)).toBeVisible();
   await page.goto('/plans');
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText("You're on step 1 of");
+  await expect(card).toContainText('Purchased, not started yet');
 });
 
 test('DF010_AC7 a paid guide takes no ticks until its build has changed size', async ({ page }) => {

@@ -45,10 +45,7 @@ export class ShareLink {
   }
 
   private designAddress(): string {
-    // The checkout return can still be waiting for its first claim response.
-    const url = new URL(this.doc.location.href);
-    if (url.searchParams.has('session_id')) url.searchParams.delete('session_id');
-    return url.href;
+    return this.doc.location.href;
   }
 
   protected open(): void {

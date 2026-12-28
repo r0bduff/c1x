@@ -16,6 +16,7 @@
   </header>
 
   <div class="body" [attr.aria-busy]="!all()">
+    <p class="payment" role="status">{{ payment() }}</p>
     @if (mine(); as my) {
       @if (my.length) {
         <section class="mine" aria-labelledby="my-plans">
@@ -55,7 +56,9 @@
             <li [class.wide]="plan.access === 'free'">
               <a class="card" [routerLink]="path(plan)" [attr.aria-labelledby]="'plan-' + plan.id" [attr.aria-describedby]="'plan-' + plan.id + '-price'">
                 <div class="pic">
-                  @if (plan.access === 'free') {
+                  @if (cart.has(plan.id)) {
+                    <span class="tag ink-tag">In your cart</span>
+                  } @else if (plan.access === 'free') {
                     <span class="tag">Free plan</span>
                   } @else if (plan.build === 'firstBuild' && onSale(plan)) {
                     <span class="tag new">New project 50% off</span>

@@ -26,7 +26,7 @@ public sealed class Device
     public DateTimeOffset LastSeenAt { get; set; }
 }
 
-/// <summary>An order. It outlives its person, with the email removed (PA-D21).</summary>
+/// <summary>One plan of an order; an order's plans share its number and checkout (PA-D34). It outlives its person, with the email removed (PA-D21).</summary>
 public sealed class Purchase
 {
     public long Id { get; set; }
@@ -40,6 +40,7 @@ public sealed class Purchase
     /// <summary>As typed at checkout; null once the person is deleted.</summary>
     public string? Email { get; set; }
 
+    /// <summary>What Stripe charged for this plan, after any discount.</summary>
     public required int AmountCents { get; set; }
 
     public required string Currency { get; set; }

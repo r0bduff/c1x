@@ -245,16 +245,16 @@ namespace Plans.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_purchases");
 
-                    b.HasIndex("OrderNumber")
-                        .IsUnique()
-                        .HasDatabaseName("ix_purchases_order_number");
-
                     b.HasIndex("PersonId")
                         .HasDatabaseName("ix_purchases_person_id");
 
-                    b.HasIndex("StripeSessionId")
+                    b.HasIndex("OrderNumber", "PlanId")
                         .IsUnique()
-                        .HasDatabaseName("ix_purchases_stripe_session_id");
+                        .HasDatabaseName("ix_purchases_order_plan");
+
+                    b.HasIndex("StripeSessionId", "PlanId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_purchases_session_plan");
 
                     b.ToTable("purchases", (string)null);
                 });

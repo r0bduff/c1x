@@ -1004,7 +1004,7 @@ describe('PlanPage', () => {
       const buy = el.querySelector('.buy')!;
       expect(clean(buy.querySelector('h2')!)).toBe('The plan');
       expect(clean(buy.querySelector('.price')!)).toBe('$7.50');
-      expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $7.50');
+      expect(clean(buy.querySelector('.buy-button')!)).toBe('Add to cart');
       expect(buy.textContent).toContain(
         "Stripe sells the plan for C1X and handles the payment and any sales tax. If the plan isn't what you expected, email within 30 days for a full refund.",
       );
@@ -1036,7 +1036,7 @@ describe('PlanPage', () => {
 
       const settings = el.querySelector('app-plan-settings')!;
       expect(settings.querySelector('.size-grid')).not.toBeNull();
-      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan for the cut list and build steps at this size.');
+      expect(clean(settings.querySelector('.preview-note')!)).toBe('Get the plan for the cut list and build steps at this size.');
       expect(settings.querySelector('.stepper')).not.toBeNull();
       expect(settings.querySelector('.more')).not.toBeNull();
       expect(texts('.dimensions dt')).toEqual(['Wide', 'Tall', 'Deep']);
@@ -1078,37 +1078,15 @@ describe('PlanPage', () => {
       expect(el.querySelector('.steps a')).not.toBeNull();
     });
 
-    it('ST03_AC1 checkout failure leaves the plan in place with a retry message', async () => {
+    it('PAD34 Add to cart keeps the size on screen, and then reads In your cart', async () => {
+      localStorage.removeItem('c1x-cart');
       await paidPage();
-      press('Buy the plan · $7.50');
-      expect(el.querySelector<HTMLButtonElement>('.buy-button')!.disabled).toBe(true);
-      http.expectOne('/api/v1/plans/tote-wall/checkout').flush(null, { status: 502, statusText: 'Bad Gateway' });
-      harness.detectChanges();
-      expect(clean(el.querySelector('.buy-message')!)).toBe("Checkout didn't open. Try again.");
-      expect(el.querySelector<HTMLButtonElement>('.buy-button')!.disabled).toBe(false);
-    });
-
-    it('ST03_AC1 a checkout conflict refreshes ownership and the design', async () => {
-      await paidPage();
-      press('Buy the plan · $7.50');
-      http.expectOne('/api/v1/plans/tote-wall/checkout').flush(null, { status: 409, statusText: 'Conflict' });
-      http.expectOne('/api/v1/plans/tote-wall').flush({ ...paid, owned: true });
-      const refresh = http.expectOne('/api/v1/plans/tote-wall/configure');
-      expect(refresh.request.body).toEqual({ inputs: build.inputs });
-      refresh.flush({ ...build, locked: false });
-      harness.detectChanges();
-      expect(el.querySelector('a.start')).not.toBeNull();
-      expect(el.querySelector('.buy-button')).toBeNull();
-    });
-
-    it('ST03_AC2 a missing claim removes its return ID and keeps the preview', async () => {
-      await open('/tote-wall?session_id=cs_missing', paidList);
-      answer('tote-wall', paid, { ...build, locked: true });
-      http.expectOne('/api/v1/purchases/claim').flush(null, { status: 404, statusText: 'Not Found' });
-      harness.detectChanges();
-      expect(TestBed.inject(Location).path()).toBe('/tote-wall');
-      expect(el.querySelector('.preview-note')).not.toBeNull();
-      expect(clean(el.querySelector('.buy-message')!)).toBe('');
+      press('Add to cart');
+      expect(clean(el.querySelector('.buy-button')!)).toBe('In your cart');
+      expect(JSON.parse(localStorage.getItem('c1x-cart')!)).toEqual({ ids: ['tote-wall'], sizes: { 'tote-wall': {} } });
+      press('In your cart'); // opens the cart, never a second line
+      expect(JSON.parse(localStorage.getItem('c1x-cart')!).ids).toEqual(['tote-wall']);
+      localStorage.removeItem('c1x-cart');
     });
 
     it('ST03_AC5 ST03_AC6 production shows the live buy panel with no sample toggle or paid samples', async () => {

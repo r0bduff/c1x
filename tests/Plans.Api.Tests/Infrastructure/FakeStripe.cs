@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace Plans.Api.Tests.Infrastructure;
@@ -34,6 +35,9 @@ public sealed class FakeStripe : HttpMessageHandler
 
     /// <summary>The JSON of the session with <see cref="SessionId"/>; null when Stripe has none.</summary>
     public string? Session { get; set; }
+
+    /// <summary>What every session's lines answer: the plans bought and what each cost after any discount.</summary>
+    public (string PlanId, int AmountCents)[] Lines { get; set; } = [("test-shelf", 750)];
 
     /// <summary>Stripe can't be reached.</summary>
     public bool Down { get; set; }
@@ -95,6 +99,16 @@ public sealed class FakeStripe : HttpMessageHandler
         // The list by payment intent, which is how a refunded charge finds its session.
         if (path == "/v1/checkout/sessions" && request.RequestUri.Query.Contains("payment_intent=" + PaymentIntent))
             return Json(HttpStatusCode.OK, "{\"data\":[" + Session + "]}");
+
+        if (path.EndsWith("/line_items", StringComparison.Ordinal))
+            return Json(HttpStatusCode.OK, JsonSerializer.Serialize(new
+            {
+                data = Lines.Select(line => new
+                {
+                    amount_total = line.AmountCents,
+                    price = new { product = new { metadata = new { planId = line.PlanId } } },
+                }),
+            }));
 
         return Session is not null && path == "/v1/checkout/sessions/" + SessionId
             ? Json(HttpStatusCode.OK, Session)

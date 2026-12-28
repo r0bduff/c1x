@@ -28,7 +28,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
 {
     private const string Buyer = "buyer@example.test";
     private const string Session = FakeStripe.SessionId;
-    private const string Checkout = "/api/v1/plans/test-shelf/checkout";
+    private const string Checkout = "/api/v1/checkout";
 
     [DockerFact]
     public async Task ST02_AC4_ThePaidEventTwiceMakesOnePurchaseAndOneEmail()
@@ -77,7 +77,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         using var claimed = await Claim(client, Session);
         Assert.Equal(HttpStatusCode.OK, claimed.StatusCode);
         var body = await claimed.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("test-shelf", body.GetProperty("planId").GetString());
+        Assert.Equal("test-shelf", body.GetProperty("planIds")[0].GetString());
         Assert.StartsWith("C1X-", body.GetProperty("orderNumber").GetString());
         var key = body.GetProperty("deviceKey").GetString()!;
         Assert.True(await app.Owns(key));
@@ -86,7 +86,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         client.DefaultRequestHeaders.Add(Devices.Header, key);
         using (var again = await Claim(client, Session))
             Assert.False((await again.Content.ReadFromJsonAsync<JsonElement>()).TryGetProperty("deviceKey", out _));
-        using (var owned = await client.PostAsJsonAsync(Checkout, new { query = "" }))
+        using (var owned = await client.PostAsJsonAsync(Checkout, new { planIds = new[] { "test-shelf" } }))
             Assert.Equal(HttpStatusCode.Conflict, owned.StatusCode);
 
         client.DefaultRequestHeaders.Remove(Devices.Header);
@@ -106,7 +106,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
 
         // Someone typed this buyer's email at checkout; the buyer already owns another plan under it.
         var buyer = (await people.FindOrCreateAsync(Buyer))!;
-        await purchases.RecordAsync(buyer, "cs_test_earlier", "earlier-plan", Buyer, 750, "usd", new Uri(FakeStripe.SiteUrl));
+        await purchases.RecordAsync(buyer, "cs_test_earlier", [("earlier-plan", 750)], Buyer, "usd", new Uri(FakeStripe.SiteUrl));
         await Deliver(client, PaidEvent());
 
         using var first = await Claim(client, Session);
@@ -115,7 +115,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
 
         // A browser confirmed for someone else stays theirs and gains only the plan bought, however often it claims.
         var other = (await people.FindOrCreateAsync("other@example.test"))!;
-        await purchases.RecordAsync(other, "cs_test_other", "other-plan", other.Email, 750, "usd", new Uri(FakeStripe.SiteUrl));
+        await purchases.RecordAsync(other, "cs_test_other", [("other-plan", 750)], other.Email, "usd", new Uri(FakeStripe.SiteUrl));
         var joined = await devices.IssueAsync(other.Id);
         client.DefaultRequestHeaders.Add(Devices.Header, joined);
         var claims = await Task.WhenAll(Claim(client, Session), Claim(client, Session));
@@ -169,7 +169,8 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         await using var app = await Start();
         using var client = app.CreateClient();
 
-        await Deliver(client, PaidEvent(paymentStatus: "no_payment_required", amount: 0));
+        app.Stripe.Lines = [("test-shelf", 0)];
+        await Deliver(client, PaidEvent(paymentStatus: "no_payment_required"));
         using var claimed = await Claim(client, Session);
         var key = (await claimed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("deviceKey").GetString()!;
 
@@ -214,6 +215,47 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         Assert.NotNull((await after.Links.SingleAsync()).RevokedAt);
         using var gone = await Claim(client, Session);
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+    }
+
+    [DockerFact]
+    public async Task PAD34_AnOrderOfTwoPlansIsRecordedClaimedAndRefundedWhole()
+    {
+        using var smtp = new TestSmtpServer();
+        await using var app = await Start(smtp);
+        using var client = app.CreateClient();
+        // A 50% code on a $15 and a $7.50 plan.
+        app.Stripe.Lines = [("test-shelf", 750), ("other-plan", 375)];
+
+        // Stripe can't say what was bought: nothing is recorded, so it sends the event again.
+        app.Stripe.Down = true;
+        using (var unreachable = await Send(client, PaidEvent()))
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, unreachable.StatusCode);
+        app.Stripe.Down = false;
+        await Task.WhenAll(Deliver(client, PaidEvent()), Deliver(client, PaidEvent()));
+
+        await using var db = app.Db();
+        var order = await db.Purchases.AsNoTracking().OrderBy(p => p.Id).ToListAsync();
+        Assert.Equal([("test-shelf", 750), ("other-plan", 375)], order.Select(p => (p.PlanId, p.AmountCents)));
+        Assert.Single(order.Select(p => p.OrderNumber).Distinct());
+        var raw = await smtp.ReceiveAsync();
+        Assert.Contains("Subject: Your 2 plans from Cut Once", raw);
+        Assert.Equal(2, TestSmtpServer.ReadPart(raw, "plain").Split("Open: " + FakeStripe.SiteUrl + "/unlock/").Length - 1);
+
+        using var claimed = await Claim(client, Session);
+        var body = await claimed.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(["test-shelf", "other-plan"], body.GetProperty("planIds").EnumerateArray().Select(p => p.GetString()!));
+        var devices = app.Services.GetRequiredService<Devices>();
+        var key = body.GetProperty("deviceKey").GetString()!;
+        Assert.Equal(2, (await devices.PurchasesAsync(key)).Count);
+
+        app.Stripe.Session = SessionJson("paid", "complete", DateTimeOffset.UtcNow);
+        await Deliver(client, RefundEvent(whole: false));
+        Assert.Equal(2, (await devices.PurchasesAsync(key)).Count);
+        await Deliver(client, RefundEvent(whole: true));
+        Assert.Empty(await devices.PurchasesAsync(key));
+        Assert.All(await db.Links.AsNoTracking().ToListAsync(), link => Assert.NotNull(link.RevokedAt));
+        await Task.Delay(200);
+        Assert.False(smtp.HasConnection);
     }
 
     [DockerFact]
@@ -360,7 +402,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         await Deliver(client, FailedEvent());
 
         client.DefaultRequestHeaders.Add(Devices.Header, key);
-        using (var checkout = await client.PostAsJsonAsync(Checkout, new { query = "" }))
+        using (var checkout = await client.PostAsJsonAsync(Checkout, new { planIds = new[] { "test-shelf" } }))
             Assert.Equal(HttpStatusCode.OK, checkout.StatusCode);
         await Deliver(client, PaidEvent(session: "cs_test_again"));
         using (var claimed = await Claim(client, "cs_test_again"))
@@ -377,7 +419,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         await using var app = await Start();
         using var client = app.CreateClient();
         app.Stripe.Session = SessionJson("paid", "complete", DateTimeOffset.UtcNow);
-        using (var checkout = await client.PostAsJsonAsync(Checkout, new { query = "" }))
+        using (var checkout = await client.PostAsJsonAsync(Checkout, new { planIds = new[] { "test-shelf" } }))
             checkout.EnsureSuccessStatusCode();
         await Deliver(client, PaidEvent());
         using var claimed = await Claim(client, Session);
@@ -395,21 +437,21 @@ public sealed class CheckoutTests(PostgresFixture postgres)
     }
 
     private static string PaidEvent(
-        string paymentStatus = "paid", int amount = 750, string type = "completed", string session = Session) =>
+        string paymentStatus = "paid", string type = "completed", string session = Session) =>
         "{\"type\":\"checkout.session." + type + "\",\"data\":{\"object\":"
-        + SessionJson(paymentStatus, "complete", DateTimeOffset.UtcNow, amount, session) + "}}";
+        + SessionJson(paymentStatus, "complete", DateTimeOffset.UtcNow, session) + "}}";
 
     private static string SucceededEvent() => PaidEvent(type: "async_payment_succeeded");
 
     private static string FailedEvent() => PaidEvent("unpaid", type: "async_payment_failed");
 
     private static string SessionJson(
-        string paymentStatus, string status, DateTimeOffset created, int amount = 750, string session = Session) =>
+        string paymentStatus, string status, DateTimeOffset created, string session = Session) =>
         JsonSerializer.Serialize(new
         {
             id = session, status, payment_status = paymentStatus, created = created.ToUnixTimeSeconds(),
-            amount_total = amount, currency = "usd", customer_details = new { email = "Buyer@Example.test" },
-            metadata = new { planId = "test-shelf" },
+            currency = "usd", customer_details = new { email = "Buyer@Example.test" },
+            metadata = new { planIds = "test-shelf" },
         });
 
     private static string RefundEvent(bool whole) =>

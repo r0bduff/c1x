@@ -144,7 +144,7 @@ test('CR13_AC3 with no version the newest is used: My plans, the guide and a new
   expect(server.asked).not.toContainEqual(expect.objectContaining({ version: expect.anything() }));
 
   await page.goto('/plans');
-  const link = page.getByRole('region', { name: 'My plans' }).getByRole('link', { name: /Keep building/ });
+  const link = page.getByRole('region', { name: 'My plans' }).getByRole('link', { name: /Start building/ });
   await expect(link).not.toHaveAttribute('href', /version/);
 });
 

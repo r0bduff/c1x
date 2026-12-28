@@ -62,8 +62,8 @@ public sealed class UnlockLinkTests(PostgresFixture postgres)
         row.RevokedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync();
         var links = app.Services.GetRequiredService<Links>();
-        await links.RefundPurchaseAsync(refunded.Id);
-        await links.RefundPurchaseAsync(refunded.Id);
+        await links.RefundOrderAsync(refunded.StripeSessionId);
+        await links.RefundOrderAsync(refunded.StripeSessionId);
 
         using var client = app.CreateClient();
         await AssertNoMatchAsync(client, new string('a', 43));
@@ -116,7 +116,7 @@ public sealed class UnlockLinkTests(PostgresFixture postgres)
         Assert.Single(await MePlansAsync(client));
 
         if (refund)
-            await app.Services.GetRequiredService<Links>().RefundPurchaseAsync(purchase.Id);
+            await app.Services.GetRequiredService<Links>().RefundOrderAsync(purchase.StripeSessionId);
         else
             await app.Services.GetRequiredService<People>().DeleteAsync(purchase.PersonId!.Value);
 

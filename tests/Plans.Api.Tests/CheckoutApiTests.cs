@@ -18,7 +18,8 @@ namespace Plans.Api.Tests;
 /// </summary>
 public class CheckoutApiTests
 {
-    private const string Checkout = "/api/v1/plans/test-shelf/checkout";
+    private const string Checkout = "/api/v1/checkout";
+    private static readonly object Cart = new { planIds = new[] { "test-shelf" } };
 
     [Fact]
     public async Task ST02_AC1_CheckoutAsksStripeForTheFirstBuildPriceThroughManagedPayments()
@@ -27,7 +28,7 @@ public class CheckoutApiTests
         using var app = App(stripe, Paid());
         using var client = app.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(Checkout, new { query = "?width=30&session_id=cs_old" });
+        using var response = await client.PostAsJsonAsync(Checkout, Cart);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(FakeStripe.CheckoutUrl, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("url").GetString());
@@ -39,10 +40,10 @@ public class CheckoutApiTests
         Assert.Equal("true", sent["managed_payments[enabled]"]);
         Assert.Equal("true", sent["allow_promotion_codes"]);
         Assert.Equal("payment", sent["mode"]);
-        Assert.Equal("test-shelf", sent["metadata[planId]"]);
-        Assert.Equal("width=30", sent["metadata[query]"]);
-        Assert.Equal(FakeStripe.SiteUrl + "/test-shelf?width=30&session_id={CHECKOUT_SESSION_ID}", sent["success_url"]);
-        Assert.Equal(FakeStripe.SiteUrl + "/test-shelf?width=30", sent["cancel_url"]);
+        Assert.Equal("test-shelf", sent["metadata[planIds]"]);
+        Assert.Equal("test-shelf", sent["line_items[0][price_data][product_data][metadata][planId]"]);
+        Assert.Equal(FakeStripe.SiteUrl + "/plans?session_id={CHECKOUT_SESSION_ID}", sent["success_url"]);
+        Assert.Equal(FakeStripe.SiteUrl + "/plans", sent["cancel_url"]);
         Assert.Equal((StripeApi.Version, "Bearer " + FakeStripe.SecretKey), stripe.Headers);
     }
 
@@ -53,7 +54,7 @@ public class CheckoutApiTests
         using var app = App(stripe, new FileCabinetWorkbenchV2());
         using var client = app.CreateClient();
 
-        using var response = await client.PostAsJsonAsync("/api/v1/plans/file-cabinet-workbench/checkout", new { query = "" });
+        using var response = await client.PostAsJsonAsync(Checkout, new { planIds = new[] { "file-cabinet-workbench" } });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("1500", Assert.Single(stripe.Created)["line_items[0][price_data][unit_amount]"]);
@@ -66,7 +67,7 @@ public class CheckoutApiTests
         using var app = App(stripe, Paid());
         using var client = app.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(Checkout, new { query = "", price = 1, priceCents = 1, unit_amount = 1 });
+        using var response = await client.PostAsJsonAsync(Checkout, new { planIds = new[] { "test-shelf" }, price = 1, priceCents = 1, unit_amount = 1 });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("750", Assert.Single(stripe.Created)["line_items[0][price_data][unit_amount]"]);
@@ -100,28 +101,48 @@ public class CheckoutApiTests
             using var app = App(stripe, plan, showUnreleased: true);
             using var client = app.CreateClient();
 
-            using var response = await client.PostAsJsonAsync(Checkout, new { query = "" });
+            using var response = await client.PostAsJsonAsync(Checkout, Cart);
 
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+            Assert.Equal("test-shelf", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("planIds")[0].GetString());
             Assert.Empty(stripe.Created);
         }
 
-        // "A plan the device owns: 409" needs a purchase: CheckoutTests, AC5.
+        // "A plan the device owns" needs a purchase: CheckoutTests, AC5.
     }
 
-    [Theory]
-    [InlineData("a=1#x")]
-    [InlineData("a=1 2")]
-    [InlineData("a={CHECKOUT_SESSION_ID}")]
-    public async Task ST02_Req2_AQueryThatIsNotAnAddressQueryIsRefused(string query)
+    [Fact]
+    public async Task PAD34_TheCartIsOneCheckoutWithALinePerPlanAtTheCatalogsPrice()
+    {
+        var stripe = new FakeStripe();
+        using var app = App(stripe, [Paid(), new FileCabinetWorkbenchV2()]);
+        using var client = app.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(Checkout,
+            new { planIds = new[] { "file-cabinet-workbench", "test-shelf", "test-shelf" } });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var sent = Assert.Single(stripe.Created);
+        Assert.Equal("file-cabinet-workbench,test-shelf", sent["metadata[planIds]"]);
+        Assert.Equal(("1500", "750"),
+            (sent["line_items[0][price_data][unit_amount]"], sent["line_items[1][price_data][unit_amount]"]));
+        Assert.DoesNotContain("line_items[2][quantity]", sent.Keys);
+    }
+
+    [Fact]
+    public async Task PAD34_OneRefusedPlanStopsTheCheckoutAndIsNamed()
     {
         var stripe = new FakeStripe();
         using var app = App(stripe, Paid());
         using var client = app.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(Checkout, new { query });
+        using var response = await client.PostAsJsonAsync(Checkout, new { planIds = new[] { "test-shelf", "gone" } });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(["gone"], (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("planIds")
+            .EnumerateArray().Select(id => id.GetString()!));
+        using var empty = await client.PostAsJsonAsync(Checkout, new { planIds = Array.Empty<string>() });
+        Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
         Assert.Empty(stripe.Created);
     }
 
@@ -132,11 +153,11 @@ public class CheckoutApiTests
         using var client = app.CreateClient();
         for (var i = 0; i < 10; i++)
         {
-            using var ok = await client.PostAsJsonAsync(Checkout, new { query = "" });
+            using var ok = await client.PostAsJsonAsync(Checkout, Cart);
             Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
         }
 
-        using var limited = await client.PostAsJsonAsync(Checkout, new { query = "" });
+        using var limited = await client.PostAsJsonAsync(Checkout, Cart);
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
     }
 
@@ -146,7 +167,7 @@ public class CheckoutApiTests
         using var app = App(new FakeStripe { Down = true }, Paid());
         using var client = app.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(Checkout, new { query = "" });
+        using var response = await client.PostAsJsonAsync(Checkout, Cart);
 
         Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
     }
@@ -157,7 +178,7 @@ public class CheckoutApiTests
         using var app = App(new FakeStripe(), Paid(), keys: false);
         using var client = app.CreateClient();
 
-        using var checkout = await client.PostAsJsonAsync(Checkout, new { query = "" });
+        using var checkout = await client.PostAsJsonAsync(Checkout, Cart);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, checkout.StatusCode);
         using var webhook = await FakeStripe.Send(client, "{}", FakeStripe.Sign("{}"));
         Assert.Equal(HttpStatusCode.ServiceUnavailable, webhook.StatusCode);
@@ -170,9 +191,13 @@ public class CheckoutApiTests
     // No device key is sent, so nothing here reaches the database.
     private static WebApplicationFactory<Program> App(
         FakeStripe stripe, IPlanGenerator plan, bool keys = true, bool showUnreleased = false) =>
+        App(stripe, [plan], keys, showUnreleased);
+
+    private static WebApplicationFactory<Program> App(
+        FakeStripe stripe, IPlanGenerator[] plans, bool keys = true, bool showUnreleased = false) =>
         new ApiFactory
         {
-            Plans = [plan],
+            Plans = plans,
             ShowUnreleased = showUnreleased,
             Settings = new Dictionary<string, string>
             {

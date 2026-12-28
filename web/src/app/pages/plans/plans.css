@@ -17,6 +17,8 @@ h1 { font-size: clamp(72px, 11vw, 176px); }
 .notice { padding: 120px 0; text-align: center; color: var(--graphite); }
 
 /* My plans */
+.payment { margin-bottom: 20px; font-weight: 600; }
+.payment:empty { display: none; }
 .mine { margin-bottom: 20px; padding: 26px 28px 28px; border: 2px solid var(--ink); border-radius: 14px; background: var(--surface-raised); }
 .mine h2 { font-size: clamp(30px, 2.8vw, 44px); }
 .mine p { color: var(--graphite); }
@@ -50,6 +52,7 @@ h1 { font-size: clamp(72px, 11vw, 176px); }
   border: 1.25px solid var(--ink); border-radius: 999px; background: var(--surface-raised); font-size: 14px; font-weight: 600;
 }
 .tag.new { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
+.tag.ink-tag { background: var(--ink); color: var(--paper); }
 .txt { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 22px 24px 24px; }
 .txt h2 { font-size: clamp(26px, 2.3vw, 38px); }
 .txt p { max-width: 34em; }

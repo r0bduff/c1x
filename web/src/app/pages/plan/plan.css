@@ -173,13 +173,7 @@ h1 {
 
 .buy-button {
   width: 100%;
-}
-
-.buy .buy-message {
-  min-height: 1lh; /* held, so the words appearing move nothing */
-  margin: var(--space-8) 0;
-  color: var(--ink);
-  font-weight: 600;
+  margin-bottom: var(--space-12);
 }
 
 .buy .fine {
@@ -211,11 +205,6 @@ h1 {
 
 .prices del {
   color: var(--graphite);
-}
-
-.claim-note {
-  margin: 0 0 var(--space-16);
-  font-weight: 600;
 }
 
 .caution {

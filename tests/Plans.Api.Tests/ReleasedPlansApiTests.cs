@@ -44,7 +44,7 @@ public class ReleasedPlansApiTests
         [.. (await client.GetJson("/api/v1/plans")).EnumerateArray().Select(p => p.Str("id"))];
 
     private static Task<HttpResponseMessage> Buy(HttpClient client, string id) =>
-        client.PostAsJsonAsync($"/api/v1/plans/{id}/checkout", new { query = "" });
+        client.PostAsJsonAsync("/api/v1/checkout", new { planIds = new[] { id } });
 
     /// <summary>Status and body, with the id swapped for a marker and the per-request trace id dropped.</summary>
     private static async Task<string> Answer(Task<HttpResponseMessage> request, string id)
@@ -83,7 +83,8 @@ public class ReleasedPlansApiTests
 
         var hidden = await Answers(client, id);
 
-        Assert.All(hidden, answer => Assert.StartsWith("404 ", answer));
+        Assert.All(hidden[..^1], answer => Assert.StartsWith("404 ", answer));
+        Assert.StartsWith("409 ", hidden[^1]); // the cart drops it (PA-D34)
         Assert.Equal(await Answers(client, "no-such-plan"), hidden);
         Assert.Empty(stripe.Created);
     }
