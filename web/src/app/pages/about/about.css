@@ -18,12 +18,12 @@ h1 { margin: 10px 0 clamp(28px, 6vh, 64px) -0.04em; font-size: clamp(72px, 11vw,
 .questions h2 { max-width: 9em; font-size: clamp(46px, 7.4vw, 128px); }
 .questions p { margin: 22px 0 26px; font-size: clamp(18px, 1.6vw, 24px); }
 
-/* A phone keeps the drawing between the heading and the words, and in view while they pass. */
+/* A phone puts the drawing between the heading and the words. */
 @media (max-width: 899.98px) {
   .about { display: block; }
   .head { padding: calc(var(--header-height) + 8px) var(--pad) 0; }
   h1 { margin-bottom: 0; font-size: min(23vw, 130px); }
-  .wall { top: var(--env-banner-height, 0px); z-index: 2; height: 44vh; height: 44svh; min-height: 280px; margin-bottom: 26px; background: var(--paper); border-bottom: 2px solid var(--ink); }
+  .wall { position: relative; height: 44vh; height: 44svh; min-height: 280px; margin-bottom: 26px; border-bottom: 2px solid var(--ink); }
   .canvas { mask: none; }
   .wall figcaption { bottom: 8px; padding: 0 8px; border-radius: 99px; background: var(--paper); font-size: 14px; }
   .words { max-width: none; padding: 0 var(--pad) 72px; }
