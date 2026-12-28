@@ -111,8 +111,15 @@ export function stepPoses({ parts, steps: all }: Pick<ConfigureResponse, 'parts'
   const order = steps.map((_, i) => {
     const mine = pieces.filter((p) => drawn(p, i) && !(i && (drawn(p, i - 1) || aside[i - 1].has(p.part.id))))
       .sort((a, b) => a.home.y - b.home.y || a.home.x - b.home.x);
-    return new Map(mine.map((p, k) => [p.part.id, mine.length > 1 ? k / (mine.length - 1) : 0]));
+    const share = new Map(mine.map((p, k) => [p.part.id, mine.length > 1 ? k / (mine.length - 1) : 0]));
+    // Two an earlier step put together (it worked on just them) go in as one (Robert, 2026-12-27).
+    for (const { worksOn } of steps.slice(0, i)) {
+      if (worksOn?.length === 2 && worksOn.every((id) => share.has(id))) share.set(worksOn[1], share.get(worksOn[0])!);
+    }
+    return share;
   });
+  /** Nothing built is on the page at these steps: cuts, marks and parts still loose. */
+  const loose = steps.map((_, i) => !pieces.some((p) => installed(p, i) && drawn(p, i)));
 
   /** On the way into a step that turns the build over, the turn comes first and what is new goes in after (Robert, 2026-12-27). */
   const turns = steps.map((_, j) => j > 0 && order[j].size > 0 && pieces.some((p) => {
@@ -136,14 +143,18 @@ export function stepPoses({ parts, steps: all }: Pick<ConfigureResponse, 'parts'
       const { pos, turn } = off ? moved(p, a, a, 0) : moved(p, b, b, 0);
       return { turn, pos: pos.setX(pos.x + (off ? off * ease(t) : back! * (1 - ease(t)))), scale: 1, long: 1 };
     }
-    if (here) return { ...moved(p, a, a, 0), ...sized(1 - ease(clamp(t / 0.3))) };
+    // Between such a page and another, the old picture clears before the new one comes in.
+    const swap = loose[i] || loose[j];
+    if (here) return swap && t >= 0.3 ? null : { ...moved(p, a, a, 0), ...sized(1 - ease(clamp(t / 0.3))) };
     // It arrives: drawn along its length, then moved home the way it would really go in.
     const late = turns[j] ? clamp(t * 2 - 1) : t;
-    const own = clamp((late - order[j].get(p.part.id)! * 0.5) / 0.5);
+    const lag = order[j].get(p.part.id)!;
+    const own = swap ? clamp((late - 0.45 - lag * 0.1) / 0.4) : clamp((late - lag * 0.5) / 0.5);
+    if (swap && !own) return null;
     const { pos, turn } = moved(p, b, b, 0);
     const from = b?.from ?? scenes[j].picture.from;
     if (from) pos.addScaledVector(vec(from), 1 - ease(clamp((own - 0.25) / 0.75)));
-    return { turn, pos, ...sized(ease(clamp(own / (from ? 0.4 : 1)))) };
+    return { turn, pos, ...sized(ease(clamp(own / (from ? 0.4 : swap && whole ? 0.35 : 1)))) };
   }
 
   /** What stands where it belongs at each step and casts a shadow; null while the parts lie on the page or the floor. */
