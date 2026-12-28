@@ -11,8 +11,8 @@ for (const [name, path] of [
     await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, not mid-animation
     await page.goto(path);
     await expect(page.locator('app-env-banner')).toBeVisible();
-    // Home adds its viewer only after the API answers.
-    await page.locator('app-parts-viewer canvas').first().waitFor();
+    // Home draws its story on its own canvas; a plan page's viewer comes after the API answers.
+    await page.locator('.story .canvas canvas, app-parts-viewer canvas').first().waitFor();
     // The model only loads once it's near the screen: scroll to it, let it draw, scroll back.
     for (const canvas of await page.locator('app-parts-viewer canvas:visible').all()) {
       await canvas.scrollIntoViewIfNeeded();
