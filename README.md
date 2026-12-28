@@ -65,7 +65,6 @@ tests/
 web/                 Angular app
 deploy/              Dockerfile and Compose files (local, UAT, production reference)
 docs/                Requirements, ADRs, design system, deployment, QA, agent workflow
-prototypes/          Design prototypes used to work out a plan before it is specified
 .claude/             Story Stick: the agents' skills, the build/review loop and its settings
 .github/             CI, the release gate, Deploy to UAT and Publish workflows
 ```

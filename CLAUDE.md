@@ -126,7 +126,7 @@ Built and in `Plans.Core`: see EP-Plan-Engine ST-03 (result model), ST-04 (input
 
 ## 6. Plan #1: Tote Wall (`tote-wall@1`)
 
-Grew out of Robert's real basement build (tote measurements below); redesigned 2026-12-06 as a **free-standing** rack (`prototypes/tote-wall-model/`). The full design and golden cases live in `docs/requirements/EP-Tote-Wall/`; they win over this summary.
+Grew out of Robert's real basement build (tote measurements below); redesigned 2026-12-06 as a **free-standing** rack. The full design and golden cases live in `docs/requirements/EP-Tote-Wall/`; they win over this summary.
 
 A 2x4 rack for 27-gal totes (Greenmade, Costco) that slide in on ripped rails; free-standing with a back brace (default) or screwed to the wall. Default build TW-GC-01: 4 bays × 5 rows, 91½" wide, 84½" tall, all from 8 ft boards. Design, formulas, limits and golden cases: `docs/requirements/EP-Tote-Wall/` (`decisions.md`, `golden-cases.json`). Read them only for a tote wall story.
 

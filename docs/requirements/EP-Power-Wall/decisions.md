@@ -1,9 +1,9 @@
 # EP-Power-Wall decisions (physical design)
 
 Sources:
-- **Concept model:** `prototypes/power-wall-model/power-wall.js`, draft 2 (2026-12-17, tightened 2026-12-22), the reference for this generator. Cited as "concept" with the code it comes from. Draft 1 (2026-12-15) is superseded.
+- **Concept model:** `prototypes/power-wall-model/power-wall.js`, draft 2 (2026-12-17, tightened 2026-12-22), the reference for this generator. Cited as "concept" with the code it comes from. Draft 1 (2026-12-15) is superseded. Removed from the repo 2026-12-27 as unused (Robert); git history has it, last in commit `0cc9493`.
 - **Robert's review of draft 1 (2026-12-17):** his reference photos and words in the power wall task thread.
-- **Prototype:** `prototypes/cordless-tool-model/` (README and `generator.js`), approved by Robert 2026-12-06. Cited as "prototype".
+- **Prototype:** `prototypes/cordless-tool-model/` (README and `generator.js`), approved by Robert 2026-12-06. Cited as "prototype". Removed the same way.
 - **Writing guide:** C1X plan writing guide v1.1 (2026-12-14). Cited by section.
 - **Contracts:** the 0.6 engine changes this plan relies on (draft card set, 2026-12-15), named EP-Plan-Engine CR-29, CR-30, CR-32, EP-Builds-and-Guide ST-06.
 - **Dev review:** the 0.6.0 requirements review against the code (2026-12-16), section C (power wall), shared by Robert.
