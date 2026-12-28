@@ -108,12 +108,12 @@ public static partial class EmailTemplates
     public static EmailContent BuildCode(string code, Uri plans)
     {
         const string lead = "Here's your code for 50% off your next purchase:";
-        const string use = "Enter it at checkout. It works once, on any plan.";
+        const string use = "Enter it at checkout. It works once and takes 50% off your whole order.";
         const string next = "One project down. What's next?";
         const string label = "Check out our other projects";
         const string review = "If we show your review, we'll say you got a discount for sending it.";
         var url = WebUrl(plans);
-        return Layout("Your 50% off code", "It works once, on any plan.", "Thanks for showing us your build!",
+        return Layout("Your 50% off code", "It works once and takes 50% off your whole order.", "Thanks for showing us your build!",
             "you sent us your build from this address", plans,
             $"{lead} {code}. {use}\n\n{next}\n\n{label}: {url}\n\n{review}",
             $"""
