@@ -46,7 +46,7 @@ export const routes: Routes = [
   },
   {
     path: 'drawing-test', // only for browser tests (EP-Drawings/ST-01); nothing links to it
-    title: 'Drawing test · C1X',
+    title: 'Drawing test · Cut Once',
     canMatch: [notInProduction],
     loadComponent: () => import('./pages/drawing-test/drawing-test').then((m) => m.DrawingTest),
   },
@@ -58,7 +58,7 @@ export const routes: Routes = [
 
   {
     path: 'support',
-    title: 'Support · C1X',
+    title: 'Support · Cut Once',
     loadComponent: () => import('./pages/support/support').then((m) => m.Support),
   },
   {
@@ -67,7 +67,7 @@ export const routes: Routes = [
     title: () =>
       inject(PlansService).plans$.pipe(
         // The page's own rule, so the tab never names a page that isn't there.
-        map((plans) => (plans.length && !plans.some((p) => p.access === 'paid') ? 'Page not found · C1X' : 'Show us your build · Cut Once')),
+        map((plans) => (plans.length && !plans.some((p) => p.access === 'paid') ? 'Page not found · Cut Once' : 'Show us your build · Cut Once')),
         take(1),
       ),
     loadComponent: () => import('./pages/share-build/share-build').then((m) => m.ShareBuild),
@@ -107,7 +107,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    title: 'Page not found · C1X',
+    title: 'Page not found · Cut Once',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
   },
 ];

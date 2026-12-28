@@ -12,7 +12,7 @@ const purposes = [
 
 test('ST07_AC1 shows the heading and each address as a mail link with its purpose', async ({ page }) => {
   await page.goto('/support');
-  await expect(page).toHaveTitle('Support · C1X');
+  await expect(page).toHaveTitle('Support · Cut Once');
   await expect(page.locator('h1')).toHaveText('Support');
   for (const [i, address] of addresses.entries()) {
     await expect(page.locator(`main a[href="mailto:${address}"]`)).toHaveText(address);

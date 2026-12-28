@@ -109,18 +109,18 @@ internal static class ToteWallPictureSteps
             new("Frames", "Lay out the back frame", g.TreatedBottom
                 ? $"Lay the treated stringer ({bottom}) and a plain stringer ({plain}) flat on the floor, inside edges {Cut(g.UprightLength)} apart, treated one at the bottom. The treated board is the one that sits on the floor."
                 : $"Lay two stringers ({plain}) flat on the floor, inside edges {Cut(g.UprightLength)} apart. One is the frame's top and one its bottom.")
-            { Key = "lay-out-back-frame", Adds = p => Is(p, "stringer-", "-back"), Picture = OnTheFloor() },
+            { Key = "lay-out-back-frame", Adds = p => Is(p, "stringer-", "-back"), Picture = OnTheFloor(p => Is(p, "stringer-", "-back")) },
             new("Frames", "Screw in the back uprights", g.Bays == 1
                 ? $"Set 2 uprights ({upright}) between the stringers, flush with their ends, {Cut(g.BayOpening)} of clear space between them. Drive two 3\" screws through each stringer into each end of both uprights."
                 : $"Set {perFrame} uprights ({upright}) between the stringers, the end ones flush with the stringer ends, {Cut(g.BayOpening)} of clear space between each pair. A {Cut(g.BayOpening)} scrap makes a good spacer; drive two 3\" screws through each stringer into each end of every upright.")
             {
-                Key = "screw-in-uprights", Adds = p => Is(p, "upright-", "-back"), Picture = OnTheFloor(),
+                Key = "screw-in-uprights", Adds = p => Is(p, "upright-", "-back"), Picture = OnTheFloor(p => Is(p, "", "-back")),
                 Hardware = [(ToteWallGenerator.ThreeInchScrew, 4 * perFrame)],
                 Check = "Measure both diagonals. They should match within 1/16\".",
             },
             new("Frames", "Build the front frame", "Build the front frame the same way, right on top of the back one, uprights lined up.")
             {
-                Key = "build-front-frame", Adds = p => Is(p, "stringer-", "-front") || Is(p, "upright-", "-front"), Picture = OnTheFloor(),
+                Key = "build-front-frame", Adds = p => Is(p, "stringer-", "-front") || Is(p, "upright-", "-front"), Picture = OnTheFloor(_ => true),
                 Hardware = [(ToteWallGenerator.ThreeInchScrew, 4 * perFrame)],
                 Check = "Measure both diagonals. They should match within 1/16\".",
             },
@@ -267,18 +267,18 @@ internal static class ToteWallPictureSteps
             };
         }
 
-        // Both frames lie on their backs in front of where the rack will stand, the front one on top.
-        StepPicture OnTheFloor()
+        // What is there of both frames lies on its back in front of where the rack will stand, the front one on top.
+        StepPicture OnTheFloor(Func<Part, bool> which)
         {
             var back = parts.First(p => p.Id == "stringer-bottom-back").Min.Z + g.Width / 2;
             var front = parts.First(p => p.Id == "stringer-bottom-front").Min.Z + g.Width / 2;
             var feet = 16 + g.OverallHeight;   // the frames' bottom edges, toward the reader
             PictureMove Lying(string side, decimal z, decimal lift) => new(
-                [.. parts.Where(p => (Is(p, "stringer-") || Is(p, "upright-")) && Is(p, "", side)).Select(p => p.Id)],
+                [.. parts.Where(which).Where(p => (Is(p, "stringer-") || Is(p, "upright-")) && Is(p, "", side)).Select(p => p.Id)],
                 new(0, g.Width / 2 + lift, feet - z), new(Axis.X, new(0, 0, z), -90));
             return new()
             {
-                View = OverFloor, From = Above, Moves = [Lying("-back", back, 0), Lying("-front", front, g.Width + 0.125m)],
+                View = OverFloor, From = Above, Moves = [.. new[] { Lying("-back", back, 0), Lying("-front", front, g.Width + 0.125m) }.Where(m => m.PartIds.Count > 0)],
                 Focus = new(new(0, 0, feet - g.OverallHeight), new(g.OverallWidth, 2 * g.Width, g.OverallHeight)),
             };
         }

@@ -185,7 +185,7 @@ internal static class FileCabinetWorkbenchPictureSteps
             PlanExtent Around(decimal low = 0, decimal? high = null, decimal back = 0, decimal? front = null) =>
                 Room(x0 - 0.75m, x0 + w + 0.75m, low, high ?? g.CounterHeight, back, front ?? g.OverallDepth);
             // The box stands on the floor until it goes on its base.
-            PictureMove OnFloor() => new(Ids(p => In(p, unit) && Box(p)), new(0, -g.BaseTop, 0));
+            PictureMove OnFloor(bool top) => new(Ids(p => In(p, unit) && Box(p) && (top || !Tops(p))), new(0, -g.BaseTop, 0));
             // Its front right corner, close up.
             var corner = Room(x0 + w - 19.25m, x0 + w + 0.75m, g.CounterHeight - 11, g.CounterHeight + 1, g.OverallDepth - 14, g.OverallDepth);
 
@@ -248,7 +248,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     {
                         View = Look(0.5, 0.42), From = Above, Hides = noBase, Focus = Around(high: g.SideHeight + 5),
                         // The gauge: against the left side, not in the middle of its bay.
-                        Moves = [OnFloor(), new(gauge, new(-FileCabinetWorkbenchGeometry.Clearance, -g.BaseTop, 0)) { From = InFront }],
+                        Moves = [OnFloor(top: false), new(gauge, new(-FileCabinetWorkbenchGeometry.Clearance, -g.BaseTop, 0)) { From = InFront }],
                     },
                 },
                 new(Phase("Build the box"), "Screw on the top",
@@ -258,7 +258,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     Check = "Measure both diagonals of the front. They should match within 1/8\".",
                     Picture = new()
                     {
-                        View = Look(0.5, 0.42), From = Above, Hides = noBase, Focus = Around(high: g.SideHeight + 5), Moves = [OnFloor()],
+                        View = Look(0.5, 0.42), From = Above, Hides = noBase, Focus = Around(high: g.SideHeight + 5), Moves = [OnFloor(top: true)],
                     },
                 },
                 new(Phase("Build the box"), "Fix the box to the base",
@@ -369,7 +369,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     Check = "Lay a long straight board and a level across both counters. It should read level; shim under a base where it doesn't.",
                     Picture = new()
                     {
-                        View = Look(0.32, 0.24), From = Above, Focus = Room(0, g.OverallLength, 0, g.CounterHeight, 0, g.OverallDepth),
+                        View = Look(0.32, 0.24), From = InFront, Focus = Room(0, g.OverallLength, 0, g.CounterHeight, 0, g.OverallDepth),
                         Moves = [new(["station-shelf"], new(0, 0, g.ShelfBottom + g.OverallDepth - 5), new(Axis.X, default, -90))],
                         Marks = [new(new(left, d + 1.5m, g.OverallDepth), new(right, d + 1.5m, g.OverallDepth), width)],
                     },
@@ -381,10 +381,10 @@ internal static class FileCabinetWorkbenchPictureSteps
                     Picture = new()
                     {
                         View = Look(0.42, 0.2), Focus = Gap(), Key = "Draw these lines in pencil",
+                        // The other side faces away from the reader, so its line would be drawn across the drawers.
                         Marks =
                         [
                             Pencil(new(left + 0.05m, g.ShelfBottom, 0), new(left + 0.05m, g.ShelfBottom, d)),
-                            Pencil(new(right - 0.05m, g.ShelfBottom, 0), new(right - 0.05m, g.ShelfBottom, d)),
                             new(new(left + 0.05m, g.BaseTop, d - 5), new(left + 0.05m, g.ShelfBottom, d - 5), Cut(g.CleatLine)),
                         ],
                     },

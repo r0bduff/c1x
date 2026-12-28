@@ -214,7 +214,7 @@ describe('PlanPage', () => {
   it('ST01_Req1 the tab title is the plan\'s name, and plain "C1X" when its description does not load', async () => {
     await open('/tote-wall');
     answer('tote-wall');
-    expect(TestBed.inject(Title).getTitle()).toBe('Tote storage wall · C1X');
+    expect(TestBed.inject(Title).getTitle()).toBe('Tote storage wall · Cut Once');
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({

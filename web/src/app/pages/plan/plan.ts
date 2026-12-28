@@ -214,8 +214,8 @@ export class PlanPage {
     // No route title: the router would set it again after this does.
     effect(() => {
       const page = this.page();
-      if (page === 'missing') title.setTitle('Page not found · C1X');
-      else title.setTitle(page && this.name() ? `${this.name()} · C1X` : 'C1X'); // plain while a new id loads
+      if (page === 'missing') title.setTitle('Page not found · Cut Once');
+      else title.setTitle(page && this.name() ? `${this.name()} · Cut Once` : 'C1X'); // plain while a new id loads
     });
 
     effect((onCleanup) => {

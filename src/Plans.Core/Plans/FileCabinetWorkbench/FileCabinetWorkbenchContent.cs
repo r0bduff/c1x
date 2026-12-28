@@ -52,7 +52,7 @@ internal static class FileCabinetWorkbenchContent
     [
         new("people", "2 for lifting", "One person for most steps; a helper to stand the box and slide cabinets in"),
         new("time", "One to two weekends"),
-        new("skill", "Beginner plus", "New skill: ripping plywood against a straight guide"),
+        new("skill", "Beginner+", "New skill: ripping plywood against a straight guide"),
     ]);
 
     // In build order. U and V are the shorter right halves of the laminate and front trim (FC-D54).

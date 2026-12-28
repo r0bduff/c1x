@@ -311,7 +311,7 @@ internal static class ColdFrameGenerator
             new("lids", string.Create(CultureInfo.InvariantCulture,
                 $"{g.Lids} x {In(g.LidWidth)} wide, {Tenth(g.SlopeDegrees):0.#} degree slope")),
             new("roof", $"{In(g.Panel.ActualWidth)} in corrugated polycarbonate panels"),
-            new("skill", "Beginner plus", "New skills: angled cuts on a board and fitting roof panels"),
+            new("skill", "Beginner+", "New skills: angled cuts on a board and fitting roof panels"),
         ];
     }
 

@@ -6,7 +6,7 @@ test('ST08_AC1_AC2_shows_in_the_shell_and_buttons_go_on', async ({ page }) => {
   await page.goto('/no-such-page');
   await expect(page.locator('h1')).toHaveText('Measured twice. Still not here.');
   expect(new URL(page.url()).pathname).toBe('/no-such-page');
-  await expect(page).toHaveTitle('Page not found · C1X');
+  await expect(page).toHaveTitle('Page not found · Cut Once');
   await expect(page.locator('app-site-header')).toBeVisible();
   await expect(page.locator('footer.site-footer')).toBeVisible();
   await expect(page.getByRole('img', { name: /dimension line labelled 404/ })).toBeVisible();

@@ -77,6 +77,6 @@ describe('NotFound', () => {
     expect(routes.filter((r) => r.redirectTo !== undefined).map((r) => r.path)).toEqual(['privacy']); // EP-Paid-Plans/ST-05
     const last = routes[routes.length - 1];
     expect(last.path).toBe('**');
-    expect(last.title).toBe('Page not found · C1X');
+    expect(last.title).toBe('Page not found · Cut Once');
   });
 });

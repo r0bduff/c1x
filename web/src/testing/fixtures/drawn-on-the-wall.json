@@ -7060,12 +7060,7 @@
           {
             "partIds": [
               "stringer-bottom-back",
-              "stringer-top-back",
-              "upright-0-back",
-              "upright-1-back",
-              "upright-2-back",
-              "upright-3-back",
-              "upright-4-back"
+              "stringer-top-back"
             ],
             "shift": {
               "x": 0,
@@ -7078,31 +7073,6 @@
                 "x": 0,
                 "y": 0,
                 "z": 1.75
-              },
-              "degrees": -90
-            }
-          },
-          {
-            "partIds": [
-              "stringer-bottom-front",
-              "stringer-top-front",
-              "upright-0-front",
-              "upright-1-front",
-              "upright-2-front",
-              "upright-3-front",
-              "upright-4-front"
-            ],
-            "shift": {
-              "x": 0,
-              "y": 5.375,
-              "z": 72.250
-            },
-            "turn": {
-              "about": "x",
-              "origin": {
-                "x": 0,
-                "y": 0,
-                "z": 28.25
               },
               "degrees": -90
             }
@@ -7176,31 +7146,6 @@
                 "x": 0,
                 "y": 0,
                 "z": 1.75
-              },
-              "degrees": -90
-            }
-          },
-          {
-            "partIds": [
-              "stringer-bottom-front",
-              "stringer-top-front",
-              "upright-0-front",
-              "upright-1-front",
-              "upright-2-front",
-              "upright-3-front",
-              "upright-4-front"
-            ],
-            "shift": {
-              "x": 0,
-              "y": 5.375,
-              "z": 72.250
-            },
-            "turn": {
-              "about": "x",
-              "origin": {
-                "x": 0,
-                "y": 0,
-                "z": 28.25
               },
               "degrees": -90
             }

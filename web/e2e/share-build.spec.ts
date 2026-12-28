@@ -362,7 +362,7 @@ test.describe('when the list fails to load', () => {
 test('ST17_AC11 a site that lists only the tote wall has the not-found page', async ({ page }) => {
   await page.goto('/share');
   await expect(page.locator('h1')).toHaveText('Measured twice. Still not here.');
-  await expect(page).toHaveTitle('Page not found · C1X');
+  await expect(page).toHaveTitle('Page not found · Cut Once');
 });
 
 test('ST17_AC12 a build is sent by keyboard alone, nothing scrolls sideways and controls are 44 px', async ({ page }) => {

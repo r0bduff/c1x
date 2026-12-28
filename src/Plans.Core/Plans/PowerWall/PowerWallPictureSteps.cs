@@ -253,7 +253,13 @@ internal static class PowerWallPictureSteps
                 Picture = new()
                 {
                     Free = true, View = Look(0.5, 0.26), From = FromTheRoom, Focus = Room(0, w, floor, g.Top, 0, t + d),
-                    Moves = [new(Ids(p => ToCharge(p) && p.PartNumber != "PS-01"), default) { From = new(0, 4, 17) }],
+                    // The strip goes on the backer first, then each charger with its pack.
+                    Moves =
+                    [
+                        .. Ids(p => p.PartNumber == "PS-01") is { Count: > 0 } strip ? [new PictureMove(strip, default)] : Array.Empty<PictureMove>(),
+                        .. Enumerable.Range(0, g.Chargers).Select(i => new PictureMove([$"charger-{i}", $"charger-pack-{i}"], default) { From = new(0, 7, 17) }),
+                        .. Enumerable.Range(0, g.SparePacks).Select(i => new PictureMove([$"spare-pack-{i}"], default) { From = new(0, 7, 17) }),
+                    ],
                 },
             },
             new(Hang, "Load the tools", "Slide each tool in from the front. Drills and impact drivers sit on their heads with the chuck to the wall"
@@ -264,7 +270,12 @@ internal static class PowerWallPictureSteps
                 Picture = new()
                 {
                     Free = true, View = Look(0.55, 0.22), From = FromTheRoom,
-                    Moves = [.. Ids(p => p.PartNumber == "BC-01") is { Count: > 0 } cases ? [new PictureMove(cases, default) { From = new(0, 8, 4) }] : Array.Empty<PictureMove>()],
+                    // The jigsaw comes in with its blade on.
+                    Moves =
+                    [
+                        .. Ids(p => p.PartNumber == "BC-01") is { Count: > 0 } cases ? [new PictureMove(cases, default) { From = new(0, 8, 4) }] : Array.Empty<PictureMove>(),
+                        .. Ids(p => p.PartNumber is "TL-04" or "TL-06") is { Count: > 1 } jigsaw ? [new PictureMove(jigsaw, default) { From = FromTheRoom }] : Array.Empty<PictureMove>(),
+                    ],
                 },
                 Caution = "Lock each trigger before you slide a tool in.",
             },
@@ -325,7 +336,7 @@ internal static class PowerWallPictureSteps
         StepPicture Lowering() => new()
         {
             View = Look(-1.2, 0.1), Focus = Room(-0.5m, 3, g.WallCleatBottom - 1.5m, g.Top + 4.5m, -1, 6),
-            Moves = [new(Ids(OfTheRack), new(0, 3.5m, 0))],
+            Moves = [new(Ids(OfTheRack), new(0, 3.5m, 0)) { From = new(0, 0, 40) }],
             Props =
             [
                 .. WallStuds(),
