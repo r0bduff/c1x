@@ -30,13 +30,7 @@ export function createAboutScene(host: HTMLElement) {
     // So many sides that no edge is drawn down a round one.
     const round = look === 'round' ? new THREE.CylinderGeometry(x / 2, x / 2, y, 400) : undefined;
     const obj = containerHints ? ink.tote({ size, containerHints } as Part) : ink.board(size, n % 7, round);
-    const [face, hull] = obj.children as THREE.Mesh[];
-    if (look && look !== 'joist') face.material = ink.tones[look === 'glass' ? 'clear' : look === 'wall' ? 'light' : 'grey'];
-    // The wall on the near side is glass, so it hides nothing.
-    if (look === 'glass') {
-      hull.visible = false;
-      face.castShadow = false;
-    }
+    if (look && look !== 'joist') (obj.children[0] as THREE.Mesh).material = ink.tones[look === 'wall' ? 'light' : 'grey'];
     obj.position.set(min[0] + x / 2, min[1] + y / 2, min[2] + z / 2).add(off);
     all.add(obj);
   });
