@@ -28,7 +28,7 @@ test('ST02_AC5 headings are h1 then h2, and no placeholder text', async ({ page 
   await expect(page.locator('main')).not.toContainText('[Your tip link]');
 });
 
-test('HA_D20 the wall is drawn beside the words, or above them on a phone, and stays while they pass', async ({ page, isMobile }) => {
+test('HA_D20 the wall is drawn beside the words, where it stays, or above them on a phone', async ({ page, isMobile }) => {
   await page.goto('/about');
   const wall = page.locator('.wall');
   await expect(wall.locator('canvas')).toBeVisible();
@@ -39,7 +39,7 @@ test('HA_D20 the wall is drawn beside the words, or above them on a phone, and s
   else expect(drawing.x).toBeGreaterThanOrEqual(words.x + words.width - 1);
 
   await page.locator('.story').nth(2).evaluate((p) => p.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await expect(wall).toBeInViewport({ ratio: 0.7 });
+  if (!isMobile) await expect(wall).toBeInViewport({ ratio: 0.7 });
   await page.screenshot({ path: `test-results/shots/${test.info().project.name}-about.png` });
 });
 

@@ -1,5 +1,5 @@
 <main class="ink">
-  <div #story class="about">
+  <div class="about">
     <header class="head">
       <p class="eyebrow">Who's behind this</p>
       <h1>About</h1>
@@ -8,7 +8,7 @@
       @if (picture()) {
         <img src="/drawings/tote-wall.webp" alt="Ink drawing of a tote storage wall" width="1600" height="1000">
       }
-      <div #canvas class="canvas" [hidden]="picture()" role="img" aria-label="Ink drawing of the first tote wall, going together as you read"></div>
+      <div #canvas class="canvas" [hidden]="picture()" role="img" aria-label="Ink drawing of the first tote wall"></div>
       <figcaption>The first tote wall</figcaption>
     </figure>
     <section class="words" aria-label="Robert's story">

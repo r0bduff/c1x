@@ -238,7 +238,7 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         Assert.Equal([("test-shelf", 750), ("other-plan", 375)], order.Select(p => (p.PlanId, p.AmountCents)));
         Assert.Single(order.Select(p => p.OrderNumber).Distinct());
         var raw = await smtp.ReceiveAsync();
-        Assert.Contains("Subject: Your 2 plans from Cut Once", raw);
+        Assert.Contains("Subject: Your Cut Once plans are ready", raw);
         Assert.Equal(2, TestSmtpServer.ReadPart(raw, "plain").Split("Open: " + FakeStripe.SiteUrl + "/unlock/").Length - 1);
 
         using var claimed = await Claim(client, Session);
@@ -327,10 +327,11 @@ public sealed class CheckoutTests(PostgresFixture postgres)
         Assert.NotNull(purchase.PaymentFailedAt);
         Assert.Null(purchase.RefundedAt);
         Assert.NotNull((await db.Links.SingleAsync()).RevokedAt);
-        Assert.Contains("Subject: Your Test shelf payment didn't go through", raw);
+        Assert.Contains("Subject: Your $7.50 payment didn't go through", raw);
         var message = TestSmtpServer.ReadPart(raw, "plain");
-        Assert.Contains($"Your bank didn't complete the payment for order {purchase.OrderNumber}, so the plan is locked again.", message);
-        Assert.Contains($"Open the plan page: {FakeStripe.SiteUrl}/test-shelf", message);
+        Assert.Contains($"Past order {purchase.OrderNumber}", message);
+        Assert.Contains("Your plan is locked until a payment goes through.", message);
+        Assert.Contains($"Try the payment again: {FakeStripe.SiteUrl}/test-shelf", message);
         await Task.Delay(200);
         Assert.False(smtp.HasConnection);
 
