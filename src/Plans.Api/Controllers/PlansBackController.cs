@@ -45,7 +45,7 @@ public sealed class PlansBackController(
                     : engine.Configure(item.PlanId, item.Version,
                         new RawInputs { Values = BuildSize.Values(item.Query, plan.Schema) }, owned: true).Result;
                 return new PlanEmailLink(plan?.Identity.Name ?? item.PlanId,
-                    build is null ? item.Detail : BuildSize.Text(build), item.Url);
+                    build is null ? item.Detail : BuildSize.Text(build), item.Url, Bought: item.Query is null);
             }).ToArray();
             emailSender.SendAfterResponse(Response, person, EmailTemplates.PlansBack(rows));
             logger.LogInformation("Recovery links issued for person {PersonId}.", person.Id);

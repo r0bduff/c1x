@@ -22,6 +22,7 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 - 2026-12-25, Robert, testing on UAT: the 3D models sit still and change size at once (EP-Model-Viewer MV-D23).
 - 2026-12-26, Robert ("This goes straight to 0.7 release"): the ink look on eight pages, built from the mockup without story files (EP-Site-Shell SS-D27), in three steps: Support, Get my plans back and Legal with the header and footer; Plans and Show us your build; About and Home. Not in it: attaching an image on Support, which the server can't take yet.
 - 2026-12-26, Robert ("This needs to go in and we will be building this into 0.7"): Show us your build says a 50% code works only for the email on file and covers the whole order, however many plans. The server does neither yet, so 0.7.0 can't go live until both are built. *(Settled 2026-12-27: the cart below covers the whole order, and the email rule is dropped with its sentence.)*
+- 2026-12-27, Robert ("Okay these templates are all approved"): new designs for the six customer emails, with the logo. This replaces EP-Paid-Plans ST-04 requirement 2's "no images" and its closing line: the footer now gives support@cutonce.build, which is also the Reply-To. Still no tracking pixels. The purchase and failed-payment designs follow the cart.
 - 2026-12-26, Robert ("go after building the tote wall changes first. I'll review then we can continue"): the tote wall's new plan page and build page, without story files (PE-D40, TW-D40, SS-D28), as version 2 of the plan. The engine says what each step's picture shows; the pages only draw it, at every size. Live builds saved at version 1 keep version 1's pages. The workbench follows after Robert's look in UAT; the cold frame and tool wall stay as they are.
 - 2026-12-27, Robert ("hand this off to that other thread to build it into 0.7"): the Power tool shelf (was the power tool and battery wall) gets the new plan page and build page, as version 2 of the plan, without story files (PW-D53 to PW-D57, PE-D44). Only the cold frame waits.
 - 2026-12-27, Robert ("We should ensure they get wiped away with this upgrade so only what is in use is in the repo"): version 1 of the Power tool shelf and the file cabinet workbench, never sold, is removed with its old tool models (PW-D58, FC-D63). The tote wall keeps version 1, since it is live.
@@ -55,8 +56,6 @@ They don't depend on the PDF.
 2. [EP-Home-and-About](../EP-Home-and-About/epic.md) CR-12 ("First build" becomes the New project discount), at any point.
 
 **Robert, before UAT of ST-18, and again in live before release:** if the Stripe key is a restricted one, let it write coupons and promotion codes (ST-18's handoff). The server makes the coupon itself.
-
-**Robert, before UAT of the cart, and again in live before release:** if the Stripe key is a restricted one, let it read checkout sessions. The server reads each order's lines when a payment comes in.
 
 ## The redesign, added by Robert, 2026-12-26
 The new site pages, then the tote wall's and the file cabinet workbench's plan and build pages, each plan as a new version whose engine describes every step's picture (PE-D40 to PE-D43, TW-D40, FC-D58 to FC-D62). The cold frame and the power tool wall keep their pages until Robert finalizes their revisions.

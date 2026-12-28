@@ -42,7 +42,7 @@ public sealed class PdfEmailTests(PostgresFixture postgres)
         var text = TestSmtpServer.ReadPart(message, "plain");
         Assert.Contains("Your PDF is attached", text);
         Assert.Contains(" wide · ", text);
-        Assert.Contains("Pick up my build: https://cutonce.example/unlock/", text);
+        Assert.Contains("Open my build guide: https://cutonce.example/unlock/", text);
         Assert.DoesNotContain("Open this PDF's size", text);
         var pdf = PdfText(message);
         Assert.All(ToteWallTestKit.Case("TW-GC-01").GetProperty("expected").Items("cutList"), row => Assert.Contains(
@@ -127,7 +127,7 @@ public sealed class PdfEmailTests(PostgresFixture postgres)
 
         Assert.Empty(sent.EnumerateObject());
         Assert.Contains($"Order {Order}", text);
-        Assert.Contains("Open my plan: https://cutonce.example/unlock/", text);
+        Assert.Contains("Open my build guide: https://cutonce.example/unlock/", text);
         Assert.Contains($"name=cutonce-{Wall}.pdf", message);
         Assert.Contains($"Order{Order}", PdfText(message));
         await Task.Delay(200);

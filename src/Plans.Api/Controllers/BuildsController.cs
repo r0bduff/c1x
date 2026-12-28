@@ -164,7 +164,7 @@ public sealed class BuildsController(
 
             var recipient = purchase is null ? person : new Person { Id = person.Id, Email = purchase.Email! };
             emailSender.SendAfterResponse(Response, recipient, EmailTemplates.Pdf(
-                new(identity.Name, size, link), purchase?.OrderNumber, other ? address : null,
+                new(identity.Name, size, link, BuildSize.Rows(result.Result!)), purchase?.OrderNumber, other ? address : null,
                 new($"cutonce-{identity.Id}.pdf", "application/pdf", pdf)));
             logger.LogInformation("PDF emailed to person {PersonId}.", person.Id);
         }
@@ -313,7 +313,8 @@ public sealed class BuildsController(
         // The build's own size, which can differ from the one just typed (DF-010 Req 7); its id if it no longer configures.
         var size = Configured(build)?.Result;
         emailSender.SendAfterResponse(Response, person, EmailTemplates.SavedBuild(
-            new(planName, size is null ? $"Saved build {build.Id}" : BuildSize.Text(size), url)));
+            new(planName, size is null ? $"Saved build {build.Id}" : BuildSize.Text(size), url,
+                size is null ? null : BuildSize.Rows(size))));
         logger.LogInformation("Build link emailed to person {PersonId}.", person.Id);
     }
 
