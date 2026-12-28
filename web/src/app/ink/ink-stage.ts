@@ -15,17 +15,6 @@ export interface Shot { l: number; r: number; t: number; b: number; az: number; 
 /** A camera: turn, tilt, the point it looks at, how far away, and how far the picture is moved on the page. */
 export type View = Record<'az' | 'el' | 'x' | 'y' | 'z' | 'd' | 'ox' | 'oy', number>;
 
-/** Whether this browser can draw in 3D at all. */
-export function canDrawInk(): boolean {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!gl;
-  } catch {
-    return false;
-  }
-}
-
 export type InkStage = ReturnType<typeof createStage>;
 
 export function createStage(host: HTMLElement, resized: () => void) {

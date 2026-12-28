@@ -5,6 +5,7 @@ import type { StepScene } from '../../ink/step-scene';
 import { PlanText } from '../../length/plan-text';
 import { ToolStore } from '../../viewer/tool-store';
 import type { Shot } from '../../ink/ink-stage';
+import { canDrawInk } from '../../ink/can-draw-ink';
 
 type Area = Pick<Shot, 'l' | 'r' | 't' | 'b'>;
 
@@ -107,7 +108,6 @@ export class InkDrawing {
 
   private async open(): Promise<void> {
     try {
-      const { canDrawInk } = await import('../../ink/ink-stage');
       if (!canDrawInk()) throw new Error('no 3D');
       const { createModelScene } = await import('../../ink/model-scene');
       await document.fonts?.ready;

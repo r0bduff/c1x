@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PlansService } from '../../core/plans.service';
+import { canDrawInk } from '../../ink/can-draw-ink';
 
 /** EP-Home-and-About/ST-02, in the ink look (HA-D20): Robert's story beside the wall it started with, and the support address. */
 @Component({
@@ -33,7 +34,6 @@ export class About {
 
   private async draw(): Promise<void> {
     try {
-      const { canDrawInk } = await import('../../ink/ink-stage');
       if (!canDrawInk()) throw new Error('no 3D');
       const [{ createAboutScene }, answer] = await Promise.all([import('./about-scene'), firstValueFrom(this.plans.defaultBuild('tote-wall'))]);
       if (this.gone) return;

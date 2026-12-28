@@ -7,6 +7,7 @@ import { formatMoney } from '../../core/format-money';
 import { PlansService } from '../../core/plans.service';
 import { PlanPicture } from '../../plans/plan-picture';
 import { ToolStore } from '../../viewer/tool-store';
+import { canDrawInk } from '../../ink/can-draw-ink';
 
 /** The plan the page's story is about, and its two sizes. The captions say them too. */
 const STAR = 'tote-wall';
@@ -74,7 +75,6 @@ export class Home {
 
   private async draw(): Promise<void> {
     try {
-      const { canDrawInk } = await import('../../ink/ink-stage');
       if (!canDrawInk()) throw new Error('no 3D');
       // The words are up already; the drawing's code and the engine's answers come together.
       const [{ createHomeScene }, list, answers] = await Promise.all([
