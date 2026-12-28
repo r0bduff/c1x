@@ -19,7 +19,6 @@ export class About {
   protected readonly picture = signal(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
-  private readonly story = viewChild.required<ElementRef<HTMLElement>>('story');
   private gone = false;
   private scene?: { dispose(): void };
 
@@ -38,8 +37,7 @@ export class About {
       const [{ createAboutScene }, answer] = await Promise.all([import('./about-scene'), firstValueFrom(this.plans.defaultBuild('tote-wall'))]);
       if (this.gone) return;
       if (answer?.outcome !== 'ok') throw new Error('no parts');
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.scene = createAboutScene(this.canvas().nativeElement, this.story().nativeElement, answer, still);
+      this.scene = createAboutScene(this.canvas().nativeElement, answer);
     } catch {
       if (!this.gone) this.picture.set(true);
     }
