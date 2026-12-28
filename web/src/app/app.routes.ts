@@ -4,6 +4,7 @@ import { map, take } from 'rxjs';
 import { PlansService } from './core/plans.service';
 import { drawsItsSteps, stepsOnBuildPage } from './core/draws-its-steps';
 import { notInProduction } from './core/not-in-production';
+import { openEmailedLink } from './core/open-emailed-link';
 
 // Each route maps a URL path to a page component. `title` sets the browser tab text.
 // loadComponent = lazy: that page's code only downloads when someone visits it.
@@ -30,14 +31,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/resend/resend').then((m) => m.Resend),
   },
   {
+    // An emailed link. The guard sends a good one on; only a dead one draws this 404.
     path: 'unlock/:token',
-    title: 'Confirm your email · Cut Once',
-    loadComponent: () => import('./pages/unlock/unlock').then((m) => m.Unlock),
-  },
-  {
-    path: 'unlock',
-    title: 'Confirm your email · Cut Once',
-    loadComponent: () => import('./pages/unlock/unlock').then((m) => m.Unlock),
+    title: 'Page not found · Cut Once',
+    canActivate: [openEmailedLink],
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
   },
   {
     path: 'about',

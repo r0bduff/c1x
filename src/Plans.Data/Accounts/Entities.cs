@@ -88,6 +88,7 @@ public sealed class Link
 
     public DateTimeOffset? RevokedAt { get; set; }
 
+    // The three below are unused since PA-D33; drop them with the next migration that touches links.
     public int WrongTries { get; set; }
     public DateTimeOffset[] WrongAttemptTimes { get; set; } = [];
 

@@ -21,7 +21,7 @@ public static class EmailTemplates
     public static EmailContent Purchase(PlanEmailLink purchase)
     {
         const string heading = "Your plan is ready";
-        var lead = $"Thanks for buying the {purchase.PlanName}, order {purchase.Detail}. You are already in it on the device you paid on. This button opens it on any other phone or computer: you'll confirm your email once.";
+        var lead = $"Thanks for buying the {purchase.PlanName}, order {purchase.Detail}. You are already in it on the device you paid on. This button opens it on any other phone or computer.";
         var url = WebUrl(purchase.Url);
         return Wrap($"Your {purchase.PlanName} plan from Cut Once", heading,
             $"{lead}\n\nOpen my plan: {url}\n\n{Keep}\n\n{Receipt}",
@@ -54,7 +54,7 @@ public static class EmailTemplates
     public static EmailContent SavedBuild(PlanEmailLink build)
     {
         const string heading = "Your build is saved";
-        const string lead = "Open it on any phone or computer. You'll confirm your email once.";
+        const string lead = "Open it on any phone or computer.";
         var url = WebUrl(build.Url);
         return Wrap($"Your {build.PlanName} build is saved", heading,
             $"{build.Detail}\n\nPick up my build: {url}\n\n{lead}",

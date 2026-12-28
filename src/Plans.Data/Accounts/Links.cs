@@ -6,11 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Plans.Data.Accounts;
 
-/// <summary>Emailed links, their wrong-try history, and device joins (EP-Paid-Plans/ST-07).</summary>
+/// <summary>Emailed links and device joins (EP-Paid-Plans/ST-07).</summary>
 public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvider clock)
 {
-    private static readonly TimeSpan TryWindow = TimeSpan.FromHours(1);
-
     public async Task<Uri> IssueAsync(Person person, Purchase purchase, Uri siteUrl)
     {
         await using var db = await contexts.CreateDbContextAsync();
@@ -37,74 +35,49 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         return url;
     }
 
-    public async Task<(long? PersonId, string? DeviceKey)> ConfirmAsync(string? token, string? email, string? deviceKey)
+    /// <summary>Joins the device to the link's person: the link is all it takes (PA-D33). Null when it opens nothing.</summary>
+    public async Task<OpenedLink?> OpenAsync(string? token, string? deviceKey)
     {
+        // Nothing else can be a token, so it never reaches the database.
+        if (token?.Length != 43)
+            return null;
+
         var hash = Hash(token);
-        var normalized = People.NormalizeEmail(email);
         await using var db = await contexts.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
-        // Serialize attempts on this link, including the reset and the device join on success.
-        var rows = await db.Links.FromSql($"SELECT * FROM links WHERE token_hash = {hash} FOR UPDATE").ToListAsync();
-        var link = rows.SingleOrDefault();
-        var now = clock.GetUtcNow();
-        if (link is null || link.LockedUntil > now || !await IsUsableAsync(db, link))
-            return default;
+        var link = await db.Links.SingleOrDefaultAsync(l => l.TokenHash == hash);
+        if (link is null || !await IsUsableAsync(db, link))
+            return null;
 
         var person = await db.People.FindAsync(link.PersonId);
         if (person is null)
-            return default;
+            return null;
 
         string? newKey = null;
-        var matched = normalized == person.Email;
-        if (matched)
-        {
-            link.WrongAttemptTimes = [];
-            link.LockedUntil = null;
-            var device = await Devices.FindAsync(db, deviceKey);
-            if (device is null)
-                newKey = Devices.Add(db, person.Id);
-            else
-            {
-                // The device keeps the plans it opened as the earlier person, but not their saved builds (DF-012).
-                if (device.PersonId is { } earlier && earlier != person.Id)
-                    await db.Database.ExecuteSqlAsync($"""
-                        INSERT INTO device_purchases (device_id, purchase_id)
-                        SELECT {device.Id}, id FROM purchases
-                        WHERE person_id = {earlier} AND refunded_at IS NULL AND payment_failed_at IS NULL
-                        ON CONFLICT DO NOTHING
-                        """);
-                device.PersonId = person.Id;
-                device.LastSeenAt = now;
-                // Persist the join even when the requested person matched the value we originally read.
-                db.Entry(device).Property(d => d.PersonId).IsModified = true;
-            }
-        }
+        var device = await Devices.FindAsync(db, deviceKey);
+        if (device is null)
+            newKey = Devices.Add(db, person.Id);
         else
         {
-            link.WrongAttemptTimes = [.. link.WrongAttemptTimes.Where(time => now - time < TryWindow), now];
-            link.LockedUntil = link.WrongAttemptTimes.Length >= 5 ? now + TryWindow : null;
+            // The device keeps the plans it opened as the earlier person, but not their saved builds (DF-012).
+            if (device.PersonId is { } earlier && earlier != person.Id)
+                await db.Database.ExecuteSqlAsync($"""
+                    INSERT INTO device_purchases (device_id, purchase_id)
+                    SELECT {device.Id}, id FROM purchases
+                    WHERE person_id = {earlier} AND refunded_at IS NULL AND payment_failed_at IS NULL
+                    ON CONFLICT DO NOTHING
+                    """);
+            device.PersonId = person.Id;
+            device.LastSeenAt = clock.GetUtcNow();
+            // Persist the join even when the requested person matched the value we originally read.
+            db.Entry(device).Property(d => d.PersonId).IsModified = true;
         }
 
-        link.WrongTries = link.WrongAttemptTimes.Length;
+        var purchase = link.PurchaseId is { } purchaseId ? await db.Purchases.FindAsync(purchaseId) : null;
+        var build = link.BuildId is { } buildId ? await db.Builds.SingleOrDefaultAsync(b => b.Id == buildId) : null;
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        if (!matched)
-            return default;
-
-        return (person.Id, newKey);
-    }
-
-    public async Task<bool> IsJoinedAsync(string? token, string? deviceKey)
-    {
-        var hash = Hash(token);
-        await using var db = await contexts.CreateDbContextAsync();
-        var device = await Devices.FindAsync(db, deviceKey);
-        if (device?.PersonId is not { } personId)
-            return false;
-
-        return await db.Links.AnyAsync(link => link.TokenHash == hash && link.PersonId == personId
-            && link.RevokedAt == null && (link.PurchaseId == null
-                || db.Purchases.Open().Any(p => p.Id == link.PurchaseId)));
+        return new(person.Id, newKey, purchase?.PlanId ?? build?.PlanId, build?.Query, build?.Version);
     }
 
     public async Task<(Person? Person, IReadOnlyList<RecoveryLink> Links)> RecoverAsync(string normalizedEmail, Uri siteUrl)
@@ -166,6 +139,9 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
 
     private static byte[] Hash(string? token) => SHA256.HashData(Encoding.UTF8.GetBytes(token ?? ""));
 }
+
+/// <summary>Where an opened link leads: its plan, and a saved build's size.</summary>
+public sealed record OpenedLink(long PersonId, string? DeviceKey, string? PlanId, string? Query, int? Version);
 
 /// <summary><c>Query</c> holds a saved build's size; null for a purchase.</summary>
 public sealed record RecoveryLink(string PlanId, int? Version, string Detail, Uri Url, string? Query = null);

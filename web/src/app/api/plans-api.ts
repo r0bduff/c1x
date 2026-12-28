@@ -55,12 +55,8 @@ export class PlansApi {
     return this.http.put<void>(`/api/v1/builds/${encodeURIComponent(id)}/progress`, progress);
   }
 
-  checkUnlock(token: string): Observable<OkBody<'/api/v1/unlock/check', 'post'>> {
-    return this.http.post<OkBody<'/api/v1/unlock/check', 'post'>>('/api/v1/unlock/check', { token });
-  }
-
-  confirmUnlock(token: string, email: string): Observable<OkBody<'/api/v1/unlock/confirm', 'post'>> {
-    return this.http.post<OkBody<'/api/v1/unlock/confirm', 'post'>>('/api/v1/unlock/confirm', { token, email });
+  confirmUnlock(token: string): Observable<OkBody<'/api/v1/unlock/confirm', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/unlock/confirm', 'post'>>('/api/v1/unlock/confirm', { token });
   }
 
   plansBack(email: string): Observable<string> {

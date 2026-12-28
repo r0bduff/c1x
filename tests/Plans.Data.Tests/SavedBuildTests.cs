@@ -103,7 +103,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.NoContent, written.StatusCode);
 
         using var second = app.CreateClient();
-        var confirmed = await (await second.PostAsJsonAsync("/api/v1/unlock/confirm", new { token, email = Builder }))
+        var confirmed = await (await second.PostAsJsonAsync("/api/v1/unlock/confirm", new { token }))
             .Content.ReadFromJsonAsync<JsonElement>();
         SetDevice(second, confirmed.Str("deviceKey"));
         var me = await second.GetFromJsonAsync<JsonElement>("/api/v1/me");
@@ -394,7 +394,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
 
         using var app = CreateApp(connection);   // starting the app runs the new migration
         using var client = app.CreateClient();
-        using var confirmed = await client.PostAsJsonAsync("/api/v1/unlock/confirm", new { token, email = Builder });
+        using var confirmed = await client.PostAsJsonAsync("/api/v1/unlock/confirm", new { token });
         SetDevice(client, (await confirmed.Content.ReadFromJsonAsync<JsonElement>()).Str("deviceKey"));
 
         Assert.Equal("BBBBBBBB", Assert.Single(await MyBuildsAsync(client)).Str("buildId"));
@@ -452,7 +452,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         Assert.Equal([1, 2], build.GetProperty("progress").Items("done").Select(d => d.GetInt32()));
 
         var token = Regex.Match(text, "/unlock/([A-Za-z0-9_-]{43})").Groups[1].Value;
-        using var confirmed = await second.PostAsJsonAsync("/api/v1/unlock/confirm", new { token, email = Builder });
+        using var confirmed = await second.PostAsJsonAsync("/api/v1/unlock/confirm", new { token });
         Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
         var opened = Assert.Single(await MyBuildsAsync(second));
         Assert.Equal(id, opened.Str("buildId"));
@@ -519,7 +519,7 @@ public sealed class SavedBuildTests(PostgresFixture postgres)
         await using var db = Database(app);
         var links = app.Services.GetRequiredService<Links>();
         var link = await links.IssueAsync(own, await db.Purchases.SingleAsync(p => p.PersonId == own.Id), new("https://example.com"));
-        Assert.Equal(own.Id, (await links.ConfirmAsync(link.Segments[^1], Builder, key)).PersonId);
+        Assert.Equal(own.Id, (await links.OpenAsync(link.Segments[^1], key))!.PersonId);
         using var client = app.CreateClient();
         SetDevice(client, key);
 

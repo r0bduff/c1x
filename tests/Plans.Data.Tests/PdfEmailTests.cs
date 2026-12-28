@@ -54,7 +54,7 @@ public sealed class PdfEmailTests(PostgresFixture postgres)
         using var other = app.CreateClient();
         var token = Regex.Match(text, "/unlock/([A-Za-z0-9_-]{43})").Groups[1].Value;
         var confirmed = await Http.Read(
-            await other.PostAsJsonAsync("/api/v1/unlock/confirm", new { token, email = Builder }), HttpStatusCode.OK);
+            await other.PostAsJsonAsync("/api/v1/unlock/confirm", new { token }), HttpStatusCode.OK);
         Assert.False(string.IsNullOrEmpty(confirmed.Str("deviceKey")));
         await Task.Delay(200);
         Assert.False(smtp.HasConnection);
@@ -194,7 +194,7 @@ public sealed class PdfEmailTests(PostgresFixture postgres)
         }
 
         var token = Regex.Match(text, "/unlock/([A-Za-z0-9_-]{43})").Groups[1].Value;
-        await Http.Read(await second.PostAsJsonAsync("/api/v1/unlock/confirm", new { token, email = Builder }), HttpStatusCode.OK);
+        await Http.Read(await second.PostAsJsonAsync("/api/v1/unlock/confirm", new { token }), HttpStatusCode.OK);
         using var allowed = await second.PostAsJsonAsync("/api/v1/plans/tote-wall/pdf", new { inputs = Golden() });
         Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
     }
