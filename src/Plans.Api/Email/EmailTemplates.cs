@@ -8,9 +8,10 @@ public sealed record EmailContent(
 public sealed record EmailAttachment(string FileName, string MediaType, byte[] Content);
 
 /// <summary>A purchase (order number) or a saved build (configure size summary), with its issued unlock URL (a failed payment: the plan page).</summary>
-public sealed record PlanEmailLink(string PlanName, string Detail, Uri Url);
+public sealed record PlanEmailLink(
+    string PlanName, string Detail, Uri Url, IReadOnlyList<(string Label, string Value)>? Sizes = null, bool Bought = false);
 
-public static class EmailTemplates
+public static partial class EmailTemplates
 {
     private const string Keep = "Keep this email. Every fix to a plan is free, and the same link always opens the newest version.";
     private const string Receipt = "Your card statement will show LINK.COM* CUT ONCE. Your receipt comes separately from Link, the checkout Stripe runs for Cut Once. Within 30 days, ask for a full refund on the Support page.";
@@ -51,85 +52,6 @@ public static class EmailTemplates
             """);
     }
 
-    public static EmailContent SavedBuild(PlanEmailLink build)
-    {
-        const string heading = "Your build is saved";
-        const string lead = "Open it on any phone or computer.";
-        var url = WebUrl(build.Url);
-        return Wrap($"Your {build.PlanName} build is saved", heading,
-            $"{build.Detail}\n\nPick up my build: {url}\n\n{lead}",
-            $"""
-            <p style="{Mono}">{Encode(build.Detail)}</p>
-            {Button("Pick up my build", url)}
-            {PasteableLink(url)}
-            <p>{lead}</p>
-            """);
-    }
-
-    /// <summary>The PDF, attached (EP-Builds-and-Guide/ST-12 Req 2). <c>Detail</c> is the size line; the link is the
-    /// build's for a free plan and the purchase's, with its order number, for a paid one.</summary>
-    public static EmailContent Pdf(PlanEmailLink link, string? orderNumber, Uri? thisSize, EmailAttachment pdf)
-    {
-        const string heading = "Your PDF is attached";
-        const string other = "Open this PDF's size";
-        var label = orderNumber is null ? "Pick up my build" : "Open my plan";
-        var order = orderNumber is null ? null : $"Order {orderNumber}";
-        var url = WebUrl(link.Url);
-        var size = thisSize is null ? null : WebUrl(thisSize);
-        var text = string.Join("\n\n", new[]
-        {
-            link.Detail, order, $"{label}: {url}", size is null ? null : $"{other}: {size}",
-        }.OfType<string>());
-        var orderHtml = order is null ? "" : $"<p>{Encode(order)}</p>";
-        var sizeHtml = size is null ? "" : $"<p><a href=\"{Encode(size)}\" style=\"color:#a84a1a\">{other}</a></p>";
-        return Wrap($"Your {link.PlanName} PDF from Cut Once", heading, text,
-            $"""
-            <p style="{Mono}">{Encode(link.Detail)}</p>
-            {orderHtml}
-            {Button(label, url)}
-            {PasteableLink(url)}
-            {sizeHtml}
-            """) with { Attachments = [pdf] };
-    }
-
-    public static EmailContent PlansBack(IReadOnlyList<PlanEmailLink> links)
-    {
-        const string heading = "Your plan links";
-        const string lead = "Here are fresh links for the plans you bought and the builds you saved. Older links keep working too.";
-        var rows = links.Select(link => (link.PlanName, link.Detail, Url: WebUrl(link.Url))).ToArray();
-        var text = string.Join("\n\n", rows.Select(row => $"{row.PlanName}\n{row.Detail}\nOpen: {row.Url}"));
-        var html = string.Join("\n", rows.Select(row => $"""
-            <li style="padding:12px 0;border-bottom:1px solid #d9d7d0">
-              <strong>{Encode(row.PlanName)}</strong><br>
-              <span style="{Mono}">{Encode(row.Detail)}</span><br>
-              {Button("Open", row.Url, filled: false)}
-            </li>
-            """));
-        return Wrap("Your plan links from Cut Once", heading, $"{lead}\n\n{text}",
-            $"""
-            <p>{lead}</p>
-            <ul style="list-style:none;margin:0;padding:0">{html}</ul>
-            """);
-    }
-
-    /// <summary>The thank-you for showing us a build (EP-Site-Shell/ST-18 Req 5); the same whatever the review said.</summary>
-    public static EmailContent BuildCode(string code, Uri plans)
-    {
-        const string lead = "Here's your code for 50% off your next purchase:";
-        const string use = "Enter it at checkout. It works once, on any plan.";
-        const string review = "If we show your review, we'll say you got a discount for sending it.";
-        var url = WebUrl(plans);
-        return Wrap("Your 50% off code from Cut Once", "Thanks for showing us your build",
-            $"{lead} {code}. {use}\n\nSee the plans: {url}\n\n{review}",
-            $"""
-            <p>{lead}</p>
-            <p style="font:bold 28px/1.2 monospace;overflow-wrap:anywhere">{Encode(code)}</p>
-            <p>{use}</p>
-            {Button("See the plans", url)}
-            <p>{review}</p>
-            """);
-    }
-
     private static EmailContent Wrap(string subject, string heading, string text, string html) =>
         new(subject, $"Cut Once\n\n{heading}\n\n{text}\n\n{Support}", $"""
             <!doctype html>
@@ -148,13 +70,9 @@ public static class EmailTemplates
     private static string PasteableLink(string url) =>
         $"""<p style="font-size:14px;color:#55575b">Or paste this into your browser: <span style="{Mono}">{Encode(url)}</span></p>""";
 
-    private static string Button(string label, string url, bool filled = true)
-    {
-        var style = filled ? "background:#f47a3c" : "border:1px solid #000";
-        return $"""
-            <a href="{Encode(url)}" style="display:inline-block;padding:0 20px;line-height:48px;border-radius:999px;color:#000;font-weight:bold;text-decoration:none;{style}">{label}</a>
-            """;
-    }
+    private static string Button(string label, string url) => $"""
+        <a href="{Encode(url)}" style="display:inline-block;padding:0 20px;line-height:48px;border-radius:999px;color:#000;font-weight:bold;text-decoration:none;background:#f47a3c">{label}</a>
+        """;
 
     private static string WebUrl(Uri url) =>
         url.IsAbsoluteUri && url.Scheme is "https" or "http"

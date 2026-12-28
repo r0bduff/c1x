@@ -23,8 +23,8 @@ public sealed class EmailTests
     private static readonly PlanEmailLink Purchase = new(
         "Power & Tool Wall", "C1X-7K4Q2M", new("https://cutonce.example/unlock/purchase-token"));
     private static readonly PlanEmailLink Build = new(
-        "Tote Storage Wall", "4 bays × 5 rows · 91½ in wide × 84½ in tall · free-standing",
-        new("https://cutonce.example/unlock/build-token"));
+        "Tote Storage Wall", "91½ in wide · 20 totes", new("https://cutonce.example/unlock/build-token"),
+        [("Wide", "91½ in"), ("Totes", "20")]);
     private const string SupportFooter =
         "Questions? Use the Support page at cutonce.build/support. Replies to this address aren't read.";
 
@@ -59,18 +59,18 @@ public sealed class EmailTests
     {
         var plans = new Uri("https://cutonce.example/plans");
         var message = await DeliverAsync(EmailTemplates.BuildCode("BUILDCODE1", plans));
-        Assert.Contains("Subject: Your 50% off code from Cut Once", message);
+        Assert.Contains("Subject: Your 50% off code", message);
         var text = TestSmtpServer.ReadPart(message, "plain");
         var html = TestSmtpServer.ReadPart(message, "html");
         const string review = "If we show your review, we'll say you got a discount for sending it.";
-        Assert.Contains("Thanks for showing us your build", text);
+        Assert.Contains("Thanks for showing us your build!", text);
         Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout. It works once, on any plan.", text);
         Assert.Contains(review, text);
         Assert.Contains("Thanks for showing us your build", html);
         Assert.Contains(">BUILDCODE1</p>", html);
         Assert.Contains(review, html);
-        AssertLink(text, html, "See the plans", plans);
-        AssertFooter(text, html);
+        AssertLink(text, html, "Check out our other projects", plans);
+        AssertNewFooter(text, html);
     }
 
     [Fact]
@@ -93,15 +93,17 @@ public sealed class EmailTests
     {
         var message = await DeliverAsync(EmailTemplates.SavedBuild(Build));
         Assert.Contains("Subject: Your Tote Storage Wall build is saved", message);
+        Assert.Contains("Reply-To: support@cutonce.build", message);
         var text = TestSmtpServer.ReadPart(message, "plain");
-        var html = TestSmtpServer.ReadPart(message, "html");
+        var html = WebUtility.HtmlDecode(TestSmtpServer.ReadPart(message, "html"));
         Assert.Contains(Build.Detail, text);
-        Assert.Contains(Build.Detail, WebUtility.HtmlDecode(html));
+        Assert.Contains(">Wide</td>", html);
+        Assert.Contains(">91½ in</td>", html);
         Assert.Contains("Open it on any phone or computer.", text);
         Assert.DoesNotContain("refund", text);
         Assert.DoesNotContain("refund", html);
-        AssertLink(text, html, "Pick up my build", Build.Url);
-        AssertFooter(text, html);
+        AssertLink(text, html, "Open my build guide", Build.Url);
+        AssertNewFooter(text, html);
     }
 
     [Fact]
@@ -109,25 +111,24 @@ public sealed class EmailTests
     {
         PlanEmailLink[] links =
         [
-            Purchase,
-            new("File Cabinet Workbench", "C1X-3HN8WZ", new("https://cutonce.example/unlock/other-purchase-token")),
+            Purchase with { Bought = true },
+            new("File Cabinet Workbench", "C1X-3HN8WZ", new("https://cutonce.example/unlock/other-purchase-token"), Bought: true),
             Build,
         ];
         var message = await DeliverAsync(EmailTemplates.PlansBack(links));
-        Assert.Contains("Subject: Your plan links from Cut Once", message);
+        Assert.Contains("Subject: Your Cut Once plan links", message);
         var text = TestSmtpServer.ReadPart(message, "plain");
         var html = TestSmtpServer.ReadPart(message, "html");
         Assert.Contains("Older links keep working too.", text);
-        var rows = Regex.Matches(html, "<li[^>]*>.*?</li>", RegexOptions.Singleline);
-        Assert.Equal(3, rows.Count);
-        for (var i = 0; i < links.Length; i++)
+        Assert.Contains("Order C1X-7K4Q2M", text);
+        Assert.True(text.IndexOf("Plans you've purchased", StringComparison.Ordinal)
+            < text.IndexOf("Projects you've saved", StringComparison.Ordinal));
+        foreach (var link in links)
         {
-            var row = WebUtility.HtmlDecode(rows[i].Value);
-            Assert.Contains(links[i].PlanName, row);
-            Assert.Contains(links[i].Detail, row);
-            AssertLink(text, rows[i].Value, "Open", links[i].Url);
+            Assert.Contains(link.Detail, WebUtility.HtmlDecode(html));
+            AssertLink(text, html, "Open", link.Url);
         }
-        AssertFooter(text, html);
+        AssertNewFooter(text, html);
     }
 
     [Fact]
@@ -241,6 +242,13 @@ public sealed class EmailTests
         Assert.EndsWith(SupportFooter, text.TrimEnd());
         Assert.EndsWith(SupportFooter, Regex.Replace(html, "<[^>]+>", "").TrimEnd());
         Assert.DoesNotContain("<img", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void AssertNewFooter(string text, string html)
+    {
+        Assert.EndsWith("Questions? Contact us at support@cutonce.build", text.TrimEnd());
+        Assert.Contains("https://cutonce.example/email/logo.png", html);
+        Assert.Contains("https://cutonce.example/email/mark.png", html);
     }
 
     private sealed class EmailEndpoint(EmailContent email, Func<Task>? beforeResponse) : IStartupFilter
