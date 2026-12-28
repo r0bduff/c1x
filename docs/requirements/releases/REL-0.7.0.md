@@ -25,6 +25,7 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 - 2026-12-26, Robert ("go after building the tote wall changes first. I'll review then we can continue"): the tote wall's new plan page and build page, without story files (PE-D40, TW-D40, SS-D28), as version 2 of the plan. The engine says what each step's picture shows; the pages only draw it, at every size. Live builds saved at version 1 keep version 1's pages. The workbench follows after Robert's look in UAT; the cold frame and tool wall stay as they are.
 - 2026-12-27, Robert ("hand this off to that other thread to build it into 0.7"): the Power tool shelf (was the power tool and battery wall) gets the new plan page and build page, as version 2 of the plan, without story files (PW-D53 to PW-D57, PE-D44). Only the cold frame waits.
 - 2026-12-27, Robert ("We should ensure they get wiped away with this upgrade so only what is in use is in the repo"): version 1 of the Power tool shelf and the file cabinet workbench, never sold, is removed with its old tool models (PW-D58, FC-D63). The tote wall keeps version 1, since it is live.
+- 2026-12-27, Robert, in the cart thread ("Add to cart only", "Drop the line"): a cart for buying several plans in one checkout, so a 50% code covers the whole order (EP-Paid-Plans CR-17, EP-Site-Shell CR-21, PA-D33, SS-D29). Show us your build stops saying the code only works for the email on file. With these, the 2026-12-26 entry's two gaps are closed.
 
 ## Build order
 First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan): the PDF's email gate, EP-Paid-Plans CR-12 and CR-13 rely on it.
@@ -91,3 +92,7 @@ Robert approves build `0.7.0-rc.<n>` on <date>.
 
 ## Release notes
 (Short, user-facing; copied into CHANGELOG.md.)
+
+## The cart, added by Robert, 2026-12-27
+1. [EP-Paid-Plans](../EP-Paid-Plans/epic.md) CR-17 (one checkout for several plans; Plans claims on return), after CR-15.
+2. [EP-Site-Shell](../EP-Site-Shell/epic.md) CR-21 (the cart, Add to cart, and Show us your build's hint), after CR-17.
