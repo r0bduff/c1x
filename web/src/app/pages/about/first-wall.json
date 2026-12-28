@@ -112,7 +112,6 @@
   "room": [
     {"id":"room-back","min":[-8,0,-8],"size":[164,86,7.95],"look":"wall"},
     {"id":"room-shelter","min":[-8,0,0],"size":[7.95,86,65],"look":"wall"},
-    {"id":"room-right","min":[148,0,0],"size":[8,86,65],"look":"glass"},
     {"id":"room-duct","min":[44.5,77,0],"size":[9.5,9,84],"look":"metal"},
     {"id":"room-beam","min":[8.75,78.5,0],"size":[3.25,7.5,84],"look":"metal"},
     {"id":"room-column","min":[8.6,0,72.25],"size":[3.5,78.5,3.5],"look":"round"},
