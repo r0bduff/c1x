@@ -23,7 +23,8 @@ namespace Plans.Core.Tests;
 /// Recordings/released-plans.json holds a hash for every golden case of every released version, first made from
 /// v0.6.0. A new version or case adds an entry; an existing entry is never edited or removed. A change to a released
 /// plan ships as a new version. The one exception: version 1 of the workbench and the tool shelf, removed before either
-/// was ever sold (PW-D58, FC-D63). Words, prices, links, looks and camera views are not held and can be corrected in place.
+/// was ever sold (PW-D58, FC-D63). Until 0.7.0 goes live, the version 2 entries may be re-recorded: nobody has built from
+/// one yet (PE-D38). Words, prices, links, looks and camera views are not held and can be corrected in place.
 /// </summary>
 public class ReleasedPlansTests
 {
