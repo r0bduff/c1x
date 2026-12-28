@@ -105,6 +105,8 @@ public sealed class FakeStripe : HttpMessageHandler
             {
                 data = Lines.Select(line => new
                 {
+                    amount_subtotal = line.AmountCents,
+                    amount_discount = 0,
                     amount_total = line.AmountCents,
                     price = new { product = new { metadata = new { planId = line.PlanId } } },
                 }),
