@@ -7,6 +7,7 @@
 | Agent | Back end |
 | Size | M |
 | Release | 0.6.0 |
+| Changed by | PA-D33: the emailed link alone opens the plans; Confirm your email and its lockout are dropped |
 | Depends on | ST-01 |
 | Design refs | PA-D14 to PA-D18, PA-D24; boards `Confirm`, `Resend` ("Get my plans back"), `UnlockEmail`; site map "Technical requirements" §1 and §2 |
 
