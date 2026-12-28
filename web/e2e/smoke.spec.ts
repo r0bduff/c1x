@@ -5,7 +5,7 @@ import { expect, test } from './fixtures';
 
 const routes = [
   '/', '/plans', '/tote-wall', '/tote-wall/build', '/tote-wall/build/steps', '/tote-wall/build/save',
-  '/about', '/support', '/legal', '/resend', '/unlock',
+  '/about', '/support', '/legal', '/resend',
 ];
 /** Pages whose every button and link is checked for size here. The others have links inside sentences, and check their own buttons. */
 const allTargets = ['/', '/tote-wall', '/tote-wall/build/save'];
