@@ -40,7 +40,7 @@ This change is complete when sending a build puts a working one-use code in the 
    4. Mark it sent, queue the thank-you, answer 202 "Your discount code is on its way to {hidden email}." (the page puts "Thanks for showing us." above it)
    
    If step 2 or 3 fails, the answer is 503 with CR-14's words, no thank-you goes, and trying again finishes the job with the same code.
-5. **The thank-you email**, in the look of the other emails, to the email in ST-16 Req 2. Subject "Your 50% off code from Cut Once". Heading "Thanks for showing us your build". Text: "Here's your code for 50% off your next purchase: {code}. Enter it at checkout. It works once, on any plan." Button "See the plans" to `/plans`. Then: "If we show your review, we'll say you got a discount for sending it." The code is large, in text that can be copied.
+5. **The thank-you email**, in the look of the other emails, to the email in ST-16 Req 2. Subject "Your 50% off code from Cut Once". Heading "Thanks for showing us your build". Text: "Here's your code for 50% off your next purchase: {code}. Enter it at checkout. It works once, on any plan." Button "See the plans" to `/plans`. Then: "If we show your review, we'll say you got a discount for sending it." The code is large, in text that can be copied. (2026-12-27: the subject, heading and button follow the approved email design, and the second sentence now reads "It works once and takes 50% off your whole order.", since one order can hold several plans.)
 6. **`GET /api/v1/share-your-build`** marks each plan that has already been sent.
 7. **Same for everyone.** The rating and the words change nothing about the code.
 8. **No Stripe key** (local runs): 503, and the log says why. The code is never logged.
