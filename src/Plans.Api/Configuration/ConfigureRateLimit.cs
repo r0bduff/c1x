@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
@@ -35,6 +36,9 @@ public static class ConfigureRateLimit
 
     /// <summary><c>GET /api/v1/me</c>: 60 a minute per network address (EP-Paid-Plans/ST-01 Req 6).</summary>
     public const string MePolicy = "me";
+
+    /// <summary>10 PDFs a minute per network address: each takes about as much work as 100 configures (EP-Builds-and-Guide/ST-08).</summary>
+    public const string PdfPolicy = "pdf";
     public const string UnlockPolicy = "unlock";
     public const string PlansBackPolicy = "plans-back";
 
@@ -45,11 +49,18 @@ public static class ConfigureRateLimit
     /// <summary>10 build saves an hour per network address (EP-Paid-Plans/ST-09 Req 2).</summary>
     public const string SaveBuildPolicy = "save-build";
 
-    /// <summary>120 progress writes a minute per device (EP-Paid-Plans/ST-09 Req 4).</summary>
+    /// <summary>The line past a PDF email's limits (EP-Builds-and-Guide/ST-12 Req 4).</summary>
+    public const string TryInAnHour = "Too many tries. Try again in an hour.";
+
+    /// <summary>120 progress writes and size changes a minute per device (EP-Paid-Plans/ST-09 Req 4, DF-010 Req 2).</summary>
     public const string ProgressPolicy = "build-progress";
 
     /// <summary><c>POST /api/v1/support</c>: 5 an hour per network address (EP-Paid-Plans/ST-11 Req 6).</summary>
     public const string SupportPolicy = "support";
+
+    /// <summary><c>POST /api/v1/share-your-build</c>: 5 an hour per network address, its own count
+    /// (EP-Site-Shell/ST-16 Req 11).</summary>
+    public const string ShareYourBuildPolicy = "share-your-build";
 
     /// <summary>Set by Cloudflare to the visitor's IP; the tunnel is the only way in (CLAUDE.md §4.11).</summary>
     public const string ClientIpHeader = "CF-Connecting-IP";
@@ -76,13 +87,10 @@ public static class ConfigureRateLimit
             limiter.AddPolicy(SaveBuildPolicy, http => FixedWindow(ClientKey(http), 10, TimeSpan.FromHours(1)));
             limiter.AddPolicy(ProgressPolicy, http => FixedWindow(
                 http.Request.DeviceKey() is { Length: > 0 and <= 64 } key ? key : ClientKey(http), 120, TimeSpan.FromMinutes(1)));
-            limiter.AddPolicy(MePolicy, http => RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 60,
-                Window = TimeSpan.FromMinutes(1),
-                QueueLimit = 0,
-            }));
+            limiter.AddPolicy(MePolicy, http => FixedWindow(ClientKey(http), 60, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(PdfPolicy, http => FixedWindow(ClientKey(http), 10, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(SupportPolicy, http => FixedWindow(ClientKey(http), 5, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(ShareYourBuildPolicy, http => FixedWindow(ClientKey(http), 5, TimeSpan.FromHours(1)));
         });
 
         return services;
@@ -96,9 +104,19 @@ public static class ConfigureRateLimit
 
     /// <summary>
     /// Who is calling: the <c>CF-Connecting-IP</c> header when it holds an IP address, otherwise
-    /// the connection's remote address. Written in normal form, so one address is one key.
+    /// the connection's remote address. Written in normal form, so one address is one key. IPv6 counts by its first
+    /// 64 bits: one home or server gets all the addresses under them, so counting each would be no limit.
     /// </summary>
-    internal static string ClientKey(HttpContext http) => ClientAddress(http) ?? "unknown";
+    internal static string ClientKey(HttpContext http)
+    {
+        if (!IPAddress.TryParse(ClientAddress(http), out var address))
+            return "unknown";
+        if (address.IsIPv4MappedToIPv6)
+            address = address.MapToIPv4();
+        return address.AddressFamily == AddressFamily.InterNetworkV6
+            ? $"{new IPAddress([.. address.GetAddressBytes().AsSpan(0, 8), .. new byte[8]])}/64"
+            : address.ToString();
+    }
 
     internal static string? ClientAddress(HttpContext http)
     {
@@ -141,9 +159,10 @@ public static class ConfigureRateLimit
             {
                 Status = StatusCodes.Status429TooManyRequests,
                 Title = "Too many requests",
-                Detail = http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Policy
-                    ? "Too many configure calls from this address. Wait a moment and try again."
-                    : "Too many requests from this address. Wait a moment and try again.",
+                Detail = http.Request.Path.Value?.EndsWith("/pdf/email", StringComparison.OrdinalIgnoreCase) == true ? TryInAnHour
+                    : http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Policy
+                        ? "Too many configure calls from this address. Wait a moment and try again."
+                        : "Too many requests from this address. Wait a moment and try again.",
             },
         });
     }

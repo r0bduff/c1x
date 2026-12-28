@@ -335,28 +335,16 @@ public class PlanEngineTests
     }
 
     [Fact]
-    public void ST05_Req5_CatalogRefsInsideGroupsAndHiddenOnesAreHandled()
+    public void ST05_Req5_CustomAndHiddenCatalogRefsAreNotResolved()
     {
-        var plan = new SpyPlan(withBoxes: true);
-        var raw = new RawInputs
-        {
-            Values = new Dictionary<string, string> { ["tote"] = "custom" },
-            Groups = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>
-            {
-                ["boxes"] =
-                [
-                    new Dictionary<string, string> { ["lidded"] = "true", ["boxTote"] = "hdx-27" },
-                    new Dictionary<string, string> { ["lidded"] = "false", ["boxTote"] = "hdx-27" },   // hidden: not resolved
-                    new Dictionary<string, string> { ["lidded"] = "true" },                             // default
-                ],
-            },
-        };
+        var plan = new SpyPlan(withBox: true);
 
-        var result = Engine(plan).Configure(SpyPlan.Id, null, raw);
+        var shown = Engine(plan).Configure(SpyPlan.Id, null, Raw(("tote", "custom"), ("boxTote", "hdx-27")));
+        Assert.Equal(["boxTote"], shown.Reference!.Totes.Keys);
+        Assert.Equal(Hdx27, shown.Reference.Totes["boxTote"]);
 
-        Assert.Equal(["boxes[0].boxTote", "boxes[2].boxTote"], result.Reference!.Totes.Keys);
-        Assert.Equal(Hdx27, result.Reference.Totes["boxes[0].boxTote"]);
-        Assert.Equal(Greenmade27, result.Reference.Totes["boxes[2].boxTote"]);
+        var hidden = Engine(plan).Configure(SpyPlan.Id, null, Raw(("lidded", "false"), ("boxTote", "hdx-27")));
+        Assert.Equal(["tote"], hidden.Reference!.Totes.Keys);
     }
 
     [Fact]
@@ -379,16 +367,6 @@ public class PlanEngineTests
 
         Assert.Contains("spy-plan@1", error.Message);
         Assert.Contains("\"vanished-tote\"", error.Message);
-    }
-
-    [Fact]
-    public void ST05_Req5_TheRequirementSignatureTakesValuesAndGroupsSeparately()
-    {
-        var result = Engine().Configure(TestShelfPlan.Id, null,
-            new Dictionary<string, string> { ["width"] = "40" }, rawGroups: null);
-
-        Assert.Equal(ConfigureOutcome.Ok, result.Outcome);
-        Assert.Equal("40", result.Inputs["width"]);
     }
 
     // ---- helpers --------------------------------------------------------------------------------
@@ -429,15 +407,15 @@ public class PlanEngineTests
     {
         public IReadOnlyList<IPlanGenerator> List() => [plan];
         public IReadOnlyList<PlanIdentity> Listed() => [plan.Identity];
-        public IPlanGenerator? Get(string id) => id == plan.Identity.Id ? plan : null;
-        public IPlanGenerator? Get(string id, int version) => version == plan.Identity.Version ? Get(id) : null;
+        public IPlanGenerator? Get(string id, int? version = null) =>
+            id == plan.Identity.Id && (version is null || version == plan.Identity.Version) ? plan : null;
     }
 
     /// <summary>Records what the engine hands it; validation returns one message of the given severity, if any.</summary>
     private sealed class SpyPlan(
         ValidationSeverity? severity = null,
         string toteDefault = "greenmade-27",
-        bool withBoxes = false,
+        bool withBox = false,
         IReadOnlyList<string>? stockIds = null,
         bool nullMessage = false) : IPlanGenerator
     {
@@ -458,21 +436,14 @@ public class PlanEngineTests
         public InputSchema Schema { get; } = new(
         [
             new CatalogRefInput { Key = "tote", Label = "Tote", Group = "g", Order = 1, Catalog = "totes", AllowCustom = true, Default = toteDefault },
-            .. withBoxes
+            .. withBox
                 ? new InputDefinition[]
                 {
-                    new RepeatingGroupInput
+                    new BoolInput { Key = "lidded", Label = "Lidded", Group = "g", Order = 2, Default = true },
+                    new CatalogRefInput
                     {
-                        Key = "boxes", Label = "Boxes", Group = "g", Order = 2, MaxItems = 3, DefaultItems = 1,
-                        Items =
-                        [
-                            new BoolInput { Key = "lidded", Label = "Lidded", Group = "g", Order = 1, Default = true },
-                            new CatalogRefInput
-                            {
-                                Key = "boxTote", Label = "Box tote", Group = "g", Order = 2, Catalog = "totes", Default = "greenmade-27",
-                                VisibleWhen = new VisibleWhen("lidded", "true"),
-                            },
-                        ],
+                        Key = "boxTote", Label = "Box tote", Group = "g", Order = 3, Catalog = "totes", Default = "greenmade-27",
+                        VisibleWhen = new VisibleWhen("lidded", "true"),
                     },
                 }
                 : [],

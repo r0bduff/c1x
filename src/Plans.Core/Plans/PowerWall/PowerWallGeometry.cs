@@ -7,7 +7,8 @@ namespace Plans.Core.Plans.PowerWall;
 
 /// <summary>
 /// Every formula in PW-D38 and PW-D41, in one place, so validation and generation never disagree. Panel and lip
-/// thicknesses and the sheet's length come from the stock specs (PW-D5).
+/// thicknesses and the sheet's length come from the stock specs (PW-D5), except that plywood counts as 3/4", its sold size, so
+/// everything a builder measures lands on an eighth (PW-D53).
 /// </summary>
 internal sealed class PowerWallGeometry
 {
@@ -22,24 +23,27 @@ internal sealed class PowerWallGeometry
     public const decimal SlotWidth = 1.5m;
     public const decimal SlotDepth = 4m;
 
-    /// <summary>The charger shelf drops 1 in every 4 toward you (PW-D37).</summary>
-    public const decimal ShelfRun = 4m;
-    public const decimal ShelfRise = 1m;
-
-    public const decimal ChargerWidth = 4m;
-    public const decimal ChargerHeight = 2.25m;
-    public const decimal ChargerLength = 5.5m;
-
     public const decimal GearGap = 0.5m;
+
+    /// <summary>A jigsaw's body right under its battery is 2 3/8" wide; the other tools hang by a narrower neck.</summary>
+    public const decimal WideSlot = 2.5m;
+
+    /// <summary>What a charger and a loose pack take along the shelf, with the gap after each.</summary>
+    public const decimal ChargerSpace = 5.875m + GearGap, PackSpace = 3m + GearGap;
+
+    /// <summary>A large pack standing on a charger: how high its back corner is over the shelf's underside, and how far out.</summary>
+    private const decimal SeatedPackHeight = 5.85m, SeatedPackBack = 3.3m;
 
     private const decimal TopRise = 3m;
 
+    /// <summary>Cut sizes and marks sit on this many to the inch.</summary>
+    private const int Grid = 8;
+
     public PowerWallGeometry(NormalizedInputs inputs, ReferenceValues reference)
     {
-        var plywood = reference.GetStock(PowerWallV1.PlywoodStock);
-        var lip = reference.GetStock(PowerWallV1.LipStock);
+        var plywood = reference.GetStock(PowerWallV2.CabinetPlywood);
+        var lip = reference.GetStock(PowerWallV2.LipStock);
         Plywood = plywood;
-        T = plywood.ActualThickness;
         SheetLength = plywood.LengthsAvailable.Max();
         LipHeight = lip.ActualWidth;
         LipThickness = lip.ActualThickness;
@@ -50,20 +54,22 @@ internal sealed class PowerWallGeometry
         ToolHeight = inputs.GetNumber(Keys.ToolHeight)!.Value;
         ChargerGap = inputs.GetNumber(Keys.ChargerGap)!.Value;
         ChargersAsked = inputs.GetCount(Keys.Chargers);
-        Pack = inputs.GetChoice(Keys.Kit) switch
-        {
-            // PW-D8: length front to back, width, height.
-            PowerWallInputs.KitOptions.Yellow => (4.5m, 3.0m, 2.9m),
-            PowerWallInputs.KitOptions.Teal => (5.0m, 3.0m, 3.0m),
-            _ => (4.8m, 3.1m, 3.0m),
-        };
 
         (Cos, Sin) = new InPlaneRotation(ShelfRun, ShelfRise).CosSin();
-        Studs = [.. WallInputs.StudCentres(Width, inputs)];
+        Studs = [.. WallInputs.StudCentres(CleatLength, inputs, CleatLeft)];
+        if (Studs.Count == 1)
+            Studs = [Width / 2];
     }
 
     public StockSpec Plywood { get; }
-    public decimal T { get; }
+
+    /// <summary>What a sheet's thickness counts as.</summary>
+    public decimal T => 0.75m;
+
+    /// <summary>The charger shelf drops about 1 in every 4 toward you (PW-D37), with both ends of its line on eighths.</summary>
+    public decimal ShelfRun => ShelfDepth;
+    public decimal ShelfRise => Math.Round(ShelfDepth * 2, MidpointRounding.AwayFromZero) / 8;
+
     public decimal SheetLength { get; }
     public decimal LipHeight { get; }
     public decimal LipThickness { get; }
@@ -74,11 +80,11 @@ internal sealed class PowerWallGeometry
     public decimal ToolHeight { get; }
     public decimal ChargerGap { get; }
     public int ChargersAsked { get; }
-    public (decimal Length, decimal Width, decimal Height) Pack { get; }
 
     public decimal Cos { get; }
     public decimal Sin { get; }
 
+    /// <summary>A rack that only reaches one stud hangs centered on it (PW-D55).</summary>
     public IReadOnlyList<decimal> Studs { get; }
 
     public decimal Width => InnerWidth + 2 * T;
@@ -101,25 +107,27 @@ internal sealed class PowerWallGeometry
     public decimal Height => Down(TopShelfUnderside - BottomHeight + T + TopRise);
     public decimal Top => BottomHeight + Height;
 
-    public decimal CleatLength => Down(Width);
+    /// <summary>As long as the backer (PW-D53), so more sizes come out of one sheet.</summary>
+    public decimal CleatLength => InnerWidth;
+
+    /// <summary>Where the cleats and spacer start along the rack.</summary>
+    public decimal CleatLeft => T;
+
     public decimal RackCleatBottom => Top - 0.5m - CleatWidth;
     public decimal WallCleatBottom => Top - 0.5m - 2 * CleatWidth + T;
 
-    public int Chargers => Math.Min(ChargersAsked, Math.Max(1, (int)decimal.Floor(InnerWidth / 7.5m)));
+    public int Chargers => Math.Min(ChargersAsked, Math.Max(1, (int)decimal.Floor((InnerWidth - GearGap) / ChargerSpace)));
+    public int SparePacks => Math.Max(0, (int)decimal.Floor((InnerWidth - GearGap - Chargers * ChargerSpace) / PackSpace));
 
-    public int SparePacks => Math.Max(0, (int)decimal.Floor(
-        (InnerWidth - ChargerWidth * Chargers - (Chargers + 1) * GearGap) / (Pack.Width + GearGap)));
+    public bool Jigsaw => Slots > 3;
+
+    /// <summary>A slot's width, by its place from the left.</summary>
+    public decimal WidthOfSlot(int slot) => Jigsaw && slot == Slots - 1 ? WideSlot : SlotWidth;
+    public IReadOnlyList<decimal> SlotCentres => [.. Enumerable.Range(0, Slots).Select(k => Pitch / 2 + k * Pitch)];
 
     /// <summary>Between the highest point of a seated pack, at its back end, and the top shelf (PW-D41).</summary>
-    public decimal RoomOverSeatedPack
-    {
-        get
-        {
-            var back = ChargerShelfLength - T - 0.25m - ChargerLength + 0.2m;
-            var stackTop = ChargerShelfBackBottom + (T + ChargerHeight + Pack.Height) * Cos - back * Sin;
-            return TopShelfUnderside - stackTop;
-        }
-    }
+    public decimal RoomOverSeatedPack =>
+        TopShelfUnderside - (ChargerShelfBackBottom + SeatedPackHeight * Cos - SeatedPackBack * Sin);
 
     /// <summary>
     /// The minimum corner, after the shelf's turn, of a box that lies at <paramref name="flat"/> with
@@ -133,8 +141,7 @@ internal sealed class PowerWallGeometry
             ChargerShelfBackZ + z * Cos + y * Sin);
     }
 
-    /// <summary>Cut sizes and marks sit on the 1/16 grid (PW-D28).</summary>
-    private static decimal Down(decimal inches) => decimal.Floor(inches * 16) / 16;
+    private decimal Down(decimal inches) => decimal.Floor(inches * Grid) / Grid;
 
-    private static decimal Up(decimal inches) => decimal.Ceiling(inches * 16) / 16;
+    private decimal Up(decimal inches) => decimal.Ceiling(inches * Grid) / Grid;
 }

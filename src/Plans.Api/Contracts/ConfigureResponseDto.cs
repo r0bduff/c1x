@@ -138,7 +138,7 @@ public sealed record ConfigureResponseDto
             Hardware = model is null ? [] : [.. model.Hardware.Select(HardwareItemDto.From)],
             Steps = model is null ? [] : [.. model.Steps.Select(AssemblyStepDto.From)],
             Summary = model is null ? [] : [.. model.Summary.Select(SummaryValueDto.From)],
-            Extent = result.Extent is { } extent ? ExtentDto.From(extent) : null,
+            Extent = result.Extent is { } extent ? ExtentDto.From(extent) with { Top = ExtentTopDto.From(result.Result) } : null,
             BoardLayout = preview ? null : result.Layout is null ? [] : [.. result.Layout.Stocks.Select(StockBoardsDto.From)],
             Locked = result.Locked,
             BuyList = result.Layout is null ? [] : [.. result.Layout.BuyList.Select(BuyLineDto.From)],
@@ -172,12 +172,27 @@ public sealed record SlideDto(
 /// </summary>
 public sealed record ExtentDto(Vec3Dto Min, Vec3Dto Size, string WidthText, string HeightText, string DepthText)
 {
+    /// <summary>The height to mark in place of <c>heightText</c>, when something the build only holds stands taller than it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ExtentTopDto? Top { get; init; }
+
     public static ExtentDto From(PlanExtent extent) => new(
         Vec3Dto.From(extent.Min),
         Vec3Dto.From(extent.Size),
         DisplayText.Inches(extent.Size.X),
         DisplayText.Inches(extent.Size.Y),
         DisplayText.Inches(extent.Size.Z));
+}
+
+/// <summary>The build's own top, and its height as a tape measure reads it.</summary>
+public sealed record ExtentTopDto(decimal Y, string Text)
+{
+    /// <summary>Where that height is measured from, for a build with things hanging below it. When absent, the build's lowest part.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? Foot { get; init; }
+
+    public static ExtentTopDto? From(PlanResult? result) =>
+        result?.Top is { } top ? new(top, DisplayText.Inches(top - (result.Foot ?? 0))) { Foot = result.Foot } : null;
 }
 
 /// <summary>The boards of one stock, all <c>boardLength</c> inches long, each with its pieces in cutting order.</summary>
@@ -236,8 +251,18 @@ public sealed record SheetPartDto(string PartNumber, decimal Width, decimal Leng
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Letter { get; init; }
 
-    public static SheetPartDto From(SheetPart part) => new(part.PartNumber, part.Width, part.Length, part.Turned) { Letter = part.Letter };
+    /// <summary>Where it lies on its strip. When absent, the parts follow one another along it, a saw cut apart.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SheetSpotDto? At { get; init; }
+
+    public static SheetPartDto From(SheetPart part) => new(part.PartNumber, part.Width, part.Length, part.Turned)
+    {
+        Letter = part.Letter, At = part.At is { } at ? new(at.Along, at.Across) : null,
+    };
 }
+
+/// <summary>A place on a strip, in inches: how far along it and how far across.</summary>
+public sealed record SheetSpotDto(decimal Along, decimal Across);
 
 /// <summary>What a buy-list line is bought as.</summary>
 public enum BuyKindDto
@@ -428,6 +453,10 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Caution { get; init; }
 
+    /// <summary>A shortcut or reason that helps. When absent, the step has none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Tip { get; init; }
+
     public int People { get; init; } = 1;
 
     public IReadOnlyList<string> WorksOn { get; init; } = [];
@@ -439,13 +468,28 @@ public sealed record AssemblyStepDto(int Number, string TitleKey, string Title, 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<PartDto>? Layout { get; init; }
 
+    /// <summary>Short lines the caption points at. When absent, the step has none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Lines { get; init; }
+
+    /// <summary>How many of each hardware code the step uses. When absent, the step doesn't count them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? HardwareCounts { get; init; }
+
+    /// <summary>What the step's picture shows. When absent, the plan's steps don't describe their pictures.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StepPictureDto? Picture { get; init; }
+
     public static AssemblyStepDto From(AssemblyStep step) =>
         new(step.Number, step.TitleKey, step.Title, step.PartNumbers, step.HardwareCodes)
         {
-            Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution,
+            Phase = step.Phase, Caption = step.Caption, Check = step.Check, Caution = step.Caution, Tip = step.Tip,
             People = step.People, WorksOn = step.WorksOn, Anchor = step.Anchor,
             View = step.View is { } view ? Vec3Dto.From(view) : null,
             Layout = step.Layout is { } layout ? [.. layout.Select(PartDto.From)] : null,
+            Lines = step.Lines.Count > 0 ? step.Lines : null,
+            HardwareCounts = step.HardwareCounts.Count > 0 ? step.HardwareCounts : null,
+            Picture = step.Picture is { } picture ? StepPictureDto.Of(picture) : null,
         };
 }
 

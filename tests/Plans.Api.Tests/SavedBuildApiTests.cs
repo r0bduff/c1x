@@ -49,6 +49,17 @@ public sealed class SavedBuildApiTests
     }
 
     [Fact]
+    public async Task DF010_AC5_ChangingABuildWithNoDeviceKeyAnswers404()
+    {
+        using var app = new ApiFactory();
+        using var client = app.CreateClient();
+
+        using var response = await client.PutAsJsonAsync("/api/v1/builds/ABCD1234", new { query = "", startOver = true });
+
+        await Http.AssertProblem(response, HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task ST09_Req2_TheEleventhSaveFromOneAddressGets429()
     {
         using var app = new ApiFactory();

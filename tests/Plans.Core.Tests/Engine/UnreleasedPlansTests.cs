@@ -6,13 +6,6 @@ namespace Plans.Core.Tests.Engine;
 /// <summary>EP-Plan-Engine/CR-20 (released means live since EP-Paid-Plans/ST-01): the catalog serves only released plans, unless it is built to show the rest (UAT).</summary>
 public class UnreleasedPlansTests
 {
-    private static PlanIdentity Announced() => new()
-    {
-        Id = "alpha-bin", Version = 1, Name = "Alpha bin", Status = PlanStatus.Coming, Access = PlanAccess.Paid, PriceCents = 1000, Build = PlanBuild.FirstBuild,
-        Category = "Storage", Summary = "Plan being drawn up now.", Position = 2,
-        Area = PlanArea.Workshop, Skill = PlanSkill.Beginner, Time = "One day",
-    };
-
     [Theory]
     [InlineData(PlanStatus.Live, PlanAccess.Free, true)]
     [InlineData(PlanStatus.Live, PlanAccess.Paid, true)]
@@ -40,16 +33,6 @@ public class UnreleasedPlansTests
         Assert.Equal(["test-shelf"], catalog.Listed().Select(p => p.Id));
         Assert.NotNull(catalog.Get("test-shelf"));
         Assert.NotNull(catalog.Get("test-shelf", 1));
-    }
-
-    [Fact]
-    public void CR20_AC5_AnnouncedPlansAreNeverListedOrFoundEvenWhenUnreleasedPlansAreShown()
-    {
-        var catalog = new PlanCatalog([new TestShelfPlan()], [Announced()], showUnreleased: true);
-
-        Assert.Equal(["test-shelf"], catalog.Listed().Select(p => p.Id));
-        Assert.Null(catalog.Get("alpha-bin"));
-        Assert.Null(catalog.Get("alpha-bin", 1));
     }
 
     [Fact]

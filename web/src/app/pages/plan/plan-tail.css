@@ -1,4 +1,4 @@
-/* The sections stack with their own gap; each draft section draws no box when it has nothing to show. */
+/* The sections stack with their own gap; a section with no data draws no box. */
 :host {
   display: flex;
   flex-direction: column;
@@ -77,6 +77,25 @@ p {
   align-self: flex-start;
   white-space: normal;
   text-align: center;
+}
+
+.email-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.pdf-msg {
+  overflow-wrap: anywhere; /* it names the email typed, which can be wider than a phone */
+}
+
+/* A live region has to be there before it has anything to say; until then it takes no gap. */
+.pdf-msg:empty {
+  margin-top: calc(-1 * var(--space-12));
+}
+
+.pdf-msg.problem {
+  font-weight: 600;
 }
 
 .email-row {

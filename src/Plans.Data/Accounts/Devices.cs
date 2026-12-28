@@ -45,7 +45,7 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
         return device;
     }
 
-    /// <summary>The unrefunded purchases this device may open (PA-D18), newest first.</summary>
+    /// <summary>The purchases this device may open (PA-D18), without refunded and failed ones (PA-D28): its person's, then the rest, each newest first.</summary>
     public async Task<IReadOnlyList<Purchase>> PurchasesAsync(string? key)
     {
         return await PurchasesForAsync(await ResolveAsync(key));
@@ -57,28 +57,36 @@ public sealed class Devices(IDbContextFactory<PlansDbContext> contexts)
             return [];
 
         await using var db = await contexts.CreateDbContextAsync();
-        // Its person's, and any it paid for (PA-D25). A deleted person's orders have no person: never match on null.
-        return await db.Purchases.AsNoTracking()
-            .Where(p => p.RefundedAt == null
-                && ((device.PersonId != null && p.PersonId == device.PersonId)
-                    || db.DevicePurchases.Any(g => g.DeviceId == device.Id && g.PurchaseId == p.Id)))
-            .OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
+        // Its person's, and any it paid for (PA-D25) or kept from an earlier person (DF-012). A deleted person's orders have no person: never match on null.
+        return await db.Purchases.AsNoTracking().Open()
+            .Where(p => (device.PersonId != null && p.PersonId == device.PersonId)
+                || db.DevicePurchases.Any(g => g.DeviceId == device.Id && g.PurchaseId == p.Id))
+            // Callers take the first of a plan as the buyer: its own person comes before one it kept (DF-012).
+            .OrderByDescending(p => p.PersonId != null && p.PersonId == device.PersonId)
+            .ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id)
             .ToListAsync();
     }
 
-    /// <summary>Whether this device owns the plan, any version (PA-D2), by a purchase that isn't refunded (PA-D18).</summary>
-    public async Task<bool> OwnsAsync(string? key, string planId) =>
-        (await PurchasesAsync(key)).Any(p => p.PlanId == planId);
+    /// <summary>The purchase that opens this plan on this device, any version (PA-D2); null when it owns none.</summary>
+    public async Task<Purchase?> PurchaseOfAsync(Device? device, string planId) =>
+        (await PurchasesForAsync(device)).FirstOrDefault(p => p.PlanId == planId);
 
+    /// <summary>Whether this device owns the plan, any version (PA-D2), by a purchase that isn't refunded or failed (PA-D18).</summary>
+    public async Task<bool> OwnsAsync(string? key, string planId) =>
+        await PurchaseOfAsync(await ResolveAsync(key), planId) is not null;
+
+    /// <summary>The builds this device may see (PA-D18), one per plan: the last one worked on (PA-D30), newest first.</summary>
     public async Task<IReadOnlyList<SavedBuild>> BuildsForAsync(Device? device, string[] accessiblePlans)
     {
         if (device is null || accessiblePlans.Length == 0)
             return [];
 
         await using var db = await contexts.CreateDbContextAsync();
-        return await db.Builds.AsNoTracking()
+        var builds = await db.Builds.AsNoTracking()
             .Where(b => (b.DeviceId == device.Id || b.PersonId == device.PersonId) && accessiblePlans.Contains(b.PlanId))
-            .OrderByDescending(b => b.UpdatedAt).ThenByDescending(b => b.Id).Take(20).ToListAsync();
+            .OrderByDescending(b => b.UpdatedAt).ThenByDescending(b => b.Id).ToListAsync();
+        // A device can see builds from two emails.
+        return [.. builds.DistinctBy(b => b.PlanId).Take(20)];
     }
 
     internal static string Add(PlansDbContext db, long? personId)

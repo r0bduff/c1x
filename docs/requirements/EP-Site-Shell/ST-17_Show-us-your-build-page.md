@@ -31,14 +31,14 @@ This change is complete when a builder with a plan can send photos from a phone 
 
 ## Requirements
 1. **Opener**, on the drafting grid like Home's. Eyebrow "Built one?". H1 "Show us your build." Lead: "Show us your build and we'll give you a code for 50% off your next purchase!" Three steps, numbered 01 to 03: "Add photos of your finished build.", "Tell us how it went, good or bad.", "Check your email for your code." Beside it (under it on a phone) the ticket: "Your code", "50% off", "your next purchase", "Works once", "Any plan".
-2. **Under the Send button**, one short note: "We'll email your code to {hidden email}. Your email is never shown on the site." Then "One code for each plan, the free one included. If we show your review, we'll say you got a discount for sending it." The hidden email follows the chosen plan. There is no email box in this form.
+2. **Under the Send button**, one short note: "We'll email your code to {hidden email}. Your email is never shown on the site." Then "One code for each plan, the free one included. If we show your review, we'll say you got a discount for sending it." The hidden email follows the chosen plan. There is no email box in this form. Until a plan is chosen, the first sentence reads "We'll email your code to the email for the plan you pick."
 3. **Three numbered cards**, limits and required fields as ST-16 Req 4:
-   - **1, Your build.** "Which plan did you build?", a dropdown of only the plans this device can show us (ST-16's `GET`), each with "(bought)" or "(free)" after its name. With one, it is already chosen. One already sent is listed, greyed out, as "(already sent)". Hint: "Only the plans you've claimed or bought are listed." No plan name is written in the page's code. Then three photo boxes, "Add a photo", with "Up to 3. The whole build, in good light."
+   - **1, Your build.** "Which plan did you build?", a dropdown of only the plans this device can show us (ST-16's `GET`), each with "(bought)" or "(free)" after its name. With one, it is already chosen; with more, none is, and it reads "Choose a plan". One already sent is listed, greyed out, as "(already sent)". Hint: "Only the plans you've claimed or bought are listed." No plan name is written in the page's code. Then three photo boxes, "Add a photo", with "Up to 3. The whole build, in good light."
    - **2, How did it go?** Five stars, none chosen to start with. "Tell us about it", hint "Did every part fit? Was any step unclear?"
    - **3, About you.** "Name to show", hint "First name and last initial." "Where you built it" and "Instagram or other handle", both "Optional." Then the consents.
 4. **Consents**, both required and unticked to start: "I took these photos and they're mine to share." and "Cut Once can show my photos, name and review on this site and its social accounts. I can ask for them to come down at any time."
 5. **Photos.** Up to 3, chosen or dropped, with a small preview and a Remove button each. The browser turns each into a JPEG, at most 2,048 px on its long side and 3 MB. This also removes the location a phone saves inside a photo. A file the browser can't open says "This photo can't be read here. Save it as a JPG and try again." and the others stay.
-6. **The build link is sent but never shown.** The finish line's link (ST-19) carries the plan and the build page's address. It goes with the form only while that plan is the one chosen. Otherwise the page sends the address of this device's saved build of the chosen plan (`GET /api/v1/me`), or nothing if there is none.
+6. **The build link is sent but never shown.** The finish line's link (ST-19) carries the plan and the build page's address, as `/share?plan=<id>&build=<address>`. It goes with the form only while that plan is the one chosen. Otherwise the page sends the address of this device's saved build of the chosen plan (`GET /api/v1/me`), or nothing if there is none.
 7. **Sending.** The button "Send my build" can't be pressed twice. On success the opener and form are replaced by the thank-you: H1 "Thanks for showing us.", the server's words, the ticket with "On its way", and the "Your next build" card. On a failure the page shows the server's words, keeps every field and photo, and gets a fresh spam check.
 8. **No plans on this device.** In place of the form: "We can't find any plans on this device. Enter the email you bought or saved with, and we'll send your plans back. Then come back here." Below it a card "Get your plans back" with a "Your email" box, a button "Get my plans back", and a link "See the plans" to `/plans`. The box does what `/resend` does: the same request, the same answer whether or not the email is known, and the same error. The same shows on a 403.
 9. **Everything already sent:** H1 "All shown.", "You've shown us every plan you have. Thank you! Your codes are in your email.", and the "Your next build" card. That card, here and in Req 7, is the finish line's: up to two paid plans on sale that this device hasn't bought, and "See the plans" to `/plans`. With none left to buy, only the button shows.
@@ -69,4 +69,22 @@ This change is complete when a builder with a plan can send photos from a phone 
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built:** the page at `/share` (`web/src/app/pages/share-build/`): the page, the 50% off ticket (its own component, for ST-19) and the photo-to-JPEG step. `shareYourBuild()` and `sendBuild()` on the API client. The support form's spam check moved to `core/spam-check.ts`, so both forms use it. The Privacy sentence, and the Legal date (December 24, 2026). No back-end change.
+
+**Choices the story left open**
+- ST-19's link is `/share?plan=<id>&build=<address>`. The address may be a path or a full address; the page sends it in full.
+- A missing field says what it needs in the server's words, shortened for the story and name boxes. The stars sit under a "Your rating" label.
+- A missing field is checked in the page's order, so focus goes to the topmost one.
+- Photos are redrawn at JPEG quality 0.85, lower only if one is still over 3 MB. A see-through picture gets a white background.
+- The plans list failing shows Req 10's words too. While the list has no paid plan, the tab title is the not-found page's.
+- "Paid plan on sale" in "Your next build" is a released, live paid plan.
+- This device's saved build is sent with its version when that is older than the plan's newest, as My plans links it (CR-13).
+- The grid runs up behind the header from the page's own styles; the header is unchanged.
+
+**Not done**
+- Verified when 1 to 3 need UAT (Mailpit and a real phone).
+
+**Tests** (`web/e2e/share-build.spec.ts`, phone and desktop)
+- AC1 to AC12: `ST17_AC1…` to `ST17_AC12…`; Privacy: `ST17_Req12…`
+- AC11 is also `share-removed.spec.ts`.
+- Also changed: `saved-build.spec.ts` `DF010_AC4` failed once on CI for this PR. It now clicks the tick rather than `check()`s it, because the refused save can clear the box before `check()` reads it back.

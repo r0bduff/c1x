@@ -42,4 +42,8 @@ This change is complete when no plan's At a glance has text crossing into anothe
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built** (front end, CSS only): from 900 px, `pages/plan/plan.css` draws At a glance as a wrapping flex row instead of a one-row grid. Each cell's minimum width is its longest word, the first cell takes twice the share, and each row fills the strip, so the dividers stay whole. The phone's two columns are unchanged.
+
+**Decision the story left open:** "too narrow" means narrower than the longest word (Req 1), so a long strip such as the cold frame's stays in one row at 1280, with values over several lines.
+
+**Tests** (`e2e/plan-top.spec.ts`): `CR16_AC1…`, `CR16_AC2…`, `CR16_AC3…`, each with sample facts shown (UAT) and hidden (production); `CR16_AC1 Req 1…` for the second row. Each plan is drawn by giving the tote wall page that plan's `glance` words, because no recorded cold frame or power wall answer exists.

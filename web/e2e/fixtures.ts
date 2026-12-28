@@ -64,17 +64,19 @@ function configureFile(body: { inputs?: Values } | null): string | undefined {
 /** For a spec that answers the tote wall's configure with another plan's build: that build is saved too. */
 export const savedAs = (page: Page, planId: string) =>
   page.route('**/api/v1/me', (route) => route.fulfill({ json: { plans: [], builds: [{
-    buildId: 'fixture-tote-build', planId, version: 1, query: '', updated: '2020-01-01T00:00:00Z',
+    buildId: 'fixture-tote-build', planId, version: 1, query: '', revision: 0, updated: '2020-01-01T00:00:00Z',
     progress: { have: [], done: [], last: 0 },
   }] } }));
 
-export const test = base.extend<{ noErrors: void; savedToteBuild: boolean }>({
+export const test = base.extend<{ noErrors: void; savedToteBuild: boolean; expectedError: string }>({
   // The existing guide and player tests start with their build already saved. Gate tests opt out.
   savedToteBuild: [true, { option: true }],
+  // For a test that makes the server fail on purpose: the browser's own console line for it, e.g. 'status of 503'.
+  expectedError: ['', { option: true }],
   noErrors: [
-    async ({ context, page, baseURL, savedToteBuild }, use) => {
+    async ({ context, page, baseURL, savedToteBuild, expectedError }, use) => {
       const errors: string[] = [];
-      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on('console', (m) => m.type() === 'error' && !(expectedError && m.text().includes(expectedError)) && errors.push(m.text()));
       page.on('pageerror', (e) => errors.push(e.message));
 
       await context.route('**/*', (route) => {
@@ -109,7 +111,7 @@ export const test = base.extend<{ noErrors: void; savedToteBuild: boolean }>({
               }
               builds.push({
                 buildId: 'fixture-tote-build', planId: defaults.plan.id, version: defaults.plan.version,
-                query: query.toString(), updated: '2020-01-01T00:00:00Z', progress: { have: [], done: [], last: 0 },
+                query: query.toString(), revision: 0, updated: '2020-01-01T00:00:00Z', progress: { have: [], done: [], last: 0 },
               });
             }
             return route.fulfill({ json: { plans: [], builds } });

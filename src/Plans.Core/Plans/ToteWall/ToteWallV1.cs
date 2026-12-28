@@ -36,7 +36,7 @@ public static class ToteWallCodes
 /// rails (EP-Tote-Wall). ST-01 gave it its identity, inputs and safety checks; ST-02 builds its
 /// parts, hardware, steps and summary (see <see cref="ToteWallGenerator"/>).
 /// </summary>
-public sealed class ToteWallV1 : IPlanGenerator
+public class ToteWallV1 : IPlanGenerator
 {
     public const string Id = "tote-wall";
 
@@ -52,7 +52,7 @@ public sealed class ToteWallV1 : IPlanGenerator
     /// <summary>Taller than this many times its depth, an unanchored rack can tip (TW-D14 rule 5).</summary>
     public const decimal MaxTipRatio = 3m;
 
-    public PlanIdentity Identity { get; } = new()
+    public virtual PlanIdentity Identity { get; } = new()
     {
         DefaultView = new(0.6m, 0.35m, 1m),
         Id = Id, Version = 1, Name = "Tote storage wall", Status = PlanStatus.Live,
@@ -167,7 +167,11 @@ public sealed class ToteWallV1 : IPlanGenerator
         // free-standing racks can tip.
         messages.Add(TotesSlideOut(geometry));
         messages.Add(LidRoom(geometry));
-        messages.Add(SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row", Keys.Rows));
+        var reach = SharedRules.CheckReach(geometry.TopRailTop, ReachLimit, "Top row", Keys.Rows);
+        // Version 2 says it Robert's way (2026-12-26, TW-D40); version 1's words are locked.
+        messages.Add(Identity.Version >= 2 && reach.Severity == ValidationSeverity.Warning
+            ? reach with { Title = $"You'll need a step stool for this layout to access any totes above {InchFormatter.Format(ReachLimit)}", Detail = "" }
+            : reach);
         messages.Add(SharedRules.CheckTipOver(
             geometry.OverallHeight, geometry.FrameDepth, MaxTipRatio, isAnchored: !geometry.FreeStanding, Keys.Rows));
         messages.Add(SharedRules.CheckSizeLimit(
@@ -185,7 +189,7 @@ public sealed class ToteWallV1 : IPlanGenerator
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(reference);
-        return ToteWallGenerator.Build(inputs, reference, PartLetters);
+        return ToteWallGenerator.Build(inputs, reference, PartLetters, Identity.Version);
     }
 
     private static CommonSize Size(string name, int bays, int rows) => new()

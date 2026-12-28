@@ -24,6 +24,7 @@ WORKDIR /src
 COPY global.json Directory.Build.props ./
 COPY src/Plans.Core/Plans.Core.csproj src/Plans.Core/
 COPY src/Plans.Data/Plans.Data.csproj src/Plans.Data/
+COPY src/Plans.Pdf/Plans.Pdf.csproj   src/Plans.Pdf/
 COPY src/Plans.Api/Plans.Api.csproj   src/Plans.Api/
 RUN dotnet restore src/Plans.Api/Plans.Api.csproj
 COPY src/ src/

@@ -19,31 +19,35 @@ public sealed partial class PaymentsController(
     EmailSender emailSender, IConfiguration configuration, TimeProvider clock, ILogger<PaymentsController> logger)
     : ControllerBase
 {
-    /// <summary>Stripe's limit on one metadata value.</summary>
-    private const int MaxQueryLength = 500;
-
     private static readonly TimeSpan ClaimWindow = TimeSpan.FromHours(24);
 
-    [HttpPost("plans/{id}/checkout")]
+    [HttpPost("checkout")]
     [TakesDeviceKey]
     [EnableRateLimiting(ConfigureRateLimit.CheckoutPolicy)]
     [ProducesResponseType<CheckoutDto>(StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
-    public async Task<ActionResult<CheckoutDto>> Checkout(string id, CheckoutRequest request)
+    public async Task<ActionResult<CheckoutDto>> Checkout(CheckoutRequest request)
     {
-        // UAT serves unreleased plans too (CR-20), so released is asked here as well.
-        if (catalog.Get(id) is not { Identity: { IsReleased: true, Access: PlanAccess.Paid } identity })
-            return Problem(statusCode: StatusCodes.Status404NotFound, title: "No plan for sale",
-                detail: "There is no plan for sale at this address.");
+        // Stripe takes 100 lines; the catalog holds far fewer plans.
+        if (request.PlanIds?.OfType<string>().Distinct().ToArray() is not { Length: > 0 and <= 100 } ids)
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "No plans", detail: "Send the plans to buy.");
 
-        if (await devices.OwnsAsync(Request.DeviceKey(), id))
-            return Problem(statusCode: StatusCodes.Status409Conflict, title: "Already yours",
-                detail: "This device already owns the plan.");
+        // UAT serves unreleased plans too (CR-20), so released is asked here as well.
+        var plans = ids.Select(id => catalog.Get(id)?.Identity)
+            .OfType<PlanIdentity>().Where(p => p is { IsReleased: true, Access: PlanAccess.Paid }).ToList();
+        foreach (var plan in plans.ToArray())
+            if (await devices.OwnsAsync(Request.DeviceKey(), plan.Id))
+                plans.Remove(plan);
+
+        // Any refused plan stops the checkout: the buyer sees the cart change before paying (PA-D34).
+        if (ids.Except(plans.Select(p => p.Id)).ToArray() is { Length: > 0 } refused)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "Not for sale",
+                detail: "Some plans are already owned or not for sale.",
+                extensions: new Dictionary<string, object?> { ["planIds"] = refused });
 
         if (!stripe.HasKey || configuration.SiteUrl() is not { } siteUrl)
         {
@@ -51,18 +55,8 @@ public sealed partial class PaymentsController(
             return Unavailable();
         }
 
-        // A session_id left from an earlier visit would shadow the new one.
-        var query = string.Join('&', (request.Query ?? "").TrimStart('?')
-            .Split('&', StringSplitOptions.RemoveEmptyEntries)
-            .Where(part => !part.StartsWith("session_id=", StringComparison.Ordinal)));
-        if (query.Length > MaxQueryLength || !QueryText().IsMatch(query))
-            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Bad query",
-                detail: "The query isn't a plan page's address query.");
-
-        var page = $"{siteUrl.GetLeftPart(UriPartial.Authority)}/{identity.Id}";
-        var success = $"{page}?{(query.Length == 0 ? "" : query + "&")}session_id={{CHECKOUT_SESSION_ID}}";
-        var url = await stripe.CreateCheckoutAsync(identity.Id, identity.Name, identity.PriceNowCents!.Value, query,
-            success, query.Length == 0 ? page : $"{page}?{query}", HttpContext.RequestAborted);
+        var page = $"{siteUrl.GetLeftPart(UriPartial.Authority)}/plans";
+        var url = await stripe.CreateCheckoutAsync(plans, page + "?session_id={CHECKOUT_SESSION_ID}", page, HttpContext.RequestAborted);
 
         return url is null
             ? Problem(statusCode: StatusCodes.Status502BadGateway, title: "Checkout didn't open",
@@ -90,7 +84,8 @@ public sealed partial class PaymentsController(
         var subject = json.RootElement.GetProperty("data").GetProperty("object");
         return StripeApi.Text(json.RootElement, "type") switch
         {
-            "checkout.session.completed" => await Paid(subject),
+            "checkout.session.completed" or "checkout.session.async_payment_succeeded" => await Completed(subject),
+            "checkout.session.async_payment_failed" => await Failed(subject),
             "charge.refunded" => await Refunded(subject),
             _ => Ok(),
         };
@@ -108,17 +103,18 @@ public sealed partial class PaymentsController(
         if (request.SessionId is not { } sessionId || !SessionId().IsMatch(sessionId))
             return NoPurchase();
 
-        if (await purchases.FindAsync(sessionId) is not { } purchase)
+        var order = await purchases.FindAsync(sessionId);
+        if (order.Count == 0)
             return await IsAwaitingStripe(sessionId) ? Accepted() : NoPurchase();
 
         // No person means they asked to be deleted (PA-D21).
-        if (purchase.RefundedAt is not null || purchase.PersonId is null
-            || clock.GetUtcNow() - purchase.CreatedAt >= ClaimWindow)
+        if (!order[0].IsOpen || order[0].PersonId is null
+            || clock.GetUtcNow() - order[0].CreatedAt >= ClaimWindow)
             return NoPurchase();
 
-        var newKey = await purchases.GrantAsync(purchase.Id, Request.DeviceKey());
-        logger.LogInformation("Purchase {OrderNumber} claimed.", purchase.OrderNumber);
-        return Ok(new ClaimDto(purchase.PlanId, purchase.OrderNumber, newKey));
+        var newKey = await purchases.GrantAsync([.. order.Select(p => p.Id)], Request.DeviceKey());
+        logger.LogInformation("Order {OrderNumber} claimed.", order[0].OrderNumber);
+        return Ok(new ClaimDto([.. order.Select(p => p.PlanId)], order[0].OrderNumber, newKey));
     }
 
     /// <summary>
@@ -134,16 +130,17 @@ public sealed partial class PaymentsController(
         if (body is not { } session)
             return !missing;
 
-        return PlanOf(session) is not null && StripeApi.Text(session, "status") != "expired"
+        return IsOurs(session) && StripeApi.Text(session, "status") != "expired"
             && clock.GetUtcNow() - DateTimeOffset.FromUnixTimeSeconds(session.GetProperty("created").GetInt64()) < ClaimWindow;
     }
 
-    private async Task<IActionResult> Paid(JsonElement session)
+    private async Task<IActionResult> Completed(JsonElement session)
     {
-        // A session without our plan id isn't from this site's checkout.
-        // "no_payment_required" is a promotion code that took the price to nothing (PA-D25).
-        if (StripeApi.Text(session, "payment_status") is not ("paid" or "no_payment_required")
-            || PlanOf(session) is not { } planId)
+        // A session without our plan ids isn't from this site's checkout.
+        // "no_payment_required" is a promotion code that took the price to nothing (PA-D25); "unpaid" is a slow
+        // payment still clearing, which opens the plan at once (PA-D28).
+        if (StripeApi.Text(session, "payment_status") is not ("paid" or "no_payment_required" or "unpaid")
+            || !IsOurs(session))
             return Ok();
 
         if (configuration.SiteUrl() is not { } siteUrl)
@@ -152,23 +149,64 @@ public sealed partial class PaymentsController(
             return Unavailable(); // Stripe tries again.
         }
 
+        // Before the person: a payment that clears days later must not bring back a deleted buyer (PA-D21).
         var sessionId = session.GetProperty("id").GetString()!;
+        if ((await purchases.FindAsync(sessionId)).Count > 0)
+            return Ok();
+
         var email = session.TryGetProperty("customer_details", out var customer) ? StripeApi.Text(customer, "email") : null;
         email ??= StripeApi.Text(session, "customer_email");
         if (await people.FindOrCreateAsync(email) is not { } person)
         {
             // The buyer checked out, so fail loudly: Stripe retries and shows the failure in its dashboard.
-            logger.LogError("A completed checkout for {PlanId} has no usable email.", planId);
+            logger.LogError("A completed checkout has no usable email.");
             return Problem(statusCode: StatusCodes.Status500InternalServerError, title: "Purchase not recorded");
         }
 
-        var recorded = await purchases.RecordAsync(person, sessionId, planId, email!,
-            session.GetProperty("amount_total").GetInt32(), session.GetProperty("currency").GetString()!, siteUrl);
-        if (recorded is var (purchase, link))
+        if (!stripe.HasKey || await stripe.GetPlansAsync(sessionId, HttpContext.RequestAborted) is not { } plans)
+            return Unavailable(); // Stripe tries again.
+
+        if (await purchases.RecordAsync(person, sessionId, [.. plans.Select(p => (p.PlanId, p.AmountCents))], email!, session.GetProperty("currency").GetString()!, siteUrl)
+            is { } recorded)
         {
-            var name = catalog.Get(planId)?.Identity.Name ?? planId;
-            emailSender.SendAfterResponse(Response, person, EmailTemplates.Purchase(new(name, purchase.OrderNumber, link)));
-            logger.LogInformation("Purchase {OrderNumber} recorded.", purchase.OrderNumber);
+            var order = recorded[0].Purchase.OrderNumber;
+            emailSender.SendAfterResponse(Response, person, EmailTemplates.Purchase(order, recorded[0].Purchase.CreatedAt,
+                [.. recorded.Select(r => LineOf(r.Purchase, plans) with { Url = r.Link })],
+                StripeApi.Text(session, "payment_status") != "unpaid"));
+            logger.LogInformation("Order {OrderNumber} recorded.", order);
+        }
+
+        return Ok();
+    }
+
+    /// <summary>A slow payment didn't clear: the order's plans lock again and the buyer gets one email (PA-D28).</summary>
+    private async Task<IActionResult> Failed(JsonElement session)
+    {
+        if (!IsOurs(session))
+            return Ok();
+
+        // Failed before the completed event landed: answer with a failure, so Stripe sends this again.
+        var sessionId = session.GetProperty("id").GetString()!;
+        var order = await purchases.FindAsync(sessionId);
+        if (configuration.SiteUrl() is not { } siteUrl || order.Count == 0)
+            return Unavailable();
+
+        // Read first: once the order is closed, a retry sends nothing. A deleted person gets no email (PA-D21).
+        var person = order[0].PersonId is { } personId ? await people.FindAsync(personId) : null;
+        if (!await links.FailOrderAsync(sessionId))
+            return Ok();
+
+        logger.LogInformation("Order {OrderNumber} closed: its payment failed.", order[0].OrderNumber);
+        if (person is not null)
+        {
+            // Prices for the email only: without Stripe's answer, what was charged stands in.
+            var prices = stripe.HasKey ? await stripe.GetPlansAsync(sessionId, HttpContext.RequestAborted) : null;
+            var lines = new List<OrderLine>();
+            foreach (var purchase in order)
+                lines.Add(LineOf(purchase, prices) with { OpenOrder = await purchases.OpenOrderAsync(person.Id, purchase.PlanId) });
+            emailSender.SendAfterResponse(Response, person, EmailTemplates.PaymentFailed(
+                order[0].OrderNumber, order[0].CreatedAt, lines,
+                new Uri(siteUrl, order.Count == 1 ? $"/{order[0].PlanId}" : "/plans")));
         }
 
         return Ok();
@@ -190,31 +228,37 @@ public sealed partial class PaymentsController(
             return Unavailable();
 
         var session = sessions.EnumerateArray().FirstOrDefault();
-        if (PlanOf(session) is null)
+        if (!IsOurs(session))
             return Ok();
 
         // Refunded before the paid event landed: answer with a failure, so Stripe sends this again.
-        if (await purchases.FindAsync(session.GetProperty("id").GetString()!) is not { } purchase)
+        var sessionId = session.GetProperty("id").GetString()!;
+        var order = await purchases.FindAsync(sessionId);
+        if (order.Count == 0)
             return Unavailable();
 
-        await links.RefundPurchaseAsync(purchase.Id);
-        logger.LogInformation("Purchase {OrderNumber} refunded.", purchase.OrderNumber);
+        await links.RefundOrderAsync(sessionId);
+        logger.LogInformation("Order {OrderNumber} refunded.", order[0].OrderNumber);
         return Ok();
     }
 
-    private static string? PlanOf(JsonElement session) =>
+    private string NameOf(Purchase purchase) => catalog.Get(purchase.PlanId)?.Identity.Name ?? purchase.PlanId;
+
+    private OrderLine LineOf(Purchase purchase, IReadOnlyList<SessionLine>? prices) =>
+        prices?.FirstOrDefault(p => p.PlanId == purchase.PlanId) is { } price
+            ? new(purchase.PlanId, NameOf(purchase), price.ListCents, price.DiscountCents, price.AmountCents)
+            : new(purchase.PlanId, NameOf(purchase), purchase.AmountCents, 0, purchase.AmountCents);
+
+    /// <summary>Whether this site's checkout made the session.</summary>
+    private static bool IsOurs(JsonElement session) =>
         session.ValueKind == JsonValueKind.Object && session.TryGetProperty("metadata", out var metadata)
-            ? StripeApi.Text(metadata, "planId")
-            : null;
+            && StripeApi.Text(metadata, "planIds") is not null;
 
     private ObjectResult Unavailable() => Problem(statusCode: StatusCodes.Status503ServiceUnavailable,
         title: "Payments unavailable", detail: "Payments aren't available right now.");
 
     private ObjectResult NoPurchase() => Problem(statusCode: StatusCodes.Status404NotFound,
         title: "No purchase", detail: "There is no purchase to claim.");
-
-    [GeneratedRegex(@"^[A-Za-z0-9\-._~%!$&'()*+,;=:@/?\[\]]*\z")]
-    private static partial Regex QueryText();
 
     [GeneratedRegex(@"^cs_[A-Za-z0-9_]{1,200}\z")]
     private static partial Regex SessionId();

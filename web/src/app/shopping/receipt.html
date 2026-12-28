@@ -1,0 +1,54 @@
+@let shop = shopping();
+@if (failed()) {
+  <p class="stub">Fix the problem under {{ heading() }} to see this list.</p>
+} @else {
+  <div class="top">
+    <div class="two" role="group" aria-label="Store for the links">
+      @for (s of stores; track s.id) {
+        <button type="button" [attr.aria-pressed]="state.store() === s.id" (click)="state.setStore(s.id)">{{ s.name }}</button>
+      }
+    </div>
+  </div>
+  @for (list of lists(); track list.title) {
+    <h3>{{ list.title }}</h3>
+    <ul>
+      @for (l of list.lines; track l.id) {
+        <li>
+          <b>{{ l.quantity }}@if (l.unit === 'ft') { ft}</b>
+          <span>
+            @if (link(l); as k) {
+              <a [href]="k.url" target="_blank" rel="sponsored noopener">{{ l.item }}<span class="sr-only"> at {{ k.name }} (opens in a new tab)</span></a>
+            } @else {
+              {{ l.item }}
+            }
+            @if (l.use) {
+              <small>{{ l.use }}</small>
+            }
+          </span>
+          @if (l.priceEach !== null) {
+            <span class="cost">{{ formatMoney(l.quantity * state.priceOf(l)) }}<br />
+              <label class="each">$<input type="text" inputmode="decimal" [style.width.ch]="priceText(state.priceOf(l)).length + 1" [value]="priceText(state.priceOf(l))" [attr.aria-label]="'Price each, ' + l.item + (l.use ? ', ' + l.use : '')" (change)="setPrice(l, $event)" /> each</label>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+  <p class="total"><span>Estimate</span><b>{{ state.estimateText(shop) }}</b></p>
+  @if (state.edited(shop)) {
+    <p class="stub"><button type="button" class="link" (click)="state.reset()">Reset prices</button></p>
+  }
+  @for (g of held(); track g.key) {
+    @for (l of g.lines; track l.id) {
+      <p class="stub">
+        <span><b>{{ l.quantity }}</b>&ngsp;@if (link(l); as k) {<a [href]="k.url" target="_blank" rel="sponsored noopener">{{ l.item }}</a>} @else {{{ l.item }}}@if (g.note) {. {{ g.note }}.}</span>
+        @if (l.priceEach !== null) {
+          <b>{{ formatMoney(l.quantity * l.priceEach) }}</b>
+        }
+      </p>
+    }
+  }
+  @if (shop.affiliate) {
+    <p class="stub">C1X earns a small commission from these store links.</p>
+  }
+}

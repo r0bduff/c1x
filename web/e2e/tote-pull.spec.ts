@@ -22,7 +22,7 @@ async function open(page: Page, reduced = true) {
   await page.locator('section.model app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   const canvas = page.locator('section.model app-parts-viewer canvas[data-ready]');
   await expect(canvas).toBeVisible();
-  await showView(page, 'Front'); // stops the spin and faces the rack
+  await showView(page, 'Front'); // faces the rack
   await page.waitForTimeout(reduced ? 300 : 2500); // the arrival and the turn to Front finish
   return { canvas, popup: page.getByRole('dialog') };
 }
@@ -180,16 +180,3 @@ test('ST10_AC1 desktop: a right-click on a tote opens nothing', async ({ page, i
   await expect(popup).toBeHidden();
 });
 
-test('ST10_AC4 the home page model has no taps', async ({ page, isMobile }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  const canvas = page.locator('app-parts-viewer canvas[data-ready]').first();
-  await canvas.scrollIntoViewIfNeeded();
-  await expect(canvas).toBeVisible();
-  await page.waitForTimeout(500);
-  const box = (await canvas.boundingBox())!;
-
-  await tap(page, isMobile, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
-
-  await expect(page.getByRole('dialog')).toBeHidden();
-});

@@ -4,7 +4,7 @@
  */
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { ToolFile } from '../api/models';
+import type { Part, ToolFile } from '../api/models';
 import { PlansApi } from '../api/plans-api';
 
 @Injectable({ providedIn: 'root' })
@@ -17,14 +17,24 @@ export class ToolStore {
     return this.files.get(id);
   }
 
+  /** Every tool these parts name. */
+  async loadAll(parts: Part[]): Promise<void> {
+    await Promise.all([...new Set(parts.flatMap((p) => p.tool ?? []))].map((id) => this.load(id)));
+  }
+
   /** Resolves when the request is over, whichever way. A failure is not kept, so a later build asks again. */
   load(id: string): Promise<void> {
     if (this.files.has(id)) return Promise.resolve();
     let request = this.loading.get(id);
     if (!request) {
       request = firstValueFrom(this.api.tool(id))
+        // A finished model is a file of its own; its code (three.js) comes with it.
+        .then(async (file) => {
+          if (file.model) await (await import('./tool-model')).loadToolModel(file.model);
+          this.files.set(id, file);
+        })
         // The part stays its footprint box (requirement 2): nothing to tell the person.
-        .then((file) => void this.files.set(id, file), () => undefined)
+        .catch(() => undefined)
         .finally(() => this.loading.delete(id));
       this.loading.set(id, request);
     }

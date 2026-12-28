@@ -59,7 +59,7 @@ test('BG_ST07_AC1 TW-GC-01 shows one letter per part group and no Sample tag', a
 });
 
 test('BG_ST07_AC2 the 44 px pill toggles both ways and hides during playback', async ({ page, isMobile }, info) => {
-  // Still picture for the screenshot: no build-in or spin. The 0.6 s move is timed in model-stage.spec.ts.
+  // Still picture for the screenshot: no build-in. The 0.6 s move is timed in model-stage.spec.ts.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(planPath);
   await openViewer(page);
@@ -153,19 +153,10 @@ test('BG_ST07_AC6 a response without offsets keeps the still and its letters and
   await expect(assembly.locator('.part-letter')).toHaveText(labels);
 });
 
-test('BG_ST07_AC7 plan, guide, Home and plan card viewers open at the plan default', async ({ page }, info) => {
+test('BG_ST07_AC7 plan and guide viewers open at the plan default', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of [planPath, planPath + '/build']) {
     await page.goto(path);
     expectView(await direction(await openViewer(page)), build.defaultView);
   }
-  await page.goto('/');
-  expectView(await direction(await openViewer(page, 'app-parts-viewer canvas >> nth=0')), build.defaultView);
-  await page.screenshot({ path: shot(info, 'home') });
-  await page.goto('/plans');
-  const card = page.locator('app-plan-card').first();
-  await card.scrollIntoViewIfNeeded();
-  await expect(card.locator('img.still')).toBeVisible();
-  expectView(await direction(card.locator('canvas')), build.defaultView);
-  await page.screenshot({ path: shot(info, 'plans') });
 });

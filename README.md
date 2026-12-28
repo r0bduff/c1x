@@ -13,7 +13,7 @@
 C1X is a parametric woodworking plan configurator. You pick a plan, adjust it within safe limits
 (how wide, how tall, how many bays), watch a 3D model update as you go, and take away a cut list,
 a shopping list and step-by-step build instructions. The first plan is a free-standing 2x4 storage
-wall for 27-gallon totes, free at any size. Paid plans (a power tool and battery wall, a file cabinet
+wall for 27-gallon totes, free at any size. Paid plans (a power tool shelf, a file cabinet
 workbench, a cold frame raised bed and more) are being built now and stay hidden until 1.0.
 
 ## Where it stands
@@ -65,7 +65,6 @@ tests/
 web/                 Angular app
 deploy/              Dockerfile and Compose files (local, UAT, production reference)
 docs/                Requirements, ADRs, design system, deployment, QA, agent workflow
-prototypes/          Design prototypes used to work out a plan before it is specified
 .claude/             Story Stick: the agents' skills, the build/review loop and its settings
 .github/             CI, the release gate, Deploy to UAT and Publish workflows
 ```

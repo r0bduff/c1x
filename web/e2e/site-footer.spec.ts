@@ -8,7 +8,7 @@ test('ST05_AC1 the footer shows the brand block, three columns in order, and the
   await footer.scrollIntoViewIfNeeded();
   await expect(footer.locator('.brand-logo img')).toHaveAttribute('alt', 'C1X');
   const labels = footer.locator('.col h2');
-  await expect(labels).toHaveText(['Plans', 'Site', 'Legal']);
+  await expect(labels).toHaveText(['Plans', 'Site', 'Support']);
 
   const box = async (selector: string) => (await footer.locator(selector).first().boundingBox())!;
   const [brand, plans, legal, bottom] = [
@@ -38,7 +38,7 @@ test('ST05_AC1 the footer shows the brand block, three columns in order, and the
 test('ST05_AC3 the footer lists what the board lists, and its links go to their pages', async ({ page }) => {
   await page.goto('/about');
   const footer = page.locator('footer.site-footer');
-  await expect(footer.locator('.col li')).toHaveText(['All plans', 'Home', 'About', 'Get my plans back', 'Support', 'Legal and privacy']);
+  await expect(footer.locator('.col li')).toHaveText(['All plans', 'Home', 'About', 'Support', 'Get my plans back', 'Legal and privacy']);
   await expect(footer.locator('.tagline')).toHaveText('Woodworking plans, drawn to your numbers.');
   await footer.getByRole('link', { name: 'Legal and privacy' }).click();
   await expect(page).toHaveURL(/\/legal$/);

@@ -14,8 +14,9 @@ namespace Plans.Api.Tests;
 
 public class ToolCatalogApiTests
 {
-    private const string Saw = "miter-saw-12-slider";
-    private const string Vac = "shop-vac-16gal";
+    private const string Saw = "miter-saw";
+    private const string Vac = "shop-vac";
+    private const string Horse = "sawhorse";
 
     internal static string ToolFilePath(string id) =>
         Path.Combine(AppContext.BaseDirectory, "Reference", "Tools", id + ".json");
@@ -29,9 +30,9 @@ public class ToolCatalogApiTests
         var saw = Assert.IsType<ToolSpec>(provider.ToolById(Saw));
         var vac = Assert.IsType<ToolSpec>(provider.ToolById(Vac));
 
-        Assert.Equal(new ToolFootprint(22m, 24.35m, 24.1875m), saw.Footprint);
-        Assert.Equal(new Vec3(11m, 3.75m, 14.8875m), saw.Points["tableTop"]);
-        Assert.Equal(new ToolFootprint(20.8m, 27.8m, 23.8m), vac.Footprint);
+        Assert.Equal(new ToolFootprint(30.6m, 23.528m, 28.083m), saw.Footprint);
+        Assert.Equal(new Vec3(15.3m, 4.2m, 14.65m), saw.Points["table"]);
+        Assert.Equal(new ToolFootprint(23.24m, 28.816m, 27.921m), vac.Footprint);
         Assert.Null(provider.ToolById("nope"));
     }
 
@@ -55,11 +56,16 @@ public class ToolCatalogApiTests
     [InlineData(0)]
     [InlineData(2)]
     public void CR38_StartupRefusesAnInvalidRadius(int radius) =>
-        CheckStartupFailure(tool => tool["pieces"]![0]!["radius"] = radius, "Radius");
+        CheckStartupFailure(tool =>
+        {
+            var tray = tool["pieces"]!.AsArray().Last()!;
+            tray["shape"] = "rounded";
+            tray["radius"] = radius;
+        }, "Radius");
 
     [Fact]
     public void CR38_StartupRefusesAProfileWithTooFewPoints() =>
-        CheckStartupFailure(tool => Profile(tool)["points"] = JsonNode.Parse("[[17,20],[18,20]]"), "at least three points");
+        CheckStartupFailure(tool => Profile(tool)["points"] = JsonNode.Parse("[[6,26],[9,26]]"), "at least three points");
 
     [Fact]
     public void CR38_StartupRefusesAProfilePointOutsideItsBox() =>
@@ -73,7 +79,7 @@ public class ToolCatalogApiTests
         var directory = Directory.CreateTempSubdirectory("c1x-tools-");
         try
         {
-            var original = File.ReadAllText(ToolFilePath(Saw));
+            var original = File.ReadAllText(ToolFilePath(Horse));
             var tool = JsonNode.Parse(original)!.AsObject();
             change(tool);
             if (duplicate)
@@ -94,8 +100,8 @@ public class ToolCatalogApiTests
     }
 
     [Theory]
-    [InlineData(Saw, 54)]
-    [InlineData(Vac, 28)]
+    [InlineData(Horse, 8)]
+    [InlineData("arrow-down", 1)]
     public async Task CR38_AC6_ThePublicModelMatchesTheFileAndSupportsConditionalGets(string id, int pieces)
     {
         using var app = new ApiFactory();

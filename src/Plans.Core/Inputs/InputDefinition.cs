@@ -13,8 +13,6 @@ public enum InputType
     Bool,
     /// <summary>An id from a reference-data catalog (e.g. a tote model), optionally <c>custom</c>.</summary>
     CatalogRef,
-    /// <summary>A list of items, each with the same sub-inputs (e.g. drawers). PE-D11.</summary>
-    RepeatingGroup,
 }
 
 /// <summary>What a number input measures. Imperial only (PE-D3).</summary>
@@ -124,23 +122,4 @@ public sealed record CatalogRefInput : InputDefinition
     public bool AllowCustom { get; init; }
 
     public required string Default { get; init; }
-}
-
-/// <summary>
-/// A list of items that each have the same sub-inputs (e.g. drawers, each with a height).
-/// Items can't contain another group. An item field's <see cref="InputDefinition.VisibleWhen"/>
-/// refers to another field of the same item.
-/// </summary>
-public sealed record RepeatingGroupInput : InputDefinition
-{
-    public override InputType Type => InputType.RepeatingGroup;
-
-    /// <summary>The sub-inputs every item has.</summary>
-    public required IReadOnlyList<InputDefinition> Items { get; init => field = [.. value]; }
-
-    public int MinItems { get; init; }
-    public required int MaxItems { get; init; }
-
-    /// <summary>How many items (each with its fields' defaults) to use when none are sent.</summary>
-    public required int DefaultItems { get; init; }
 }

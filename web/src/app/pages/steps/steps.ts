@@ -2,7 +2,6 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSign
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { formatMoney } from '../../core/format-money';
-import { STEPS_SAMPLE } from '../../drafts/samples/steps';
 import { PartsViewer } from '../../viewer/parts-viewer';
 import type { ViewerPreset } from '../../viewer/viewer-types';
 import { NotFound } from '../not-found/not-found';
@@ -40,14 +39,11 @@ export class StepsPage {
   protected readonly result = this.progress.result;
   protected readonly planId = this.source.planId;
   protected readonly name = this.source.name;
-  protected readonly query = this.source.query;
+  protected readonly stayQuery = this.source.stayQuery;
   protected readonly stamp = this.source.stamp;
 
-  /** The captioned steps in phases; outside production a response without captions shows the sample, as the build page does. */
-  protected readonly guide = computed(() => {
-    const live = stepCards(this.result());
-    return live.steps.length || !this.source.health.showDrafts() ? live : stepCards(this.result(), STEPS_SAMPLE);
-  });
+  /** The captioned steps in phases. */
+  protected readonly guide = computed(() => stepCards(this.result()));
   protected readonly steps = computed(() => this.guide().steps);
   private readonly done = computed(() => new Set(this.progress.build()?.local().done));
   private readonly opened = computed(() => [this.steps(), this.progress.build()?.serverUpdate()]);
@@ -83,6 +79,7 @@ export class StepsPage {
   protected readonly parts = computed(
     () => this.layout()?.parts ?? (this.finished() || this.showAll() ? (this.result()?.parts ?? []) : (this.step()?.still ?? [])),
   );
+  protected readonly elsewhere = computed(() => this.progress.build()?.elsewhere());
   protected readonly label = computed(() => `Step ${this.at() + 1} of ${this.steps().length}`);
   /** Said to screen readers each time the screen changes. */
   protected readonly announce = computed(() => (this.finished() ? `Finished: your ${this.name()}` : `${this.label()}: ${this.step()?.title}`));
@@ -107,7 +104,7 @@ export class StepsPage {
     const title = inject(Title);
     effect(() => {
       const page = this.page();
-      title.setTitle(page === 'missing' ? 'Page not found · C1X' : this.name() ? `Step player: ${this.name()} · C1X` : 'C1X');
+      title.setTitle(page === 'missing' ? 'Page not found · Cut Once' : this.name() ? `Step player: ${this.name()} · Cut Once` : 'C1X');
     });
 
     // Screen Wake Lock (req 5): held while the player shows and the tab is visible, let go otherwise. No support: nothing happens.

@@ -11,8 +11,8 @@ for (const [name, path] of [
     await page.emulateMedia({ reducedMotion: 'reduce' }); // the finished model, not mid-animation
     await page.goto(path);
     await expect(page.locator('app-env-banner')).toBeVisible();
-    // Home adds its viewer only after the API answers.
-    await page.locator('app-parts-viewer canvas').first().waitFor();
+    // Home draws its story on its own canvas; a plan page's viewer comes after the API answers.
+    await page.locator('.story .canvas canvas, app-parts-viewer canvas').first().waitFor();
     // The model only loads once it's near the screen: scroll to it, let it draw, scroll back.
     for (const canvas of await page.locator('app-parts-viewer canvas:visible').all()) {
       await canvas.scrollIntoViewIfNeeded();
@@ -65,7 +65,7 @@ test('ST10_AC6 screenshot tote-wall tote out', async ({ page, isMobile }, info) 
   const canvas = page.locator('section.model canvas[data-ready]');
   await page.locator('app-parts-viewer canvas').first().scrollIntoViewIfNeeded(); // the model draws once it is near the screen
   await expect(canvas).toBeVisible();
-  await showView(page, 'Front'); // stops the spin
+  await showView(page, 'Front');
   await page.waitForTimeout(2500);
   await canvas.evaluate((el) => el.dispatchEvent(new CustomEvent('c1x:locate', { detail: 'tote-b2-r3' })));
   const [x, y] = (await canvas.getAttribute('data-at'))!.split(',').map(Number);

@@ -1,151 +1,97 @@
-:host {
-  display: block;
-}
-
-main {
-  padding-block: var(--space-40) var(--space-64);
-}
-
+/* The Plans page in the ink look (EP-Home-and-About HA-D19). The shared rules are in styles/ink.css. */
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-  margin-bottom: var(--space-24);
+  padding: calc(var(--header-height) + clamp(28px, 6vh, 64px)) var(--pad) clamp(28px, 5vh, 52px);
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap;
+}
+h1 { font-size: clamp(72px, 11vw, 176px); }
+.lede { font-size: clamp(18px, 1.6vw, 23px); margin-top: 18px; max-width: 26em; }
+
+.filter { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter button {
+  min-height: 44px; padding: 0 18px; border: 1.25px solid var(--ink); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font: 600 15px var(--text); cursor: pointer;
+}
+.filter button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+
+.body { min-height: 480px; padding: 0 var(--pad); }
+.notice { padding: 120px 0; text-align: center; color: var(--graphite); }
+
+/* My plans */
+.payment { margin-bottom: 20px; font-weight: 600; }
+.payment:empty { display: none; }
+.mine { margin-bottom: 20px; padding: 26px 28px 28px; border: 2px solid var(--ink); border-radius: 14px; background: var(--surface-raised); }
+.mine h2 { font-size: clamp(30px, 2.8vw, 44px); }
+.mine p { color: var(--graphite); }
+.mine p a { color: var(--ink); }
+.mine-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 28px; flex-wrap: wrap; margin-bottom: 18px; }
+.mine ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 14px; }
+.mine li a {
+  display: flex; align-items: center; gap: 18px; height: 100%; padding: 12px 18px 12px 12px;
+  border-radius: 12px; background: color-mix(in srgb, var(--paper-tint) 55%, var(--surface-raised)); text-decoration: none;
+}
+.mine app-plan-picture { width: 132px; flex: none; border-radius: 8px; }
+.what { flex: 1; min-width: 0; }
+.what b { display: block; font: 700 22px/1.1 var(--big); letter-spacing: -0.03em; text-wrap: balance; }
+.what small { display: block; min-height: 1.45em; margin-top: 6px; font-size: 16px; color: var(--graphite); }
+.mine .btn { flex: none; white-space: nowrap; }
+.none { display: flex; align-items: center; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; }
+.none p { margin-top: 10px; max-width: 42em; text-wrap: balance; }
+
+/* The cards: the whole card is one link, and the free plan's is as wide as the page. */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.cards li { min-width: 0; }
+.wide { grid-column: 1 / -1; }
+.card {
+  display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  border: 2px solid var(--ink); border-radius: 14px; background: var(--surface-raised); text-decoration: none;
+}
+.pic { position: relative; overflow: hidden; border-bottom: 2px solid var(--ink); }
+.pic app-plan-picture { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tag {
+  position: absolute; z-index: 1; left: 16px; top: 16px; padding: 4px 13px;
+  border: 1.25px solid var(--ink); border-radius: 999px; background: var(--surface-raised); font-size: 14px; font-weight: 600;
+}
+.tag.new { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
+.tag.ink-tag { background: var(--ink); color: var(--paper); }
+.txt { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 22px 24px 24px; }
+.txt h2 { font-size: clamp(26px, 2.3vw, 38px); }
+.txt p { max-width: 34em; }
+.txt .btn { margin-top: auto; align-self: flex-start; }
+.money { display: flex; flex-direction: column; gap: 6px; }
+.wide .money { display: contents; }
+.price { font: 700 clamp(24px, 2vw, 34px) / 1.2 var(--big); letter-spacing: -0.035em; white-space: nowrap; }
+.price del { margin-left: 8px; font: 400 16px var(--text); letter-spacing: 0; color: var(--graphite); }
+.why { font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--orange-ink); }
+.meta { font-size: 15px; color: var(--graphite); }
+
+.share {
+  margin-top: clamp(40px, 8vh, 88px); padding: clamp(48px, 9vh, 104px) var(--pad);
+  display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center;
+}
+.share h2 { font-size: clamp(44px, 6.6vw, 112px); }
+.share p { font-size: clamp(18px, 1.6vw, 24px); margin: 22px 0 26px; max-width: 24em; }
+
+@media (hover: hover) {
+  .card:hover .pic app-plan-picture { transform: scale(1.03); }
+  .card:hover .btn, .mine li a:hover .btn { background: var(--ink); color: var(--paper); }
 }
 
 @media (min-width: 900px) {
-  .head {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
+  .wide .card { flex-direction: row; }
+  .wide .pic { flex: 1.5; border: 0; border-right: 2px solid var(--ink); }
+  .wide app-plan-picture { height: 100%; aspect-ratio: 16 / 9; }
+  .wide .txt { flex: 1; padding: 36px; justify-content: flex-end; gap: 16px; }
+  .wide h2 { font-size: clamp(40px, 4.4vw, 76px); }
+  .wide .btn { margin-top: 10px; }
 }
 
-.count {
-  display: block;
-  min-height: 20px;
-  color: var(--graphite);
-}
-
-.title {
-  font-size: 56px;
-  line-height: 0.9;
-}
-
-@media (min-width: 900px) {
-  .title {
-    font-size: 96px;
-  }
-}
-
-.lede {
-  margin: var(--space-16) 0 0;
-  max-width: 480px;
-  font-size: 18px;
-  line-height: 28px;
-  color: var(--graphite);
-}
-
-/* On a phone the row scrolls inside itself, never the page. */
-.filter {
-  display: flex;
-  gap: var(--space-8);
-  min-width: 0;
-  overflow-x: auto;
-  padding-block: 2px; /* room for the focus ring */
-}
-
-.chip-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: 44px;
-  padding: 0 var(--space-16);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink);
-  font: 600 15px var(--font-sans);
-  cursor: pointer;
-}
-
-.chip-btn[aria-pressed='true'] {
-  background: var(--blade);
-  color: var(--paper);
-}
-
-.n {
-  padding: 0 8px;
-  border-radius: var(--radius-pill);
-  background: var(--paper-tint);
-  color: var(--ink);
-  font: 500 12px/20px var(--font-mono);
-}
-
-.chip-btn[aria-pressed='true'] .n {
-  background: var(--blade);
-  border: 1px solid var(--orange);
-  color: var(--orange);
-  line-height: 18px;
-}
-
-.showing {
-  margin: 0 0 var(--space-24);
-  color: var(--graphite);
-}
-
-.mine {
-  display: grid;
-  gap: var(--space-16);
-  padding: var(--space-16);
-  margin-bottom: var(--space-24);
-  border-radius: var(--radius-lg);
-  background: var(--paper-tint);
-}
-
-.mine-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-8) var(--space-24);
-}
-
-.mine-head h2 { font-size: 40px; line-height: 0.95; }
-.mine-head p { margin: 0; font-size: 15px; color: var(--graphite); }
-.mine-head a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-
-.mine ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: var(--space-16);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.mine li { display: flex; min-width: 0; }
-
-.mine-card {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  padding: var(--space-20) var(--space-24);
-  border: 1px solid var(--blade);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.mine-card h3 { font-size: 28px; line-height: 1; }
-.mine-card .type-dimension { color: var(--graphite); }
-.mine-state { color: var(--orange-ink); }
-.mine-action { margin-top: auto; padding-top: 6px; font-size: 15px; font-weight: 600; }
-.mine-card:is(:focus-visible, :hover) .mine-action { text-decoration: underline; }
-
-@media (min-width: 900px) {
-  .mine { padding: var(--space-24); }
+@media (max-width: 899.98px) {
+  .cards, .share { grid-template-columns: minmax(0, 1fr); }
+  .filter { flex-wrap: nowrap; overflow-x: auto; max-width: 100vw; margin: 0 calc(var(--pad) * -1); padding: 2px var(--pad); scrollbar-width: none; }
+  .filter button { flex: none; }
+  .mine { padding: 20px 18px; }
+  .mine li a { flex-wrap: wrap; gap: 12px 14px; padding: 12px; }
+  .mine app-plan-picture { width: 104px; }
+  .what b { font-size: 20px; }
+  .mine .btn { width: 100%; }
 }

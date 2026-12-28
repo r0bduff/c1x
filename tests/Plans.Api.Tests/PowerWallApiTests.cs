@@ -13,8 +13,8 @@ public class PowerWallApiTests
         var plans = await app.CreateClient().GetJson("/api/v1/plans");
         var plan = Assert.Single(plans.EnumerateArray(), p => p.Str("id") == "drill-battery-wall");
 
-        Assert.Equal(1, plan.GetProperty("version").GetInt32());
-        Assert.Equal("Power tool and battery wall", plan.Str("name"));
+        Assert.Equal(2, plan.GetProperty("version").GetInt32());
+        Assert.Equal("Power tool shelf", plan.Str("name"));
         Assert.Equal("live", plan.Str("status"));
         Assert.Equal("paid", plan.Str("access"));
         Assert.Equal(1000, plan.GetProperty("priceCents").GetInt32());
@@ -31,7 +31,7 @@ public class PowerWallApiTests
     {
         using var app = new ApiFactory
         {
-            Plans = [], KeepRegisteredPlans = true, ReferenceData = Core.Tests.PowerWall.PowerWallTests.ReferenceData(),
+            Plans = [], KeepRegisteredPlans = true, ReferenceData = Core.Tests.PowerWall.PowerWallTestKit.ReferenceData(),
         };
 
         var configured = await app.CreateClient().PostJson("/api/v1/plans/drill-battery-wall/configure", "{}");

@@ -6,7 +6,7 @@
 | Severity | Major |
 | Found in | EP-Paid-Plans/ST-08, ST-09 and ST-10 |
 | Found in build | 0.6.0 on UAT, 2026-12-23 |
-| Fixed in build | – (filled when fixed) |
+| Fixed in build | pending UAT |
 | Found by | Robert |
 | Golden case that should have caught it | none: page and database behaviour, covered by API and browser tests (see Fix notes) |
 | Card fields | Back end · Opus · Size M · Release 0.7.0 · Depends on: none |
@@ -25,7 +25,7 @@ Two tote storage walls, each with its own size and step. A build is looked up by
 ## Fix notes
 
 ### Requirements
-1. **One build per person per plan**, free or paid. The database holds to it, so two requests at the same moment can't make two.
+1. **One build per person per plan**, free or paid. The database holds to it, so two requests at the same moment can't make two. This is an exception to PE-D18 (the previous release runs on the new database as it is): going back to 0.6.0 needs the short database step in [REL-0.7.0](../releases/REL-0.7.0.md#rolling-back).
 2. **Changing the size changes that build.** It keeps its id, so its emailed links open it at its current size, and it moves to the plan's newest version. No new email is sent, the free plan doesn't ask for the email again, and there is no hourly limit beyond the one progress writes have (ST-09 Req 4).
 3. **Nothing done yet** (no step finished, no shopping item ticked): "Start building →" at a new size changes the build and opens the guide, with no question.
 4. **Something done:** it asks first, on the save page. Heading "Change your build?" Text: "You're on step {n} of this build: {its size line}. Changing the size starts your steps and shopping list over." Buttons "Keep my build", which opens the guide at the build's own size, and "Change to this size". The guide or a step opened at another size's address does the same.
@@ -46,3 +46,23 @@ Two tote storage walls, each with its own size and step. A build is looked up by
 7. **DF010_AC7** Given an owned paid plan with a build, then My plans shows one card for it, and changing its size keeps one.
 8. **DF010_AC8** Given a database with two builds of one plan for one person, when the migration runs, then only the last one worked on shows, and the other one's emailed link opens it.
 9. **DF010_AC9** Given twelve size changes in an hour, then all of them work.
+
+### What was built
+- **Database:** migration `OneBuildPerPlan` adds `builds.hidden`, hides each person's older doubles, points their emailed links at the build that stays, and makes person and plan unique among builds that aren't hidden. Hidden builds are left out of every query and still go when the person is deleted.
+- **Changing the size:** a new `PUT /api/v1/builds/{id}` takes `query` and `startOver`. It locks the row, answers 409 when something is done and `startOver` isn't true, and otherwise moves the build to the newest version with blank progress. It shares the progress writes' limit (120 a minute per device) and answers 404 for a device that may not see the build.
+- **Saving:** `POST /api/v1/builds` finds the person's build of the plan at any size and never changes it.
+- **Progress writes** now need `version` and `query`; a build at another size or version answers 409. `builds.revision` goes up with each size change and is sent back with every write, so a page left open since before a change is refused even when the build is back at that page's size (added in review).
+- **A paid guide** shows once its build has been looked up and moved to the address's size, like the free one, so no early tick is lost (added in review).
+- **Pages:** the guide and step player change a build with nothing done straight away, and otherwise send the builder to the save page, which asks. Starting over clears every size of the plan on the device. My plans draws one card per plan.
+
+### Choices made
+- The last step shown, on its own, doesn't count as something done. Ticks this device hasn't sent yet do.
+- The question says step 1 when no step has been reached, like My plans.
+- After a refused tick the page asks even if the changed build has nothing done yet, as Requirement 6 says.
+- A paid plan uses the save page only for the question; with no build to change, that address is the 404 page.
+- A guide page already open when this goes live can't save ticks until it is reloaded, because the old page doesn't send the size. Its ticks stay on the device and are sent after the reload.
+- Requirement 7's message is the existing one ("Open the link we emailed you…"). The new wording and the fresh link are CR-12's.
+
+### Proof
+- `DF010_AC1` to `DF010_AC9` in `Plans.Data.Tests/SavedBuildTests.cs` (real PostgreSQL, so they run in CI or where Docker is running); `DF010_AC5` also in `Plans.Api.Tests/SavedBuildApiTests.cs`.
+- `DF010_AC1`, `AC2`, `AC4` and `AC7` in `web/e2e/saved-build.spec.ts`, at phone and desktop size; `DF010_AC2` and `AC4` in `web/src/app/pages/build/saved-progress.spec.ts`.

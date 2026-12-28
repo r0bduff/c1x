@@ -138,7 +138,7 @@ test('CR21_AC4 the zoom buttons step by 0.8 and 1.25 and disable at the limits',
   await expect.poll(async () => (await camera(canvas)).ratio).toBeCloseTo(2, 6);
 });
 
-test('CR21_AC5 Reset restores the initial camera and the spin stays stopped', async ({ page, isMobile }) => {
+test('CR21_AC5 Reset restores the initial camera and it stays there', async ({ page, isMobile }) => {
   const canvas = await open(page, plan, false);
   const initial = standard.defaultView;
   const startYaw = initial ? -Math.atan2(initial.x, initial.z) : -0.5;
@@ -257,19 +257,6 @@ test('CR21_AC9 resizing preserves yaw, tilt and half the new fitted distance', a
   expect(after.distance / after.fitted).toBeCloseTo(0.5, 2);
   expect(after.yaw).toBeCloseTo(before.yaw, 4);
   expect(after.tilt).toBeCloseTo(before.tilt, 4);
-});
-
-test('CR21_AC10 the Home hero has no zoom controls and ignores tilt, wheel and pinch', async ({ page, isMobile }) => {
-  const canvas = await open(page, '/');
-  await expect(zoom(page)).toHaveCount(0);
-  const before = await camera(canvas);
-  const at = await point(canvas);
-  if (isMobile) await pair(page, at, { endSpan: 45, dy: -30 });
-  else {
-    await drag(page, at, 0, -70);
-    await page.mouse.wheel(0, -100);
-  }
-  expect(await camera(canvas)).toEqual(before);
 });
 
 test('CR21 a label behind the zoomed-in camera hides, and comes back on Reset', async ({ page, isMobile }) => {

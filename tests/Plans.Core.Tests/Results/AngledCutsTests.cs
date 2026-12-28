@@ -15,6 +15,9 @@ public class AngledCutsTests
     /// <summary>Flat, length along Z: u runs across the width, v along the length.</summary>
     private static readonly Orientation Turned = new(Width, Thickness, Length);
 
+    /// <summary>A second board goes here, clear of the first (CR-43).</summary>
+    private static readonly Vec3 Beside = new(0m, 10m, 0m);
+
     private static Part Board(decimal thickness, decimal width, decimal length, params Cut[] cuts) => new()
     {
         Id = "strip",
@@ -222,7 +225,7 @@ public class AngledCutsTests
     public void CR29_AC10_CleatsThatMatchAfterAHalfTurnShareANumber()
     {
         var one = Board(0.75m, 3.5m, 48m, Bevel(45m));
-        var flipped = Board(0.75m, 3.5m, 48m, Bevel(45m, SlotEdge.VMin, LongFace.Back)) with { Id = "strip-2" };
+        var flipped = Board(0.75m, 3.5m, 48m, Bevel(45m, SlotEdge.VMin, LongFace.Back)) with { Id = "strip-2", Min = Beside };
 
         Assert.Empty(Check(one, flipped));
 
@@ -247,11 +250,11 @@ public class AngledCutsTests
         var one = Board(0.75m, 3.5m, 48m, cuts);
 
         foreach (var turned in turns)
-            Assert.Empty(Check(one, Board(0.75m, 3.5m, 48m, turned) with { Id = "strip-2" }));
+            Assert.Empty(Check(one, Board(0.75m, 3.5m, 48m, turned) with { Id = "strip-2", Min = Beside }));
 
         // Only the long face changed: no half turn does that and leaves the other cuts in place.
         Cut[] flippedBevel = [.. cuts[..3], Bevel(45m, SlotEdge.VMin, LongFace.Back)];
-        Assert.Single(Check(one, Board(0.75m, 3.5m, 48m, flippedBevel) with { Id = "strip-2" }));
+        Assert.Single(Check(one, Board(0.75m, 3.5m, 48m, flippedBevel) with { Id = "strip-2", Min = Beside }));
     }
 
     [Theory]

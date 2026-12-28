@@ -40,10 +40,6 @@ public class NormalizedInputsTests
         Assert.Equal(
         [
             new("bays", "5"),
-            new("drawers[0].divided", "false"),
-            new("drawers[0].height", "4"),
-            new("drawers[1].divided", "false"),
-            new("drawers[1].height", "4"),
             new("finish", "natural"),
             new("gap", "0.75"),
             new("ripRails", "true"),
@@ -54,7 +50,7 @@ public class NormalizedInputsTests
     [Fact]
     public void PlanPageST03_AC3_InchInputsAlsoReadAsATapeMeasureDoes()
     {
-        // Inch numbers only (group fields too), through the one formatter; counts, choices, bools and unset optionals
+        // Inch numbers only through the one formatter; counts, choices, bools and unset optionals
         // have no text. The canonical form is unchanged.
         var inputs = Normalize(("gap", "1.5"), ("tote", "custom"), ("customDepth", "28.25")).Inputs;
 
@@ -62,8 +58,6 @@ public class NormalizedInputsTests
         [
             new("customDepth", "28 1/4"),
             new("customHeight", "14 1/2"),
-            new("drawers[0].height", "4"),
-            new("drawers[1].height", "4"),
             new("gap", "1 1/2"),
         ], inputs.ToInchText().ToList());
         Assert.Equal("1.5", inputs.ToCanonical()["gap"]);
@@ -72,32 +66,12 @@ public class NormalizedInputsTests
     [Fact]
     public void ST04_Req6_KeysAreSortedOrdinally()
     {
-        // Ordinal puts upper case before lower case: "customDepth" < "customHeight" < "drawers…"
+        // Ordinal puts upper case before lower case: "customDepth" < "customHeight"
         var canonical = Normalize(("tote", "custom")).Inputs.ToCanonical();
 
         Assert.Equal(canonical.Keys.Order(StringComparer.Ordinal), canonical.Keys);
         Assert.Equal("30", canonical["customDepth"]);
         Assert.Equal("14.5", canonical["customHeight"]);
-    }
-
-    [Fact]
-    public void ST04_Req6_GroupFieldsAreFlattenedWithZeroBasedIndexes()
-    {
-        var raw = new RawInputs
-        {
-            Groups = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>
-            {
-                ["drawers"] = Items(new Dictionary<string, string> { ["height"] = "3.50" }, new() { ["height"] = "5", ["divided"] = "TRUE", ["dividers"] = "3" }),
-            },
-        };
-
-        var canonical = Normalize(raw).Inputs.ToCanonical();
-
-        Assert.Equal("3.5", canonical["drawers[0].height"]);
-        Assert.Equal("false", canonical["drawers[0].divided"]);
-        Assert.DoesNotContain("drawers[0].dividers", canonical.Keys);
-        Assert.Equal("true", canonical["drawers[1].divided"]);
-        Assert.Equal("3", canonical["drawers[1].dividers"]);
     }
 
     [Fact]
@@ -141,8 +115,7 @@ public class NormalizedInputsTests
     [Fact]
     public void ST04_Req6_CanonicalFormRoundTrips()
     {
-        // Without the group: turning "drawers[0].height" back into items is HTTP binding (ST-08).
-        var schema = new InputSchema([Gap, Bays, Tote, CustomDepth, CustomHeight, RipRails, Finish, CeilingHeight]);
+        var schema = Create();
         var once = InputNormalizer.Normalize(schema, Raw(("tote", "custom"), ("gap", "1.3"), ("customDepth", "20.1")), Catalogs)
             .Inputs.ToCanonical();
 
@@ -164,7 +137,6 @@ public class NormalizedInputsTests
         Assert.Throws<ArgumentException>(() => inputs.GetChoice("nope"));
         Assert.Throws<ArgumentException>(() => inputs.GetBool("nope"));
         Assert.Throws<ArgumentException>(() => inputs.GetCatalogRef("nope"));
-        Assert.Throws<ArgumentException>(() => inputs.GetGroup("nope"));
     }
 
     [Fact]
@@ -184,7 +156,6 @@ public class NormalizedInputsTests
         Assert.Throws<InvalidOperationException>(() => inputs.GetChoice("tote"));
         Assert.Throws<InvalidOperationException>(() => inputs.GetCatalogRef("finish"));
         Assert.Throws<InvalidOperationException>(() => inputs.GetBool("bays"));
-        Assert.Throws<InvalidOperationException>(() => inputs.GetGroup("bays"));
         Assert.Throws<InvalidOperationException>(() => inputs.GetCount("gap"));   // inches, not a count
     }
 

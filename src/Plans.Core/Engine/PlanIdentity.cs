@@ -8,7 +8,7 @@ public enum PlanStatus
     /// <summary>Listed and configurable.</summary>
     Live,
 
-    /// <summary>Listed as a teaser; not yet configurable in the UI.</summary>
+    /// <summary>Built but not released: absent from the live site, served where unreleased plans are shown (CR-20).</summary>
     Coming,
 }
 
@@ -109,8 +109,11 @@ public sealed record PlanIdentity
     /// </summary>
     public bool IsReleased => Status == PlanStatus.Live;
 
-    /// <summary>Where the plan sits in the plans list, live and announced together; lowest first (CR-17).</summary>
+    /// <summary>Where the plan sits in the plans list; lowest first (CR-17).</summary>
     public required int Position { get; init; }
+
+    /// <summary>The first version whose steps describe their pictures (PE-D40); null while none does.</summary>
+    public int? PicturesFrom { get; init; }
 
     /// <summary><c>id@version</c>, e.g. <c>tote-wall@1</c>: how plans are named in messages and logs.</summary>
     public override string ToString() => $"{Id}@{Version}";

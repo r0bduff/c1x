@@ -286,7 +286,7 @@ internal static class ColdFrameGenerator
         return
         [
             Value("overallLength", "Long", g.Width, SummaryUnit.Inches, headline: true),
-            Value("overallDepth", "Deep", g.Depth, SummaryUnit.Inches, headline: true),
+            Value("overallDepth", "Box depth", g.Depth, SummaryUnit.Inches, headline: true),
             Value("bedDepth", "Bed", g.BedTop, SummaryUnit.Inches),
             Value("frontHeight", "Front", g.FrontHeight, SummaryUnit.Inches),
             Value("backHeight", "Back", g.BackHeight, SummaryUnit.Inches),
@@ -305,14 +305,13 @@ internal static class ColdFrameGenerator
 
         return
         [
-            new("size", $"{In(g.Width)} x {In(g.Depth)}"),
             new("height", $"{In(g.FrontHeight)} front, {In(g.BackHeight)} back"),
             new("bed", $"{In(g.BedTop)} deep"),
             new("holds", string.Create(CultureInfo.InvariantCulture, $"{g.SoilCubicFeet:0.#} cu ft of soil")),
             new("lids", string.Create(CultureInfo.InvariantCulture,
                 $"{g.Lids} x {In(g.LidWidth)} wide, {Tenth(g.SlopeDegrees):0.#} degree slope")),
             new("roof", $"{In(g.Panel.ActualWidth)} in corrugated polycarbonate panels"),
-            new("skill", "Beginner plus", "New skills: angled cuts on a board and fitting roof panels"),
+            new("skill", "Beginner+", "New skills: angled cuts on a board and fitting roof panels"),
         ];
     }
 

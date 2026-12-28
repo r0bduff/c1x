@@ -16,7 +16,7 @@ interface Point {
 }
 
 export interface Framing {
-  /** Middle of the build. The scene moves X and Z to the spin axis and aims the camera at Y. */
+  /** Middle of the build. The scene moves X and Z to the turning axis and aims the camera at Y. */
   centre: Point;
   /** The box the camera keeps in the picture: the extent, or wider with exploded or moving parts (CR-20). */
   hold: { min: Point; max: Point };
@@ -49,8 +49,7 @@ export function blend(a: Framing, b: Framing, k: number): Framing {
   };
 }
 
-/** The hero's sway either side of its start angle, and how far drags and scrolling may turn it (radians). */
-export const SWAY = 0.25;
+/** How far a drag may turn the hero either side of its start angle (radians), so its front and handle stay in view. */
 export const TURN_LIMIT = 0.6;
 
 export type Dimension = 'width' | 'height' | 'depth';

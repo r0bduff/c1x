@@ -74,7 +74,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/builds/{id}/progress": {
+    "/api/v1/plans/{id}/pdf/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PdfEmailRequest"];
+                    "text/json": components["schemas"]["PdfEmailRequest"];
+                    "application/*+json": components["schemas"]["PdfEmailRequest"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PdfEmailDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -95,9 +167,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["BuildProgressDto"];
-                    "text/json": components["schemas"]["BuildProgressDto"];
-                    "application/*+json": components["schemas"]["BuildProgressDto"];
+                    "application/json": components["schemas"]["ChangeBuildRequest"];
+                    "text/json": components["schemas"]["ChangeBuildRequest"];
+                    "application/*+json": components["schemas"]["ChangeBuildRequest"];
                 };
             };
             responses: {
@@ -119,6 +191,94 @@ export interface paths {
                 };
                 /** @description Not Found */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveProgressRequest"];
+                    "text/json": components["schemas"]["SaveProgressRequest"];
+                    "application/*+json": components["schemas"]["SaveProgressRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -229,7 +389,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/plans/{id}/checkout": {
+    "/api/v1/checkout": {
         parameters: {
             query?: never;
             header?: never;
@@ -244,9 +404,7 @@ export interface paths {
                 header?: {
                     "X-Device-Key"?: string;
                 };
-                path: {
-                    id: string;
-                };
+                path?: never;
                 cookie?: never;
             };
             requestBody: {
@@ -268,15 +426,6 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -479,7 +628,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    version?: number;
+                };
                 header?: {
                     "X-Device-Key"?: string;
                 };
@@ -589,6 +740,232 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plans/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ConfigureRequest"];
+                    "application/*+json": components["schemas"]["ConfigureRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": components["schemas"]["FileContentResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/share-your-build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShareYourBuildDto"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    "X-Device-Key"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        photos?: components["schemas"]["IFormFile"][];
+                        planId?: string;
+                        rating?: string;
+                        story?: string;
+                        displayName?: string;
+                        buildLink?: string;
+                        place?: string;
+                        handle?: string;
+                        mine?: string;
+                        mayShow?: string;
+                        turnstileToken?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportSubmissionDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/config": {
         parameters: {
             query?: never;
@@ -668,6 +1045,15 @@ export interface paths {
                 };
                 /** @description Too Many Requests */
                 429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -797,58 +1183,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/unlock/check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: {
-                    "X-Device-Key"?: string;
-                };
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UnlockCheckRequest"];
-                    "text/json": components["schemas"]["UnlockCheckRequest"];
-                    "application/*+json": components["schemas"]["UnlockCheckRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["UnlockCheckDto"];
-                    };
-                };
-                /** @description Too Many Requests */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["UnlockLockoutDto"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -873,11 +1207,17 @@ export interface components {
             caption?: null | string;
             check?: null | string;
             caution?: null | string;
+            tip?: null | string;
             /** Format: int32 */
             people?: number;
             worksOn?: string[];
             anchor?: boolean;
             layout?: null | components["schemas"]["PartDto"][];
+            lines?: null | string[];
+            hardwareCounts?: null | {
+                [key: string]: number;
+            };
+            picture?: null | components["schemas"]["StepPictureDto"];
         };
         /** @enum {string} */
         Axis: "x" | "y" | "z";
@@ -925,6 +1265,10 @@ export interface components {
         CatalogsDto: {
             totes: null | components["schemas"]["ToteOptionDto"][];
         };
+        ChangeBuildRequest: {
+            query?: null | string;
+            startOver?: boolean;
+        };
         CheckDto: {
             code: string;
             status: components["schemas"]["CheckStatus"];
@@ -956,7 +1300,7 @@ export interface components {
             url: string;
         };
         CheckoutRequest: {
-            query?: null | string;
+            planIds?: null | string[];
         };
         /** @enum {string} */
         CheckStatus: "ok" | "warn" | "fail";
@@ -965,7 +1309,7 @@ export interface components {
             label: string;
         };
         ClaimDto: {
-            planId: string;
+            planIds: string[];
             orderNumber: string;
             deviceKey?: null | string;
         };
@@ -988,11 +1332,6 @@ export interface components {
             version?: null | number;
             inputs?: null | {
                 [key: string]: string;
-            };
-            groups?: null | {
-                [key: string]: {
-                    [key: string]: string;
-                }[];
             };
         };
         ConfigureResponseDto: {
@@ -1080,16 +1419,38 @@ export interface components {
         CutSheetDto: {
             strips: components["schemas"]["SheetStripDto"][];
         };
+        EntityTagHeaderValue: {
+            tag?: components["schemas"]["StringSegment"];
+            isWeak?: boolean;
+        };
         ExtentDto: {
             min: components["schemas"]["Vec3Dto"];
             size: components["schemas"]["Vec3Dto"];
             widthText: string;
             heightText: string;
             depthText: string;
+            top?: null | components["schemas"]["ExtentTopDto"];
+        };
+        ExtentTopDto: {
+            /** Format: double */
+            y: number;
+            text: string;
+            /** Format: double */
+            foot?: null | number;
         };
         FaceAxesDto: {
             u: components["schemas"]["Axis"];
             v: components["schemas"]["Axis"];
+        };
+        FileContentResult: {
+            /** Format: byte */
+            fileContents?: string;
+            contentType?: null | string;
+            fileDownloadName?: null | string;
+            /** Format: date-time */
+            lastModified?: null | string;
+            entityTag?: null | components["schemas"]["EntityTagHeaderValue"];
+            enableRangeProcessing?: boolean;
         };
         FinishingNoteDto: {
             title: string;
@@ -1123,7 +1484,9 @@ export interface components {
             /** @description The ASP.NET environment name: "Production", "UAT" or "Development". */
             environment: string;
         };
-        InputDto: components["schemas"]["InputDtoNumberInputDto"] | components["schemas"]["InputDtoChoiceInputDto"] | components["schemas"]["InputDtoBoolInputDto"] | components["schemas"]["InputDtoCatalogRefInputDto"] | components["schemas"]["InputDtoRepeatingGroupInputDto"];
+        /** Format: binary */
+        IFormFile: string;
+        InputDto: components["schemas"]["InputDtoNumberInputDto"] | components["schemas"]["InputDtoChoiceInputDto"] | components["schemas"]["InputDtoBoolInputDto"] | components["schemas"]["InputDtoCatalogRefInputDto"];
         InputDtoBoolInputDto: {
             /** @enum {string} */
             type: "bool";
@@ -1184,24 +1547,6 @@ export interface components {
             help: null | string;
             visibleWhen: null | components["schemas"]["VisibleWhenDto"];
         };
-        InputDtoRepeatingGroupInputDto: {
-            /** @enum {string} */
-            type: "repeating-group";
-            items: components["schemas"]["InputDto"][];
-            /** Format: int32 */
-            minItems: number;
-            /** Format: int32 */
-            maxItems: number;
-            /** Format: int32 */
-            defaultItems: number;
-            key: string;
-            label: string;
-            group: string;
-            /** Format: int32 */
-            order: number;
-            help: null | string;
-            visibleWhen: null | components["schemas"]["VisibleWhenDto"];
-        };
         InputGroupDto: {
             name: string;
             collapsed: boolean;
@@ -1223,6 +1568,8 @@ export interface components {
             /** Format: int32 */
             version: number;
             query: string;
+            /** Format: int32 */
+            revision: number;
             progress: components["schemas"]["BuildProgressDto"];
             /** Format: date-time */
             updated: string;
@@ -1283,6 +1630,41 @@ export interface components {
         PartRole: "cut" | "reference" | "hardware" | "context";
         /** @enum {string} */
         PartShape: "box" | "cylinder" | "tool";
+        PdfEmailDto: {
+            buildId?: null | string;
+            deviceKey?: null | string;
+        };
+        PdfEmailRequest: {
+            email?: null | string;
+            /** Format: int32 */
+            version?: null | number;
+            inputs?: null | {
+                [key: string]: string;
+            };
+        };
+        PictureBoxDto: {
+            min: components["schemas"]["Vec3Dto"];
+            size: components["schemas"]["Vec3Dto"];
+        };
+        PictureMarkDto: {
+            from: components["schemas"]["Vec3Dto"];
+            to: components["schemas"]["Vec3Dto"];
+            text: string;
+            measure: boolean;
+            dashed?: boolean;
+        };
+        PictureMoveDto: {
+            partIds: string[];
+            shift: components["schemas"]["Vec3Dto"];
+            turn?: null | components["schemas"]["PictureTurnDto"];
+            from?: null | components["schemas"]["Vec3Dto"];
+        };
+        PictureTurnDto: {
+            about: components["schemas"]["Axis"];
+            origin: components["schemas"]["Vec3Dto"];
+            /** Format: double */
+            degrees: number;
+        };
         PivotDto: {
             id: string;
             axis: components["schemas"]["Axis"];
@@ -1378,6 +1760,8 @@ export interface components {
             priceCents?: null | number;
             /** Format: int32 */
             priceNowCents?: null | number;
+            /** Format: int32 */
+            picturesFrom?: null | number;
         };
         PlanToolDto: {
             name: string;
@@ -1420,6 +1804,8 @@ export interface components {
         };
         SaveBuildDto: {
             buildId: string;
+            /** Format: int32 */
+            revision: number;
             deviceKey?: null | string;
         };
         SaveBuildRequest: {
@@ -1428,6 +1814,27 @@ export interface components {
             /** Format: int32 */
             version?: null | number;
             query?: null | string;
+        };
+        SaveProgressRequest: {
+            have?: null | string[];
+            done?: null | number[];
+            /** Format: int32 */
+            last?: number;
+            /** Format: int32 */
+            revision?: number;
+            /** Format: int32 */
+            version?: null | number;
+            query?: null | string;
+        };
+        SharePlanDto: {
+            planId: string;
+            name: string;
+            bought: boolean;
+            email: string;
+            sent: boolean;
+        };
+        ShareYourBuildDto: {
+            plans: components["schemas"]["SharePlanDto"][];
         };
         /** @enum {string} */
         SheetCutDirection: "along" | "across";
@@ -1439,6 +1846,13 @@ export interface components {
             length: number;
             turned: boolean;
             letter?: null | string;
+            at?: null | components["schemas"]["SheetSpotDto"];
+        };
+        SheetSpotDto: {
+            /** Format: double */
+            along: number;
+            /** Format: double */
+            across: number;
         };
         SheetStripDto: {
             /** Format: double */
@@ -1487,6 +1901,16 @@ export interface components {
         };
         /** @enum {string} */
         SlotEdge: "u-min" | "u-max" | "v-min" | "v-max";
+        StepPictureDto: {
+            view: components["schemas"]["Vec3Dto"];
+            moves: components["schemas"]["PictureMoveDto"][];
+            marks: components["schemas"]["PictureMarkDto"][];
+            props: components["schemas"]["PartDto"][];
+            focus?: null | components["schemas"]["PictureBoxDto"];
+            from?: null | components["schemas"]["Vec3Dto"];
+            hides?: null | string[];
+            key?: null | string;
+        };
         StockBoardsDto: {
             stock: string;
             /** Format: double */
@@ -1523,6 +1947,15 @@ export interface components {
         StoreLinkDto: {
             store: string;
             url: string;
+        };
+        StringSegment: {
+            buffer?: null | string;
+            /** Format: int32 */
+            offset?: number;
+            /** Format: int32 */
+            length?: number;
+            value?: null | string;
+            hasValue?: boolean;
         };
         SummaryCellDto: components["schemas"]["SummaryCellDtoTextCellDto"] | components["schemas"]["SummaryCellDtoNumberCellDto"];
         SummaryCellDtoNumberCellDto: {
@@ -1590,6 +2023,8 @@ export interface components {
             points?: null | {
                 [key: string]: number[];
             };
+            model?: null | string;
+            turn?: null | number[];
             pieces: components["schemas"]["ToolPiece"][];
         };
         ToolFootprint: {
@@ -1659,19 +2094,16 @@ export interface components {
             rimThickness: number;
             verified: boolean;
         };
-        UnlockCheckDto: {
-            joined: boolean;
-        };
-        UnlockCheckRequest: {
-            token?: null | string;
-        };
         UnlockConfirmDto: {
             matched?: null | boolean;
             deviceKey?: null | string;
+            planId?: null | string;
+            query?: null | string;
+            /** Format: int32 */
+            version?: null | number;
         };
         UnlockConfirmRequest: {
             token?: null | string;
-            email?: null | string;
         };
         UnlockLockoutDto: {
             message: string;

@@ -28,27 +28,25 @@ test('ST02_AC5 headings are h1 then h2, and no placeholder text', async ({ page 
   await expect(page.locator('main')).not.toContainText('[Your tip link]');
 });
 
-test('CR11_AC3 layout: phone stacks story, photo, questions; desktop has the photo beside the story, questions full width below', async ({ page }) => {
+test('HA_D20 the wall is drawn beside the words, where it stays, or above them on a phone', async ({ page, isMobile }) => {
   await page.goto('/about');
-  await expect(page.locator('h1')).toBeVisible();
+  const wall = page.locator('.wall');
+  await expect(wall.locator('canvas')).toBeVisible();
+  await expect(wall.locator('figcaption')).toHaveText('The first tote wall');
   const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
-  const [story, photo, questions] = [await box('.story-block'), await box('.photo'), await box('.questions')];
-  const label = page.locator('.photo-label');
-  await expect(label).toHaveText('The first tote wall');
-  expect(Math.abs(photo.width / photo.height - 4 / 3)).toBeLessThan(0.02);
-  if (page.viewportSize()!.width < 900) {
-    expect(photo.y).toBeGreaterThanOrEqual(story.y + story.height);
-    expect(questions.y).toBeGreaterThanOrEqual(photo.y + photo.height);
-  } else {
-    expect(photo.x).toBeGreaterThanOrEqual(story.x + story.width);
-    expect(Math.abs(photo.y - story.y)).toBeLessThan(photo.height); // the same row
-    expect(questions.y).toBeGreaterThanOrEqual(Math.max(story.y + story.height, photo.y + photo.height));
-    expect(Math.abs(questions.x - story.x)).toBeLessThan(1);
-    expect(Math.abs(questions.x + questions.width - (photo.x + photo.width))).toBeLessThan(1);
-  }
-  const width = page.viewportSize()!.width;
-  expect(await page.evaluate((w) => Math.max(0, document.documentElement.scrollWidth - w), width)).toBe(0);
-  await page.screenshot({ path: `test-results/shots/${test.info().project.name}-about.png`, fullPage: true });
+  const [drawing, words] = [await box('.wall'), await box('.words')];
+  if (isMobile) expect(words.y).toBeGreaterThanOrEqual(drawing.y + drawing.height);
+  else expect(drawing.x).toBeGreaterThanOrEqual(words.x + words.width - 1);
+
+  await page.locator('.story').nth(2).evaluate((p) => p.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  if (!isMobile) await expect(wall).toBeInViewport({ ratio: 0.7 });
+  await page.screenshot({ path: `test-results/shots/${test.info().project.name}-about.png` });
+});
+
+test('HA_D20 without 3D About shows a picture of the wall', async ({ page }) => {
+  await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: { outcome: 'invalid', parts: [] } }));
+  await page.goto('/about');
+  await expect(page.getByRole('img', { name: 'Ink drawing of a tote storage wall' })).toBeVisible();
 });
 
 test('ST02_AC6 holds at 360 px wide', async ({ page }) => {

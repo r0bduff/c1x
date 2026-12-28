@@ -28,7 +28,7 @@ test('ST01_AC1 the page shows the back link, the model, its hint and the summary
   await expect(page.locator('.frame-hint')).toHaveText('Drag to turn');
   await expect(page.locator('.summary')).toHaveText('91 1/2" Wide · 20 Totes · 84 1/2" Tall · 31 1/2" Deep · 8\' Boards'); // feet and inches since EP-Plan-Engine/CR-13
   await expect(page.getByRole('button', { name: /^(3D|Front|Side)$/ })).toHaveCount(0);
-  await expect(page).toHaveTitle('Tote storage wall · C1X');
+  await expect(page).toHaveTitle('Tote storage wall · Cut Once');
 });
 
 test('ST01_AC2 an address that is not a plan shows the 404 and asks for no plan', async ({ page }) => {
@@ -40,7 +40,7 @@ test('ST01_AC2 an address that is not a plan shows the 404 and asks for no plan'
     await expect(page.locator('app-parts-viewer')).toHaveCount(0);
   }
   expect(asked).toEqual([]);
-  await expect(page).toHaveTitle('Page not found · C1X');
+  await expect(page).toHaveTitle('Page not found · Cut Once');
 });
 
 test('ST01_AC5 phone: one column, model first, square, no sideways scroll, 44 px targets', async ({

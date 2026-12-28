@@ -7,6 +7,7 @@
 | Agent | Front end |
 | Size | M |
 | Release | 0.6.0 |
+| Changed by | PA-D33: the emailed link alone opens the plans; Confirm your email and its lockout are dropped |
 | Depends on | ST-03 (device key helper), ST-07, ST-09 (builds in `/me`) |
 | Design refs | boards `Confirm`, `ConfirmPhone`, `Resend`, `ResendPhone`, `Plans`, `PlansPhone`; PA-D15 to PA-D18, PA-D24 |
 

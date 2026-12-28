@@ -1,20 +1,11 @@
-import {
-  Component,
-  DestroyRef,
-  ElementRef,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-  untracked,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import type { PlanSummary } from '../../api/models';
+import { Cart } from '../../core/cart';
 import { PlansService } from '../../core/plans.service';
+import { CartPanel } from '../cart/cart-panel';
 
 /** The link bar. */
 const links = [
@@ -24,32 +15,23 @@ const links = [
 ];
 
 /**
- * Site header (EP-Site-Shell/ST-03). Wide: logo left, a pill bar of links and "Plan your build" on the
- * right. Below 900 px (pure CSS) the links and the button sit behind a Menu pill that opens them under
- * the bar. The header sits in the page and scrolls away; `floating` lays it over the page's top instead.
- *
- * "Plans" is a plain link to /plans (CR-11); the plans list only points "Plan your build" and tells when a
- * plan's page is showing.
+ * Site header (EP-Site-Shell/ST-03, ink look 2026-12-26): logo left, a pill bar of links right, and "Plan your build" on
+ * Home and Plans. A phone has room for one of the two: Home shows the button, every other page the links. The cart button
+ * is last, once something is in the cart. The header sits
+ * in the page and scrolls away; on an ink page it floats over the page's own paper (styles/ink.css).
  */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink],
+  imports: [CartPanel, RouterLink],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
-  host: {
-    '(document:keydown.escape)': 'onEscape($event)',
-  },
 })
 export class SiteHeader {
   private readonly router = inject(Router);
   private readonly plansService = inject(PlansService);
 
-  /** Float over the top of the page: no background and no logo (the page shows its own). */
-  readonly floating = input(false);
-
+  protected readonly cart = inject(Cart);
   protected readonly links = links;
-  protected readonly open = signal(false);
-  private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
 
   /** The address without its query string or fragment, which never change what is current. */
   private readonly path = toSignal(
@@ -79,42 +61,12 @@ export class SiteHeader {
     return path === '/plans' || this.onPlanPage() ? '/plans' : null;
   });
 
-  /** The live plan's page when exactly one plan is live, otherwise the plans page (also while loading). */
+  /** The one live plan's page, otherwise the plans page (also while loading). Null where the button isn't shown. */
   protected readonly planYourBuild = computed(() => {
     const live = this.plans().filter((plan) => plan.status === 'live');
-    return live.length === 1 ? this.plansService.pagePath(live[0]) : '/plans';
+    const to = live.length === 1 ? this.plansService.pagePath(live[0]) : '/plans';
+    return ['/', '/plans'].includes(this.path()) && to !== this.path() ? to : null;
   });
-
-  constructor() {
-    // Any move to another address (the Back button too) puts the Menu away.
-    effect(() => {
-      this.path();
-      untracked(() => this.open.set(false));
-    });
-
-    // Widening past the one breakpoint puts the Menu away.
-    const wide = window.matchMedia('(min-width: 900px)');
-    const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches) this.open.set(false);
-    };
-    wide.addEventListener('change', onChange);
-    inject(DestroyRef).onDestroy(() => wide.removeEventListener('change', onChange));
-  }
-
-  protected toggle(): void {
-    this.open.update((open) => !open);
-  }
-
-  protected close(): void {
-    this.open.set(false);
-  }
-
-  /** Escape that something else already handled (a pop-up, a field) is left to it. Focus goes back to the Menu button. */
-  protected onEscape(event: Event): void {
-    if (event.defaultPrevented || !this.open()) return;
-    this.open.set(false);
-    this.menuButton().nativeElement.focus();
-  }
 
   private pathOf(): string {
     return this.router.url.split(/[?#]/)[0];

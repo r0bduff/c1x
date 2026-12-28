@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Version | 0.7.0 |
-| Status | Planned |
-| Branch | `release/0.7.0` (cut from `main` once 0.6.0 is released) |
+| Status | Approved |
+| Branch | `release/0.7.0` |
 | Previous release | 0.6.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.6.0`) |
 | Released | – (date, commit) |
 
@@ -18,6 +18,15 @@ The PDF: every build's sized plan made on the server, downloaded or emailed from
 - 2026-12-22, review of 0.7.0 against the repo after 0.6.0's money work: ST-08 and ST-09 updated for the 0.6.0 lock, saved builds, sheet layouts, cut notes and the three paid plans; ST-12 (the "email the PDF" endpoint EP-Paid-Plans ST-04 handed on) and ST-13 (the PDF box, drawn as a draft by EP-Plan-Page CR-13) written.
 - 2026-12-22, Robert: ST-09 draws a step's own pieces laid out when the step has a layout (EP-Plan-Engine CR-40, added to 0.6.0 after the review above), so the PDF matches the step player.
 - 2026-12-23, the coordinator, under Robert's go-ahead to push things along: on a second device that may not open the saved build, the PDF is emailed and the page says to check the inbox (ST-12, ST-13); follow-up #437 joins 0.7.0 as EP-Paid-Plans CR-12.
+- 2026-12-25, Robert ("lets fix all this except #8"): the code review's cleanup joins 0.7.0. Unused code goes (samples, SS-D26; repeating groups, PE-D39), the PDF gets its own rate limit, limits count an IPv6 network as one visitor, and PDF links open the site that made them.
+- 2026-12-25, Robert, testing on UAT: the 3D models sit still and change size at once (EP-Model-Viewer MV-D23).
+- 2026-12-26, Robert ("This goes straight to 0.7 release"): the ink look on eight pages, built from the mockup without story files (EP-Site-Shell SS-D27), in three steps: Support, Get my plans back and Legal with the header and footer; Plans and Show us your build; About and Home. Not in it: attaching an image on Support, which the server can't take yet.
+- 2026-12-26, Robert ("This needs to go in and we will be building this into 0.7"): Show us your build says a 50% code works only for the email on file and covers the whole order, however many plans. The server does neither yet, so 0.7.0 can't go live until both are built. *(Settled 2026-12-27: the cart below covers the whole order, and the email rule is dropped with its sentence.)*
+- 2026-12-27, Robert ("Okay these templates are all approved"): new designs for the six customer emails, with the logo. This replaces EP-Paid-Plans ST-04 requirement 2's "no images" and its closing line: the footer now gives support@cutonce.build, which is also the Reply-To. Still no tracking pixels. The purchase and failed-payment designs show each plan's price, any code, any tax added on top and the total, read from the Stripe session.
+- 2026-12-26, Robert ("go after building the tote wall changes first. I'll review then we can continue"): the tote wall's new plan page and build page, without story files (PE-D40, TW-D40, SS-D28), as version 2 of the plan. The engine says what each step's picture shows; the pages only draw it, at every size. Live builds saved at version 1 keep version 1's pages. The workbench follows after Robert's look in UAT; the cold frame and tool wall stay as they are.
+- 2026-12-27, Robert ("hand this off to that other thread to build it into 0.7"): the Power tool shelf (was the power tool and battery wall) gets the new plan page and build page, as version 2 of the plan, without story files (PW-D53 to PW-D57, PE-D44). Only the cold frame waits.
+- 2026-12-27, Robert ("We should ensure they get wiped away with this upgrade so only what is in use is in the repo"): version 1 of the Power tool shelf and the file cabinet workbench, never sold, is removed with its old tool models (PW-D58, FC-D63). The tote wall keeps version 1, since it is live.
+- 2026-12-27, Robert (cart mockup and handoff): a cart, so several plans are bought in one checkout and a 50% code covers them all, without story files ([PA-D34](../EP-Paid-Plans/decisions.md)).
 
 ## Build order
 First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan): the PDF's email gate, EP-Paid-Plans CR-12 and CR-13 rely on it.
@@ -27,6 +36,8 @@ First, [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) (one build per plan
 3. ST-13, the plan page's box, last, since it needs both endpoints.
 
 EP-Paid-Plans CR-12 can be built at any point after DF-010.
+
+Two defects from the 0.6.0 release review are in this release (Robert, 2026-12-23): [DF-011](../defects/DF-011_Display-name-email-skips-mail-limit.md) at any point, and [DF-012](../defects/DF-012_Second-email-locks-bought-plan.md) after DF-010.
 
 Scope may change by agreement before the branch goes to `In UAT`; record changes here.
 
@@ -46,6 +57,25 @@ They don't depend on the PDF.
 
 **Robert, before UAT of ST-18, and again in live before release:** if the Stripe key is a restricted one, let it write coupons and promotion codes (ST-18's handoff). The server makes the coupon itself.
 
+## The redesign, added by Robert, 2026-12-26
+The new site pages, then the tote wall's and the file cabinet workbench's plan and build pages, each plan as a new version whose engine describes every step's picture (PE-D40 to PE-D43, TW-D40, FC-D58 to FC-D62). The cold frame and the power tool wall keep their pages until Robert finalizes their revisions.
+
+## Rolling back
+Going back to 0.6.0 needs one step more than changing the image. [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) lets the database hold only one build per person and plan, and 0.6.0 adds one for every size, so without this step a returning builder gets an error when they start a new size. Stop the app, run this on the database, then start 0.6.0:
+
+```sql
+BEGIN;
+DROP INDEX ix_builds_person_plan;
+ALTER TABLE builds DROP COLUMN hidden, DROP COLUMN revision;
+CREATE UNIQUE INDEX ix_builds_person_plan_query_hash ON builds (person_id, plan_id, query_hash);
+DELETE FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261223202313_OneBuildPerPlan';
+COMMIT;
+```
+
+No build is lost. The older doubles show again until 0.7 is back; it then runs the change again by itself when it starts.
+
+The cart's database change (`SeveralPlansPerOrder`) can stay: 0.6.0 works with it. Until 0.7 is back, though, 0.6.0 can't claim or refund an order that holds several plans.
+
 ## QA
 On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought power tool wall's PDF with its order number (ST-08, ST-12), a browser that hasn't bought it getting no PDF, every PDF email in Mailpit, and the default PDF of each released plan opened and compared with its build page.
 
@@ -56,10 +86,17 @@ On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought pow
 ## Defects found
 | Defect | Severity | Found in build | Status |
 |---|---|---|---|
-| [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) | Major | 0.6.0 on UAT | Open |
+| [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) | Major | 0.6.0 on UAT | Fixed (#544) |
+| [DF-011](../defects/DF-011_Display-name-email-skips-mail-limit.md) | Minor | 0.6.0 release review | Fixed (#545) |
+| [DF-012](../defects/DF-012_Second-email-locks-bought-plan.md) | Major | 0.6.0 release review | Fixed (#553) |
 
 ## Sign-off
-Robert approves build `0.7.0-rc.<n>` on <date>.
+Robert, 2026-12-27: "once 607 passes. Move 0.7 to prod with the paid plans still feature flagged off." That is build `0.7.0-rc.52` (607 merged). Paid plans stay hidden in production.
 
 ## Release notes
-(Short, user-facing; copied into CHANGELOG.md.)
+- **Get your plan as a PDF.** Your size, with the cut list, shopping list and pictured steps. Download it or have it emailed.
+- **A new look.** Home, Plans, About, Support, Legal and the header and footer are redrawn.
+- **A new plan page and build page for the tote wall.** Each step shows just what you're doing, with the parts and direction marked. Builds you already saved keep their old pages.
+- **Models sit still.** The 3D model no longer spins, and it changes size at once.
+- **Better emails.** The emails we send have a new design.
+- **Get your plans back.** One build per plan in My plans, and a second email on a device no longer locks anything.

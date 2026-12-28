@@ -1,8 +1,9 @@
 /*
  * What is on stage and how it changes (EP-Model-Viewer/ST-02 arrival, ST-07 changes, MV-D13).
  * A first build arrives part by part. A new build is matched to what is there by part id: kept parts
- * move and resize, new parts arrive with their own style, gone parts fade, and the framing (the camera
- * centre and fit, and the floor line) eases to the new extent. About 0.8 s, eased.
+ * move and resize, gone parts disappear at once, and the framing (the camera centre and fit, and the floor line)
+ * eases to the new extent. A new size takes 0.15 s with its new parts there at once (MV-D23); in the step player new
+ * parts arrive with their own style, over about 0.8 s.
  * No renderer here, so unit tests can step it frame by frame. Only parts-scene.ts imports this file.
  */
 import * as THREE from 'three';
@@ -16,7 +17,8 @@ import { arrived } from './tool-shapes';
 
 const PART_SECONDS = 0.55; // one part's arrival
 const LOAD_SECONDS = 2; // a first build: first part starting to last part landed
-const CHANGE_SECONDS = 0.8; // a change: everything moving, arriving or fading, and the camera
+const CHANGE_SECONDS = 0.8; // the step player's change, and the camera's move to and from the pile while a build plays
+const RESIZE_SECONDS = 0.15; // a new size: boards stretch and the camera follows; new parts are there at once
 const SLIDE_SECONDS = 0.4; // a container sliding out or back (ST-10)
 const SLIDE_SHARE = 2 / 3; // how far out, as a share of its depth (MV-D15)
 const HOVER_GLOW = 0xf47a3c; // --orange
@@ -66,13 +68,6 @@ function restOf(holder: THREE.Group): Rest {
   return { offset: box.getCenter(new THREE.Vector3()), size };
 }
 
-interface Leaving {
-  holder: THREE.Group;
-  begin: number;
-  /** This part's own copies of the materials, so fading it doesn't fade the shared ones. */
-  fades: { material: THREE.Material; opacity: number }[];
-}
-
 /** Seconds each part waits before arriving: by build step, then as listed, so the last one lands at `total`. */
 function arrivalDelays(list: Part[], total: number): number[] {
   const order = list.map((_, i) => i).sort((a, b) => list[a].step! - list[b].step! || a - b);
@@ -90,8 +85,7 @@ export class ModelStage {
   /** What the camera and floor line follow right now: eases to the new build's. Undefined with nothing on stage. */
   framing?: Framing;
   private parts: OnStage[] = [];
-  private leaving: Leaving[] = [];
-  private change?: { from: Framing; to: Framing; begin: number };
+  private change?: { from: Framing; to: Framing; begin: number; seconds: number };
   /** The part under the pointer, with the materials to put back when it leaves. */
   private hovered?: { id: string; originals: Map<THREE.Mesh, THREE.Material> };
   /** Watch it build (CR-16): the build is playing by its steps. */
@@ -168,6 +162,10 @@ export class ModelStage {
     return this.swing ? Math.max(this.swing.begin + MOVE_SECONDS - t, 0) : 0;
   }
 
+  private get changeSeconds(): number {
+    return this.stepPlayer ? CHANGE_SECONDS : RESIZE_SECONDS;
+  }
+
   private poseNodes(): void {
     this.nodes.forEach(({ node, move }) => poseMover(node, move, this.openness));
   }
@@ -179,11 +177,15 @@ export class ModelStage {
     return !!this.show;
   }
 
-  /** `model` holds the parts. With `reduced` (reduced motion) every change lands in one frame. */
+  /**
+   * `model` holds the parts. With `reduced` (reduced motion) every change lands in one frame. In the step player a
+   * change is the next step, so its new parts arrive; anywhere else it is a new size.
+   */
   constructor(
     private readonly model: THREE.Group,
     private readonly look: Look,
     private readonly reduced: boolean,
+    private readonly stepPlayer = false,
   ) {}
 
   /** `now` is in milliseconds, as performance.now() gives. No parts or no extent clears the stage (MV-D5). */
@@ -215,7 +217,7 @@ export class ModelStage {
         holder,
         home: holder.position.clone(),
         motion: motionFor(part),
-        begin: t + (delays.get(part.id) ?? 0),
+        begin: first || this.stepPlayer ? t + (delays.get(part.id) ?? 0) : -Infinity,
         // A pulled-out part that a change replaces starts here again, and its morph eases it back.
         reach: part.appearance === 'container' && part.role !== 'hardware' && part.role !== 'context' ? part.size.z * SLIDE_SHARE : 0,
         slide: { now: 0, from: 0, to: 0, begin: 0 },
@@ -248,14 +250,8 @@ export class ModelStage {
       return stage;
     });
 
-    // What was there: a kept part's old drawing is replaced; a gone part fades if it was showing.
-    const kept = new Set(list.map((p) => p.id));
-    for (const p of this.parts) {
-      if (!kept.has(p.id) && p.holder.visible && buildsInStep(p.part)) {
-        if (p.holder.parent !== this.model) this.model.attach(p.holder); // fades where it is, open or not
-        this.leaving.push(this.fade(p.holder, t));
-      } else this.release(p.holder);
-    }
+    // What was there goes at once.
+    this.parts.forEach((p) => this.release(p.holder));
     oldNodes.forEach(({ node }) => node.removeFromParent());
     this.parts = next;
     this.setOpen(false, now); // a new build closes what was open, as it morphs (CR-17)
@@ -285,7 +281,7 @@ export class ModelStage {
       this.framing = target;
       this.change = undefined;
     } else {
-      this.change = { from: this.framing, to: target, begin: t };
+      this.change = { from: this.framing, to: target, begin: t, seconds: this.changeSeconds };
     }
     if (this.reduced) this.tick(now); // the end state, drawn at once
   }
@@ -336,11 +332,12 @@ export class ModelStage {
         continue;
       }
       if (p.from) {
-        const e = this.reduced ? 1 : ease((t - p.begin) / CHANGE_SECONDS);
+        const e = this.reduced ? 1 : ease((t - p.begin) / this.changeSeconds);
         if (e >= 1) {
           h.position.copy(p.home);
           h.scale.set(1, 1, 1);
           p.from = undefined;
+          p.begin = -Infinity; // it has landed: it must not arrive again
         } else {
           const rest = p.rest!;
           h.scale.lerpVectors(p.from.size, rest.size, e).divide(rest.size);
@@ -368,19 +365,8 @@ export class ModelStage {
 
     if (this.show) this.advance(t);
 
-    const done = this.leaving.filter((l) => (t - l.begin) / CHANGE_SECONDS >= 1);
-    for (const l of this.leaving) {
-      const opacity = 1 - ease((t - l.begin) / CHANGE_SECONDS);
-      l.fades.forEach((fade) => (fade.material.opacity = fade.opacity * opacity));
-    }
-    if (done.length) {
-      this.leaving = this.leaving.filter((l) => !done.includes(l));
-      done.forEach((l) => this.release(l.holder, l.fades));
-      this.prune();
-    }
-
     if (this.change) {
-      const e = ease((t - this.change.begin) / CHANGE_SECONDS);
+      const e = ease((t - this.change.begin) / this.change.seconds);
       this.framing = e >= 1 ? this.change.to : blend(this.change.from, this.change.to, e);
       if (e >= 1) this.change = undefined;
     }
@@ -413,7 +399,7 @@ export class ModelStage {
     this.caption = '';
     // The camera takes in the pile as well as the build.
     const size = { x: pile.max.x - pile.min.x, y: pile.max.y - pile.min.y, z: pile.max.z - pile.min.z };
-    this.change = { from: this.framing, to: frameOf({ ...extent, min: pile.min, size }), begin: start };
+    this.change = { from: this.framing, to: frameOf({ ...extent, min: pile.min, size }), begin: start, seconds: CHANGE_SECONDS };
     return true;
   }
 
@@ -436,7 +422,7 @@ export class ModelStage {
       p.holder.position.z += p.slide.now;
     }
     if (!this.target) return;
-    if (this.framing && now !== undefined) this.change = { from: this.framing, to: this.target, begin: now / 1000 };
+    if (this.framing && now !== undefined) this.change = { from: this.framing, to: this.target, begin: now / 1000, seconds: CHANGE_SECONDS };
     else {
       this.framing = this.target;
       this.change = undefined;
@@ -573,9 +559,7 @@ export class ModelStage {
   private clear(): void {
     this.unhover();
     this.parts.forEach((p) => this.release(p.holder));
-    this.leaving.forEach((l) => this.release(l.holder, l.fades));
     this.parts = [];
-    this.leaving = [];
     this.nodes.forEach(({ node }) => node.removeFromParent());
     this.nodes = new Map();
     this.openness = this.openTo = 0;
@@ -584,22 +568,8 @@ export class ModelStage {
     this.prune();
   }
 
-  /** Swap a part's materials for its own transparent copies and keep it drawn while it fades. */
-  private fade(holder: THREE.Group, begin: number): Leaving {
-    const fades: Leaving['fades'] = [];
-    holder.traverse((o) => {
-      if (!(o instanceof THREE.Mesh || o instanceof THREE.LineSegments)) return;
-      const copy = (o.material as THREE.Material).clone();
-      copy.transparent = true;
-      copy.depthWrite = false;
-      o.material = copy;
-      fades.push({ material: copy, opacity: copy.opacity });
-    });
-    return { holder, begin, fades };
-  }
-
   /** Take a part off the stage and free what only it used. Container pieces are shared, so `prune` frees those. */
-  private release(holder: THREE.Group, fades: Leaving['fades'] = []): void {
+  private release(holder: THREE.Group): void {
     const shared = new Set<THREE.BufferGeometry>();
     this.look.shapes.forEach((pieces) => pieces.forEach((p) => shared.add(p.geometry)));
     holder.traverse((o) => {
@@ -607,7 +577,6 @@ export class ModelStage {
         o.geometry.dispose();
       }
     });
-    fades.forEach(({ material }) => material.dispose());
     holder.removeFromParent();
   }
 

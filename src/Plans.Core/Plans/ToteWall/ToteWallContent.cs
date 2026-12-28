@@ -42,7 +42,7 @@ internal static class ToteWallContent
 
     public static IReadOnlyList<GlanceFact> Glance(ToteWallGeometry g, bool ripRails, IReadOnlyList<AssemblyStep> steps)
     {
-        var stand = steps.Single(step => step.People == 2);
+        var stand = steps.Single(step => step.TitleKey == "stand-frames");
         return
         [
             new("skill", "Beginner+", ripRails ? "New skill: ripping rails to width" : "Straight cuts and screws"),

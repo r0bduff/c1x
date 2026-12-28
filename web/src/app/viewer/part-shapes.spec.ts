@@ -212,10 +212,12 @@ describe('ST-02 generic parts viewer: clipped corners', () => {
     expect(has([5, 2])).toBe(true);
   });
 
-  it('ST02_AC3 holes and slots are not drawn yet (MV-D3)', () => {
+  it('ST02_AC3 a hole goes through the drawn part (MV-D3)', () => {
     const square = part('square');
     const withHole: Part = { ...square, cuts: [{ kind: 'hole', u: 5, v: 2, diameter: 1 }] };
     expect(partOutline(withHole)).toHaveLength(4);
+    const corners = (p: Part) => { let n = 0; draw(p).traverse((o) => { n += (o as THREE.Mesh).geometry?.getAttribute('position').count ?? 0; }); return n; };
+    expect(corners(withHole)).toBeGreaterThan(corners(square));
     expectBoxEquals(boxOf(draw(withHole)), square);
   });
 });

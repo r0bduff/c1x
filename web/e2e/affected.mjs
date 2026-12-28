@@ -13,7 +13,7 @@ const words = (list) => list.trim().split(/\s+/).filter(Boolean);
 const VIEWER = `parts-viewer orbit model-fills-frame model-update model-follows dimension-lines frame-by-extent limit-box
   exploded-view moving-parts watch-build tote-pull turned-parts wall-hung bevels-and-hardware cr19-tools shared-look`;
 const SITE = 'smoke site-header site-footer favicon not-found'; // one load of each page, and the frame around it
-const ANY_PAGE = 'smoke home plans plan paid-plan build steps saved-build'; // services most pages call
+const ANY_PAGE = 'drawn-build drawn-plan smoke home plans plan paid-plan build steps saved-build'; // services most pages call
 const EVERYTHING = 'everything';
 
 // First match wins. '' = no browser test can notice this file.
@@ -24,33 +24,44 @@ export const AREAS = [
   [/^e2e\//, 'smoke plan parts-viewer'], // the shared helpers; a changed test always runs itself
 
   [/^src\/app\/viewer\//, VIEWER],
-  [/^src\/app\/drawing\//, 'drawing build figures home-explainer'],
-  [/^src\/app\/length\//, 'fractions figures shopping drawing dimension-lines'],
-  [/^src\/app\/settings\//, 'settings size-panel limit-box model-follows address'],
-  [/^src\/app\/shopping\//, 'shopping plan-price'],
+  [/^src\/app\/ink\//, 'home about drawn-build drawn-plan'],
+  [/^src\/app\/drawing\//, 'drawing build figures'],
+  [/^src\/app\/length\//, 'drawn-build drawn-plan fractions figures shopping drawing dimension-lines'],
+  [/^src\/app\/settings\/size-card/, 'drawn-plan'],
+  [/^src\/app\/settings\//, 'drawn-plan settings size-panel limit-box model-follows address'],
+  [/^src\/app\/shopping\/receipt/, 'drawn-plan'],
+  [/^src\/app\/shopping\//, 'drawn-plan shopping plan-price'],
   [/^src\/app\/share\//, 'share share-removed'],
-  [/^src\/app\/plans\//, 'plans home-plans plan-price'],
-  [/^src\/app\/drafts\//, 'drafts plan-top plan-tail build-steps paid-plan'],
+  [/^src\/app\/plans\/next-plan/, 'drawn-plan drawn-build'],
+  [/^src\/app\/plans\//, 'plans home plan-price share-build'],
+  [/^src\/app\/share-offer\//, 'share-offer'],
+  [/^src\/app\/core\/spam-check\.ts$/, 'support share-build'],
+  [/^src\/app\/(core|layout)\/cart/, 'cart site-header drawn-plan plans paid-plan'],
   [/^src\/app\/(core|api)\//, ANY_PAGE],
 
-  [/^src\/app\/pages\/home\//, 'home home-explainer home-plans shared-look'],
-  [/^src\/app\/pages\/plan\//, 'plan plan-top plan-tail plan-price paid-plan address settings share size-panel'],
-  [/^src\/app\/pages\/plans\//, 'plans plans-recovery'],
-  [/^src\/app\/pages\/build\//, 'build build-extra build-steps progress saved-build wall-hung no-tip-jar'],
-  [/^src\/app\/pages\/steps\//, 'steps progress exploded-view wall-hung no-tip-jar'],
+  [/^src\/app\/pages\/home\//, 'home shared-look'],
+  [/^src\/app\/pages\/plan\/(drawn-plan|ink-drawing|take-it)/, 'drawn-plan'],
+  [/^src\/app\/pages\/plan\//, 'drawn-plan plan plan-top plan-tail pdf-box plan-price paid-plan address settings share size-panel'],
+  [/^src\/app\/pages\/top-row\.css$/, 'plan plan-top build saved-build'],
+  [/^src\/app\/pages\/plans\//, 'plans plans-recovery saved-versions cart'],
+  [/^src\/app\/pages\/build\/(drawn-build|step-player)/, 'drawn-build'],
+  [/^src\/app\/pages\/build\//, 'drawn-build build build-extra build-steps progress saved-build saved-versions wall-hung no-tip-jar'],
+  [/^src\/app\/pages\/steps\//, 'steps progress exploded-view saved-versions wall-hung no-tip-jar'],
   [/^src\/app\/pages\/about\//, 'about no-tip-jar'],
   [/^src\/app\/pages\/legal\//, 'legal'],
-  [/^src\/app\/pages\/(fine-print|resend|unlock|recovery)/, 'fine-print plans-recovery saved-build'],
-  [/^src\/app\/pages\/save-build\//, 'saved-build'],
+  [/^src\/app\/pages\/(fine-print|resend|recovery)/, 'fine-print plans-recovery saved-build'],
+  [/^src\/app\/core\/open-emailed-link/, 'plans-recovery saved-build'],
+  [/^src\/app\/pages\/save-build\//, 'saved-build saved-versions'],
+  [/^src\/app\/pages\/share-build\//, 'share-build share-removed share-offer'],
   [/^src\/app\/pages\/support\//, 'support'],
   [/^src\/app\/pages\/not-found\//, 'not-found'],
   [/^src\/app\/pages\/drawing-test\//, 'drawing'],
-  [/^src\/app\/pages\/draft-test\//, 'drafts'],
 
   [/^src\/app\/layout\/|^src\/app\/app\.|^src\/(index\.html|main\.ts|styles)|^public\//, SITE],
 
-  [/^src\/testing\/fixtures\/plans\.json$/, 'plans home-plans plan-price'],
+  [/^src\/testing\/fixtures\/plans\.json$/, 'plans home plan-price'],
   [/^src\/testing\/fixtures\/tote-wall-plan\.json$/, 'plan settings size-panel'],
+  [/^src\/testing\/fixtures\/drawn-/, 'drawn-build drawn-plan'],
   [/^src\/testing\/fixtures\/(bevels|moving|turned|viewer)-/, 'bevels-and-hardware moving-parts turned-parts'],
   [/^src\/testing\/fixtures\//, 'plan build build-steps figures shopping'], // recorded sample builds
   [/^src\/testing\//, 'saved-build model-fills-frame'],

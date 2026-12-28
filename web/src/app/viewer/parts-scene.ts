@@ -10,13 +10,13 @@ import {
   FOV,
   Framing,
   LabelSize,
-  SWAY,
   TURN_LIMIT,
   VIEW_SECONDS,
   dimensionLines,
   ease,
   fitDistance,
 } from './framing';
+import { LimitAxis, LimitBox } from './limit-box';
 import { ModelStage } from './model-stage';
 import { clampZoom, ORBIT_SPEED, startView, tiltBy } from './orbit';
 import { Look, createLook } from './part-shapes';
@@ -30,16 +30,8 @@ const COLORS = {
   limit: 0x55575b, // --graphite: a limit edge that fits
   failed: 0xe8192c, // --cut-red: a limit edge (and the plane) that doesn't
 };
-const LIMIT_PLANE_OPACITY = 0.07; // a faint tint (ST-08)
-const LIMIT_EASE = 0.15; // per frame, like the model's own easing
-type LimitAxis = 'x' | 'y';
-const LIMIT_AXES: LimitAxis[] = ['x', 'y'];
 
-const AUTO_SPIN = 0.18; // radians per second
 const START = startView(null);
-// The hero (EP-Home-and-About/ST-04) sways around the three-quarter front view instead of spinning, and a drag or the
-// scroll can turn it only this far either way, so the front and the handle on the right edge stay in view.
-const SWAY_RATE = 0.5; // radians per second of the sway's own cycle
 const PRESETS: Record<ViewerPreset, number> = { iso: START.yaw, front: 0, side: -Math.PI / 2, top: 0 };
 const DIMENSIONS: Dimension[] = ['width', 'height', 'depth'];
 // Which dimension lines each view shows (ST-09): the ones that lie across the view, not along the line of sight.
@@ -94,8 +86,6 @@ export interface PartsScene {
   putBack(): void;
   /** An element kept on the build's right edge at mid-height as it turns and resizes (the home page's resize handle). */
   setFollow(element: HTMLElement | null): void;
-  /** Holds the hero's sway still (the handle is hovered, focused or being dragged). */
-  setPaused(paused: boolean): void;
   /** The build's right edge at mid-height and the build's width on screen, in canvas pixels; null with nothing drawn. */
   edge(): { x: number; y: number; width: number } | null;
   /** Where the part is on screen, in canvas pixels, or null when it isn't drawn. For browser tests. */
@@ -130,7 +120,7 @@ export function createPartsScene(
   labels: Record<Dimension, HTMLElement>,
   tap: TapTarget,
   limitLabels: Record<LimitAxis, HTMLElement>,
-  stepCamera: boolean,
+  stepPlayer: boolean,
   tool: Look['tool'],
   zoomControls?: { element(): HTMLElement | undefined; changed(target: number): void },
 ): PartsScene {
@@ -150,7 +140,7 @@ export function createPartsScene(
   // Home draws its grid in CSS behind the canvas, so only the configurator gets a 3D floor grid.
   if (mode === 'drag') scene.add(new THREE.GridHelper(240, 20, COLORS.gridMajor, COLORS.gridMinor));
 
-  const rig = new THREE.Group(); // spins around the model's centre
+  const rig = new THREE.Group(); // turns around the model's centre
   const model = new THREE.Group();
   rig.add(model);
   scene.add(rig);
@@ -158,7 +148,7 @@ export function createPartsScene(
   const look: Look = createLook(tool);
   const dimensionMaterial = new THREE.LineBasicMaterial({ color: COLORS.dimension });
 
-  const stage = new ModelStage(model, look, reduced);
+  const stage = new ModelStage(model, look, reduced, stepPlayer);
   // The orange dimension lines just outside the build, each with end ticks: three segments of two points and
   // four tick points, moved as the framing eases.
   let view: ViewerPreset = 'iso';
@@ -175,88 +165,7 @@ export function createPartsScene(
     lines[d] = { points, geometry, object, middle: new THREE.Vector3() };
   }
 
-  // The limit box (ST-08): a faint plane at the back of the build with dashed edges at the width and height limits,
-  // built the first time a limit arrives so a plan with none runs none of this. `shown` is each limit's value as drawn:
-  // it eases to the engine's value (a new one appears at once).
-  let limits: (ViewerLimit & { axis: LimitAxis })[] = [];
-  const shown: Partial<Record<LimitAxis, number>> = {};
-  let box: { group: THREE.Group; plane: THREE.Mesh; edges: Record<LimitAxis, THREE.LineSegments> } | undefined;
-
-  function buildBox() {
-    const group = new THREE.Group();
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: LIMIT_PLANE_OPACITY, depthWrite: false, side: THREE.DoubleSide }),
-    );
-    group.add(plane);
-    const edge = (count: number) => {
-      const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-      // Drawn over the build, not hidden by it: an edge crossing the model is the point (ST-08).
-      const line = new THREE.LineSegments(geometry, new THREE.LineDashedMaterial({ dashSize: 3, gapSize: 2, depthTest: false }));
-      line.renderOrder = 1;
-      line.frustumCulled = false; // its bounds are never recomputed as it moves
-      group.add(line);
-      return line;
-    };
-    model.add(group);
-    return { group, plane, edges: { x: edge(4), y: edge(2) } };
-  }
-
-  function setLimits(next: ViewerLimit[]): void {
-    limits = next.filter((l): l is ViewerLimit & { axis: LimitAxis } => l.axis !== 'z');
-    for (const a of LIMIT_AXES) {
-      const value = limits.find((l) => l.axis === a)?.value;
-      if (value === undefined) delete shown[a];
-      else if (reduced || shown[a] === undefined) shown[a] = value;
-    }
-    place();
-  }
-
-  function easeLimits(): void {
-    for (const l of limits) {
-      const now = shown[l.axis] ?? l.value;
-      shown[l.axis] = Math.abs(l.value - now) < 0.01 ? l.value : now + (l.value - now) * LIMIT_EASE;
-    }
-  }
-
-  function placeLimits(): void {
-    const f = stage.framing;
-    for (const a of LIMIT_AXES) limitLabels[a].style.visibility = 'hidden'; // placeLimitLabels shows the ones in view
-    if (!f || limits.length === 0 || stage.watching || stage.explosion > 0) {
-      if (box) box.group.visible = false; // no box is built for a plan with no limits
-      return;
-    }
-    box ??= buildBox();
-    const middle = (f.min.x + f.max.x) / 2; // the closed build's middle: moving parts can shift the camera's centre
-    const left = middle - (shown.x ?? f.max.x - f.min.x) / 2;
-    const right = middle + (shown.x ?? f.max.x - f.min.x) / 2;
-    const bottom = f.min.y;
-    const top = shown.y ?? f.max.y;
-    const z = f.min.z;
-    const failed = (a: LimitAxis) => limits.some((l) => l.axis === a && l.failed);
-    const edgeColour = (a: LimitAxis) => (failed(a) ? COLORS.failed : COLORS.limit);
-
-    box.group.visible = true;
-    box.plane.position.set((left + right) / 2, (bottom + top) / 2, z);
-    box.plane.scale.set(right - left, top - bottom, 1);
-    (box.plane.material as THREE.MeshBasicMaterial).color.set(failed('x') || failed('y') ? COLORS.failed : COLORS.dimension);
-    const set = (line: THREE.LineSegments, points: number[][]) => {
-      const position = line.geometry.getAttribute('position') as THREE.BufferAttribute;
-      points.forEach((p, i) => position.setXYZ(i, p[0], p[1], z));
-      position.needsUpdate = true;
-      line.computeLineDistances(); // a dashed line needs its lengths to know where the gaps go
-    };
-    set(box.edges.x, [[left, bottom], [left, top], [right, bottom], [right, top]]);
-    set(box.edges.y, [[left, top], [right, top]]);
-    for (const a of LIMIT_AXES) {
-      box.edges[a].visible = shown[a] !== undefined;
-      (box.edges[a].material as THREE.LineDashedMaterial).color.set(edgeColour(a));
-    }
-    // Where each label sits: the height's at the middle of its top edge, the width's halfway up its right edge.
-    limitAt.x.set(right, (bottom + top) / 2, z);
-    limitAt.y.set((left + right) / 2, top, z);
-  }
-  const limitAt: Record<LimitAxis, THREE.Vector3> = { x: new THREE.Vector3(), y: new THREE.Vector3() };
+  const limitBox = new LimitBox(model, { tint: COLORS.dimension, fits: COLORS.limit, failed: COLORS.failed }, reduced);
 
   function setParts(list: Part[], extent: Extent | null, moves?: Move[]): void {
     pulledId = null; // the stage's new parts start in place; the page closes its pop-up itself
@@ -279,19 +188,17 @@ export function createPartsScene(
       lines[d].points.needsUpdate = true;
       lines[d].middle.set((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
     }
-    placeLimits();
+    for (const label of Object.values(limitLabels)) label.style.visibility = 'hidden'; // placeLimitLabels shows the ones in view
+    limitBox.place(stage.watching || stage.explosion > 0 ? null : stage.framing);
     if (!f) {
       distance = undefined; // the next build is framed at once
       return;
     }
-    model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the spin axis
+    model.position.set(-f.centre.x, 0, -f.centre.z); // the footprint's centre on the turning axis
     const want = refit(f);
-    // Eases there with the frames, by the same share the turn does. A framing that is growing (a new size, Exploded,
-    // Open) already eases, so the camera backs off quicker than that and no part leaves the frame on the way.
-    // The zoom (CR-21) multiplies the fit.
+    // Eases there with the frames. The zoom (CR-21) multiplies the fit.
     if (distance === undefined || reduced) distance = want;
-    else if (step) distance += (want - distance) * (f !== framed && want > distance ? 0.3 : 0.08);
-    framed = f;
+    else if (step) distance += (want - distance) * 0.3;
     const away = distance * zoom;
     camera.position.set(0, f.centre.y + away * Math.sin(elevation), away * Math.cos(elevation));
     camera.rotation.x = -elevation;
@@ -300,14 +207,13 @@ export function createPartsScene(
   // The camera's distance at zoom 1 (CR-20): as close as the fit rule allows. `wanted` is worked out again only when
   // something it depends on changes (`fittedFor`, and the view while following it); `distance` eases to it.
   let distance: number | undefined;
-  let framed: Framing | undefined;
   let wanted = 0;
   let fittedFor = '';
   let fittedView = '';
   function refit(f: Framing): number {
-    // A drag viewer that spins by itself (or moves to a step's view) follows the yaw it is drawn at. Once someone
-    // takes over, turning and tilting (CR-21) hold it until the build, the frame or the view button changes.
-    const yawNow = mode === 'drag' && (cameraMove || (!reduced && !touched)) ? rig.rotation.y : undefined;
+    // A move to a step's view follows the yaw it is drawn at. Turning and tilting by hand (CR-21) hold the distance
+    // until the build, the frame or the view button changes.
+    const yawNow = cameraMove ? rig.rotation.y : undefined;
     const sizes: Partial<Record<Dimension, LabelSize>> = {};
     for (const d of DIMENSIONS) {
       if (stage.framing && shows(d)) {
@@ -317,9 +223,8 @@ export function createPartsScene(
     const key = JSON.stringify([f, camera.aspect, offsetX, sizes]);
     const viewNow = `${yawNow} ${elevation}`;
     if (key !== fittedFor || (yawNow !== undefined && viewNow !== fittedView)) {
-      const reach = SWAY + TURN_LIMIT;
       const at = yawNow ?? angle + extra;
-      wanted = fitDistance(f, camera.aspect, elevation, mode === 'hero' ? [angle - reach, angle + reach] : [at, at], sizes, offsetX);
+      wanted = fitDistance(f, camera.aspect, elevation, mode === 'hero' ? [angle - TURN_LIMIT, angle + TURN_LIMIT] : [at, at], sizes, offsetX);
       fittedFor = key;
       fittedView = viewNow;
     }
@@ -335,10 +240,9 @@ export function createPartsScene(
     camera.updateProjectionMatrix();
     place();
   }
-  // Rotation: slow auto-spin, plus drag (both modes) and scroll (hero), eased toward the target.
+  // The model only turns when someone drags it, eased toward the target.
   let angle = START.yaw;
   let extra = 0;
-  let touched = stepCamera;
   let elevation = START.elevation;
   let cameraMove: { yaw: number; elevation: number; to: number; start: number } | undefined;
   let zoom = START.zoom;
@@ -371,16 +275,7 @@ export function createPartsScene(
     }
   }
 
-  function stopSpin(): void {
-    if (touched) return;
-    touched = true;
-    angle = rig.rotation.y;
-    // It stays where it is from here, unless it is still well on its way to another fit (an exploded view, a new size).
-    if (distance !== undefined && Math.abs(wanted - distance) < 0.05 * wanted) wanted = distance;
-  }
-
   function zoomTo(target: number, seconds = 0): void {
-    stopSpin();
     if (target !== zoomTarget) zoomControls?.changed(target);
     zoomTarget = target;
     zoomMove = !reduced && seconds && zoom !== target
@@ -403,20 +298,13 @@ export function createPartsScene(
       z: Math.cos(rig.rotation.y) * Math.cos(elevation),
     };
   }
-  let lastScrollY: number | null = null;
   let drag: { id: number; x: number; y: number; start: { x: number; y: number } | null } | null = null;
-  let idleUntil = 0; // hero: auto-spin waits until this time after a drag
   let offsetX = 0;
   let targetScale = 1;
 
   const turn = (by: number) => {
     extra += by;
     if (mode === 'hero') extra = Math.min(Math.max(extra, -TURN_LIMIT), TURN_LIMIT);
-  };
-  const onScroll = () => {
-    const y = window.scrollY;
-    if (lastScrollY !== null && !reduced) turn((y - lastScrollY) * 0.006); // reduced motion: no scroll-turning
-    lastScrollY = y;
   };
   // Tapping (ST-10): a tap on a container slides it out; tapping it again, or anything else, slides it back.
   const picker = new THREE.Raycaster(); // its own: the label check below changes `far` on its raycaster
@@ -486,7 +374,6 @@ export function createPartsScene(
   const onDown = (e: PointerEvent) => {
     if (!e.isPrimary || e.button !== 0) return;
     hover(null); // a drag swings the hovered part away; the glow shouldn't follow it
-    if (mode === 'drag') stopSpin();
     const { clientX: x, clientY: y } = e;
     drag = { id: e.pointerId, x, y, start: { x, y } };
     canvas.style.cursor = 'grabbing';
@@ -511,12 +398,10 @@ export function createPartsScene(
     if (mode === 'drag' && e.pointerType !== 'touch' && dy) elevation = tiltBy(elevation, dy);
     drag.x = e.clientX;
     drag.y = e.clientY;
-    idleUntil = performance.now() + 3000;
   };
   const endDrag = () => {
     drag = null;
     canvas.style.cursor = 'grab';
-    idleUntil = performance.now() + 3000;
   };
   const onCancel = (e: PointerEvent) => {
     if (drag?.id === e.pointerId) endDrag();
@@ -548,7 +433,6 @@ export function createPartsScene(
   }
 
   function takeOrbit(): void {
-    stopSpin();
     if (!cameraMove) return;
     if (distance !== undefined) wanted = distance; // grabbed mid-move: it stays where it is
     angle = rig.rotation.y;
@@ -609,7 +493,6 @@ export function createPartsScene(
     canvas.addEventListener('touchcancel', onTouchChange);
     frameElement.addEventListener('wheel', onWheel, { passive: false });
   }
-  if (mode === 'hero') window.addEventListener('scroll', onScroll, { passive: true });
 
   // The browser took the drawing surface away: the page shows its no-3D picture instead.
   const onLost = (e: Event) => {
@@ -620,8 +503,6 @@ export function createPartsScene(
 
   // Skip rendering while off-screen or in a hidden tab.
   let visible = true;
-  let paused = false;
-  let phase = 0; // the hero's sway: advances only while it is moving, so it resumes where it left off
   let follow: HTMLElement | null = null;
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
@@ -644,13 +525,10 @@ export function createPartsScene(
     tellCaption();
   }
 
-  let last = performance.now();
   let frame = 0;
 
   function tick(now: number): void {
     frame = requestAnimationFrame(tick);
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
     if (!visible || document.hidden) return;
 
     stage.tick(now);
@@ -669,13 +547,9 @@ export function createPartsScene(
       if (progress === 1) zoomMove = undefined;
     }
     tellCaption();
-    easeLimits();
+    limitBox.ease();
 
-    let target = angle + extra;
-    if (mode === 'hero') {
-      if (!reduced && !paused && !drag && !stage.watching && now > idleUntil) phase += dt * SWAY_RATE;
-      if (!reduced) target += SWAY * Math.sin(phase);
-    } else if (!reduced && !touched) angle += dt * AUTO_SPIN;
+    const target = angle + extra;
     // Reduced motion lands every move at once, like the scale below; the easing is per frame, so on a slow
     // (software) renderer it would keep the picture changing for seconds after the model is up.
     rig.rotation.y = move
@@ -720,9 +594,9 @@ export function createPartsScene(
     follow.style.opacity = String(rig.scale.x); // fades with the model, like the labels
   }
 
-  // Each label is centred on its line's middle on screen, so it follows the model as it spins and always
+  // Each label is centred on its line's middle on screen, so it follows the model as it turns and always
   // upright. It is hidden when its line isn't shown, or (in drag mode) when part of the model is between it and the
-  // camera (ST-09). Kept inside the canvas whatever the spin, so a phone never clips it.
+  // camera (ST-09). Kept inside the canvas whatever the turn, so a phone never clips it.
   const world = new THREE.Vector3();
   const onScreen = new THREE.Vector3();
   const toLabel = new THREE.Vector3();
@@ -772,11 +646,9 @@ export function createPartsScene(
   // The limit labels (ST-08) sit on their edges and show whenever their limit is drawn. The edges are behind the build,
   // so unlike the dimension labels they aren't hidden when the model is in front (they carry their own backing).
   function placeLimitLabels(): void {
-    if (!box?.group.visible) return;
-    for (const a of LIMIT_AXES) {
-      if (shown[a] === undefined) continue;
-      limitLabels[a].style.visibility = 'visible';
-      putLabel(limitLabels[a], model.localToWorld(world.copy(limitAt[a])));
+    for (const { axis, at } of limitBox.labels()) {
+      limitLabels[axis].style.visibility = 'visible';
+      putLabel(limitLabels[axis], model.localToWorld(world.copy(at)));
     }
   }
   if (!still) frame = requestAnimationFrame(tick); // a still is drawn once, by `snapshot`
@@ -802,9 +674,6 @@ export function createPartsScene(
     setFollow(element) {
       follow = element;
     },
-    setPaused(value) {
-      paused = value;
-    },
     edge,
     putBack() {
       if (pulledId) pull(null);
@@ -820,7 +689,10 @@ export function createPartsScene(
       const b = screenBox(id);
       return b && { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
     },
-    setLimits,
+    setLimits(limits) {
+      limitBox.set(limits);
+      place();
+    },
     setDirection,
     resetView,
     zoomBy(factor) {
@@ -844,7 +716,6 @@ export function createPartsScene(
     setView(preset) {
       cameraMove = undefined;
       elevation = preset === 'top' ? Math.atan2(0.98, 0.2) : START.elevation;
-      touched = true;
       extra = 0;
       angle = PRESETS[preset];
       view = preset;
@@ -855,7 +726,6 @@ export function createPartsScene(
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      window.removeEventListener('scroll', onScroll);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
@@ -870,12 +740,7 @@ export function createPartsScene(
       frameElement.removeEventListener('wheel', onWheel);
       stage.dispose();
       DIMENSIONS.forEach((d) => lines[d].geometry.dispose());
-      box?.group.traverse((o) => {
-        if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
-          o.geometry.dispose();
-          (o.material as THREE.Material).dispose();
-        }
-      });
+      limitBox.dispose();
       look.dispose();
       dimensionMaterial.dispose();
       renderer.dispose();

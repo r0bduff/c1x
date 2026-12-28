@@ -101,6 +101,14 @@
   border: 0;
 }
 
+/* The buyer's build is saved on another device (EP-Paid-Plans/CR-12). */
+.elsewhere {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 4px solid var(--orange);
+  background: var(--paper-tint);
+}
+
 .body {
   display: flex;
   flex-direction: column;

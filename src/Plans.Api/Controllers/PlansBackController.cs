@@ -39,13 +39,13 @@ public sealed class PlansBackController(
         {
             var rows = issued.Select(item =>
             {
-                var plan = item.Version is { } version ? catalog.Get(item.PlanId, version) : catalog.Get(item.PlanId);
+                var plan = catalog.Get(item.PlanId, item.Version);
                 // A build's row shows its size (ST-04 Req 5); its id only if it no longer configures.
                 var build = plan is null || item.Query is null ? null
                     : engine.Configure(item.PlanId, item.Version,
                         new RawInputs { Values = BuildSize.Values(item.Query, plan.Schema) }, owned: true).Result;
                 return new PlanEmailLink(plan?.Identity.Name ?? item.PlanId,
-                    build is null ? item.Detail : BuildSize.Text(build), item.Url);
+                    build is null ? item.Detail : BuildSize.Text(build), item.Url, Bought: item.Query is null);
             }).ToArray();
             emailSender.SendAfterResponse(Response, person, EmailTemplates.PlansBack(rows));
             logger.LogInformation("Recovery links issued for person {PersonId}.", person.Id);

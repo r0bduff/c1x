@@ -1,48 +1,45 @@
-<section class="card" aria-labelledby="sp-h">
+<section class="part" id="refund" aria-labelledby="sp-h">
   <h2 id="sp-h">Write to support</h2>
-  @if (done()) {
-    <p role="status" class="done">{{ done() }}</p>
-  } @else {
-    <form (submit)="send($event)">
-      <div class="field">
-        <label for="sp-topic">What is it about?</label>
-        <select #topicSelect id="sp-topic" class="input" (change)="topic.set(topicSelect.value)">
-          <option value="question">Question</option>
-          <option value="refund">Request a refund</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="sp-email">Your email</label>
-        <input id="sp-email" class="input" type="email" name="email" required autocomplete="email" placeholder="you@example.com" [attr.aria-describedby]="refund() ? 'sp-email-help' : null">
-        @if (refund()) {
-          <p id="sp-email-help" class="hint">Use the email you paid with, so the right order is found.</p>
-        }
-      </div>
-      @if (refund()) {
-        <div class="field">
-          <label for="sp-plan">Plan you bought</label>
-          <select id="sp-plan" class="input" name="planId" required aria-describedby="sp-plan-help">
-            @for (plan of paidPlans(); track plan.id) {
-              <option [value]="plan.id">{{ plan.name }}</option>
-            }
-          </select>
-          <p id="sp-plan-help" class="hint">Full refund within 30 days of buying. The plan's link stops working once it's refunded.</p>
+  <div>
+    @if (done()) {
+      <p role="status" class="said">{{ done() }}</p>
+    } @else {
+      <form (submit)="send($event)">
+        <fieldset class="f">
+          <legend>What is it about?</legend>
+          <div class="pick">
+            <label><input class="sr-only" type="radio" name="topic" value="question" [checked]="!refund()" (change)="topic.set('question')">Question</label>
+            <label><input class="sr-only" type="radio" name="topic" value="refund" [checked]="refund()" (change)="topic.set('refund')">Request a refund</label>
+          </div>
+        </fieldset>
+        <div class="f">
+          <label for="sp-email">Your email</label>
+          <input id="sp-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" [attr.aria-describedby]="refund() ? 'sp-email-help' : null">
+          @if (refund()) {
+            <p id="sp-email-help" class="hint">Use the email you paid with, so the right order is found.</p>
+          }
         </div>
-      }
-      <div class="field">
-        <label for="sp-msg">Message</label>
-        <textarea id="sp-msg" class="input" name="message" required rows="6" maxlength="5000"></textarea>
-      </div>
-      <div #check class="spam-check" role="group" aria-label="Spam check"></div>
-      @if (problem()) {
-        <p role="status" class="done problem">{{ problem() }}</p>
-      }
-      <button type="submit" class="btn btn-orange" [disabled]="sending()">Send</button>
-    </form>
-  }
-</section>
-
-<section class="more" aria-labelledby="sp-more">
-  <h2 id="sp-more">Lost your plan link?</h2>
-  <p><a routerLink="/resend">Get my plans back</a> emails a fresh link for every plan you bought and any build you saved.</p>
+        @if (refund()) {
+          <div class="f">
+            <label for="sp-plan">Plan you purchased</label>
+            <select id="sp-plan" name="planId" required aria-describedby="sp-plan-help">
+              @for (plan of paidPlans(); track plan.id) {
+                <option [value]="plan.id">{{ plan.name }}</option>
+              }
+            </select>
+            <p id="sp-plan-help" class="hint">Full refund within 30 days of buying. The plan's link stops working once it's refunded.</p>
+          </div>
+        }
+        <div class="f">
+          <label for="sp-msg">Message</label>
+          <textarea id="sp-msg" name="message" required rows="5" maxlength="5000"></textarea>
+        </div>
+        <div #check class="spam-check f" role="group" aria-label="Spam check"></div>
+        @if (problem()) {
+          <p role="status" class="err problem">{{ problem() }}</p>
+        }
+        <button type="submit" class="btn" [disabled]="sending()">Send</button>
+      </form>
+    }
+  </div>
 </section>

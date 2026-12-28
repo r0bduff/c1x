@@ -39,7 +39,7 @@ This change is complete when, in production, the tote wall's PDF box downloads t
 2. **Paid plan, owned.** The box without the email field: "Download the PDF" calls ST-08; the email button reads "Email it to me" and calls ST-12 with no email, then shows "On its way to the email you bought with: the PDF and the link to this build."
 3. **Paid plan, not owned.** No box: the PDF is withheld from the preview (PA-D4), and the buy panel already lists what buying unlocks (EP-Plan-Page CR-14).
 4. **Legal and privacy.** Legal's Paid plans section says buying unlocks "every build step in full and the PDF for your own builds", and its Email section and the Privacy section say that asking for a PDF emails it and keeps your email, as the boards have them. EP-Paid-Plans ST-05 leaves these lines out until this story.
-5. **Errors.** 429 shows "Too many tries. Try again in an hour."; a network error shows the board's "The PDF couldn't be made just now. Try Email it to me instead." (or, for the email, "That didn't send. Try again.").
+5. **Errors.** 429 shows "Too many tries. Try again in an hour." for the email, and "Too many tries. Try again in a minute." for the download, whose limit is by the minute; a network error shows the board's "The PDF couldn't be made just now. Try Email it to me instead." (or, for the email, "That didn't send. Try again.").
 6. **Phones first.** Checked at 375 × 812 with touch and at 1280 × 800; the download works in iOS Safari and Android Chrome.
 7. Not in this change: a PDF button on the build page (the board keeps the PDF on the plan page), sharing the PDF with someone else, A4 paper.
 
@@ -60,4 +60,15 @@ This change is complete when, in production, the tote wall's PDF box downloads t
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `pages/plan/pdf-box.*`: the box, live in every environment, drawn by the plan tail. It asks for the size of the model on screen (the answer's version and inputs). The plan page passes no box for a paid plan that isn't owned. `PlansApi.emailPdf` calls ST-12. The device key ST-12 answers is stored by the existing interceptor. Legal's Paid plans, Email and Privacy lines name the PDF.
+
+**Choices the story left open.**
+- Both buttons are off while a call is out. A message stays until the next press or typing in the email box.
+- A badly formed address typed before "Download the PDF" shows the invalid-email line and sends nothing to ST-12.
+- The download's 403 is read by its status; `PDF_NEEDS_EMAIL` is the only 403 that endpoint answers.
+- Enter in the email box is "Email it".
+- Legal's Email section stays a UAT-only draft: it also describes an email list. "Last updated" already reads December 24, 2026.
+
+**Not done.** Verified-when 1 to 4 (UAT, Mailpit, test purchase) and a real iOS Safari and Android Chrome download need UAT.
+
+**Tests.** `web/e2e/pdf-box.spec.ts`: ST13_AC1 to AC6, AC8 and Req 5, at both sizes. `web/e2e/legal.spec.ts`: ST13_AC7. CR-13's "draft box" tests are removed or updated, since this story replaces them.

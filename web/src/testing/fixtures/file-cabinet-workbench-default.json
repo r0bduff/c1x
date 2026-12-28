@@ -1,7 +1,7 @@
 {
   "plan": {
     "id": "file-cabinet-workbench",
-    "version": 1
+    "version": 2
   },
   "outcome": "ok",
   "defaultView": {
@@ -10,20 +10,20 @@
     "z": 1
   },
   "inputs": {
-    "baseHeight": "7",
     "cabinetDepth": "19",
     "cabinetHeight": "27.5",
     "cabinetWidth": "15",
     "cabinetsPerUnit": "3",
+    "counterHeight": "37",
     "layout": "two-units-saw",
     "sawDrop": "3.75",
     "stationWidth": "30"
   },
   "inputText": {
-    "baseHeight": "7",
     "cabinetDepth": "19",
     "cabinetHeight": "27 1/2",
     "cabinetWidth": "15",
+    "counterHeight": "37",
     "sawDrop": "3 3/4",
     "stationWidth": "30"
   },
@@ -72,9 +72,9 @@
         "kind": "board",
         "glazing": false
       },
-      "birch-plywood-3-4": {
-        "id": "birch-plywood-3-4",
-        "displayName": "birch-plywood-3-4",
+      "cabinet-plywood-3-4": {
+        "id": "cabinet-plywood-3-4",
+        "displayName": "cabinet-plywood-3-4",
         "actualThickness": 0.71875,
         "actualWidth": 48,
         "treated": false,
@@ -118,13 +118,13 @@
       "name": "Box side",
       "letter": "A",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
-      "length": 28.5,
+      "stock": "cabinet-plywood-3-4",
+      "length": 28,
       "width": 24,
       "thickness": 0.5,
       "min": {
         "x": 1,
-        "y": 7,
+        "y": 7.5,
         "z": 0
       },
       "orientation": {
@@ -137,7 +137,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 14,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -147,14 +147,14 @@
       },
       "size": {
         "x": 0.5,
-        "y": 28.5,
+        "y": 28,
         "z": 24
       },
       "faceAxes": {
         "u": "y",
         "v": "z"
       },
-      "lengthText": "28 1/2\u0022",
+      "lengthText": "28\u0022",
       "widthText": "24\u0022",
       "thicknessText": "1/2\u0022"
     },
@@ -164,13 +164,13 @@
       "name": "Box side",
       "letter": "A",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
-      "length": 28.5,
+      "stock": "cabinet-plywood-3-4",
+      "length": 28,
       "width": 24,
       "thickness": 0.5,
       "min": {
         "x": 48.5,
-        "y": 7,
+        "y": 7.5,
         "z": 0
       },
       "orientation": {
@@ -183,7 +183,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 14,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -193,29 +193,29 @@
       },
       "size": {
         "x": 0.5,
-        "y": 28.5,
+        "y": 28,
         "z": 24
       },
       "faceAxes": {
         "u": "y",
         "v": "z"
       },
-      "lengthText": "28 1/2\u0022",
+      "lengthText": "28\u0022",
       "widthText": "24\u0022",
       "thicknessText": "1/2\u0022"
     },
     {
       "id": "u1-bottom",
       "partNumber": "B-01",
-      "name": "Box bottom",
+      "name": "Box top and bottom",
       "letter": "B",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
-      "length": 47,
+      "stock": "cabinet-plywood-3-4",
+      "length": 48.5,
       "width": 24,
       "thickness": 0.5,
       "min": {
-        "x": 1.5,
+        "x": 1,
         "y": 7,
         "z": 0
       },
@@ -229,7 +229,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 14,
+      "step": 12,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -238,7 +238,7 @@
         "z": 0
       },
       "size": {
-        "x": 47,
+        "x": 48.5,
         "y": 0.5,
         "z": 24
       },
@@ -246,17 +246,17 @@
         "u": "x",
         "v": "z"
       },
-      "lengthText": "47\u0022",
+      "lengthText": "48 1/2\u0022",
       "widthText": "24\u0022",
       "thicknessText": "1/2\u0022"
     },
     {
       "id": "u1-top",
-      "partNumber": "T-01",
-      "name": "Box top",
-      "letter": "C",
+      "partNumber": "B-01",
+      "name": "Box top and bottom",
+      "letter": "B",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 48.5,
       "width": 24,
       "thickness": 0.5,
@@ -275,7 +275,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 16,
+      "step": 14,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -302,7 +302,7 @@
       "name": "Strip between cabinets",
       "letter": "D",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 28,
       "width": 4,
       "thickness": 0.5,
@@ -321,7 +321,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 15,
+      "step": 13,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -348,7 +348,7 @@
       "name": "Strip between cabinets",
       "letter": "D",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 28,
       "width": 4,
       "thickness": 0.5,
@@ -367,7 +367,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 15,
+      "step": 13,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -394,7 +394,7 @@
       "name": "Strip between cabinets",
       "letter": "D",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 28,
       "width": 4,
       "thickness": 0.5,
@@ -413,7 +413,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 15,
+      "step": 13,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -440,7 +440,7 @@
       "name": "Strip between cabinets",
       "letter": "D",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 28,
       "width": 4,
       "thickness": 0.5,
@@ -459,7 +459,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 15,
+      "step": 13,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -505,7 +505,7 @@
       "appearance": "mdf",
       "assemble": "drop",
       "shape": "box",
-      "step": 18,
+      "step": 16,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -534,7 +534,7 @@
       "role": "cut",
       "stock": "laminate",
       "length": 50,
-      "width": 24.5,
+      "width": 25,
       "thickness": 0.5,
       "min": {
         "x": 0,
@@ -551,7 +551,7 @@
       "appearance": "laminate",
       "assemble": "drop",
       "shape": "box",
-      "step": 20,
+      "step": 19,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -562,14 +562,14 @@
       "size": {
         "x": 50,
         "y": 0.5,
-        "z": 24.5
+        "z": 25
       },
       "faceAxes": {
         "u": "x",
         "v": "z"
       },
       "lengthText": "50\u0022",
-      "widthText": "24 1/2\u0022",
+      "widthText": "25\u0022",
       "thicknessText": "1/2\u0022"
     },
     {
@@ -615,7 +615,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 19,
+      "step": 17,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -643,7 +643,7 @@
       "letter": "T",
       "role": "cut",
       "stock": "1x2",
-      "length": 24.5,
+      "length": 25,
       "width": 1.5,
       "thickness": 1,
       "min": {
@@ -671,7 +671,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 19,
+      "step": 17,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -682,13 +682,13 @@
       "size": {
         "x": 1,
         "y": 1.5,
-        "z": 24.5
+        "z": 25
       },
       "faceAxes": {
         "u": "y",
         "v": "z"
       },
-      "lengthText": "24 1/2\u0022",
+      "lengthText": "25\u0022",
       "widthText": "1 1/2\u0022",
       "thicknessText": "1\u0022"
     },
@@ -699,7 +699,7 @@
       "letter": "T",
       "role": "cut",
       "stock": "1x2",
-      "length": 24.5,
+      "length": 25,
       "width": 1.5,
       "thickness": 1,
       "min": {
@@ -727,7 +727,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 19,
+      "step": 17,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -738,13 +738,13 @@
       "size": {
         "x": 1,
         "y": 1.5,
-        "z": 24.5
+        "z": 25
       },
       "faceAxes": {
         "u": "y",
         "v": "z"
       },
-      "lengthText": "24 1/2\u0022",
+      "lengthText": "25\u0022",
       "widthText": "1 1/2\u0022",
       "thicknessText": "1\u0022"
     },
@@ -897,7 +897,7 @@
       "width": 3.5,
       "thickness": 1.5,
       "min": {
-        "x": 16,
+        "x": 16.5,
         "y": 3.5,
         "z": 1.5
       },
@@ -1214,13 +1214,13 @@
       "name": "Box side",
       "letter": "A",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
-      "length": 28.5,
+      "stock": "cabinet-plywood-3-4",
+      "length": 28,
       "width": 24,
       "thickness": 0.5,
       "min": {
         "x": 79,
-        "y": 7,
+        "y": 7.5,
         "z": 0
       },
       "orientation": {
@@ -1233,7 +1233,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 24,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1243,14 +1243,14 @@
       },
       "size": {
         "x": 0.5,
-        "y": 28.5,
+        "y": 28,
         "z": 24
       },
       "faceAxes": {
         "u": "y",
         "v": "z"
       },
-      "lengthText": "28 1/2\u0022",
+      "lengthText": "28\u0022",
       "widthText": "24\u0022",
       "thicknessText": "1/2\u0022"
     },
@@ -1260,13 +1260,13 @@
       "name": "Box side",
       "letter": "A",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
-      "length": 28.5,
+      "stock": "cabinet-plywood-3-4",
+      "length": 28,
       "width": 24,
       "thickness": 0.5,
       "min": {
-        "x": 126.5,
-        "y": 7,
+        "x": 127,
+        "y": 7.5,
         "z": 0
       },
       "orientation": {
@@ -1279,7 +1279,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 24,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1289,29 +1289,29 @@
       },
       "size": {
         "x": 0.5,
-        "y": 28.5,
+        "y": 28,
         "z": 24
       },
       "faceAxes": {
         "u": "y",
         "v": "z"
       },
-      "lengthText": "28 1/2\u0022",
+      "lengthText": "28\u0022",
       "widthText": "24\u0022",
       "thicknessText": "1/2\u0022"
     },
     {
       "id": "u2-bottom",
       "partNumber": "B-01",
-      "name": "Box bottom",
+      "name": "Box top and bottom",
       "letter": "B",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
-      "length": 47,
+      "stock": "cabinet-plywood-3-4",
+      "length": 48.5,
       "width": 24,
       "thickness": 0.5,
       "min": {
-        "x": 79.5,
+        "x": 79,
         "y": 7,
         "z": 0
       },
@@ -1325,7 +1325,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 24,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1334,7 +1334,7 @@
         "z": 0
       },
       "size": {
-        "x": 47,
+        "x": 48.5,
         "y": 0.5,
         "z": 24
       },
@@ -1342,17 +1342,17 @@
         "u": "x",
         "v": "z"
       },
-      "lengthText": "47\u0022",
+      "lengthText": "48 1/2\u0022",
       "widthText": "24\u0022",
       "thicknessText": "1/2\u0022"
     },
     {
       "id": "u2-top",
-      "partNumber": "T-01",
-      "name": "Box top",
-      "letter": "C",
+      "partNumber": "B-01",
+      "name": "Box top and bottom",
+      "letter": "B",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 48.5,
       "width": 24,
       "thickness": 0.5,
@@ -1371,7 +1371,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 26,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1398,7 +1398,7 @@
       "name": "Strip between cabinets",
       "letter": "D",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 28,
       "width": 4,
       "thickness": 0.5,
@@ -1417,7 +1417,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 25,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1444,12 +1444,12 @@
       "name": "Strip between cabinets",
       "letter": "D",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 28,
       "width": 4,
       "thickness": 0.5,
       "min": {
-        "x": 110.5,
+        "x": 111,
         "y": 7.5,
         "z": 20
       },
@@ -1463,7 +1463,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 25,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1490,7 +1490,7 @@
       "name": "Strip between cabinets",
       "letter": "D",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 28,
       "width": 4,
       "thickness": 0.5,
@@ -1509,7 +1509,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 25,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1536,12 +1536,12 @@
       "name": "Strip between cabinets",
       "letter": "D",
       "role": "cut",
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "length": 28,
       "width": 4,
       "thickness": 0.5,
       "min": {
-        "x": 110.5,
+        "x": 111,
         "y": 7.5,
         "z": 0
       },
@@ -1555,7 +1555,7 @@
       "appearance": "sheet",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 25,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1601,7 +1601,7 @@
       "appearance": "mdf",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 28,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1630,7 +1630,7 @@
       "role": "cut",
       "stock": "laminate",
       "length": 50,
-      "width": 24.5,
+      "width": 25,
       "thickness": 0.5,
       "min": {
         "x": 78.5,
@@ -1647,7 +1647,7 @@
       "appearance": "laminate",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 31,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1658,14 +1658,14 @@
       "size": {
         "x": 50,
         "y": 0.5,
-        "z": 24.5
+        "z": 25
       },
       "faceAxes": {
         "u": "x",
         "v": "z"
       },
       "lengthText": "50\u0022",
-      "widthText": "24 1/2\u0022",
+      "widthText": "25\u0022",
       "thicknessText": "1/2\u0022"
     },
     {
@@ -1711,7 +1711,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 29,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1739,7 +1739,7 @@
       "letter": "T",
       "role": "cut",
       "stock": "1x2",
-      "length": 24.5,
+      "length": 25,
       "width": 1.5,
       "thickness": 1,
       "min": {
@@ -1767,7 +1767,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 29,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1778,13 +1778,13 @@
       "size": {
         "x": 1,
         "y": 1.5,
-        "z": 24.5
+        "z": 25
       },
       "faceAxes": {
         "u": "y",
         "v": "z"
       },
-      "lengthText": "24 1/2\u0022",
+      "lengthText": "25\u0022",
       "widthText": "1 1/2\u0022",
       "thicknessText": "1\u0022"
     },
@@ -1795,7 +1795,7 @@
       "letter": "T",
       "role": "cut",
       "stock": "1x2",
-      "length": 24.5,
+      "length": 25,
       "width": 1.5,
       "thickness": 1,
       "min": {
@@ -1823,7 +1823,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 29,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1834,13 +1834,13 @@
       "size": {
         "x": 1,
         "y": 1.5,
-        "z": 24.5
+        "z": 25
       },
       "faceAxes": {
         "u": "y",
         "v": "z"
       },
-      "lengthText": "24 1/2\u0022",
+      "lengthText": "25\u0022",
       "widthText": "1 1/2\u0022",
       "thicknessText": "1\u0022"
     },
@@ -1869,7 +1869,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 22,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1915,7 +1915,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 22,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -1961,7 +1961,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 22,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2007,7 +2007,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 22,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2053,7 +2053,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 22,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2099,7 +2099,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 23,
+      "step": 22,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2329,7 +2329,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 25,
+      "step": 36,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2375,7 +2375,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 25,
+      "step": 36,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2421,7 +2421,7 @@
       "appearance": "mdf",
       "assemble": "drop",
       "shape": "box",
-      "step": 26,
+      "step": 39,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2450,7 +2450,7 @@
       "role": "cut",
       "stock": "laminate",
       "length": 30,
-      "width": 24.5,
+      "width": 25,
       "thickness": 0.5,
       "min": {
         "x": 49,
@@ -2467,7 +2467,7 @@
       "appearance": "laminate",
       "assemble": "drop",
       "shape": "box",
-      "step": 27,
+      "step": 38,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2478,14 +2478,14 @@
       "size": {
         "x": 30,
         "y": 0.5,
-        "z": 24.5
+        "z": 25
       },
       "faceAxes": {
         "u": "x",
         "v": "z"
       },
       "lengthText": "30\u0022",
-      "widthText": "24 1/2\u0022",
+      "widthText": "25\u0022",
       "thicknessText": "1/2\u0022"
     },
     {
@@ -2513,7 +2513,7 @@
       "appearance": "lumber",
       "assemble": "drop",
       "shape": "box",
-      "step": 26,
+      "step": 37,
       "group": null,
       "containerHints": null,
       "explode": {
@@ -2558,7 +2558,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -2603,7 +2603,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -2648,7 +2648,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -2693,7 +2693,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -2738,7 +2738,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -2783,7 +2783,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -2829,7 +2829,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -2875,7 +2875,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "cylinder",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -2920,7 +2920,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -2966,7 +2966,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3012,7 +3012,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3058,7 +3058,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3092,7 +3092,7 @@
       "min": {
         "x": 3,
         "y": 20.5,
-        "z": 12
+        "z": 12.5
       },
       "orientation": {
         "x": "length",
@@ -3104,7 +3104,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3150,7 +3150,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3196,7 +3196,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3242,7 +3242,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3288,7 +3288,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3322,7 +3322,7 @@
       "min": {
         "x": 3,
         "y": 20.5,
-        "z": 20
+        "z": 20.5
       },
       "orientation": {
         "x": "length",
@@ -3334,7 +3334,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-1",
       "containerHints": null,
       "movesWith": "drawer",
@@ -3380,7 +3380,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3425,7 +3425,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3470,7 +3470,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3515,7 +3515,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3560,7 +3560,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3605,7 +3605,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3650,7 +3650,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3695,7 +3695,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "cylinder",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3740,7 +3740,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3785,7 +3785,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3830,7 +3830,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3875,7 +3875,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3908,7 +3908,7 @@
       "min": {
         "x": 18.5,
         "y": 20.5,
-        "z": 12
+        "z": 12.5
       },
       "orientation": {
         "x": "length",
@@ -3920,7 +3920,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -3965,7 +3965,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -4010,7 +4010,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -4055,7 +4055,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -4100,7 +4100,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -4133,7 +4133,7 @@
       "min": {
         "x": 18.5,
         "y": 20.5,
-        "z": 20
+        "z": 20.5
       },
       "orientation": {
         "x": "length",
@@ -4145,7 +4145,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -4176,7 +4176,7 @@
       "width": 19,
       "thickness": 27.5,
       "min": {
-        "x": 33,
+        "x": 33.5,
         "y": 7.5,
         "z": 5
       },
@@ -4190,7 +4190,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4235,7 +4235,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4266,7 +4266,7 @@
       "width": 0.5,
       "thickness": 0.5,
       "min": {
-        "x": 38,
+        "x": 38.5,
         "y": 32.5,
         "z": 24
       },
@@ -4280,7 +4280,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4325,7 +4325,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4356,7 +4356,7 @@
       "width": 0.5,
       "thickness": 0.5,
       "min": {
-        "x": 38,
+        "x": 38.5,
         "y": 26.5,
         "z": 24
       },
@@ -4370,7 +4370,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4415,7 +4415,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4446,7 +4446,7 @@
       "width": 0.5,
       "thickness": 0.5,
       "min": {
-        "x": 38,
+        "x": 38.5,
         "y": 20.5,
         "z": 24
       },
@@ -4460,7 +4460,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4505,7 +4505,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "cylinder",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4550,7 +4550,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4595,7 +4595,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4640,7 +4640,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4685,7 +4685,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4718,7 +4718,7 @@
       "min": {
         "x": 34.5,
         "y": 20.5,
-        "z": 12
+        "z": 12.5
       },
       "orientation": {
         "x": "length",
@@ -4730,7 +4730,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4775,7 +4775,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4820,7 +4820,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4865,7 +4865,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4910,7 +4910,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -4943,7 +4943,7 @@
       "min": {
         "x": 34.5,
         "y": 20.5,
-        "z": 20
+        "z": 20.5
       },
       "orientation": {
         "x": "length",
@@ -4955,7 +4955,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 22,
+      "step": 21,
       "group": "u1-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -5000,7 +5000,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5031,7 +5031,7 @@
       "width": 0.5,
       "thickness": 6,
       "min": {
-        "x": 80,
+        "x": 80.5,
         "y": 28,
         "z": 24
       },
@@ -5045,7 +5045,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5090,7 +5090,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5121,7 +5121,7 @@
       "width": 0.5,
       "thickness": 6,
       "min": {
-        "x": 80,
+        "x": 80.5,
         "y": 22,
         "z": 24
       },
@@ -5135,7 +5135,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5180,7 +5180,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5211,7 +5211,7 @@
       "width": 0.5,
       "thickness": 13.5,
       "min": {
-        "x": 80,
+        "x": 80.5,
         "y": 8.5,
         "z": 24
       },
@@ -5225,7 +5225,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5270,7 +5270,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5301,7 +5301,7 @@
       "width": 1,
       "thickness": 1,
       "min": {
-        "x": 92.5,
+        "x": 93,
         "y": 34,
         "z": 24
       },
@@ -5315,7 +5315,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "cylinder",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5346,7 +5346,7 @@
       "width": 17.5,
       "thickness": 12,
       "min": {
-        "x": 80.5,
+        "x": 81,
         "y": 9,
         "z": 6.5
       },
@@ -5360,7 +5360,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5405,7 +5405,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5450,7 +5450,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5495,7 +5495,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5528,7 +5528,7 @@
       "min": {
         "x": 81,
         "y": 20.5,
-        "z": 12
+        "z": 12.5
       },
       "orientation": {
         "x": "length",
@@ -5540,7 +5540,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5585,7 +5585,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5630,7 +5630,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5675,7 +5675,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5720,7 +5720,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5753,7 +5753,7 @@
       "min": {
         "x": 81,
         "y": 20.5,
-        "z": 20
+        "z": 20.5
       },
       "orientation": {
         "x": "length",
@@ -5765,7 +5765,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-1",
       "containerHints": null,
       "explode": {
@@ -5796,7 +5796,7 @@
       "width": 19,
       "thickness": 27.5,
       "min": {
-        "x": 95.5,
+        "x": 96,
         "y": 7.5,
         "z": 5
       },
@@ -5810,7 +5810,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -5855,7 +5855,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -5886,7 +5886,7 @@
       "width": 0.5,
       "thickness": 0.5,
       "min": {
-        "x": 100.5,
+        "x": 101,
         "y": 32.5,
         "z": 24
       },
@@ -5900,7 +5900,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -5945,7 +5945,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -5976,7 +5976,7 @@
       "width": 0.5,
       "thickness": 0.5,
       "min": {
-        "x": 100.5,
+        "x": 101,
         "y": 26.5,
         "z": 24
       },
@@ -5990,7 +5990,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6035,7 +6035,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6066,7 +6066,7 @@
       "width": 0.5,
       "thickness": 0.5,
       "min": {
-        "x": 100.5,
+        "x": 101,
         "y": 20.5,
         "z": 24
       },
@@ -6080,7 +6080,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6125,7 +6125,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "cylinder",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6170,7 +6170,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6215,7 +6215,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6260,7 +6260,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6305,7 +6305,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6338,7 +6338,7 @@
       "min": {
         "x": 97,
         "y": 20.5,
-        "z": 12
+        "z": 12.5
       },
       "orientation": {
         "x": "length",
@@ -6350,7 +6350,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6395,7 +6395,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6440,7 +6440,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6485,7 +6485,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6530,7 +6530,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6563,7 +6563,7 @@
       "min": {
         "x": 97,
         "y": 20.5,
-        "z": 20
+        "z": 20.5
       },
       "orientation": {
         "x": "length",
@@ -6575,7 +6575,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-2",
       "containerHints": null,
       "explode": {
@@ -6620,7 +6620,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -6665,7 +6665,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -6710,7 +6710,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -6755,7 +6755,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -6800,7 +6800,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -6845,7 +6845,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -6890,7 +6890,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -6935,7 +6935,7 @@
       "appearance": "bright-metal",
       "assemble": "slide-in",
       "shape": "cylinder",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -6980,7 +6980,7 @@
       "appearance": "metal",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7025,7 +7025,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7070,7 +7070,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7115,7 +7115,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7148,7 +7148,7 @@
       "min": {
         "x": 113,
         "y": 20.5,
-        "z": 12
+        "z": 12.5
       },
       "orientation": {
         "x": "length",
@@ -7160,7 +7160,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7205,7 +7205,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7250,7 +7250,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7295,7 +7295,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7340,7 +7340,7 @@
       "appearance": "sheet",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7373,7 +7373,7 @@
       "min": {
         "x": 113,
         "y": 20.5,
-        "z": 20
+        "z": 20.5
       },
       "orientation": {
         "x": "length",
@@ -7385,7 +7385,7 @@
       "appearance": "reference-accent",
       "assemble": "slide-in",
       "shape": "box",
-      "step": 23,
+      "step": 33,
       "group": "u2-cabinet-3",
       "containerHints": null,
       "explode": {
@@ -7412,13 +7412,13 @@
       "name": "Miter saw",
       "role": "reference",
       "stock": "miter-saw",
-      "length": 22,
-      "width": 24.1875,
-      "thickness": 24.35,
+      "length": 30.6,
+      "width": 28.083,
+      "thickness": 23.528,
       "min": {
-        "x": 53,
-        "y": 33.5,
-        "z": 0.5
+        "x": 49,
+        "y": 33,
+        "z": 0
       },
       "orientation": {
         "x": "length",
@@ -7430,118 +7430,28 @@
       "appearance": "reference-body",
       "assemble": "drop",
       "shape": "tool",
-      "tool": "miter-saw-12-slider",
+      "tool": "miter-saw",
       "facing": "\u002Bz",
-      "step": 29,
+      "step": 41,
       "group": "saw",
       "containerHints": null,
       "explode": {
         "x": 0,
-        "y": 10,
+        "y": 26,
         "z": 0
       },
       "size": {
-        "x": 22,
-        "y": 24.35,
-        "z": 24.1875
+        "x": 30.6,
+        "y": 23.528,
+        "z": 28.083
       },
       "faceAxes": {
         "u": "x",
         "v": "z"
       },
-      "lengthText": "22\u0022",
-      "widthText": "24 3/16\u0022",
-      "thicknessText": "24 3/8\u0022"
-    },
-    {
-      "id": "saw-stop-left",
-      "partNumber": "M-01",
-      "name": "Miter saw",
-      "role": "reference",
-      "stock": "miter-saw",
-      "length": 12,
-      "width": 0.5,
-      "thickness": 3.5,
-      "min": {
-        "x": 43,
-        "y": 37,
-        "z": 9
-      },
-      "orientation": {
-        "x": "length",
-        "y": "thickness",
-        "z": "width"
-      },
-      "rotation": null,
-      "cuts": [],
-      "appearance": "bright-metal",
-      "assemble": "drop",
-      "shape": "box",
-      "step": 29,
-      "group": "saw",
-      "containerHints": null,
-      "explode": {
-        "x": 0,
-        "y": 10,
-        "z": 0
-      },
-      "size": {
-        "x": 12,
-        "y": 3.5,
-        "z": 0.5
-      },
-      "faceAxes": {
-        "u": "x",
-        "v": "z"
-      },
-      "lengthText": "12\u0022",
-      "widthText": "1/2\u0022",
-      "thicknessText": "3 1/2\u0022"
-    },
-    {
-      "id": "saw-stop-right",
-      "partNumber": "M-01",
-      "name": "Miter saw",
-      "role": "reference",
-      "stock": "miter-saw",
-      "length": 12,
-      "width": 0.5,
-      "thickness": 3.5,
-      "min": {
-        "x": 73,
-        "y": 37,
-        "z": 9
-      },
-      "orientation": {
-        "x": "length",
-        "y": "thickness",
-        "z": "width"
-      },
-      "rotation": null,
-      "cuts": [],
-      "appearance": "bright-metal",
-      "assemble": "drop",
-      "shape": "box",
-      "step": 29,
-      "group": "saw",
-      "containerHints": null,
-      "explode": {
-        "x": 0,
-        "y": 10,
-        "z": 0
-      },
-      "size": {
-        "x": 12,
-        "y": 3.5,
-        "z": 0.5
-      },
-      "faceAxes": {
-        "u": "x",
-        "v": "z"
-      },
-      "lengthText": "12\u0022",
-      "widthText": "1/2\u0022",
-      "thicknessText": "3 1/2\u0022"
+      "lengthText": "30 5/8\u0022",
+      "widthText": "28 1/16\u0022",
+      "thicknessText": "23 1/2\u0022"
     },
     {
       "id": "vac-tool",
@@ -7549,13 +7459,13 @@
       "name": "Shop vac",
       "role": "reference",
       "stock": "shop-vac",
-      "length": 20.8,
-      "width": 23.8,
-      "thickness": 27.8,
+      "length": 23.24,
+      "width": 27.921,
+      "thickness": 28.816,
       "min": {
-        "x": 53.5,
+        "x": 52.5,
         "y": 0,
-        "z": 0.5
+        "z": 0
       },
       "orientation": {
         "x": "length",
@@ -7567,34 +7477,34 @@
       "appearance": "reference-body",
       "assemble": "slide-in",
       "shape": "tool",
-      "tool": "shop-vac-16gal",
+      "tool": "shop-vac",
       "facing": "\u002Bz",
-      "step": 30,
+      "step": 42,
       "group": "vac",
       "containerHints": null,
       "explode": {
         "x": 0,
         "y": 0,
-        "z": 14
+        "z": 30
       },
       "size": {
-        "x": 20.8,
-        "y": 27.8,
-        "z": 23.8
+        "x": 23.24,
+        "y": 28.816,
+        "z": 27.921
       },
       "faceAxes": {
         "u": "x",
         "v": "z"
       },
-      "lengthText": "20 13/16\u0022",
-      "widthText": "23 13/16\u0022",
-      "thicknessText": "27 13/16\u0022"
+      "lengthText": "23 1/4\u0022",
+      "widthText": "27 15/16\u0022",
+      "thicknessText": "28 13/16\u0022"
     }
   ],
   "hardware": [
     {
-      "code": "wall-screw",
-      "name": "1/4 x 3 1/2 in flat-head structural screws",
+      "code": "exterior-screw-3-1-2in",
+      "name": "#10 x 3 1/2 in exterior wood screws",
       "quantity": 64,
       "unit": "each",
       "note": null
@@ -7602,28 +7512,14 @@
     {
       "code": "pocket-screw-1-1-4in",
       "name": "#8 x 1 1/4 in coarse-thread pocket screws",
-      "quantity": 72,
-      "unit": "each",
-      "note": null
-    },
-    {
-      "code": "wood-glue",
-      "name": "Wood glue",
-      "quantity": 1,
+      "quantity": 96,
       "unit": "each",
       "note": null
     },
     {
       "code": "wood-screw-2in",
       "name": "#8 x 2 in flat-head wood screws",
-      "quantity": 34,
-      "unit": "each",
-      "note": null
-    },
-    {
-      "code": "wood-screw-1-1-4in",
-      "name": "#8 x 1 1/4 in flat-head wood screws",
-      "quantity": 36,
+      "quantity": 40,
       "unit": "each",
       "note": null
     },
@@ -7635,16 +7531,16 @@
       "note": null
     },
     {
-      "code": "contact-cement",
-      "name": "Contact cement",
+      "code": "wood-glue",
+      "name": "Wood glue",
       "quantity": 1,
       "unit": "each",
       "note": null
     },
     {
-      "code": "wood-screw-1-5-8in",
-      "name": "#8 x 1 5/8 in flat-head wood screws",
-      "quantity": 10,
+      "code": "contact-cement",
+      "name": "Contact cement",
+      "quantity": 1,
       "unit": "each",
       "note": null
     },
@@ -7659,15 +7555,15 @@
   "steps": [
     {
       "number": 1,
-      "titleKey": "measure-your-cabinets",
+      "titleKey": "measure-cabinets",
       "title": "Measure your cabinets",
       "partNumbers": [],
       "hardwareCodes": [],
-      "phase": "Prepare",
+      "phase": "Before you cut",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.466,
+        "y": 0.238,
+        "z": 0.852
       },
       "people": 1,
       "worksOn": [
@@ -7694,34 +7590,32 @@
     },
     {
       "number": 2,
-      "titleKey": "measure-your-saw",
+      "titleKey": "measure-saw",
       "title": "Measure your saw",
       "partNumbers": [],
       "hardwareCodes": [],
-      "phase": "Prepare",
+      "phase": "Before you cut",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.403,
+        "y": 0.159,
+        "z": 0.901
       },
       "people": 1,
       "worksOn": [
-        "saw-tool",
-        "saw-stop-left",
-        "saw-stop-right"
+        "saw-tool"
       ],
       "anchor": false
     },
     {
       "number": 3,
-      "titleKey": "rip-the-plywood",
-      "title": "Rip the plywood",
+      "titleKey": "rip-sheets",
+      "title": "Rip the sheets",
       "partNumbers": [],
       "hardwareCodes": [],
       "phase": "Cut",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
+        "x": 0,
+        "y": 0,
         "z": 1
       },
       "people": 1,
@@ -7734,132 +7628,56 @@
         "u1-strip-front-2",
         "u1-strip-back-1",
         "u1-strip-back-2",
-        "u2-side-left",
-        "u2-side-right",
-        "u2-bottom",
-        "u2-top",
-        "u2-strip-front-1",
-        "u2-strip-front-2",
-        "u2-strip-back-1",
-        "u2-strip-back-2"
-      ],
-      "anchor": false
-    },
-    {
-      "number": 4,
-      "titleKey": "crosscut-the-box-parts",
-      "title": "Crosscut the box parts",
-      "partNumbers": [],
-      "hardwareCodes": [],
-      "phase": "Cut",
-      "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
-      },
-      "people": 1,
-      "worksOn": [
-        "u1-side-left",
-        "u1-side-right",
-        "u1-bottom",
-        "u1-top",
-        "u1-strip-front-1",
-        "u1-strip-front-2",
-        "u1-strip-back-1",
-        "u1-strip-back-2",
-        "u2-side-left",
-        "u2-side-right",
-        "u2-bottom",
-        "u2-top",
-        "u2-strip-front-1",
-        "u2-strip-front-2",
-        "u2-strip-back-1",
-        "u2-strip-back-2"
-      ],
-      "anchor": false
-    },
-    {
-      "number": 5,
-      "titleKey": "cut-the-mdf-tops",
-      "title": "Cut the MDF tops",
-      "partNumbers": [],
-      "hardwareCodes": [],
-      "phase": "Cut",
-      "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
-      },
-      "people": 1,
-      "worksOn": [
         "u1-mdf",
+        "u2-side-left",
+        "u2-side-right",
+        "u2-bottom",
+        "u2-top",
+        "u2-strip-front-1",
+        "u2-strip-front-2",
+        "u2-strip-back-1",
+        "u2-strip-back-2",
         "u2-mdf",
         "station-shelf"
       ],
       "anchor": false
     },
     {
-      "number": 6,
-      "titleKey": "cut-the-laminate",
-      "title": "Cut the laminate",
+      "number": 4,
+      "titleKey": "stop-block",
+      "title": "Cut the cross pieces",
       "partNumbers": [],
       "hardwareCodes": [],
       "phase": "Cut",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.270,
+        "y": 0.408,
+        "z": 0.872
       },
       "people": 1,
       "worksOn": [
-        "u1-laminate",
-        "u2-laminate",
-        "station-laminate"
-      ],
-      "anchor": false
-    },
-    {
-      "number": 7,
-      "titleKey": "cut-the-2x4-base-parts",
-      "title": "Cut the 2x4 base parts",
-      "partNumbers": [],
-      "hardwareCodes": [],
-      "phase": "Cut",
-      "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
-      },
-      "people": 1,
-      "worksOn": [
-        "u1-rail-back",
-        "u1-rail-front",
         "u1-cross-left",
         "u1-cross-1",
         "u1-cross-2",
         "u1-cross-right",
-        "u2-rail-back",
-        "u2-rail-front",
         "u2-cross-left",
         "u2-cross-1",
         "u2-cross-2",
-        "u2-cross-right",
-        "station-cleat-left",
-        "station-cleat-right"
+        "u2-cross-right"
       ],
       "anchor": false
     },
     {
-      "number": 8,
-      "titleKey": "cut-the-feet",
+      "number": 5,
+      "titleKey": "cut-feet",
       "title": "Cut the feet",
       "partNumbers": [],
       "hardwareCodes": [],
       "phase": "Cut",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.335,
+        "y": 0.218,
+        "z": 0.917
       },
       "people": 1,
       "worksOn": [
@@ -7875,15 +7693,15 @@
       "anchor": false
     },
     {
-      "number": 9,
-      "titleKey": "cut-the-trim",
-      "title": "Cut the trim",
+      "number": 6,
+      "titleKey": "miter-trim",
+      "title": "Miter the trim",
       "partNumbers": [],
       "hardwareCodes": [],
       "phase": "Cut",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
+        "x": 0,
+        "y": 0,
         "z": 1
       },
       "people": 1,
@@ -7893,76 +7711,52 @@
         "u1-trim-right",
         "u2-trim-front",
         "u2-trim-left",
-        "u2-trim-right",
-        "station-band"
+        "u2-trim-right"
       ],
       "anchor": false
     },
     {
-      "number": 10,
-      "titleKey": "build-the-base-frame",
-      "title": "Build the base frame",
-      "partNumbers": [
-        "R-01",
-        "X-01"
-      ],
-      "hardwareCodes": [
-        "wall-screw"
-      ],
-      "phase": "Base",
+      "number": 7,
+      "titleKey": "cut-laminate",
+      "title": "Cut the laminate",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Cut",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
+        "x": 0,
+        "y": 0,
         "z": 1
       },
       "people": 1,
-      "worksOn": [],
+      "worksOn": [
+        "u1-laminate",
+        "u2-laminate",
+        "station-laminate"
+      ],
       "anchor": false
     },
     {
-      "number": 11,
-      "titleKey": "screw-in-the-feet",
-      "title": "Screw in the feet",
-      "partNumbers": [
-        "F-01"
-      ],
-      "hardwareCodes": [
-        "wall-screw"
-      ],
-      "phase": "Base",
-      "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
-      },
-      "people": 1,
-      "worksOn": [],
-      "anchor": false
-    },
-    {
-      "number": 12,
-      "titleKey": "drill-the-pocket-holes",
+      "number": 8,
+      "titleKey": "pocket-holes",
       "title": "Drill the pocket holes",
       "partNumbers": [],
       "hardwareCodes": [],
-      "phase": "Box",
+      "phase": "Make the parts",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
+        "x": 0,
+        "y": 0,
         "z": 1
       },
       "people": 1,
       "worksOn": [
         "u1-side-left",
         "u1-side-right",
-        "u1-bottom",
         "u1-strip-front-1",
         "u1-strip-front-2",
         "u1-strip-back-1",
         "u1-strip-back-2",
         "u2-side-left",
         "u2-side-right",
-        "u2-bottom",
         "u2-strip-front-1",
         "u2-strip-front-2",
         "u2-strip-back-1",
@@ -7971,99 +7765,258 @@
       "anchor": false
     },
     {
-      "number": 13,
-      "titleKey": "mark-the-strip-lines",
+      "number": 9,
+      "titleKey": "mark-strips",
       "title": "Mark the strip lines",
       "partNumbers": [],
       "hardwareCodes": [],
-      "phase": "Box",
+      "phase": "Make the parts",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
+        "x": 0,
+        "y": 0,
         "z": 1
       },
       "people": 1,
       "worksOn": [
         "u1-bottom",
-        "u1-top"
+        "u1-top",
+        "u2-bottom",
+        "u2-top"
       ],
       "anchor": false
     },
     {
-      "number": 14,
-      "titleKey": "join-the-sides-to-the-bottom",
+      "number": 10,
+      "titleKey": "base-frame",
+      "title": "Build the base frame",
+      "partNumbers": [
+        "R-01",
+        "X-01"
+      ],
+      "hardwareCodes": [
+        "exterior-screw-3-1-2in"
+      ],
+      "phase": "Build the base",
+      "view": {
+        "x": 0.390,
+        "y": 0.581,
+        "z": 0.714
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "exterior-screw-3-1-2in": 16
+      },
+      "picture": {
+        "view": {
+          "x": 0.390,
+          "y": 0.581,
+          "z": 0.714
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u1-rail-back",
+              "u1-rail-front",
+              "u1-cross-left",
+              "u1-cross-1",
+              "u1-cross-2",
+              "u1-cross-right"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -3.5,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 5,
+            "z": 21
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        }
+      }
+    },
+    {
+      "number": 11,
+      "titleKey": "feet",
+      "title": "Screw in the feet",
+      "partNumbers": [
+        "F-01"
+      ],
+      "hardwareCodes": [
+        "exterior-screw-3-1-2in"
+      ],
+      "phase": "Build the base",
+      "view": {
+        "x": 0.390,
+        "y": 0.581,
+        "z": 0.714
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "exterior-screw-3-1-2in": 16
+      },
+      "picture": {
+        "view": {
+          "x": 0.390,
+          "y": 0.581,
+          "z": 0.714
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u1-rail-back",
+              "u1-rail-front",
+              "u1-cross-left",
+              "u1-cross-1",
+              "u1-cross-2",
+              "u1-cross-right",
+              "u1-foot-left-back",
+              "u1-foot-left-front",
+              "u1-foot-right-back",
+              "u1-foot-right-front"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "turn": {
+              "about": "x",
+              "origin": {
+                "x": 0,
+                "y": 3.5,
+                "z": 10.5
+              },
+              "degrees": 180
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 9,
+            "z": 21
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        }
+      }
+    },
+    {
+      "number": 12,
+      "titleKey": "box-sides",
       "title": "Join the sides to the bottom",
       "partNumbers": [
         "B-01",
         "S-01"
       ],
       "hardwareCodes": [
-        "pocket-screw-1-1-4in",
-        "wood-glue"
+        "wood-glue",
+        "pocket-screw-1-1-4in"
       ],
-      "phase": "Box",
+      "phase": "Build the box",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.421,
+        "y": 0.479,
+        "z": 0.770
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 10
+      }
     },
     {
-      "number": 15,
-      "titleKey": "set-in-the-strips",
+      "number": 13,
+      "titleKey": "box-strips",
       "title": "Set in the strips",
       "partNumbers": [
         "P-01"
       ],
       "hardwareCodes": [
+        "wood-glue",
         "pocket-screw-1-1-4in"
       ],
-      "phase": "Box",
+      "phase": "Build the box",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.438,
+        "y": 0.408,
+        "z": 0.801
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 8
+      }
     },
     {
-      "number": 16,
-      "titleKey": "screw-on-the-top",
+      "number": 14,
+      "titleKey": "box-top",
       "title": "Screw on the top",
       "partNumbers": [
-        "T-01"
+        "B-01"
       ],
       "hardwareCodes": [
+        "wood-glue",
         "pocket-screw-1-1-4in"
       ],
-      "phase": "Box",
+      "phase": "Build the box",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.438,
+        "y": 0.408,
+        "z": 0.801
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 18
+      }
     },
     {
-      "number": 17,
-      "titleKey": "fix-the-box-to-the-base",
+      "number": 15,
+      "titleKey": "box-on-base",
       "title": "Fix the box to the base",
       "partNumbers": [],
       "hardwareCodes": [
         "wood-screw-2in"
       ],
-      "phase": "Box",
+      "phase": "Build the box",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.797,
+        "y": 0.199,
+        "z": 0.570
       },
       "people": 2,
       "worksOn": [
@@ -8076,44 +8029,97 @@
         "u1-strip-back-1",
         "u1-strip-back-2"
       ],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wood-screw-2in": 12
+      }
     },
     {
-      "number": 18,
-      "titleKey": "glue-down-the-mdf-top",
+      "number": 16,
+      "titleKey": "mdf-top",
       "title": "Glue down the MDF top",
       "partNumbers": [
         "MD-01"
       ],
       "hardwareCodes": [
-        "wood-screw-1-1-4in"
+        "wood-glue",
+        "pocket-screw-1-1-4in"
       ],
-      "phase": "Top",
+      "phase": "Make the counter",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.477,
+        "y": 0.408,
+        "z": 0.778
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 12
+      }
     },
     {
-      "number": 19,
-      "titleKey": "nail-on-the-trim",
+      "number": 17,
+      "titleKey": "trim",
       "title": "Nail on the trim",
       "partNumbers": [
         "N-01",
         "N-03"
       ],
       "hardwareCodes": [
+        "wood-glue",
         "brad-1-1-4in"
       ],
-      "phase": "Top",
+      "phase": "Make the counter",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.531,
+        "y": 0.408,
+        "z": 0.743
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "brad-1-1-4in": 15
+      }
+    },
+    {
+      "number": 18,
+      "titleKey": "cement",
+      "title": "Spread the contact cement",
+      "partNumbers": [],
+      "hardwareCodes": [
+        "contact-cement"
+      ],
+      "phase": "Make the counter",
+      "view": {
+        "x": 0.489,
+        "y": 0.352,
+        "z": 0.798
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-mdf",
+        "u1-laminate",
+        "u1-trim-front",
+        "u1-trim-left",
+        "u1-trim-right"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 19,
+      "titleKey": "laminate",
+      "title": "Lay the laminate",
+      "partNumbers": [
+        "LA-01"
+      ],
+      "hardwareCodes": [],
+      "phase": "Make the counter",
+      "view": {
+        "x": 0.477,
+        "y": 0.408,
+        "z": 0.778
       },
       "people": 1,
       "worksOn": [],
@@ -8121,35 +8127,15 @@
     },
     {
       "number": 20,
-      "titleKey": "glue-down-the-laminate",
-      "title": "Glue down the laminate",
-      "partNumbers": [
-        "LA-01"
-      ],
-      "hardwareCodes": [
-        "contact-cement"
-      ],
-      "phase": "Top",
-      "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
-      },
-      "people": 1,
-      "worksOn": [],
-      "anchor": false
-    },
-    {
-      "number": 21,
-      "titleKey": "trim-the-laminate-flush",
+      "titleKey": "flush-trim",
       "title": "Trim the laminate flush",
       "partNumbers": [],
       "hardwareCodes": [],
-      "phase": "Top",
+      "phase": "Make the counter",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.531,
+        "y": 0.408,
+        "z": 0.743
       },
       "people": 1,
       "worksOn": [
@@ -8158,69 +8144,156 @@
       "anchor": false
     },
     {
-      "number": 22,
-      "titleKey": "slide-in-the-cabinets",
+      "number": 21,
+      "titleKey": "cabinets-in",
       "title": "Slide in the cabinets",
       "partNumbers": [
         "Q-01"
       ],
       "hardwareCodes": [],
-      "phase": "Cabinets",
+      "phase": "Add the cabinets",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.463,
+        "y": 0.257,
+        "z": 0.848
       },
       "people": 2,
       "worksOn": [],
       "anchor": false
     },
     {
-      "number": 23,
-      "titleKey": "build-the-second-unit",
-      "title": "Build the second unit",
+      "number": 22,
+      "titleKey": "second-base-frame",
+      "title": "Build the base frame",
       "partNumbers": [
-        "B-01",
-        "F-01",
-        "LA-01",
-        "MD-01",
-        "N-01",
-        "N-03",
-        "P-01",
-        "Q-01",
         "R-01",
-        "S-01",
-        "T-01",
         "X-01"
       ],
       "hardwareCodes": [
-        "wall-screw",
-        "pocket-screw-1-1-4in",
-        "wood-screw-2in",
-        "wood-screw-1-1-4in",
-        "brad-1-1-4in"
+        "exterior-screw-3-1-2in"
       ],
-      "phase": "Second unit",
+      "phase": "Build the second box",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.390,
+        "y": 0.581,
+        "z": 0.714
       },
-      "people": 2,
+      "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "exterior-screw-3-1-2in": 16
+      }
+    },
+    {
+      "number": 23,
+      "titleKey": "second-feet",
+      "title": "Screw in the feet",
+      "partNumbers": [
+        "F-01"
+      ],
+      "hardwareCodes": [
+        "exterior-screw-3-1-2in"
+      ],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.390,
+        "y": 0.581,
+        "z": 0.714
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "exterior-screw-3-1-2in": 16
+      }
     },
     {
       "number": 24,
-      "titleKey": "set-the-units-apart",
-      "title": "Set the units apart",
-      "partNumbers": [],
-      "hardwareCodes": [],
-      "phase": "Miter saw station",
+      "titleKey": "second-box-sides",
+      "title": "Join the sides to the bottom",
+      "partNumbers": [
+        "B-01",
+        "S-01"
+      ],
+      "hardwareCodes": [
+        "wood-glue",
+        "pocket-screw-1-1-4in"
+      ],
+      "phase": "Build the second box",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.421,
+        "y": 0.479,
+        "z": 0.770
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 10
+      }
+    },
+    {
+      "number": 25,
+      "titleKey": "second-box-strips",
+      "title": "Set in the strips",
+      "partNumbers": [
+        "P-01"
+      ],
+      "hardwareCodes": [
+        "wood-glue",
+        "pocket-screw-1-1-4in"
+      ],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.438,
+        "y": 0.408,
+        "z": 0.801
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 8
+      }
+    },
+    {
+      "number": 26,
+      "titleKey": "second-box-top",
+      "title": "Screw on the top",
+      "partNumbers": [
+        "B-01"
+      ],
+      "hardwareCodes": [
+        "wood-glue",
+        "pocket-screw-1-1-4in"
+      ],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.438,
+        "y": 0.408,
+        "z": 0.801
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 18
+      }
+    },
+    {
+      "number": 27,
+      "titleKey": "second-box-on-base",
+      "title": "Fix the box to the base",
+      "partNumbers": [],
+      "hardwareCodes": [
+        "wood-screw-2in"
+      ],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.797,
+        "y": 0.199,
+        "z": 0.570
       },
       "people": 2,
       "worksOn": [
@@ -8231,164 +8304,294 @@
         "u2-strip-front-1",
         "u2-strip-front-2",
         "u2-strip-back-1",
-        "u2-strip-back-2",
+        "u2-strip-back-2"
+      ],
+      "anchor": false,
+      "hardwareCounts": {
+        "wood-screw-2in": 12
+      }
+    },
+    {
+      "number": 28,
+      "titleKey": "second-mdf-top",
+      "title": "Glue down the MDF top",
+      "partNumbers": [
+        "MD-01"
+      ],
+      "hardwareCodes": [
+        "wood-glue",
+        "pocket-screw-1-1-4in"
+      ],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.477,
+        "y": 0.408,
+        "z": 0.778
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "pocket-screw-1-1-4in": 12
+      }
+    },
+    {
+      "number": 29,
+      "titleKey": "second-trim",
+      "title": "Nail on the trim",
+      "partNumbers": [
+        "N-01",
+        "N-03"
+      ],
+      "hardwareCodes": [
+        "wood-glue",
+        "brad-1-1-4in"
+      ],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.531,
+        "y": 0.408,
+        "z": 0.743
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "brad-1-1-4in": 15
+      }
+    },
+    {
+      "number": 30,
+      "titleKey": "second-cement",
+      "title": "Spread the contact cement",
+      "partNumbers": [],
+      "hardwareCodes": [
+        "contact-cement"
+      ],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.489,
+        "y": 0.352,
+        "z": 0.798
+      },
+      "people": 1,
+      "worksOn": [
         "u2-mdf",
         "u2-laminate",
         "u2-trim-front",
         "u2-trim-left",
-        "u2-trim-right",
-        "u2-rail-back",
-        "u2-rail-front",
-        "u2-cross-left",
-        "u2-cross-1",
-        "u2-cross-2",
-        "u2-cross-right",
-        "u2-foot-left-back",
-        "u2-foot-left-front",
-        "u2-foot-right-back",
-        "u2-foot-right-front",
-        "station-shelf",
-        "u2-cabinet-1-body",
-        "u2-cabinet-1-front-1",
-        "u2-cabinet-1-pull-1",
-        "u2-cabinet-1-front-2",
-        "u2-cabinet-1-pull-2",
-        "u2-cabinet-1-front-3",
-        "u2-cabinet-1-pull-3",
-        "u2-cabinet-1-lock",
-        "u2-cabinet-1-drawer",
-        "u2-cabinet-1-file-1",
-        "u2-cabinet-1-file-2",
-        "u2-cabinet-1-file-3",
-        "u2-cabinet-1-file-4",
-        "u2-cabinet-1-file-5",
-        "u2-cabinet-1-file-6",
-        "u2-cabinet-1-file-7",
-        "u2-cabinet-1-file-8",
-        "u2-cabinet-1-file-9",
-        "u2-cabinet-2-body",
-        "u2-cabinet-2-front-1",
-        "u2-cabinet-2-pull-1",
-        "u2-cabinet-2-front-2",
-        "u2-cabinet-2-pull-2",
-        "u2-cabinet-2-front-3",
-        "u2-cabinet-2-pull-3",
-        "u2-cabinet-2-lock",
-        "u2-cabinet-2-drawer",
-        "u2-cabinet-2-file-1",
-        "u2-cabinet-2-file-2",
-        "u2-cabinet-2-file-3",
-        "u2-cabinet-2-file-4",
-        "u2-cabinet-2-file-5",
-        "u2-cabinet-2-file-6",
-        "u2-cabinet-2-file-7",
-        "u2-cabinet-2-file-8",
-        "u2-cabinet-2-file-9",
-        "u2-cabinet-3-body",
-        "u2-cabinet-3-front-1",
-        "u2-cabinet-3-pull-1",
-        "u2-cabinet-3-front-2",
-        "u2-cabinet-3-pull-2",
-        "u2-cabinet-3-front-3",
-        "u2-cabinet-3-pull-3",
-        "u2-cabinet-3-lock",
-        "u2-cabinet-3-drawer",
-        "u2-cabinet-3-file-1",
-        "u2-cabinet-3-file-2",
-        "u2-cabinet-3-file-3",
-        "u2-cabinet-3-file-4",
-        "u2-cabinet-3-file-5",
-        "u2-cabinet-3-file-6",
-        "u2-cabinet-3-file-7",
-        "u2-cabinet-3-file-8",
-        "u2-cabinet-3-file-9"
+        "u2-trim-right"
       ],
       "anchor": false
     },
     {
-      "number": 25,
-      "titleKey": "screw-on-the-shelf-cleats",
-      "title": "Screw on the shelf cleats",
+      "number": 31,
+      "titleKey": "second-laminate",
+      "title": "Lay the laminate",
+      "partNumbers": [
+        "LA-01"
+      ],
+      "hardwareCodes": [],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.477,
+        "y": 0.408,
+        "z": 0.778
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 32,
+      "titleKey": "second-flush-trim",
+      "title": "Trim the laminate flush",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.531,
+        "y": 0.408,
+        "z": 0.743
+      },
+      "people": 1,
+      "worksOn": [
+        "u2-laminate"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 33,
+      "titleKey": "second-cabinets-in",
+      "title": "Slide in the cabinets",
+      "partNumbers": [
+        "Q-01"
+      ],
+      "hardwareCodes": [],
+      "phase": "Build the second box",
+      "view": {
+        "x": 0.463,
+        "y": 0.257,
+        "z": 0.848
+      },
+      "people": 2,
+      "worksOn": [],
+      "anchor": false
+    },
+    {
+      "number": 34,
+      "titleKey": "set-apart",
+      "title": "Set the boxes apart",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.306,
+        "y": 0.238,
+        "z": 0.922
+      },
+      "people": 2,
+      "worksOn": [
+        "station-shelf"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 35,
+      "titleKey": "shelf-lines",
+      "title": "Mark the shelf lines",
+      "partNumbers": [],
+      "hardwareCodes": [],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.400,
+        "y": 0.199,
+        "z": 0.895
+      },
+      "people": 1,
+      "worksOn": [
+        "u1-side-right",
+        "u2-side-left"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 36,
+      "titleKey": "cleats",
+      "title": "Screw on the cleats",
       "partNumbers": [
         "C-01"
+      ],
+      "hardwareCodes": [
+        "wood-glue",
+        "wood-screw-2in"
+      ],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.400,
+        "y": 0.199,
+        "z": 0.895
+      },
+      "people": 1,
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "wood-screw-2in": 10
+      }
+    },
+    {
+      "number": 37,
+      "titleKey": "band",
+      "title": "Nail on the shelf band",
+      "partNumbers": [
+        "N-02"
+      ],
+      "hardwareCodes": [
+        "wood-glue",
+        "brad-1-1-4in"
+      ],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.481,
+        "y": 0.389,
+        "z": 0.785
+      },
+      "people": 1,
+      "worksOn": [
+        "station-shelf"
+      ],
+      "anchor": false,
+      "hardwareCounts": {
+        "brad-1-1-4in": 5
+      }
+    },
+    {
+      "number": 38,
+      "titleKey": "shelf-laminate",
+      "title": "Laminate the shelf",
+      "partNumbers": [
+        "LA-02"
+      ],
+      "hardwareCodes": [
+        "contact-cement"
+      ],
+      "phase": "Miter saw station",
+      "view": {
+        "x": 0.481,
+        "y": 0.389,
+        "z": 0.785
+      },
+      "people": 1,
+      "worksOn": [
+        "station-shelf"
+      ],
+      "anchor": false
+    },
+    {
+      "number": 39,
+      "titleKey": "fit-shelf",
+      "title": "Fit the saw shelf",
+      "partNumbers": [
+        "L-01"
       ],
       "hardwareCodes": [
         "wood-screw-2in"
       ],
       "phase": "Miter saw station",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.382,
+        "y": 0.352,
+        "z": 0.855
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "hardwareCounts": {
+        "wood-screw-2in": 6
+      }
     },
     {
-      "number": 26,
-      "titleKey": "nail-on-the-shelf-band",
-      "title": "Nail on the shelf band",
-      "partNumbers": [
-        "L-01",
-        "N-02"
-      ],
-      "hardwareCodes": [
-        "brad-1-1-4in"
-      ],
-      "phase": "Miter saw station",
-      "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
-      },
-      "people": 1,
-      "worksOn": [],
-      "anchor": false
-    },
-    {
-      "number": 27,
-      "titleKey": "laminate-the-saw-shelf",
-      "title": "Laminate the saw shelf",
-      "partNumbers": [
-        "LA-02"
-      ],
+      "number": 40,
+      "titleKey": "drill-saw",
+      "title": "Drill for the saw",
+      "partNumbers": [],
       "hardwareCodes": [],
       "phase": "Miter saw station",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
-      },
-      "people": 1,
-      "worksOn": [],
-      "anchor": false
-    },
-    {
-      "number": 28,
-      "titleKey": "fit-the-saw-shelf",
-      "title": "Fit the saw shelf",
-      "partNumbers": [],
-      "hardwareCodes": [
-        "wood-screw-1-5-8in"
-      ],
-      "phase": "Miter saw station",
-      "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.372,
+        "y": 0.408,
+        "z": 0.834
       },
       "people": 1,
       "worksOn": [
         "station-shelf",
-        "station-laminate",
-        "station-band"
+        "saw-tool"
       ],
       "anchor": false
     },
     {
-      "number": 29,
-      "titleKey": "bolt-down-the-saw",
+      "number": 41,
+      "titleKey": "bolt-saw",
       "title": "Bolt down the saw",
       "partNumbers": [
         "M-01"
@@ -8398,21 +8601,20 @@
       ],
       "phase": "Miter saw station",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.242,
+        "y": 0.199,
+        "z": 0.950
       },
       "people": 1,
-      "worksOn": [
-        "saw-tool",
-        "saw-stop-left",
-        "saw-stop-right"
-      ],
-      "anchor": false
+      "worksOn": [],
+      "anchor": false,
+      "hardwareCounts": {
+        "saw-bolt": 4
+      }
     },
     {
-      "number": 30,
-      "titleKey": "park-the-shop-vac",
+      "number": 42,
+      "titleKey": "park-vac",
       "title": "Park the shop vac",
       "partNumbers": [
         "V-01"
@@ -8420,23 +8622,21 @@
       "hardwareCodes": [],
       "phase": "Miter saw station",
       "view": {
-        "x": 0.7,
-        "y": 0.45,
-        "z": 1
+        "x": 0.466,
+        "y": 0.238,
+        "z": 0.852
       },
       "people": 1,
-      "worksOn": [
-        "vac-tool"
-      ],
+      "worksOn": [],
       "anchor": false
     }
   ],
   "summary": [
     {
       "kind": "single",
-      "value": 128.00,
+      "value": 128.250,
       "unit": "in",
-      "text": "128\u0022",
+      "text": "128 1/4\u0022",
       "key": "overallLength",
       "label": "Long",
       "isHeadline": true
@@ -8453,36 +8653,36 @@
     },
     {
       "kind": "single",
-      "value": 37.0625,
+      "value": 37,
       "unit": "in",
-      "text": "37 1/16\u0022",
+      "text": "37\u0022",
       "key": "counterHeight",
-      "label": "High",
-      "isHeadline": false
+      "label": "Counter",
+      "isHeadline": true
     },
     {
       "kind": "single",
-      "value": 24.6875,
+      "value": 24.75,
       "unit": "in",
-      "text": "24 11/16\u0022",
+      "text": "24 3/4\u0022",
       "key": "overallDepth",
       "label": "Deep",
-      "isHeadline": false
+      "isHeadline": true
     },
     {
       "kind": "single",
-      "value": 48.25,
+      "value": 48.375,
       "unit": "in",
-      "text": "48 1/4\u0022",
+      "text": "48 3/8\u0022",
       "key": "unitWidth",
       "label": "Each box",
       "isHeadline": false
     },
     {
       "kind": "single",
-      "value": 33.25,
+      "value": 33.1875,
       "unit": "in",
-      "text": "33 1/4\u0022",
+      "text": "33 3/16\u0022",
       "key": "sawShelfSurface",
       "label": "Saw shelf",
       "isHeadline": false
@@ -8490,18 +8690,22 @@
   ],
   "extent": {
     "min": {
-      "x": 0.00,
+      "x": 0.000,
       "y": 0,
       "z": 0
     },
     "size": {
-      "x": 128.00,
-      "y": 57.6000,
-      "z": 24.6875
+      "x": 128.250,
+      "y": 56.32800,
+      "z": 28.183
     },
-    "widthText": "128\u0022",
-    "heightText": "57 5/8\u0022",
-    "depthText": "24 11/16\u0022"
+    "widthText": "128 1/4\u0022",
+    "heightText": "56 5/16\u0022",
+    "depthText": "28 3/16\u0022",
+    "top": {
+      "y": 37.00000,
+      "text": "37\u0022"
+    }
   },
   "buyList": [
     {
@@ -8523,10 +8727,10 @@
       "count": 1
     },
     {
-      "stock": "birch-plywood-3-4",
+      "stock": "cabinet-plywood-3-4",
       "kind": "sheet",
       "length": 96,
-      "count": 3,
+      "count": 2,
       "width": 48
     },
     {
@@ -8606,10 +8810,10 @@
             ]
           },
           {
-            "id": "birch-plywood-3-4@96",
+            "id": "cabinet-plywood-3-4@96",
             "item": "8 ft board",
             "use": null,
-            "quantity": 3,
+            "quantity": 2,
             "unit": "each",
             "priceEach": 480,
             "links": [
@@ -8660,9 +8864,9 @@
             ]
           },
           {
-            "id": "wall-screw",
-            "item": "1/4 x 3 1/2 in flat-head structural screws",
-            "use": null,
+            "id": "exterior-screw-3-1-2in",
+            "item": "#10 x 3 1/2 in exterior wood screws",
+            "use": "Base frame and feet",
             "quantity": 64,
             "unit": "each",
             "priceEach": 100,
@@ -8680,26 +8884,8 @@
           {
             "id": "pocket-screw-1-1-4in",
             "item": "#8 x 1 1/4 in coarse-thread pocket screws",
-            "use": null,
-            "quantity": 72,
-            "unit": "each",
-            "priceEach": 100,
-            "links": [
-              {
-                "store": "home-depot",
-                "url": "https://hd.test/item"
-              },
-              {
-                "store": "lowes",
-                "url": "https://lowes.test/item"
-              }
-            ]
-          },
-          {
-            "id": "wood-glue",
-            "item": "Wood glue",
-            "use": null,
-            "quantity": 1,
+            "use": "Box and MDF top",
+            "quantity": 96,
             "unit": "each",
             "priceEach": 100,
             "links": [
@@ -8716,26 +8902,8 @@
           {
             "id": "wood-screw-2in",
             "item": "#8 x 2 in flat-head wood screws",
-            "use": null,
-            "quantity": 34,
-            "unit": "each",
-            "priceEach": 100,
-            "links": [
-              {
-                "store": "home-depot",
-                "url": "https://hd.test/item"
-              },
-              {
-                "store": "lowes",
-                "url": "https://lowes.test/item"
-              }
-            ]
-          },
-          {
-            "id": "wood-screw-1-1-4in",
-            "item": "#8 x 1 1/4 in flat-head wood screws",
-            "use": null,
-            "quantity": 36,
+            "use": "Box to base, and the saw shelf if you build one",
+            "quantity": 40,
             "unit": "each",
             "priceEach": 100,
             "links": [
@@ -8752,8 +8920,26 @@
           {
             "id": "brad-1-1-4in",
             "item": "1 1/4 in brad nails (18 gauge)",
-            "use": null,
+            "use": "Trim",
             "quantity": 35,
+            "unit": "each",
+            "priceEach": 100,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "wood-glue",
+            "item": "Wood glue",
+            "use": "One bottle does the whole build",
+            "quantity": 1,
             "unit": "each",
             "priceEach": 100,
             "links": [
@@ -8770,26 +8956,8 @@
           {
             "id": "contact-cement",
             "item": "Contact cement",
-            "use": null,
+            "use": "Laminate",
             "quantity": 1,
-            "unit": "each",
-            "priceEach": 100,
-            "links": [
-              {
-                "store": "home-depot",
-                "url": "https://hd.test/item"
-              },
-              {
-                "store": "lowes",
-                "url": "https://lowes.test/item"
-              }
-            ]
-          },
-          {
-            "id": "wood-screw-1-5-8in",
-            "item": "#8 x 1 5/8 in flat-head wood screws",
-            "use": null,
-            "quantity": 10,
             "unit": "each",
             "priceEach": 100,
             "links": [
@@ -8806,7 +8974,7 @@
           {
             "id": "saw-bolt",
             "item": "5/16 x 3 in hex bolt with two flat washers and a nylon lock nut",
-            "use": null,
+            "use": "Saw to its shelf",
             "quantity": 4,
             "unit": "each",
             "priceEach": 100,
@@ -8824,7 +8992,7 @@
         ]
       }
     ],
-    "estimate": 32900,
+    "estimate": 30820,
     "affiliate": false
   },
   "pivots": [],
@@ -8847,7 +9015,7 @@
     },
     {
       "key": "skill",
-      "value": "Beginner plus",
+      "value": "Beginner\u002B",
       "note": "New skill: ripping plywood against a straight guide"
     }
   ],
@@ -8870,19 +9038,13 @@
         "A",
         "B"
       ],
-      "text": "The sides sit outside the bottom, so the bottom carries the cabinets and the sides carry the top. Pocket screws from hidden faces join them."
+      "text": "The sides stand on the bottom and hold up the top, so the weight goes straight down through them to the base. Pocket screws from hidden faces join them."
     },
     {
       "letters": [
         "D"
       ],
       "text": "A strip stands at the front and the back of every gap, so the top is held at the corners of every bay."
-    },
-    {
-      "letters": [
-        "C"
-      ],
-      "text": "The top covers the sides and strips, and sits clear of the cabinets."
     },
     {
       "letters": [

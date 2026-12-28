@@ -1,0 +1,22 @@
+<section class="pdf" aria-labelledby="pdf-h">
+  <div class="pdf-text">
+    <h2 id="pdf-h" class="display">Get this sized plan as a PDF</h2>
+    <p class="lead">Your size, the shopping list, the cut list and the build steps in one PDF, plus a link that reopens this exact build.</p>
+  </div>
+  <div class="pdf-actions">
+    <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="download()">Download the PDF</button>
+    <form class="email-form" novalidate (submit)="send($event)">
+      @if (owned()) {
+        <button type="submit" class="btn btn-orange" [disabled]="busy()">Email it to me</button>
+      } @else {
+        <label for="plan-email" class="type-label">Or email it to me</label>
+        <div class="email-row">
+          <input #email id="plan-email" class="email" type="email" name="email" autocomplete="email" aria-describedby="pdf-msg"
+            [attr.aria-invalid]="invalid()" (input)="clear()">
+          <button type="submit" class="btn btn-orange" [disabled]="busy()">Email it</button>
+        </div>
+      }
+    </form>
+    <p id="pdf-msg" class="pdf-msg" role="status" [class.problem]="problem()">{{ message() }}</p>
+  </div>
+</section>

@@ -6,7 +6,7 @@ import fixtureJson from '../../testing/fixtures/viewer-parts.json';
 import workbenchJson from '../../testing/fixtures/file-cabinet-workbench-default.json';
 import type { ConfigureResponse, Extent, Part } from '../api/models';
 import { reach, sphereDistance } from '../../testing/project';
-import { DIMENSION_GAP, FOV, SWAY, TURN_LIMIT, dimensionLines, fitDistance, frameOf } from './framing';
+import { DIMENSION_GAP, FOV, TURN_LIMIT, dimensionLines, fitDistance, frameOf } from './framing';
 import { startView } from './orbit';
 import { buildPart, createLook } from './part-shapes';
 
@@ -159,7 +159,7 @@ describe('the fit rule', () => {
     }
   });
 
-  it('CR20_AC3 following the spin, every corner and label stays in the picture every 15 degrees', () => {
+  it('CR20_AC3 at any turn, every corner and label stays in the picture every 15 degrees', () => {
     for (const response of [wall, workbench]) {
       const frame = frameOf(response.extent!);
       const { elevation } = startView(response.defaultView);
@@ -173,13 +173,13 @@ describe('the fit rule', () => {
     }
   });
 
-  it('CR20_AC4 the hero is closer than the sphere rule and nothing leaves over its whole sway', () => {
+  it('CR20_AC4 the hero is closer than the sphere rule and nothing leaves however far it is turned', () => {
     for (const response of [wall, workbench]) {
       const frame = frameOf(response.extent!);
       const { yaw, elevation } = startView(response.defaultView);
       const line = { width: tote };
       for (const aspect of [1.4, 1]) {
-        const around = SWAY + TURN_LIMIT;
+        const around = TURN_LIMIT;
         const distance = fitDistance(frame, aspect, elevation, [yaw - around, yaw + around], line);
         expect(distance).toBeLessThan(sphereDistance(frame, aspect));
         for (const turn of [yaw - around, yaw, yaw + around]) {

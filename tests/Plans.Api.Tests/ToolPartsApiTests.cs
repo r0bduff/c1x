@@ -12,13 +12,13 @@ namespace Plans.Api.Tests;
 
 public class ToolPartsApiTests
 {
-    private const string Saw = "miter-saw-12-slider";
-    private const string Vac = "shop-vac-16gal";
-    private static readonly ToolCatalog Catalog = new(Path.GetDirectoryName(ToolCatalogApiTests.ToolFilePath(Saw))!);
+    private const string Horse = "sawhorse";
+    private const string Arrow = "arrow-down";
+    private static readonly ToolCatalog Catalog = new(Path.GetDirectoryName(ToolCatalogApiTests.ToolFilePath(Horse))!);
     private static readonly TestToolPlan Plan = new();
     private static readonly InMemoryReferenceDataProvider Data = new(
         [], [TestContextPlan.RoofPanel, InMemoryReferenceDataProvider.TwoByFour],
-        tools: [Catalog.Find(Saw)!.Spec, Catalog.Find(Vac)!.Spec]);
+        tools: [Catalog.Find(Horse)!.Spec, Catalog.Find(Arrow)!.Spec]);
 
     private static ConfigureResult Configure() =>
         new PlanEngine(new PlanCatalog([Plan], showUnreleased: true), Data).Configure(Plan.Identity.Id, null, RawInputs.Empty);
@@ -27,31 +27,31 @@ public class ToolPartsApiTests
     public void CR38_AC3_AToolTurnsItsCatalogFootprintAndPassesTheChecker()
     {
         var answer = Configure();
-        var vac = answer.Result!.Parts.Single(p => p.Id == "vac");
-        Assert.Equal(PartShape.Tool, vac.Shape);
-        Assert.Equal(Vac, vac.Tool);
-        Assert.Equal(ToolFacing.PositiveX, vac.Facing);
-        Assert.Equal(new Vec3(10m, 0m, 2m), vac.Min);
-        Assert.Equal(new Vec3(23.8m, 27.8m, 20.8m), vac.Size);
+        var arrow = answer.Result!.Parts.Single(p => p.Id == "arrow");
+        Assert.Equal(PartShape.Tool, arrow.Shape);
+        Assert.Equal(Arrow, arrow.Tool);
+        Assert.Equal(ToolFacing.PositiveX, arrow.Facing);
+        Assert.Equal(new Vec3(10m, 0m, 2m), arrow.Min);
+        Assert.Equal(new Vec3(3.4m, 5m, 0.3m), arrow.Size);
         Assert.Empty(PlanResultChecker.Check(answer.Result, answer.Reference));
     }
 
     [Fact]
     public void CR38_AC4_RejectsAnUnknownTool() =>
-        CheckChange("vac", p => p with { Tool = "nope" }, "unknown tool id");
+        CheckChange("arrow", p => p with { Tool = "nope" }, "unknown tool id");
 
     [Fact]
     public void CR38_AC4_RejectsAToolWithTheWrongBlank() =>
-        CheckChange("vac", p => p with { Length = p.Length + 1m }, "turned tool footprint");
+        CheckChange("arrow", p => p with { Length = p.Length + 1m }, "turned tool footprint");
 
     [Fact]
     public void CR38_AC4_RejectsACutTool() =>
-        CheckChange("vac", p => p with { Role = PartRole.Cut }, "reference role");
+        CheckChange("arrow", p => p with { Role = PartRole.Cut }, "reference role");
 
     [Fact]
     public void CR38_RejectsToolFieldsOnABox()
     {
-        CheckChange("metal", p => p with { Tool = Vac }, "non-tool shape");
+        CheckChange("metal", p => p with { Tool = Arrow }, "non-tool shape");
         CheckChange("metal", p => p with { Facing = ToolFacing.PositiveX }, "non-tool shape");
     }
 
@@ -60,8 +60,8 @@ public class ToolPartsApiTests
     {
         var answer = Configure();
         var result = answer.Result!;
-        var saw = result.Parts.Single(p => p.Id == "saw");
-        foreach (var twin in new[] { saw with { Facing = ToolFacing.NegativeZ }, saw with { Tool = Vac } })
+        var horse = result.Parts.Single(p => p.Id == "horse");
+        foreach (var twin in new[] { horse with { Facing = ToolFacing.NegativeZ }, horse with { Tool = Arrow } })
         {
             var changed = result with { Parts = [.. result.Parts, twin with { Id = "duplicate" }] };
             Assert.Contains(PlanResultChecker.Check(changed, answer.Reference), error => error.Rule == CheckRule.PartNumberIdentity);
@@ -114,9 +114,9 @@ public class ToolPartsApiTests
         using var json = JsonDocument.Parse(bytes);
         var parts = json.RootElement.Items("parts");
         var tools = parts.Where(p => p.Str("shape") == "tool").ToArray();
-        Assert.Equal([(Saw, "+z"), (Vac, "+x")], tools.Select(p => (p.Str("tool"), p.Str("facing"))));
-        Assert.Equal(new Vec3(22m, 24.35m, 24.1875m), Vector(tools[0].GetProperty("size")));
-        Assert.Equal(new Vec3(23.8m, 27.8m, 20.8m), Vector(tools[1].GetProperty("size")));
+        Assert.Equal([(Horse, "+z"), (Arrow, "+x")], tools.Select(p => (p.Str("tool"), p.Str("facing"))));
+        Assert.Equal(new Vec3(15m, 29m, 23m), Vector(tools[0].GetProperty("size")));
+        Assert.Equal(new Vec3(3.4m, 5m, 0.3m), Vector(tools[1].GetProperty("size")));
         Assert.Equal(new Vec3(10m, 0m, 2m), Vector(tools[1].GetProperty("min")));
         Assert.Equal(["mdf", "laminate", "metal", "bright-metal"], parts.Skip(2).Select(p => p.Str("appearance")));
         await ToolFixtures.CheckOrRecord("tools-and-looks.json", bytes);
@@ -132,13 +132,13 @@ public class ToolPartsApiTests
         using var app = new ApiFactory { Plans = [paid], ReferenceData = Data, Released = paid.Identity.Id };
         var response = await app.CreateClient().PostJson($"/api/v1/plans/{paid.Identity.Id}/configure", "{}");
         Assert.True(response.GetProperty("locked").GetBoolean());
-        var vac = Assert.Single(response.Items("parts"), p => p.Str("id") == "vac");
+        var arrow = Assert.Single(response.Items("parts"), p => p.Str("id") == "arrow");
 
-        Assert.Equal(23.8m, vac.GetProperty("length").GetDecimal());
-        var size = vac.GetProperty("size");
-        Assert.Equal(23.8m, size.GetProperty("x").GetDecimal());
-        Assert.Equal(27.8m, size.GetProperty("y").GetDecimal());
-        Assert.Equal(20.8m, size.GetProperty("z").GetDecimal());
+        Assert.Equal(3.4m, arrow.GetProperty("length").GetDecimal());
+        var size = arrow.GetProperty("size");
+        Assert.Equal(3.4m, size.GetProperty("x").GetDecimal());
+        Assert.Equal(5m, size.GetProperty("y").GetDecimal());
+        Assert.Equal(0.3m, size.GetProperty("z").GetDecimal());
     }
 
     private sealed class TestToolPlan(PlanAccess access = PlanAccess.Free) : IPlanGenerator
@@ -150,7 +150,7 @@ public class ToolPartsApiTests
         };
         public InputSchema Schema { get; } = new([]);
         public IReadOnlyList<string> StockIds { get; } = [TestContextPlan.Roof, "2x4"];
-        public IReadOnlyList<string> ToolIds { get; } = [Saw, Vac];
+        public IReadOnlyList<string> ToolIds { get; } = [Horse, Arrow];
 
         public IReadOnlyList<ValidationMessage> Validate(NormalizedInputs inputs, ReferenceValues reference) => [];
 
@@ -158,8 +158,8 @@ public class ToolPartsApiTests
         {
             Parts =
             [
-                ToolPart.Place(reference, Saw, new(40m, 0m, 2m), "saw", "T-01", "Miter saw", AssembleStyle.Drop, 1),
-                ToolPart.Place(reference, Vac, new(10m, 0m, 2m), "vac", "T-02", "Shop vac", AssembleStyle.Drop, 1, ToolFacing.PositiveX),
+                ToolPart.Place(reference, Horse, new(40m, 0m, 2m), "horse", "T-01", "Sawhorse", AssembleStyle.Drop, 1),
+                ToolPart.Place(reference, Arrow, new(10m, 0m, 2m), "arrow", "T-02", "Arrow", AssembleStyle.Drop, 1, ToolFacing.PositiveX),
                 Box("mdf", "P-01", PartRole.Cut, TestContextPlan.Roof, 12m, Appearance.Mdf, 0m),
                 Box("laminate", "P-02", PartRole.Cut, TestContextPlan.Roof, 16m, Appearance.Laminate, 14m),
                 Box("metal", "R-01", PartRole.Reference, "cabinet", 3m, Appearance.Metal, 32m),

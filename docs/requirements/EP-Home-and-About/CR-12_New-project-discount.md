@@ -47,4 +47,6 @@ This change is complete when no page says "First build" and a plan we haven't bu
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+The shared `PlanCard` pill reads "New project", so every place a paid card shows gets it. The new note replaces the old one in `PlanDetailDto`, the one place the API works it out. The buy panel already wraps it, so no style changed. Test samples that held the old words now hold the new ones. Code names, the API value and prices are unchanged.
+
+Tests: `CR12_AC1` and `CR12_AC3` in `plan-cards.spec.ts`; `CR12_AC2`, `AC3` and `AC4` in `PlanPricingApiTests`; `CR12_AC2` and `AC5` in `e2e/plan-price.spec.ts` (phone and desktop). The real UAT check follows deployment.

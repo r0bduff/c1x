@@ -14,6 +14,9 @@ export type ConfigureResponse = Schemas['ConfigureResponseDto'];
 export type Part = Schemas['PartDto'];
 /** One build step: its number, title and the parts it works on. A part says which step adds it (EP-Plan-Engine CR-21). */
 export type AssemblyStep = Schemas['AssemblyStepDto'];
+/** What a step's picture shows (EP-Plan-Engine PE-D40), and parts it draws away from where they end up. */
+export type StepPicture = Schemas['StepPictureDto'];
+export type PictureMove = Schemas['PictureMoveDto'];
 export type Pivot = Schemas['PivotDto'];
 export type Slide = Schemas['SlideDto'];
 /** The whole build's size from the finished parts (EP-Plan-Engine CR-11): what the viewer frames and labels. */
@@ -31,7 +34,7 @@ export type Health = Schemas['HealthDto'];
 export type PlanView = Schemas['PlanViewDto'];
 /** One thing the engine checked, with the size limit it checked against when it has one (EP-Plan-Engine CR-16). */
 export type Check = Schemas['CheckDto'];
-/** One input a plan declares: a union, narrow on `type` (`number`, `choice`, `bool`, `catalog-ref`, `repeating-group`). */
+/** One input a plan declares: a union, narrow on `type` (`number`, `choice`, `bool`, `catalog-ref`). */
 export type PlanInput = Schemas['InputDto'];
 /** A named group of inputs, in the plan's order; `collapsed` ones start closed (EP-Plan-Engine CR-19). */
 export type InputGroup = Schemas['InputGroupDto'];
@@ -50,3 +53,7 @@ export type ShoppingLine = Schemas['ShoppingLineDto'];
 export type CommonSize = Schemas['CommonSizeDto'];
 export type SupportRequest = Schemas['SupportRequest'];
 export type SupportReply = Schemas['SupportSubmissionDto'];
+/** A plan this device can show us a build of (EP-Site-Shell/ST-16). */
+export type SharePlan = Schemas['SharePlanDto'];
+/** A build saved on this device, as My plans returns it. */
+export type MeBuild = Schemas['MeBuildDto'];

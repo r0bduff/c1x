@@ -12,6 +12,19 @@ public sealed record ToolFile
     public required ToolFootprint Footprint { get; init; }
     public string? Origin { get; init; }
     public Dictionary<string, decimal[]>? Points { get; init; }
+
+    /// <summary>
+    /// The finished model to draw instead of <see cref="Pieces"/>, a .glb on this site as big as the footprint. A changed
+    /// model gets a new file name, so a browser never keeps an old one.
+    /// </summary>
+    public string? Model { get; init; }
+
+    /// <summary>
+    /// How the model is turned to make this tool, in degrees about X, Y and Z (about Z first, then X, then Y), e.g. one
+    /// hanging nose down. The footprint and points are the turned tool's.
+    /// </summary>
+    public decimal[]? Turn { get; init; }
+
     public required ToolPiece[] Pieces { get; init; }
 }
 

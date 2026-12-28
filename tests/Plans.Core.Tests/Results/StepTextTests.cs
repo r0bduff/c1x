@@ -103,17 +103,17 @@ public class StepTextTests
     }
 
     [Fact]
-    public void CR21_Req2_TextIsAsciiAndAtMostThreeSentences()
+    public void CR21_Req2_TextIsAsciiAndAtMostFourSentences()
     {
         AssertOnlyProblem(Phased().WithStep(1, s => s with { Caption = "Cut to 76”." }), "Step 1", "ASCII");
-        AssertOnlyProblem(Phased().WithStep(1, s => s with { Caption = "One. Two. Three. Four." }), "Step 1", "sentences");
+        AssertOnlyProblem(Phased().WithStep(1, s => s with { Caption = "One. Two. Three. Four. Five." }), "Step 1", "sentences");
         Assert.Empty(PlanResultChecker.Check(Phased().WithStep(1, s => s with { Caption = "Cut to 0.75 in. Check it. Stack them." })));
     }
 
     [Theory]
     [InlineData("")]
-    [InlineData("One two three four")]
-    public void CR21_Req1_APhaseIsOneToThreeWords(string phase)
+    [InlineData("One two three four five")]
+    public void CR21_Req1_APhaseIsOneToFourWords(string phase)
     {
         AssertOnlyProblem(Phased(phase1: phase), "Step 1", "phase");
     }

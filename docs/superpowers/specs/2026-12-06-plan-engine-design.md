@@ -79,7 +79,7 @@ Plans are registered in DI and listed by a catalog. `tote-wall@1` means plan `to
 Each input declares: key, label, group (e.g. "Size", "Spacing", "Tote"), type, unit, default, and for numbers min, max and **step**.
 
 - **Types:** number, choice (fixed options), yes/no, **catalog reference** (e.g. a tote model chosen from the DB), and **repeating group** (a list of sub-inputs, e.g. drawers).
-  - **Repeating groups (Claude's call):** defined in the contract now so plan #2 doesn't force a contract change; the generic front-end editor for them is built by a change request to EP-Configurator when the first plan needs it.
+  - **Repeating groups (removed 2026-12-25, PE-D39):** defined in the contract now so plan #2 doesn't force a contract change; the generic front-end editor for them is built by a change request to EP-Configurator when the first plan needs it.
 - **Optional inputs:** a number input may be optional (no default; empty means "not set"), e.g. ceiling height.
 - **Conditional inputs (Claude's call):** any input may declare `visibleWhen` (another input's key and value). Hidden inputs are not validated, not put in the URL and not hashed. First use: tote model = "Custom" reveals the custom tote's dimension inputs.
 - **Steps:** ¼" default; ½" for large dimensions. The plan chooses per input. Counts step by 1. Imperial only.

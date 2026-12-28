@@ -1,4 +1,4 @@
-// EP-Site-Shell/ST-03: which link is current, where "Plan your build" goes, and how the phone menu opens and closes.
+// EP-Site-Shell/ST-03: which link is current, and where "Plan your build" shows and goes.
 // Sizes and layout are measured in the browser tests (e2e/site-header.spec.ts); jsdom has no layout.
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -29,25 +29,10 @@ const plan = (id: string, status: PlanSummary['status'] = 'live'): PlanSummary =
 @Component({ template: '' })
 class Page {}
 
-@Component({ imports: [SiteHeader], template: '<app-site-header [floating]="floating()" />' })
-class FloatingHost {
-  floating = signal(true);
-}
-
 describe('SiteHeader', () => {
   let http: HttpTestingController;
-  /** Fires the "window is now wide / narrow" change the header listens for. */
-  let widen: (matches: boolean) => void;
 
   beforeEach(() => {
-    // jsdom has no matchMedia. The header only listens for the 900px breakpoint.
-    let listener: ((e: { matches: boolean }) => void) | undefined;
-    vi.stubGlobal('matchMedia', () => ({
-      matches: false,
-      addEventListener: (_: string, fn: typeof listener) => (listener = fn),
-      removeEventListener: () => (listener = undefined),
-    }));
-    widen = (matches) => listener?.({ matches });
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -60,7 +45,6 @@ describe('SiteHeader', () => {
 
   afterEach(() => {
     http.verify();
-    vi.unstubAllGlobals();
   });
 
   /** Renders the header on `url` and answers the one plan call with `answer`; 'fail' is a server error, 'pending' no answer yet. */
@@ -81,7 +65,6 @@ describe('SiteHeader', () => {
       .filter((a) => a.getAttribute('aria-current') === 'page')
       .map((a) => a.textContent?.trim());
   const button = (el: HTMLElement) => el.querySelector('.plan-button');
-  const menu = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('.menu-pill')!;
 
   it('ST03_AC1 shows the logo (linking home), the three links and the button, with Home current on /', async () => {
     const { el } = await render('/');
@@ -137,8 +120,8 @@ describe('SiteHeader', () => {
     it(`ST03_AC5 ${url} marks ${links.join() || 'no link'}`, async () => {
       const { el } = await render(url);
       expect(current(el)).toEqual(links);
-      // The button hides on a plan's page and on its build page.
-      expect(button(el) === null).toBe(url.startsWith('/tote-wall'));
+      // The button is on Home and Plans only.
+      expect(button(el) !== null).toBe(/^\/(plans.*)?$/.test(url));
     });
   }
 
@@ -153,6 +136,11 @@ describe('SiteHeader', () => {
     expect(current(el)).toEqual(['Plans']);
   });
 
+  it('with several live plans the button is not on the Plans page, where it already points', async () => {
+    const { el } = await render('/plans', [plan('a'), plan('b')]);
+    expect(button(el)).toBeNull();
+  });
+
   it('PlansService loads the list once for the page, however many routes follow', async () => {
     const { fixture } = await render('/');
     const router = TestBed.inject(Router);
@@ -163,81 +151,11 @@ describe('SiteHeader', () => {
     http.expectNone('/api/v1/plans');
   });
 
-  it('ST03_AC2 Menu opens the links and reads Close; Close puts them away', async () => {
-    const { el, fixture } = await render('/');
-    const pill = menu(el);
-    expect(pill.textContent?.trim()).toBe('Menu');
-    expect(pill.getAttribute('aria-expanded')).toBe('false');
-    expect(pill.getAttribute('aria-controls')).toBe('site-menu');
-    expect(el.querySelector('#site-menu')).not.toBeNull();
-    expect(el.querySelector('.open')).toBeNull();
-
-    pill.click();
-    fixture.detectChanges();
-    expect(pill.textContent?.trim()).toBe('Close');
-    expect(pill.getAttribute('aria-expanded')).toBe('true');
-    expect(el.querySelector('.open #site-menu')).not.toBeNull();
-
-    pill.click();
-    fixture.detectChanges();
-    expect(pill.textContent?.trim()).toBe('Menu');
-    expect(el.querySelector('.open')).toBeNull();
-  });
-
-  it('ST03_AC3 Escape, a link tap and widening past 900 px each close the open menu', async () => {
-    const { el, fixture } = await render('/');
-    const open = () => {
-      menu(el).click();
-      fixture.detectChanges();
-      expect(menu(el).getAttribute('aria-expanded')).toBe('true');
-    };
-    const isOpen = () => menu(el).getAttribute('aria-expanded') === 'true';
-
-    open();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    fixture.detectChanges();
-    expect(isOpen(), 'Escape').toBe(false);
-
-    open();
-    el.querySelector<HTMLAnchorElement>('nav a[href="/about"]')!.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(isOpen(), 'a link').toBe(false);
-    expect(TestBed.inject(Router).url).toBe('/about');
-
-    open();
-    el.querySelector<HTMLAnchorElement>('.plan-button')!.click();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(isOpen(), 'the button').toBe(false);
-
-    open();
-    widen(true);
-    fixture.detectChanges();
-    expect(isOpen(), 'widening').toBe(false);
-  });
-
-  it('ST03_AC3 any other move to a new address (the Back button) closes it too, and an Escape already handled is left alone', async () => {
-    const { el, fixture } = await render('/');
-    menu(el).click();
-    fixture.detectChanges();
-    const handled = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
-    handled.preventDefault();
-    document.dispatchEvent(handled);
-    fixture.detectChanges();
-    expect(menu(el).getAttribute('aria-expanded')).toBe('true');
-
-    await TestBed.inject(Router).navigateByUrl('/tote-wall');
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(menu(el).getAttribute('aria-expanded')).toBe('false');
-  });
-
   it('CR11_AC1 "Plans" is one plain link to /plans: no toggle, no panel, nothing opens on hover, focus or click', async () => {
     const { el, fixture } = await render('/');
     const link = [...el.querySelectorAll<HTMLAnchorElement>('nav a.link')].find((a) => a.textContent?.trim() === 'Plans')!;
     expect(link.getAttribute('href')).toBe('/plans');
-    expect(el.querySelector('nav button, [aria-expanded]:not(.menu-pill), ul')).toBeNull();
+    expect(el.querySelector('nav button, [aria-expanded], ul')).toBeNull();
 
     const before = el.innerHTML;
     for (const type of ['mouseover', 'mouseenter', 'pointerover']) link.dispatchEvent(new MouseEvent(type, { bubbles: true }));
@@ -251,14 +169,6 @@ describe('SiteHeader', () => {
     expect(TestBed.inject(Router).url).toBe('/plans');
   });
 
-  it('CR11_AC2 the open Menu holds exactly Home, Plans, About as links, and no status chip', async () => {
-    const { el, fixture } = await render('/');
-    menu(el).click();
-    fixture.detectChanges();
-    expect([...el.querySelectorAll('nav > *')].map((n) => `${n.tagName} ${n.textContent?.trim()}`)).toEqual(['A Home', 'A Plans', 'A About']);
-    expect(el.querySelector('.chip')).toBeNull();
-  });
-
   it('CR11_AC3 "Plans" is current on /plans (aria-current) and on a plan page', async () => {
     const onPlans = await render('/plans');
     expect(current(onPlans.el)).toEqual(['Plans']);
@@ -268,17 +178,5 @@ describe('SiteHeader', () => {
   it('CR11_AC3 "Plans" shows the current style on a plan page', async () => {
     const { el } = await render('/tote-wall');
     expect(el.querySelector('nav a.current')?.textContent?.trim()).toBe('Plans');
-  });
-
-  it('ST03_AC7 the floating placement is a switch on the header', async () => {
-    const fixture = TestBed.createComponent(FloatingHost);
-    fixture.detectChanges();
-    http.expectOne('/api/v1/plans').flush(recorded);
-    const header = (fixture.nativeElement as HTMLElement).querySelector('header')!;
-    expect(header.classList).toContain('floating');
-
-    fixture.componentInstance.floating.set(false);
-    fixture.detectChanges();
-    expect(header.classList).not.toContain('floating');
   });
 });

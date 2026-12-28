@@ -1,56 +1,108 @@
-<main class="page-wide">
-  <header class="head">
-    <div class="intro">
-      <span class="count type-dimension">{{ count() }}</span>
-      <h1 class="display title">Plans</h1>
+<main class="ink">
+  <header class="head grid">
+    <div>
+      <h1>Plans</h1>
       <p class="lede">Pick a plan, set your numbers, and get a build guide drawn to match.</p>
     </div>
     @if (filterable()) {
       <div class="filter" role="group" aria-label="Show plans for">
-        <button type="button" class="chip-btn" [attr.aria-pressed]="area() === null" (click)="area.set(null)">
-          All plans <span class="n">{{ all()!.length }}</span>
-        </button>
+        <button type="button" [attr.aria-pressed]="area() === null" (click)="area.set(null)">All plans</button>
         @for (a of areas(); track a.id) {
-          <button type="button" class="chip-btn" [attr.aria-pressed]="area() === a.id" (click)="area.set(a.id)">
-            {{ a.name }} <span class="n">{{ a.count }}</span>
-          </button>
+          <button type="button" [attr.aria-pressed]="area() === a.id" (click)="area.set(a.id)">{{ a.name }}</button>
         }
       </div>
+      <p class="showing sr-only" role="status">{{ showing() }}</p>
     }
   </header>
-  @if (mine(); as my) {
-    <section class="mine" aria-labelledby="my-plans">
-      <div class="mine-head">
-        <h2 id="my-plans" class="display">My plans</h2>
-        <p>On this device. New phone? <a routerLink="/resend">Get my plans back</a></p>
+
+  <div class="body" [attr.aria-busy]="!all()">
+    <p class="payment" role="status">{{ payment() }}</p>
+    @if (mine(); as my) {
+      @if (my.length) {
+        <section class="mine" aria-labelledby="my-plans">
+          <div class="mine-head">
+            <h2 id="my-plans">My plans</h2>
+            <p>Missing one? <a routerLink="/resend">Get my plans back</a></p>
+          </div>
+          <ul>
+            @for (plan of my; track plan.id) {
+              <li>
+                <a [routerLink]="plan.path" [queryParams]="plan.inputs">
+                  <app-plan-picture [plan]="plan" [small]="true" [lazy]="false" [named]="false" />
+                  <span class="what"><b>{{ plan.name }}</b> <small>{{ plan.note | async }}</small></span>
+                  <span class="btn" [class.quiet]="!plan.building">{{ plan.action }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      } @else if (all()!.length) {
+        <section class="mine none" aria-labelledby="no-plans">
+          <div>
+            <h2 id="no-plans">Previously purchased or saved plans?</h2>
+            <p>They aren't on this device yet. Enter your email on the next page and we'll send a link that syncs your purchases and progress to this device.</p>
+          </div>
+          <a class="btn" routerLink="/resend">Get my plans back</a>
+        </section>
+      }
+    }
+
+    @if (all(); as list) {
+      @if (!list.length) {
+        <p class="notice" role="status">The plans are taking a break. Try again in a moment.</p>
+      } @else if (me() !== undefined) {
+        <ul class="cards">
+          @for (plan of shown(); track plan.id) {
+            <li [class.wide]="plan.access === 'free'">
+              <a class="card" [routerLink]="path(plan)" [attr.aria-labelledby]="'plan-' + plan.id" [attr.aria-describedby]="'plan-' + plan.id + '-price'">
+                <div class="pic">
+                  @if (cart.has(plan.id)) {
+                    <span class="tag ink-tag">In your cart</span>
+                  } @else if (plan.access === 'free') {
+                    <span class="tag">Free plan</span>
+                  } @else if (plan.build === 'firstBuild' && onSale(plan)) {
+                    <span class="tag new">New project 50% off</span>
+                  }
+                  <app-plan-picture [plan]="plan" [lazy]="!$first" />
+                </div>
+                <div class="txt">
+                  <h2 [id]="'plan-' + plan.id">{{ plan.name }}</h2>
+                  <div class="money" [id]="'plan-' + plan.id + '-price'">
+                    @if (plan.access === 'free') {
+                      <span class="sr-only">Free</span>
+                    } @else if (owned(plan)) {
+                      <span class="price">Purchased</span>
+                    } @else if (plan.priceNowCents != null) {
+                      <span class="price">{{ money(plan.priceNowCents) }}
+                        @if (onSale(plan)) {
+                          <del><span class="sr-only">was </span>{{ money(plan.priceCents!) }}</del>
+                        }
+                      </span>
+                      @if (plan.build === 'firstBuild' && onSale(plan)) {
+                        <small class="why">50% off for a limited time</small>
+                      }
+                    }
+                  </div>
+                  <p>{{ plan.summary }}</p>
+                  <span class="meta">{{ plan.skillText }} · {{ plan.time }}</span>
+                  <span class="btn" [class.quiet]="plan.access !== 'free'">Plan this project</span>
+                </div>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+
+  @if (offer()) {
+    <section class="share orange grid" aria-labelledby="share-h">
+      <div>
+        <h2 id="share-h">Show us your build.</h2>
+        <p>Share some pictures of your build with us and we'll give you 50% off your next purchase!</p>
+        <a class="btn" routerLink="/share">Show us your build</a>
       </div>
-      <ul>
-        @for (plan of my.plans; track plan.orderNumber) {
-          <li>
-            <a class="mine-card" [routerLink]="plan.path">
-              <span class="type-label mine-state">Owned</span>
-              <h3 class="display">{{ plan.name }}</h3>
-              <span class="mine-action">Open the plan →</span>
-            </a>
-          </li>
-        }
-        @for (build of my.builds; track build.buildId) {
-          <li>
-            <a class="mine-card" [routerLink]="build.path" [queryParams]="build.inputs">
-              <span class="type-label mine-state">{{ build.free ? 'Building · free' : 'Building' }}</span>
-              <h3 class="display">{{ build.name }}</h3>
-              @if (build.size | async; as size) {
-                <span class="type-dimension">{{ size }}</span>
-              }
-              <span class="mine-action">Pick up at step {{ build.last }} →</span>
-            </a>
-          </li>
-        }
-      </ul>
+      <app-code-ticket top="Built one?" />
     </section>
   }
-  @if (filterable()) {
-    <p class="showing type-dimension" aria-live="polite">{{ showing() }}</p>
-  }
-  <app-plan-cards [plans]="shown()" form="plans" [level]="2" [featureFree]="true" />
 </main>

@@ -1,101 +1,185 @@
-<main class="page-narrow text-page">
-  <header class="text-page-head">
-    <span class="type-label eyebrow">The fine print</span>
-    <h1 class="display display-xl">Legal and privacy</h1>
-    <span class="text-page-meta">Last updated: {{ updated }}</span>
-    <p class="intro">The rules for using C1X, in plain words, and how your data is kept.</p>
-    <nav class="jump-pills" aria-label="On this page">
-      <a class="jump-pill" routerLink="/legal" fragment="safety">Safety</a>
-      <a class="jump-pill" routerLink="/legal" fragment="terms">Terms</a>
-      @if (paid()) {
-        <a class="jump-pill" routerLink="/legal" fragment="paid">Paid plans</a>
-      }
-      @if (health.showDrafts()) {
-        <a class="jump-pill" routerLink="/legal" fragment="store-links">Store links</a>
-        <a class="jump-pill" routerLink="/legal" fragment="email">Email</a>
-      }
-      <a class="jump-pill" routerLink="/legal" fragment="privacy">Privacy</a>
-      <a class="jump-pill" routerLink="/legal" fragment="contact">Contact</a>
-    </nav>
-  </header>
+<main class="ink">
+  <div class="open grid">
+    <div class="in">
+      <div>
+        <h1>Legal and privacy</h1>
+        <p class="lead">The rules for using C1X, in plain words, and how your data is kept.</p>
+        <p class="hint">Last updated: {{ updated }}</p>
+      </div>
+      <div class="frame"><img src="drawings/tote-wall-back.webp" width="1680" height="1120" alt="Ink drawing of the tote storage wall from behind, with its two back braces in orange"></div>
+    </div>
+  </div>
 
-  <section class="text-page-section" id="safety" aria-labelledby="safety-h">
+  <nav #index class="index" aria-label="On this page" data-sticky>
+    <div>
+      @for (part of parts(); track part.id) {
+        <a routerLink="/legal" [fragment]="part.id" [attr.aria-current]="part.id === current() ? 'true' : null">{{ part.label }}</a>
+      }
+    </div>
+  </nav>
+
+  <section class="law" id="safety" aria-labelledby="safety-h">
     <h2 id="safety-h">Safety</h2>
-    <p>Woodworking is dangerous. C1X plans assume you will use power tools, and they can cause serious injury. C1X shows what to build. It does not teach you how to use your tools safely.</p>
-    <h3>Check before you cut</h3>
-    <p>Measure your own space, lumber and totes and compare them with the plan before you cut. Real boards and totes vary, and the sizes we list for store-bought totes come from their listings.</p>
-    <h3>Use tools safely</h3>
-    <p>Learn how to use each tool before you use it on a C1X project. Read and follow its manual and safety warnings, keep guards in place, and wear eye, hearing and dust protection. Never use power tools when tired or under the influence of alcohol, drugs or medication. If you aren’t comfortable with a step, get help from someone trained.</p>
-    <h3>Keep it from tipping</h3>
-    <p>Tall shelving can tip over. Fasten the wall version to wall studs, or build the freestanding version with its back braces. Don’t climb on it, and keep the heaviest totes low.</p>
-    <h3>Not engineered for your home</h3>
-    <p>Plans are not engineered for your wall, floor or load. If you’re unsure your build is safe, ask a qualified professional before you load it.</p>
-    <h3>You build at your own risk</h3>
-    <p>By using C1X plans, you accept all risk of injury, damage or loss from building, installing or using your project. Follow your local building codes.</p>
+    <div>
+      <div class="row intro">
+        <p>Woodworking is dangerous. C1X plans assume you will use power tools, and they can cause serious injury. C1X shows what to build. It does not teach you how to use your tools safely.</p>
+      </div>
+      <div class="row">
+        <h3>Check before you cut</h3>
+        <div>
+          <p>Measure your own space, lumber and totes and compare them with the plan before you cut. Real boards and totes vary, and the sizes we list for store-bought totes come from their listings.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>Use tools safely</h3>
+        <div>
+          <p>Learn how to use each tool before you use it on a C1X project. Read and follow its manual and safety warnings, keep guards in place, and wear eye, hearing and dust protection. Never use power tools when tired or under the influence of alcohol, drugs or medication. If you aren’t comfortable with a step, get help from someone trained.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>Keep it from tipping</h3>
+        <div>
+          <p>Tall shelving can tip over. Fasten the wall version to wall studs, or build the freestanding version with its back braces. Don’t climb on it, and keep the heaviest totes low.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>Not engineered for your home</h3>
+        <div>
+          <p>Plans are not engineered for your wall, floor or load. If you’re unsure your build is safe, ask a qualified professional before you load it.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>You build at your own risk</h3>
+        <div>
+          <p>By using C1X plans, you accept all risk of injury, damage or loss from building, installing or using your project. Follow your local building codes.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="text-page-section" id="terms" aria-labelledby="terms-h">
+  <section class="law" id="terms" aria-labelledby="terms-h">
     <h2 id="terms-h">Terms of use</h2>
-    <p>By using C1X you agree to these terms. If you don’t agree, please don’t use the site.</p>
-    <h3>What you can do</h3>
-    <p>Use the plans to build things for yourself, and share links to your designs. Please don’t resell the plans or copy the site.</p>
-    <h3 id="ai">How C1X is made</h3>
-    <p>Our team designs the plans, the brand and the site, and makes every decision about them. We use AI tools to help write the site’s code and content and to keep it running. A person on our team reviews what they produce before it goes live.</p>
-    <h3>No guarantees</h3>
-    <p>C1X is provided “as is.” We work to keep plans, cut lists and estimates accurate, but we don’t guarantee they are free of errors or right for your situation. Prices are estimates, so check with your store. We make no warranties, including any warranty that a plan is fit for a particular purpose.</p>
-    <h3>Limit of liability</h3>
-    <p>To the fullest extent the law allows, C1X and its maker are not liable for any injury, damage or loss that comes from using the site or building from its plans. Some places don’t allow these limits, so parts of this may not apply to you.</p>
-    <h3>Changes</h3>
-    <p>We may update these terms. The date at the top shows the latest version. These terms are governed by the laws of the State of Kansas.</p>
+    <div>
+      <div class="row intro">
+        <p>By using C1X you agree to these terms. If you don’t agree, please don’t use the site.</p>
+      </div>
+      <div class="row">
+        <h3>What you can do</h3>
+        <div>
+          <p>Use the plans to build things for yourself, and share links to your designs. Please don’t resell the plans or copy the site or its 3D models.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3 id="ai">How C1X is made</h3>
+        <div>
+          <p>Our team designs the plans, the brand and the site, and makes every decision about them. We use AI tools to help write the site’s code and content and to keep it running. A person on our team reviews what they produce before it goes live.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>No guarantees</h3>
+        <div>
+          <p>C1X is provided “as is.” We work to keep plans, cut lists and estimates accurate, but we don’t guarantee they are free of errors or right for your situation. Prices are estimates, so check with your store. We make no warranties, including any warranty that a plan is fit for a particular purpose.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>Limit of liability</h3>
+        <div>
+          <p>To the fullest extent the law allows, C1X and its maker are not liable for any injury, damage or loss that comes from using the site or building from its plans. Some places don’t allow these limits, so parts of this may not apply to you.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>Changes</h3>
+        <div>
+          <p>We may update these terms. The date at the top shows the latest version. These terms are governed by the laws of the State of Kansas.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
   @if (paid()) {
-  <section class="text-page-section" id="paid" aria-labelledby="paid-h">
+  <section class="law" id="paid" aria-labelledby="paid-h">
     <h2 id="paid-h">Paid plans</h2>
-    <p>The tote wall is free, at any size. Other plans cost {{ formatMoney(500) }} to {{ formatMoney(1500) }}, paid once, with no subscription. Before you buy, you can size a paid plan, turn it in 3D, and see its tools and the names of its steps. Buying unlocks the cut list, the shopping list and every build step in full.</p>
-    <h3>Payments</h3>
-    <p>Stripe sells paid plans for C1X, through Stripe Managed Payments, so Stripe is the seller of record. It takes the payment, charges any sales tax and sends the receipt, and C1X never sees your card number. For now, plans can be bought from the US and Canada only.</p>
-    <h3>Refunds</h3>
-    <p>If a plan you bought won’t open, has a mistake, or isn’t what you expected, ask within 30 days and you’ll get a full refund: use the <a routerLink="/support">Support</a> form and pick Request a refund, from the email you paid with. Once a plan is refunded, its link stops opening it.</p>
+    <div>
+      <div class="row intro">
+        <p>The tote wall is free, at any size. Other plans cost {{ formatMoney(500) }} to {{ formatMoney(1500) }}, paid once, with no subscription. Before you buy, you can size a paid plan, turn it in 3D, and see its tools and the names of its steps. Buying unlocks the cut list, the shopping list, every build step in full and the PDF for your own builds.</p>
+      </div>
+      <div class="row">
+        <h3>Payments</h3>
+        <div>
+          <p>Stripe sells paid plans for C1X, through Stripe Managed Payments, so Stripe is the seller of record. It takes the payment, charges any sales tax and sends the receipt, and C1X never sees your card number.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>Refunds</h3>
+        <div>
+          <p>If a plan you purchased won’t open, has a mistake, or isn’t what you expected, ask within 30 days and you’ll get a full refund: use the <a routerLink="/support">Support</a> form and pick Request a refund, from the email you paid with. Once a plan is refunded, its link stops opening it.</p>
+        </div>
+      </div>
+    </div>
   </section>
   }
 
-  <app-draft-section [sample]="true">
-    <ng-template>
-      <section class="text-page-section" id="store-links" aria-labelledby="store-links-h">
-        <h2 id="store-links-h">Store links</h2>
-        <p>C1X is paid a commission by Home Depot and Lowe’s when you buy through store links on this site. It doesn’t change your price or what we recommend.</p>
-        <p>Shopping lists show C1X’s own price estimates, as a rough guide. Prices change by store and by day, so you can type your own over any of them, and the total is only an estimate. The tote line links to Costco, which pays C1X nothing.</p>
-      </section>
-    </ng-template>
-  </app-draft-section>
+  @if (health.showDrafts()) {
+  <section class="law" id="store-links" aria-labelledby="store-links-h">
+      <h2 id="store-links-h">Store links</h2>
+      <div>
+        <div class="row intro">
+          <p>C1X is paid a commission by Home Depot and Lowe’s when you buy through store links on this site. It doesn’t change your price or what we recommend.</p>
+          <p>Shopping lists show C1X’s own price estimates, as a rough guide. Prices change by store and by day, so you can type your own over any of them, and the total is only an estimate. The tote line links to Costco, which pays C1X nothing.</p>
+        </div>
+      </div>
+    </section>
 
-  <app-draft-section [sample]="true">
-    <ng-template>
-      <section class="text-page-section" id="email" aria-labelledby="email-h">
-        <h2 id="email-h">Email</h2>
-        <p>C1X emails you when you ask: saving a build emails you its link. It also keeps an email list, only for people who opt in at the end of a build. Every list email has an unsubscribe link, and one click takes you off. To ask about an email, write to <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
-      </section>
-    </ng-template>
-  </app-draft-section>
+  <section class="law" id="email" aria-labelledby="email-h">
+      <h2 id="email-h">Email</h2>
+      <div>
+        <div class="row intro">
+          <p>C1X emails you when you ask: saving a build emails you its link, and asking for a PDF emails it to you and keeps your email. It also keeps an email list, only for people who opt in at the end of a build. Every list email has an unsubscribe link, and one click takes you off. To ask about an email, write to <a href="mailto:support@cutonce.build">support&#64;cutonce.build</a>.</p>
+        </div>
+      </div>
+    </section>
+  }
 
-  <section class="text-page-section" id="privacy" aria-labelledby="privacy-h">
+  <section class="law" id="privacy" aria-labelledby="privacy-h">
     <h2 id="privacy-h">Privacy</h2>
-    <p>C1X has no accounts, no passwords and no ad trackers, and never sells or shares your email address.</p>
-    <p>I count visits with Umami, which runs on my own server at stats.cutonce.build. It sets no cookies and doesn't follow you to other sites. It also makes heat maps of where people click and scroll on a page, so I can find what's confusing and fix it. It doesn't record visits or what you type. C1X uses no advertising cookies.</p>
-    <h3>What C1X keeps</h3>
-    <ul class="text-list">
-      <li>Your email address, when you buy a plan or start the free plan’s build.</li>
-      <li>A code tied to that email and what you bought or saved, which the links in your emails carry.</li>
-      <li>Your build progress and the size you chose, so you can pick up on any device.</li>
-      <li>This browser keeps a code of its own, not your email, so your plans open here without asking again.</li>
-    </ul>
-    <p>Giving an email to save a build doesn’t put you on the email list. That’s a separate opt-in at the end of a build. Stripe handles payments as the seller of record, and C1X never sees your card number.</p>
-    <h3>How long, and deleting it</h3>
-    <p>When you buy or save a build, C1X stores your email, what you bought and your saved builds (size and progress). They’re kept until you ask for them to be deleted on the <a routerLink="/support">Support</a> page, from that email address. Deleting removes your builds and links, and keeps the order with your email taken off. You can ask there what C1X holds about you, too.</p>
-    <p>The site is hosted on a server I run, behind Cloudflare. Server logs are kept for 60 days. Fonts load from Google Fonts, so Google sees your IP address when a page loads.</p>
-    <p>Shopping lists link to Home Depot and Lowe’s, which set their own cookies when you click through. C1X keeps no record of your clicks. C1X isn’t meant for children under 13.</p>
+    <div>
+      <div class="row intro">
+        <p>C1X has no accounts, no passwords and no ad trackers, and never sells or shares your email address.</p>
+        <p>I count visits with Umami, which runs on my own server at stats.cutonce.build. It sets no cookies and doesn't follow you to other sites. It also makes heat maps of where people click and scroll on a page, so I can find what's confusing and fix it. It doesn't record visits or what you type. C1X uses no advertising cookies.</p>
+      </div>
+      <div class="row">
+        <h3>What C1X keeps</h3>
+        <div>
+          <ul>
+            <li>Your email address, when you buy a plan, start the free plan’s build or get its PDF.</li>
+            <li>A code tied to that email and what you purchased or saved, which the links in your emails carry. Anyone who has one of those links can open your plans.</li>
+            <li>Your build progress and the size you chose, so you can pick up on any device.</li>
+            <li>This browser keeps a code of its own, not your email, so your plans open here without asking again.</li>
+          </ul>
+          <p>When you send us a build, your photos, your answers and a link to your build’s plan and size come to our email, and we email you a code. We keep which plan you showed us and your code. We show your photos, name and review only if we approve them, never your email. Ask on the <a routerLink="/support">Support</a> page to have them taken down or deleted.</p>
+          <p>Giving an email to save a build doesn’t put you on the email list. That’s a separate opt-in at the end of a build. Stripe handles payments as the seller of record, and C1X never sees your card number.</p>
+        </div>
+      </div>
+      <div class="row">
+        <h3>How long, and deleting it</h3>
+        <div>
+          <p>When you buy or save a build, C1X stores your email, what you purchased and your saved builds (size and progress). They’re kept until you ask for them to be deleted on the <a routerLink="/support">Support</a> page, from that email address. Deleting removes your builds and links, and keeps the order with your email taken off. You can ask there what C1X holds about you, too.</p>
+          <p>The site is hosted on a server I run, behind Cloudflare. Server logs are kept for 60 days. Fonts load from Google Fonts, so Google sees your IP address when a page loads.</p>
+          <p>Shopping lists link to Home Depot and Lowe’s, which set their own cookies when you click through. C1X keeps no record of your clicks. C1X isn’t meant for children under 13.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <app-contact-section />
+  <section class="law" id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">Contact</h2>
+    <div>
+      @for (c of contacts; track c.address) {
+        <div class="row">
+          <a class="address" href="mailto:{{ c.address }}">{{ c.address }}</a>
+          <div>{{ c.purpose }}</div>
+        </div>
+      }
+    </div>
+  </section>
 </main>

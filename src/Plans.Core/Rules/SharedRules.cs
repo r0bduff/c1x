@@ -24,9 +24,12 @@ public static class SharedRules
             Severity = tooFew ? ValidationSeverity.Error : ValidationSeverity.Pass,
             Code = RuleCodes.StudsTooFew,
             Title = tooFew ? "Too few studs" : "Crosses at least two studs",
-            Message = tooFew
-                ? $"This lands on {count} stud. Make it wider or move it so it crosses at least two."
-                : $"This lands on {count} studs.",
+            Message = count switch
+            {
+                < 1 => "This doesn't land on any studs. Make it wider or move it so it crosses at least two.",
+                1 => "This lands on 1 stud. Make it wider or move it so it crosses at least two.",
+                _ => $"This lands on {count} studs.",
+            },
             Values = new Dictionary<string, decimal> { ["studsHit"] = count },
         };
     }

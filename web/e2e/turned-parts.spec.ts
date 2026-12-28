@@ -20,7 +20,7 @@ test('CR36_AC6 the plan shows tilted parts, slope notes and Watch it build', asy
   await model.screenshot({ path: info.outputPath('tilted-watch.png') });
   await skip.click();
   await expect(watch).toBeVisible();
-  await showView(page, '3D'); // stops the spin
+  await showView(page, '3D');
   await settled(model.locator('canvas'));
   await model.screenshot({ path: info.outputPath('tilted-model.png') });
 

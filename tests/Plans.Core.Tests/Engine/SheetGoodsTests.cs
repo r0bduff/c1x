@@ -78,7 +78,7 @@ public class SheetGoodsTests
     [Fact]
     public void CR23_AC4_APartWithTheWrongThicknessFailsTheCheckNamingThePart()
     {
-        var problem = Assert.Single(Problems(Configure(new TestSheetPlan { Thickness = 0.75m }, "30", "24")));
+        var problem = Assert.Single(Problems(Configure(new TestSheetPlan { Thickness = 0.5m }, "30", "24")));
 
         Assert.Equal(CheckRule.SheetFit, problem.Rule);
         Assert.Contains("'panel'", problem.Message);

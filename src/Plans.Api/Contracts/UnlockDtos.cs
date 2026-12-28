@@ -6,12 +6,6 @@ namespace Plans.Api.Contracts;
 public sealed class UnlockConfirmRequest
 {
     public string? Token { get; init; }
-    public string? Email { get; init; }
-}
-
-public sealed class UnlockCheckRequest
-{
-    public string? Token { get; init; }
 }
 
 public sealed class PlansBackRequest
@@ -19,14 +13,16 @@ public sealed class PlansBackRequest
     public string? Email { get; init; }
 }
 
+/// <summary>Where the opened link leads, or <c>matched: false</c> when it opens nothing.</summary>
 public sealed record UnlockConfirmDto(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Matched = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DeviceKey = null);
-
-public sealed record UnlockCheckDto(bool Joined);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? DeviceKey = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PlanId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Query = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Version = null);
 
 public sealed record UnlockLockoutDto(string Message)
 {
     public static readonly UnlockLockoutDto Reply = new(
-        "Too many tries on this device. Try again in an hour, or ask for a fresh link on Get my plans back.");
+        "Too many links were opened from this network. Try again in an hour.");
 }

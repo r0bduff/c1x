@@ -24,7 +24,7 @@ Turns the engine into the thing people touch: adjust a plan to your wall, ceilin
 
 ## Non-goals
 - Cut list, shopping list, build steps, saved builds (EP-Builds-and-Guide).
-- Repeating-group editor (later CR, when a plan needs it).
+- Repeating-group inputs (removed, EP-Plan-Engine PE-D39).
 - Metric units, sliders, accounts.
 
 ## Anti-goals

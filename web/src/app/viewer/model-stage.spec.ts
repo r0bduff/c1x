@@ -13,10 +13,10 @@ const big = biggerJson as unknown as ConfigureResponse;
 const FRAME = 1000 / 60;
 const EPS = 0.001;
 
-function setup(reduced = false) {
+function setup(reduced = false, stepPlayer = false) {
   const model = new THREE.Group();
   const look = createLook();
-  return { model, look, stage: new ModelStage(model, look, reduced) };
+  return { model, look, stage: new ModelStage(model, look, reduced, stepPlayer) };
 }
 
 /** Steps the stage at 60 frames a second for `seconds` from `from` (ms). Returns the time reached. */
@@ -72,7 +72,7 @@ describe('ModelStage changes in place', () => {
     expectDrawn(model, big.parts);
   });
 
-  it('ST07_AC1 shared parts slide and stretch on the way, and new parts wait their turn', () => {
+  it('ST07_AC1 shared parts slide and stretch on the way, and new parts are there at once', () => {
     const { model, stage } = setup();
     stage.setParts(small.parts, small.extent, 0);
     const done = run(stage, 0, 3);
@@ -84,7 +84,7 @@ describe('ModelStage changes in place', () => {
     const before = small.parts.find((q) => q.id === big.parts[grew].id)!;
 
     stage.setParts(big.parts, big.extent, done);
-    run(stage, done, 0.2);
+    run(stage, done, 0.05);
 
     const scale = model.children[grew].scale.x;
     const ends = [before.size.x / big.parts[grew].size.x, 1];
@@ -92,39 +92,30 @@ describe('ModelStage changes in place', () => {
     expect(scale).toBeLessThan(Math.max(...ends));
     const added = big.parts.map((p, i) => [p, i] as const).filter(([p]) => !small.parts.some((q) => q.id === p.id));
     expect(added.length).toBeGreaterThan(0);
-    expect(added.some(([, i]) => !model.children[i].visible)).toBe(true); // the last ones haven't started
+    expect(added.every(([p, i]) => model.children[i].visible && landed(model.children[i], p))).toBe(true);
   });
 
-  it('ST07_AC1 going back to the smaller build fades the extra parts out and leaves none behind', () => {
+  it('ST07_AC1 going back to the smaller build takes the extra parts off at once', () => {
     const { model, stage } = setup();
     stage.setParts(big.parts, big.extent, 0);
     const done = run(stage, 0, 3);
 
     stage.setParts(small.parts, small.extent, done);
-    const mid = run(stage, done, 0.3);
-    const fading = model.children.filter((h) => {
-      let faint = false;
-      h.traverse((o) => {
-        const m = o instanceof THREE.Mesh ? (o.material as THREE.Material) : undefined;
-        if (m?.transparent && m.opacity > 0 && m.opacity < 1) faint = true;
-      });
-      return faint;
-    });
-    expect(fading.length).toBe(big.parts.length - small.parts.length);
-
-    run(stage, mid, 1);
+    expect(model.children.length).toBe(small.parts.length);
+    run(stage, done, 0.2);
     expectDrawn(model, small.parts);
   });
 
-  it('ST07_AC1 fading one part leaves the materials every other part shares alone', () => {
-    const { look, stage } = setup();
-    stage.setParts(big.parts, big.extent, 0);
+  it('ST07_AC1 in the step player new parts arrive one after another', () => {
+    const { model, stage } = setup(false, true);
+    stage.setParts(small.parts, small.extent, 0);
     const done = run(stage, 0, 3);
-    stage.setParts(small.parts, small.extent, done);
-    run(stage, done, 0.3);
+    stage.setParts(big.parts, big.extent, done);
+    run(stage, done, 0.2);
 
-    expect(Object.values(look.body).every((m) => !m.transparent && m.opacity === 1)).toBe(true);
-    expect(look.lid.transparent).toBe(false);
+    expect(model.children.some((h) => !h.visible)).toBe(true); // the last ones haven't started
+    run(stage, done, 1.5);
+    expectDrawn(model, big.parts);
   });
 
   it('ST07_AC1 changing back and forth does not pile up container pieces', () => {
@@ -158,7 +149,7 @@ describe('ModelStage framing', () => {
 
     stage.setParts(big.parts, big.extent, done);
     expect(stage.framing).toEqual(frameOf(small.extent!)); // nothing moves until the frames run
-    const soon = run(stage, done, 0.2);
+    const soon = run(stage, done, 0.05);
     const mid = stage.framing!;
     expect(mid.centre.x).toBeGreaterThan(frameOf(small.extent!).centre.x);
     expect(mid.centre.x).toBeLessThan(frameOf(big.extent!).centre.x);
@@ -188,8 +179,8 @@ describe('ModelStage framing', () => {
 });
 
 describe('ModelStage keeps the model in view', () => {
-  // New parts arrive from outside the picture by design (they drop, grow or slide in), so this follows the
-  // parts both builds share (already there and changing) and the new parts once they have landed.
+  // New parts are there before the camera has backed off for them, so this follows the parts both builds share
+  // (already there and changing), and the new parts too once the change has ended.
   for (const [size, width, height] of [
     ['phone', 375, 812],
     ['desktop', 1280, 800],
@@ -217,10 +208,8 @@ describe('ModelStage keeps the model in view', () => {
           camera.lookAt(0, f.centre.y, 0);
           camera.updateMatrixWorld();
           centred.position.set(-f.centre.x, 0, -f.centre.z);
-          // Holders added by this change come after any that are fading out.
           const boxes = model.children
-            .slice(-to.parts.length)
-            .filter((holder, i) => shared[i] || landed(holder, to.parts[i]))
+            .filter((_, i) => shared[i] || frame > 10)
             .map((holder) => new THREE.Box3().setFromObject(holder, true));
           for (const spin of [0, 1, 2, 3, 4, 5, 6, 7]) {
             rig.rotation.y = (spin / 8) * Math.PI * 2;
@@ -249,9 +238,9 @@ describe('ModelStage update in mid-animation', () => {
   /** The largest step any part or the camera makes in one frame while a change runs on its own. */
   function normalStep(): number {
     const { model, stage } = setup();
-    stage.setParts(small.parts, small.extent, 0);
+    stage.setParts(big.parts, big.extent, 0);
     let at = run(stage, 0, 3);
-    stage.setParts(big.parts, big.extent, at);
+    stage.setParts(small.parts, small.extent, at); // the way that adds no parts, so every frame can be compared
     let worst = 0;
     let last = states(model);
     for (let i = 0; i < 60; i++) {
@@ -268,7 +257,7 @@ describe('ModelStage update in mid-animation', () => {
     stage.setParts(small.parts, small.extent, 0);
     let at = run(stage, 0, 3);
     stage.setParts(big.parts, big.extent, at);
-    at = run(stage, at, 0.3); // part way: moving, arriving, and the camera on its way
+    at = run(stage, at, 0.05); // part way: moving, and the camera on its way
 
     const beforeParts = states(model);
     const beforeFraming = clone(stage.framing);
@@ -276,9 +265,9 @@ describe('ModelStage update in mid-animation', () => {
 
     expect(stage.framing).toEqual(beforeFraming);
     const afterParts = states(model);
-    for (const b of beforeParts) {
-      const same = afterParts.some((a) => b.every((n, k) => Math.abs(n - a[k]) < 0.01));
-      expect(same, `a part at ${b.join(', ')} jumped`).toBe(true);
+    for (const a of afterParts) {
+      const same = beforeParts.some((b) => b.every((n, k) => Math.abs(n - a[k]) < 0.01));
+      expect(same, `a part at ${a.join(', ')} jumped`).toBe(true);
     }
   });
 
@@ -288,7 +277,7 @@ describe('ModelStage update in mid-animation', () => {
     stage.setParts(small.parts, small.extent, 0);
     let at = run(stage, 0, 3);
     stage.setParts(big.parts, big.extent, at);
-    at = run(stage, at, 0.3);
+    at = run(stage, at, 0.05);
     stage.setParts(small.parts, small.extent, at);
 
     let last = states(model);
@@ -322,7 +311,7 @@ describe('ModelStage with reduced motion', () => {
     expect(stage.framing).toEqual(frameOf(big.extent!));
 
     stage.setParts(small.parts, small.extent, 20);
-    expectDrawn(model, small.parts); // and nothing is left fading
+    expectDrawn(model, small.parts); // and nothing is left over
     expect(stage.framing).toEqual(frameOf(small.extent!));
   });
 });

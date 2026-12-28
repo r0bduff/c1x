@@ -25,11 +25,9 @@ export class PlansApi {
     return this.http.get<OkBody<'/api/v1/plans', 'get'>>('/api/v1/plans');
   }
 
-  checkout(id: string, query: string): Observable<OkBody<'/api/v1/plans/{id}/checkout', 'post'>> {
-    const url = planUrl(id);
-    return url
-      ? this.http.post<OkBody<'/api/v1/plans/{id}/checkout', 'post'>>(`${url}/checkout`, { query })
-      : notAPlan(id);
+  /** One checkout for every plan in the cart. A 409's body lists the refused ones as `planIds`. */
+  checkout(planIds: string[]): Observable<OkBody<'/api/v1/checkout', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/checkout', 'post'>>('/api/v1/checkout', { planIds });
   }
 
   claim(sessionId: string): Observable<HttpResponse<OkBody<'/api/v1/purchases/claim', 'post'>>> {
@@ -46,16 +44,17 @@ export class PlansApi {
     return this.http.post<OkBody<'/api/v1/builds', 'post'>>('/api/v1/builds', request);
   }
 
+  /** Moves a build to another size; `startOver` clears its steps and shopping ticks (DF-010). */
+  changeBuild(id: string, request: paths['/api/v1/builds/{id}']['put']['requestBody']['content']['application/json']) {
+    return this.http.put<void>(`/api/v1/builds/${encodeURIComponent(id)}`, request);
+  }
+
   saveProgress(id: string, progress: paths['/api/v1/builds/{id}/progress']['put']['requestBody']['content']['application/json']) {
     return this.http.put<void>(`/api/v1/builds/${encodeURIComponent(id)}/progress`, progress);
   }
 
-  checkUnlock(token: string): Observable<OkBody<'/api/v1/unlock/check', 'post'>> {
-    return this.http.post<OkBody<'/api/v1/unlock/check', 'post'>>('/api/v1/unlock/check', { token });
-  }
-
-  confirmUnlock(token: string, email: string): Observable<OkBody<'/api/v1/unlock/confirm', 'post'>> {
-    return this.http.post<OkBody<'/api/v1/unlock/confirm', 'post'>>('/api/v1/unlock/confirm', { token, email });
+  confirmUnlock(token: string): Observable<OkBody<'/api/v1/unlock/confirm', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/unlock/confirm', 'post'>>('/api/v1/unlock/confirm', { token });
   }
 
   plansBack(email: string): Observable<string> {
@@ -70,15 +69,42 @@ export class PlansApi {
     return this.http.post<SupportReply>('/api/v1/support', request);
   }
 
+  /** The plans this device can show us a build of (EP-Site-Shell/ST-16). */
+  shareYourBuild(): Observable<OkBody<'/api/v1/share-your-build', 'get'>> {
+    return this.http.get<OkBody<'/api/v1/share-your-build', 'get'>>('/api/v1/share-your-build');
+  }
+
+  /** The multipart form (ST-16 Req 4). The browser sets the content type and its boundary. */
+  sendBuild(form: FormData): Observable<SupportReply> {
+    return this.http.post<SupportReply>('/api/v1/share-your-build', form);
+  }
+
   /** A library tool's model: the file a `tool` part names (EP-Plan-Engine CR-38). */
   tool(id: string): Observable<OkBody<'/api/v1/tools/{id}', 'get'>> {
     return this.http.get<OkBody<'/api/v1/tools/{id}', 'get'>>(`/api/v1/tools/${encodeURIComponent(id)}`);
   }
 
-  /** One plan: its identity, inputs, catalog options and showcase builds. */
-  get(id: string): Observable<OkBody<'/api/v1/plans/{id}', 'get'>> {
+  /** One plan: its identity, inputs, catalog options and showcase builds; the newest version unless one is asked for. */
+  get(id: string, version?: number): Observable<OkBody<'/api/v1/plans/{id}', 'get'>> {
     const url = planUrl(id);
-    return url ? this.http.get<OkBody<'/api/v1/plans/{id}', 'get'>>(url) : notAPlan(id);
+    return url ? this.http.get<OkBody<'/api/v1/plans/{id}', 'get'>>(url, version ? { params: { version } } : {}) : notAPlan(id);
+  }
+
+  /**
+   * The build as a PDF (EP-Builds-and-Guide/ST-08). A failed call's `error` is a Blob too; a 403 one holds the code
+   * `PDF_NEEDS_EMAIL`.
+   */
+  pdf(id: string, request: paths['/api/v1/plans/{id}/pdf']['post']['requestBody']['content']['application/json'] = {}): Observable<Blob> {
+    const url = planUrl(id);
+    return url ? this.http.post(`${url}/pdf`, request, { responseType: 'blob' }) : notAPlan(id);
+  }
+
+  /** Emails the PDF of this size with a link to the build (EP-Builds-and-Guide/ST-12). An owned plan takes no email. */
+  emailPdf(id: string, request: paths['/api/v1/plans/{id}/pdf/email']['post']['requestBody']['content']['application/json']) {
+    const url = planUrl(id);
+    return url
+      ? this.http.post<paths['/api/v1/plans/{id}/pdf/email']['post']['responses'][202]['content']['application/json']>(`${url}/pdf/email`, request)
+      : notAPlan(id);
   }
 
   /**

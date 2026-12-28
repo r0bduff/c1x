@@ -8,7 +8,6 @@ namespace Plans.Core.Inputs;
 public sealed class InputSchema
 {
     private readonly Dictionary<string, InputDefinition> _byKey = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, InputSchema> _itemSchemas = new(StringComparer.Ordinal);
     private readonly Lazy<IReadOnlyList<SchemaProblem>> _problems;
 
     public InputSchema(IEnumerable<InputDefinition> inputs, IEnumerable<string>? collapsedGroups = null)
@@ -19,13 +18,10 @@ public sealed class InputSchema
         // OrderBy is a stable sort, so equal Orders keep the order the plan declared them in.
         Inputs = [.. inputs.OrderBy(i => i.Order)];
 
+        // Duplicates: the first wins here; Check reports the rest.
         foreach (var input in Inputs)
-        {
-            if (input.Key is null || !_byKey.TryAdd(input.Key, input))
-                continue;   // duplicates: the first wins here; Check reports the rest
-            if (input is RepeatingGroupInput group)
-                _itemSchemas[input.Key] = new InputSchema(group.Items);
-        }
+            if (input.Key is not null)
+                _byKey.TryAdd(input.Key, input);
 
         _problems = new(() => SchemaCheck.Run(this));
     }
@@ -47,9 +43,6 @@ public sealed class InputSchema
     public IReadOnlyList<SchemaProblem> Check() => _problems.Value;
 
     internal bool TryGet(string key, out InputDefinition definition) => _byKey.TryGetValue(key, out definition!);
-
-    /// <summary>The schema each item of a repeating group is normalized with.</summary>
-    internal InputSchema ItemSchema(string groupKey) => _itemSchemas[groupKey];
 }
 
 /// <summary>A form section and whether it starts collapsed under "More options" (CR-19).</summary>
@@ -61,20 +54,19 @@ internal static class SchemaCheck
     public static IReadOnlyList<SchemaProblem> Run(InputSchema schema)
     {
         var problems = new List<SchemaProblem>();
-        CheckLevel(schema, keyPrefix: "", isItemLevel: false, problems);
+        CheckInputs(schema, problems);
         foreach (var name in schema.CollapsedGroups.Where(n => schema.Inputs.All(i => i.Group != n)))
             problems.Add(new(name, SchemaProblemKind.InvalidDefinition, $"Collapsed group \"{name}\" isn't used by any input."));
         return problems;
     }
 
-    private static void CheckLevel(InputSchema schema, string keyPrefix, bool isItemLevel, List<SchemaProblem> problems)
+    private static void CheckInputs(InputSchema schema, List<SchemaProblem> problems)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var input in schema.Inputs)
         {
-            var path = keyPrefix + input.Key;
-            void Report(SchemaProblemKind kind, string message) => problems.Add(new(path, kind, message));
+            void Report(SchemaProblemKind kind, string message) => problems.Add(new(input.Key, kind, message));
 
             if (!IsCamelCase(input.Key))
                 Report(SchemaProblemKind.InvalidKey, $"Key \"{input.Key}\" must be camelCase: a lowercase letter, then letters and digits.");
@@ -94,12 +86,6 @@ internal static class SchemaCheck
                     break;
                 case CatalogRefInput catalogRef:
                     CheckCatalogRef(catalogRef, Report);
-                    break;
-                case RepeatingGroupInput group when isItemLevel:
-                    Report(SchemaProblemKind.InvalidDefinition, "A repeating group's items can't contain another repeating group.");
-                    break;
-                case RepeatingGroupInput group:
-                    CheckGroup(schema, group, path, Report, problems);
                     break;
             }
         }
@@ -228,28 +214,6 @@ internal static class SchemaCheck
             report(SchemaProblemKind.InvalidDefinition, "A catalog ref needs a Default id.");
         else if (catalogRef.Default == CatalogRefInput.Custom && !catalogRef.AllowCustom)
             report(SchemaProblemKind.InvalidDefinition, $"Default is \"{CatalogRefInput.Custom}\" but AllowCustom is off.");
-    }
-
-    private static void CheckGroup(InputSchema schema, RepeatingGroupInput group, string path,
-        Action<SchemaProblemKind, string> report, List<SchemaProblem> problems)
-    {
-        if (group.MinItems < 0)
-            report(SchemaProblemKind.InvalidDefinition, $"MinItems can't be negative (is {group.MinItems}).");
-
-        if (group.MinItems > group.MaxItems)
-            report(SchemaProblemKind.MinItemsGreaterThanMaxItems, $"MinItems ({group.MinItems}) is greater than MaxItems ({group.MaxItems}).");
-        else if (group.DefaultItems < group.MinItems || group.DefaultItems > group.MaxItems)
-            report(SchemaProblemKind.DefaultOutOfRange, $"DefaultItems ({group.DefaultItems}) is outside {group.MinItems}..{group.MaxItems}.");
-
-        if (group.Items.Count == 0)
-        {
-            report(SchemaProblemKind.InvalidDefinition, "A repeating group needs at least one item field.");
-            return;
-        }
-
-        // Only the first group with a given key has an item schema; a duplicate is already reported.
-        if (schema.TryGet(group.Key, out var first) && ReferenceEquals(first, group))
-            CheckLevel(schema.ItemSchema(group.Key), path + "[].", isItemLevel: true, problems);
     }
 
     private static bool IsCamelCase(string? key) =>

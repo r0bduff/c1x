@@ -11,31 +11,6 @@ namespace Plans.Core.Plans.FileCabinetWorkbench;
 internal static class FileCabinetWorkbenchGenerator
 {
     public const string DrawerSlide = "drawer";
-    private const string SawStock = "miter-saw";
-    private const string VacStock = "shop-vac";
-
-    public static PlanResult Build(G g, ReferenceValues reference)
-    {
-        var parts = ShareNumbersOfIdenticalParts(CutParts(g));
-        AddCabinets(parts, g);
-        if (g.Saw)
-        {
-            AddStationTools(parts, g, reference);
-        }
-
-        var (steps, ordered, hardware) = FileCabinetWorkbenchSteps.Build(g, parts);
-
-        return new PlanResult
-        {
-            Parts = ordered,
-            Slides = [new Slide(DrawerSlide, Axis.Z, 0.62m * g.CabinetDepth)],
-            Steps = steps,
-            Hardware = hardware,
-            Glance = FileCabinetWorkbenchContent.Glance,
-            Assembly = FileCabinetWorkbenchContent.Assembly(ordered),
-            Summary = Summary(g),
-        };
-    }
 
     // ---- cut parts ------------------------------------------------------------------------------
 
@@ -52,12 +27,12 @@ internal static class FileCabinetWorkbenchGenerator
 
             foreach (var (side, x, sign) in new[] { ("left", x0, -1), ("right", x0 + w - p, 1) })
                 parts.Add(Sheet($"{unit}-side-{side}", "S-01", "Box side", g.Plywood.Id,
-                    new(p, g.SideHeight, d), Axis.X, new(x, bT, 0), new(10 * sign, 2, 0)));
+                    new(p, g.StripLength, d), Axis.X, new(x, bT + p, 0), new(10 * sign, 2, 0)));
 
-            parts.Add(Sheet($"{unit}-bottom", "B-01", "Box bottom", g.Plywood.Id,
-                new(w - 2 * p, p, d), Axis.Y, new(x0 + p, bT, 0), new(0, 2, 0)));
-            parts.Add(Sheet($"{unit}-top", "T-01", "Box top", g.Plywood.Id,
-                new(w, p, d), Axis.Y, new(x0, g.SideTop, 0), new(0, 10, 0)));
+            // As wide as the box, the bottom and the top are one piece.
+            foreach (var (name, y, up) in new[] { ("bottom", bT, 2), ("top", g.SideTop, 10) })
+                parts.Add(Sheet($"{unit}-{name}", "B-01", "Box top and bottom", g.Plywood.Id,
+                    new(w, p, d), Axis.Y, new(x0, y, 0), new(0, up, 0)));
 
             foreach (var (face, z, explode) in new[] { ("front", d - G.StripDepth, 10), ("back", 0m, -10) })
                 for (var k = 1; k < n; k++)
@@ -182,9 +157,9 @@ internal static class FileCabinetWorkbenchGenerator
     /// A size can make two kinds the same piece (a 2-cabinet box top as wide as a side is tall): the later letter takes
     /// the earlier one's number (FC-D16). Only square-cut parts can coincide; the mitered trims share numbers up front.
     /// </summary>
-    private static List<Part> ShareNumbersOfIdenticalParts(List<Part> parts)
+    public static List<Part> ShareNumbersOfIdenticalParts(List<Part> parts)
     {
-        var letters = FileCabinetWorkbenchV1.Letters;
+        var letters = FileCabinetWorkbenchV2.Letters;
         var first = new Dictionary<(string, decimal, decimal, decimal), string>();
         var numbers = new Dictionary<string, string>();
 
@@ -200,7 +175,7 @@ internal static class FileCabinetWorkbenchGenerator
 
     // ---- reference parts (ST-01 Req 8) ----------------------------------------------------------
 
-    private static void AddCabinets(List<Part> parts, G g)
+    public static void AddCabinets(List<Part> parts, G g)
     {
         var (cw, cd, ch) = (g.CabinetWidth, g.CabinetDepth, g.CabinetHeight);
         decimal[] frontHeights = [5.75m, 5.75m, ch - 2m - 11.5m - 0.5m];
@@ -212,7 +187,7 @@ internal static class FileCabinetWorkbenchGenerator
             {
                 var group = $"u{u + 1}-cabinet-{j + 1}";
                 var at = new Vec3(
-                    g.UnitX(u) + g.P + j * (g.SlotWidth + g.P) + G.Clearance, g.BaseTop + g.P, g.BoxDepth - cd);
+                    g.UnitX(u) + g.CabinetOffset(j), g.BaseTop + g.P, g.BoxDepth - cd);
                 var opens = u == 0 && j == 0;
 
                 void Add(string suffix, Vec3 offset, Vec3 size, bool slides = false, Appearance look = Appearance.Metal, Axis? round = null) =>
@@ -249,36 +224,6 @@ internal static class FileCabinetWorkbenchGenerator
         }
     }
 
-    private static void AddStationTools(List<Part> parts, G g, ReferenceValues reference)
-    {
-        var xa = g.TrimThickness + g.BoxWidth;
-        var xb = xa + g.StationWidth;
-        var center = (xa + xb) / 2;
-        var sawExplode = new Vec3(0, 10, 0);
-        var saw = reference.Tools[FileCabinetWorkbenchV1.SawTool];
-        var vac = reference.Tools[FileCabinetWorkbenchV1.VacTool];
-
-        // Keep the reference stock labels used by the workbench's part numbers and groups.
-        parts.Add(ToolPart.Place(reference, saw.Id,
-            new(center - saw.Footprint.Width / 2, g.ShelfSurface, g.OverallDepth - 0.2m - saw.Footprint.Depth),
-            "saw-tool", "M-01", "Miter saw", AssembleStyle.Drop, step: 0, group: "saw", explode: sawExplode)
-            with { Stock = SawStock });
-
-        // The stops extend from each counter to the corresponding end of the tool's fence.
-        var stopZ = g.OverallDepth - 15.6m;
-        parts.Add(Stop("stop-left", xa - 6m, center - 9m));
-        parts.Add(Stop("stop-right", center + 9m, xb + 6m));
-
-        parts.Add(ToolPart.Place(reference, vac.Id,
-            new(center - vac.Footprint.Width / 2, 0, g.OverallDepth - 0.25m - vac.Footprint.Depth),
-            "vac-tool", "V-01", "Shop vac", AssembleStyle.SlideIn, step: 0, group: "vac", explode: new(0, 0, 14))
-            with { Stock = VacStock });
-
-        Part Stop(string suffix, decimal minX, decimal maxX) =>
-            Reference("saw", suffix, "M-01", "Miter saw", SawStock, new(minX, g.CounterHeight, stopZ),
-                new(maxX - minX, 3.25m, 0.6m), sawExplode, Appearance.BrightMetal, AssembleStyle.Drop, round: null);
-    }
-
     /// <summary>One box or cylinder of a reference object. A cylinder's length runs along <paramref name="round"/> (CR-30).</summary>
     private static Part Reference(
         string group, string suffix, string number, string name, string stock, Vec3 min, Vec3 size, Vec3 explode,
@@ -301,15 +246,16 @@ internal static class FileCabinetWorkbenchGenerator
 
     // ---- summary --------------------------------------------------------------------------------
 
-    private static List<SummaryValue> Summary(G g)
+    /// <summary>The overall sizes come first, the ones to show before the plan is purchased.</summary>
+    public static List<SummaryValue> Summary(G g)
     {
         var summary = new List<SummaryValue>
         {
             new SingleSummaryValue("overallLength", "Long", true, g.OverallLength, SummaryUnit.Inches),
             new SingleSummaryValue("cabinetCount", "Cabinets", true, g.Units * g.Cabinets, SummaryUnit.Count) { ShowInHolds = true },
             // Heights round up to the 1/16; the model stays exact (FC-D51).
-            new SingleSummaryValue("counterHeight", "High", false, G.RoundUpForDisplay(g.CounterHeight), SummaryUnit.Inches),
-            new SingleSummaryValue("overallDepth", "Deep", false, g.OverallDepth, SummaryUnit.Inches),
+            new SingleSummaryValue("counterHeight", "Counter", true, G.RoundUpForDisplay(g.CounterHeight), SummaryUnit.Inches),
+            new SingleSummaryValue("overallDepth", "Deep", true, g.OverallDepth, SummaryUnit.Inches),
             new SingleSummaryValue("unitWidth", "Each box", false, g.BoxWidth, SummaryUnit.Inches),
         };
 

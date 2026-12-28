@@ -12,7 +12,7 @@ const paid = {
 const paidDetail: PlanDetail = {
   ...(detail as unknown as PlanDetail),
   ...paid,
-  priceNotes: ['Half off until the first build is done'],
+  priceNotes: ["New project discount: half off until we've built it ourselves or 5 customers have."],
   includes: [{ figure: String(build.steps.length), text: 'steps' }],
   caution: { title: 'Check first', items: ['Measure your wall.'] },
 };
@@ -23,12 +23,10 @@ async function servePaidPlan(page: Page) {
   await page.route('**/api/v1/plans/paid-shelf/configure', (route) => route.fulfill({ json: build }));
 }
 
-test('CR09_AC7 Home, Plans, More plans and Your next build share the paid card', async ({ page, isMobile }, info) => {
+test('CR09_AC7 More plans and Your next build share the paid card', async ({ page, isMobile }, info) => {
   test.slow();
   await servePaidPlan(page);
   const screens = [
-    ['/plans', 'plans', 'main'],
-    ['/', 'home', '#projects'],
     ['/tote-wall', 'more', '[aria-labelledby="more-h"]'],
     ['/tote-wall/build', 'build', '.next'],
   ];
@@ -37,10 +35,10 @@ test('CR09_AC7 Home, Plans, More plans and Your next build share the paid card',
     const card = page.locator(`${section} app-plan-card`).filter({ hasText: paid.name });
     const link = card.getByRole('link', { name: paid.name });
     await expect(link).toHaveAttribute('href', '/paid-shelf');
-    await expect(link).toHaveAccessibleDescription(/\$7\.50 was \$15\.00 First build Unlock · \$7\.50/);
+    await expect(link).toHaveAccessibleDescription(/\$7\.50 was \$15\.00 New project Unlock · \$7\.50/);
     await expect(card.locator('.pill > span')).toHaveText('$7.50');
     await expect(card.locator('del')).toHaveCSS('text-decoration-line', 'line-through');
-    await expect(card.locator('.status')).toHaveText('First build');
+    await expect(card.locator('.status')).toHaveText('New project');
     await expect(card.locator('.look')).toHaveText('Unlock · $7.50 →');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(isMobile ? 375 : 1280);
     expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -50,18 +48,22 @@ test('CR09_AC7 Home, Plans, More plans and Your next build share the paid card',
   }
 });
 
-test('CR33_AC1 the buy panel shows the price charged now', async ({ page }, info) => {
+test('CR33_AC1 CR12_AC2 CR12_AC5 the buy panel shows the price charged now and the whole note',async ({ page }, info) => {
   await servePaidPlan(page);
   await page.goto('/paid-shelf');
   await expect(page.locator('.buy .price')).toHaveText('$7.50');
-  await expect(page.getByRole('button', { name: 'Buy the plan · $7.50' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to cart' })).toBeVisible();
   await expect(page.locator('.price-notes li')).toHaveText(paidDetail.priceNotes);
+  const panel = (await page.locator('.buy').boundingBox())!;
+  const note = (await page.locator('.price-notes li').boundingBox())!;
+  expect(note.x + note.width).toBeLessThanOrEqual(panel.x + panel.width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await expect(page.locator('.caution li')).toHaveText(paidDetail.caution!.items);
   await expect(page.locator('.includes .big')).toHaveText(String(build.steps.length));
   await page.locator('.buy').screenshot({ path: info.outputPath('cr09-buy.png') });
 });
 
-test('CR09_AC6 a purchase listed for this device changes the card to Unlocked', async ({ page }, info) => {
+test('CR09_AC6 a purchase listed for this device changes the card to Purchased', async ({ page }, info) => {
   await servePaidPlan(page);
   await page.addInitScript(() => localStorage.setItem('c1x-device', 'test-device'));
   let owned = false;
@@ -70,16 +72,16 @@ test('CR09_AC6 a purchase listed for this device changes the card to Unlocked', 
     return route.fulfill({ json: { plans: owned ? [{ planId: paid.id, orderNumber: 'C1X-1' }] : [], builds: [] } });
   });
   await page.goto('/plans');
-  const card = page.locator('app-plan-card').filter({ hasText: paid.name });
-  await expect(card.locator('.look')).toHaveText('Unlock · $7.50 →');
+  const card = page.locator('.cards .card').filter({ hasText: paid.name });
+  await expect(card.locator('.price')).toHaveText(/\$7\.50/);
 
   owned = true;
   await page.reload();
-  await expect(card.locator('.look')).toHaveText('Unlocked →');
+  await expect(card.locator('.price')).toHaveText('Purchased');
   await card.scrollIntoViewIfNeeded();
-  await expect(card.locator('app-parts-viewer img')).toBeVisible();
+  await expect(card.locator('app-parts-viewer img')).toBeVisible(); // no drawing for this plan: its model instead
   await card.screenshot({ path: info.outputPath('cr09-unlocked.png') });
-  await card.getByRole('link', { name: paid.name }).click();
+  await card.click();
   await expect(page).toHaveURL('/paid-shelf');
 });
 

@@ -7,8 +7,22 @@ export interface Stored {
   last?: number;
   updated?: number;
   buildId?: string;
+  /** How often that build had changed size when these were ticked: the server refuses older ones (DF-010). */
+  revision?: number;
   /** A change the server hasn't taken yet, so closing the page doesn't lose it. */
   unsent?: boolean;
+}
+
+/** What every size's key of one plan starts with. */
+export const planKeys = (planId: string) => `c1x-steps:${planId}@`;
+
+/** The keys this device keeps for one plan, one per size. */
+export function storedKeys(planId: string): string[] {
+  try {
+    return Object.keys(localStorage).filter((key) => key.startsWith(planKeys(planId)));
+  } catch {
+    return []; // private browsing: nothing is kept
+  }
 }
 
 export function readStored(key: string | null): Stored {

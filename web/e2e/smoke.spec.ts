@@ -5,7 +5,7 @@ import { expect, test } from './fixtures';
 
 const routes = [
   '/', '/plans', '/tote-wall', '/tote-wall/build', '/tote-wall/build/steps', '/tote-wall/build/save',
-  '/about', '/support', '/legal', '/resend', '/unlock',
+  '/about', '/support', '/legal', '/resend',
 ];
 /** Pages whose every button and link is checked for size here. The others have links inside sentences, and check their own buttons. */
 const allTargets = ['/', '/tote-wall', '/tote-wall/build/save'];
@@ -14,8 +14,7 @@ async function open(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('app-env-banner')).toBeVisible(); // health has answered; layout is settled
-  // Home's handle only exists once the plan and its build have answered.
-  if (path === '/') await expect(page.getByRole('slider', { name: 'Bays' })).toBeVisible();
+  if (path === '/') await expect(page.locator('.canvas canvas')).toBeVisible(); // drawn once the engine has answered
 }
 
 /** How far the page is wider than the screen, in px. 0 = no sideways scroll. */
@@ -45,8 +44,8 @@ for (const path of routes) {
   }) => {
     await open(page, path); // fixtures.ts fails the test on any console error
     const header = page.locator('app-site-header header');
-    await expect(header.getByRole('button', { name: 'Menu' })).toBeVisible({ visible: isMobile });
-    await expect(header.getByRole('navigation', { name: 'Main' })).toBeVisible({ visible: !isMobile });
+    // A phone has room for one of the two: Home shows the button, every other page the links.
+    await expect(header.getByRole('navigation', { name: 'Main' })).toBeVisible({ visible: !isMobile || path !== '/' });
     if (!isMobile) return;
     if (allTargets.includes(path)) expect(await smallTargets(page)).toEqual([]);
     for (const width of [375, 360]) {
@@ -55,28 +54,6 @@ for (const path of routes) {
     }
   });
 }
-
-test('ST05_AC2 phone menu: every button and link is at least 44 × 44', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'phone only');
-  await open(page, '/');
-  await page.getByRole('button', { name: 'Menu' }).tap();
-  const menu = page.locator('#site-menu'); // opens under the header bar (EP-Site-Shell/ST-03)
-  await expect(menu).toBeVisible();
-  expect(await smallTargets(menu)).toEqual([]);
-});
-
-test('ST05_AC2 home on a phone: words, model and caption stack without overlapping', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(!isMobile, 'phone only');
-  await open(page, '/');
-  const [words, model, under] = await Promise.all(
-    ['.opener-text', '.stage', '.under'].map(async (s) => (await page.locator(s).boundingBox())!),
-  );
-  expect(model.y).toBeGreaterThanOrEqual(words.y + words.height);
-  expect(under.y).toBeGreaterThanOrEqual(model.y + model.height);
-});
 
 test('ST05_AC3 a 500px wide element fails the sideways-scroll check', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');

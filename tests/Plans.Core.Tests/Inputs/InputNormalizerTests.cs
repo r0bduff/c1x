@@ -3,12 +3,9 @@ using static Plans.Core.Tests.Inputs.SampleSchema;
 
 namespace Plans.Core.Tests.Inputs;
 
-/// <summary>EP-Plan-Engine/ST-04 Req 4 and AC2–AC4, AC8, AC9, AC11: normalizing raw values.</summary>
+/// <summary>EP-Plan-Engine/ST-04 Req 4 and AC2–AC4, AC8, AC11: normalizing raw values.</summary>
 public class InputNormalizerTests
 {
-    private static RawInputs WithDrawers(params Dictionary<string, string>[] items) =>
-        new() { Groups = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> { ["drawers"] = Items(items) } };
-
     [Fact]
     public void ST04_AC2_EmptyRawGivesEveryVisibleInputItsDefaultAndNoNotices()
     {
@@ -22,14 +19,6 @@ public class InputNormalizerTests
         Assert.True(inputs.GetBool("ripRails"));
         Assert.Equal("natural", inputs.GetChoice("finish"));
         Assert.Null(inputs.GetNumber("ceilingHeight"));
-
-        var drawers = inputs.GetGroup("drawers");
-        Assert.Equal(2, drawers.Count);
-        Assert.All(drawers, d =>
-        {
-            Assert.Equal(4m, d.GetNumber("height"));
-            Assert.False(d.GetBool("divided"));
-        });
     }
 
     [Theory]
@@ -177,18 +166,6 @@ public class InputNormalizerTests
     }
 
     [Fact]
-    public void ST04_AC8_UnknownGroupIsIgnoredWithANotice()
-    {
-        var raw = new RawInputs
-        {
-            Groups = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> { ["bins"] = Items([]) },
-        };
-
-        var notice = Assert.Single(Normalize(raw).Notices);
-        Assert.Equal(("bins", InputNoticeKind.Ignored), (notice.InputKey, notice.Kind));
-    }
-
-    [Fact]
     public void ST04_AC11_CatalogIdNotOfferedUsesTheDefaultWithAnInvalidNotice()
     {
         var (inputs, notices) = Normalize(("tote", "sterilite-27"));
@@ -291,122 +268,6 @@ public class InputNormalizerTests
         Assert.Equal(["mode"], inputs.ToCanonical().Keys);
     }
 
-    // ---- repeating groups (PE-D11) ----
-
-    [Fact]
-    public void ST04_AC9_ExtraItemsAreTruncatedWithAClampedNotice()
-    {
-        var raw = WithDrawers(new Dictionary<string, string> { ["height"] = "3" }, new() { ["height"] = "4" }, new() { ["height"] = "5" }, new() { ["height"] = "6" });
-
-        var (inputs, notices) = Normalize(raw);
-
-        Assert.Equal([3m, 4m, 5m], inputs.GetGroup("drawers").Select(d => d.GetNumber("height")));
-        var notice = Assert.Single(notices);
-        Assert.Equal(("drawers", InputNoticeKind.Clamped, "4", "3"),
-            (notice.InputKey, notice.Kind, notice.RawValue, notice.UsedValue));
-    }
-
-    [Fact]
-    public void ST04_AC9_BadItemFieldIsNoticedWithItsItemKey()
-    {
-        var raw = WithDrawers(new Dictionary<string, string> { ["height"] = "3" }, new() { ["height"] = "3", ["divided"] = "true" }, new() { ["height"] = "tall" });
-
-        var (inputs, notices) = Normalize(raw);
-
-        var notice = Assert.Single(notices);
-        Assert.Equal(("drawers[2].height", InputNoticeKind.Invalid, "tall", "4"),
-            (notice.InputKey, notice.Kind, notice.RawValue, notice.UsedValue));
-        var drawers = inputs.GetGroup("drawers");
-        Assert.Equal(4m, drawers[2].GetNumber("height"));
-        Assert.Equal(2, drawers[1].GetCount("dividers"));                                // visible: default
-        Assert.Throws<InvalidOperationException>(() => drawers[0].GetCount("dividers"));  // hidden
-    }
-
-    [Fact]
-    public void ST04_Req4_6_ItemFieldsSnapAndUnknownItemFieldsAreIgnored()
-    {
-        var raw = WithDrawers(new Dictionary<string, string> { ["height"] = "3.1", ["colour"] = "red" });
-
-        var notices = Normalize(raw).Notices;
-
-        Assert.Equal(
-            [("drawers[0].height", InputNoticeKind.Snapped), ("drawers[0].colour", InputNoticeKind.Ignored)],
-            notices.Select(n => (n.InputKey, n.Kind)));
-    }
-
-    [Fact]
-    public void ST04_Req4_6_HiddenItemFieldsAreDroppedWithNoNotices()
-    {
-        var raw = WithDrawers(new Dictionary<string, string> { ["divided"] = "false", ["dividers"] = "junk" });
-
-        var (inputs, notices) = Normalize(raw);
-
-        Assert.Empty(notices);
-        Assert.DoesNotContain("drawers[0].dividers", inputs.ToCanonical().Keys);
-    }
-
-    [Fact]
-    public void ST04_Req4_6_MissingItemsArePaddedFromDefaultsWithAClampedNotice()
-    {
-        var schema = new InputSchema([SampleSchema.Drawers with { MinItems = 3, DefaultItems = 3 }]);
-        var raw = WithDrawers(new Dictionary<string, string> { ["height"] = "6" });
-
-        var (inputs, notices) = InputNormalizer.Normalize(schema, raw, CatalogOptions.Empty);
-
-        Assert.Equal([6m, 4m, 4m], inputs.GetGroup("drawers").Select(d => d.GetNumber("height")));
-        var notice = Assert.Single(notices);
-        Assert.Equal(("drawers", InputNoticeKind.Clamped, "1", "3"),
-            (notice.InputKey, notice.Kind, notice.RawValue, notice.UsedValue));
-    }
-
-    [Fact]
-    public void ST04_Req4_2_EmptyItemListIsTreatedAsMissing()
-    {
-        var (inputs, notices) = Normalize(WithDrawers());
-
-        Assert.Empty(notices);
-        Assert.Equal(2, inputs.GetGroup("drawers").Count);
-    }
-
-    [Fact]
-    public void ST04_Req4_GroupSentAsASingleValueIsInvalid()
-    {
-        var (inputs, notices) = Normalize(("drawers", "3"));
-
-        var notice = Assert.Single(notices);
-        Assert.Equal(("drawers", InputNoticeKind.Invalid, "3"), (notice.InputKey, notice.Kind, notice.RawValue));
-        Assert.Equal(2, inputs.GetGroup("drawers").Count);
-    }
-
-    [Fact]
-    public void ST04_Req4_SingleValueSentAsAListIsInvalid()
-    {
-        var raw = new RawInputs
-        {
-            Values = new Dictionary<string, string> { ["gap"] = "0.5" },
-            Groups = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> { ["gap"] = Items([]) },
-        };
-
-        var (inputs, notices) = Normalize(raw);
-
-        Assert.Equal(0.5m, inputs.GetNumber("gap"));
-        var notice = Assert.Single(notices);
-        Assert.Equal(("gap", InputNoticeKind.Invalid), (notice.InputKey, notice.Kind));
-    }
-
-    [Fact]
-    public void ST04_Req4_HiddenGroupIsDroppedWithNoNotices()
-    {
-        var drawers = SampleSchema.Drawers with { VisibleWhen = new("ripRails", "false") };
-        var schema = new InputSchema([SampleSchema.RipRails, drawers]);
-        var raw = WithDrawers(new Dictionary<string, string> { ["height"] = "junk" }, new(), new(), new());
-
-        var (inputs, notices) = InputNormalizer.Normalize(schema, raw, CatalogOptions.Empty);
-
-        Assert.Empty(notices);
-        Assert.Throws<InvalidOperationException>(() => inputs.GetGroup("drawers"));
-    }
-
     [Fact]
     public void ST04_CRD_VisibleWhenComparesCanonicalStringsOrdinally()
     {
@@ -418,18 +279,6 @@ public class InputNormalizerTests
         var inputs = InputNormalizer.Normalize(schema, Raw(("flag", "TRUE")), CatalogOptions.Empty).Inputs;
 
         Assert.True(inputs.GetBool("extra"));
-    }
-
-    // Code review: an empty value under a group's key is "missing", not a shape mismatch.
-    [Theory]
-    [InlineData("")]
-    [InlineData("  ")]
-    public void ST04_Req4_2_EmptyValueForAGroupIsMissingWithNoNotice(string empty)
-    {
-        var (inputs, notices) = Normalize(("drawers", empty));
-
-        Assert.Empty(notices);
-        Assert.Equal(2, inputs.GetGroup("drawers").Count);
     }
 
     // Code review: a step that isn't a whole number of sixteenths can't be shown as a tape-measure fraction.
@@ -457,15 +306,11 @@ public class InputNormalizerTests
             {
                 ["zeta"] = "1", ["finish"] = "x", ["alpha"] = "1", ["gap"] = "0.8", ["bays"] = "abc",
             },
-            Groups = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>
-            {
-                ["drawers"] = Items(new Dictionary<string, string> { ["height"] = "1" }),
-            },
         };
 
         var keys = Normalize(raw).Notices.Select(n => n.InputKey);
 
-        Assert.Equal(["bays", "gap", "finish", "drawers[0].height", "alpha", "zeta"], keys);
+        Assert.Equal(["bays", "gap", "finish", "alpha", "zeta"], keys);
     }
 
     // ---- absurd raw values never crash ----

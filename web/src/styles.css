@@ -1,5 +1,6 @@
 /* Global styles: every component sees these. Brand tokens load first so everything else can use var(--orange) etc. */
 @import './styles/c1x-tokens.css';
+@import './styles/ink.css';
 
 /* Wall-hung plans (EP-Builds-and-Guide/ST-10): the anchoring step's badge and the server's notice. */
 .anchor-badge {
@@ -173,31 +174,6 @@ a:where(:not([class])):is(:hover, :focus-visible) {
   color: var(--ink);
 }
 
-/* Status chips (mono 12 px, pill). Ready = orange fill; In the shop = dashed outline. The words carry the
-   meaning; colour is never the only signal. Same box size either way (1 px border on both). */
-.chip {
-  display: inline-block;
-  padding: 4px 9px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-}
-
-.chip-ready {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: var(--on-orange);
-}
-
-.chip-shop {
-  border: 1px dashed var(--border-strong);
-  color: var(--graphite);
-}
-
 /* Eyebrow: a .type-label line above a heading, in orange-ink. */
 .eyebrow {
   color: var(--orange-ink);
@@ -242,107 +218,4 @@ a:where(:not([class])):is(:hover, :focus-visible) {
 
 .page-narrow {
   max-width: 760px;
-}
-
-/* Text-page frame (Legal, Privacy, Support): put .page-narrow .text-page on <main>. Inside: a .text-page-head
-   (eyebrow, .display .display-xl h1, optional .text-page-meta, optional .jump-pills), then one
-   .text-page-section per section (h2, optional h3s, paragraphs). */
-.text-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-32);
-  padding-block: 48px 96px;
-}
-
-.text-page-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-.text-page-meta {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 13px;
-  color: var(--graphite);
-}
-
-.jump-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-}
-
-.jump-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 var(--space-16);
-  border-radius: var(--radius-pill);
-  background: var(--paper-tint);
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 15px;
-  position: relative;
-}
-
-/* 44 px touch area around the 40 px pill. */
-.jump-pill::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-}
-
-.text-page-section {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: var(--space-32);
-  border-top: 1px solid var(--hairline);
-}
-
-.text-page-section h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
-  font-size: 44px;
-  line-height: 0.95;
-}
-
-.text-page-section h3 {
-  margin: var(--space-8) 0 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.text-page-section .text-list {
-  margin: 0;
-  padding-left: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  font-size: 17px;
-  line-height: 27px;
-  color: var(--graphite);
-}
-
-/* A link inside a sentence can't be 44 px tall without breaking the line, so an invisible 44 px area surrounds it. */
-.text-page p a {
-  position: relative;
-}
-
-.text-page p a::after {
-  content: '';
-  position: absolute;
-  inset: -14px -4px;
-}
-
-.text-page-section p {
-  margin: 0;
-  font-size: 17px;
-  line-height: 27px;
-  color: var(--graphite);
 }

@@ -1,0 +1,481 @@
+{
+  "id": "tote-wall",
+  "version": 2,
+  "name": "Tote storage wall",
+  "status": "live",
+  "access": "free",
+  "category": "Storage",
+  "summary": "Wall shelving for 27-gallon storage totes that pull out on rails, built for your wall and ceiling.",
+  "area": "garage-and-home",
+  "build": "builtAndTested",
+  "skill": "beginner",
+  "skillText": "Beginner",
+  "time": "One weekend",
+  "released": true,
+  "inputs": [
+    {
+      "type": "number",
+      "unit": "count",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "optional": false,
+      "key": "bays",
+      "label": "Bays",
+      "group": "Size",
+      "order": 10,
+      "help": null,
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "count",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 5,
+      "optional": false,
+      "key": "rows",
+      "label": "Rows",
+      "group": "Size",
+      "order": 20,
+      "help": null,
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.25,
+      "default": 1.5,
+      "optional": false,
+      "key": "gap",
+      "label": "Gap",
+      "group": "Spacing",
+      "order": 30,
+      "help": "Clear space above the bottom stringer, between totes and under the top stringer.",
+      "visibleWhen": null
+    },
+    {
+      "type": "catalog-ref",
+      "catalog": "totes",
+      "allowCustom": true,
+      "default": "greenmade-27",
+      "key": "tote",
+      "label": "Tote",
+      "group": "Tote",
+      "order": 40,
+      "help": null,
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 14,
+      "max": 28,
+      "step": 0.0625,
+      "default": 20.25,
+      "optional": false,
+      "key": "customRimWidth",
+      "label": "Rim width",
+      "group": "Tote",
+      "order": 41,
+      "help": "Measure your own tote.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 18,
+      "max": 36,
+      "step": 0.0625,
+      "default": 30,
+      "optional": false,
+      "key": "customDepth",
+      "label": "Depth",
+      "group": "Tote",
+      "order": 42,
+      "help": "Measure your own tote.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 8,
+      "max": 24,
+      "step": 0.0625,
+      "default": 14.5,
+      "optional": false,
+      "key": "customHeight",
+      "label": "Height with lid",
+      "group": "Tote",
+      "order": 43,
+      "help": "Measure your own tote.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 6,
+      "max": 22,
+      "step": 0.0625,
+      "default": 12.875,
+      "optional": false,
+      "key": "customLipHeight",
+      "label": "Bottom to underside of lip",
+      "group": "Tote",
+      "order": 44,
+      "help": "Measure your own tote.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.0625,
+      "default": 1.25,
+      "optional": false,
+      "key": "customRimOverhang",
+      "label": "Rim overhang",
+      "group": "Tote",
+      "order": 45,
+      "help": "How far the lip sticks out past the side of the tote, measured just below the lip.",
+      "visibleWhen": {
+        "key": "tote",
+        "value": "custom"
+      }
+    },
+    {
+      "type": "bool",
+      "default": true,
+      "key": "ripRails",
+      "label": "Rip rails on a table saw",
+      "group": "Build",
+      "order": 50,
+      "help": "Turn off if you don\u0027t have a table saw: each rail is a whole 2x4 on edge instead. Uses twice the rail lumber.",
+      "visibleWhen": null
+    },
+    {
+      "type": "bool",
+      "default": true,
+      "key": "treatedBottom",
+      "label": "Pressure-treated bottom stringers",
+      "group": "Build",
+      "order": 60,
+      "help": "Recommended for garage and basement floors, where concrete holds moisture.",
+      "visibleWhen": null
+    },
+    {
+      "type": "choice",
+      "options": [
+        {
+          "value": "freestanding",
+          "label": "Free-standing, braced"
+        },
+        {
+          "value": "wall",
+          "label": "Screwed to the wall"
+        }
+      ],
+      "default": "freestanding",
+      "key": "mounting",
+      "label": "Mounting",
+      "group": "Room",
+      "order": 70,
+      "help": "Free-standing racks get a diagonal brace across the back. Screw the rack to the wall instead if it\u0027s tall, or you\u0027d rather not brace it.",
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 48,
+      "max": 144,
+      "step": 0.5,
+      "default": null,
+      "optional": true,
+      "key": "ceilingHeight",
+      "label": "Max height",
+      "group": "Room",
+      "order": 80,
+      "help": null,
+      "visibleWhen": null
+    },
+    {
+      "type": "number",
+      "unit": "in",
+      "min": 24,
+      "max": 240,
+      "step": 0.5,
+      "default": null,
+      "optional": true,
+      "key": "maxWidth",
+      "label": "Max width",
+      "group": "Room",
+      "order": 90,
+      "help": null,
+      "visibleWhen": null
+    }
+  ],
+  "groups": [
+    {
+      "name": "Size",
+      "collapsed": false
+    },
+    {
+      "name": "Spacing",
+      "collapsed": false
+    },
+    {
+      "name": "Tote",
+      "collapsed": false
+    },
+    {
+      "name": "Build",
+      "collapsed": true
+    },
+    {
+      "name": "Room",
+      "collapsed": false
+    }
+  ],
+  "catalogs": {
+    "totes": [
+      {
+        "id": "greenmade-27",
+        "displayName": "Greenmade 27 gal (Costco)",
+        "brand": "Greenmade",
+        "store": "Costco",
+        "verified": true,
+        "rimWidth": 20.25,
+        "depth": 30,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875
+      },
+      {
+        "id": "hdx-27",
+        "displayName": "HDX Tough Tote 27 gal (Home Depot)",
+        "brand": "HDX",
+        "store": "Home Depot",
+        "verified": false,
+        "rimWidth": 19.625,
+        "depth": 28.5,
+        "heightWithLid": 15.25,
+        "lipHeight": 13.625
+      },
+      {
+        "id": "commander-27",
+        "displayName": "Project Source Commander 27 gal (Lowe\u0027s)",
+        "brand": "Project Source",
+        "store": "Lowe\u0027s",
+        "verified": false,
+        "rimWidth": 20.625,
+        "depth": 30.625,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875
+      },
+      {
+        "id": "members-mark-27",
+        "displayName": "Member\u0027s Mark 27 gal (Sam\u0027s Club)",
+        "brand": "Member\u0027s Mark",
+        "store": "Sam\u0027s Club",
+        "verified": false,
+        "rimWidth": 20.625,
+        "depth": 30.625,
+        "heightWithLid": 14.5,
+        "lipHeight": 12.875
+      }
+    ]
+  },
+  "showcase": [
+    {
+      "name": "Default",
+      "inputs": {
+        "bays": "4",
+        "rows": "5",
+        "gap": "1.5",
+        "tote": "greenmade-27"
+      }
+    },
+    {
+      "name": "Three by four",
+      "inputs": {
+        "bays": "3",
+        "rows": "4",
+        "gap": "1",
+        "tote": "greenmade-27"
+      }
+    },
+    {
+      "name": "Five wide",
+      "inputs": {
+        "bays": "5",
+        "rows": "5",
+        "gap": "1.5",
+        "tote": "greenmade-27"
+      }
+    },
+    {
+      "name": "On the wall",
+      "inputs": {
+        "bays": "4",
+        "rows": "5",
+        "gap": "1.5",
+        "tote": "greenmade-27",
+        "mounting": "wall"
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "front",
+      "title": "Front elevation",
+      "direction": "front",
+      "showReference": true,
+      "heightMarks": {
+        "table": "railHeights",
+        "column": "Rail top"
+      }
+    }
+  ],
+  "commonSizes": [
+    {
+      "name": "Closet",
+      "label": "3 x 4, 12 totes",
+      "inputs": {
+        "bays": "3",
+        "rows": "4"
+      }
+    },
+    {
+      "name": "Default",
+      "label": "4 x 5, 20 totes",
+      "inputs": {
+        "bays": "4",
+        "rows": "5"
+      }
+    },
+    {
+      "name": "Garage",
+      "label": "5 x 4, 20 totes",
+      "inputs": {
+        "bays": "5",
+        "rows": "4"
+      }
+    },
+    {
+      "name": "Basement",
+      "label": "5 x 5, 25 totes",
+      "inputs": {
+        "bays": "5",
+        "rows": "5"
+      }
+    }
+  ],
+  "priceNotes": [],
+  "includes": [],
+  "wallHung": false,
+  "shortName": "tote wall",
+  "tools": [
+    {
+      "name": "Saw for crosscuts",
+      "use": "Miter saw for the uprights, stringers, rails and braces.",
+      "needed": "required",
+      "cheaper": "A circular saw and a speed square will do the same job."
+    },
+    {
+      "name": "Saw for ripping",
+      "use": "Table saw with a fence and a push stick to rip the rails.",
+      "needed": "helpful",
+      "cheaper": "Use a circular saw with a rip guide or turn off Rip rails and use whole 2x4s."
+    },
+    {
+      "name": "Drill and driver",
+      "use": "Impact driver for the construction screws, drill for any pilot holes.",
+      "needed": "required",
+      "cheaper": "One drill/driver does both, just slower."
+    },
+    {
+      "name": "Measure and mark",
+      "use": "Tape measure, speed square and a pencil to mark the rail heights.",
+      "needed": "required"
+    },
+    {
+      "name": "Clamps",
+      "use": "Two clamps to gang the uprights while you transfer marks.",
+      "needed": "helpful",
+      "cheaper": "Tape the uprights edge to edge."
+    },
+    {
+      "name": "Level",
+      "use": "A 4 ft level to set the rack level side to side and front to back.",
+      "needed": "required",
+      "cheaper": "Use a 2 ft level and check in two spots."
+    },
+    {
+      "name": "Stud finder",
+      "use": "Find every stud along the top stringer when screwing the rack to the wall.",
+      "needed": "helpful",
+      "cheaper": "Borrow a stud finder for the wall-mounted build."
+    },
+    {
+      "name": "Safety",
+      "use": "Safety glasses and hearing protection for every cut.",
+      "needed": "required"
+    }
+  ],
+  "finishing": [
+    {
+      "title": "Leave it bare.",
+      "text": "It\u0027s a storage rack, and the totes do the work."
+    },
+    {
+      "title": "Smooth the edges.",
+      "text": "Knock off sharp edges and splinters on the front uprights with sandpaper, where hands and totes rub."
+    },
+    {
+      "title": "Painting or sealing?",
+      "text": "Let pressure-treated lumber dry out first, and do it before the totes go in."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which totes fit?",
+      "answer": "The plan is drawn around a measured Greenmade 27 gal tote. The others in the list use store-listing sizes, so measure yours before you cut. For a different tote with a wide enough lip, pick Custom and type its sizes, and the rails move to suit it."
+    },
+    {
+      "question": "Where should heavy totes go?",
+      "answer": "Each tote hangs by its lip on two rails, and each rail is held by four 2 1/2 in construction screws. Keep the heavy totes on the bottom rows and light ones up top."
+    },
+    {
+      "question": "Do I need to anchor it to the wall?",
+      "answer": "Free-standing is the default: diagonal bracing across the back stops it racking side to side. If the size controls warn that it could tip, screw it to the wall. Where kids climb on things, screw it to the wall at any size."
+    },
+    {
+      "question": "What wood should I use?",
+      "answer": "Standard 2x4s. Pick the straightest boards in the stack, and boards with few knots for the rails. Use pressure-treated boards for the two bottom stringers if the rack stands on concrete."
+    },
+    {
+      "question": "Can I make it roll?",
+      "answer": "Casters raise a tall, loaded rack and let it shift, and the plan\u0027s tip check doesn\u0027t cover that. If it has to move, unload it and walk it with a helper."
+    },
+    {
+      "question": "How do I change the size later?",
+      "answer": "Open your saved link: every setting is in it. Change bays or rows and every list updates. Adding bays later means new, longer stringers. Adding rows means new, taller uprights."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "id": "bit-case",
+ "version": 1,
+ "name": "Bit case",
+ "notes": "A bit case, drawn from its model file.",
+ "footprint": {
+  "width": 8.18,
+  "height": 2.266,
+  "depth": 6.68
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "model": "/models/bit-case-1.glb",
+ "pieces": []
+}

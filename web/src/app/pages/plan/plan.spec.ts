@@ -121,6 +121,8 @@ describe('PlanPage', () => {
       '×',
       'Home Depot', // the shopping list's store switch (CR-12)
       "Lowe's",
+      'Download the PDF', // the PDF box (EP-Builds-and-Guide/ST-13)
+      'Email it',
       ...(detail.questions ?? []).map((question) => question.question + '+'),
       'Copy link', // Share this build, in the page (CR-13)
     ]);
@@ -212,7 +214,7 @@ describe('PlanPage', () => {
   it('ST01_Req1 the tab title is the plan\'s name, and plain "C1X" when its description does not load', async () => {
     await open('/tote-wall');
     answer('tote-wall');
-    expect(TestBed.inject(Title).getTitle()).toBe('Tote storage wall · C1X');
+    expect(TestBed.inject(Title).getTitle()).toBe('Tote storage wall · Cut Once');
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -634,7 +636,7 @@ describe('PlanPage', () => {
     const cellsOf = () => texts('.glance .cell dt');
     const cell = (key: string) => [...el.querySelectorAll('.glance .cell')].find((c) => clean(c.querySelector('dt')!).toLowerCase() === key);
 
-    it('CR10_AC1 UAT: the top row, kicker, lead, At a glance, Dimensions and How it goes together show in the board order, samples tagged', async () => {
+    it('CR10_AC1 UAT: the top row, kicker, lead, At a glance, Dimensions and How it goes together show in the board order', async () => {
       env.drafts = true;
       await open('/tote-wall');
       answer('tote-wall', detail, build);
@@ -648,10 +650,7 @@ describe('PlanPage', () => {
       order.slice(1).forEach((next, i) => {
         expect(order[i].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING, `${i}`).toBeTruthy();
       });
-      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people', 'cost']);
-      expect(el.querySelectorAll('.glance [role="note"]')).toHaveLength(1); // Cost is still a sample
-      expect(cell('time')!.querySelector('[role="note"]')).toBeNull();
-      expect(el.querySelector('.assembly .letters [role="note"]')).toBeNull();
+      expect(cellsOf()).toEqual(['size', 'holds', 'time', 'skill', 'people']);
       expect(texts('.assembly .letter')).toEqual(['A', 'B', 'C', 'D', 'E']);
     });
 
@@ -969,7 +968,7 @@ describe('PlanPage', () => {
 
   describe('CR-14 a paid plan: the buy panel, the preview limits and the after-buying page', () => {
     const pricing = { access: 'paid', priceCents: 1500, priceNowCents: 750, build: 'firstBuild' } as const;
-    const paid: PlanDetail = { ...detail, ...pricing, priceNotes: ['Half off until the first build is done'] };
+    const paid: PlanDetail = { ...detail, ...pricing, priceNotes: ["New project discount: half off until we've built it ourselves or 5 customers have."] };
     const paidList = plans.map((p) => (p.id === 'tote-wall' ? { ...p, ...pricing } : p)) as PlanSummary[];
     const texts = (selector: string) => [...el.querySelectorAll(selector)].map(clean);
     const paidPage = async (extras: Partial<PlanDetail> = {}) => {
@@ -999,20 +998,20 @@ describe('PlanPage', () => {
       expect(viewer()!.watchLimit()).toBeNull();
     });
 
-    it('CR14_AC2 The plan shows the price with cents, the buy button, the Stripe and refund text and the resend link', async () => {
+    it('CR14_AC2 CR16_AC1 The plan shows the price with cents, the buy button, the Stripe and refund text and the resend link', async () => {
       await paidPage();
 
       const buy = el.querySelector('.buy')!;
       expect(clean(buy.querySelector('h2')!)).toBe('The plan');
       expect(clean(buy.querySelector('.price')!)).toBe('$7.50');
-      expect(clean(buy.querySelector('.buy-button')!)).toBe('Buy the plan · $7.50');
+      expect(clean(buy.querySelector('.buy-button')!)).toBe('Add to cart');
       expect(buy.textContent).toContain(
-        "Stripe sells the plan for C1X and handles the payment and any sales tax. US and Canada for now. If the plan isn't what you expected, email within 30 days for a full refund.",
+        "Stripe sells the plan for C1X and handles the payment and any sales tax. If the plan isn't what you expected, email within 30 days for a full refund.",
       );
       const resend = [...buy.querySelectorAll('a')].find((a) => clean(a) === 'Get my plans back')!;
       expect(resend.getAttribute('href')).toBe('/resend');
       expect(buy.textContent).toContain('Already bought?');
-      expect(clean(buy.querySelector('.price-notes li')!)).toBe('Half off until the first build is done');
+      expect(clean(buy.querySelector('.price-notes li')!)).toBe("New project discount: half off until we've built it ourselves or 5 customers have.");
       expect(clean(el.querySelector('.kicker')!)).toBe('$7.50 · Garage and home');
       expect(clean(el.querySelector('.includes h2')!)).toBe("What's in the plan");
       expect(clean(el.querySelector('.caution h2')!)).toBe('Check first');
@@ -1037,7 +1036,7 @@ describe('PlanPage', () => {
 
       const settings = el.querySelector('app-plan-settings')!;
       expect(settings.querySelector('.size-grid')).not.toBeNull();
-      expect(clean(settings.querySelector('.preview-note')!)).toBe('Buy the plan for the cut list and build steps at this size.');
+      expect(clean(settings.querySelector('.preview-note')!)).toBe('Get the plan for the cut list and build steps at this size.');
       expect(settings.querySelector('.stepper')).not.toBeNull();
       expect(settings.querySelector('.more')).not.toBeNull();
       expect(texts('.dimensions dt')).toEqual(['Wide', 'Tall', 'Deep']);
@@ -1079,37 +1078,15 @@ describe('PlanPage', () => {
       expect(el.querySelector('.steps a')).not.toBeNull();
     });
 
-    it('ST03_AC1 checkout failure leaves the plan in place with a retry message', async () => {
+    it('PAD34 Add to cart keeps the size on screen, and then reads In your cart', async () => {
+      localStorage.removeItem('c1x-cart');
       await paidPage();
-      press('Buy the plan · $7.50');
-      expect(el.querySelector<HTMLButtonElement>('.buy-button')!.disabled).toBe(true);
-      http.expectOne('/api/v1/plans/tote-wall/checkout').flush(null, { status: 502, statusText: 'Bad Gateway' });
-      harness.detectChanges();
-      expect(clean(el.querySelector('.buy-message')!)).toBe("Checkout didn't open. Try again.");
-      expect(el.querySelector<HTMLButtonElement>('.buy-button')!.disabled).toBe(false);
-    });
-
-    it('ST03_AC1 a checkout conflict refreshes ownership and the design', async () => {
-      await paidPage();
-      press('Buy the plan · $7.50');
-      http.expectOne('/api/v1/plans/tote-wall/checkout').flush(null, { status: 409, statusText: 'Conflict' });
-      http.expectOne('/api/v1/plans/tote-wall').flush({ ...paid, owned: true });
-      const refresh = http.expectOne('/api/v1/plans/tote-wall/configure');
-      expect(refresh.request.body).toEqual({ inputs: build.inputs });
-      refresh.flush({ ...build, locked: false });
-      harness.detectChanges();
-      expect(el.querySelector('a.start')).not.toBeNull();
-      expect(el.querySelector('.buy-button')).toBeNull();
-    });
-
-    it('ST03_AC2 a missing claim removes its return ID and keeps the preview', async () => {
-      await open('/tote-wall?session_id=cs_missing', paidList);
-      answer('tote-wall', paid, { ...build, locked: true });
-      http.expectOne('/api/v1/purchases/claim').flush(null, { status: 404, statusText: 'Not Found' });
-      harness.detectChanges();
-      expect(TestBed.inject(Location).path()).toBe('/tote-wall');
-      expect(el.querySelector('.preview-note')).not.toBeNull();
-      expect(clean(el.querySelector('.buy-message')!)).toBe('');
+      press('Add to cart');
+      expect(clean(el.querySelector('.buy-button')!)).toBe('In your cart');
+      expect(JSON.parse(localStorage.getItem('c1x-cart')!)).toEqual({ ids: ['tote-wall'], sizes: { 'tote-wall': {} } });
+      press('In your cart'); // opens the cart, never a second line
+      expect(JSON.parse(localStorage.getItem('c1x-cart')!).ids).toEqual(['tote-wall']);
+      localStorage.removeItem('c1x-cart');
     });
 
     it('ST03_AC5 ST03_AC6 production shows the live buy panel with no sample toggle or paid samples', async () => {
@@ -1138,7 +1115,6 @@ describe('PlanPage', () => {
 
   describe('CR-13 tools, ready to build, finishing, questions, more plans, share and the PDF box', () => {
     const headings = () => [...el.querySelectorAll('main h2')].map(clean);
-    const tag = (section: string) => el.querySelector(`${section} [role="note"]`);
     const other = (id: string, name: string, priceCents: number | null): PlanSummary =>
       ({ ...plans[0], id, name, summary: `About ${name}.`, access: priceCents === null ? 'free' : 'paid', priceCents, priceNowCents: priceCents }) as PlanSummary;
     const withoutContent = { ...detail, tools: undefined, finishing: undefined, questions: undefined };
@@ -1152,17 +1128,11 @@ describe('PlanPage', () => {
       questions: [{ question: 'Why?', answer: 'Because.' }],
     };
 
-    it('CR13_AC1 UAT: with no tools, finishing or questions the sections show their samples tagged; production draws none of them or the PDF box', async () => {
+    it('CR13_AC1 the sections show in the board order', async () => {
       env.drafts = true;
       await open('/tote-wall');
-      answer('tote-wall', withoutContent);
+      answer('tote-wall', withContent);
       expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Tools', 'Ready to build', 'Finishing', 'Questions', 'Share this build']));
-      for (const s of ['.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]']) {
-        expect(el.querySelector(s)?.parentElement?.querySelector('.sample-tag'), s).not.toBeNull();
-      }
-      // None on Ready to build, More plans or Share this build.
-      expect(tag('[aria-labelledby="go-h"]')).toBeNull();
-      expect(tag('[aria-labelledby="share-title-inline"]')).toBeNull();
       // Board order: the shopping list, the PDF box, Tools, Ready to build, Finishing, Questions, Share this build.
       const order = ['app-shopping-list', '.pdf', '[aria-labelledby="tools-h"]', '[aria-labelledby="go-h"]', '[aria-labelledby="fin-h"]', '[aria-labelledby="faq-h"]', '#share-build'];
       order.slice(1).forEach((s, i) => {
@@ -1170,17 +1140,14 @@ describe('PlanPage', () => {
       });
     });
 
-    it('CR13_AC1 production: Tools, Finishing, Questions and the PDF box are not drawn; Share this build is', async () => {
+    it('CR13_AC1 with none sent, Tools, Finishing and Questions are not drawn; the PDF box and Share this build are', async () => {
       await open('/tote-wall');
       answer('tote-wall', withoutContent);
-      for (const h of ['Get this sized plan as a PDF', 'Tools', 'Finishing', 'Questions']) expect(headings(), h).not.toContain(h);
-      expect(headings()).toContain('Share this build');
-      expect(el.querySelector('.sample-tag')).toBeNull();
+      for (const h of ['Tools', 'Finishing', 'Questions']) expect(headings(), h).not.toContain(h);
+      expect(headings()).toEqual(expect.arrayContaining(['Get this sized plan as a PDF', 'Share this build']));
     });
 
-    /** CR13_AC2 in either environment: the plan's own tools, finishing and questions, with no Sample tag on them. */
-    async function showsPlanContent(drafts: boolean) {
-      env.drafts = drafts;
+    it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one', async () => {
       await open('/tote-wall');
       answer('tote-wall', withContent);
       const rows = [...el.querySelectorAll('[aria-labelledby="tools-h"] li')];
@@ -1190,27 +1157,6 @@ describe('PlanPage', () => {
       expect(parts(rows[1])).toEqual(['Pencil', 'Helpful', 'Marks the boards.']); // no "Cheaper:" without one
       expect(clean(el.querySelector('[aria-labelledby="fin-h"] p')!)).toBe('Sand it. Edges first.');
       expect(clean(el.querySelector('.faq button span')!)).toBe('Why?');
-      // Only the PDF box is still a draft, so it is the one Sample tag in UAT.
-      expect(el.querySelectorAll('app-plan-tail .sample-tag')).toHaveLength(drafts ? 1 : 0);
-      expect(el.querySelector('.pdf')?.parentElement?.querySelector('.sample-tag') != null).toBe(drafts);
-    }
-    it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (production)', () => showsPlanContent(false));
-    it('CR13_AC2 a plan with tools shows one row each, "Cheaper:" only where there is one, no Sample tag (UAT)', () => showsPlanContent(true));
-
-    it('CR13_AC3 UAT: pressing Download the PDF or Email it sends nothing and the button says it is coming', async () => {
-      env.drafts = true;
-      await open('/tote-wall');
-      answer('tote-wall');
-      const buttons = () => [...el.querySelectorAll<HTMLButtonElement>('.pdf button')];
-      expect(buttons().map(clean)).toEqual(['Download the PDF', 'Email it']);
-      expect(clean(el.querySelector('.pdf label')!)).toBe('Or email it to me');
-      buttons()[0].click();
-      harness.detectChanges();
-      expect(buttons().map(clean)).toEqual(['Coming in a later release', 'Email it']);
-      buttons()[1].click();
-      harness.detectChanges();
-      expect(buttons().map(clean)).toEqual(['Download the PDF', 'Coming in a later release']);
-      // http.verify() in afterEach: no request was made.
     });
 
     it('CR13_AC4 More plans shows the other live plans with their names, words and prices, up to three, in the list order', async () => {

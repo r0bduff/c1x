@@ -8,7 +8,7 @@
 | Size | S |
 | Release | 0.6.0 |
 | Depends on | EP-Plan-Engine/CR-38 (the tool library with the saw and vac, tool parts, the `metal`, `bright-metal`, `mdf` and `laminate` looks) |
-| Design refs | FC-D56 (replaces FC-D48's "reference parts stay stand-ins" and ST-01's charcoal note); PE-D36 (tools are fixed library models); FC-D42; FC-D33 (every cabinet the same); [reference/file-cabinet-workbench.draft.js](reference/file-cabinet-workbench.draft.js), the model behind Robert's approved draft page, with [reference/README.md](reference/README.md) |
+| Design refs | FC-D56 (replaces FC-D48's "reference parts stay stand-ins" and ST-01's charcoal note); PE-D36 (tools are fixed library models); FC-D42; FC-D33 (every cabinet the same); `reference/file-cabinet-workbench.draft.js`, the model behind Robert's approved draft page, with its README (removed from the repo 2026-12-27 as unused (Robert); git history has it, last in commit `0cc9493`) |
 
 ## Intent
 To give the workbench the approved draft's look, so the plan page, build page and step player show what Robert signed off: steel cabinets with silver pulls, a dark laminate counter on MDF, and the draft's miter saw and shop vac, because in 0.6 UAT he found the outdated charcoal stand-ins and a pale counter.

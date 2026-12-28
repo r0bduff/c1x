@@ -47,7 +47,7 @@ public sealed record AssemblyStep
         init => _hardwareCodes = Immutable.Copy(value);
     }
 
-    /// <summary>How many of each code this step uses, for a plan that counts them. Not sent by the API.</summary>
+    /// <summary>How many of each code this step uses, for a plan that counts them.</summary>
     public IReadOnlyDictionary<string, int> HardwareCounts { get; init; } = ReadOnlyDictionary<string, int>.Empty;
 
     /// <summary>Phase title, 1 to 3 words ("Cut", "Frames"); steps of one phase are consecutive (CR-21). Null until the plan declares phases.</summary>
@@ -61,6 +61,9 @@ public sealed record AssemblyStep
 
     /// <summary>An optional safety line; up to 200 characters (CR-21).</summary>
     public string? Caution { get; init; }
+
+    /// <summary>An optional shortcut or reason that helps, one line; up to 200 characters.</summary>
+    public string? Tip { get; init; }
 
     /// <summary>How many people the step needs, 1 or 2 (CR-21).</summary>
     public int People { get; init; } = 1;
@@ -87,6 +90,12 @@ public sealed record AssemblyStep
         init => _layout = value is null ? null : Immutable.Copy(value.Select(p =>
             p with { Role = PartRole.Context, Step = null, Explode = null, MovesWith = null }));
     }
+
+    /// <summary>Short lines the caption points at ("the heights below"), read as a list (PE-D40).</summary>
+    public IReadOnlyList<string> Lines { get; init; } = [];
+
+    /// <summary>What this step's picture shows. Null for a plan whose steps don't describe their pictures (PE-D40).</summary>
+    public StepPicture? Picture { get; init; }
 }
 
 /// <summary>
@@ -97,7 +106,7 @@ public sealed record AssemblyStep
 /// Like every result record that holds a list (<see cref="Part"/>, <see cref="AssemblyStep"/>,
 /// <see cref="TableSummaryValue"/>, <see cref="ValidationMessage"/>), the compiler-generated
 /// <c>Equals</c> compares those lists by reference, so two separately generated results are never
-/// <c>==</c>. Compare their contents (as <see cref="PlanResultChecker"/> does for cuts).
+/// <c>==</c>. Compare their contents (as the tests' <c>PlanResultChecker</c> does for cuts).
 /// </remarks>
 public sealed record PlanResult
 {
@@ -169,14 +178,19 @@ public sealed record PlanResult
         ? null
         : PlanExtent.Union(Parts.Where(p => p.Role != PartRole.Context).Select(FinishedOutline.BoundsOf));
 
+    /// <summary>The height a drawing marks, when something the build only holds stands taller than the build itself.</summary>
+    public decimal? Top { get; init; }
+
+    /// <summary>Where that height is measured from, for a build with things hanging below it. Null: the lowest part.</summary>
+    public decimal? Foot { get; init; }
+
     /// <summary>
     /// How many of a part number the build has (CR-B): each distinct <see cref="Part.Group"/> counts
     /// once ("6 drills", not 18 boxes) and each ungrouped part counts once. 0 if no part has the number.
     /// </summary>
-    public int QuantityOf(string partNumber)
-    {
-        var numbered = Parts.Where(p => p.PartNumber == partNumber).ToList();
-        return numbered.Count(p => p.Group is null)
-            + numbered.Where(p => p.Group is not null).Select(p => p.Group).Distinct(StringComparer.Ordinal).Count();
-    }
+    public int QuantityOf(string partNumber) => QuantityOf(Parts.Where(p => p.PartNumber == partNumber));
+
+    /// <summary>How many things these parts are, counted the same way.</summary>
+    internal static int QuantityOf(IEnumerable<Part> parts) =>
+        parts.DistinctBy(p => (p.Group, p.Group is null ? p.Id : null)).Count();
 }

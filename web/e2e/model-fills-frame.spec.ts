@@ -6,13 +6,12 @@ import type { ConfigureResponse, Vec3 } from '../src/app/api/models';
 import { INSET, LabelSize, frameOf } from '../src/app/viewer/framing';
 import bigWall from '../src/testing/fixtures/tote-wall-5x5.json';
 import plans from '../src/testing/fixtures/plans.json';
-import totePlan from '../src/testing/fixtures/tote-wall-plan.json';
 import workbenchPlan from '../src/testing/fixtures/file-cabinet-workbench-plan.json';
 import toteJson from '../src/testing/fixtures/tote-wall-default.json';
 import workbenchJson from '../src/testing/fixtures/file-cabinet-workbench-default.json';
 import movingJson from '../src/testing/fixtures/moving-parts.json';
 import { startView } from '../src/app/viewer/orbit';
-import { corners, reach, sphereDistance, widthShare } from '../src/testing/project';
+import { corners, reach, widthShare } from '../src/testing/project';
 import { expect, test } from './fixtures';
 import { DRAW_LIMIT, giveModel, modelBounds, settled } from './helpers';
 
@@ -26,9 +25,10 @@ async function drawn(page: Page, path: string, reduced = true): Promise<Locator>
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   // The workbench's tools are drawn from their own files (CR-19).
   await page.route('**/api/v1/tools/*', (route) =>
-    route.fulfill({ path: join(__dirname, '../../tests/Plans.Api.Tests/Fixtures/CR38', `${route.request().url().split('/').pop()}.json`) }),
+    route.fulfill({ path: join(__dirname, '../../src/Plans.Data/Reference/Tools', `${route.request().url().split('/').pop()}.json`) }),
   );
-  // The recorded list has only the tote wall; a plan's page is a 404 unless the list has it.
+  // The recorded list has only the tote wall; a plan's page is a 404 unless the list has it. Listed without
+  // `picturesFrom`, it keeps the page whose viewer is measured here.
   if (path === '/file-cabinet-workbench') {
     await page.route('**/api/v1/plans', (route) => route.fulfill({ json: [...plans, workbenchPlan] }));
   }
@@ -110,21 +110,6 @@ test('CR20_AC1 AC2 the default workbench fills the plan page frame', async ({ pa
   }
 });
 
-test('CR20_AC3 left alone, the workbench stays in the frame as it spins', async ({ page }) => {
-  const canvas = await drawn(page, '/file-cabinet-workbench', false);
-  const frame = frameOf(workbench.extent!);
-  const yaws: number[] = [];
-  for (let i = 0; i < 6; i++) {
-    await page.waitForTimeout(1500);
-    const { direction, distance, aspect } = await camera(canvas);
-    const { yaw, elevation } = startView(direction);
-    yaws.push(yaw);
-    // Past 1 it is in the 6% inset; 1 / 0.88 is the frame's edge.
-    expect(reach(frame, aspect, elevation, yaw, distance)).toBeLessThan(1 / 0.88);
-  }
-  expect(Math.max(...yaws) - Math.min(...yaws)).toBeGreaterThan(0.2); // it did spin
-});
-
 for (const [name, path] of [
   ['tote-wall', '/tote-wall'],
   ['workbench', '/file-cabinet-workbench'],
@@ -136,33 +121,6 @@ for (const [name, path] of [
     expect(Date.now() - start).toBeLessThan(DRAW_LIMIT);
     await settled(canvas);
     await page.screenshot({ path: `test-results/shots/${info.project.name}-cr20-${name}.png` });
-  });
-}
-
-for (const [name, build] of [
-  ['tote wall', tote],
-  ['workbench', workbench],
-] as const) {
-  test(`CR20_AC4 the home hero draws the ${name} closer than the sphere did, and keeps it in`, async ({ page }, info) => {
-    await page.route('**/api/v1/plans/tote-wall', (route) => route.fulfill({ json: { ...totePlan, showcase: [] } }));
-    await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: build }));
-    const canvas = await drawn(page, '/', false);
-    await expect(canvas.locator('..').locator('.dimension').first()).toBeVisible();
-    await expect.poll(async () => (await modelBounds(canvas)).x1).toBeGreaterThan(0);
-    await page.waitForTimeout(2500); // the build arrives over 2 s, its last parts dropping in from above the frame
-    // It sways all the time, so look a few times over part of a sway.
-    for (let i = 0; i < 4; i++) {
-      const b = await modelBounds(canvas);
-      expect(Math.min(b.x0, b.y0)).toBeGreaterThan(0);
-      expect(Math.max(b.x1, b.y1)).toBeLessThan(1);
-      await page.waitForTimeout(1500);
-    }
-    const { distance, aspect } = await canvas.evaluate((el: HTMLCanvasElement) => {
-      el.dispatchEvent(new CustomEvent('c1x:camera'));
-      return { distance: JSON.parse(el.dataset['distance']!).distance as number, aspect: el.clientWidth / el.clientHeight };
-    });
-    expect(distance).toBeLessThan(sphereDistance(frameOf(build.extent!), aspect));
-    await page.screenshot({ path: `test-results/shots/${info.project.name}-cr20-home-${name.replace(' ', '-')}.png` });
   });
 }
 

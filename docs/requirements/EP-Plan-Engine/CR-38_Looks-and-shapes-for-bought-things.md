@@ -8,7 +8,7 @@
 | Size | M |
 | Release | 0.6.0 |
 | Depends on | none (CR-30 is merged) |
-| Design refs | PE-D36 (the tool library), PE-D35 (looks), PE-D8; the two tool files in [reference/tools/](reference/tools/), worked out from Robert's approved workbench draft (EP-File-Cabinet-Workbench `reference/`); EP-Model-Viewer CR-19 draws what this adds |
+| Design refs | PE-D36 (the tool library), PE-D35 (looks), PE-D8; the two tool files in `reference/tools/` (removed 2026-12-27, FC-D63), worked out from Robert's approved workbench draft (EP-File-Cabinet-Workbench `reference/`); EP-Model-Viewer CR-19 draws what this adds |
 
 ## Intent
 To keep tools (a miter saw, a shop vac, later drills and the like) as a shared library of fixed, stored models with their colours built in, so a plan only says which tool goes where and which way it faces, and every plan that shows a saw shows the same good-looking saw, because Robert wants the approved workbench draft's saw and vac in the app without the engine building them part by part, and new tools should get easier to add over time.

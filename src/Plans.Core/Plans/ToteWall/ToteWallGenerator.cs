@@ -42,7 +42,9 @@ internal static class ToteWallGenerator
     internal const string TwoAndAHalfInchScrew = "screw-2-5in";
     internal const string WallScrew = "wall-screw";
 
-    public static PlanResult Build(NormalizedInputs inputs, ReferenceValues reference, IReadOnlyDictionary<string, string> letters)
+    /// <param name="version">1 keeps the first release's steps; from 2 the steps describe their pictures.</param>
+    public static PlanResult Build(
+        NormalizedInputs inputs, ReferenceValues reference, IReadOnlyDictionary<string, string> letters, int version)
     {
         var geometry = ToteWallGeometry.From(inputs, reference);
         var ripRails = inputs.GetBool(Keys.RipRails);
@@ -55,12 +57,16 @@ internal static class ToteWallGenerator
         AddTotes(parts, geometry);
 
         var shared = ShareNumbersOfIdenticalParts(parts);
-        var (steps, ordered) = ToteWallSteps.Build(geometry, ripRails, shared, letters);
+        var hardware = BuildHardware(geometry);
+        var (steps, ordered) = version == 1
+            ? ToteWallSteps.Build(geometry, ripRails, shared, letters)
+            : ToteWallPictureSteps.Build(geometry, ripRails, shared, letters, hardware,
+                BoardLengthFeet(shared, reference.GetStock(ToteWallV1.StudStock)));
 
         return new PlanResult
         {
             Parts = ordered,
-            Hardware = BuildHardware(geometry),
+            Hardware = hardware,
             Steps = steps,
             Glance = ToteWallContent.Glance(geometry, ripRails, steps),
             Assembly = ToteWallContent.Assembly(ordered, letters),

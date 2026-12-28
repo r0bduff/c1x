@@ -1,98 +1,31 @@
-/* Phone: one column in the order story, photo, questions. Desktop (900 px, the site's one breakpoint):
-   story left, photo right, then the questions box across the full width. */
-.about {
-  max-width: 1320px;
-  padding-block: var(--space-40) var(--space-64);
-  display: grid;
-  gap: var(--space-24);
-}
+/* About in the ink look (EP-Home-and-About HA-D20). The shared rules are in styles/ink.css. */
+:host { display: block; }
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; }
+.head { max-width: 680px; padding: calc(var(--header-height) + clamp(20px, 5vh, 60px)) 0 0 var(--pad); }
+.eyebrow { color: inherit; font-size: 18px; }
+h1 { margin: 10px 0 clamp(28px, 6vh, 64px) -0.04em; font-size: clamp(72px, 11vw, 184px); }
+.words { max-width: 680px; padding: 0 0 clamp(80px, 22vh, 240px) var(--pad); }
+.story { margin-bottom: clamp(30px, 9vh, 90px); font-size: clamp(18px, 1.45vw, 22px); line-height: 1.55; }
+.lead { font: 700 clamp(27px, 2.7vw, 44px) / 1.14 var(--big); letter-spacing: -0.03em; }
+.sign-off { font: 700 clamp(32px, 3.2vw, 52px) / 1.05 var(--big); letter-spacing: -0.035em; }
 
-.story-block {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
+.wall { position: sticky; top: 0; grid-area: 1 / 2 / span 2; height: 100vh; height: 100svh; min-height: 480px; }
+.canvas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mask: linear-gradient(90deg, transparent, black 22%); }
+.wall img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.wall figcaption { position: absolute; right: var(--pad); bottom: 26px; }
 
-.story {
-  margin: 0;
-  font-size: 18px;
-  line-height: 28px;
-  max-width: 560px;
-}
+.questions { padding: clamp(56px, 12vh, 130px) var(--pad); }
+.questions h2 { max-width: 9em; font-size: clamp(46px, 7.4vw, 128px); }
+.questions p { margin: 22px 0 26px; font-size: clamp(18px, 1.6vw, 24px); }
 
-.address-inline {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  overflow-wrap: anywhere;
-}
-
-.sign-off {
-  margin: 0;
-  color: var(--graphite);
-}
-
-/* Placeholder until Robert has a picture (HA-D11). */
-.photo {
-  aspect-ratio: 4 / 3;
-  border: 1px dashed var(--graphite);
-  border-radius: var(--radius-lg);
-  background: var(--paper-tint);
-  display: grid;
-  place-items: center;
-}
-
-.photo-label {
-  color: var(--graphite);
-}
-
-.questions {
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-.questions h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 32px;
-  line-height: 1;
-}
-
-.questions p {
-  margin: 0;
-  line-height: 24px;
-  color: var(--graphite);
-}
-
-.address {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--font-mono);
-  font-size: 14px;
-}
-
-@media (min-width: 900px) {
-  .about {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 48px;
-  }
-
-  .story-block {
-    align-self: center;
-  }
-
-  .questions {
-    grid-column: 1 / -1;
-  }
-
-  .story.lead {
-    font-size: 22px;
-    line-height: 32px;
-  }
+/* A phone puts the drawing between the heading and the words. */
+@media (max-width: 899.98px) {
+  .about { display: block; }
+  .head { padding: calc(var(--header-height) + 8px) var(--pad) 0; }
+  h1 { margin-bottom: 0; font-size: min(23vw, 130px); }
+  .wall { position: relative; height: 44vh; height: 44svh; min-height: 280px; margin-bottom: 26px; border-bottom: 2px solid var(--ink); }
+  .canvas { mask: none; }
+  .wall figcaption { bottom: 8px; padding: 0 8px; border-radius: 99px; background: var(--paper); font-size: 14px; }
+  .words { max-width: none; padding: 0 var(--pad) 72px; }
+  .story { margin-bottom: 30px; }
 }

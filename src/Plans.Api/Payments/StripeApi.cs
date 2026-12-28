@@ -4,12 +4,16 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Plans.Core.Engine;
 
 namespace Plans.Api.Payments;
 
+/// <summary>One line of a session, in cents: the list price, the code's share off it and what was charged.</summary>
+public sealed record SessionLine(string PlanId, int ListCents, int DiscountCents, int AmountCents);
+
 /// <summary>
-/// The three things C1X asks of Stripe (EP-Paid-Plans/ST-02), over its REST API: create a Managed Payments
-/// Checkout Session, read sessions back, and check a webhook's signature.
+/// What C1X asks of Stripe, over its REST API: create a Managed Payments Checkout Session, read sessions back and
+/// check a webhook's signature (EP-Paid-Plans/ST-02), and make a promotion code (EP-Site-Shell/ST-18).
 /// </summary>
 public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILogger<StripeApi> logger)
 {
@@ -21,33 +25,39 @@ public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILo
     /// <summary>Digital news or documents, downloadable, permanent rights: every plan is this one kind of good.</summary>
     public const string TaxCode = "txcd_10503000";
 
+    /// <summary>The coupon behind every build code (EP-Site-Shell/ST-18 Req 2).</summary>
+    public const string BuildCoupon = "show-us-your-build-50";
+
     private static readonly TimeSpan SignatureTolerance = TimeSpan.FromMinutes(5);
 
     private readonly string? secretKey = configuration["STRIPE_SECRET_KEY"]?.Trim();
 
     public bool HasKey => !string.IsNullOrEmpty(secretKey);
 
-    /// <summary>The hosted checkout address for one plan, or null when Stripe refuses or can't be reached.</summary>
+    /// <summary>The hosted checkout address for these plans, a line each, or null when Stripe refuses or can't be reached.</summary>
     public async Task<string?> CreateCheckoutAsync(
-        string planId, string planName, int priceCents, string query, string successUrl, string cancelUrl,
-        CancellationToken cancellationToken)
+        IReadOnlyList<PlanIdentity> plans, string successUrl, string cancelUrl, CancellationToken cancellationToken)
     {
         var form = new Dictionary<string, string>
         {
             ["mode"] = "payment",
             ["managed_payments[enabled]"] = "true",
             ["allow_promotion_codes"] = "true",
-            ["line_items[0][quantity]"] = "1",
-            ["line_items[0][price_data][currency]"] = "usd",
-            ["line_items[0][price_data][unit_amount]"] = priceCents.ToString(CultureInfo.InvariantCulture),
-            ["line_items[0][price_data][product_data][name]"] = planName,
-            ["line_items[0][price_data][product_data][tax_code]"] = TaxCode,
-            ["metadata[planId]"] = planId,
+            ["metadata[planIds]"] = string.Join(',', plans.Select(p => p.Id)),
             ["success_url"] = successUrl,
             ["cancel_url"] = cancelUrl,
         };
-        if (query.Length > 0)
-            form["metadata[query]"] = query;
+        for (var i = 0; i < plans.Count; i++)
+        {
+            form[$"line_items[{i}][quantity]"] = "1";
+            form[$"line_items[{i}][price_data][currency]"] = "usd";
+            form[$"line_items[{i}][price_data][unit_amount]"] = plans[i].PriceNowCents!.Value.ToString(CultureInfo.InvariantCulture);
+            form[$"line_items[{i}][price_data][product_data][name]"] = plans[i].Name;
+            form[$"line_items[{i}][price_data][product_data][tax_code]"] = TaxCode;
+            // Read back by GetPlansAsync: the session's own metadata can't say which line is which plan.
+            form[$"line_items[{i}][price_data][product_data][metadata][planId]"] = plans[i].Id;
+        }
+
         var session = await SendAsync(HttpMethod.Post, "v1/checkout/sessions", new FormUrlEncodedContent(form), cancellationToken);
         return session.Body?.GetProperty("url").GetString();
     }
@@ -56,18 +66,75 @@ public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILo
     public Task<(JsonElement? Body, bool Missing)> GetSessionAsync(string sessionId, CancellationToken cancellationToken) =>
         SendAsync(HttpMethod.Get, $"v1/checkout/sessions/{Uri.EscapeDataString(sessionId)}", null, cancellationToken);
 
+    /// <summary>The plans a session sold and what each cost, or null when Stripe didn't answer.</summary>
+    public async Task<IReadOnlyList<SessionLine>?> GetPlansAsync(
+        string sessionId, CancellationToken cancellationToken)
+    {
+        // A session lists only its first 10 lines itself, so this asks for them on their own.
+        var lines = await SendAsync(HttpMethod.Get,
+            $"v1/checkout/sessions/{Uri.EscapeDataString(sessionId)}/line_items?limit=100&expand[]=data.price.product",
+            null, cancellationToken);
+        return lines.Body is not { } body ? null :
+        [
+            .. body.GetProperty("data").EnumerateArray().Select(line => new SessionLine(
+                line.GetProperty("price").GetProperty("product").GetProperty("metadata").GetProperty("planId").GetString()!,
+                line.GetProperty("amount_subtotal").GetInt32(),
+                line.GetProperty("amount_discount").GetInt32(),
+                line.GetProperty("amount_total").GetInt32())),
+        ];
+    }
+
     /// <summary>The list of sessions that made this payment (none or one), or null when Stripe didn't answer.</summary>
     public async Task<JsonElement?> FindSessionsAsync(string paymentIntent, CancellationToken cancellationToken) =>
         (await SendAsync(HttpMethod.Get,
             $"v1/checkout/sessions?limit=1&payment_intent={Uri.EscapeDataString(paymentIntent)}", null, cancellationToken))
         .Body?.GetProperty("data");
 
+    /// <summary>
+    /// A new code for 50% off one purchase, usable once, or null when Stripe refuses or can't be reached. The same
+    /// <paramref name="idempotencyKey"/> gets the same code (Stripe remembers it for at least a day).
+    /// </summary>
+    public async Task<string?> CreateBuildCodeAsync(string idempotencyKey, CancellationToken cancellationToken)
+    {
+        // First, not after a refusal: Stripe would repeat that refusal for the same key.
+        if (!await HasBuildCouponAsync(cancellationToken))
+            return null;
+
+        // "coupon" is this Version's name for it; from 2025-09-30 Stripe wants promotion[coupon].
+        var form = new Dictionary<string, string> { ["coupon"] = BuildCoupon, ["max_redemptions"] = "1" };
+        var code = await SendAsync(HttpMethod.Post, "v1/promotion_codes", new FormUrlEncodedContent(form),
+            cancellationToken, idempotencyKey);
+        return code.Body?.GetProperty("code").GetString();
+    }
+
+    /// <summary>True once the coupon is there; makes it when Stripe has none.</summary>
+    private async Task<bool> HasBuildCouponAsync(CancellationToken cancellationToken)
+    {
+        const string path = "v1/coupons/" + BuildCoupon;
+        var (found, missing) = await SendAsync(HttpMethod.Get, path, null, cancellationToken);
+        if (!missing)
+            return found is not null;
+
+        var form = new Dictionary<string, string>
+        {
+            ["id"] = BuildCoupon,
+            ["name"] = "Build photos, 50% off",
+            ["percent_off"] = "50",
+            ["duration"] = "once",
+        };
+        var made = await SendAsync(HttpMethod.Post, "v1/coupons", new FormUrlEncodedContent(form), cancellationToken);
+        // Refused because another send made it first? Then it is there now.
+        return made.Body is not null || (await SendAsync(HttpMethod.Get, path, null, cancellationToken)).Body is not null;
+    }
+
     private async Task<(JsonElement? Body, bool Missing)> SendAsync(
-        HttpMethod method, string path, HttpContent? content, CancellationToken cancellationToken)
+        HttpMethod method, string path, HttpContent? content, CancellationToken cancellationToken, string? idempotencyKey = null)
     {
         using var request = new HttpRequestMessage(method, path) { Content = content };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
         request.Headers.Add("Stripe-Version", Version);
+        if (idempotencyKey is not null)
+            request.Headers.Add("Idempotency-Key", idempotencyKey);
         try
         {
             using var response = await http.SendAsync(request, cancellationToken);

@@ -19,6 +19,16 @@ public sealed class DockerFactAttribute : FactAttribute
     }
 }
 
+/// <summary><see cref="DockerFactAttribute"/> for a test with cases.</summary>
+public sealed class DockerTheoryAttribute : TheoryAttribute
+{
+    public DockerTheoryAttribute()
+    {
+        if (DockerEnvironment.SkipReason is { } reason)
+            Skip = reason;
+    }
+}
+
 /// <summary>Decides whether Docker-backed tests run here (see <see cref="DockerFactAttribute"/>).</summary>
 public static class DockerEnvironment
 {

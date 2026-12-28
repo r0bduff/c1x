@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Plans.Api.Email;
+using Plans.Core.Engine;
 using Plans.Api.Tests.Infrastructure;
 using Plans.Data.Accounts;
 
@@ -23,26 +24,109 @@ public sealed class EmailTests
     private static readonly PlanEmailLink Purchase = new(
         "Power & Tool Wall", "C1X-7K4Q2M", new("https://cutonce.example/unlock/purchase-token"));
     private static readonly PlanEmailLink Build = new(
-        "Tote Storage Wall", "4 bays × 5 rows · 91½ in wide × 84½ in tall · free-standing",
-        new("https://cutonce.example/unlock/build-token"));
-    private const string SupportFooter =
-        "Questions? Use the Support page at cutonce.build/support. Replies to this address aren't read.";
+        "Tote Storage Wall", "91½ in wide · 20 totes", new("https://cutonce.example/unlock/build-token"),
+        [("Wide", "91½ in"), ("Totes", "20")]);
+    private static readonly DateTimeOffset Day = new(2026, 12, 27, 18, 0, 0, TimeSpan.Zero);
+    private static readonly OrderLine Shelf =
+        new("power-tool-wall", "Power & Tool Wall", 1000, 0, 1000, Purchase.Url);
+
+    private static EmailContent Bought(params OrderLine[] lines) => EmailTemplates.Purchase("C1X-7K4Q2M", Day, lines);
 
     [Fact]
     public async Task ST04_AC1_PurchaseSendsFromConfiguredAddressWithOrderAndUnlockLink()
     {
-        var message = await DeliverAsync(EmailTemplates.Purchase(Purchase));
-        Assert.Contains("Subject: Your Power & Tool Wall plan from Cut Once", message);
+        var message = await DeliverAsync(Bought(Shelf));
+        Assert.Contains("Subject: Your Power & Tool Wall plan is ready", message);
         var text = TestSmtpServer.ReadPart(message, "plain");
         var html = TestSmtpServer.ReadPart(message, "html");
-        Assert.Contains(Purchase.Detail, text);
-        Assert.Contains(Purchase.Detail, html);
+        Assert.Contains("Order C1X-7K4Q2M, Dec 27, 2026", text);
+        Assert.Contains("Total paid: $10.00", text);
+        Assert.DoesNotContain("Sales tax", text);
         Assert.Contains("Power &amp; Tool Wall", html);
-        Assert.Contains("Your plan is ready", html);
+        Assert.Contains("Thank you for your purchase!", html);
+        Assert.Contains("https://cutonce.example/email/power-tool-wall.png", html);
         Assert.Contains("Keep this email.", text);
         Assert.Contains("Within 30 days", text);
-        AssertLink(text, html, "Open my plan", Purchase.Url);
-        AssertFooter(text, html);
+        AssertLink(text, html, "Open", Purchase.Url);
+        AssertNewFooter(text, html);
+    }
+
+    [Fact]
+    public void SeveralPlansWithACodeAndTaxAddUp()
+    {
+        var text = Bought(Shelf with { DiscountCents = 500, PaidCents = 540 },
+            new("file-cabinet-workbench", "Workbench", 1500, 750, 810, Purchase.Url)).Text;
+        Assert.Contains("50% code: −$12.50", text);
+        Assert.Contains("Sales tax: $1.00", text);
+        Assert.Contains("Total paid: $13.50", text);
+    }
+
+    [Fact]
+    public async Task CR16_AC3_PurchaseNamesTheCardStatementInBothParts()
+    {
+        var message = await DeliverAsync(Bought(Shelf));
+        const string words = "Your card statement will show LINK.COM* CUT ONCE. Your receipt comes separately from Link";
+        Assert.Contains(words, TestSmtpServer.ReadPart(message, "plain"));
+        Assert.Contains(words, TestSmtpServer.ReadPart(message, "html"));
+    }
+
+    /// <summary>The purchase email shows a picture of every plan it can sell.</summary>
+    [Fact]
+    public void EveryPaidPlanHasAnEmailPicture()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder.FullName, "Plans.sln")))
+            folder = folder.Parent!;
+        using var app = new ApiFactory { Plans = [], KeepRegisteredPlans = true };
+        var paid = app.Services.GetServices<IPlanGenerator>().Select(p => p.Identity)
+            .Where(p => p.Access == PlanAccess.Paid);
+        Assert.All(paid, p => Assert.True(
+            File.Exists(Path.Combine(folder.FullName, "web", "public", "email", $"{p.Id}.png")), p.Id));
+    }
+
+    [Fact]
+    public async Task ST18_AC1_TheThankYouHasTheCodeAndTheStorysWords()
+    {
+        var plans = new Uri("https://cutonce.example/plans");
+        var message = await DeliverAsync(EmailTemplates.BuildCode("BUILDCODE1", plans));
+        Assert.Contains("Subject: Your 50% off code", message);
+        var text = TestSmtpServer.ReadPart(message, "plain");
+        var html = TestSmtpServer.ReadPart(message, "html");
+        const string review = "If we show your review, we'll say you got a discount for sending it.";
+        Assert.Contains("Thanks for showing us your build!", text);
+        Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout. It works once and takes 50% off your whole order.", text);
+        Assert.Contains(review, text);
+        Assert.Contains("Thanks for showing us your build", html);
+        Assert.Contains(">BUILDCODE1</p>", html);
+        Assert.Contains(review, html);
+        AssertLink(text, html, "Check out our other projects", plans);
+        AssertNewFooter(text, html);
+    }
+
+    [Fact]
+    public async Task CR15_AC3_PaymentFailedSaysThePlanIsLockedAgainAndLinksThePlanPage()
+    {
+        var page = new Uri("https://cutonce.example/power-tool-wall");
+        var message = await DeliverAsync(EmailTemplates.PaymentFailed("C1X-7K4Q2M", Day, [Shelf], page));
+        Assert.Contains("Subject: Your $10.00 payment didn't go through", message);
+        var text = TestSmtpServer.ReadPart(message, "plain");
+        var html = TestSmtpServer.ReadPart(message, "html");
+        Assert.Contains("You were not billed. The $10.00 was not taken.", text);
+        Assert.Contains("Your plan is locked until a payment goes through. Your saved sizes are kept.", text);
+        Assert.Contains("Past order C1X-7K4Q2M, Dec 27, 2026", text);
+        AssertLink(text, html, "Try the payment again", page);
+        AssertNewFooter(text, html);
+    }
+
+    [Fact]
+    public void AFailedOrderOfSeveralPlansNamesEachOneAndWhichStillOpen()
+    {
+        var email = EmailTemplates.PaymentFailed("C1X-7K4Q2M", Day,
+            [Shelf with { PlanName = "Workbench" }, Shelf with { PlanName = "Cold frame", OpenOrder = "C1X-3HN8WZ" }],
+            new Uri("https://cutonce.example/plans"));
+        Assert.Contains("Locked until a payment goes through: Workbench.", email.Text);
+        Assert.Contains("You don't need to buy the Cold frame again: your order C1X-3HN8WZ still opens it", email.Text);
+        Assert.Contains("Try the payment again: https://cutonce.example/plans", email.Text);
     }
 
     [Fact]
@@ -50,15 +134,17 @@ public sealed class EmailTests
     {
         var message = await DeliverAsync(EmailTemplates.SavedBuild(Build));
         Assert.Contains("Subject: Your Tote Storage Wall build is saved", message);
+        Assert.Contains("Reply-To: support@cutonce.build", message);
         var text = TestSmtpServer.ReadPart(message, "plain");
-        var html = TestSmtpServer.ReadPart(message, "html");
+        var html = WebUtility.HtmlDecode(TestSmtpServer.ReadPart(message, "html"));
         Assert.Contains(Build.Detail, text);
-        Assert.Contains(Build.Detail, WebUtility.HtmlDecode(html));
-        Assert.Contains("Open it on any phone or computer. You'll confirm your email once.", text);
+        Assert.Contains(">Wide</td>", html);
+        Assert.Contains(">91½ in</td>", html);
+        Assert.Contains("Open it on any phone or computer.", text);
         Assert.DoesNotContain("refund", text);
         Assert.DoesNotContain("refund", html);
-        AssertLink(text, html, "Pick up my build", Build.Url);
-        AssertFooter(text, html);
+        AssertLink(text, html, "Open my build guide", Build.Url);
+        AssertNewFooter(text, html);
     }
 
     [Fact]
@@ -66,25 +152,24 @@ public sealed class EmailTests
     {
         PlanEmailLink[] links =
         [
-            Purchase,
-            new("File Cabinet Workbench", "C1X-3HN8WZ", new("https://cutonce.example/unlock/other-purchase-token")),
+            Purchase with { Bought = true },
+            new("File Cabinet Workbench", "C1X-3HN8WZ", new("https://cutonce.example/unlock/other-purchase-token"), Bought: true),
             Build,
         ];
         var message = await DeliverAsync(EmailTemplates.PlansBack(links));
-        Assert.Contains("Subject: Your plan links from Cut Once", message);
+        Assert.Contains("Subject: Your Cut Once plan links", message);
         var text = TestSmtpServer.ReadPart(message, "plain");
         var html = TestSmtpServer.ReadPart(message, "html");
         Assert.Contains("Older links keep working too.", text);
-        var rows = Regex.Matches(html, "<li[^>]*>.*?</li>", RegexOptions.Singleline);
-        Assert.Equal(3, rows.Count);
-        for (var i = 0; i < links.Length; i++)
+        Assert.Contains("Order C1X-7K4Q2M", text);
+        Assert.True(text.IndexOf("Plans you've purchased", StringComparison.Ordinal)
+            < text.IndexOf("Projects you've saved", StringComparison.Ordinal));
+        foreach (var link in links)
         {
-            var row = WebUtility.HtmlDecode(rows[i].Value);
-            Assert.Contains(links[i].PlanName, row);
-            Assert.Contains(links[i].Detail, row);
-            AssertLink(text, rows[i].Value, "Open", links[i].Url);
+            Assert.Contains(link.Detail, WebUtility.HtmlDecode(html));
+            AssertLink(text, html, "Open", link.Url);
         }
-        AssertFooter(text, html);
+        AssertNewFooter(text, html);
     }
 
     [Fact]
@@ -95,7 +180,7 @@ public sealed class EmailTests
         var logger = new EmailLog();
         var queued = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finishResponse = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var factory = CreateApi(smtp, EmailTemplates.Purchase(Purchase), logger, clock, async () =>
+        using var factory = CreateApi(smtp, Bought(Shelf), logger, clock, async () =>
         {
             queued.SetResult();
             await finishResponse.Task.WaitAsync(TestTimeout);
@@ -193,11 +278,11 @@ public sealed class EmailTests
         Assert.Contains($">{label}</a>", html);
     }
 
-    private static void AssertFooter(string text, string html)
+    private static void AssertNewFooter(string text, string html)
     {
-        Assert.EndsWith(SupportFooter, text.TrimEnd());
-        Assert.EndsWith(SupportFooter, Regex.Replace(html, "<[^>]+>", "").TrimEnd());
-        Assert.DoesNotContain("<img", html, StringComparison.OrdinalIgnoreCase);
+        Assert.EndsWith("Questions? Contact us at support@cutonce.build", text.TrimEnd());
+        Assert.Contains("https://cutonce.example/email/logo.png", html);
+        Assert.Contains("https://cutonce.example/email/mark.png", html);
     }
 
     private sealed class EmailEndpoint(EmailContent email, Func<Task>? beforeResponse) : IStartupFilter
@@ -228,7 +313,7 @@ public sealed class EmailTests
             entries.Writer.TryWrite(formatter(state, exception) + exception);
     }
 
-    private sealed class RetryClock : TimeProvider
+    internal sealed class RetryClock : TimeProvider
     {
         private readonly Channel<RetryTimer> timers = Channel.CreateUnbounded<RetryTimer>();
         private long ticks;

@@ -8,7 +8,7 @@
 | Status | Draft 2 approved by Robert 2026-12-22 (golden cases confirmed). Both stories can go Ready once EP-Cut-Optimizer CR-03 is built (PW-D45: crosscut first) |
 | Agents | Back end |
 | Key | `PW` |
-| Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model draft 2 `prototypes/power-wall-model/power-wall.js` (the live draft page is linked from the power wall task); the draft 1 prototype `prototypes/cordless-tool-model/` is superseded |
+| Design | [decisions.md](decisions.md), [golden-cases.json](golden-cases.json), concept model draft 2 `prototypes/power-wall-model/power-wall.js` (the live draft page is linked from the power wall task); the draft 1 prototype `prototypes/cordless-tool-model/` is superseded; both removed 2026-12-27, in git history |
 
 The plan id `drill-battery-wall` is the one already announced in the catalog and is kept (PW-D26).
 

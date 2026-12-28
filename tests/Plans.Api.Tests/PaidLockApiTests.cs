@@ -143,18 +143,32 @@ public class PaidLockApiTests
     [Fact]
     public async Task ST01_AC6_TheLiveListHoldsLivePaidPlansAndComingOnesStay404()
     {
-        using var app = new ApiFactory { Plans = [], KeepRegisteredPlans = true, ReferenceData = ToteWallTestKit.ReferenceData(), Announced = [ComingSoon.Plan] };
         using var paid = PaidShelf();
 
         var listed = Assert.Single((await paid.CreateClient().GetJson("/api/v1/plans")).EnumerateArray());
         Assert.Equal("test-shelf", listed.Str("id"));
         Assert.True(listed.GetProperty("released").GetBoolean());
 
-        var announced = await app.CreateClient().GetAsync($"/api/v1/plans/{ComingSoon.Id}");
-        Assert.Equal(HttpStatusCode.NotFound, announced.StatusCode);
-
         using var coming = new ApiFactory { Plans = [new TestShelfPlan(paid: true, coming: true)] };
         Assert.Equal(HttpStatusCode.NotFound, (await coming.CreateClient().GetAsync(Shelf)).StatusCode);
+    }
+
+    [Fact]
+    public async Task CR13_AC6_AnOlderVersionOfAPaidPlanIsLockedAsTheNewestIs()
+    {
+        using var app = new ApiFactory { Plans = [new TestShelfPlan(paid: true), new TestShelfPlan(version: 2, paid: true)] };
+        var client = app.CreateClient();
+
+        var newest = await client.GetJson(Shelf);
+        var older = await client.GetJson(Shelf + "?version=1");
+
+        Assert.Equal(2, newest.GetProperty("version").GetInt32());
+        Assert.Equal(1, older.GetProperty("version").GetInt32());
+        Assert.False(older.GetProperty("owned").GetBoolean());
+        var configured = await client.PostJson(Shelf + "/configure", """{"version":1,"inputs":{"width":29.5}}""");
+        Assert.True(configured.GetProperty("locked").GetBoolean());
+        // Req 7: a version that isn't served is a 404.
+        await Http.AssertProblem(await client.GetAsync(Shelf + "?version=3"), HttpStatusCode.NotFound);
     }
 
     [Fact]

@@ -6,14 +6,13 @@ namespace Plans.Api.Contracts;
 /// <summary>
 /// One input of a plan's form (ST-04 Req 1), every definition field included. A polymorphic
 /// type: <c>type</c> says which kind it is (<c>number</c>, <c>choice</c>, <c>bool</c>,
-/// <c>catalog-ref</c>, <c>repeating-group</c>), so a generated client gets a union it can switch on.
+/// <c>catalog-ref</c>), so a generated client gets a union it can switch on.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(NumberInputDto), "number")]
 [JsonDerivedType(typeof(ChoiceInputDto), "choice")]
 [JsonDerivedType(typeof(BoolInputDto), "bool")]
 [JsonDerivedType(typeof(CatalogRefInputDto), "catalog-ref")]
-[JsonDerivedType(typeof(RepeatingGroupInputDto), "repeating-group")]
 public abstract record InputDto
 {
     /// <summary>camelCase; the name used in URLs, request bodies and the canonical inputs.</summary>
@@ -58,13 +57,6 @@ public abstract record InputDto
             Key = catalogRef.Key, Label = catalogRef.Label, Group = catalogRef.Group, Order = catalogRef.Order,
             Help = catalogRef.Help, VisibleWhen = VisibleWhenDto.From(catalogRef.VisibleWhen),
             Catalog = catalogRef.Catalog, AllowCustom = catalogRef.AllowCustom, Default = catalogRef.Default,
-        },
-        RepeatingGroupInput group => new RepeatingGroupInputDto
-        {
-            Key = group.Key, Label = group.Label, Group = group.Group, Order = group.Order, Help = group.Help,
-            VisibleWhen = VisibleWhenDto.From(group.VisibleWhen),
-            Items = [.. group.Items.OrderBy(i => i.Order).Select(From)],
-            MinItems = group.MinItems, MaxItems = group.MaxItems, DefaultItems = group.DefaultItems,
         },
         _ => throw new NotSupportedException($"Input type {input.GetType().Name} has no API shape."),
     };
@@ -120,15 +112,4 @@ public sealed record CatalogRefInputDto : InputDto
     public required bool AllowCustom { get; init; }
 
     public required string Default { get; init; }
-}
-
-/// <summary>A list of items that each have the same sub-inputs (<c>items</c>).</summary>
-public sealed record RepeatingGroupInputDto : InputDto
-{
-    public required IReadOnlyList<InputDto> Items { get; init; }
-    public required int MinItems { get; init; }
-    public required int MaxItems { get; init; }
-
-    /// <summary>How many items to use when none are sent.</summary>
-    public required int DefaultItems { get; init; }
 }

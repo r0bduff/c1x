@@ -51,4 +51,8 @@ public static class ColdFrameTestKit
         Case(id).GetProperty("inputs").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!);
 
     public static ConfigureResult Configured(string id) => Configure(InputsOf(id));
+
+    /// <summary>CR-43 Req 3: each lid's two roof panel pieces lap by two ribs, and nest there (FR-D8).</summary>
+    public static readonly (string, string)[] MeantToOverlap =
+        [.. Enumerable.Range(1, 3).Select(lid => ($"lid-{lid}-panel-1", $"lid-{lid}-panel-2"))];
 }

@@ -20,11 +20,15 @@ describe('SiteFooter', () => {
 
   afterEach(() => http.verify());
 
+  /** The plan list the footer's offer link waits on. */
+  const answerPlans = (access: 'free' | 'paid' = 'free') => http.expectOne('/api/v1/plans').flush([{ id: 'p', access }]);
+
   /** Renders the footer and answers the health call with `health`. */
-  async function render(health?: { environment: string; version: string }) {
+  async function render(health?: { environment: string; version: string }, access: 'free' | 'paid' = 'free') {
     const fixture = TestBed.createComponent(SiteFooter);
     if (health) TestBed.inject(HealthService).load();
     fixture.detectChanges();
+    answerPlans(access);
     if (health) http.expectOne('/api/v1/health').flush({ status: 'ok', ...health });
     await fixture.whenStable();
     fixture.detectChanges();
@@ -39,9 +43,9 @@ describe('SiteFooter', () => {
       return [li.textContent?.trim(), a ? a.getAttribute('href') : null];
     });
 
-  it('ST05_AC1 the columns come in the order Plans, Site, Legal, after the brand block', async () => {
+  it('ST05_AC1 the columns come in the order Plans, Site, Support, after the brand block', async () => {
     const el = await render();
-    expect([...el.querySelectorAll('.col h2')].map((h) => h.textContent?.trim())).toEqual(['Plans', 'Site', 'Legal']);
+    expect([...el.querySelectorAll('.col h2')].map((h) => h.textContent?.trim())).toEqual(['Plans', 'Site', 'Support']);
     const logo = el.querySelector<HTMLAnchorElement>('.brand-logo')!;
     expect(logo.getAttribute('href')).toBe('/');
     expect(logo.querySelector('img')?.getAttribute('alt')).toBe('C1X');
@@ -55,8 +59,8 @@ describe('SiteFooter', () => {
   it('ST05_AC3 the columns list what the Footer board lists, and no single plan', async () => {
     const el = await render();
     expect(items(column(el, 'Plans'))).toEqual([['All plans', '/plans']]);
-    expect(items(column(el, 'Site'))).toEqual([['Home', '/'], ['About', '/about'], ['Get my plans back', '/resend'], ['Support', '/support']]);
-    expect(items(column(el, 'Legal'))).toEqual([['Legal and privacy', '/legal']]);
+    expect(items(column(el, 'Site'))).toEqual([['Home', '/'], ['About', '/about']]);
+    expect(items(column(el, 'Support'))).toEqual([['Support', '/support'], ['Get my plans back', '/resend'], ['Legal and privacy', '/legal']]);
   });
 
   it('ST05_AC4 production shows v0.4.0 in the footer text style', async () => {
@@ -75,13 +79,19 @@ describe('SiteFooter', () => {
     const fixture = TestBed.createComponent(SiteFooter);
     TestBed.inject(HealthService).load();
     fixture.detectChanges();
+    answerPlans();
     http.expectOne('/api/v1/health').flush('down', { status: 502, statusText: 'Bad Gateway' });
     await fixture.whenStable();
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('.version')).toBeNull();
   });
 
-  it('ST05_AC6 the footer has no "Show us your build"', async () => {
+  it('ST19_AC1 with a paid plan listed "Show us your build" joins the Plans column', async () => {
+    const el = await render(undefined, 'paid');
+    expect(items(column(el, 'Plans'))).toEqual([['All plans', '/plans'], ['Show us your build', '/share']]);
+  });
+
+  it('ST19_AC3 with no paid plan the footer has no "Show us your build"', async () => {
     const el = await render();
     expect(el.textContent).not.toMatch(/show us your build/i);
     expect(el.querySelector('a[href^="/share"]')).toBeNull();

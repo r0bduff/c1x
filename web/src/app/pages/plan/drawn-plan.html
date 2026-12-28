@@ -1,0 +1,227 @@
+@if (page() === 'missing') {
+  <app-not-found />
+} @else {
+  <main class="ink">
+    <section class="stage" aria-label="Your plan">
+      <div class="name" [class.away]="(big()?.zoom() ?? 1) > 1.12">
+        <h1>{{ name() }}</h1>
+        <p #named>{{ facts() }}</p>
+      </div>
+      @if (result(); as r) {
+        <app-ink-drawing #bigModel class="model" [class.stale]="stale()" kind="size" [answer]="r" [room]="room" (says)="saying.set($event)"
+          label="3D ink drawing of your build. Drag to turn it, scroll or pinch to zoom." />
+        @if (big()?.ready()) {
+          <div class="tools">
+            <button type="button" class="btn quiet" [attr.aria-pressed]="big()!.apart()" (click)="big()!.toggleApart()">{{ big()!.apart() ? 'Assembled' : 'Exploded' }}</button>
+            @if (big()!.firstStep() >= 0) {
+              <button type="button" class="btn quiet" (click)="big()!.watch()">{{ big()!.watching() ? 'Stop' : 'Watch it build' }}</button>
+            }
+            <span class="zoom" role="group" aria-label="Zoom">
+              <button type="button" aria-label="Zoom out" [disabled]="big()!.zoom() <= 0.51" (click)="big()!.zoomBy(1 / 1.25)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+              <button type="button" aria-label="Zoom in" [disabled]="big()!.zoom() >= 3.99" (click)="big()!.zoomBy(1.25)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
+              @if (big()!.moved()) {
+                <button type="button" class="reset" aria-label="Reset view" (click)="big()!.reset()"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h5M4.6 9A8 8 0 1 1 4 13.5" /></svg></button>
+              }
+            </span>
+            <span class="say" role="status">{{ saying() }}</span>
+          </div>
+        }
+      } @else if (page()) {
+        <p class="empty" role="alert">This plan didn't load. Reload the page to try again.</p>
+      }
+
+      @if (detail(); as plan) {
+        <section class="size" #size>
+          <div class="body" #body (scroll)="peek()">
+          <div>
+          <app-size-card [plan]="plan" [values]="values()" [inputText]="inputText()" (valuesChange)="change($event)" [notices]="notices()" [errors]="errors()"
+            [reference]="answer()?.reference ?? null" [checks]="answer()?.checks ?? []" />
+          <div role="status">
+            @if (stale()) {
+              <p class="note">Showing your last working design.</p>
+              @for (e of planErrors(); track $index) {
+                <p class="note"><b>{{ e.message }}</b></p>
+              }
+            }
+            @if (failed()) {
+              <p class="note">That update didn't go through. <button type="button" class="link" (click)="retry()">Try again</button></p>
+            }
+          </div>
+          </div>
+          </div>
+          @if (below()) {
+            <button type="button" class="below" (click)="body.scrollBy({ top: body.clientHeight * 0.8 })">More below <span aria-hidden="true">↓</span></button>
+          }
+          <div class="pay">
+            @if (paid() && owned()) {
+              <p class="est"><span>You own this plan</span></p>
+            } @else {
+              <p class="est"><span>Plan price</span><span>@if (fullPrice()) {<del aria-label="Full price">{{ fullPrice() }}</del>&ngsp;}<b>{{ priceText() || 'Free' }}</b></span></p>
+            }
+            @if (showBuild()) {
+              <a class="btn" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building</a>
+            } @else if (paid() && !owned()) {
+              <button type="button" class="btn" [class.quiet]="inCart()" [disabled]="!inCart() && !canBuy()" (click)="addToCart()">{{ inCart() ? 'In your cart' : 'Add to cart' }}</button>
+            }
+            @if (paid() && !owned()) {
+              <p class="under">Full refund within 30 days. <a routerLink="/resend">Already purchased?</a></p>
+            }
+          </div>
+        </section>
+      }
+    </section>
+
+    @if (detail()?.caution; as box) {
+      <section class="check" aria-labelledby="check-h">
+        <h2 id="check-h">{{ box.title }}</h2>
+        <ol>
+          @for (item of box.items; track $index) {
+            <li>{{ item }}</li>
+          }
+        </ol>
+      </section>
+    }
+    @if (result(); as r) {
+      <section class="sheet" aria-labelledby="dim-h">
+        <figure><app-ink-drawing kind="front" [answer]="r" [heights]="heights()" label="Front view with its measurements" /></figure>
+        <div>
+          <h2 id="dim-h">Dimensions</h2>
+          <dl class="nums">
+            @for (n of numbers(); track n.name) {
+              <dt>{{ n.name }}</dt>
+              <dd><app-plan-text [text]="n.text" /></dd>
+            }
+          </dl>
+        </div>
+      </section>
+
+      @if (assembly().length) {
+        <section class="sheet flip" aria-labelledby="asm-h">
+          <figure><app-ink-drawing kind="apart" [answer]="r" [lit]="lit()" label="The parts pulled apart, each with its letter. Drag to turn it." /></figure>
+          <div>
+            <h2 id="asm-h">How it goes together</h2>
+            <ul class="letters" (pointerleave)="lit.set([])">
+              @for (group of together(); track group.names) {
+                <li (pointerenter)="point(group.rows)">
+                  <span class="bubs">@for (row of group.rows; track row.letter) {<span class="bub">{{ row.letter }}</span>}</span>
+                  <div><b>{{ group.names }}</b>@if (group.text) {<p><app-plan-text [text]="group.text" /></p>}</div>
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+      }
+
+      @if (paid() && !owned()) {
+        <section class="shop orange grid" aria-labelledby="buy-h">
+          <div>
+            <h2 id="buy-h">What's in the plan</h2>
+            <p class="sum">Everything is worked out for the size you picked.</p>
+          </div>
+          <div class="till">
+            <ul>
+              @for (row of inside(); track row.text) {
+                <li><span>{{ row.text }}</span><b>{{ row.figure }}</b></li>
+              }
+              @for (note of detail()?.priceNotes; track $index) {
+                <li><span>{{ note }}</span></li>
+              }
+            </ul>
+            <p class="est"><span>The plan</span><b>{{ priceText() }}</b></p>
+            <button type="button" class="btn" [class.quiet]="inCart()" [disabled]="!inCart() && !canBuy()" (click)="addToCart()">{{ inCart() ? 'In your cart' : 'Add to cart' }}</button>
+            <p>Stripe sells the plan for C1X and handles the payment and any sales tax. If the plan isn't what you expected, email within 30 days for a full refund.</p>
+            <p><a routerLink="/resend">Already purchased? Get my plans back</a></p>
+          </div>
+        </section>
+      }
+
+      @if (shopping(); as shop) {
+        <section class="shop" [class.orange]="!paid() || owned()" [class.grid]="!paid() || owned()" aria-labelledby="shopping-h">
+          <div>
+            <h2 id="shopping-h">Shopping list</h2>
+            <p class="sum">Prices are our guesses. Change any to match your store, or set it to 0 if you already have the materials on hand.</p>
+            @if (pdfOffer(); as pdf) {
+              <app-take-it [planId]="pdf.planId" [request]="pdf.request" [owned]="pdf.owned" />
+            }
+          </div>
+          <app-receipt [shopping]="shop" [failed]="stale()" [heading]="settingsHeading()" />
+        </section>
+      }
+    }
+
+    @if (detail(); as plan) {
+      <section class="know">
+        @if (plan.tools?.length) {
+          <div>
+            <h2>Tools</h2>
+            <ul>
+              @for (t of plan.tools; track t.name) {
+                <li>
+                  <details>
+                    <summary>{{ t.name }}@if (t.needed !== 'required') {<small>Helpful</small>}<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+                    <p>{{ t.use }}@if (t.cheaper) {&ngsp;<b>Cheaper:</b> {{ t.cheaper }}}</p>
+                  </details>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        @if (plan.questions?.length || plan.finishing?.length) {
+          <div>
+            <h2>Questions</h2>
+            <ul>
+              @for (q of plan.questions; track q.question) {
+                <li>
+                  <details>
+                    <summary>{{ q.question }}<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+                    <p><app-plan-text [text]="q.answer" /></p>
+                  </details>
+                </li>
+              }
+              @if (plan.finishing?.length) {
+                <li>
+                  <details>
+                    <summary>How do I finish it?<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></summary>
+                    @for (f of plan.finishing; track f.title) {
+                      <p><b>{{ f.title }}</b> {{ f.text }}</p>
+                    }
+                  </details>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+    }
+
+    @if (paid() && !owned() && result()) {
+      <section class="last grid" aria-labelledby="go-h">
+        <h2 id="go-h">Ready to build</h2>
+        <p>Your cut list, the sheet and board layouts, and all {{ result()!.steps.length }} build steps for this size.</p>
+        <div class="go">
+          <button type="button" class="btn" [class.quiet]="inCart()" [disabled]="!inCart() && !canBuy()" (click)="addToCart()">{{ inCart() ? 'In your cart' : 'Add to cart' }}</button>
+          <button type="button" class="btn quiet" (click)="copy()">{{ copied() || 'Copy a link to this size' }}</button>
+        </div>
+      </section>
+    } @else if (showBuild()) {
+      <section class="last grid" aria-labelledby="go-h">
+        <h2 id="go-h">Ready to build</h2>
+        <p>The build guide has every step, with the model building as you go and a check-off for each part.</p>
+        <div class="go">
+          <a class="btn" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building</a>
+          <button type="button" class="btn quiet" (click)="copy()">{{ copied() || 'Copy a link to this size' }}</button>
+        </div>
+      </section>
+    }
+    @if (others().length) {
+      <section class="after" aria-labelledby="more-h">
+        <h2 id="more-h">More plans</h2>
+        <ul>
+          @for (p of others(); track p.id) {
+            <li><app-next-plan [plan]="p" /></li>
+          }
+        </ul>
+      </section>
+    }
+  </main>
+}

@@ -46,11 +46,36 @@ This change is complete when every released plan's PDF has a cover picture of th
 3. **ST-09.AC3** Given a later step, then earlier parts are grey and this step's are orange.
 4. **ST-09.AC4** Given a test plan with a step view of (1, 0, 0), then that step's picture is a side view.
 5. **ST-09.AC5** Given the default build of each released plan, then its PDF is under 2 MB.
-6. **ST-09.AC6** Given a test plan with a part turned 15 degrees about its length (CR-36), a `Clear` panel and a hardware part, then the turned part is drawn from its turned outline, the panel has no fill, and the hardware part isn't drawn.
+6. **ST-09.AC6** Given a test plan with a part turned 15 degrees about its length (CR-36), a `Clear` panel and a hardware part, then the turned part is drawn from its turned outline, the panel has no fill, and the hardware part isn't drawn in the step's picture (the cover draws every part, Req 4).
 7. **ST-09.AC7** Given a test plan whose step 2 has a two-part layout, then step 2's picture draws those two parts and none of the build, and step 3's picture draws the build so far.
 
 ## Questions
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+
+**What was built**
+- `src/Plans.Pdf/PlanPictures.cs`: each part's solid (box, less its clips and bevels, then turned), projected flat along the view, visible faces painted far to near, written as SVG. QuestPDF draws the SVG as vector paths.
+- `PlanPdf` puts the cover picture under the cover's words and a picture to the right of each step. The endpoint and its answers are unchanged.
+- `Plans.Core` lets `Plans.Pdf` use its turn maths (`InternalsVisibleTo`), so a turned part is turned the same way everywhere.
+
+**Choices made in the build**
+- The cover draws every part, hardware too (Req 4); step pictures leave hardware out (Req 2). AC6 says so now.
+- The cover's context parts are light grey, as in the steps.
+- A part a step both adds and works on is solid orange. A context part a step works on (the cold frame's soil) is dashed orange.
+- A layout's pieces are all dark grey, offcuts too (Req 3).
+- The one scale for the steps that draw the build is set by the whole build in its tightest view, and each view keeps one frame, so a part stays put from step to step.
+- The cover picture shrinks if a long list of changed inputs leaves less than 6 x 5 in, so the cover stays one page.
+
+**Known limit**
+- Faces that overlap in a picture are painted by which is nearer where they overlap (changed in review: ordering by the centre's depth alone hid the power tool wall's bottom spacer in its own step). Faces that hide each other in a ring still fall back to the centre's depth, so an odd overlap is possible (Assumptions).
+
+**Proof**
+
+| Criteria | Tests (`PdfTests` in `Plans.Api.Tests`) |
+|---|---|
+| AC1 to AC7 | `ST09_AC1…` to `ST09_AC7…`; AC1 to AC3 load TW-GC-01 by ID |
+| Requirement 1 (clips and bevels, nearer over farther) | `ST09_Req1…` (two tests) |
+| Under 3 s with pictures (ST-08) | `ST08_AC7…`, still passing |
+
+The default PDFs are 160 to 660 KB. All four plans' pages were also rendered to images and looked over.

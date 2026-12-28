@@ -17,6 +17,6 @@ public sealed record ShowcasePreset
     /// <summary>1 to <see cref="MaxNameLength"/> characters, no spaces at either end, unique within the plan.</summary>
     public required string Name { get; init; }
 
-    /// <summary>Input values by key, e.g. <c>bays → "4"</c>. Repeating groups can't be preset yet.</summary>
+    /// <summary>Input values by key, e.g. <c>bays → "4"</c>.</summary>
     public required IReadOnlyDictionary<string, string> Inputs { get; init; }
 }

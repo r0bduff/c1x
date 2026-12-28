@@ -8,7 +8,7 @@ using Plans.Core.Results;
 namespace Plans.Api.Contracts;
 
 /// <summary>
-/// One plan, ready to build its form (ST-08 Req 2): the latest version's identity, every input,
+/// One plan, ready to build its form (ST-08 Req 2): one version's identity, every input,
 /// the options of each catalog its inputs pick from and its showcase presets (CR-10) and the views it can be drawn in (CR-15).
 /// </summary>
 public sealed record PlanDetailDto(
@@ -77,7 +77,7 @@ public sealed record PlanDetailDto(
             [.. plan.Showcase.Select(ShowcasePresetDto.From)],
             [.. plan.Views.Select(PlanViewDto.From)],
             [.. plan.CommonSizes.Select(CommonSizeDto.From)],
-            identity.Build == PlanBuild.FirstBuild ? ["Half off until the first build is done"] : [],
+            identity.Build == PlanBuild.FirstBuild ? ["New project discount: half off until we've built it ourselves or 5 customers have."] : [],
             IncludesFor(identity, engine))
         {
             PriceCents = identity.PriceCents,
@@ -157,7 +157,6 @@ public sealed record CatalogsDto(IReadOnlyList<ToteOptionDto>? Totes)
     public static CatalogsDto For(InputSchema schema, IReferenceDataProvider referenceData)
     {
         var toteRefs = schema.Inputs
-            .SelectMany(input => input is RepeatingGroupInput group ? group.Items : [input])
             .OfType<CatalogRefInput>()
             .Where(input => input.Catalog == ReferenceCatalogs.Totes)
             .ToList();

@@ -5,7 +5,6 @@ import type { Check, ConfigureResponse, InputNotice, PlanDetail, PlanInput, Vali
 import defaultJson from '../../testing/fixtures/tote-wall-default.json';
 import overHeightJson from '../../testing/fixtures/tote-wall-over-height.json';
 import detailJson from '../../testing/fixtures/tote-wall-plan.json';
-import { HealthService } from '../core/health.service';
 import { PlanSettings } from './plan-settings';
 
 const build = defaultJson as unknown as ConfigureResponse;
@@ -68,10 +67,8 @@ describe('PlanSettings', () => {
     plan: PlanDetail,
     values: Record<string, string> = {},
     notices: InputNotice[] = [],
-    { drafts = false }: { drafts?: boolean } = {},
   ) {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [{ provide: HealthService, useValue: { showDrafts: () => drafts } }] });
     fixture = TestBed.createComponent(PlanSettings);
     fixture.componentRef.setInput('plan', plan);
     fixture.componentRef.setInput('values', values);
@@ -267,11 +264,7 @@ describe('PlanSettings', () => {
       fixture.detectChanges();
     };
 
-    it('CR11_AC1 no commonSizes: UAT draws the sample with its tag, production draws nothing', () => {
-      show(noSizes, build.inputs, [], { drafts: true });
-      expect(sizes().map(text)).toEqual(['Closet3 x 4, 12 totes', 'Default4 x 5, 20 totes', 'Garage5 x 4, 20 totes', 'Basement5 x 5, 25 totes']);
-      expect(text(el.querySelector('[role=note]'))).toBe('Sample');
-
+    it('CR11_AC1 no commonSizes draws nothing', () => {
       show(noSizes, build.inputs);
       expect(el.querySelector('.sizes')).toBeNull();
       expect(el.querySelector('.size-grid')).toBeNull();
@@ -280,7 +273,6 @@ describe('PlanSettings', () => {
 
     it('CR11_AC2 a common size sets exactly its inputs, keeps the rest, and shows pressed when they match', () => {
       show(toteWall, { ...build.inputs, gap: '2', mounting: 'wall' });
-      expect(el.querySelector('[role=note]')).toBeNull(); // live sizes carry no tag
       expect(text(el.querySelector('#sizes-label'))).toBe('Start from a common size');
       press('Closet, 3 x 4, 12 totes');
       expect(values()).toEqual({ ...build.inputs, gap: '2', mounting: 'wall', bays: '3', rows: '4' });

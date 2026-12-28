@@ -57,9 +57,11 @@ internal sealed class PurchaseConfiguration : IEntityTypeConfiguration<Purchase>
         purchase.Property(p => p.StripeSessionId).HasColumnName("stripe_session_id");
         purchase.Property(p => p.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
         purchase.Property(p => p.RefundedAt).HasColumnName("refunded_at");
+        purchase.Property(p => p.PaymentFailedAt).HasColumnName("payment_failed_at");
 
-        purchase.HasIndex(p => p.OrderNumber).IsUnique().HasDatabaseName("ix_purchases_order_number");
-        purchase.HasIndex(p => p.StripeSessionId).IsUnique().HasDatabaseName("ix_purchases_stripe_session_id");
+        // One order can hold several plans (PA-D34): they share its number and its checkout.
+        purchase.HasIndex(p => new { p.OrderNumber, p.PlanId }).IsUnique().HasDatabaseName("ix_purchases_order_plan");
+        purchase.HasIndex(p => new { p.StripeSessionId, p.PlanId }).IsUnique().HasDatabaseName("ix_purchases_session_plan");
         purchase.HasIndex(p => p.PersonId).HasDatabaseName("ix_purchases_person_id");
         purchase.HasOne<Person>().WithMany().HasForeignKey(p => p.PersonId)
             .OnDelete(DeleteBehavior.SetNull).HasConstraintName("fk_purchases_people");
@@ -115,6 +117,26 @@ internal sealed class LinkConfiguration : IEntityTypeConfiguration<Link>
     }
 }
 
+internal sealed class SharedBuildConfiguration : IEntityTypeConfiguration<SharedBuild>
+{
+    public void Configure(EntityTypeBuilder<SharedBuild> shared)
+    {
+        shared.ToTable("shared_builds");
+        shared.HasKey(s => s.Id).HasName("pk_shared_builds");
+
+        shared.Property(s => s.Id).HasColumnName("id");
+        shared.Property(s => s.PersonId).HasColumnName("person_id");
+        shared.Property(s => s.PlanId).HasColumnName("plan_id");
+        shared.Property(s => s.Code).HasColumnName("code");
+        shared.Property(s => s.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+        shared.Property(s => s.SentAt).HasColumnName("sent_at");
+
+        shared.HasIndex(s => new { s.PersonId, s.PlanId }).IsUnique().HasDatabaseName("ix_shared_builds_person_plan");
+        shared.HasOne<Person>().WithMany().HasForeignKey(s => s.PersonId)
+            .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_shared_builds_people");
+    }
+}
+
 internal sealed class SavedBuildConfiguration : IEntityTypeConfiguration<SavedBuild>
 {
     public void Configure(EntityTypeBuilder<SavedBuild> build)
@@ -132,7 +154,11 @@ internal sealed class SavedBuildConfiguration : IEntityTypeConfiguration<SavedBu
         build.Property(b => b.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
         build.Property(b => b.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
 
-        build.HasIndex(b => new { b.PersonId, b.PlanId, b.QueryHash }).IsUnique().HasDatabaseName("ix_builds_person_plan_query_hash");
+        build.Property(b => b.Revision).HasColumnName("revision").HasDefaultValue(0);
+        build.Property(b => b.Hidden).HasColumnName("hidden").HasDefaultValue(false);
+        build.HasQueryFilter(b => !b.Hidden);
+        // One build per person per plan (PA-D30).
+        build.HasIndex(b => new { b.PersonId, b.PlanId }).IsUnique().HasFilter("NOT hidden").HasDatabaseName("ix_builds_person_plan");
         build.HasIndex(b => b.DeviceId).HasDatabaseName("ix_builds_device_id");
         build.HasOne<Person>().WithMany().HasForeignKey(b => b.PersonId)
             .OnDelete(DeleteBehavior.Cascade).HasConstraintName("fk_builds_people");

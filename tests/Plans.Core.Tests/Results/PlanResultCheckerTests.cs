@@ -179,7 +179,7 @@ public class PlanResultCheckerTests
     [Fact]
     public void ST03_AC4_Rule26_CutPartBelowTheFloor()
     {
-        var result = Valid().WithPart("rail-b0-r1-L", p => p with { Min = p.Min with { Y = -1m } });
+        var result = Valid().WithPart("rail-b0-r1-L", p => p with { Min = p.Min with { Y = -1m, Z = 10m } });   // clear of the stringer
 
         AssertOnlyProblem(CheckRule.AboveFloor, result);
     }

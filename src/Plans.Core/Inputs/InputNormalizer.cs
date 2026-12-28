@@ -17,8 +17,7 @@ public static class InputNormalizer
     /// hidden inputs are dropped silently; missing or empty values get their default; values
     /// that can't be read get their default with an <see cref="InputNoticeKind.Invalid"/>
     /// notice; numbers are snapped and clamped (ST-02); keys the schema doesn't declare get an
-    /// <see cref="InputNoticeKind.Ignored"/> notice; repeating groups are truncated or padded to
-    /// their item limits and each item is normalized the same way.
+    /// <see cref="InputNoticeKind.Ignored"/> notice.
     /// </summary>
     /// <exception cref="InvalidOperationException">The schema fails its self-check (a bug in the plan).</exception>
     /// <exception cref="ArgumentException">A visible catalog ref's catalog is missing from <paramref name="catalogOptions"/> (a bug in the caller).</exception>
@@ -35,18 +34,13 @@ public static class InputNormalizer
                 string.Join("; ", problems.Select(p => $"{p.InputKey}: {p.Message}")));
 
         var notices = new List<InputNotice>();
-        var inputs = new Level(schema, catalogOptions, notices, keyPrefix: "", labelPrefix: "")
-            .Normalize(raw.Values, raw.Groups);
+        var inputs = new Run(schema, catalogOptions, notices).Normalize(raw.Values);
         return new NormalizationResult(inputs, notices);
     }
 
-    /// <summary>One schema level: the top-level inputs, or the fields of one group item.</summary>
-    private sealed class Level(InputSchema schema, CatalogOptions catalogs, List<InputNotice> notices,
-        string keyPrefix, string labelPrefix)
+    private sealed class Run(InputSchema schema, CatalogOptions catalogs, List<InputNotice> notices)
     {
-        public NormalizedInputs Normalize(
-            IReadOnlyDictionary<string, string> values,
-            IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? groups)
+        public NormalizedInputs Normalize(IReadOnlyDictionary<string, string> values)
         {
             var result = new Dictionary<string, object?>(StringComparer.Ordinal);
 
@@ -58,37 +52,15 @@ public static class InputNormalizer
                     continue;
 
                 values.TryGetValue(input.Key, out var rawText);
-                List<IReadOnlyDictionary<string, string>>? rawItems = null;
-                if (groups is not null && groups.TryGetValue(input.Key, out var sentItems))
-                    rawItems = [.. sentItems ?? []];
-
-                if (input is RepeatingGroupInput group)
-                {
-                    if (!string.IsNullOrWhiteSpace(rawText))   // empty counts as missing (4.2)
-                        Notice(input, InputNoticeKind.Invalid, rawText, null,
-                            $"expects a list of items, not the single value \"{rawText}\", so the value was ignored.");
-                    result[input.Key] = NormalizeGroup(group, rawItems);
-                }
-                else
-                {
-                    result[input.Key] = NormalizeSingle(input, rawText);
-                    if (rawItems is not null)
-                        Notice(input, InputNoticeKind.Invalid, $"{rawItems.Count} items", null,
-                            "expects a single value, not a list of items, so the list was ignored.");
-                }
+                result[input.Key] = NormalizeSingle(input, rawText);
             }
 
             // 4.5 Unknown keys: ignored with a notice, after the declared inputs, sorted so the
             // order doesn't depend on how the caller's dictionary happens to enumerate.
             foreach (var key in values.Keys.Order(StringComparer.Ordinal))
                 if (!schema.TryGet(key, out _))
-                    NoticeForKey(key, InputNoticeKind.Ignored, values[key], null,
-                        $"\"{key}\" isn't an input of this plan, so it was ignored.");
-            if (groups is not null)
-                foreach (var key in groups.Keys.Order(StringComparer.Ordinal))
-                    if (!schema.TryGet(key, out _))
-                        NoticeForKey(key, InputNoticeKind.Ignored, $"{groups[key]?.Count ?? 0} items", null,
-                            $"\"{key}\" isn't an input of this plan, so it was ignored.");
+                    notices.Add(new InputNotice(key, InputNoticeKind.Ignored,
+                        $"\"{key}\" isn't an input of this plan, so it was ignored.", values[key], null));
 
             return new NormalizedInputs(schema, result);
         }
@@ -144,7 +116,7 @@ public static class InputNormalizer
                 case CatalogRefInput catalogRef:
                     if (!catalogs.Has(catalogRef.Catalog))
                         throw new ArgumentException(
-                            $"No options were supplied for catalog \"{catalogRef.Catalog}\" (input \"{KeyOf(input)}\").", "catalogOptions");
+                            $"No options were supplied for catalog \"{catalogRef.Catalog}\" (input \"{input.Key}\").", "catalogOptions");
                     if (!sent)
                         return catalogRef.Default;
                     if (text == CatalogRefInput.Custom ? catalogRef.AllowCustom : catalogs.Contains(catalogRef.Catalog, text!))
@@ -155,39 +127,6 @@ public static class InputNormalizer
                 default:
                     throw new InvalidOperationException($"Unknown input type {input.GetType().Name}.");
             }
-        }
-
-        private IReadOnlyList<NormalizedInputs> NormalizeGroup(RepeatingGroupInput group,
-            List<IReadOnlyDictionary<string, string>>? rawItems)
-        {
-            // 4.2 Missing or empty: DefaultItems items, each with its fields' defaults, no notice.
-            if (rawItems is null || rawItems.Count == 0)
-                rawItems = [.. Enumerable.Repeat(Empty, group.DefaultItems)];
-
-            // 4.6 Too many: keep the first MaxItems. Too few: pad with defaults.
-            var sentCount = rawItems.Count;
-            if (sentCount > group.MaxItems)
-            {
-                rawItems.RemoveRange(group.MaxItems, sentCount - group.MaxItems);
-                Notice(group, InputNoticeKind.Clamped, Count(sentCount), Count(group.MaxItems),
-                    $"{sentCount} items is more than the maximum of {group.MaxItems}, so the extra items were dropped.");
-            }
-            else if (sentCount < group.MinItems)
-            {
-                rawItems.AddRange(Enumerable.Repeat(Empty, group.MinItems - sentCount));
-                Notice(group, InputNoticeKind.Clamped, Count(sentCount), Count(group.MinItems),
-                    $"{sentCount} items is fewer than the minimum of {group.MinItems}, so items with default values were added.");
-            }
-
-            var itemSchema = schema.ItemSchema(group.Key);
-            var items = new List<NormalizedInputs>(rawItems.Count);
-            for (var i = 0; i < rawItems.Count; i++)
-            {
-                var item = new Level(itemSchema, catalogs, notices,
-                    keyPrefix: $"{KeyOf(group)}[{i}].", labelPrefix: $"{labelPrefix}{group.Label} {i + 1}, ");
-                items.Add(item.Normalize(rawItems[i] ?? Empty, groups: null));
-            }
-            return items.AsReadOnly();
         }
 
         private void SnapNoticeFor(NumberInput number, string rawText, decimal parsed, SnapResult snap)
@@ -212,12 +151,7 @@ public static class InputNormalizer
         }
 
         private void Notice(InputDefinition input, InputNoticeKind kind, string? rawValue, string? usedValue, string message) =>
-            notices.Add(new InputNotice(KeyOf(input), kind, $"{labelPrefix}{input.Label}: {message}", rawValue, usedValue));
-
-        private void NoticeForKey(string key, InputNoticeKind kind, string? rawValue, string? usedValue, string message) =>
-            notices.Add(new InputNotice(keyPrefix + key, kind, labelPrefix + message, rawValue, usedValue));
-
-        private string KeyOf(InputDefinition input) => keyPrefix + input.Key;
+            notices.Add(new InputNotice(input.Key, kind, $"{input.Label}: {message}", rawValue, usedValue));
 
         /// <summary>A value as the user reads it: tape-measure inches, option labels.</summary>
         private static string Display(InputDefinition input, object value) => (input, value) switch
@@ -230,9 +164,5 @@ public static class InputNormalizer
         };
 
         private const decimal Sixteenth = 0.0625m;
-
-        private static string Count(int items) => InputValues.FormatNumber(items);
     }
-
-    private static readonly IReadOnlyDictionary<string, string> Empty = new Dictionary<string, string>();
 }

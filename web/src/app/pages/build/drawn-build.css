@@ -1,0 +1,80 @@
+/* The build page in the ink look. The shared rules are in styles/ink.css. */
+.top { padding: calc(var(--header-height) + clamp(20px, 5vh, 56px)) var(--pad) clamp(40px, 8vh, 84px); border-bottom: 2px solid var(--ink); }
+h1 { font-size: clamp(60px, 10vw, 164px); }
+.size { max-width: 32em; margin: 18px 0 26px; font-size: clamp(19px, 1.8vw, 27px); }
+.order { margin: -10px 0 22px; }
+.failed { max-width: 40em; margin: 0 0 14px; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+
+.ready { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(28px, 5vw, 84px); align-items: start; padding: clamp(56px, 11vh, 120px) var(--pad) 0; }
+h2 { font-size: clamp(38px, 4.4vw, 72px); }
+.sum { max-width: 24em; margin-top: 16px; }
+.count { margin-top: 18px; font-weight: 600; }
+.have h3 { margin-bottom: 6px; font-size: clamp(24px, 2vw, 30px); }
+.have ul + h3 { margin-top: 40px; }
+.have label { display: grid; grid-template-columns: 34px 1fr auto; gap: 16px; align-items: center; min-height: 68px; padding: 8px 0; border-bottom: 1.25px solid var(--ink); cursor: pointer; }
+.have input { appearance: none; display: grid; place-items: center; width: 32px; height: 32px; margin: 0; border: 2px solid var(--ink); border-radius: 9px; background: var(--surface-raised); cursor: pointer; }
+.have input:checked { background: var(--orange); }
+.have input:checked::after { content: ''; width: 8px; height: 15px; border: solid var(--on-orange); border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+.have b { display: block; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.25; }
+.have small { font-size: 15px; color: var(--graphite); }
+.q { font: 700 clamp(24px, 2.2vw, 34px) / 1 var(--big); letter-spacing: -0.03em; white-space: nowrap; }
+.have :checked ~ * { opacity: 0.45; }
+
+.cutlist { padding: clamp(64px, 13vh, 140px) var(--pad); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px 40px; margin-bottom: 34px; }
+.head p { max-width: 24em; }
+.cuts { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(28px, 5vw, 84px); align-items: start; }
+.rows li { display: grid; grid-template-columns: 34px 1fr auto; gap: 2px 14px; align-items: center; margin: 0 -10px; padding: 13px 10px; border-radius: 10px; }
+.bub { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 16px/32px var(--text); text-align: center; }
+.rows b { font-size: 19px; }
+.len { font: 700 clamp(22px, 2vw, 31px) / 1 var(--big); letter-spacing: -0.035em; }
+.rows small { grid-column: 2 / -1; font-size: 14.5px; line-height: 1.35; color: var(--graphite); }
+.rows .on { background: var(--paper-tint); }
+.rows .on .bub { background: var(--orange); color: var(--on-orange); }
+
+.boards { min-width: 0; }
+.boards h3 { margin-bottom: 12px; font: 600 17px/1.3 var(--text); letter-spacing: 0; }
+.boards h3:not(:first-child) { margin-top: 26px; }
+.board { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; margin-bottom: 9px; break-inside: avoid; }
+.board > b { font-size: 16px; text-align: right; }
+.wood { display: flex; height: 40px; overflow: hidden; border: 2px solid var(--ink); border-radius: 2px; background: var(--surface-raised); }
+.piece { position: relative; display: flex; justify-content: center; align-items: center; overflow: hidden; border-right: 2px solid var(--ink); background: var(--pine) var(--grain) 0 0 / 1100px 270px; background-blend-mode: multiply; font-size: 14px; white-space: nowrap; }
+.piece i { font-style: normal; font-weight: 600; font-size: 16px; }
+.piece.rip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px dashed var(--ink); }
+.piece > span { position: relative; z-index: 1; display: flex; gap: 7px; padding: 0 9px; border-radius: 99px; background: color-mix(in srgb, var(--pine) 60%, var(--surface-raised)); line-height: 23px; }
+.piece.on > span { background: var(--orange); }
+.sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.ply { position: relative; overflow: hidden; border: 2px solid var(--ink); border-radius: 2px; background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--line) 6px 7px), var(--surface-raised); break-inside: avoid; }
+.ply .piece { position: absolute; border: 1.5px solid var(--ink); }
+.ply.mdf .piece { background: var(--pine); }
+.ply.laminate .piece { background: var(--graphite); }
+.ply .slim > span { padding: 0 4px; line-height: 14px; }
+.ply .slim i { font-size: 11px; }
+.off { flex: 1; background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--line) 6px 7px); }
+.fig { margin-top: 14px; font-size: 15px; }
+.wall { padding: 0 var(--pad) clamp(40px, 8vh, 84px); max-width: 60em; }
+
+.done { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center; padding: clamp(48px, 9vh, 104px) var(--pad); }
+.done h2 { font-size: clamp(44px, 6.6vw, 112px); }
+.done p { max-width: 24em; margin: 22px 0 26px; font-size: clamp(18px, 1.6vw, 24px); }
+.after { padding: clamp(56px, 11vh, 120px) var(--pad); }
+.after ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; margin-top: 34px; }
+.elsewhere { position: fixed; z-index: 9; left: 50%; bottom: 100px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); padding: 16px 20px; border-radius: 14px; background: var(--ink); color: var(--paper); }
+.print-only { display: none; }
+
+@media (max-width: 900px) {
+  .ready, .cuts, .done { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: min(17.5vw, 104px); }
+  .have label { min-height: 64px; }
+  .board { grid-template-columns: 34px 1fr; gap: 9px; }
+  .piece { font-size: 12.5px; }
+  .piece > span { padding: 0 6px; }
+}
+@media print {
+  .noprint, .go { display: none; }
+  .print-only { display: block; }
+  .top { padding-top: 0; }
+  .ready, .cutlist { padding-block: 24px 0; }
+  .piece, .off, .have input { print-color-adjust: exact; }
+}

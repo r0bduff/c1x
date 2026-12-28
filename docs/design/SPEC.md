@@ -47,8 +47,8 @@ Three screens: **Home** (`/`), **Configurator** (`/tote-wall`), **Show us your b
 `reference/parts-viewer.js` is a working three.js reference: port it into one Angular component (for example `PartsViewerComponent` with `@Input() boxes` and `@Input() mode`).
 - **Generic:** it draws boxes from the API's Part list through one adapter, with no plan-specific code in the viewer (ADR 1). Coordinates follow CLAUDE.md.
 - **Assembly on load (~2 s):** uprights grow from the floor, rails drop in, totes slide in from the front, staggered.
-- **`mode: 'hero'`** (home; `setOffsetX(48)` on desktop, 0 on phones): slow auto-spin (0.18 rad/s), scrolling adds spin, and dragging with a mouse or finger turns it. Auto-spin pauses while dragging and resumes 3 s after release. `touch-action: pan-y`, so vertical swipes still scroll the page. No 3D floor grid, since the page background is the grid.
-- **`mode: 'drag'`** (configurator): auto-spin until the first drag, then it stays put. `setView('iso' | 'front' | 'side')` drives the view buttons. Shows a faint floor grid.
+- **`mode: 'hero'`** (home; `setOffsetX(48)` on desktop, 0 on phones): sits still at the three-quarter front view (MV-D23); dragging with a mouse or finger turns it a little. `touch-action: pan-y`, so vertical swipes still scroll the page. No 3D floor grid, since the page background is the grid.
+- **`mode: 'drag'`** (configurator): still until someone turns, tilts or zooms it (MV-D23). `setView('iso' | 'front' | 'side')` drives the view buttons. Shows a faint floor grid.
 - **Look:** pine lumber with graphite edges, charcoal tote bodies with orange lids, an orange floor dimension line, transparent background.
 - **Performance:** load three.js lazily (dynamic import), pause rendering off-screen (IntersectionObserver), cap pixel ratio at 2, dispose on destroy.
 - `demoToteWallBoxes()` is design-preview data only. Rack depth, rail size after the rip and upright height are open requirements in `docs/requirements/tote-wall.md`.

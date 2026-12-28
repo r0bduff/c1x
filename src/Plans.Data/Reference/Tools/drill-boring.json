@@ -1,0 +1,18 @@
+{
+ "id": "drill-boring",
+ "version": 1,
+ "name": "Drill",
+ "notes": "A drill driver pointing straight down. \"chuck\" is the end of its chuck.",
+ "footprint": {
+  "width": 6.22,
+  "height": 7.615,
+  "depth": 8.667
+ },
+ "origin": "back-left-bottom corner of the footprint; X right, Y up, Z toward the front",
+ "points": {
+  "chuck": [4.791, 0.038, 7.239]
+ },
+ "model": "/models/drill-1.glb",
+ "turn": [90, 28.648, 0],
+ "pieces": []
+}

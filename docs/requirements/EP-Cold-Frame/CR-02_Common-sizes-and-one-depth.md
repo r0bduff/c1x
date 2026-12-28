@@ -51,4 +51,6 @@ This change is complete when the cold frame offers three common sizes and its pa
 (none)
 
 ## Implementation notes
-(filled in by the build agent)
+**Built.** `ColdFrameV1.CommonSizes` (the three beds, each setting only `lids`); `ColdFrameGenerator` no longer sends the `size` glance fact and labels `overallDepth` "Box depth". No part, cut, step, price or value changes, so the plan stays `cold-frame@1`. No `web/` or API shape change.
+
+**Tests.** `CR02_AC1` to `AC3` in `ColdFrameTests`. AC4 is the existing golden tests (`ST01_AC4`, `AC9`, `AC13`) and the released-plan recordings (`CR42_AC1`). `ST01_Req10` now expects no `size` fact. "Verified when" 1 and 2 are checked on the page in UAT.

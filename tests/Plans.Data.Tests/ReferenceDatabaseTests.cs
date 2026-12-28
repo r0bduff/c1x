@@ -22,7 +22,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
 
     private static readonly string[] SeededStockIds =
     [
-        "1x2", "2x4", "2x4-treated", "4x4", "birch-plywood-3-4", "cedar-1x2", "cedar-1x6", "cedar-2x2", "cedar-2x4",
+        "1x2", "2x4", "2x4-treated", "4x4", "birch-plywood-3-4", "cabinet-plywood-3-4", "cedar-1x2", "cedar-1x6", "cedar-2x2", "cedar-2x4",
         "hardboard-1-4", "laminate", "mdf-3-4", "pegboard-1-4", "plywood-1-2", "plywood-1-4", "plywood-3-4",
         "poly-corrugated-6ft", "poly-corrugated-8ft",
     ];
@@ -46,9 +46,9 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.Equal(db.Database.GetMigrations(), await db.Database.GetAppliedMigrationsAsync());
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(18, await Count(connectionString, "lumber_stock"));
-        Assert.Equal(24, await Count(connectionString, "lumber_stock_lengths"));
-        Assert.Equal(17, await Count(connectionString, "hardware_products"));
+        Assert.Equal(19, await Count(connectionString, "lumber_stock"));
+        Assert.Equal(25, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(18, await Count(connectionString, "hardware_products"));
     }
 
     [DockerFact]
@@ -62,7 +62,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         }
 
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(24, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(25, await Count(connectionString, "lumber_stock_lengths"));
     }
 
     [DockerFact]
@@ -265,6 +265,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("text NULL", columns[("purchases", "email")]);
         Assert.Equal("integer NOT NULL", columns[("purchases", "amount_cents")]);
         Assert.Equal("timestamp with time zone NULL", columns[("purchases", "refunded_at")]);
+        Assert.Equal("timestamp with time zone NULL", columns[("purchases", "payment_failed_at")]);
         Assert.Equal("bytea NOT NULL", columns[("links", "token_hash")]);
         Assert.Equal("bigint NULL", columns[("links", "purchase_id")]);
 
@@ -281,13 +282,23 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal("jsonb NOT NULL", columns[("builds", "progress")]);
         Assert.Equal("timestamp with time zone NOT NULL", columns[("builds", "created_at")]);
         Assert.Equal("timestamp with time zone NOT NULL", columns[("builds", "updated_at")]);
+        // DF-010's one build per plan.
+        Assert.Equal("boolean NOT NULL", columns[("builds", "hidden")]);
+        Assert.Equal("integer NOT NULL", columns[("builds", "revision")]);
 
         // EP-Paid-Plans/ST-02's claim grants.
         Assert.Equal("bigint NOT NULL", columns[("device_purchases", "device_id")]);
         Assert.Equal("bigint NOT NULL", columns[("device_purchases", "purchase_id")]);
 
-        // tote 19, stock 9, lengths 7, hardware 7, people 3, devices 5, purchases 10, links 10, builds 10, grants 2
-        Assert.Equal(19 + 9 + 7 + 7 + 3 + 5 + 10 + 10 + 10 + 2, columns.Count);
+        // EP-Site-Shell/ST-18's plans people have shown us.
+        Assert.Equal("bigint NOT NULL", columns[("shared_builds", "person_id")]);
+        Assert.Equal("text NOT NULL", columns[("shared_builds", "plan_id")]);
+        Assert.Equal("text NULL", columns[("shared_builds", "code")]);
+        Assert.Equal("timestamp with time zone NOT NULL", columns[("shared_builds", "created_at")]);
+        Assert.Equal("timestamp with time zone NULL", columns[("shared_builds", "sent_at")]);
+
+        // tote 19, stock 9, lengths 7, hardware 7, people 3, devices 5, purchases 11, links 10, builds 12, grants 2, shared builds 6
+        Assert.Equal(19 + 9 + 7 + 7 + 3 + 5 + 11 + 10 + 12 + 2 + 6, columns.Count);
     }
 
     [DockerFact]

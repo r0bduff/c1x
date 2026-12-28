@@ -38,9 +38,9 @@ public class ZeroSixStockTests(PostgresFixture postgres)
 
     private static readonly (string Code, int? BoxSize)[] NewHardware =
     [
-        ("wood-glue", null), ("wood-screw-1-5-8in", 100), ("wood-screw-1-1-4in", 100), ("pocket-screw-1-1-4in", 100),
-        ("wood-screw-2in", 100), ("brad-1-1-4in", 1000), ("contact-cement", null), ("saw-bolt", null),
-        ("exterior-screw", 100), ("exterior-screw-3in", 50), ("roofing-screw", 100), ("strap-hinge", null),
+        ("wood-glue", null), ("wood-screw-1-5-8in", 175), ("wood-screw-1-1-4in", 100), ("pocket-screw-1-1-4in", 100),
+        ("wood-screw-2in", 125), ("brad-1-1-4in", 1000), ("contact-cement", null), ("saw-bolt", null),
+        ("exterior-screw", 153), ("exterior-screw-3in", 50), ("roofing-screw", 100), ("strap-hinge", null),
         ("closure-strip", null), ("foam-weatherstrip", null),
     ];
 
@@ -84,7 +84,7 @@ public class ZeroSixStockTests(PostgresFixture postgres)
         await db.GetService<IMigrator>().MigrateAsync("20261216132500_TotePresetPrices");
         var before = await Rows(connectionString);
 
-        await db.Database.MigrateAsync();
+        await db.GetService<IMigrator>().MigrateAsync("20261224010058_SharedBuilds");   // the last migration before later releases add rows
         var after = await Rows(connectionString);
 
         Assert.All(before, row => Assert.Equal(row.Value, after[row.Key]));
@@ -98,21 +98,21 @@ public class ZeroSixStockTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public void CR37_AC4_TheToteWallsDefaultListAndTotalAreUnchanged()
+    public void CR37_AC4_TheToteWallsDefaultListAndTotal()
     {
         using var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
             .AddPlans().BuildServiceProvider();
         var engine = new PlanEngine(services.GetRequiredService<IPlanCatalog>(), TestRows.Seeded());
-        var plan = services.GetServices<IPlanGenerator>().Single(p => p.Identity.Id == "tote-wall");
+        var plan = services.GetServices<IPlanGenerator>().Last(p => p.Identity.Id == "tote-wall");
 
         var shopping = engine.Configure(plan.Identity.Id, plan.Identity.Version, new RawInputs { Values = new Dictionary<string, string>() }).Shopping!;
 
-        // What 0.5.0's rows gave.
+        // Store prices of 2026-12-27.
         Assert.Equal(
-            [("2x4@96", 21, 428), ("2x4-treated@96", 2, 698), ("screw-3in", 1, 1198), ("screw-2-5in", 2, 998), ("greenmade-27", 20, 799)],
+            [("2x4@96", 21, 378), ("2x4-treated@96", 2, 468), ("screw-3in", 1, 1048), ("screw-2-5in", 2, 1048), ("greenmade-27", 20, 799)],
             shopping.Groups.SelectMany(g => g.Lines).Select(l => (l.Id, l.Quantity, l.PriceEach!.Value)));
-        Assert.Equal(13578, shopping.Estimate);
+        Assert.Equal(12018, shopping.Estimate);
     }
 
     private static void AssertRows(IReferenceDataProvider provider)

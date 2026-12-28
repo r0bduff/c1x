@@ -14,8 +14,11 @@ internal static class BuildSize
             .Where(pair => schema.Inputs.Any(input => input.Key == pair.Key) && !string.IsNullOrWhiteSpace(pair.Value[0]))
             .ToDictionary(pair => pair.Key, pair => pair.Value[0]!, StringComparer.Ordinal);
 
-    public static string Text(PlanResult result) =>
-        string.Join(" · ", result.Summary.OfType<SingleSummaryValue>()
+    public static (string Label, string Value)[] Rows(PlanResult result) =>
+        [.. result.Summary.OfType<SingleSummaryValue>()
             .Where(s => s.Unit != SummaryUnit.Feet)   // board footage is shopping, not size
-            .Select(s => $"{DisplayText.For(s.Value, s.Unit)} {s.Label.ToLowerInvariant()}"));
+            .Select(s => (s.Label, DisplayText.For(s.Value, s.Unit)))];
+
+    public static string Text(PlanResult result) =>
+        string.Join(" · ", Rows(result).Select(row => $"{row.Value} {row.Label.ToLowerInvariant()}"));
 }
