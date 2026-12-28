@@ -52,7 +52,7 @@ test('CR33_AC1 CR12_AC2 CR12_AC5 the buy panel shows the price charged now and t
   await servePaidPlan(page);
   await page.goto('/paid-shelf');
   await expect(page.locator('.buy .price')).toHaveText('$7.50');
-  await expect(page.getByRole('button', { name: 'Buy the plan · $7.50' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to cart' })).toBeVisible();
   await expect(page.locator('.price-notes li')).toHaveText(paidDetail.priceNotes);
   const panel = (await page.locator('.buy').boundingBox())!;
   const note = (await page.locator('.price-notes li').boundingBox())!;

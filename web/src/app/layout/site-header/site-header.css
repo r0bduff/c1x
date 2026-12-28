@@ -99,6 +99,12 @@
     font-size: 16px;
   }
 
+  /* Room for the cart button on the narrowest phones. */
+  .has-cart .logo-link img { width: 76px; }
+  .has-cart .right { gap: 8px; }
+  .has-cart .links { gap: 0; }
+  .has-cart .link { padding: 0 9px; }
+
   .home .links,
   .header:not(.home) .plan-button {
     display: none;

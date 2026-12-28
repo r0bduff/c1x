@@ -125,7 +125,6 @@ export class DrawnPlan extends PlanPage {
   protected async copy(): Promise<void> {
     try {
       const url = new URL(location.href);
-      url.searchParams.delete('session_id');
       url.hash = '';
       await navigator.clipboard.writeText(url.href);
       this.copied.set('Copied');

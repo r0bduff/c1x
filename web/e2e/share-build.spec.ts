@@ -116,7 +116,7 @@ test('ST17_AC1 shows the opener and the note, with no star, no consent and no bu
     'Any plan',
     "We'll email your code for 50% off to the email we have attached to your plans. Your email will never be shown on the site or to the public in any way.",
     'Each code is a one time use. Your 50% discount applies to your entire order with no limit on the number of plans you purchase.',
-    'Your 50% off discount is not shareable, it only applies to the email you have on file. You may share your build to receive a discount code once for each plan you have completed.',
+    'You may share your build to receive a discount code once for each plan you have completed.',
     "If we show your review, we'll say you got a discount for sending it.",
     "Only the plans you've claimed or purchased are listed.",
     'Up to 3. The whole build, in good light.',

@@ -61,14 +61,10 @@
             @if (showBuild()) {
               <a class="btn" [routerLink]="['/', planId(), 'build']" [queryParams]="queryParams()">Start building</a>
             } @else if (paid() && !owned()) {
-              <button type="button" class="btn" [disabled]="!canBuy()" (click)="buy()">Buy the plan</button>
+              <button type="button" class="btn" [class.quiet]="inCart()" [disabled]="!inCart() && !canBuy()" (click)="addToCart()">{{ inCart() ? 'In your cart' : 'Add to cart' }}</button>
             }
-            @if (buyMessage()) {
-              <p class="under" role="status">{{ buyMessage() }}</p>
-            } @else if (paid() && !owned()) {
+            @if (paid() && !owned()) {
               <p class="under">Full refund within 30 days. <a routerLink="/resend">Already purchased?</a></p>
-            } @else if (claimOrder(); as order) {
-              <p class="under" role="status">It's yours. We've emailed your link too. Order {{ order }}</p>
             }
           </div>
         </section>
@@ -132,7 +128,7 @@
               }
             </ul>
             <p class="est"><span>The plan</span><b>{{ priceText() }}</b></p>
-            <button type="button" class="btn" [disabled]="!canBuy()" (click)="buy()">Buy the plan</button>
+            <button type="button" class="btn" [class.quiet]="inCart()" [disabled]="!inCart() && !canBuy()" (click)="addToCart()">{{ inCart() ? 'In your cart' : 'Add to cart' }}</button>
             <p>Stripe sells the plan for C1X and handles the payment and any sales tax. If the plan isn't what you expected, email within 30 days for a full refund.</p>
             <p><a routerLink="/resend">Already purchased? Get my plans back</a></p>
           </div>
@@ -203,7 +199,7 @@
         <h2 id="go-h">Ready to build</h2>
         <p>Your cut list, the sheet and board layouts, and all {{ result()!.steps.length }} build steps for this size.</p>
         <div class="go">
-          <button type="button" class="btn" [disabled]="!canBuy()" (click)="buy()">Buy the plan</button>
+          <button type="button" class="btn" [class.quiet]="inCart()" [disabled]="!inCart() && !canBuy()" (click)="addToCart()">{{ inCart() ? 'In your cart' : 'Add to cart' }}</button>
           <button type="button" class="btn quiet" (click)="copy()">{{ copied() || 'Copy a link to this size' }}</button>
         </div>
       </section>

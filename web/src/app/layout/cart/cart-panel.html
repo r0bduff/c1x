@@ -1,0 +1,45 @@
+@if (cart.lines().length) {
+  <button type="button" class="open" popovertarget="cart" [attr.aria-label]="'Cart, ' + count()" [attr.aria-expanded]="isOpen()">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3" /><circle cx="9.5" cy="19.5" r="1.4" /><circle cx="17.5" cy="19.5" r="1.4" /></svg>
+    <span class="badge">{{ cart.lines().length }}</span>
+  </button>
+}
+@if (cart.lines().length || note()) {
+  <section #panel id="cart" popover tabindex="-1" autofocus aria-label="Cart" [style.--top.px]="top()" (beforetoggle)="place()" (toggle)="toggled($event)">
+    <div class="head">
+      <h2>Cart</h2>
+      <span class="count">{{ count() }}</span>
+      <button type="button" class="close" popovertarget="cart" popovertargetaction="hide" aria-label="Close cart">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <p class="note" role="status">{{ note() }}</p>
+    <ul>
+      @for (plan of cart.lines(); track plan.id) {
+        <li>
+          <app-plan-picture [plan]="plan" [small]="true" [named]="false" />
+          <div class="what">
+            <b>{{ plan.name }}</b>
+            @if (plan.build === 'firstBuild' && plan.priceCents! > plan.priceNowCents) {
+              <span class="sale">New project 50% off</span>
+            }
+            <button type="button" class="remove" [attr.aria-label]="'Remove ' + plan.name" (click)="cart.remove([plan.id])">Remove</button>
+          </div>
+          <span class="price">{{ money(plan.priceNowCents) }}
+            @if (plan.priceCents! > plan.priceNowCents) {
+              <del><span class="sr-only">was </span>{{ money(plan.priceCents!) }}</del>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+    @if (cart.lines().length) {
+      <div class="foot">
+        <p class="total"><span>Total</span><span class="price">{{ money(cart.total()) }}</span></p>
+        <p class="code">Have a 50% off code? You'll enter it at checkout.</p>
+        <button type="button" class="pay" [disabled]="busy()" (click)="checkOut()">{{ busy() ? 'Opening checkout…' : 'Check out' }}</button>
+        <p class="after">Your plans open on this device once you've paid, and we email you a link to each one.</p>
+      </div>
+    }
+  </section>
+}

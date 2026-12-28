@@ -25,7 +25,10 @@ describe('Plans page', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.removeItem('c1x-cart');
+  });
 
   async function open(list: PlanSummary[] | 'fail', me: object = { plans: [], builds: [] }) {
     const fixture = TestBed.createComponent(PlansPage);
@@ -128,9 +131,17 @@ describe('Plans page', () => {
 
   it('HA-D19 an owned plan says Purchased instead of a price, and is in My plans', async () => {
     const { el } = await open([tote, paid], { plans: [{ planId: 'paid', orderNumber: 'C1X-1' }], builds: [] });
-    expect(el.querySelector('.mine li')!.textContent).toMatch(/paid\s*Purchased\s*Open plan/);
+    expect(el.querySelector('.mine li')!.textContent).toMatch(/paid\s*Purchased, not started yet\s*Open plan/);
     expect(el.querySelectorAll('.cards .price')[0].textContent).toBe('Purchased');
     expect(el.querySelector('del')).toBeNull();
+  });
+
+  it('PAD34 a plan bought from this browser starts at the size it had in the cart; one in the cart says so', async () => {
+    localStorage.setItem('c1x-cart', JSON.stringify({ ids: ['other'], sizes: { paid: { bays: '5' }, other: {} } }));
+    const { el } = await open([tote, paid, { ...paid, id: 'other' }], { plans: [{ planId: 'paid', orderNumber: 'C1X-1' }], builds: [] });
+    expect(el.querySelector('.mine li')!.textContent).toMatch(/Purchased, not started yet\s*Start building/);
+    expect(el.querySelector('.mine li a')!.getAttribute('href')).toBe('/paid/build?bays=5');
+    expect([...el.querySelectorAll('.cards .tag')].map((t) => t.textContent)).toEqual(['Free plan', 'New project 50% off', 'In your cart']);
   });
 
   it('HA-D19 a device with no plans is sent to get them back', async () => {

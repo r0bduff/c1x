@@ -66,7 +66,7 @@ test('ST08_AC6 My plans precedes the catalog, with the owned plan first and the 
   let me = {
     plans: [{ planId: paid.id, orderNumber: 'C1X-123' }],
     builds: [{ buildId: 'fixture-build', planId: tote.id, version: savedSize.plan.version, query: 'bays=3&rows=4',
-      updated: '2020-01-01T00:00:00Z', progress: { have: [], done: [], last: 8 } }],
+      updated: '2020-01-01T00:00:00Z', progress: { have: [], done: [1, 2, 3], last: 8 } }],
   };
   await page.route('**/api/v1/me', (route) => route.fulfill({ json: me }));
 
@@ -74,9 +74,9 @@ test('ST08_AC6 My plans precedes the catalog, with the owned plan first and the 
   const mine = page.getByRole('region', { name: 'My plans' });
   const cards = mine.getByRole('listitem');
   await expect(cards).toHaveCount(2);
-  await expect(cards.nth(0)).toContainText('Purchased');
+  await expect(cards.nth(0)).toContainText('Purchased, not started yet');
   await expect(cards.nth(0).getByRole('link')).toHaveAttribute('href', '/power-wall');
-  await expect(cards.nth(1)).toContainText(`You're on step 8 of ${savedSize.steps.length}`);
+  await expect(cards.nth(1)).toContainText(`Free plan, 3 of ${savedSize.steps.length} steps done`);
   const build = cards.nth(1).getByRole('link', { name: /Keep building/ });
   await expect(build).toHaveAttribute('href', '/tote-wall/build?bays=3&rows=4');
   await expect(page.locator('section.mine + ul.cards')).toBeAttached();

@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Plans.Core.Engine;
 
 namespace Plans.Api.Payments;
 
@@ -30,27 +31,30 @@ public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILo
 
     public bool HasKey => !string.IsNullOrEmpty(secretKey);
 
-    /// <summary>The hosted checkout address for one plan, or null when Stripe refuses or can't be reached.</summary>
+    /// <summary>The hosted checkout address for these plans, a line each, or null when Stripe refuses or can't be reached.</summary>
     public async Task<string?> CreateCheckoutAsync(
-        string planId, string planName, int priceCents, string query, string successUrl, string cancelUrl,
-        CancellationToken cancellationToken)
+        IReadOnlyList<PlanIdentity> plans, string successUrl, string cancelUrl, CancellationToken cancellationToken)
     {
         var form = new Dictionary<string, string>
         {
             ["mode"] = "payment",
             ["managed_payments[enabled]"] = "true",
             ["allow_promotion_codes"] = "true",
-            ["line_items[0][quantity]"] = "1",
-            ["line_items[0][price_data][currency]"] = "usd",
-            ["line_items[0][price_data][unit_amount]"] = priceCents.ToString(CultureInfo.InvariantCulture),
-            ["line_items[0][price_data][product_data][name]"] = planName,
-            ["line_items[0][price_data][product_data][tax_code]"] = TaxCode,
-            ["metadata[planId]"] = planId,
+            ["metadata[planIds]"] = string.Join(',', plans.Select(p => p.Id)),
             ["success_url"] = successUrl,
             ["cancel_url"] = cancelUrl,
         };
-        if (query.Length > 0)
-            form["metadata[query]"] = query;
+        for (var i = 0; i < plans.Count; i++)
+        {
+            form[$"line_items[{i}][quantity]"] = "1";
+            form[$"line_items[{i}][price_data][currency]"] = "usd";
+            form[$"line_items[{i}][price_data][unit_amount]"] = plans[i].PriceNowCents!.Value.ToString(CultureInfo.InvariantCulture);
+            form[$"line_items[{i}][price_data][product_data][name]"] = plans[i].Name;
+            form[$"line_items[{i}][price_data][product_data][tax_code]"] = TaxCode;
+            // Read back by GetPlansAsync: the session's own metadata can't say which line is which plan.
+            form[$"line_items[{i}][price_data][product_data][metadata][planId]"] = plans[i].Id;
+        }
+
         var session = await SendAsync(HttpMethod.Post, "v1/checkout/sessions", new FormUrlEncodedContent(form), cancellationToken);
         return session.Body?.GetProperty("url").GetString();
     }
@@ -58,6 +62,22 @@ public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILo
     /// <summary>The session with this id; <c>Missing</c> when Stripe has none, neither when it didn't answer.</summary>
     public Task<(JsonElement? Body, bool Missing)> GetSessionAsync(string sessionId, CancellationToken cancellationToken) =>
         SendAsync(HttpMethod.Get, $"v1/checkout/sessions/{Uri.EscapeDataString(sessionId)}", null, cancellationToken);
+
+    /// <summary>The plans a session sold and what each cost after any discount, or null when Stripe didn't answer.</summary>
+    public async Task<IReadOnlyList<(string PlanId, int AmountCents)>?> GetPlansAsync(
+        string sessionId, CancellationToken cancellationToken)
+    {
+        // A session lists only its first 10 lines itself, so this asks for them on their own.
+        var lines = await SendAsync(HttpMethod.Get,
+            $"v1/checkout/sessions/{Uri.EscapeDataString(sessionId)}/line_items?limit=100&expand[]=data.price.product",
+            null, cancellationToken);
+        return lines.Body is not { } body ? null :
+        [
+            .. body.GetProperty("data").EnumerateArray().Select(line => (
+                line.GetProperty("price").GetProperty("product").GetProperty("metadata").GetProperty("planId").GetString()!,
+                line.GetProperty("amount_total").GetInt32())),
+        ];
+    }
 
     /// <summary>The list of sessions that made this payment (none or one), or null when Stripe didn't answer.</summary>
     public async Task<JsonElement?> FindSessionsAsync(string paymentIntent, CancellationToken cancellationToken) =>

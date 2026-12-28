@@ -106,20 +106,21 @@ public sealed class Links(IDbContextFactory<PlansDbContext> contexts, TimeProvid
         return (person, links);
     }
 
-    /// <summary>ST-02 calls this for a confirmed full refund. Repeats keep the original timestamps.</summary>
-    public Task RefundPurchaseAsync(long purchaseId) => CloseAsync(purchaseId, p => p.RefundedAt);
+    /// <summary>Closes every plan of a checkout that was refunded in full (ST-02). Repeats keep the original timestamps.</summary>
+    public Task RefundOrderAsync(string stripeSessionId) => CloseAsync(stripeSessionId, p => p.RefundedAt);
 
-    /// <summary>Closes a purchase whose slow payment failed (CR-15). False when it was already closed.</summary>
-    public Task<bool> FailPurchaseAsync(long purchaseId) => CloseAsync(purchaseId, p => p.PaymentFailedAt);
+    /// <summary>Closes every plan of a checkout whose slow payment failed (CR-15). False when it was already closed.</summary>
+    public Task<bool> FailOrderAsync(string stripeSessionId) => CloseAsync(stripeSessionId, p => p.PaymentFailedAt);
 
-    private async Task<bool> CloseAsync(long purchaseId, Expression<Func<Purchase, DateTimeOffset?>> closedAt)
+    private async Task<bool> CloseAsync(string stripeSessionId, Expression<Func<Purchase, DateTimeOffset?>> closedAt)
     {
         await using var db = await contexts.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var now = clock.GetUtcNow();
-        var closed = await db.Purchases.Open().Where(p => p.Id == purchaseId)
+        var closed = await db.Purchases.Open().Where(p => p.StripeSessionId == stripeSessionId)
             .ExecuteUpdateAsync(p => p.SetProperty(closedAt, now));
-        await db.Links.Where(l => l.PurchaseId == purchaseId && l.RevokedAt == null)
+        await db.Links.Where(l => l.RevokedAt == null
+                && db.Purchases.Any(p => p.Id == l.PurchaseId && p.StripeSessionId == stripeSessionId))
             .ExecuteUpdateAsync(l => l.SetProperty(row => row.RevokedAt, now));
         await transaction.CommitAsync();
         return closed > 0;

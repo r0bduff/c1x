@@ -1,4 +1,4 @@
-<header class="header" [class.home]="currentPath() === '/'">
+<header class="header" [class.home]="currentPath() === '/'" [class.has-cart]="cart.lines().length">
   <a routerLink="/" class="logo-link"><img src="brand/cut-once-logo.svg" alt="Cut Once" width="118" height="70"></a>
 
   <div class="right">
@@ -16,5 +16,6 @@
     @if (planYourBuild(); as to) {
       <a [routerLink]="to" class="plan-button">Plan your build</a>
     }
+    <app-cart />
   </div>
 </header>

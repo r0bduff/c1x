@@ -406,20 +406,12 @@
         }
       }
     },
-    "/api/v1/plans/{id}/checkout": {
+    "/api/v1/checkout": {
       "post": {
         "tags": [
           "Payments"
         ],
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "X-Device-Key",
             "in": "header",
@@ -461,16 +453,6 @@
           },
           "400": {
             "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1749,11 +1731,14 @@
       "CheckoutRequest": {
         "type": "object",
         "properties": {
-          "query": {
+          "planIds": {
             "type": [
               "null",
-              "string"
-            ]
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -1782,13 +1767,16 @@
       },
       "ClaimDto": {
         "required": [
-          "planId",
+          "planIds",
           "orderNumber"
         ],
         "type": "object",
         "properties": {
-          "planId": {
-            "type": "string"
+          "planIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "orderNumber": {
             "type": "string"

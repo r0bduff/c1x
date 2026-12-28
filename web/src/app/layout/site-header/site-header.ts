@@ -3,7 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import type { PlanSummary } from '../../api/models';
+import { Cart } from '../../core/cart';
 import { PlansService } from '../../core/plans.service';
+import { CartPanel } from '../cart/cart-panel';
 
 /** The link bar. */
 const links = [
@@ -14,12 +16,13 @@ const links = [
 
 /**
  * Site header (EP-Site-Shell/ST-03, ink look 2026-12-26): logo left, a pill bar of links right, and "Plan your build" on
- * Home and Plans. A phone has room for one of the two: Home shows the button, every other page the links. The header sits
+ * Home and Plans. A phone has room for one of the two: Home shows the button, every other page the links. The cart button
+ * is last, once something is in the cart. The header sits
  * in the page and scrolls away; on an ink page it floats over the page's own paper (styles/ink.css).
  */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink],
+  imports: [CartPanel, RouterLink],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
 })
@@ -27,6 +30,7 @@ export class SiteHeader {
   private readonly router = inject(Router);
   private readonly plansService = inject(PlansService);
 
+  protected readonly cart = inject(Cart);
   protected readonly links = links;
 
   /** The address without its query string or fragment, which never change what is current. */

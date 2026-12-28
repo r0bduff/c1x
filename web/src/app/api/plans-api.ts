@@ -25,11 +25,9 @@ export class PlansApi {
     return this.http.get<OkBody<'/api/v1/plans', 'get'>>('/api/v1/plans');
   }
 
-  checkout(id: string, query: string): Observable<OkBody<'/api/v1/plans/{id}/checkout', 'post'>> {
-    const url = planUrl(id);
-    return url
-      ? this.http.post<OkBody<'/api/v1/plans/{id}/checkout', 'post'>>(`${url}/checkout`, { query })
-      : notAPlan(id);
+  /** One checkout for every plan in the cart. A 409's body lists the refused ones as `planIds`. */
+  checkout(planIds: string[]): Observable<OkBody<'/api/v1/checkout', 'post'>> {
+    return this.http.post<OkBody<'/api/v1/checkout', 'post'>>('/api/v1/checkout', { planIds });
   }
 
   claim(sessionId: string): Observable<HttpResponse<OkBody<'/api/v1/purchases/claim', 'post'>>> {

@@ -1,12 +1,12 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { EMPTY, Subject, catchError, combineLatest, distinctUntilChanged, expand, filter, finalize, forkJoin, map, merge, of, skip, startWith, switchMap, take, takeUntil, tap, timeout, timer } from 'rxjs';
+import { Subject, catchError, combineLatest, distinctUntilChanged, forkJoin, map, of, startWith, switchMap, takeUntil, tap, timer } from 'rxjs';
 import type { ConfigureResponse, PlanDetail } from '../../api/models';
 import { PlansApi } from '../../api/plans-api';
+import { Cart } from '../../core/cart';
 import { HealthService } from '../../core/health.service';
 import { PlansService } from '../../core/plans.service';
 import { formatMoney } from '../../core/format-money';
@@ -59,8 +59,6 @@ export class PlanPage {
     distinctUntilChanged((a, b) => a.id === b.id && JSON.stringify(a.query) === JSON.stringify(b.query)),
     map(({ id }) => id),
   );
-  private readonly reload = new Subject<Values>();
-  protected readonly refreshing = signal(false);
   /** The model, for the Watch it build button under it (CR-16). */
   protected readonly viewer = viewChild<PartsViewer>('modelViewer');
   /** Each change the person makes (and each "Try again"), with the values to send. */
@@ -72,13 +70,7 @@ export class PlanPage {
       switchMap((id) =>
         this.plans.plans$.pipe(
           switchMap((list) => list.some((p) => p.id === id && p.status === 'live')
-            ? this.reload.pipe(
-                startWith(null),
-                switchMap((inputs) => {
-                  this.refreshing.set(inputs !== null);
-                  return this.load(id, inputs ?? this.routeInputs()).pipe(finalize(() => this.refreshing.set(false)));
-                }),
-              )
+            ? this.load(id, this.routeInputs())
             : of('missing' as const)),
           startWith(undefined), // a new id never shows the last plan while it loads
         ),
@@ -169,13 +161,10 @@ export class PlanPage {
     const cents = this.detail()?.priceCents;
     return cents == null || cents === this.priceNowCents() ? '' : formatMoney(cents);
   });
-  protected readonly buyMessage = signal('');
-  protected readonly buying = signal(false);
-  protected readonly confirming = signal(false);
-  protected readonly claimOrder = signal<string | null>(null);
+  private readonly cart = inject(Cart);
+  protected readonly inCart = computed(() => this.cart.has(this.detail()?.id));
   protected readonly canBuy = computed(() =>
-    !!this.detail() && !this.buying() && !this.confirming() && !this.refreshing() &&
-    !this.updating() && !this.failed() && !this.stale() &&
+    !!this.detail() && !this.updating() && !this.failed() && !this.stale() &&
     Object.entries(this.values()).every(([key, value]) => this.answer()?.inputs[key] === value),
   );
 
@@ -236,11 +225,8 @@ export class PlanPage {
       const detail = this.detail();
       if (!answer || !detail) return;
       const query = new URLSearchParams(this.queryParams());
-      untracked(() => {
-        const sessionId = this.addressQuery().get('session_id');
-        if (sessionId !== null) query.set('session_id', sessionId);
-        this.replaceQuery(query);
-      });
+      // Skip router navigation so resizing keeps the current scroll position.
+      untracked(() => this.location.replaceState(this.location.path().split('?')[0], query.toString(), this.location.getState()));
     });
 
     // ST-03 req 1: wait for the last of a burst of changes, then ask the engine. switchMap drops an older call when a
@@ -254,13 +240,13 @@ export class PlanPage {
         }),
         switchMap((id) =>
           this.changes.pipe(
-            switchMap((values) => timer(SETTLE_MS).pipe(map(() => values), takeUntil(this.reload))),
+            switchMap((values) => timer(SETTLE_MS).pipe(map(() => values))),
             switchMap((values) =>
               this.api.configure(id, { inputs: values }).pipe(
                 map((answer): Update => ({ state: 'answered', answer })),
                 catchError(() => of<Update>({ state: 'failed' })),
                 startWith<Update>({ state: 'updating' }),
-                takeUntil(merge(this.changes, this.reload)),
+                takeUntil(this.changes),
               ),
             ),
           ),
@@ -272,95 +258,13 @@ export class PlanPage {
         this.failed.set(update.state === 'failed'); // the settings keep the person's values (req 6)
         if (update.state === 'answered') this.answer.set(update.answer);
       });
-
-    this.planId$.pipe(
-      switchMap((id) => {
-        this.claimOrder.set(null);
-        this.buyMessage.set('');
-        const sessionId = this.route.snapshot.queryParamMap.get('session_id');
-        return sessionId === null ? EMPTY : this.claim(id, sessionId);
-      }),
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe();
   }
 
-  protected buy(): void {
+  /** Puts the plan in the cart at the size on screen; when it is there already, opens the cart. */
+  protected addToCart(): void {
     const id = this.detail()?.id;
-    if (!id || !this.canBuy() || this.owned()) return;
-
-    this.buying.set(true);
-    this.buyMessage.set('Opening checkout…');
-    const query = this.addressQuery();
-    query.delete('session_id');
-    this.api.checkout(id, query.toString()).pipe(
-      takeUntil(this.planId$.pipe(skip(1))),
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.buying.set(false)),
-    ).subscribe({
-      next: ({ url }) => window.location.assign(url),
-      error: (error: HttpErrorResponse) => {
-        if (error.status === 409) {
-          this.buyMessage.set('');
-          this.refreshPlan();
-        } else {
-          this.buyMessage.set("Checkout didn't open. Try again.");
-        }
-      },
-    });
-  }
-
-  private claim(id: string, sessionId: string) {
-    const request = () => this.api.claim(sessionId).pipe(catchError((error: HttpErrorResponse) => {
-      if (error.status !== 404) this.buyMessage.set('Your payment is still confirming. Your link is on its way by email.');
-      return of(null);
-    }));
-    this.confirming.set(true);
-    return request().pipe(
-      tap(() => this.clearSessionId()),
-      expand((response) => {
-        if (response?.status !== 202) return EMPTY;
-        this.buyMessage.set('Confirming your payment…');
-        return timer(2_000).pipe(switchMap(request));
-      }),
-      filter((response) => response?.status !== 202),
-      take(1),
-      timeout({ first: 30_000, with: () => {
-        this.clearSessionId();
-        this.buyMessage.set('Your payment is still confirming. Your link is on its way by email.');
-        return EMPTY;
-      } }),
-      tap((response) => {
-        if (!response) {
-          if (this.buyMessage() === 'Confirming your payment…') this.buyMessage.set('');
-          return;
-        }
-        this.buyMessage.set('');
-        if (response.body?.planId === id) this.claimOrder.set(response.body.orderNumber);
-        this.refreshPlan();
-      }),
-      finalize(() => this.confirming.set(false)),
-    );
-  }
-
-  private refreshPlan(): void {
-    this.updating.set(false);
-    this.failed.set(false);
-    this.reload.next(this.answer() ? this.values() : this.routeInputs());
-  }
-
-  private addressQuery(): URLSearchParams {
-    return new URL(this.location.path(), window.location.origin).searchParams;
-  }
-
-  private replaceQuery(query: URLSearchParams): void {
-    // Skip router navigation so resizing and the checkout return keep the current scroll position.
-    this.location.replaceState(this.location.path().split('?')[0], query.toString(), this.location.getState());
-  }
-
-  private clearSessionId(): void {
-    const query = this.addressQuery();
-    query.delete('session_id');
-    this.replaceQuery(query);
+    if (this.inCart()) this.cart.open();
+    else if (id && this.canBuy()) this.cart.add(id, this.queryParams());
   }
 
   /** The person changed a setting: its notice and error go, and the engine is asked again. */
@@ -386,9 +290,8 @@ export class PlanPage {
   }
 
   private routeInputs(): Values {
-    // Checkout's return ID is for the claim. The other query keys are the starting design.
     const query = this.route.snapshot.queryParamMap;
-    return Object.fromEntries(query.keys.filter((key) => key !== 'session_id').map((key) => [key, query.get(key)!]));
+    return Object.fromEntries(query.keys.map((key) => [key, query.get(key)!]));
   }
 
   private load(id: string, inputs: Values) {

@@ -31,7 +31,7 @@ public sealed class EmailTests
     [Fact]
     public async Task ST04_AC1_PurchaseSendsFromConfiguredAddressWithOrderAndUnlockLink()
     {
-        var message = await DeliverAsync(EmailTemplates.Purchase(Purchase));
+        var message = await DeliverAsync(EmailTemplates.Purchase([Purchase]));
         Assert.Contains("Subject: Your Power & Tool Wall plan from Cut Once", message);
         var text = TestSmtpServer.ReadPart(message, "plain");
         var html = TestSmtpServer.ReadPart(message, "html");
@@ -48,7 +48,7 @@ public sealed class EmailTests
     [Fact]
     public async Task CR16_AC3_PurchaseNamesTheCardStatementInBothParts()
     {
-        var message = await DeliverAsync(EmailTemplates.Purchase(Purchase));
+        var message = await DeliverAsync(EmailTemplates.Purchase([Purchase]));
         const string words = "Your card statement will show LINK.COM* CUT ONCE. Your receipt comes separately from Link";
         Assert.Contains(words, TestSmtpServer.ReadPart(message, "plain"));
         Assert.Contains(words, TestSmtpServer.ReadPart(message, "html"));
@@ -64,7 +64,7 @@ public sealed class EmailTests
         var html = TestSmtpServer.ReadPart(message, "html");
         const string review = "If we show your review, we'll say you got a discount for sending it.";
         Assert.Contains("Thanks for showing us your build", text);
-        Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout. It works once, on any plan.", text);
+        Assert.Contains("Here's your code for 50% off your next purchase: BUILDCODE1. Enter it at checkout. It works once, on your whole order.", text);
         Assert.Contains(review, text);
         Assert.Contains("Thanks for showing us your build", html);
         Assert.Contains(">BUILDCODE1</p>", html);
@@ -77,7 +77,7 @@ public sealed class EmailTests
     public async Task CR15_AC3_PaymentFailedSaysThePlanIsLockedAgainAndLinksThePlanPage()
     {
         var page = new Uri("https://cutonce.example/power-tool-wall");
-        var message = await DeliverAsync(EmailTemplates.PaymentFailed(Purchase with { Url = page }));
+        var message = await DeliverAsync(EmailTemplates.PaymentFailed(Purchase.Detail, [(Purchase.PlanName, null)], page));
         Assert.Contains("Subject: Your Power & Tool Wall payment didn't go through", message);
         var text = TestSmtpServer.ReadPart(message, "plain");
         var html = TestSmtpServer.ReadPart(message, "html");
@@ -86,6 +86,16 @@ public sealed class EmailTests
         Assert.Contains(words, WebUtility.HtmlDecode(html));
         AssertLink(text, html, "Open the plan page", page);
         AssertFooter(text, html);
+    }
+
+    [Fact]
+    public void PAD34_AFailedOrderOfSeveralPlansSaysWhichAreLockedAndWhichStillOpen()
+    {
+        var email = EmailTemplates.PaymentFailed("C1X-7K4Q2M", [("Workbench", null), ("Cold frame", "C1X-3HN8WZ")],
+            new("https://cutonce.example/plans"));
+        Assert.Contains("Locked again: Workbench. You can buy them again", email.Text);
+        Assert.Contains("your order C1X-3HN8WZ still opens it", email.Text);
+        Assert.Contains("See the plans: https://cutonce.example/plans", email.Text);
     }
 
     [Fact]
@@ -138,7 +148,7 @@ public sealed class EmailTests
         var logger = new EmailLog();
         var queued = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var finishResponse = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var factory = CreateApi(smtp, EmailTemplates.Purchase(Purchase), logger, clock, async () =>
+        using var factory = CreateApi(smtp, EmailTemplates.Purchase([Purchase]), logger, clock, async () =>
         {
             queued.SetResult();
             await finishResponse.Task.WaitAsync(TestTimeout);

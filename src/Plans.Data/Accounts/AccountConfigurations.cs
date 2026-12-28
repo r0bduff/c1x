@@ -59,8 +59,9 @@ internal sealed class PurchaseConfiguration : IEntityTypeConfiguration<Purchase>
         purchase.Property(p => p.RefundedAt).HasColumnName("refunded_at");
         purchase.Property(p => p.PaymentFailedAt).HasColumnName("payment_failed_at");
 
-        purchase.HasIndex(p => p.OrderNumber).IsUnique().HasDatabaseName("ix_purchases_order_number");
-        purchase.HasIndex(p => p.StripeSessionId).IsUnique().HasDatabaseName("ix_purchases_stripe_session_id");
+        // One order can hold several plans (PA-D34): they share its number and its checkout.
+        purchase.HasIndex(p => new { p.OrderNumber, p.PlanId }).IsUnique().HasDatabaseName("ix_purchases_order_plan");
+        purchase.HasIndex(p => new { p.StripeSessionId, p.PlanId }).IsUnique().HasDatabaseName("ix_purchases_session_plan");
         purchase.HasIndex(p => p.PersonId).HasDatabaseName("ix_purchases_person_id");
         purchase.HasOne<Person>().WithMany().HasForeignKey(p => p.PersonId)
             .OnDelete(DeleteBehavior.SetNull).HasConstraintName("fk_purchases_people");

@@ -185,7 +185,7 @@ export class InkDrawing {
         this.timer = setTimeout(() => {
           if (last) {
             this.stop();
-            if (this.answer().locked) this.says.emit('Buy the plan to see every step.');
+            if (this.answer().locked) this.says.emit('Get the plan to see every step.');
             return;
           }
           at++;
