@@ -32,7 +32,7 @@ test('HA_D20 the wall is drawn beside the words, where it stays, or above them o
   await page.goto('/about');
   const wall = page.locator('.wall');
   await expect(wall.locator('canvas')).toBeVisible();
-  await expect(wall.locator('figcaption')).toHaveText('The first tote wall');
+  await expect(wall.locator('figcaption')).toHaveText('The first tote wall model');
   const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
   const [drawing, words] = [await box('.wall'), await box('.words')];
   if (isMobile) expect(words.y).toBeGreaterThanOrEqual(drawing.y + drawing.height);
