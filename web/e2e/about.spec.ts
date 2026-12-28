@@ -44,9 +44,14 @@ test('HA_D20 the wall is drawn beside the words, where it stays, or above them o
 });
 
 test('HA_D20 without 3D About shows a picture of the wall', async ({ page }) => {
-  await page.route('**/api/v1/plans/tote-wall/configure', (route) => route.fulfill({ json: { outcome: 'invalid', parts: [] } }));
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: never[]) {
+      return /webgl/.test(type) ? null : (getContext as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof getContext;
+  });
   await page.goto('/about');
-  await expect(page.getByRole('img', { name: 'Ink drawing of a tote storage wall' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Ink drawing of the first tote wall' })).toBeVisible();
 });
 
 test('ST02_AC6 holds at 360 px wide', async ({ page }) => {
