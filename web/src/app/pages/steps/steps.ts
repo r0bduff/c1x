@@ -104,7 +104,7 @@ export class StepsPage {
     const title = inject(Title);
     effect(() => {
       const page = this.page();
-      title.setTitle(page === 'missing' ? 'Page not found · C1X' : this.name() ? `Step player: ${this.name()} · C1X` : 'C1X');
+      title.setTitle(page === 'missing' ? 'Page not found · Cut Once' : this.name() ? `Step player: ${this.name()} · Cut Once` : 'C1X');
     });
 
     // Screen Wake Lock (req 5): held while the player shows and the tab is visible, let go otherwise. No support: nothing happens.

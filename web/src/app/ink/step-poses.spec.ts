@@ -44,3 +44,53 @@ it('PE40 between pages with nothing built yet, the old picture is gone before th
   expect(only(i, i + 1).length + only(i + 1, i).length).toBeGreaterThan(0);
   for (const p of [...only(i, i + 1), ...only(i + 1, i)]) expect(poses.pose(p, i + 0.4), p.part.id).toBeNull();
 });
+
+/** A made-up step of the default build: these parts, drawn this way. */
+const made = (number: number, picture: object) => {
+  const step = build.steps[build.steps.length - 1];
+  return { ...step, number, worksOn: [], picture: { ...step.picture!, moves: [], hides: [], props: [], marks: [], from: null, ...picture } };
+};
+const [one, two] = build.parts.filter((p) => p.role === 'cut');
+
+it('PE40 what clears or moves goes first, and what is new comes in after it', () => {
+  const [old, fresh] = [{ ...one, step: 1 }, { ...two, step: 2 }];
+  const up = { partIds: [old.id], shift: { x: 0, y: 9, z: 0 }, turn: null, from: null };
+  const poses = stepPoses({ parts: [old, fresh], steps: [made(1, { moves: [up] }), made(2, {})] });
+  const [a, b] = [old, fresh].map((part) => poses.pieces.find((p) => p.part.id === part.id)!);
+  expect(poses.pose(a, 0.5)!.pos.distanceTo(a.home)).toBeCloseTo(0);
+  expect(poses.pose(b, 0.5)!.long).toBe(0);
+  expect(poses.pose(b, 1)!.long).toBe(1);
+});
+
+it('PE40 the pieces of one thing keep their places in it all the way in', () => {
+  const parts = [{ ...one, step: 1 }, ...build.parts.filter((p) => p.role === 'cut').slice(1, 4).map((p) => ({ ...p, step: 2, group: 'cabinet' }))];
+  const poses = stepPoses({ parts, steps: [made(1, {}), made(2, { from: { x: 0, y: 0, z: 40 } })] });
+  const [a, b] = poses.pieces.filter((p) => p.part.group);
+  for (const u of [0.2, 0.5, 0.8, 1]) {
+    const [at, by] = [poses.pose(a, u)!, poses.pose(b, u)!];
+    expect(at.scale).toBeCloseTo(by.scale);
+    expect(at.pos.distanceTo(by.pos)).toBeCloseTo(a.home.distanceTo(b.home) * at.scale);
+  }
+});
+
+it('PE40 a part set down waits above its place while what goes under it slides in', () => {
+  const [base, box] = [{ ...one, step: 1 }, { ...two, step: 2 }];
+  const low = { partIds: [box.id], shift: { x: 0, y: -7, z: 0 }, turn: null, from: null };
+  const poses = stepPoses({ parts: [base, box], steps: [made(1, {}), made(2, { moves: [low], hides: [base.id] }), made(3, {})] });
+  const [under, over] = [base, box].map((part) => poses.pieces.find((p) => p.part.id === part.id)!);
+  expect(poses.pose(over, 1.5)!.pos.y).toBeGreaterThan(over.home.y + 1);
+  expect(Math.abs(poses.pose(under, 1.3)!.pos.x - under.home.x)).toBeGreaterThan(100);
+  expect(poses.pose(under, 1.7)!.pos.distanceTo(under.home)).toBeCloseTo(0);
+  expect(poses.pose(over, 2)!.pos.distanceTo(over.home)).toBeCloseTo(0);
+});
+
+it('PE40 a helper goes in before what is there moves onto it', () => {
+  const sheet = { ...one, step: 1 };
+  const dowel = { ...two, id: 'dowel', step: null };
+  const up = (y: number) => [{ partIds: [sheet.id], shift: { x: 0, y, z: 0 }, turn: null, from: null }];
+  const poses = stepPoses({ parts: [sheet], steps: [made(1, { moves: up(15) }), made(2, { moves: up(1), props: [dowel] })] });
+  const [a, b] = [sheet.id, dowel.id].map((id) => poses.pieces.find((p) => p.part.id === id)!);
+  expect(poses.pose(b, 0.5)!.long).toBe(1);
+  expect(poses.pose(a, 0.5)!.pos.y).toBeCloseTo(a.home.y + 15);
+  expect(poses.pose(a, 1)!.pos.y).toBeCloseTo(a.home.y + 1);
+});

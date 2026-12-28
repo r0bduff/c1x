@@ -116,7 +116,7 @@ export class DrawnPlan extends PlanPage {
     const name = (this.named()?.nativeElement.getBoundingClientRect().bottom ?? stage.top) - stage.top;
     if (innerWidth <= 900) {
       const { top, heightText } = this.result()?.extent ?? {};
-      return { l: 38 + 8 * (top?.text ?? heightText ?? '').length, r: w - 40, t: name + 16, b: h - 104 }; // the height's words stand to the left
+      return { l: 38 + 8 * (top?.text ?? heightText ?? '').length, r: w - 40, t: name + (top?.foot ? 48 : 16), b: h - 104 }; // the height's words stand to the left, a hung build's width above it
     }
     const card = (this.sizeCard()?.nativeElement.getBoundingClientRect().left ?? stage.right) - stage.left;
     return { l: Math.max(76, w * 0.075), r: card - Math.max(28, w * 0.035), t: Math.max(h * 0.32, name + 18), b: h - 128 };

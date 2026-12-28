@@ -17,7 +17,7 @@ const GLANCE: Record<string, { key: string; value: string; note?: string }[]> = 
     { key: 'holds', value: '7.9 cu ft of soil' },
     { key: 'lids', value: '2 x 24 1/4 wide, 13.4 degree slope' },
     { key: 'roof', value: '26 in corrugated polycarbonate panels' },
-    { key: 'skill', value: 'Beginner plus', note: 'New skills: angled cuts on a board and fitting roof panels' },
+    { key: 'skill', value: 'Beginner+', note: 'New skills: angled cuts on a board and fitting roof panels' },
   ],
   'file cabinet workbench': cabinet.glance,
   'power wall': [

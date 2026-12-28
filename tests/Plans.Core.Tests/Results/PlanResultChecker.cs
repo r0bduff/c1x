@@ -814,6 +814,14 @@ public static class PlanResultChecker
             foreach (var prop in picture.Props)
                 if (props.TryAdd(prop.Id, prop) is false && (props[prop.Id].Min, props[prop.Id].Size, props[prop.Id].Stock) != (prop.Min, prop.Size, prop.Stock))
                     Add($"picture draws another '{prop.Id}' than an earlier step");
+            // A part shown in place before the step that adds it leaves that step with nothing to show.
+            foreach (var move in picture.Moves)
+                foreach (var part in result.Parts.Where(p => p.Step > step.Number && move.PartIds.Contains(p.Id)))
+                {
+                    var added = result.Steps.Single(s => s.Number == part.Step).Picture?.Moves.FirstOrDefault(m => m.PartIds.Contains(part.Id));
+                    if ((added?.Shift ?? default, added?.Turn) == (move.Shift, move.Turn))
+                        Add($"picture shows '{part.Id}' in place, which step {part.Step} adds");
+                }
             if (moved.Count == 0 && picture.Props.Count == 0 && !result.Parts.Any(p => p.Step <= step.Number))
                 Add("picture is empty");
             if (picture.View == default || picture.Focus is { Size: var size } && (size.X <= 0 || size.Y <= 0 || size.Z <= 0))

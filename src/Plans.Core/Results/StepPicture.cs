@@ -9,7 +9,7 @@ public sealed record PictureTurn(Axis About, Vec3 Origin, decimal Degrees);
 /// </summary>
 public sealed record PictureMove(IReadOnlyList<string> PartIds, Vec3 Shift, PictureTurn? Turn = null)
 {
-    /// <summary>Where these parts come in from, when not from the picture's own <see cref="StepPicture.From"/>.</summary>
+    /// <summary>Where these parts come in from, when not from the picture's own <see cref="StepPicture.From"/>. They come in as one thing.</summary>
     public Vec3? From { get; init; }
 }
 

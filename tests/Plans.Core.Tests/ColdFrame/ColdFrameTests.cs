@@ -319,7 +319,7 @@ public class ColdFrameTests
                 new("holds", "24.1 cu ft of soil"),
                 new("lids", "2 x 47 3/4 wide, 13.8 degree slope"),
                 new("roof", "26 in corrugated polycarbonate panels"),
-                new("skill", "Beginner plus", "New skills: angled cuts on a board and fitting roof panels"),
+                new("skill", "Beginner+", "New skills: angled cuts on a board and fitting roof panels"),
             ],
             Result("FR-GC-01").Glance);
 

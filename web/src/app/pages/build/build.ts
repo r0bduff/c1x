@@ -80,7 +80,7 @@ export class BuildPage {
     const title = inject(Title);
     effect(() => {
       const page = this.page();
-      title.setTitle(page === 'missing' ? 'Page not found · C1X' : this.name() ? `Build guide: ${this.name()} · C1X` : 'C1X');
+      title.setTitle(page === 'missing' ? 'Page not found · Cut Once' : this.name() ? `Build guide: ${this.name()} · Cut Once` : 'C1X');
     });
   }
 
