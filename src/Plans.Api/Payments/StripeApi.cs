@@ -8,6 +8,9 @@ using Plans.Core.Engine;
 
 namespace Plans.Api.Payments;
 
+/// <summary>One line of a session, in cents: the list price, the code's share off it and what was charged.</summary>
+public sealed record SessionLine(string PlanId, int ListCents, int DiscountCents, int AmountCents);
+
 /// <summary>
 /// What C1X asks of Stripe, over its REST API: create a Managed Payments Checkout Session, read sessions back and
 /// check a webhook's signature (EP-Paid-Plans/ST-02), and make a promotion code (EP-Site-Shell/ST-18).
@@ -63,8 +66,8 @@ public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILo
     public Task<(JsonElement? Body, bool Missing)> GetSessionAsync(string sessionId, CancellationToken cancellationToken) =>
         SendAsync(HttpMethod.Get, $"v1/checkout/sessions/{Uri.EscapeDataString(sessionId)}", null, cancellationToken);
 
-    /// <summary>The plans a session sold and what each cost after any discount, or null when Stripe didn't answer.</summary>
-    public async Task<IReadOnlyList<(string PlanId, int AmountCents)>?> GetPlansAsync(
+    /// <summary>The plans a session sold and what each cost, or null when Stripe didn't answer.</summary>
+    public async Task<IReadOnlyList<SessionLine>?> GetPlansAsync(
         string sessionId, CancellationToken cancellationToken)
     {
         // A session lists only its first 10 lines itself, so this asks for them on their own.
@@ -73,8 +76,10 @@ public sealed class StripeApi(HttpClient http, IConfiguration configuration, ILo
             null, cancellationToken);
         return lines.Body is not { } body ? null :
         [
-            .. body.GetProperty("data").EnumerateArray().Select(line => (
+            .. body.GetProperty("data").EnumerateArray().Select(line => new SessionLine(
                 line.GetProperty("price").GetProperty("product").GetProperty("metadata").GetProperty("planId").GetString()!,
+                line.GetProperty("amount_subtotal").GetInt32(),
+                line.GetProperty("amount_discount").GetInt32(),
                 line.GetProperty("amount_total").GetInt32())),
         ];
     }
