@@ -18,7 +18,7 @@ Every plan but the tote wall is paid, and 0.6.0 puts the first three on sale: th
 - One lock, on the server, next to the released check (PA-D1).
 - People, purchases, saved builds, links and devices in the database; one person per email, no passwords (PA-D13 to PA-D18).
 - Stripe Managed Payments hosted checkout at the server's price; paying lands straight in the plan, owned (PA-D6, PA-D7, PA-D24).
-- Emailed links that open on Confirm your email, with the 5-try device lock and a server limit, the same reply for any email (PA-D15, PA-D16).
+- Emailed links that open the plans with nothing to type, limited to 20 opens an hour per network address (PA-D33).
 - Get my plans back and a My plans row on All plans.
 - The free plan's build needs an email; sizing and progress are saved on the server for every build (PA-D19, PA-D20).
 - A Support form with a spam check that emails support@ (PA-D23).
