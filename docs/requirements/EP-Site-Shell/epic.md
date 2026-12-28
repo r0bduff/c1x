@@ -66,6 +66,7 @@ Every page of the 0.4.0 site sits inside the same frame: a header with the Plans
 | [ST-18](ST-18_Email-the-50-percent-off-code.md) | Email the builder a one-use 50% off code at once. 0.7.0 | Back end | M | ST-16 |
 | [ST-17](ST-17_Show-us-your-build-page.md) | The "Show us your build" page (replaces ST-09). 0.7.0 | Front end | M | ST-18 |
 | [ST-19](ST-19_Point-to-Show-us-your-build.md) | The offer on the finish line, My plans, Home, About and the footer. 0.7.0 | Front end | S | ST-17 |
+| [CR-20](CR-20_robots-txt-and-llms-txt.md) | robots.txt and llms.txt. 0.7.0; built before it was written (#568) | Front end | XS | none |
 
 No golden cases: the epic has no computed values.
 

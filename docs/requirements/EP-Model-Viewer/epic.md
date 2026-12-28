@@ -54,6 +54,7 @@ Today the home page and `/tote-wall` draw hard-coded demo data (`demo-tote-wall.
 | [CR-19](CR-19_Draw-steel-silver-MDF-laminate-and-rounded-shapes.md) | Draw library tools, steel, silver, MDF and laminate (→ ST-02, CR-18), for release 0.6.0 | Front end | Ready (Robert's UAT review, 2026-12-22; after EP-Plan-Engine/CR-38) |
 | [CR-20](CR-20_The-model-fills-its-frame.md) | The model fills its frame (→ ST-06, ST-07), for release 0.6.0 | Front end | Ready (Robert, 2026-12-22) |
 | [CR-21](CR-21_Turn-any-way-and-zoom.md) | Turn any way and zoom (→ ST-02, EP-Builds-and-Guide/ST-03), for release 0.6.0 | Front end | Ready (Robert, 2026-12-22) |
+| [CR-22](CR-22_Models-sit-still.md) | Models sit still and change size at once (→ ST-02, ST-07, CR-16, CR-20, CR-21), for release 0.7.0; built before it was written (#559) | Front end | In UAT |
 
 ## Release
 Ships in 0.3.0 with EP-Tote-Wall and EP-Plan-Engine CR-09, through UAT. Live, the home page and `/tote-wall` show the real default tote wall; `/tote-wall`'s inputs stay disabled ("Adjusting comes next") until EP-Configurator ships in 0.4.0. Gate TW-G2 (Robert reviews the model) can use ST-03/ST-04 locally or in UAT.
