@@ -119,6 +119,9 @@ export function createInk() {
 
   const steps = own(new THREE.DataTexture(new Uint8Array([0, 0, 0, 0, 130, 255, 255, 255]), 8, 1, THREE.RedFormat));
   steps.needsUpdate = true;
+  // A part in orange has a darker front than top: in one shade, a square edge reads as a slope.
+  const hotSteps = own(new THREE.DataTexture(new Uint8Array([0, 0, 0, 0, 0, 90, 120, 255]), 8, 1, THREE.RedFormat));
+  hotSteps.needsUpdate = true;
   const grain = own(new THREE.CanvasTexture(pineCanvas()));
   grain.wrapS = grain.wrapT = THREE.MirroredRepeatWrapping;
   grain.colorSpace = THREE.SRGBColorSpace;
@@ -132,7 +135,7 @@ export function createInk() {
   const tones: Record<Tone, THREE.Material> = {
     wood: toon(hex(0xecc98f), grain),
     ply: toon(hex(0xf6e0b8), grain),
-    hot: toon(hex(0xf58a55), grain), // the part being talked about
+    hot: Object.assign(toon(hex(0xf58a55), grain), { gradientMap: hotSteps }), // the part being talked about
     white: toon(white),
     orange: toon(orange),
     slot: toon(slotColor),

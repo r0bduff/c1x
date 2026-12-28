@@ -145,7 +145,7 @@ internal static class PowerWallPictureSteps
             },
             new(Making, "Cut the slots open",
                 "On the bottom (A), draw a line from each side of every hole square to the front edge. Cut both lines with a jigsaw and the piece between them drops out."
-                + (g.Jigsaw ? " The right-hand slot holds the jigsaw, so cut it 2 1/2\" wide, 1/2\" outside the hole all the way round." : ""))
+                + (g.Jigsaw ? " The right-hand slot holds the jigsaw, so draw its lines 2 1/2\" apart, centered on the hole, and curve them in to meet its far edge." : ""))
             {
                 Key = "open-slots", Picture = Sawing(), WorksOn = Is("bottom"),
                 Check = "Slide a tool's handle into each slot. It should go in and out without rubbing.",
@@ -161,10 +161,15 @@ internal static class PowerWallPictureSteps
                 ],
                 Check = "Hold the sides face to face. The lines should match.",
             },
-            new(Making, "Drill the cord hole",
-                $"On the left side (D), mark {Cut(cordUp)} up from the bottom end and 2 1/4\" in from the back edge. Clamp scrap behind it and drill a 1 1/2\" hole there for the charger cords.")
+            new(Making, "Mark the cord hole",
+                $"On the left side (D), measure {Cut(cordUp)} up from the bottom end and 2 1/4\" in from the back edge. Draw a cross there for the hole the charger cords go through.")
             {
-                Key = "cord-hole", Picture = CordCross(), WorksOn = Is("side-left"),
+                Key = "mark-cord-hole", Picture = CordCross(), WorksOn = Is("side-left"),
+            },
+            new(Making, "Drill the cord hole",
+                "Clamp scrap under the left side (D) and drill a 1 1/2\" hole on the cross. The scrap stops the back face splintering.")
+            {
+                Key = "cord-hole", Picture = CordHoleDrilled(), WorksOn = Is("side-left"),
             },
             new(Making, "Add the lip to its shelf",
                 $"Glue the lip (J) on edge along the front of the charger shelf (F), its face flush with the shelf's front edge. Drive {run} of the 1 5/8\" screws up through the shelf into it.")
@@ -529,21 +534,30 @@ internal static class PowerWallPictureSteps
             Shape = PartShape.Cylinder, Appearance = Appearance.Metal, Assemble = AssembleStyle.Drop, Step = null,
         };
 
+        // A drill with its hole saw, lifted clear of the hole it has just cut.
+        IEnumerable<Part> HoleSawOver(Vec3 hole, string id)
+        {
+            var teeth = hole with { Y = hole.Y + 1.9m };
+            return
+            [
+                Placed(BoringDrill, Gear.From(teeth with { Y = teeth.Y + 2.25m }, reference.Tools[BoringDrill].Points["chuck"]), id + "boring-drill"),
+                Steel(id + "hole-saw", teeth, 1.48m, 0.5m), Steel(id + "hole-saw-shank", teeth with { Y = teeth.Y + 0.5m }, 0.4m, 1.85m),
+            ];
+        }
+
         StepPicture Drilling()
         {
             var (y, z) = (0.75m + t, Out + dep - HoleIn);
-            var saw = new Vec3(t + centres[half], y + 1.9m, z);   // its teeth, lifted clear of the hole it has just cut
-            var chuck = Gear.From(new(saw.X, saw.Y + 2.25m, z), reference.Tools[BoringDrill].Points["chuck"]);
+            var at = new Vec3(t + centres[half], y, z);
             var (one, two) = (Math.Max(0, half - 2), Math.Max(1, half - 1));
             return new()
             {
                 View = Look(0.22, 0.8), Key = half < g.Slots - 1 ? "Drill on each of these crosses" : null,
-                Focus = Room(Math.Max(-3, saw.X - 17), Math.Min(w + 3, saw.X + 17), 0, 13, Out - 1, Out + dep + 1),
+                Focus = Room(Math.Max(-3, at.X - 17), Math.Min(w + 3, at.X + 17), 0, 13, Out - 1, Out + dep + 1),
                 Props =
                 [
                     Prop("scrap", "Scrap", new(t - 2.5m, 0, Out - 1.5m), new(iw + 5, 0.75m, dep + 3), Appearance.Mdf),
-                    FlatBottom("bottom-drilled", 0.75m, 0, half + 1), Placed(BoringDrill, chuck, "boring-drill"),
-                    Steel("hole-saw", saw, 1.48m, 0.5m), Steel("hole-saw-shank", new(saw.X, saw.Y + 0.5m, z), 0.4m, 1.85m),
+                    FlatBottom("bottom-drilled", 0.75m, 0, half + 1), .. HoleSawOver(at, ""),
                 ],
                 Marks =
                 [
@@ -565,11 +579,12 @@ internal static class PowerWallPictureSteps
             var lines = new List<PictureMark>();
             foreach (var (x, i) in centres.Select((x, i) => (t + x, i)).Skip(half))
             {
-                var (r, hole, over) = (g.WidthOfSlot(i) / 2, front - HoleIn, y + 0.05m);
+                var (r, over) = (g.WidthOfSlot(i) / 2, y + 0.05m);
+                var hole = front - G.SlotDepth + r;   // the middle of its round end
                 lines.AddRange([Pencil(new(x - r, over, front), new(x - r, over, hole)), Pencil(new(x + r, over, front), new(x + r, over, hole))]);
                 if (r == G.SlotWidth / 2)
                     continue;
-                // The wider slot's own round end, outside the hole.
+                // The wider slot's own round end, meeting the hole at its far edge.
                 var arc = Enumerable.Range(0, 13).Select(k => Math.PI * k / 12)
                     .Select(a => new Vec3(x - r * Math.Round((decimal)Math.Cos(a), 4), over, hole - r * Math.Round((decimal)Math.Sin(a), 4))).ToList();
                 lines.AddRange(arc.Zip(arc.Skip(1), (a, b) => Pencil(a, b)));
@@ -610,7 +625,8 @@ internal static class PowerWallPictureSteps
                         Pencil(new(s * apart, topMark, z), new(s * far, topMark, z)), Pencil(new(s * (apart + t), backMark, z), new(s * far, frontMark, z)),
                     }),
                     new(new(-end, 0, z), new(-end, frontMark, z), Cut(frontMark)), new(new(end, topMark, z), new(end, 0, z), Cut(topMark)),
-                    new(new(-apart - t - 1.6m, 0, z), new(-apart - t - 1.6m, backMark, z), Cut(backMark)),
+                    // Right under the mark it measures, drawn downward so its words stand clear of the line.
+                    new(new(-apart - t, backMark, z), new(-apart - t, 0, z), Cut(backMark)),
                     Words(0, h + 1.2m, "Back edges together"), Words(0, -1.2m, "Bottom ends"),
                 ],
             };
@@ -622,12 +638,32 @@ internal static class PowerWallPictureSteps
             return new()
             {
                 View = Straight, Key = "Draw this cross in pencil", Focus = Room(-d - 3, 5, -2, h + 3, -1, 1),
-                Props = [FlatSide("side-left-drilled", "SD-01", 0, left: true) with { Cuts = [new Hole(d - CordHole, cordUp, G.SlotWidth)] }],
+                Props = [FlatSide("side-left-marked", "SD-01", 0, left: true)],
                 Marks =
                 [
                     Pencil(new(-CordHole - 1.2m, cordUp, z), new(-CordHole + 1.2m, cordUp, z)), Pencil(new(-CordHole, cordUp - 1.2m, z), new(-CordHole, cordUp + 1.2m, z)),
                     new(new(1.4m, cordUp, z), new(1.4m, 0, z), Cut(cordUp)), new(new(-CordHole, h + 1.2m, z), new(0, h + 1.2m, z), Cut(CordHole)),
                     Words(-d / 2, -1.2m, "Bottom end"),
+                ],
+            };
+        }
+
+        // The left side on scrap, inside up: its bottom end to the left and its back edge toward the reader.
+        StepPicture CordHoleDrilled()
+        {
+            var at = new Vec3(t + cordUp, 0.75m + t, Out + d - CordHole);
+            return new()
+            {
+                View = Look(0.22, 0.8), Focus = Room(t - 1, t + h + 1, 0, 13, Out - 1, Out + d + 1),
+                Props =
+                [
+                    Prop("cord-scrap", "Scrap", new(t - 2, 0, Out - 1.5m), new(h + 4, 0.75m, d + 3), Appearance.Mdf),
+                    PowerWallGenerator.Make("side-left-drilled", "X-92", "Side, left", PartRole.Reference, Drawn,
+                        new(t, 0.75m, Out), new(h, t, d), PowerWallGenerator.Flat, step: null, explode: null, Appearance.Sheet) with
+                    {
+                        Letter = letters["SD-01"], Cuts = [new Hole(cordUp, d - CordHole, G.SlotWidth)],
+                    },
+                    .. HoleSawOver(at, "cord-"),
                 ],
             };
         }

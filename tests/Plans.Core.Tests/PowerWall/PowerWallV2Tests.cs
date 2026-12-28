@@ -68,7 +68,7 @@ public class PowerWallV2Tests
         var result = build.Result!;
         var parts = result.Parts.ToDictionary(p => p.Id);
 
-        Assert.Equal(22, result.Steps.Count);
+        Assert.Equal(23, result.Steps.Count);
         // Lying on its face, the rack shows nothing that goes on later.
         foreach (var step in new[] { "screw-backer", "rack-cleat", "add-spacer" }.Select(key => Step(build, key)))
             Assert.All(step.Picture!.Moves.SelectMany(m => m.PartIds), id => Assert.True(parts[id].Step <= step.Number, $"{step.TitleKey}: {id}"));
