@@ -60,7 +60,7 @@ Epics show their release in `epic.md`; an epic becomes `Released` when its relea
 Robert approves build `<version>-rc.<n>` on <date>.
 
 ## Release notes
-(Short, user-facing; copied into CHANGELOG.md.)
+(User-facing: everything that changed, grouped as the ship-release skill says; copied into CHANGELOG.md.)
 ```
 
 ## Branch flow

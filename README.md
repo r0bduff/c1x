@@ -10,34 +10,71 @@
 
 # C1X (Cut Once)
 
-C1X is a parametric woodworking plan configurator. You pick a plan, adjust it within safe limits
-(how wide, how tall, how many bays), watch a 3D model update as you go, and take away a cut list,
-a shopping list and step-by-step build instructions. The first plan is a free-standing 2x4 storage
-wall for 27-gallon totes, free at any size. Paid plans (a power tool shelf, a file cabinet
-workbench, a cold frame raised bed and more) are being built now and stay hidden until 1.0.
+C1X is a parametric woodworking plan configurator. You pick a plan, set it to your space, watch a
+3D model follow your numbers, and leave with everything you need to build it: a shopping list, a cut
+list and step-by-step instructions drawn for your size. The first plan, a free-standing 2x4 storage
+wall for 27-gallon totes, is free at any size.
+
+## What you can do
+
+**Size it**
+- Set bays, rows, gap, mounting and tote (Greenmade, HDX, Project Source Commander, Member's Mark,
+  or your own measurements), or start from a common size.
+- Give a maximum height or width. Sizes read like a tape measure, and you can type fractions.
+- Get told what won't work, and why, before you buy any wood.
+- Copy the page's address to share your exact build.
+
+**See it**
+- A live 3D model with its measurements, which you can turn and zoom.
+- An exploded view, a lettered "how it goes together" drawing and **Watch it build**.
+
+**Buy and cut**
+- A shopping list split into lumber and hardware, with Home Depot or Lowe's links and price
+  estimates you can change.
+- A cut list with a letter for every part, and a diagram of how to cut each board or sheet.
+
+**Build it**
+- A checklist of what to have on hand, then one drawn step at a time: what gets added, which way it
+  goes in, and where to measure, cut and screw.
+- Ticked steps are remembered, and the guide prints.
+
+**Keep it**
+- A PDF of your size, downloaded or emailed.
+- My plans lists your builds and how far along each one is. An emailed link opens them on another
+  device, with no account or password.
+
+### Built, not on sale yet
+
+These are in the code and tested in the private test environment, and switched off on the live site
+until launch:
+
+- **Power tool shelf**, **file cabinet workbench** and **cold frame raised bed**, the first paid plans.
+- **Buying:** a cart and Stripe checkout for several plans at once, unlocked by an emailed link.
+- **Show us your build:** send photos of a finished build and get a 50% off code.
+- **New project discount:** half off a plan that hasn't been built yet.
 
 ## Where it stands
 
 The live site runs the latest release. Each release is planned, built and tested in a private test
-environment (UAT) before it reaches the live site; what each one contains, and what's being tested
-now, is in the [release records](docs/requirements/releases/) and the [CHANGELOG](CHANGELOG.md).
-What gets built next, and in what order, is in [BUILD-ORDER.md](docs/requirements/BUILD-ORDER.md).
+environment (UAT) before it goes live. What each one changed is in the [CHANGELOG](CHANGELOG.md),
+the details are in the [release records](docs/requirements/releases/), and what's next is in
+[BUILD-ORDER.md](docs/requirements/BUILD-ORDER.md). The goal for 1.0 is 14 plans.
 
 ## How it works
 
 - **One part list drives everything.** Each plan is a versioned C# generator (for example
-  `tote-wall@1`) that turns your settings into a list of parts: name, stock, size, position, and the
-  assembly step it belongs to. The 3D viewer, cut list, shopping list and build guide are all made
-  from that list, so a new plan needs no front-end changes.
-- **The server owns the math.** Sizes are stored as `decimal` inches and shown as fractions to the
-  nearest 1/16" only at display. Validation comes back as errors and warnings, not exceptions.
-- **Your build lives in the URL.** Configuring is stateless: the API computes the plan and returns
-  it, and the page URL carries your settings, so a link shares an exact build without an account.
+  `tote-wall@2`) that turns your settings into a list of parts (name, stock, size, position) and the
+  steps that assemble them. The 3D model, cut list, shopping list, PDF and build guide all come from
+  that answer.
+- **The server owns the math.** Sizes are `decimal` inches, shown as fractions to the nearest 1/16"
+  only at display. Validation comes back as errors and warnings, not exceptions.
+- **Your settings live in the URL.** Configuring stores nothing, so a link shares an exact build.
+  A build is saved only when you give your email.
 - **Reference data in the database, rules in code.** Tote models and real lumber sizes (a 2x4 is
   1½" × 3½") are tables; how to build things is C#.
 
-The full reasoning is in the foundational decisions in [CLAUDE.md](CLAUDE.md) (section 4, being
-split into [ADRs](docs/adr/)) and the [plan engine design](docs/superpowers/specs/2026-12-06-plan-engine-design.md).
+The reasoning is in the foundational decisions in [CLAUDE.md](CLAUDE.md) (section 4), the
+[ADRs](docs/adr/) and the [plan engine design](docs/superpowers/specs/2026-12-06-plan-engine-design.md).
 
 ## Stack
 
@@ -110,57 +147,36 @@ Health check: `GET /api/v1/health`.
 
 ## How work gets done
 
-Requirements drive the code. The product owner works out each feature with a requirements agent
-into an **epic** of **stories**, each with numbered acceptance criteria and **golden cases** (exact
-inputs and expected outputs that the tests load directly). Each story becomes a card on a GitHub
-Project board, and the product owner approves it by moving it to Ready.
+Requirements drive the code. The product owner writes and approves them, and Claude Code agents
+build to them through a workflow called **Story Stick**, built here first and kept as a kit for
+future projects.
 
-From there an agent workflow called **Story Stick** takes over. It's built here first and kept as
-a kit for future projects:
+1. **Write it.** The owner and a requirements agent turn an idea or bug into a story with numbered
+   acceptance criteria and golden cases (exact inputs and expected outputs that tests load).
+2. **Approve it.** The owner reads the requirements pull request. Once approved, it merges and its
+   card is Ready on the GitHub Project board.
+3. **Build it.** A builder agent takes the card and opens a pull request into the release branch.
+4. **Review it.** A different agent checks it against the acceptance criteria, then merges it once
+   CI passes, or sends it back.
+5. **Test it.** Each merge deploys to UAT as a new release candidate. The owner tests it there, and
+   problems go back on the board as defects.
+6. **Ship it.** The owner approves a candidate and merges the release into `main`, which publishes
+   it to the live site.
 
 ```mermaid
 flowchart LR
-  subgraph Owner
-    idea([Feature, bug or<br/>requirements folder])
-    yes([Approve: card to Ready])
-    test([Test the rc in UAT])
-    ship([Approve an rc,<br/>merge the release PR])
-  end
-  subgraph Agents["Claude Code agents"]
-    plan[plan · create-story · defect]
-    build[build<br/><i>2 builders in parallel</i>]
-    review[review<br/><i>ACs, code, security</i>]
-    rel[ship-release]
-  end
-  subgraph GitHub
-    board[(Project board)]
-    pr[PR into<br/>release/x.y.z]
-    uat[Deploy to UAT<br/>next rc]
-    pub[Publish<br/>tag vX.Y.Z]
-  end
-  idea --> plan --> board
-  yes --> board
-  board -- Ready --> build --> pr --> review
-  review -- sent back --> build
-  review -- PASS + green CI: merge --> uat --> test
-  test -- problem: defect card --> board
-  test --> ship --> rel --> pub --> live([www.cutonce.build])
-  classDef you fill:#e1f5ee,stroke:#0f6e56
-  classDef agent fill:#eeedfe,stroke:#534ab7
-  classDef gh fill:#fff8c5,stroke:#9a6700
-  class idea,yes,test,ship you
-  class plan,build,review,rel agent
-  class board,pr,uat,pub gh
+  write([1. Write]) --> approve([2. Approve]) --> build[3. Build] --> review[4. Review] --> test([5. Test in UAT]) --> ship([6. Ship])
+  review -. sent back .-> build
+  test -. defect .-> build
+  classDef you fill:#e1f5ee,stroke:#0f6e56,color:#1a1a1a
+  classDef agent fill:#eeedfe,stroke:#534ab7,color:#1a1a1a
+  class write,approve,test,ship you
+  class build,review agent
 ```
 
-Every merge into the open `release/<version>` branch deploys to UAT as the next release candidate,
-so each story can be tested as soon as it lands. A QA agent can check a candidate against its
-stories and golden cases. When the product owner is happy with a release, it merges to `main`,
-which deploys the live site. Defects get their own IDs and a golden case that would have caught them.
-
-**The full picture**, with every step, where each thing lands and what each skill, script and
-workflow does: [docs/story-stick/workflow.html](docs/story-stick/workflow.html) (open it in a browser;
-GitHub shows its source).
+Green steps are the owner's, purple ones are the agents'. Every skill, script and workflow behind
+them is drawn in [workflow.html](docs/story-stick/workflow.html) (download and open it in a browser)
+and described in [workflow.md](docs/story-stick/workflow.md).
 
 ## Docs
 

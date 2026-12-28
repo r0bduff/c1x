@@ -1,24 +1,76 @@
 # Changelog
 
-What changed in each released version of C1X, newest first. One short, user-facing section per
-release, written on the release branch before it ships; the publish workflow copies the section
-into the GitHub Release. How releases work: [docs/requirements/releases/](docs/requirements/releases/README.md).
+What changed in each released version of C1X, newest first. One user-facing section per release,
+written on the release branch before it ships; the publish workflow copies the section into the
+GitHub Release. How releases work: [docs/requirements/releases/](docs/requirements/releases/README.md).
 
 ## [0.7.0]
 
-- **Get your plan as a PDF.** Your size, with the cut list, shopping list and pictured steps. Download it or have it emailed.
-- **A new look.** Home, Plans, About, Support, Legal and the header and footer are redrawn.
-- **A new plan page and build page for the tote wall.** Each step shows just what you're doing, with the parts and direction marked. Builds you already saved keep their old pages.
-- **Models sit still.** The 3D model no longer spins, and it changes size at once.
-- **Better emails.** The emails we send have a new design.
-- **Get your plans back.** One build per plan in My plans, and a second email on a device no longer locks anything.
+Your plan as a PDF, a hand-drawn look across the site, and a new plan page and build guide for the tote wall.
+
+### Your plan as a PDF
+- **Take it to the shop.** The PDF is made for your exact size, with the shopping list, cut list, cutting diagram and a picture for every step.
+- **Download it or have it emailed.** The free tote wall asks for your email once. The email also carries a link that picks up your build.
+
+### A new look
+- **Home is one scroll through one tote wall.** It changes size, comes apart into its parts, goes back together and then shows every plan.
+- **Redrawn pages.** Plans, About, Support, Get my plans back, Legal, the header and the footer.
+- **Models sit still.** The 3D model no longer spins on its own, and it changes size at once. Drag it to turn it.
+
+### A new tote wall plan page
+- **Everything about your size on one page.** The live model with its measurements, an exploded view, Watch it build, the dimensions and how it goes together.
+- **A clearer shopping list.** Lumber and hardware are listed apart, with prices read from Home Depot and Lowe's and links that work. You can still change any price.
+
+### A new build guide
+- **Check you have everything** before you start, then work from a cut list that shows how to cut each board.
+- **Every step draws itself.** It shows only what that step adds, which way the part comes in, and where to measure, cut and screw, with each part's letter.
+- **Print the page** if you'd rather have paper by the saw.
+
+### Your plans and builds
+- **One build per plan in My plans,** with how far along you are.
+- **Saved builds keep their version,** so your cut list and ticked steps don't change under you.
+- **Emailed links open straight to your plan.** There is nothing to type.
+- **Saving again on a second device** now emails you the link.
+- **New email designs.**
+
+### Fixes
+- Finishing the last step of a build now saves.
+- The size box fits laptop screens.
+- The support form says "Sent" only once the message has really gone.
+- Home draws the tote wall sooner.
+- A second email address on one device no longer locks a plan you bought.
+
+### Built, not on sale yet
+These are finished enough to test and are switched off on the live site.
+- **Power tool shelf** (was the power tool and battery wall), with a new plan page and build guide.
+- **File cabinet workbench,** with a new plan page and build guide.
+- **A cart.** Buy several plans in one checkout.
+- **Show us your build.** Send photos of a finished build and get a code for 50% off your whole next order.
+- **New project discount.** Half off a plan until we've built it or 5 customers have.
+- **Slow payments** such as a bank debit open the plan while the money clears.
 
 ## [0.6.0]
 
-- **A fuller tote wall guide.** A cutting diagram, cut notes, an exploded view and step camera views.
-- **A better 3D model.** Turn it any way and zoom.
+A fuller tote wall guide, your build follows you to another device, and the first paid plans are built.
+
+### The build guide and 3D model
+- **Cutting diagram and cut notes.** See how to get your parts out of the boards, with any angle or notch written on the cut list.
+- **Exploded view and step camera views.** Each step looks from where you'd be standing.
+- **Turn the model any way and zoom.**
+
+### Your build
 - **Your plan stays yours.** Give your email to start building, and an emailed link picks up your size and your place on another device.
-- **A support form** on the site.
+- **Get my plans back** if you've changed phones or cleared your browser.
+
+### The site
+- **A support form.**
+- **Legal and privacy** updated to say what is kept when you give your email.
+
+### Built, not on sale yet
+These are finished enough to test and are switched off on the live site.
+- **Three paid plans:** a power tool and battery wall, a file cabinet workbench and a cold frame raised bed, each with its own cut list, sheet or board layout and build steps.
+- **Buying a plan,** with checkout by Stripe. No account or password: an emailed link opens what you bought.
+- **Size it before you buy.** A paid plan shows your overall sizes and shopping list first.
 
 ## [0.5.0]
 
