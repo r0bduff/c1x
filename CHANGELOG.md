@@ -4,6 +4,15 @@ What changed in each released version of C1X, newest first. One short, user-faci
 release, written on the release branch before it ships; the publish workflow copies the section
 into the GitHub Release. How releases work: [docs/requirements/releases/](docs/requirements/releases/README.md).
 
+## [0.7.0]
+
+- **Get your plan as a PDF.** Your size, with the cut list, shopping list and pictured steps. Download it or have it emailed.
+- **A new look.** Home, Plans, About, Support, Legal and the header and footer are redrawn.
+- **A new plan page and build page for the tote wall.** Each step shows just what you're doing, with the parts and direction marked. Builds you already saved keep their old pages.
+- **Models sit still.** The 3D model no longer spins, and it changes size at once.
+- **Better emails.** The emails we send have a new design.
+- **Get your plans back.** One build per plan in My plans, and a second email on a device no longer locks anything.
+
 ## [0.6.0]
 
 - **A fuller tote wall guide.** A cutting diagram, cut notes, an exploded view and step camera views.

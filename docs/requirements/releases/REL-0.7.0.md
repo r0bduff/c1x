@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.7.0 |
-| Status | Planned |
+| Status | Approved |
 | Branch | `release/0.7.0` |
 | Previous release | 0.6.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.6.0`) |
 | Released | – (date, commit) |
@@ -86,12 +86,17 @@ On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought pow
 ## Defects found
 | Defect | Severity | Found in build | Status |
 |---|---|---|---|
-| [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) | Major | 0.6.0 on UAT | Open |
-| [DF-011](../defects/DF-011_Display-name-email-skips-mail-limit.md) | Minor | 0.6.0 release review | Open |
-| [DF-012](../defects/DF-012_Second-email-locks-bought-plan.md) | Major | 0.6.0 release review | Open |
+| [DF-010](../defects/DF-010_Two-builds-of-one-plan.md) | Major | 0.6.0 on UAT | Fixed (#544) |
+| [DF-011](../defects/DF-011_Display-name-email-skips-mail-limit.md) | Minor | 0.6.0 release review | Fixed (#545) |
+| [DF-012](../defects/DF-012_Second-email-locks-bought-plan.md) | Major | 0.6.0 release review | Fixed (#553) |
 
 ## Sign-off
-Robert approves build `0.7.0-rc.<n>` on <date>.
+Robert, 2026-12-27: "once 607 passes. Move 0.7 to prod with the paid plans still feature flagged off." That is build `0.7.0-rc.52` (607 merged). Paid plans stay hidden in production.
 
 ## Release notes
-(Short, user-facing; copied into CHANGELOG.md.)
+- **Get your plan as a PDF.** Your size, with the cut list, shopping list and pictured steps. Download it or have it emailed.
+- **A new look.** Home, Plans, About, Support, Legal and the header and footer are redrawn.
+- **A new plan page and build page for the tote wall.** Each step shows just what you're doing, with the parts and direction marked. Builds you already saved keep their old pages.
+- **Models sit still.** The 3D model no longer spins, and it changes size at once.
+- **Better emails.** The emails we send have a new design.
+- **Get your plans back.** One build per plan in My plans, and a second email on a device no longer locks anything.
