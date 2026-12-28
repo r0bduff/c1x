@@ -8,7 +8,7 @@
 | Branch | none: stories branch from and PR into `release/0.3.0` (RP-D22) |
 | Agents | Back end |
 | Key | `TW` |
-| Design | [decisions.md](decisions.md) (physical design), [golden-cases.json](golden-cases.json), `prototypes/tote-wall-model/`, platform design doc §5 |
+| Design | [decisions.md](decisions.md) (physical design), [golden-cases.json](golden-cases.json), `prototypes/tote-wall-model/` (removed 2026-12-27, in git history), platform design doc §5 |
 
 ## Why
 The tote wall is C1X's first plan and its permanent free plan: the thing that wins people over. It is a free-standing rack of two 2x4 frames tied together by ripped rails, with totes hanging by their lips; it grew out of Robert's real basement build. It's also the first real test of the plan engine: if the tote wall needs anything plan-specific outside its own generator class, the platform is wrong.
