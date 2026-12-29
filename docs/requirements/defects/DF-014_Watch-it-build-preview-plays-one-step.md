@@ -6,7 +6,7 @@
 | Severity | Major |
 | Found in | live |
 | Found in build | 0.7.0 |
-| Fixed in build | pending UAT |
+| Fixed in build | 0.7.1-rc.7 |
 | Found by | Robert |
 | Golden case that should have caught it | none: preview rule, covered by tests (see Fix notes) |
 
