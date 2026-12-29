@@ -4,8 +4,9 @@ namespace Plans.Core.Engine;
 
 /// <summary>
 /// What a paid plan shows before it is bought (EP-Paid-Plans/ST-01 Req 5, PA-D4): part sizes, positions, offsets and
-/// cut numbers to the nearest 1/2", angles as a plain slope, and steps without their words, and without their
-/// pictures but the few a plan gives away. Everything else is left as it is.
+/// cut numbers to the nearest 1/2", angles as a plain slope, and steps without their words. Only the steps that
+/// put a part on keep a picture, so the preview plays the assembly and no measuring or cutting. Everything else is left
+/// as it is.
 /// </summary>
 internal static class LockedPreview
 {
@@ -16,7 +17,8 @@ internal static class LockedPreview
         Slides = [.. result.Slides.Select(slide => slide with { OpenDistance = Position(slide.OpenDistance) })],
         Steps = [.. result.Steps.Select(step => step with
         {
-            Caption = null, Check = null, Caution = null, Tip = null, Layout = null, Lines = [], Picture = step.Picture is { Free: true } picture ? Blur(picture) : null,
+            Caption = null, Check = null, Caution = null, Tip = null, Layout = null, Lines = [],
+            Picture = step.Picture is { } picture && result.Parts.Any(part => part.Step == step.Number) ? Blur(picture) : null,
         })],
     };
 

@@ -183,7 +183,7 @@ internal static class PowerWallPictureSteps
                 Key = "box-layout", Adds = p => p.Id == "backer" || Side(p), Uses = [Glue],
                 Picture = new()
                 {
-                    Free = true, View = Look(0.55, 0.55), Focus = onItsBack,
+                    View = Look(0.55, 0.55), Focus = onItsBack,
                     Moves = [Posed(["backer"], onBack), Posed(["side-left"], onBack, new(-9, 0, 0)), Posed(["side-right"], onBack, new(9, 0, 0))],
                 },
                 Tip = "Their screws go in later, when the rack is face down and a drill can reach.",
@@ -192,7 +192,7 @@ internal static class PowerWallPictureSteps
                 $"Glue the bottom (A) between the sides, flush with their bottom ends, its back edge on the backer and its slots up. Drive {bottom} of the 1 5/8\" screws through each side into it.")
             {
                 Key = "fit-bottom", Adds = Is("bottom"), Uses = [Glue], Hardware = [(LongScrew, 2 * bottom)],
-                Picture = new() { Free = true, View = Look(0.55, 0.55), Focus = onItsBack, From = FromAbove, Moves = [Posed(["backer", "side-left", "side-right", "bottom"], onBack)] },
+                Picture = new() { View = Look(0.55, 0.55), Focus = onItsBack, From = FromAbove, Moves = [Posed(["backer", "side-left", "side-right", "bottom"], onBack)] },
                 Check = "Hold a framing square in the corner. The parts should meet square.",
             },
             new(Box, "Fit the charger shelf",
@@ -257,7 +257,7 @@ internal static class PowerWallPictureSteps
                 Key = "chargers", Adds = ToCharge,
                 Picture = new()
                 {
-                    Free = true, View = Look(0.5, 0.26), From = FromTheRoom, Focus = Room(0, w, floor, g.Top, 0, t + d),
+                    View = Look(0.5, 0.26), From = FromTheRoom, Focus = Room(0, w, floor, g.Top, 0, t + d),
                     // The strip goes on the backer first, then each charger with its pack.
                     Moves =
                     [
@@ -274,7 +274,7 @@ internal static class PowerWallPictureSteps
                 Key = "load-tools", Adds = ToHang,
                 Picture = new()
                 {
-                    Free = true, View = Look(0.55, 0.22), From = FromTheRoom,
+                    View = Look(0.55, 0.22), From = FromTheRoom,
                     // The jigsaw comes in with its blade on.
                     Moves =
                     [
@@ -294,7 +294,7 @@ internal static class PowerWallPictureSteps
 
         StepPicture Standing(params string[] ids) => new()
         {
-            Free = true, View = Look(0.5, 0.3), From = FromFront, Focus = Room(-1, w + 1, 0, h, stand.Z + t, stand.Z + t + d), Moves = [Posed(ids, null)],
+            View = Look(0.5, 0.3), From = FromFront, Focus = Room(-1, w + 1, 0, h, stand.Z + t, stand.Z + t + d), Moves = [Posed(ids, null)],
         };
 
         // A picture draws whatever it moves, so a part that goes on later is not named.

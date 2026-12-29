@@ -96,14 +96,16 @@ public class PowerWallV2Tests
         Assert.Null(Size(slots: 2, chargers: 1, more: [("firstStud", "0"), ("studSpacing", "24")]).Result);
     }
 
-    /// <summary>PA-D4: before it is purchased the box goes together and fills up, with nothing measured and no words.</summary>
+    /// <summary>PA-D4: before it is purchased the whole rack goes together and fills up, with nothing measured and no words.</summary>
     [Fact]
     public void BeforeItIsPurchasedNothingIsMeasured()
     {
         var locked = Size(owned: false).Result!.Steps;
         var shown = locked.Where(s => s.Picture is not null).ToList();
 
-        Assert.Equal(["box-layout", "fit-bottom", "fit-shelf", "fit-top", "chargers", "load-tools"], shown.Select(s => s.TitleKey));
+        var bought = Size().Result!;
+        Assert.Equal(bought.Steps.Where(s => bought.Parts.Any(p => p.Step == s.Number)).Select(s => s.TitleKey), shown.Select(s => s.TitleKey));
+        Assert.Contains("rack-cleat", shown.Select(s => s.TitleKey));
         Assert.All(shown, s => Assert.True(s.Picture is { Marks.Count: 0, Props.Count: 0, Key: null }));
         Assert.All(locked, s => Assert.Equal((null, null, null), (s.Caption, s.Check, s.Tip)));
     }

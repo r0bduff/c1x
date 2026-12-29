@@ -99,14 +99,18 @@ public class FileCabinetWorkbenchV2Tests
         Assert.DoesNotContain(result.Steps, s => s.TitleKey is "cut-feet" or "feet");
     }
 
-    /// <summary>PA-D4: before it is purchased, only the base's two pictures, with nothing measured on them.</summary>
+    /// <summary>PA-D4: before it is purchased, every step that puts a part on has its picture, with nothing measured on it.</summary>
     [Fact]
-    public void BeforeItIsPurchasedOnlyTheBasesPicturesShow()
+    public void BeforeItIsPurchasedOnlyTheAssemblyShows()
     {
+        var bought = Size().Result!;
+        var assembly = bought.Steps.Where(s => bought.Parts.Any(p => p.Step == s.Number)).Select(s => s.TitleKey).ToList();
         var locked = Size(owned: false).Result!.Steps;
         var shown = locked.Where(s => s.Picture is not null).ToList();
 
-        Assert.Equal(["base-frame", "feet"], shown.Select(s => s.TitleKey));
+        Assert.Equal(assembly, shown.Select(s => s.TitleKey));
+        Assert.Contains("feet", assembly);
+        Assert.DoesNotContain("stop-block", assembly);
         Assert.All(shown, s => Assert.Empty(s.Picture!.Marks));
         Assert.All(shown.SelectMany(s => s.Picture!.Moves), m => Assert.Equal(0, m.Shift.Y % 0.5m));
         Assert.All(locked, s => Assert.Null(s.Caption));

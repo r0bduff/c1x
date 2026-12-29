@@ -59,6 +59,7 @@ test('SSD28 a changed size goes to the engine, the address and the build link', 
 });
 
 test('PE40 a paid plan shows its overall sizes, letters and price, never a part\'s size, and its preview ends at the price', async ({ page }) => {
+  test.setTimeout(90_000); // every assembly step rests on screen
   await page.route('**/api/v1/plans', (r) => r.fulfill({ json: [...plans, { ...paidPlan, picturesFrom: paidPlan.version }] }));
   await page.route('**/api/v1/tools/*', (r) => r.fulfill({ path: join(__dirname, '../../src/Plans.Data/Reference/Tools', `${r.request().url().split('/').pop()}.json`) }));
   await page.goto(`/${paidPlan.id}`);
@@ -66,7 +67,7 @@ test('PE40 a paid plan shows its overall sizes, letters and price, never a part\
   await expect(page.locator('.model .lab')).toHaveText([paid.extent.widthText, paid.extent.top.text]);
   for (const summary of paid.summary) if (summary.kind === 'single' && !summary.isHeadline) await expect(page.locator('main')).not.toContainText(summary.label!);
   await page.getByRole('button', { name: 'Watch it build' }).click();
-  await expect(page.locator('.say')).toContainText('Get the plan to see every step.', { timeout: 20_000 });
+  await expect(page.locator('.say')).toContainText('Get the plan for the instructions.', { timeout: 60_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
