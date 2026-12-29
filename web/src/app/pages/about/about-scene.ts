@@ -1,28 +1,48 @@
-/* About's drawing: the finished tote wall, standing still beside the words. */
+/* About's drawing: the first tote wall as it stands in Robert's basement, standing still beside the words.
+   first-wall.json is that one build (walls and joists included), not the tote wall plan's. Inches, [x, y, z]. */
 import * as THREE from 'three';
-import type { ConfigureResponse } from '../../api/models';
+import type { Part } from '../../api/models';
 import { BACK, createStage } from '../../ink/ink-stage';
-import { drawPiece, toteWall } from '../../ink/tote-pieces';
+import firstWall from './first-wall.json';
 
-export function createAboutScene(host: HTMLElement, { parts }: Pick<ConfigureResponse, 'parts'>) {
+interface Piece {
+  min: number[];
+  size: number[];
+  containerHints?: Part['containerHints'];
+  look?: string;
+}
+
+export function createAboutScene(host: HTMLElement) {
   const stage = createStage(host, () => draw());
-  const wall = toteWall(parts);
-  const rack = new THREE.Group();
-  [...wall.spots.values()].forEach((spot, n) => {
-    const obj = drawPiece(stage.ink, spot, n % 7);
-    obj.position.copy(spot.home);
-    obj.rotation.z = spot.lean;
-    rack.add(obj);
-  });
-  stage.shadow(rack).floor(wall.width, wall.height, BACK, BACK + 31.5);
-  stage.scene.add(rack);
+  const { ink } = stage;
+  const { parts, room } = firstWall as { parts: Piece[]; room: Piece[] };
+  const box = new THREE.Box3();
+  for (const { min, size } of room) {
+    const low = new THREE.Vector3(...min);
+    box.expandByPoint(low).expandByPoint(low.clone().add(new THREE.Vector3(...size)));
+  }
+  // The room stands in the middle of the page with the rack's back on the paper.
+  const off = new THREE.Vector3(-(box.min.x + box.max.x) / 2, 0, BACK);
 
-  const half = wall.width / 2;
-  const room = { l: -half, r: half, b: 0, t: wall.height, k: BACK, f: BACK + 31.5 };
+  const all = new THREE.Group();
+  [...parts, ...room].forEach(({ min, size: [x, y, z], containerHints, look }, n) => {
+    const size = { x, y, z };
+    // So many sides that no edge is drawn down a round one.
+    const round = look === 'round' ? new THREE.CylinderGeometry(x / 2, x / 2, y, 400) : undefined;
+    const obj = containerHints ? ink.tote({ size, containerHints } as Part) : ink.board(size, n % 7, round);
+    if (look && look !== 'joist') (obj.children[0] as THREE.Mesh).material = ink.tones[look === 'wall' ? 'light' : 'grey'];
+    obj.position.set(min[0] + x / 2, min[1] + y / 2, min[2] + z / 2).add(off);
+    all.add(obj);
+  });
+  stage.scene.add(all);
+
+  const view = {
+    l: box.min.x + off.x, r: box.max.x + off.x, b: 0, t: box.max.y, k: box.min.z + off.z, f: box.max.z + off.z,
+  };
   function draw(): void {
     const { w, h } = stage.size;
-    const place = innerWidth < 900 ? { l: 34, r: w - 34, t: 20, b: h - 40 } : { l: w * 0.16, r: w * 0.93, t: h * 0.17, b: h * 0.87 };
-    stage.aim(stage.fit([room], { ...place, az: 0.62, el: 0.3 }));
+    const place = innerWidth < 900 ? { l: 12, r: w - 12, t: 12, b: h - 34 } : { l: w * 0.12, r: w * 0.95, t: h * 0.15, b: h * 0.87 };
+    stage.aim(stage.fit([view], { ...place, az: 0.62, el: 0.3 }));
     stage.render();
   }
   draw();

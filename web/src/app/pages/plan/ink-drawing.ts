@@ -170,10 +170,13 @@ export class InkDrawing {
     if (this.apart()) this.toggleApart();
     this.watching.set(true);
     this.scene.hide(true);
-    const steps = this.shown();
-    let at = this.firstStep();
+    const first = this.shown().slice(this.firstStep());
+    // A page with nothing on it comes before the first step, so its parts fly in like every other step's.
+    const bare = { ...first[0], number: 0, worksOn: [], picture: { ...first[0].picture!, moves: [], marks: [], props: [], hides: [] } };
+    const steps = [bare, ...first];
+    let at = 1;
     const say = () => this.says.emit(`Step ${steps[at].number}. ${steps[at].title}`);
-    this.steps = createStepScene(this.canvas().nativeElement, this.answer(), at, {
+    this.steps = createStepScene(this.canvas().nativeElement, { ...this.answer(), steps }, 0, {
       still: this.still,
       tool: (id) => this.tools.get(id),
       ms: WATCH_MS,
@@ -185,7 +188,7 @@ export class InkDrawing {
         this.timer = setTimeout(() => {
           if (last) {
             this.stop();
-            if (this.answer().locked) this.says.emit('Get the plan to see every step.');
+            if (this.answer().locked) this.says.emit('Get the plan for the instructions.');
             return;
           }
           at++;
@@ -195,6 +198,7 @@ export class InkDrawing {
       },
     });
     say();
+    this.steps.go(at);
   }
 
   stop(): void {

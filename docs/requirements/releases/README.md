@@ -60,7 +60,7 @@ Epics show their release in `epic.md`; an epic becomes `Released` when its relea
 Robert approves build `<version>-rc.<n>` on <date>.
 
 ## Release notes
-(Short, user-facing; copied into CHANGELOG.md.)
+(User-facing: everything that changed, grouped as the ship-release skill says; copied into CHANGELOG.md.)
 ```
 
 ## Branch flow
@@ -92,7 +92,8 @@ main ─────────────────────────
 | Version | Status | Scope |
 |---|---|---|
 | [0.3.1](REL-0.3.1.md) | Released | Build/review loop: parallel builders, tiered reviews, scoped checks (tooling only) |
-| [0.7.0](REL-0.7.0.md) | Approved | The PDF: built on the server, downloaded or emailed from the plan page |
+| [0.7.1](REL-0.7.1.md) | Approved | Watch it build plays the assembly before buying, Report a problem opens the Support form, the real first tote wall on About |
+| [0.7.0](REL-0.7.0.md) | Released | The PDF: built on the server, downloaded or emailed from the plan page |
 | [0.6.0](REL-0.6.0.md) | Released | Plan content, cutting diagram, exploded view, angled cuts and moving parts; the first three paid plans on sale with Stripe checkout, emailed links and saved builds |
 | [0.5.0](REL-0.5.0.md) | Released | The wireframed site: plan page to the revised design, build page, step player; shopping list, part letters and board layout |
 | [0.4.0](REL-0.4.0.md) | Released | Plan page you can adjust and share, new Home, Plans, About, Support and Legal pages, front drawing, www.cutonce.build |

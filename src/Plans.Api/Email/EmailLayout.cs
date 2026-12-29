@@ -6,7 +6,7 @@ public static partial class EmailTemplates
     public const string SupportAddress = "support@cutonce.build";
 
     private const string TextFont = "font-family:'Stack Sans Text',Arial,Helvetica,sans-serif";
-    private const string HeadFont = "font-family:'Stack Sans Headline','Arial Narrow',Arial,sans-serif";
+    private const string HeadFont = "font-family:'Stack Sans Headline',Arial,sans-serif";
     private const string CodeFont = "font-family:'IBM Plex Mono',Consolas,monospace;word-break:break-all";
     private const string P = "margin:0 0 16px";
     private const string Small = "margin:0 0 16px;font-size:14px;color:#55575b";

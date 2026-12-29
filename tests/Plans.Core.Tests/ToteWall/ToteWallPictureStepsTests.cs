@@ -82,8 +82,12 @@ public class ToteWallPictureStepsTests
     }
 
     [Fact]
-    public void APlanNotBoughtYetGetsNoPictures() =>
-        Assert.All(LockedPreview.Of(Configure().Result!).Steps, s => Assert.True(s.Picture is null && s.Lines.Count == 0));
+    public void APlanNotBoughtYetGetsNoCuttingPicturesAndNoWords()
+    {
+        var steps = LockedPreview.Of(Configure().Result!).Steps;
+        Assert.All(steps.Where(s => s.TitleKey.StartsWith("cut-", StringComparison.Ordinal)), s => Assert.Null(s.Picture));
+        Assert.All(steps, s => Assert.Empty(s.Lines));
+    }
 
     [Fact]
     public void TheFramesAreBuiltLyingOnTheFloorOneOnTopOfTheOther()

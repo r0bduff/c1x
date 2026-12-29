@@ -85,5 +85,5 @@
       <li [attr.aria-current]="i === at() ? 'step' : null"><button type="button" (click)="pick(i)"><span>{{ i + 1 }}</span>{{ c.title }}<small>{{ done().has(c.number) ? 'Done' : '' }}</small></button></li>
     }
   </ol>
-  <p class="report"><a [href]="report()(step())">Report a problem with step {{ at() + 1 }}</a></p>
+  <p class="report"><a [href]="report()(step())" target="_blank" rel="noopener">Report a problem with step {{ at() + 1 }}</a></p>
 </dialog>

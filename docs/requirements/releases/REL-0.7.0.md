@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Version | 0.7.0 |
-| Status | Approved |
+| Status | Released |
 | Branch | `release/0.7.0` |
 | Previous release | 0.6.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.6.0`) |
-| Released | – (date, commit) |
+| Released | 2026-12-27, 1b4499e |
 
 ## Scope
 The PDF: every build's sized plan made on the server, downloaded or emailed from the plan page, behind an email for the free plan and only for the buyer of a paid one (order and dependencies in [BUILD-ORDER](../BUILD-ORDER.md) row 16, release map in [MAP-to-1.0](MAP-to-1.0.md)).
@@ -91,7 +91,7 @@ On UAT: the free PDF behind an email (ST-13 Verified when 1 and 2), a bought pow
 | [DF-012](../defects/DF-012_Second-email-locks-bought-plan.md) | Major | 0.6.0 release review | Fixed (#553) |
 
 ## Sign-off
-Robert, 2026-12-27: "once 607 passes. Move 0.7 to prod with the paid plans still feature flagged off." That is build `0.7.0-rc.52` (607 merged). Paid plans stay hidden in production.
+Robert, 2026-12-27: "once 607 passes. Move 0.7 to prod with the paid plans still feature flagged off." That is build `0.7.0-rc.52` (607 merged). Shipped as `0.7.0-rc.53`, which adds only a fix to one browser test. Robert backed up the live database before the merge. Paid plans stay hidden in production.
 
 ## Release notes
 - **Get your plan as a PDF.** Your size, with the cut list, shopping list and pictured steps. Download it or have it emailed.

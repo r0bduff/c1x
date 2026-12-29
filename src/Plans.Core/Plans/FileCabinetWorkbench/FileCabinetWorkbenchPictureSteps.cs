@@ -204,7 +204,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     Check = "Measure both diagonals. They should match within 1/8\".",
                     Picture = new()
                     {
-                        View = Look(0.5, 0.62), From = Above, Hides = gone, Free = first, Focus = Around(high: 5, front: g.BaseDepth),
+                        View = Look(0.5, 0.62), From = Above, Hides = gone, Focus = Around(high: 5, front: g.BaseDepth),
                         Moves = [new(Ids(p => In(p, unit) && Base(p) && !Is(p, "foot-")), new(0, g.RailHeight - g.BaseTop, 0))],
                         Key = n > 1 ? "Draw these lines in pencil" : null,
                         Marks = [.. inner.Select(k => (At: x0 + FrameMark(k), Text: frameMarks[k - 1]))
@@ -219,7 +219,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     Check = "Turn it over where the bench will go. It should sit flat without rocking.",
                     Picture = new()
                     {
-                        View = Look(0.5, 0.62), From = Above, Hides = gone, Free = first, Focus = Around(high: g.BaseTop + 2, front: g.BaseDepth),
+                        View = Look(0.5, 0.62), From = Above, Hides = gone, Focus = Around(high: g.BaseTop + 2, front: g.BaseDepth),
                         Moves = [new(Ids(p => In(p, unit) && Base(p)), default, new(Axis.X, new(0, g.BaseTop / 2, g.BaseDepth / 2), 180))],
                     },
                 },

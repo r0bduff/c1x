@@ -42,9 +42,6 @@ public sealed record StepPicture
     /// <summary>Parts left out of this step's picture though they are installed, e.g. the base while the box is built beside it.</summary>
     public IReadOnlyList<string> Hides { get; init; } = [];
 
-    /// <summary>Shown before a paid plan is purchased, without its marks and props (PA-D4).</summary>
-    public bool Free { get; init; }
-
     /// <summary>How far away a new part starts before it moves into place, e.g. (0, 0, 44) from the front. Null: it appears in place.</summary>
     public Vec3? From { get; init; }
 

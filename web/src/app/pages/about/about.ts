@@ -1,7 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import { PlansService } from '../../core/plans.service';
 import { canDrawInk } from '../../ink/can-draw-ink';
 
@@ -16,7 +15,7 @@ export class About {
   private readonly plans = inject(PlansService);
   /** The words stay; they are a link while there is an offer (EP-Site-Shell/ST-19 Req 6, 7). */
   protected readonly offer = toSignal(this.plans.offer$, { initialValue: false });
-  /** No drawing in this browser, or no answer to draw: a picture of the finished wall. */
+  /** No drawing in this browser: a picture of the wall. */
   protected readonly picture = signal(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
@@ -34,10 +33,8 @@ export class About {
   private async draw(): Promise<void> {
     try {
       if (!canDrawInk()) throw new Error('no 3D');
-      const [{ createAboutScene }, answer] = await Promise.all([import('./about-scene'), firstValueFrom(this.plans.defaultBuild('tote-wall'))]);
-      if (this.gone) return;
-      if (answer?.outcome !== 'ok') throw new Error('no parts');
-      this.scene = createAboutScene(this.canvas().nativeElement, answer);
+      const { createAboutScene } = await import('./about-scene');
+      if (!this.gone) this.scene = createAboutScene(this.canvas().nativeElement);
     } catch {
       if (!this.gone) this.picture.set(true);
     }

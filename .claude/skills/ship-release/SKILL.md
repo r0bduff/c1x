@@ -52,8 +52,11 @@ Arguments: $ARGUMENTS — nothing to prepare the release PR, or `finish` after R
 7. **Write the release files** on branch `req/release-<version>` from the release branch, one PR
    into it:
    - `REL-<version>.md`: Status `Approved`; Sign-off "Robert approves build `<version>-rc.<n>` on
-     <date>"; **Release notes** (short, user-facing: what a person can do now, one bold line per
-     story or fix, no code names).
+     <date>"; **Release notes**, user-facing and complete: read every PR merged into the
+     release branch, not only the story cards, so nothing built straight in is missed. One summary
+     sentence, then `###` groups by what a person uses (a plan, a page, My plans, fixes), one bold
+     line per change in plain words, no code names. Anything switched off on the live site goes last,
+     under `### Built, not on sale yet`. A patch release with a few fixes is just the lines.
    - `CHANGELOG.md`: a `## [<version>]` section with the same notes, above the previous version.
    - The releases README table row: status Approved.
    Show the notes with the diff in step 6's message if you can; otherwise show them now and ask once.

@@ -7954,6 +7954,118 @@
       "anchor": false,
       "hardwareCounts": {
         "pocket-screw-1-1-4in": 10
+      },
+      "picture": {
+        "view": {
+          "x": 0.421,
+          "y": 0.479,
+          "z": 0.770
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u1-bottom"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 38.5
+            },
+            "turn": {
+              "about": "x",
+              "origin": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "degrees": -90
+            },
+            "from": {
+              "x": 0,
+              "y": 22,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "u1-side-left"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 38.5
+            },
+            "turn": {
+              "about": "x",
+              "origin": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "degrees": -90
+            },
+            "from": {
+              "x": -14,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "u1-side-right"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 38.5
+            },
+            "turn": {
+              "about": "x",
+              "origin": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "degrees": -90
+            },
+            "from": {
+              "x": 14,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 3
+          },
+          "size": {
+            "x": 50,
+            "y": 24,
+            "z": 28.5
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front"
+        ]
       }
     },
     {
@@ -7978,6 +8090,94 @@
       "anchor": false,
       "hardwareCounts": {
         "pocket-screw-1-1-4in": 8
+      },
+      "picture": {
+        "view": {
+          "x": 0.438,
+          "y": 0.408,
+          "z": 0.801
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u1-side-left",
+              "u1-side-right",
+              "u1-bottom",
+              "u1-strip-front-1",
+              "u1-strip-front-2",
+              "u1-strip-back-1",
+              "u1-strip-back-2"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -7,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "u1-cabinet-1-body",
+              "u1-cabinet-1-front-1",
+              "u1-cabinet-1-pull-1",
+              "u1-cabinet-1-front-2",
+              "u1-cabinet-1-pull-2",
+              "u1-cabinet-1-front-3",
+              "u1-cabinet-1-pull-3",
+              "u1-cabinet-1-lock",
+              "u1-cabinet-1-drawer",
+              "u1-cabinet-1-file-1",
+              "u1-cabinet-1-file-2",
+              "u1-cabinet-1-file-3",
+              "u1-cabinet-1-file-4",
+              "u1-cabinet-1-file-5",
+              "u1-cabinet-1-file-6",
+              "u1-cabinet-1-file-7",
+              "u1-cabinet-1-file-8",
+              "u1-cabinet-1-file-9"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -7,
+              "z": 0
+            },
+            "from": {
+              "x": 0,
+              "y": 0,
+              "z": 40
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 33.5,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front"
+        ]
       }
     },
     {
@@ -8002,6 +8202,63 @@
       "anchor": false,
       "hardwareCounts": {
         "pocket-screw-1-1-4in": 18
+      },
+      "picture": {
+        "view": {
+          "x": 0.438,
+          "y": 0.408,
+          "z": 0.801
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u1-side-left",
+              "u1-side-right",
+              "u1-bottom",
+              "u1-top",
+              "u1-strip-front-1",
+              "u1-strip-front-2",
+              "u1-strip-back-1",
+              "u1-strip-back-2"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -7,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 33.5,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front"
+        ]
       }
     },
     {
@@ -8056,6 +8313,33 @@
       "anchor": false,
       "hardwareCounts": {
         "pocket-screw-1-1-4in": 12
+      },
+      "picture": {
+        "view": {
+          "x": 0.477,
+          "y": 0.408,
+          "z": 0.778
+        },
+        "moves": [],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 0,
+            "y": 7,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 30,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        }
       }
     },
     {
@@ -8081,6 +8365,74 @@
       "anchor": false,
       "hardwareCounts": {
         "brad-1-1-4in": 15
+      },
+      "picture": {
+        "view": {
+          "x": 0.531,
+          "y": 0.408,
+          "z": 0.743
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u1-trim-front"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "from": {
+              "x": 0,
+              "y": 0,
+              "z": 16
+            }
+          },
+          {
+            "partIds": [
+              "u1-trim-left"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "from": {
+              "x": -14,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "u1-trim-right"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "from": {
+              "x": 14,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 30,
+            "y": 26,
+            "z": 11
+          },
+          "size": {
+            "x": 20,
+            "y": 12,
+            "z": 14
+          }
+        }
       }
     },
     {
@@ -8123,7 +8475,45 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "picture": {
+        "view": {
+          "x": 0.477,
+          "y": 0.408,
+          "z": 0.778
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u1-laminate"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 37,
+            "z": 32
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 0,
+          "z": 40
+        }
+      }
     },
     {
       "number": 20,
@@ -8159,7 +8549,34 @@
       },
       "people": 2,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "picture": {
+        "view": {
+          "x": 0.463,
+          "y": 0.257,
+          "z": 0.848
+        },
+        "moves": [],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 37,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 0,
+          "z": 40
+        }
+      }
     },
     {
       "number": 22,
@@ -8183,6 +8600,128 @@
       "anchor": false,
       "hardwareCounts": {
         "exterior-screw-3-1-2in": 16
+      },
+      "picture": {
+        "view": {
+          "x": 0.390,
+          "y": 0.581,
+          "z": 0.714
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u2-rail-back",
+              "u2-rail-front",
+              "u2-cross-left",
+              "u2-cross-1",
+              "u2-cross-2",
+              "u2-cross-right"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -3.5,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 78.5,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 5,
+            "z": 21
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9"
+        ]
       }
     },
     {
@@ -8206,6 +8745,141 @@
       "anchor": false,
       "hardwareCounts": {
         "exterior-screw-3-1-2in": 16
+      },
+      "picture": {
+        "view": {
+          "x": 0.390,
+          "y": 0.581,
+          "z": 0.714
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u2-rail-back",
+              "u2-rail-front",
+              "u2-cross-left",
+              "u2-cross-1",
+              "u2-cross-2",
+              "u2-cross-right",
+              "u2-foot-left-back",
+              "u2-foot-left-front",
+              "u2-foot-right-back",
+              "u2-foot-right-front"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "turn": {
+              "about": "x",
+              "origin": {
+                "x": 0,
+                "y": 3.5,
+                "z": 10.5
+              },
+              "degrees": 180
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 78.5,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 9,
+            "z": 21
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9"
+        ]
       }
     },
     {
@@ -8231,6 +8905,195 @@
       "anchor": false,
       "hardwareCounts": {
         "pocket-screw-1-1-4in": 10
+      },
+      "picture": {
+        "view": {
+          "x": 0.421,
+          "y": 0.479,
+          "z": 0.770
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u2-bottom"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 38.5
+            },
+            "turn": {
+              "about": "x",
+              "origin": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "degrees": -90
+            },
+            "from": {
+              "x": 0,
+              "y": 22,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "u2-side-left"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 38.5
+            },
+            "turn": {
+              "about": "x",
+              "origin": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "degrees": -90
+            },
+            "from": {
+              "x": -14,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "u2-side-right"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 38.5
+            },
+            "turn": {
+              "about": "x",
+              "origin": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "degrees": -90
+            },
+            "from": {
+              "x": 14,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 78.5,
+            "y": 0,
+            "z": 3
+          },
+          "size": {
+            "x": 50,
+            "y": 24,
+            "z": 28.5
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9",
+          "u2-rail-back",
+          "u2-rail-front",
+          "u2-cross-left",
+          "u2-cross-1",
+          "u2-cross-2",
+          "u2-cross-right",
+          "u2-foot-left-back",
+          "u2-foot-left-front",
+          "u2-foot-right-back",
+          "u2-foot-right-front"
+        ]
       }
     },
     {
@@ -8255,6 +9118,171 @@
       "anchor": false,
       "hardwareCounts": {
         "pocket-screw-1-1-4in": 8
+      },
+      "picture": {
+        "view": {
+          "x": 0.438,
+          "y": 0.408,
+          "z": 0.801
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u2-side-left",
+              "u2-side-right",
+              "u2-bottom",
+              "u2-strip-front-1",
+              "u2-strip-front-2",
+              "u2-strip-back-1",
+              "u2-strip-back-2"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -7,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "u2-cabinet-1-body",
+              "u2-cabinet-1-front-1",
+              "u2-cabinet-1-pull-1",
+              "u2-cabinet-1-front-2",
+              "u2-cabinet-1-pull-2",
+              "u2-cabinet-1-front-3",
+              "u2-cabinet-1-pull-3",
+              "u2-cabinet-1-lock",
+              "u2-cabinet-1-drawer",
+              "u2-cabinet-1-file-1",
+              "u2-cabinet-1-file-2",
+              "u2-cabinet-1-file-3",
+              "u2-cabinet-1-file-4",
+              "u2-cabinet-1-file-5",
+              "u2-cabinet-1-file-6",
+              "u2-cabinet-1-file-7",
+              "u2-cabinet-1-file-8",
+              "u2-cabinet-1-file-9"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -7,
+              "z": 0
+            },
+            "from": {
+              "x": 0,
+              "y": 0,
+              "z": 40
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 78.5,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 33.5,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9",
+          "u2-rail-back",
+          "u2-rail-front",
+          "u2-cross-left",
+          "u2-cross-1",
+          "u2-cross-2",
+          "u2-cross-right",
+          "u2-foot-left-back",
+          "u2-foot-left-front",
+          "u2-foot-right-back",
+          "u2-foot-right-front"
+        ]
       }
     },
     {
@@ -8279,6 +9307,140 @@
       "anchor": false,
       "hardwareCounts": {
         "pocket-screw-1-1-4in": 18
+      },
+      "picture": {
+        "view": {
+          "x": 0.438,
+          "y": 0.408,
+          "z": 0.801
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u2-side-left",
+              "u2-side-right",
+              "u2-bottom",
+              "u2-top",
+              "u2-strip-front-1",
+              "u2-strip-front-2",
+              "u2-strip-back-1",
+              "u2-strip-back-2"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -7,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 78.5,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 33.5,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9",
+          "u2-rail-back",
+          "u2-rail-front",
+          "u2-cross-left",
+          "u2-cross-1",
+          "u2-cross-2",
+          "u2-cross-right",
+          "u2-foot-left-back",
+          "u2-foot-left-front",
+          "u2-foot-right-back",
+          "u2-foot-right-front"
+        ]
       }
     },
     {
@@ -8333,6 +9495,112 @@
       "anchor": false,
       "hardwareCounts": {
         "pocket-screw-1-1-4in": 12
+      },
+      "picture": {
+        "view": {
+          "x": 0.477,
+          "y": 0.408,
+          "z": 0.778
+        },
+        "moves": [],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 78.5,
+            "y": 7,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 30,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9"
+        ]
       }
     },
     {
@@ -8358,6 +9626,153 @@
       "anchor": false,
       "hardwareCounts": {
         "brad-1-1-4in": 15
+      },
+      "picture": {
+        "view": {
+          "x": 0.531,
+          "y": 0.408,
+          "z": 0.743
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u2-trim-front"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "from": {
+              "x": 0,
+              "y": 0,
+              "z": 16
+            }
+          },
+          {
+            "partIds": [
+              "u2-trim-left"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "from": {
+              "x": -14,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "u2-trim-right"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "from": {
+              "x": 14,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 108.5,
+            "y": 26,
+            "z": 11
+          },
+          "size": {
+            "x": 20,
+            "y": 12,
+            "z": 14
+          }
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9"
+        ]
       }
     },
     {
@@ -8400,7 +9815,124 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "picture": {
+        "view": {
+          "x": 0.477,
+          "y": 0.408,
+          "z": 0.778
+        },
+        "moves": [
+          {
+            "partIds": [
+              "u2-laminate"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 78.5,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 37,
+            "z": 32
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 0,
+          "z": 40
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9"
+        ]
+      }
     },
     {
       "number": 32,
@@ -8436,7 +9968,113 @@
       },
       "people": 2,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "picture": {
+        "view": {
+          "x": 0.463,
+          "y": 0.257,
+          "z": 0.848
+        },
+        "moves": [],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 78.5,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 50,
+            "y": 37,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 0,
+          "z": 40
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9"
+        ]
+      }
     },
     {
       "number": 34,
@@ -8497,6 +10135,59 @@
       "anchor": false,
       "hardwareCounts": {
         "wood-screw-2in": 10
+      },
+      "picture": {
+        "view": {
+          "x": 0.400,
+          "y": 0.199,
+          "z": 0.895
+        },
+        "moves": [
+          {
+            "partIds": [
+              "station-cleat-left"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "from": {
+              "x": 10,
+              "y": 0,
+              "z": 0
+            }
+          },
+          {
+            "partIds": [
+              "station-cleat-right"
+            ],
+            "shift": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "from": {
+              "x": -10,
+              "y": 0,
+              "z": 0
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 41,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 46,
+            "y": 37,
+            "z": 25
+          }
+        }
       }
     },
     {
@@ -8523,6 +10214,203 @@
       "anchor": false,
       "hardwareCounts": {
         "brad-1-1-4in": 5
+      },
+      "picture": {
+        "view": {
+          "x": 0.481,
+          "y": 0.389,
+          "z": 0.785
+        },
+        "moves": [
+          {
+            "partIds": [
+              "station-shelf",
+              "station-band"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -3.5,
+              "z": 34
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 45,
+            "y": 0,
+            "z": 33
+          },
+          "size": {
+            "x": 38,
+            "y": 36,
+            "z": 29
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u2-side-left",
+          "u2-side-right",
+          "u2-bottom",
+          "u2-top",
+          "u2-strip-front-1",
+          "u2-strip-front-2",
+          "u2-strip-back-1",
+          "u2-strip-back-2",
+          "u2-mdf",
+          "u2-laminate",
+          "u2-trim-front",
+          "u2-trim-left",
+          "u2-trim-right",
+          "u2-rail-back",
+          "u2-rail-front",
+          "u2-cross-left",
+          "u2-cross-1",
+          "u2-cross-2",
+          "u2-cross-right",
+          "u2-foot-left-back",
+          "u2-foot-left-front",
+          "u2-foot-right-back",
+          "u2-foot-right-front",
+          "station-cleat-left",
+          "station-cleat-right",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9",
+          "u2-cabinet-1-body",
+          "u2-cabinet-1-front-1",
+          "u2-cabinet-1-pull-1",
+          "u2-cabinet-1-front-2",
+          "u2-cabinet-1-pull-2",
+          "u2-cabinet-1-front-3",
+          "u2-cabinet-1-pull-3",
+          "u2-cabinet-1-lock",
+          "u2-cabinet-1-drawer",
+          "u2-cabinet-1-file-1",
+          "u2-cabinet-1-file-2",
+          "u2-cabinet-1-file-3",
+          "u2-cabinet-1-file-4",
+          "u2-cabinet-1-file-5",
+          "u2-cabinet-1-file-6",
+          "u2-cabinet-1-file-7",
+          "u2-cabinet-1-file-8",
+          "u2-cabinet-1-file-9",
+          "u2-cabinet-2-body",
+          "u2-cabinet-2-front-1",
+          "u2-cabinet-2-pull-1",
+          "u2-cabinet-2-front-2",
+          "u2-cabinet-2-pull-2",
+          "u2-cabinet-2-front-3",
+          "u2-cabinet-2-pull-3",
+          "u2-cabinet-2-lock",
+          "u2-cabinet-2-drawer",
+          "u2-cabinet-2-file-1",
+          "u2-cabinet-2-file-2",
+          "u2-cabinet-2-file-3",
+          "u2-cabinet-2-file-4",
+          "u2-cabinet-2-file-5",
+          "u2-cabinet-2-file-6",
+          "u2-cabinet-2-file-7",
+          "u2-cabinet-2-file-8",
+          "u2-cabinet-2-file-9",
+          "u2-cabinet-3-body",
+          "u2-cabinet-3-front-1",
+          "u2-cabinet-3-pull-1",
+          "u2-cabinet-3-front-2",
+          "u2-cabinet-3-pull-2",
+          "u2-cabinet-3-front-3",
+          "u2-cabinet-3-pull-3",
+          "u2-cabinet-3-lock",
+          "u2-cabinet-3-drawer",
+          "u2-cabinet-3-file-1",
+          "u2-cabinet-3-file-2",
+          "u2-cabinet-3-file-3",
+          "u2-cabinet-3-file-4",
+          "u2-cabinet-3-file-5",
+          "u2-cabinet-3-file-6",
+          "u2-cabinet-3-file-7",
+          "u2-cabinet-3-file-8",
+          "u2-cabinet-3-file-9"
+        ]
       }
     },
     {
@@ -8545,7 +10433,205 @@
       "worksOn": [
         "station-shelf"
       ],
-      "anchor": false
+      "anchor": false,
+      "picture": {
+        "view": {
+          "x": 0.481,
+          "y": 0.389,
+          "z": 0.785
+        },
+        "moves": [
+          {
+            "partIds": [
+              "station-shelf",
+              "station-band",
+              "station-laminate"
+            ],
+            "shift": {
+              "x": 0,
+              "y": -3.5,
+              "z": 34
+            }
+          }
+        ],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 45,
+            "y": 0,
+            "z": 33
+          },
+          "size": {
+            "x": 38,
+            "y": 36,
+            "z": 29
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        },
+        "hides": [
+          "u1-side-left",
+          "u1-side-right",
+          "u1-bottom",
+          "u1-top",
+          "u1-strip-front-1",
+          "u1-strip-front-2",
+          "u1-strip-back-1",
+          "u1-strip-back-2",
+          "u1-mdf",
+          "u1-laminate",
+          "u1-trim-front",
+          "u1-trim-left",
+          "u1-trim-right",
+          "u1-rail-back",
+          "u1-rail-front",
+          "u1-cross-left",
+          "u1-cross-1",
+          "u1-cross-2",
+          "u1-cross-right",
+          "u1-foot-left-back",
+          "u1-foot-left-front",
+          "u1-foot-right-back",
+          "u1-foot-right-front",
+          "u2-side-left",
+          "u2-side-right",
+          "u2-bottom",
+          "u2-top",
+          "u2-strip-front-1",
+          "u2-strip-front-2",
+          "u2-strip-back-1",
+          "u2-strip-back-2",
+          "u2-mdf",
+          "u2-laminate",
+          "u2-trim-front",
+          "u2-trim-left",
+          "u2-trim-right",
+          "u2-rail-back",
+          "u2-rail-front",
+          "u2-cross-left",
+          "u2-cross-1",
+          "u2-cross-2",
+          "u2-cross-right",
+          "u2-foot-left-back",
+          "u2-foot-left-front",
+          "u2-foot-right-back",
+          "u2-foot-right-front",
+          "station-cleat-left",
+          "station-cleat-right",
+          "u1-cabinet-1-body",
+          "u1-cabinet-1-front-1",
+          "u1-cabinet-1-pull-1",
+          "u1-cabinet-1-front-2",
+          "u1-cabinet-1-pull-2",
+          "u1-cabinet-1-front-3",
+          "u1-cabinet-1-pull-3",
+          "u1-cabinet-1-lock",
+          "u1-cabinet-1-drawer",
+          "u1-cabinet-1-file-1",
+          "u1-cabinet-1-file-2",
+          "u1-cabinet-1-file-3",
+          "u1-cabinet-1-file-4",
+          "u1-cabinet-1-file-5",
+          "u1-cabinet-1-file-6",
+          "u1-cabinet-1-file-7",
+          "u1-cabinet-1-file-8",
+          "u1-cabinet-1-file-9",
+          "u1-cabinet-2-body",
+          "u1-cabinet-2-front-1",
+          "u1-cabinet-2-pull-1",
+          "u1-cabinet-2-front-2",
+          "u1-cabinet-2-pull-2",
+          "u1-cabinet-2-front-3",
+          "u1-cabinet-2-pull-3",
+          "u1-cabinet-2-lock",
+          "u1-cabinet-2-drawer",
+          "u1-cabinet-2-file-1",
+          "u1-cabinet-2-file-2",
+          "u1-cabinet-2-file-3",
+          "u1-cabinet-2-file-4",
+          "u1-cabinet-2-file-5",
+          "u1-cabinet-2-file-6",
+          "u1-cabinet-2-file-7",
+          "u1-cabinet-2-file-8",
+          "u1-cabinet-2-file-9",
+          "u1-cabinet-3-body",
+          "u1-cabinet-3-front-1",
+          "u1-cabinet-3-pull-1",
+          "u1-cabinet-3-front-2",
+          "u1-cabinet-3-pull-2",
+          "u1-cabinet-3-front-3",
+          "u1-cabinet-3-pull-3",
+          "u1-cabinet-3-lock",
+          "u1-cabinet-3-drawer",
+          "u1-cabinet-3-file-1",
+          "u1-cabinet-3-file-2",
+          "u1-cabinet-3-file-3",
+          "u1-cabinet-3-file-4",
+          "u1-cabinet-3-file-5",
+          "u1-cabinet-3-file-6",
+          "u1-cabinet-3-file-7",
+          "u1-cabinet-3-file-8",
+          "u1-cabinet-3-file-9",
+          "u2-cabinet-1-body",
+          "u2-cabinet-1-front-1",
+          "u2-cabinet-1-pull-1",
+          "u2-cabinet-1-front-2",
+          "u2-cabinet-1-pull-2",
+          "u2-cabinet-1-front-3",
+          "u2-cabinet-1-pull-3",
+          "u2-cabinet-1-lock",
+          "u2-cabinet-1-drawer",
+          "u2-cabinet-1-file-1",
+          "u2-cabinet-1-file-2",
+          "u2-cabinet-1-file-3",
+          "u2-cabinet-1-file-4",
+          "u2-cabinet-1-file-5",
+          "u2-cabinet-1-file-6",
+          "u2-cabinet-1-file-7",
+          "u2-cabinet-1-file-8",
+          "u2-cabinet-1-file-9",
+          "u2-cabinet-2-body",
+          "u2-cabinet-2-front-1",
+          "u2-cabinet-2-pull-1",
+          "u2-cabinet-2-front-2",
+          "u2-cabinet-2-pull-2",
+          "u2-cabinet-2-front-3",
+          "u2-cabinet-2-pull-3",
+          "u2-cabinet-2-lock",
+          "u2-cabinet-2-drawer",
+          "u2-cabinet-2-file-1",
+          "u2-cabinet-2-file-2",
+          "u2-cabinet-2-file-3",
+          "u2-cabinet-2-file-4",
+          "u2-cabinet-2-file-5",
+          "u2-cabinet-2-file-6",
+          "u2-cabinet-2-file-7",
+          "u2-cabinet-2-file-8",
+          "u2-cabinet-2-file-9",
+          "u2-cabinet-3-body",
+          "u2-cabinet-3-front-1",
+          "u2-cabinet-3-pull-1",
+          "u2-cabinet-3-front-2",
+          "u2-cabinet-3-pull-2",
+          "u2-cabinet-3-front-3",
+          "u2-cabinet-3-pull-3",
+          "u2-cabinet-3-lock",
+          "u2-cabinet-3-drawer",
+          "u2-cabinet-3-file-1",
+          "u2-cabinet-3-file-2",
+          "u2-cabinet-3-file-3",
+          "u2-cabinet-3-file-4",
+          "u2-cabinet-3-file-5",
+          "u2-cabinet-3-file-6",
+          "u2-cabinet-3-file-7",
+          "u2-cabinet-3-file-8",
+          "u2-cabinet-3-file-9"
+        ]
+      }
     },
     {
       "number": 39,
@@ -8568,6 +10654,33 @@
       "anchor": false,
       "hardwareCounts": {
         "wood-screw-2in": 6
+      },
+      "picture": {
+        "view": {
+          "x": 0.382,
+          "y": 0.352,
+          "z": 0.855
+        },
+        "moves": [],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 41,
+            "y": 0,
+            "z": 0
+          },
+          "size": {
+            "x": 46,
+            "y": 37,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        }
       }
     },
     {
@@ -8610,6 +10723,33 @@
       "anchor": false,
       "hardwareCounts": {
         "saw-bolt": 4
+      },
+      "picture": {
+        "view": {
+          "x": 0.242,
+          "y": 0.199,
+          "z": 0.950
+        },
+        "moves": [],
+        "marks": [],
+        "props": [],
+        "focus": {
+          "min": {
+            "x": 33,
+            "y": 26.5,
+            "z": 0
+          },
+          "size": {
+            "x": 62,
+            "y": 32,
+            "z": 25
+          }
+        },
+        "from": {
+          "x": 0,
+          "y": 22,
+          "z": 0
+        }
       }
     },
     {
@@ -8628,7 +10768,22 @@
       },
       "people": 1,
       "worksOn": [],
-      "anchor": false
+      "anchor": false,
+      "picture": {
+        "view": {
+          "x": 0.466,
+          "y": 0.238,
+          "z": 0.852
+        },
+        "moves": [],
+        "marks": [],
+        "props": [],
+        "from": {
+          "x": 0,
+          "y": 0,
+          "z": 40
+        }
+      }
     }
   ],
   "summary": [
