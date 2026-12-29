@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Version | 0.7.1 |
-| Status | Approved |
+| Status | Released |
 | Branch | `release/0.7.1` |
 | Previous release | 0.7.0 (rollback target: image `ghcr.io/r0bduff/c1x-app:0.7.0`) |
-| Released | – (date, commit) |
+| Released | 2026-12-28, 494372e |
 
 ## Scope
 Robert, 2026-12-27: the next release, for bug fixes as they are found, plus the revised cold frame. Shipped 2026-12-28 with what was ready:
