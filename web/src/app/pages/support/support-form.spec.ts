@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { SupportForm } from './support-form';
 
 describe('SupportForm', () => {
@@ -49,5 +49,15 @@ describe('SupportForm', () => {
     expect(await problem()).toBe("That didn't send. Try again.");
     expect(reset).toHaveBeenCalledTimes(1); // no token was used, so the running check isn't restarted
     http.verify();
+  });
+
+  it('DF013 ?message= starts the message box', async () => {
+    const snapshot = { fragment: null, queryParamMap: convertToParamMap({ message: 'Tote wall, step 4' }) };
+    TestBed.configureTestingModule({
+      providers: [{ provide: ActivatedRoute, useValue: { snapshot } }, provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(SupportForm);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('textarea')!.value).toBe('Tote wall, step 4');
   });
 });

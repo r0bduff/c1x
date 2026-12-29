@@ -20,12 +20,12 @@ This story is complete when the build page shows every step of the configure res
 ## Verified when
 1. On UAT, the tote wall's build page lists every step under its phase with its text, USES line and check, and each step's still highlights its new parts.
 2. Printing from the browser (or the page's print button) gives pages with no header, footer or buttons, and no step split across a page where avoidable.
-3. "Report a problem with this step" opens an email to the support address with the plan, size and step in the subject.
+3. "Report a problem with this step" opens the Support form with the plan, step and page address filled in (DF-013).
 
 ## Requirements
 1. **Steps lead and phases.** "Build steps", the plan's lead, and a row of phase chips (label and step count, from CR-21's `phase`) that jump to each phase. "Walk through it in 3D" links to the step player (ST-03) with the same query.
 2. **Step card.** Per step: phase label and "step N of M in this phase", the title, a badge when the step is the first in a phase, "2 people" when `people` is 2 or more, a still of the model at that step (the viewer's step playback, CR-16, drawn once per step as an image or a paused canvas with "new this step" and "built so far" shading), the text, "USES" with the letters and names of the parts it works on (`worksOn`, CR-22), "Check:" and "Caution:" lines when present.
-3. **Report a problem.** Under each step, "Report a problem with this step", a `mailto:` link to the support address the Legal page lists (EP-Site-Shell ST-06) with the subject "{plan name}, step {N}" and the page address in the body. The photo line from release plan item 78 ("Built it? Send a photo") is a `mailto:` in the finish line with the same address, the subject "{plan name}, my build" and the page address in the body, so a first-build plan's review ask has somewhere to point (Robert, 2026-12-15).
+3. **Report a problem.** Under each step, "Report a problem with this step", a link that opens the Support form (`/support`) in a new tab with the plan name, step number, step title and page address already in the message (Robert, 2026-12-28, DF-013). The photo line from release plan item 78 ("Built it? Send a photo") is a `mailto:` in the finish line to the support address the Legal page lists (EP-Site-Shell ST-06), with the subject "{plan name}, my build" and the page address in the body, so a first-build plan's review ask has somewhere to point (Robert, 2026-12-15).
 4. **Finish line.** The board's finish line: caption and lead from the plan (a display draft until CR-27 content), "Your next build" with up to two live paid plans from the plans list (names, prices and descriptions as sent, never written in the front end) and "See the plans", and the coffee card with "Buy me a coffee" as built (EP-Home-and-About ST-02).
 5. **Reduced motion.** With reduced motion on, the stills are static. Once the build page is live (ST-01 Req 1), "Watch it build" (EP-Model-Viewer CR-16 Req 7) gains the design's second sentence, pointing to the build steps, on the home page and the plan page.
 6. **Print stylesheet.** `@media print` for the build page: no site header, footer, buttons or 3D canvas (each step's still prints as its image), black text on white, the cut list and cutting diagram (ST-11, 0.6.0) on their own pages, steps kept whole where they fit (`break-inside: avoid`), the size stamp and page address on the first page. The print button and the browser's print give the same result.
@@ -37,7 +37,7 @@ This story is complete when the build page shows every step of the configure res
 1. **ST-02.AC1** Given a response with steps in three phases, then three phase chips show with their counts and each step sits under its phase in order.
 2. **ST-02.AC2** Given a step with `people` 2, then its card shows "2 people"; with `check` and `caution`, then both lines show.
 3. **ST-02.AC3** Given a step that works on parts B and C, then its USES line lists B and C with their names.
-4. **ST-02.AC4** Given a step, then "Report a problem with this step" is a `mailto:` to the support address with the plan name and step number in the subject.
+4. **ST-02.AC4** Given a step, then "Report a problem with this step" opens the Support form with the plan name, step number and page address in the message.
 5. **ST-02.AC5** Given print media, then the site header, footer, buttons and canvas aren't printed and every step's still prints as an image.
 6. **ST-02.AC6** Given the finish line, then the coffee card is drawn as EP-Home-and-About ST-02 builds it, with or without a tip link.
 7. **ST-02.AC7** Given reduced motion, then no step still animates.
