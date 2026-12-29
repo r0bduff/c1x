@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
@@ -19,8 +19,11 @@ export class SupportForm {
   private readonly destroyRef = inject(DestroyRef);
   private readonly check = viewChild<ElementRef<HTMLElement>>('check');
 
+  private readonly route = inject(ActivatedRoute).snapshot;
+  /** `/support?message=` starts the message: the build pages' "Report a problem". */
+  protected readonly message = this.route.queryParamMap.get('message') ?? '';
   /** `/support#refund` opens on a refund. */
-  protected readonly topic = signal(inject(ActivatedRoute).snapshot.fragment === 'refund' ? 'refund' : 'question');
+  protected readonly topic = signal(this.route.fragment === 'refund' ? 'refund' : 'question');
   protected readonly refund = computed(() => this.topic() === 'refund');
   protected readonly paidPlans = toSignal(
     inject(PlansService).plans$.pipe(map((plans) => plans.filter((p) => p.access === 'paid' && p.released))),
@@ -34,6 +37,9 @@ export class SupportForm {
 
   constructor() {
     this.spam.load();
+    // A started message is why they came: show the form, not the top of the page.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    if (this.message) afterNextRender(() => host.scrollIntoView?.());
   }
 
   protected send(event: Event): void {

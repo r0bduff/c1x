@@ -181,7 +181,16 @@ export function progressKey(result: ConfigureResponse, query: Record<string, str
   return `${planKeys(result.plan.id)}${result.plan.version}?${new URLSearchParams(query).toString()}`;
 }
 
-/** The support address the Legal page lists (EP-Site-Shell ST-06): where "Report a problem" and "Send a photo" write to. */
+/** "Report a problem": the Support form with the message started. A mailto did nothing on a computer with no mail app (DF-013). */
+export function reportLink(plan: string, step: { number: number; title: string }, address: string): string {
+  return `/support?message=${encodeURIComponent(`${plan}, step ${step.number}: ${step.title}
+${address}
+
+What went wrong:
+`)}`;
+}
+
+/** The support address the Legal page lists (EP-Site-Shell ST-06): where "Send a photo" writes to. */
 export function mailto(subject: string, body: string): string {
   return `mailto:${CONTACTS[0].address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

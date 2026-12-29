@@ -72,10 +72,10 @@ test('ST02_AC7 with reduced motion the step stills are images, drawn once', asyn
   await expect(page.locator('.step-card canvas:visible')).toHaveCount(0);
 });
 
-test('ST02_AC4 AC9 the report and photo links are emails to the support address', async ({ page }, info) => {
+test('ST02_AC4 AC9 the report link opens the Support form and the photo link is an email', async ({ page }, info) => {
   await open(page);
   const report = await page.locator('#step-4 a.report').getAttribute('href');
-  expect(report).toMatch(/^mailto:support@cutonce\.build\?subject=Tote%20storage%20wall%2C%20step%204/);
+  expect(report).toMatch(/^\/support\?message=Tote%20storage%20wall%2C%20step%204/);
   const photo = await page.getByRole('link', { name: 'Built it? Send a photo' }).getAttribute('href');
   expect(photo).toMatch(/^mailto:support@cutonce\.build\?subject=.*%2C%20my%20build&body=/);
   expect(decodeURIComponent(photo!)).toContain('/tote-wall/build');
