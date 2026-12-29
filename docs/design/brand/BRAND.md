@@ -57,9 +57,9 @@ All three are Google Fonts; load Barlow Condensed 700/800, Barlow 400/600, IBM P
 
 ## Logo
 
-**Cut Once saw-blade logo** is the full brand mark, for places with room: the home-page hero, About page, stickers and print. It's also the profile picture on every social account, on an off-white `#FBFBF8` square (Robert, 2026-12-29). It's the original artwork simplified: red outline removed, letter tops now `orange`, blade now `blade` charcoal. The split letters, top half orange and bottom half slid out of line, are the idea: a board after one clean cut. Never re-align the halves.
+**Cut Once saw-blade logo** is the full brand mark, for places with room: the home-page hero, About page, stickers and print. It's also the logo for social accounts and marketing whenever possible: profile pictures, banners, posts and video end cards, on off-white `#FBFBF8` (Robert, 2026-12-29). It's the original artwork simplified: red outline removed, letter tops now `orange`, blade now `blade` charcoal. The split letters, top half orange and bottom half slid out of line, are the idea: a board after one clean cut. Never re-align the halves.
 - `cut-once-logo.svg` on light grounds; `cut-once-logo-on-dark.svg` adds a thin orange rim for dark grounds.
-- Minimum width 240px, except as a social profile picture. Below that, use the banner logo.
+- Minimum width 240px, except on social accounts and marketing pictures. Below that, use the banner logo.
 
 **Cut Once banner logo** is the same split wordmark on one slanted charcoal slab, with no blade. It's the everyday mark: site header, nav, footer, configurator pages, and anywhere small or wide and short.
 - `cut-once-banner.svg` on light grounds; `cut-once-banner-on-dark.svg` adds a thin orange rim for dark grounds.
