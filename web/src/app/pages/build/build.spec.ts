@@ -438,15 +438,16 @@ describe('BuildPage', () => {
     expect(frame.uses.every((u) => u.count > 0 && u.name)).toBe(true);
   });
 
-  it('ST02_AC4 "Report a problem with this step" is a mailto to the support address with the plan name and step in the subject', async () => {
+  it('ST02_AC4 "Report a problem with this step" opens the Support form with the plan, step and page address filled in', async () => {
     await open('/tote-wall/build');
     const links = [...el.querySelectorAll<HTMLAnchorElement>('.step-card a.report')];
     expect(links.length).toBe(build.steps.length);
     expect(text(links[3])).toBe('Report a problem with this step');
-    expect(links[3].getAttribute('href')).toMatch(/^mailto:support@cutonce\.build\?/);
-    const mail = decoded(links[3].getAttribute('href')!);
-    expect(mail.subject).toBe(`${plans[0].name}, step ${build.steps[3].number}`);
-    expect(mail.body).toContain(window.location.href);
+    expect(links[3].target).toBe('_blank');
+    const url = new URL(links[3].getAttribute('href')!, window.location.href);
+    expect(url.pathname).toBe('/support');
+    expect(url.searchParams.get('message')).toContain(`${plans[0].name}, step ${build.steps[3].number}`);
+    expect(url.searchParams.get('message')).toContain(window.location.href);
   });
 
   it('ST02_AC5 every step has a still-mode picture (printed as its image), and what print hides is marked', async () => {

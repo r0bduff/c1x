@@ -32,7 +32,7 @@
         }
         <div class="f">
           <label for="sp-msg">Message</label>
-          <textarea id="sp-msg" name="message" required rows="5" maxlength="5000"></textarea>
+          <textarea id="sp-msg" name="message" required rows="5" maxlength="5000" [value]="message"></textarea>
         </div>
         <div #check class="spam-check f" role="group" aria-label="Spam check"></div>
         @if (problem()) {

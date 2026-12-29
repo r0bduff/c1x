@@ -6,7 +6,7 @@ import { PlanText } from '../../length/plan-text';
 import { NextPlan } from '../../plans/next-plan';
 import { NotFound } from '../not-found/not-found';
 import { CodeTicket } from '../share-build/ticket';
-import { boardRows, buyRows, counted, cutRows, lower, mailto, sheetRows, type BuyRow, type StepCard } from './build-data';
+import { boardRows, buyRows, counted, cutRows, lower, reportLink, sheetRows, type BuyRow, type StepCard } from './build-data';
 import { injectBuildSource } from './build-source';
 import { injectSavedProgress } from './saved-progress';
 import { StepPlayer } from './step-player';
@@ -120,12 +120,7 @@ export class DrawnBuild {
   }
 
   protected readonly report = (step: Pick<StepCard, 'number' | 'title'>): string =>
-    mailto(`${this.source.name()}, step ${step.number}`, `${this.address()}
-
-Step ${step.number}: ${step.title}
-
-What went wrong:
-`);
+    reportLink(this.source.name(), step, this.address());
 
   protected print(): void {
     window.print();

@@ -12,7 +12,7 @@ import { glanceCells, kickerText } from '../plan/plan-top';
 import { injectBuildSource } from './build-source';
 import { injectGarage } from './progress';
 import { injectSavedProgress } from './saved-progress';
-import { buyRows, cutRows, mailto, stepCards, type StepCard } from './build-data';
+import { buyRows, cutRows, mailto, reportLink, stepCards, type StepCard } from './build-data';
 
 /**
  * The build page every live plan uses (EP-Builds-and-Guide/ST-01): `/:planId/build` makes the plan page's configure call
@@ -101,16 +101,11 @@ export class BuildPage {
     return (this.guide()?.steps ?? []).filter((s) => s.phaseId === phaseId && this.done().has(s.number)).length;
   }
 
-  /** Where this page is, for the emails and the printed first page. */
+  /** Where this page is, for the report, the photo email and the printed first page. */
   protected readonly address = () => window.location.href;
 
   protected report(step: StepCard): string {
-    return mailto(`${this.name()}, step ${step.number}`, `${this.address()}
-
-Step ${step.number}: ${step.title}
-
-What went wrong:
-`);
+    return reportLink(this.name(), step, this.address());
   }
 
   protected photo(): string {
