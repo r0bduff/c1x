@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | Open |
+| Status | Fixed |
 | Severity | Major |
 | Found in | EP-Builds-and-Guide/ST-02 |
 | Found in build | 0.7.0 (live) |
-| Fixed in build | pending UAT |
+| Fixed in build | 0.7.1-rc.6 |
 | Found by | Robert |
 | Golden case that should have caught it | none: page behaviour, covered by tests (see Fix notes) |
 | Card fields | Front end · Sonnet · Size XS · Release 0.7.1 |

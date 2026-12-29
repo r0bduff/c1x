@@ -4,6 +4,12 @@ What changed in each released version of C1X, newest first. One user-facing sect
 written on the release branch before it ships; the publish workflow copies the section into the
 GitHub Release. How releases work: [docs/requirements/releases/](docs/requirements/releases/README.md).
 
+## [0.7.1]
+
+- **Watch it build plays the whole build before you buy.** On a paid plan's page, every step that adds a part now plays from an empty floor, so you can see how it goes together. Measurements, cuts and written instructions still come with the plan.
+- **"Report a problem" works on any computer.** It opens the Support form in a new tab with the plan, step and page address already written, instead of an email link that did nothing without a mail app.
+- **About shows the real first tote wall.** The drawing is now the one in Robert's basement, with its walls and joists.
+
 ## [0.7.0]
 
 Your plan as a PDF, a hand-drawn look across the site, and a new plan page and build guide for the tote wall.

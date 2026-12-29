@@ -92,7 +92,7 @@ main ─────────────────────────
 | Version | Status | Scope |
 |---|---|---|
 | [0.3.1](REL-0.3.1.md) | Released | Build/review loop: parallel builders, tiered reviews, scoped checks (tooling only) |
-| [0.7.1](REL-0.7.1.md) | Planned | Bug fixes, and the revised cold frame pages and build steps |
+| [0.7.1](REL-0.7.1.md) | Approved | Watch it build plays the assembly before buying, Report a problem opens the Support form, the real first tote wall on About |
 | [0.7.0](REL-0.7.0.md) | Released | The PDF: built on the server, downloaded or emailed from the plan page |
 | [0.6.0](REL-0.6.0.md) | Released | Plan content, cutting diagram, exploded view, angled cuts and moving parts; the first three paid plans on sale with Stripe checkout, emailed links and saved builds |
 | [0.5.0](REL-0.5.0.md) | Released | The wireframed site: plan page to the revised design, build page, step player; shopping list, part letters and board layout |
