@@ -43,26 +43,16 @@ public class SheetLayoutTests
     }
 
     [Fact]
-    public void CR03_AC3_DefaultLayoutKeepsTheST02StripsAndCutsAlong()
+    public void CR03_AC3_DefaultLayoutKeepsTheST02Strips()
     {
-        var layout = Layout(Parts(Plywood, (10, 22), (24, 30)));
-        Assert.Equal(SheetCutDirection.Along, Assert.Single(layout.Sheets).CutFirst);
-        Assert.Equal("plywood-3-4: 24[S-01=24x30, S-00=10x22]", Describe(layout));
+        Assert.Equal("plywood-3-4: 24[S-01=24x30, S-00=10x22]", Describe(Layout(Parts(Plywood, (10, 22), (24, 30)))));
     }
 
     [Fact]
-    public void CR03_Req2_AStripGoesOnTheFirstSheetWithRoomAndAPieceJoinsTheFirstStripStarted()
+    public void CR03_GlazingKeepsItsStripsWhenThePlanAsksForCrosscutFirst()
     {
-        // The 20" strip needs sheet 2; the later 7" strip still fits sheet 1. The last piece matches both, and the 20" strip came first.
-        Assert.Equal("plywood-3-4: 48[S-00=48x48] + 40[S-01=40x48] + 7[S-03=7x25] / plywood-3-4: 20[S-02=20x30, S-04=20x7T]",
-            Describe(Layout(Parts(Plywood, (48, 48), (40, 48), (20, 30), (7, 25), (7, 20)), crosscutFirst: true)));
-    }
-
-    [Fact]
-    public void CR03_GlazingStaysAlongWhenThePlanAsksForCrosscutFirst()
-    {
-        var layout = Layout(Parts(Glazed, (10, 22), (24, 30)), crosscutFirst: true);
-        Assert.Equal(SheetCutDirection.Along, Assert.Single(layout.Sheets).CutFirst);
+        var parts = Parts(Glazed, (10, 22), (24, 30));
+        Assert.Equal(Describe(Layout(parts)), Describe(Layout(parts, crosscutFirst: true)));
     }
 
     [Fact]

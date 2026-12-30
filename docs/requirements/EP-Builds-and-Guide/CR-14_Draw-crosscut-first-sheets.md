@@ -10,6 +10,8 @@
 | Depends on | EP-Cut-Optimizer CR-03 |
 | Design refs | EP-Power-Wall decisions PW-D45; `web/src/app/drawing/cut-diagrams.ts` |
 
+> **Replaced by EP-Cut-Optimizer/CR-04 (0.7.2):** `cutFirst` is gone; the diagram draws the strips as the layout gives them.
+
 ## Intent
 To draw a sheet the way it is cut, so the power tool wall's diagram matches its build steps.
 

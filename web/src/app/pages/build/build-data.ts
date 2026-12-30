@@ -46,7 +46,8 @@ const feet = (inches: number) => (inches % 12 === 0 ? `${inches / 12} ft` : `${i
 
 /** Where a part number's pieces are cut: its stock and board numbers, and how many come from each board. */
 function fromBoards(result: ConfigureResponse, partNumber: string): string {
-  for (const stock of result.boardLayout ?? []) {
+  // One stock can be bought in several lengths, each with its own boards (EP-Cut-Optimizer/CR-05).
+  return (result.boardLayout ?? []).flatMap((stock) => {
     const boards: number[] = [];
     let per = 0;
     stock.boards.forEach((board, i) => {
@@ -56,11 +57,9 @@ function fromBoards(result: ConfigureResponse, partNumber: string): string {
       boards.push(i + 1);
       per = Math.max(per, here);
     });
-    if (boards.length) {
-      return `${stockName(stock.stock)} × ${feet(stock.boardLength)}, ${boards.length === 1 ? 'board' : 'boards'} ${numbers(boards)}${per > 1 ? ` · ${per} per board` : ''}`;
-    }
-  }
-  return '';
+    if (!boards.length) return [];
+    return `${stockName(stock.stock)} × ${feet(stock.boardLength)}, ${boards.length === 1 ? 'board' : 'boards'} ${numbers(boards)}${per > 1 ? ` · ${per} per board` : ''}`;
+  }).join('; ');
 }
 
 /**
@@ -162,7 +161,6 @@ export function sheetRows(result: ConfigureResponse | null) {
         let along = 0;
         const from = across;
         across += strip.width + KERF;
-        // shortcut: strips are ripped the long way; a plan with pictures and strips cut across needs its own turn here.
         return strip.parts.map((p) => {
           const at = p.at ?? { along, across: 0 };
           along += p.length + KERF;

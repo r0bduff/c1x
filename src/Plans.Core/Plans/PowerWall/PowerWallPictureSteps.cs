@@ -53,8 +53,9 @@ internal static class PowerWallPictureSteps
         var letters = PowerWallV2.Letters;
         var centres = g.SlotCentres;
         var half = g.Slots / 2;   // the slot being worked on; the ones before it are done
-        var sheets = SheetLayouter.Build(g.Plywood, parts.Where(p => p.Role == PartRole.Cut && p.Stock == g.Plywood.Id), crosscutFirst: true);
-        var across = sheets.CutFirst == SheetCutDirection.Across;
+        var plywood = parts.Where(p => p.Role == PartRole.Cut && p.Stock == g.Plywood.Id).ToList();
+        var across = plywood.All(p => Math.Max(p.Length, p.Width) <= g.Plywood.ActualWidth);
+        var sheets = FewestSheets.Pack(g.Plywood, plywood, crosscutFirst: true).Select(sheet => (sheet.Length, Strips: sheet.Bands(across))).ToList();
 
         // ---- which parts ----
         List<string> Ids(Func<Part, bool> which) => [.. parts.Where(which).Select(p => p.Id)];
@@ -106,26 +107,27 @@ internal static class PowerWallPictureSteps
                 Check = oneStud ? null : "Different studs? Change the stud spacing or the first stud on the plan before you cut.",
                 Tip = "Leave about 13\" of clear wall below the rack for the hanging tools.",
             },
-            new(Cutting, sheets.Sheets.Count == 1 ? "Cut the sheet" : "Cut the sheets", across
+            new(Cutting, sheets.Count == 1 ? "Cut the sheet" : "Cut the sheets", across
                 ? "Lay the plywood over a few 2x4s, good face down, and cut it across into these strips. Measure each from the fresh edge."
                 : "Lay the plywood over a few 2x4s, good face down, and rip it along its 8 ft length into these strips. Follow the sheet layout in the cut list.")
             {
                 Key = "cut-sheet", Picture = Strips(), WorksOn = p => p.Stock == g.Plywood.Id,
-                Lines = sheets.Sheets.Count == 1
-                    ? [.. sheets.Sheets[0].Strips.Select(s => Cut(s.Width))]
-                    : [.. sheets.Sheets.Select((sheet, i) => $"Sheet {i + 1}: " + string.Join("; ", sheet.Strips.Select(s => Cut(s.Width))))],
+                Lines = sheets.Count == 1
+                    ? [.. sheets[0].Strips.Select(s => Cut(s.Wide))]
+                    : [.. sheets.Select((sheet, i) => $"Sheet {i + 1}: " + string.Join("; ", sheet.Strips.Select(s => Cut(s.Wide))))],
                 Check = "Each strip measures the same at both ends.",
                 Caution = "Support both sides of the cut and run the saw against a clamped straight board.",
-                Tip = "Many stores will make these cuts for you if you bring the layout.",
+                Tip = "Many stores will make these cuts for you if you bring the layout."
+                    + (sheets[^1].Length < g.SheetLength ? " Starting from a full 4x8 sheet? Have it cut into two 4x4 halves first and keep the other half for another project." : ""),
             },
-            new(Cutting, "Cut the strips to length",
-                "Cut each strip to the lengths on the cut list, and pencil each part's letter on it. Leave the 6 1/2\" strip (G) in one piece for the next step.")
+            new(Cutting, "Cut the parts from the strips",
+                "Cut each strip into its parts, following the sheet layout in the cut list, and pencil each part's letter on it. Leave the 6 1/2\" wide part (G) in one piece for the next step.")
             {
                 Key = "cut-length", Picture = Pieces(), WorksOn = p => p.Stock == g.Plywood.Id,
                 Check = "The sides (D, E) match exactly when you hold them together.",
             },
             new(Cutting, "Rip the cleats",
-                "Tilt the saw blade 45 degrees, away from the fence, and rip the 6 1/2\" strip (G) down its length, so the wide face of each half is 3 1/2\". Each half is a cleat with one sloped edge.")
+                "Tilt the saw blade 45 degrees, away from the fence, and rip the 6 1/2\" wide part (G) down its length, so the wide face of each half is 3 1/2\". Each half is a cleat with one sloped edge.")
             {
                 Key = "rip-cleats", Picture = Ripped(), WorksOn = Is("unit-cleat", "wall-cleat"),
                 Check = "Set the two sloped edges back together. They should close up into a flat strip.",
@@ -389,22 +391,23 @@ internal static class PowerWallPictureSteps
         StepPicture Strips()
         {
             var (props, marks) = (new List<Part>(), new List<PictureMark>());
-            var (length, span) = across ? (sheets.Width, sheets.Length) : (sheets.Length, sheets.Width);
-            foreach (var (sheet, k) in sheets.Sheets.Select((sheet, k) => (sheet, k)))
+            var width = g.Plywood.ActualWidth;
+            foreach (var (sheet, k) in sheets.Select((sheet, k) => (sheet, k)))
             {
+                var (length, span) = across ? (width, sheet.Length) : (sheet.Length, width);
                 var (top, from) = (-k * 62m, 0m);
                 Part Strip(string id, string name, decimal at, decimal wide) => across
                     ? Prop(id, name, new(at, top - length, 0), new(wide, length, t), Appearance.Sheet)
                     : Prop(id, name, new(0, top - at - wide, 0), new(length, wide, t), Appearance.Sheet);
                 foreach (var (strip, i) in sheet.Strips.Select((strip, i) => (strip, i)))
                 {
-                    var end = from + strip.Width;
-                    props.Add(Strip($"strip-{k + 1}-{i + 1}", "Strip", from, strip.Width));
+                    var end = from + strip.Wide;
+                    props.Add(Strip($"strip-{k + 1}-{i + 1}", "Strip", from, strip.Wide));
                     if (end < span - 0.5m)
                         marks.Add(across ? Pencil(new(end + 0.06m, top + 1.5m, 1), new(end + 0.06m, top - length - 1.5m, 1)) : Pencil(new(-1.5m, top - end - 0.06m, 1), new(length + 1.5m, top - end - 0.06m, 1)));
                     marks.Add(across
-                        ? new(new(from, top + (i % 2 == 0 ? 3 : 8), 1), new(end, top + (i % 2 == 0 ? 3 : 8), 1), Cut(strip.Width))
-                        : new(new(-3, top - end, 1), new(-3, top - from, 1), Cut(strip.Width)));
+                        ? new(new(from, top + (i % 2 == 0 ? 3 : 8), 1), new(end, top + (i % 2 == 0 ? 3 : 8), 1), Cut(strip.Wide))
+                        : new(new(-3, top - end, 1), new(-3, top - from, 1), Cut(strip.Wide)));
                     from = end + BoardLayouter.Kerf;
                 }
 
@@ -419,37 +422,26 @@ internal static class PowerWallPictureSteps
             return new()
             {
                 View = Straight, Props = props, Marks = marks, Key = CutLines,
-                Focus = Room(across ? -1 : -8, 97, 60 - 62 * sheets.Sheets.Count - sheets.Width, 10, -1, 1),
+                Focus = Room(across ? -1 : -8, sheets[0].Length + 1, 60 - 62 * sheets.Count - width, 10, -1, 1),
             };
         }
 
         // The strips pulled apart and cut to length, each piece with its letter.
         StepPicture Pieces()
         {
+            const decimal apart = 1.12m;
             var props = new List<Part>();
-            var right = 0m;
-            foreach (var (sheet, k) in sheets.Sheets.Select((sheet, k) => (sheet, k)))
-            {
-                var (top, from) = (-k * 74m, 0m);
+            foreach (var (sheet, k) in sheets.Select((sheet, k) => (sheet, k)))
                 foreach (var (strip, i) in sheet.Strips.Select((strip, i) => (strip, i)))
-                {
-                    var along = 0m;
                     foreach (var (piece, n) in strip.Parts.Select((piece, n) => (piece, n)))
-                    {
-                        props.Add(Prop($"piece-{k + 1}-{i + 1}-{n + 1}", "Part", across ? new(from, top - along - piece.Length, 0) : new(along, top - from - piece.Width, 0),
-                            across ? new(piece.Width, piece.Length, t) : new(piece.Length, piece.Width, t), Appearance.Sheet) with { Letter = letters[piece.PartNumber] });
-                        along += piece.Length + 3;
-                    }
-
-                    right = Math.Max(right, across ? from + strip.Width : along - 3);
-                    from += strip.Width + 4;
-                }
-            }
+                        props.Add(Prop($"piece-{k + 1}-{i + 1}-{n + 1}", "Part",
+                            new((piece.At!.Along * apart) + (across ? 3 * i : 0), (-k * 74) - (piece.At.Across * apart) - (across ? 0 : 3 * i) - piece.Width, 0),
+                            new(piece.Length, piece.Width, t), Appearance.Sheet) with { Letter = letters[piece.PartNumber] });
 
             return new()
             {
                 View = Straight, Props = props,
-                Focus = Room(-1, right + 1, props.Min(p => p.Min.Y) - 1, 1, -1, 1),
+                Focus = Room(-1, props.Max(p => p.Min.X + p.Size.X) + 1, props.Min(p => p.Min.Y) - 1, 1, -1, 1),
             };
         }
 

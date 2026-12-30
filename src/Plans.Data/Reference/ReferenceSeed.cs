@@ -266,5 +266,12 @@ internal static class ReferenceSeed
             LowesUrl = Lowes("3/4 cabinet plywood 4x8"),
             HomeDepotUrl = "https://www.homedepot.com/p/23-32-in-x-4-ft-x-8-ft-Cabinet-Grade-Plywood-Panel-Actual-0-688-in-x-48-in-x-96-in-1077486/302610611",
         },
+        // The 4x4 stores carry in this thickness is sanded B/C plywood (EP-Cut-Optimizer/CR-04).
+        new()
+        {
+            StockId = CabinetPlywood, Length = 48m, ShopName = "3/4\" sanded plywood 4x4 ft sheet", PriceCents = 4132, PriceCheckedOn = ShelfChecked,
+            LowesUrl = "https://www.lowes.com/pd/3-4-in-Common-Fir-Sanded-Plywood-Application-as-4-x-4/50080988",
+            HomeDepotUrl = "https://www.homedepot.com/p/3-4-in-x-4-ft-x-4-ft-B-C-Plywood-Project-Panel-00123/206211955",
+        },
     ];
 }

@@ -88,8 +88,8 @@ test('CR09_AC6 a purchase listed for this device changes the card to Purchased',
 test('CR09_AC3 the shopping estimate and the UAT terms price range show cents', async ({ page }, info) => {
   await page.goto('/tote-wall');
   const shopping = page.locator('app-shopping-list');
-  await expect(shopping.locator('.amount')).toHaveText('About $142.34');
-  await expect(page.locator('.bar-amount')).toHaveText('About $142.34');
+  await expect(shopping.locator('.amount')).toHaveText('About $120.68');
+  await expect(page.locator('.bar-amount')).toHaveText('About $120.68');
   await shopping.screenshot({ path: info.outputPath('cr09-shopping.png') });
 
   await servePaidPlan(page); // the Paid plans section shows when a paid plan is listed (EP-Paid-Plans/ST-05)

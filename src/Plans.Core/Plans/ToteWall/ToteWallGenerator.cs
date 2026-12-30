@@ -340,7 +340,7 @@ internal static class ToteWallGenerator
         new SingleSummaryValue("toteCount", "Totes", true, g.Bays * g.Rows, SummaryUnit.Count) { ShowInHolds = true },
         new SingleSummaryValue("overallHeight", "Tall", false, g.OverallHeight, SummaryUnit.Inches),
         new SingleSummaryValue("overallDepth", "Deep", false, g.OverallDepth, SummaryUnit.Inches),
-        new SingleSummaryValue("boardLength", "Boards", false, BoardLengthFeet(parts, stud), SummaryUnit.Feet),
+        new SingleSummaryValue("boardLength", "Longest board needed", false, BoardLengthFeet(parts, stud), SummaryUnit.Feet),
         new TableSummaryValue(
             "railHeights", "Rail heights", false,
             ["Row", "Rail top"],

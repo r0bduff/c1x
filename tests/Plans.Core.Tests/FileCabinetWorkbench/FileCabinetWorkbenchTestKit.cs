@@ -17,14 +17,17 @@ public static class FileCabinetWorkbenchTestKit
         LengthsAvailable = lengths, Offers = InMemoryReferenceDataProvider.PricedAt(lengths),
     };
 
-    public static StockSpec Sheet(string id, decimal thickness, decimal width = 48m, decimal length = 96m) =>
-        Board(id, thickness, width, length) with { Kind = StockKind.Sheet };
+    public static StockSpec Sheet(string id, decimal thickness, decimal width = 48m, params decimal[] lengths) =>
+        Board(id, thickness, width, lengths is [] ? [96m] : lengths) with { Kind = StockKind.Sheet };
+
+    /// <summary>The plywood both paid plans use, sold as a full sheet or a 4x4 (CR-04).</summary>
+    public static StockSpec CabinetPlywood => Sheet(FileCabinetWorkbenchV2.CabinetPlywood, 0.71875m, 48m, 48m, 96m);
 
     public static InMemoryReferenceDataProvider ReferenceData(
         StockSpec? foot = null, StockSpec? trim = null, StockSpec? plywood = null, StockSpec? mdf = null, StockSpec? laminate = null) =>
         new([InMemoryReferenceDataProvider.Greenmade27],
         [
-            plywood ?? Sheet(FileCabinetWorkbenchV2.CabinetPlywood, 0.71875m),
+            plywood ?? CabinetPlywood,
             mdf ?? Sheet(FileCabinetWorkbenchV2.MdfStock, 0.75m),
             laminate ?? Sheet(FileCabinetWorkbenchV2.LaminateStock, 0.0625m),
             InMemoryReferenceDataProvider.TwoByFour,

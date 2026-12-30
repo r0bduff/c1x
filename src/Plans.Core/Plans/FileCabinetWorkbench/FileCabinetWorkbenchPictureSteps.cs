@@ -505,7 +505,7 @@ internal static class FileCabinetWorkbenchPictureSteps
         StepPicture OnTheSheets()
         {
             const decimal apartX = 104m, apartY = 58m, thick = 0.75m;
-            var all = sheets.SelectMany(s => s.Packed.Select((sheet, i) => (s.Stock, s.Name, sheet.Parts, First: i == 0))).ToList();
+            var all = sheets.SelectMany(s => s.Packed.Select((sheet, i) => (s.Stock, s.Name, sheet.Length, sheet.Parts))).ToList();
             var across = all.Count > 2 ? 2 : 1;
             var props = new List<Part>();
             var names = new List<PictureMark>();
@@ -514,8 +514,8 @@ internal static class FileCabinetWorkbenchPictureSteps
                 var (x, y) = (i % across * apartX, -(i / across) * apartY);
                 var look = sheet.Stock == g.Mdf ? Appearance.Mdf : Appearance.Sheet;
                 props.Add(Prop($"sheet-{i + 1}", sheet.Name, new(x, y - sheet.Stock.ActualWidth, -0.25m),
-                    new(sheet.Stock.LengthsAvailable.Max(), sheet.Stock.ActualWidth, 0.25m), look));
-                names.Add(Words(x + sheet.Stock.LengthsAvailable.Max() / 2, y + 3, sheet.Name));
+                    new(sheet.Length, sheet.Stock.ActualWidth, 0.25m), look));
+                names.Add(Words(x + sheet.Length / 2, y + 3, sheet.Name));
                 props.AddRange(sheet.Parts.Select((p, k) =>
                     Prop($"sheet-{i + 1}-{k + 1}", "Part on its sheet", new(x + p.At!.Along, y - p.At.Across - p.Width, 0), new(p.Length, p.Width, thick), look)
                         with { Letter = letters[p.PartNumber] }));

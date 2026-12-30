@@ -76,7 +76,9 @@ public class PowerWallV2Tests
         Assert.Equal((27m, 20m), (parts["backer"].Length, parts["backer"].Width));
         Assert.Equal((9.25m, 8.875m, 8.875m), (parts["bottom"].Width, parts["charger-shelf"].Width, parts["charger-shelf"].Width));
         Assert.Equal((27m, 63.25m), (parts["wall-cleat"].Length, parts["wall-cleat"].Min.Y));
-        Assert.Equal(1, build.Layout!.BuyList.Single(l => l.Stock == PowerWallV2.CabinetPlywood).Count);
+        // One 4x4, cut across once and then into its parts (CR-04).
+        Assert.Equal((48m, 1), build.Layout!.BuyList.Where(l => l.Stock == PowerWallV2.CabinetPlywood).Select(l => (l.Length, l.Count)).Single());
+        Assert.Equal(["27\"", "20\""], Step(build, "cut-sheet").Lines);
         Assert.Equal(["2 1/4\"", "6 3/4\"", "11 1/4\"", "15 3/4\"", "20 1/4\"", "24 3/4\""], Step(build, "mark-slots").Lines);
         Assert.Equal([1.5m, 1.5m, 1.5m, 1.5m, 1.5m, 2.5m], parts["bottom"].Cuts.Cast<Slot>().Select(s => s.Width));
         Assert.Equal(["Drill", "Drill", "Impact driver", "Multi-tool", "Angle grinder", "Jigsaw"],

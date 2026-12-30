@@ -10,6 +10,8 @@
 | Depends on | EP-Plan-Engine/CR-23 (sheets as stock), CR-37 (the `Glazing` mark); ST-01 (the layout shape and kerf rules) |
 | Design refs | Release plan, Risks 4 (plywood diagram waits for 0.8); C1X plan writing guide §3 |
 
+> **Changed by [CR-04](CR-04_Smallest-sheet-that-does-the-job.md) (0.7.2):** Req 1, 2 and 6 no longer hold.
+
 ## Intent
 To tell the builder how many plywood, hardboard or pegboard sheets to buy for their size, from a layout they could actually cut, so the power tool wall's and the file cabinet workbench's shopping lists are right and the cutting diagram (EP-Builds-and-Guide ST-11) can draw each sheet, because counting by area alone under-buys.
 

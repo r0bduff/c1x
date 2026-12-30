@@ -1163,6 +1163,16 @@ namespace Plans.Data.Migrations
                             PriceCents = 4977,
                             PriceCheckedOn = new DateOnly(2026, 12, 26),
                             ShopName = "3/4\" cabinet plywood 4x8 ft sheet"
+                        },
+                        new
+                        {
+                            StockId = "cabinet-plywood-3-4",
+                            Length = 48m,
+                            HomeDepotUrl = "https://www.homedepot.com/p/3-4-in-x-4-ft-x-4-ft-B-C-Plywood-Project-Panel-00123/206211955",
+                            LowesUrl = "https://www.lowes.com/pd/3-4-in-Common-Fir-Sanded-Plywood-Application-as-4-x-4/50080988",
+                            PriceCents = 4132,
+                            PriceCheckedOn = new DateOnly(2026, 12, 26),
+                            ShopName = "3/4\" sanded plywood 4x4 ft sheet"
                         });
                 });
 

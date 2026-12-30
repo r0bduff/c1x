@@ -24,6 +24,10 @@ public sealed class InMemoryReferenceDataProvider : IReferenceDataProvider
     public static IReadOnlyDictionary<decimal, Offer> PricedAt(params decimal[] lengths) =>
         lengths.ToDictionary(length => length, length => PricedOffer((int)length * 5, $"{length / 12m:0.##} ft board"));
 
+    /// <summary>What the store asks for an 8, 10, 12 and 16 ft stud, as seeded: which lengths to buy depends on it (CR-05).</summary>
+    public static IReadOnlyDictionary<decimal, Offer> StudsAt(params int[] cents) =>
+        new[] { 96m, 120m, 144m, 192m }.Zip(cents).ToDictionary(x => x.First, x => PricedOffer(x.Second, $"{x.First / 12m:0} ft board"));
+
     /// <summary>The hardware the tote wall and the test plans list, priced (CR-25).</summary>
     public static readonly HardwareSpec[] DefaultHardware =
     [
@@ -83,7 +87,7 @@ public sealed class InMemoryReferenceDataProvider : IReferenceDataProvider
     public static readonly StockSpec TwoByFour = new()
     {
         Id = "2x4", DisplayName = "2x4 (kiln-dried stud)", ActualThickness = 1.5m, ActualWidth = 3.5m,
-        Treated = false, LengthsAvailable = [96m, 120m, 144m, 192m], Offers = PricedAt(96m, 120m, 144m, 192m),
+        Treated = false, LengthsAvailable = [96m, 120m, 144m, 192m], Offers = StudsAt(378, 542, 572, 758),
     };
 
     /// <summary>Two active totes, one retired; 1x12 and 2x4 stock.</summary>

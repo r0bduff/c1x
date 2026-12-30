@@ -27,36 +27,20 @@ public sealed record SheetStrip(decimal Width, IReadOnlyList<SheetPart> Parts);
 /// <summary>One sheet to buy, its strips in cutting order.</summary>
 public sealed record CutSheet(IReadOnlyList<SheetStrip> Strips);
 
-/// <summary>The direction of the first cut relative to the sheet's length.</summary>
-public enum SheetCutDirection
-{
-    Along,
-    Across,
-}
-
 /// <summary>Every sheet of one stock, all <paramref name="Width"/> × <paramref name="Length"/> (ST-02 Req 5).</summary>
-public sealed record StockSheets(string Stock, decimal Width, decimal Length, IReadOnlyList<CutSheet> Sheets)
-{
-    public SheetCutDirection CutFirst { get; init; }
-}
+public sealed record StockSheets(string Stock, decimal Width, decimal Length, IReadOnlyList<CutSheet> Sheets);
 
-/// <summary>The strip layout of one sheet stock (ST-02 and CR-03).</summary>
+/// <summary>The strip layout of one sheet stock (ST-02).</summary>
 internal static class SheetLayouter
 {
     /// <exception cref="InvalidOperationException">A part doesn't fit on one sheet (a plan bug).</exception>
-    public static StockSheets Build(StockSpec spec, IEnumerable<Part> parts, bool crosscutFirst)
+    public static StockSheets Build(StockSpec spec, IEnumerable<Part> parts)
     {
         const decimal kerf = BoardLayouter.Kerf;
         var (sheetWidth, sheetLength) = (spec.ActualWidth, spec.LengthsAvailable.Max());
-        var pieces = Pieces(parts).ToArray();
-        var across = crosscutFirst && !spec.Glazing &&
-            pieces.All(p => Math.Max(p.Length, p.Width) <= Math.Min(48m, sheetWidth));
-        var (stripLength, sheetSpan) = across ? (sheetWidth, sheetLength) : (sheetLength, sheetWidth);
         var sheets = new List<List<(decimal Width, List<SheetPart> Parts)>>();
-        var stripsInCutOrder = new List<(decimal Width, List<SheetPart> Parts)>();
 
-        // Across follows plan order. Along keeps the ST-02 sort and tie breaks.
-        IEnumerable<Part> ordered = across ? pieces : pieces
+        var ordered = Pieces(parts)
             .OrderByDescending(p => Math.Min(p.Length, p.Width))
             .ThenByDescending(p => Math.Max(p.Length, p.Width))
             .ThenBy(p => p.PartNumber, StringComparer.Ordinal)
@@ -71,23 +55,18 @@ internal static class SheetLayouter
                 : [given, given with { Width = longSide, Length = shortSide, Turned = true }];
 
             if (!AddToStrip(ways))
-                StartStrip(part, across ? [given] : ways);
+                StartStrip(part, ways);
         }
 
         return new(spec.Id, sheetWidth, sheetLength,
-            [.. sheets.Select(s => new CutSheet([.. s.Select(strip => new SheetStrip(strip.Width, strip.Parts))]))])
-        {
-            CutFirst = across ? SheetCutDirection.Across : SheetCutDirection.Along,
-        };
+            [.. sheets.Select(s => new CutSheet([.. s.Select(strip => new SheetStrip(strip.Width, strip.Parts))]))]);
 
         bool AddToStrip(SheetPart[] ways)
         {
-            var strips = across ? stripsInCutOrder : sheets.SelectMany(s => s);
-            foreach (var strip in strips)
+            foreach (var strip in sheets.SelectMany(s => s))
             {
                 var used = strip.Parts.Sum(p => p.Length + kerf);
-                if (ways.FirstOrDefault(w => (across ? w.Width == strip.Width : w.Width <= strip.Width) &&
-                    used + w.Length <= stripLength) is not { } way)
+                if (ways.FirstOrDefault(w => w.Width <= strip.Width && used + w.Length <= sheetLength) is not { } way)
                     continue;
                 strip.Parts.Add(way);
                 return true;
@@ -101,7 +80,7 @@ internal static class SheetLayouter
             SheetPart? WayOnto(List<(decimal Width, List<SheetPart> Parts)> sheet)
             {
                 var used = sheet.Sum(s => s.Width + kerf);
-                return ways.FirstOrDefault(w => w.Length <= stripLength && used + w.Width <= sheetSpan);
+                return ways.FirstOrDefault(w => w.Length <= sheetLength && used + w.Width <= sheetWidth);
             }
 
             var target = sheets.FirstOrDefault(s => WayOnto(s) is not null);
@@ -109,10 +88,7 @@ internal static class SheetLayouter
                 sheets.Add(target = []);
             var first = WayOnto(target) ?? throw new InvalidOperationException(
                 $"Part '{part.Id}' ({part.Length}\" × {part.Width}\") doesn't fit on one {spec.Id} sheet.");
-            var strip = (Width: first.Width, Parts: new List<SheetPart> { first });
-            target.Add(strip);
-            if (across)
-                stripsInCutOrder.Add(strip);
+            target.Add((first.Width, [first]));
         }
     }
 

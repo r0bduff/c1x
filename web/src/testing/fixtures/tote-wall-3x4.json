@@ -2792,7 +2792,7 @@
       "unit": "ft",
       "text": "8\u0027",
       "key": "boardLength",
-      "label": "Boards",
+      "label": "Longest board needed",
       "isHeadline": false
     },
     {
@@ -2883,7 +2883,7 @@
     {
       "stock": "2x4",
       "boardLength": 96,
-      "boardCount": 13,
+      "boardCount": 10,
       "boards": [
         {
           "pieces": [
@@ -2899,13 +2899,179 @@
         {
           "pieces": [
             {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "U-01",
+              "length": 63.000,
+              "parts": 1,
+              "letter": "A"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 2.875
+        },
+        {
+          "pieces": [
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
+            }
+          ],
+          "leftover": 35.875
+        }
+      ]
+    },
+    {
+      "stock": "2x4",
+      "boardLength": 120,
+      "boardCount": 2,
+      "boards": [
+        {
+          "pieces": [
+            {
               "partNumber": "S-01",
               "length": 69.000,
               "parts": 1,
               "letter": "C"
+            },
+            {
+              "partNumber": "R-01",
+              "length": 30,
+              "parts": 2,
+              "letter": "B"
             }
           ],
-          "leftover": 27.000
+          "leftover": 20.875
         },
         {
           "pieces": [
@@ -2914,17 +3080,6 @@
               "length": 69.000,
               "parts": 1,
               "letter": "C"
-            }
-          ],
-          "leftover": 27.000
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "U-01",
-              "length": 63.000,
-              "parts": 1,
-              "letter": "A"
             },
             {
               "partNumber": "R-01",
@@ -2933,160 +3088,7 @@
               "letter": "B"
             }
           ],
-          "leftover": 2.875
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "U-01",
-              "length": 63.000,
-              "parts": 1,
-              "letter": "A"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 2.875
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "U-01",
-              "length": 63.000,
-              "parts": 1,
-              "letter": "A"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 2.875
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "U-01",
-              "length": 63.000,
-              "parts": 1,
-              "letter": "A"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 2.875
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "U-01",
-              "length": 63.000,
-              "parts": 1,
-              "letter": "A"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 2.875
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "U-01",
-              "length": 63.000,
-              "parts": 1,
-              "letter": "A"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 2.875
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "U-01",
-              "length": 63.000,
-              "parts": 1,
-              "letter": "A"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 2.875
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "U-01",
-              "length": 63.000,
-              "parts": 1,
-              "letter": "A"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 2.875
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            },
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 5.750
-        },
-        {
-          "pieces": [
-            {
-              "partNumber": "R-01",
-              "length": 30,
-              "parts": 2,
-              "letter": "B"
-            }
-          ],
-          "leftover": 66
+          "leftover": 20.875
         }
       ]
     },
@@ -3125,7 +3127,13 @@
       "stock": "2x4",
       "kind": "board",
       "length": 96,
-      "count": 13
+      "count": 10
+    },
+    {
+      "stock": "2x4",
+      "kind": "board",
+      "length": 120,
+      "count": 2
     },
     {
       "stock": "2x4-treated",
@@ -3145,9 +3153,27 @@
             "id": "2x4@96",
             "item": "8 ft board",
             "use": "Uprights, rails and braces",
-            "quantity": 13,
+            "quantity": 10,
             "unit": "each",
-            "priceEach": 480,
+            "priceEach": 378,
+            "links": [
+              {
+                "store": "home-depot",
+                "url": "https://hd.test/item"
+              },
+              {
+                "store": "lowes",
+                "url": "https://lowes.test/item"
+              }
+            ]
+          },
+          {
+            "id": "2x4@120",
+            "item": "10 ft board",
+            "use": "Uprights, rails and braces",
+            "quantity": 2,
+            "unit": "each",
+            "priceEach": 542,
             "links": [
               {
                 "store": "home-depot",
@@ -3165,7 +3191,7 @@
             "use": "Bottom stringers",
             "quantity": 2,
             "unit": "each",
-            "priceEach": 480,
+            "priceEach": 468,
             "links": [
               {
                 "store": "home-depot",
@@ -3237,7 +3263,7 @@
         ]
       }
     ],
-    "estimate": 9396,
+    "estimate": 7996,
     "affiliate": false
   },
   "pivots": [],

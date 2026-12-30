@@ -19,7 +19,7 @@ public class PowerWallShoppingTests
         Assert.Equal(ShoppingList.MaterialsKey, group.Key);
         var hardware = result.Result!.Hardware;
         Assert.NotEmpty(hardware);
-        Assert.Equal(["1x2@96", "cabinet-plywood-3-4@96", .. hardware.Select(h => h.Code)], group.Lines.Select(l => l.Id));
+        Assert.Equal(["1x2@96", "cabinet-plywood-3-4@48", .. hardware.Select(h => h.Code)], group.Lines.Select(l => l.Id));
         Assert.All(group.Lines, line =>
         {
             Assert.True(line.PriceEach > 0, $"{line.Id} has no price");

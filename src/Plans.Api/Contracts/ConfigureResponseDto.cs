@@ -195,7 +195,7 @@ public sealed record ExtentTopDto(decimal Y, string Text)
         result?.Top is { } top ? new(top, DisplayText.Inches(top - (result.Foot ?? 0))) { Foot = result.Foot } : null;
 }
 
-/// <summary>The boards of one stock, all <c>boardLength</c> inches long, each with its pieces in cutting order.</summary>
+/// <summary>The boards of one stock and length, all <c>boardLength</c> inches long, each with its pieces in cutting order.</summary>
 public sealed record StockBoardsDto(string Stock, decimal BoardLength, int BoardCount, IReadOnlyList<BoardDto> Boards)
 {
     public static StockBoardsDto From(StockBoards stock) =>
@@ -217,17 +217,11 @@ public sealed record BoardPieceDto(string PartNumber, decimal Length, int Parts)
     public static BoardPieceDto From(BoardPiece piece) => new(piece.PartNumber, piece.Length, piece.Parts) { Letter = piece.Letter };
 }
 
-/// <summary>The sheets of one stock, all <c>width</c> × <c>length</c> inches.</summary>
+/// <summary>The sheets of one stock and size, all <c>width</c> × <c>length</c> inches.</summary>
 public sealed record StockSheetsDto(string Stock, decimal Width, decimal Length, int SheetCount, IReadOnlyList<CutSheetDto> Sheets)
 {
-    /// <summary>The first cut direction. Older payloads without it use the lengthwise layout.</summary>
-    public SheetCutDirection CutFirst { get; init; } = SheetCutDirection.Along;
-
     public static StockSheetsDto From(StockSheets stock) =>
-        new(stock.Stock, stock.Width, stock.Length, stock.Sheets.Count, [.. stock.Sheets.Select(CutSheetDto.From)])
-        {
-            CutFirst = stock.CutFirst,
-        };
+        new(stock.Stock, stock.Width, stock.Length, stock.Sheets.Count, [.. stock.Sheets.Select(CutSheetDto.From)]);
 }
 
 /// <summary>One sheet: its strips in cutting order.</summary>

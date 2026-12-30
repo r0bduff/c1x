@@ -79,6 +79,7 @@
         "actualWidth": 48,
         "treated": false,
         "lengthsAvailable": [
+          48,
           96
         ],
         "kind": "sheet",
@@ -10934,7 +10935,7 @@
             "use": null,
             "quantity": 5,
             "unit": "each",
-            "priceEach": 480,
+            "priceEach": 378,
             "links": [
               {
                 "store": "home-depot",
@@ -11147,7 +11148,7 @@
         ]
       }
     ],
-    "estimate": 30820,
+    "estimate": 30310,
     "affiliate": false
   },
   "pivots": [],

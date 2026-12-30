@@ -5,23 +5,48 @@ namespace Plans.Core.Layout;
 
 /// <summary>
 /// Sheets packed to use as few as possible (PE-D41). First full-length rips, where the end of a strip is ripped
-/// again for narrower parts. If a sheet can be saved, straight cuts that each run clear across what is left, tried in
-/// every order it knows. Same parts in, same layout out.
+/// again for narrower parts. If a sheet can be saved, or the last one can be a smaller panel (CR-04), straight cuts that
+/// each run clear across what is left, tried in every order it knows. Same parts in, same layout out.
 /// </summary>
 internal static class FewestSheets
 {
     private const decimal Kerf = BoardLayouter.Kerf;
 
+    /// <summary>A panel smaller than a full sheet is sold up to this much under its name each way.</summary>
+    private const decimal PanelShort = 0.25m;
+
     /// <summary>A sheet as it is cut up: its parts in place and the widths it is ripped to.</summary>
     /// <param name="CrosscutFirst">Some cut across the sheet comes before a rip.</param>
-    internal sealed record Packed(IReadOnlyList<SheetPart> Parts, IReadOnlyList<decimal> Rips, bool CrosscutFirst);
+    internal sealed record Packed(decimal Length, IReadOnlyList<SheetPart> Parts, IReadOnlyList<decimal> Rips, bool CrosscutFirst)
+    {
+        /// <summary>
+        /// The pieces the sheet is first cut into, clear across its width (or along its length), each with its parts.
+        /// </summary>
+        public IReadOnlyList<(decimal From, decimal Wide, IReadOnlyList<SheetPart> Parts)> Bands(bool across)
+        {
+            var bands = new List<(decimal From, decimal Wide, IReadOnlyList<SheetPart> Parts)>();
+            foreach (var part in Parts.OrderBy(p => across ? p.At!.Along : p.At!.Across))
+            {
+                var (from, wide) = across ? (part.At!.Along, part.Length) : (part.At!.Across, part.Width);
+                if (bands.Count > 0 && bands[^1] is var last && from < last.From + last.Wide)
+                    bands[^1] = (last.From, Math.Max(last.Wide, from + wide - last.From), [.. last.Parts, part]);
+                else
+                    bands.Add((from, wide, [part]));
+            }
 
-    public static StockSheets Build(StockSpec spec, IEnumerable<Part> parts) =>
-        new(spec.Id, spec.ActualWidth, spec.LengthsAvailable.Max(),
-            [.. Pack(spec, parts).Select(sheet => new CutSheet([new SheetStrip(spec.ActualWidth, sheet.Parts)]))]);
+            // Two half-sheet parts side by side share the saw's hair, so their band is measured without it.
+            return [.. bands.Select(b => (b.From, Math.Floor(b.Wide * 8) / 8, b.Parts))];
+        }
+    }
 
+    /// <summary>The full sheets to buy, then the smaller panel when the last sheet can be one.</summary>
+    public static IEnumerable<StockSheets> Build(StockSpec spec, IEnumerable<Part> parts, bool crosscutFirst = false) =>
+        Pack(spec, parts, crosscutFirst).GroupBy(sheet => sheet.Length).Select(size => new StockSheets(spec.Id, spec.ActualWidth, size.Key,
+            [.. size.Select(sheet => new CutSheet([new SheetStrip(spec.ActualWidth, sheet.Parts)]))]));
+
+    /// <param name="crosscutFirst">Parts short enough to cut across the sheet use up as little of its length as they can (CR-04).</param>
     /// <exception cref="InvalidOperationException">A part doesn't fit on one sheet (a plan bug).</exception>
-    internal static IReadOnlyList<Packed> Pack(StockSpec spec, IEnumerable<Part> parts)
+    internal static IReadOnlyList<Packed> Pack(StockSpec spec, IEnumerable<Part> parts, bool crosscutFirst = false)
     {
         var (width, length) = (spec.ActualWidth, spec.LengthsAvailable.Max());
         // A part half a sheet wide gives up half the saw's cut: ripped down the middle, both come out a hair under.
@@ -35,7 +60,17 @@ internal static class FewestSheets
             .ThenBy(p => p.Part.PartNumber, StringComparer.Ordinal).ThenBy(p => p.Part.Id, StringComparer.Ordinal).ToList();
 
         var strips = Strips(pieces, width, length);
-        return ClearCuts(pieces, width, length, strips.Count - 1) ?? strips;
+        crosscutFirst &= pieces.All(p => p.LongSide <= width);
+        // From the least to buy up. Strips has the parts on full sheets already, so this always ends.
+        for (var count = 1; ; count++)
+            foreach (var last in spec.LengthsAvailable.Order())
+            {
+                if (!crosscutFirst && count == strips.Count && last == length)
+                    return strips;
+                var tries = ClearCuts(pieces, width, [.. Enumerable.Repeat(length, count - 1), last], length);
+                if ((crosscutFirst ? tries.MinBy(sheets => sheets[^1].Parts.Max(p => p.At!.Along + p.Length)) : tries.FirstOrDefault()) is { } found)
+                    return found;
+            }
     }
 
     /// <summary>A part to cut: its real sides, and the room each takes on the sheet.</summary>
@@ -71,7 +106,7 @@ internal static class FewestSheets
 
         return
         [
-            .. sheets.Select(s => new Packed(s.Parts,
+            .. sheets.Select(s => new Packed(length, s.Parts,
                 [.. s.Strips.SelectMany(t => (t.Tail ?? []).Select(row => row.High).Prepend(t.Wide)).Distinct()], CrosscutFirst: false)),
         ];
 
@@ -152,22 +187,21 @@ internal static class FewestSheets
     private static readonly Func<Free, decimal, decimal, bool>[] Crosscuts =
         [(f, l, w) => f.Length - l > f.Width - w, (f, l, w) => f.Length - l <= f.Width - w, (_, _, _) => true, (_, _, _) => false];
 
-    /// <summary>The fewest sheets clear cuts can do it on, or null when that is more than <paramref name="most"/>.</summary>
-    private static List<Packed>? ClearCuts(List<Piece> pieces, decimal width, decimal length, int most)
+    /// <summary>Every way clear cuts get all the parts out of sheets of these <paramref name="lengths"/>.</summary>
+    private static IEnumerable<List<Packed>> ClearCuts(List<Piece> pieces, decimal width, decimal[] lengths, decimal full)
     {
-        List<Packed>? best = null;
+        if (pieces.Sum(p => p.Wide * p.Long) > width * lengths.Sum())
+            yield break;
+
         foreach (var order in Orders)
         {
             var sorted = pieces.OrderByDescending(order).ThenByDescending(p => p.Long)
                 .ThenBy(p => p.Part.PartNumber, StringComparer.Ordinal).ThenBy(p => p.Part.Id, StringComparer.Ordinal).ToList();
             foreach (var score in Scores)
                 foreach (var crosscut in Crosscuts)
-                    // Only fewer sheets than the best so far are worth having.
-                    if (most > 0 && Try(sorted, score, crosscut) is { } found)
-                        (best, most) = (found, found.Count - 1);
+                    if (Try(sorted, score, crosscut) is { } found)
+                        yield return found;
         }
-
-        return best;
 
         List<Packed>? Try(List<Piece> sorted, Func<Free, decimal, decimal, decimal> score, Func<Free, decimal, decimal, bool> crosscut)
         {
@@ -178,14 +212,17 @@ internal static class FewestSheets
                 var spot = Best(piece);
                 if (spot is null)
                 {
-                    if (sheets.Count == most)
+                    if (sheets.Count == lengths.Length)
                         return null;
-                    free.Add(new(sheets.Count, 0, 0, length, width));
+                    var size = lengths[sheets.Count];
+                    var under = size < full ? PanelShort : 0;
+                    free.Add(new(sheets.Count, 0, 0, size - under, width - under));
                     sheets.Add([]);
                     spot = Best(piece);
                 }
 
-                var (at, (along, across, turned)) = spot!.Value;
+                if (spot is not var (at, (along, across, turned)))
+                    return null;
                 free.Remove(at);
                 sheets[at.Sheet].Add(piece.Lay(turned, at.Along, at.Across));
                 var clear = crosscut(at, along, across);   // the crosscut runs clear across, else the rip runs its full length
@@ -197,7 +234,7 @@ internal static class FewestSheets
                 free.AddRange(rest.Where(f => f is { Length: > 1, Width: > 1 }));
             }
 
-            return [.. sheets.Select(parts => new Packed(parts, [.. parts.Select(p => Math.Min(p.Width, p.Length)).Distinct()], CrosscutFirst: true))];
+            return [.. sheets.Select((parts, i) => new Packed(lengths[i], parts, [.. parts.Select(p => Math.Min(p.Width, p.Length)).Distinct()], CrosscutFirst: true))];
 
             (Free, (decimal Along, decimal Across, bool Turned))? Best(Piece piece) => free
                 .SelectMany(f => piece.Ways.Where(w => w.Along <= f.Length && w.Across <= f.Width).Select(w => (Free: f, Way: w)))
