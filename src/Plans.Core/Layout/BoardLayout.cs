@@ -22,7 +22,7 @@ public sealed record BoardPiece(string PartNumber, decimal Length, int Parts)
 /// <summary>One board to buy: its pieces in cutting order and the length left over (kerfs counted).</summary>
 public sealed record Board(IReadOnlyList<BoardPiece> Pieces, decimal Leftover);
 
-/// <summary>Every board of one stock, all the same length (ST-01 Req 1).</summary>
+/// <summary>Every board of one stock and length; a stock bought in two lengths has two of these (CR-05).</summary>
 public sealed record StockBoards(string Stock, decimal BoardLength, IReadOnlyList<Board> Boards);
 
 /// <summary>One line of the shopping list: <paramref name="Count"/> of <paramref name="Stock"/> at <paramref name="Length"/>.</summary>
@@ -41,13 +41,16 @@ public sealed record BoardLayout(IReadOnlyList<StockBoards> Stocks, IReadOnlyLis
 
 /// <summary>
 /// The plan-agnostic layout: boards (ST-01) first-fit, longest piece first, with the saw kerf
-/// between pieces; sheets (ST-02) by <see cref="SheetLayouter"/>. Same parts in, same layout out:
+/// between pieces; sheets by <see cref="SheetLayouter"/> or, when the plan asks, <see cref="FewestSheets"/>. Same parts in, same layout out:
 /// no randomness (Req 4).
 /// </summary>
 public static class BoardLayouter
 {
     /// <summary>The saw kerf (Req 2): between pieces on a board and between the parts of a rip.</summary>
     public const decimal Kerf = 0.125m;
+
+    /// <summary>The longest board most people can get home, in inches, and the share a longer one must save to be worth it (CR-05).</summary>
+    private const decimal EasyToMove = 120, WorthHauling = 0.2m;
 
     /// <exception cref="InvalidOperationException">A part is longer than any board sold in its stock, or too big for one sheet (a plan bug).</exception>
     public static BoardLayout Build(IReadOnlyList<Part> parts, ReferenceValues reference, bool crosscutSheetsFirst = false,
@@ -64,18 +67,13 @@ public static class BoardLayouter
 
             if (spec.Kind == StockKind.Sheet)
             {
-                var sheetStock = fewestSheets && !spec.Glazing
-                    ? FewestSheets.Build(spec, byStock)
-                    : SheetLayouter.Build(spec, byStock, crosscutSheetsFirst);
-                sheets.Add(sheetStock);
-                buyList.Add(new(spec.Id, BuyKind.Sheet, sheetStock.Length, sheetStock.Sheets.Count) { Width = sheetStock.Width });
+                StockSheets[] sizes = (fewestSheets || crosscutSheetsFirst) && !spec.Glazing
+                    ? [.. FewestSheets.Build(spec, byStock, crosscutSheetsFirst)]
+                    : [SheetLayouter.Build(spec, byStock)];
+                sheets.AddRange(sizes);
+                buyList.AddRange(sizes.Select(size => new BuyLine(spec.Id, BuyKind.Sheet, size.Length, size.Sheets.Count) { Width = size.Width }));
                 continue;
             }
-
-            var longest = byStock.Max(p => p.Length);
-            var boardLength = spec.LengthsAvailable.Order().Cast<decimal?>().FirstOrDefault(length => length >= longest)
-                ?? throw new InvalidOperationException(
-                    $"No {spec.Id} board is long enough for the {longest}\" part; the longest is {spec.LengthsAvailable.Max()}\".");
 
             // Identical parts share a size, so they are cut together; ties go by part number, then part id (Req 4).
             var pieces = byStock
@@ -85,24 +83,51 @@ public static class BoardLayouter
                 .SelectMany(g => PiecesFor(g.PartNumber, g.Length, g.Width, g.Count, spec.ActualWidth)
                     .Select(piece => piece with { Letter = g.Letter }));
 
-            var boards = new List<(List<BoardPiece> Pieces, decimal Used)>();
-            foreach (var piece in pieces)
+            foreach (var size in CheapestBoards(spec, [.. pieces]).GroupBy(b => b.Length).OrderBy(g => g.Key))
             {
-                var index = boards.FindIndex(b => b.Used + Kerf + piece.Length <= boardLength);
-                if (index < 0)
-                    boards.Add(([piece], piece.Length));
-                else
-                {
-                    boards[index].Pieces.Add(piece);
-                    boards[index] = (boards[index].Pieces, boards[index].Used + Kerf + piece.Length);
-                }
+                stocks.Add(new(spec.Id, size.Key, [.. size.Select(b => b.Board)]));
+                buyList.Add(new(spec.Id, BuyKind.Board, size.Key, size.Count()));
             }
-
-            stocks.Add(new(spec.Id, boardLength, [.. boards.Select(b => new Board(b.Pieces, boardLength - b.Used))]));
-            buyList.Add(new(spec.Id, BuyKind.Board, boardLength, boards.Count));
         }
 
         return new(stocks, buyList) { Sheets = sheets };
+    }
+
+    /// <summary>
+    /// The cheapest boards that people can move by hand, a longer one only for a piece that needs it. When longer boards
+    /// throughout cost at least <see cref="WorthHauling"/> less, those (CR-05).
+    /// </summary>
+    private static List<(decimal Length, Board Board)> CheapestBoards(StockSpec spec, IReadOnlyList<BoardPiece> pieces)
+    {
+        var lengths = spec.LengthsAvailable.Order().ToList();
+        if (pieces[0].Length > lengths[^1])
+            throw new InvalidOperationException(
+                $"No {spec.Id} board is long enough for the {pieces[0].Length}\" part; the longest is {lengths[^1]}\".");
+
+        var tries = lengths.Select(least => (Least: least, Boards: FirstFit(least)))
+            .Select(t => (t.Least, t.Boards, Cost: t.Boards.Sum(b => spec.Offers.GetValueOrDefault(b.Length)?.PriceCents ?? b.Length)))
+            .ToList();
+        var (byHand, any) = (tries.Where(t => t.Least <= Math.Max(EasyToMove, lengths[0])).MinBy(t => t.Cost), tries.MinBy(t => t.Cost));
+        return any.Cost <= byHand.Cost * (1 - WorthHauling) ? any.Boards : byHand.Boards;
+
+        // First fit, longest first, on boards of at least this length; then each board as short as its pieces allow.
+        List<(decimal Length, Board Board)> FirstFit(decimal least)
+        {
+            var boards = new List<(List<BoardPiece> Pieces, decimal Used, decimal Room)>();
+            foreach (var piece in pieces)
+            {
+                var index = boards.FindIndex(b => b.Used + Kerf + piece.Length <= b.Room);
+                if (index < 0)
+                    boards.Add(([piece], piece.Length, lengths.First(l => l >= least && l >= piece.Length)));
+                else
+                {
+                    boards[index].Pieces.Add(piece);
+                    boards[index] = boards[index] with { Used = boards[index].Used + Kerf + piece.Length };
+                }
+            }
+
+            return [.. boards.Select(b => (Length: lengths.First(l => l >= b.Used), b)).Select(x => (x.Length, new Board(x.b.Pieces, x.Length - x.b.Used)))];
+        }
     }
 
     /// <summary>

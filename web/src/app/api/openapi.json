@@ -3927,13 +3927,6 @@
           }
         }
       },
-      "SheetCutDirection": {
-        "enum": [
-          "along",
-          "across"
-        ],
-        "type": "string"
-      },
       "SheetPartDto": {
         "required": [
           "partNumber",
@@ -4297,9 +4290,6 @@
             "items": {
               "$ref": "#/components/schemas/CutSheetDto"
             }
-          },
-          "cutFirst": {
-            "$ref": "#/components/schemas/SheetCutDirection"
           }
         }
       },

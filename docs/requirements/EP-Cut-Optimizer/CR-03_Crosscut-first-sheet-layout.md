@@ -10,6 +10,8 @@
 | Depends on | ST-02 |
 | Design refs | EP-Power-Wall decisions PW-D45; concept model `prototypes/power-wall-model/power-wall.js` `plan()` |
 
+> **Changed by [CR-04](CR-04_Smallest-sheet-that-does-the-job.md) (0.7.2):** Req 2, 3 and 5 no longer hold. A plan can still ask for crosscuts first.
+
 ## Intent
 To let a plan break its plywood down the way its build steps say, so the power tool wall's sheet drawing shows short crosscuts first (easier with a circular saw) instead of 8 ft rips.
 

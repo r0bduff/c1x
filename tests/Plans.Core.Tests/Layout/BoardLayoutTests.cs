@@ -121,12 +121,9 @@ public class BoardLayoutTests
     }
 
     [Fact]
-    public void ST01_AC9_AWideRackBuysAll16FtBoards()
+    public void CR05_AC2_AWideRackBuysLongBoardsOnlyForItsLongParts()
     {
-        var layout = LayoutOf("TW-GC-05");
-
-        Assert.All(layout.Stocks, s => Assert.Equal(192m, s.BoardLength));
-        Assert.Equal("2x4 x 16 ft x 19, 2x4-treated x 16 ft x 2", Buy(layout));
+        Assert.Equal("2x4 x 8 ft x 32, 2x4 x 12 ft x 2, 2x4 x 16 ft x 2, 2x4-treated x 16 ft x 2", Buy(LayoutOf("TW-GC-05")));
     }
 
     [Fact]
@@ -168,5 +165,26 @@ public class BoardLayoutTests
         var pieces = Layout(parts).Stocks.Single().Boards.SelectMany(b => b.Pieces).ToList();
 
         Assert.Equal([("P-00", "A"), ("P-01", null)], pieces.Select(p => (p.PartNumber, p.Letter)));
+    }
+
+    private static BoardLayout Priced(int[] cents, params decimal[] lengths) => BoardLayouter.Build(Parts(lengths), new ReferenceValues([],
+        [KeyValuePair.Create("2x4", InMemoryReferenceDataProvider.TwoByFour with
+        {
+            Offers = InMemoryReferenceDataProvider.StudsAt(cents),
+        })]));
+
+    [Fact]
+    public void CR05_OnlyAPieceThatNeedsALongBoardGetsOne()
+    {
+        Assert.Equal("2x4 x 8 ft x 2, 2x4 x 12 ft x 1", Buy(Priced([378, 542, 572, 758], 130, 80, 80)));
+    }
+
+    [Theory]
+    [InlineData(604, "2x4 x 16 ft x 2")]   // 1,208 against 1,512: just over a fifth less
+    [InlineData(606, "2x4 x 8 ft x 4")]
+    public void CR05_LongBoardsWinOnlyWhenTheySaveAFifth(int sixteenFeet, string bought)
+    {
+        // Four 80" pieces: one to an 8, 10 or 12 ft board, two to a 16.
+        Assert.Equal(bought, Buy(Priced([378, 542, 572, sixteenFeet], 80, 80, 80, 80)));
     }
 }

@@ -15,7 +15,7 @@ public static class ToteWallTestKit
     {
         Id = ToteWallV1.TreatedStock, DisplayName = "2x4 pressure-treated", ActualThickness = 1.5m,
         ActualWidth = 3.5m, Treated = true, LengthsAvailable = [96m, 120m, 144m, 192m],
-        Offers = InMemoryReferenceDataProvider.PricedAt(96m, 120m, 144m, 192m),
+        Offers = InMemoryReferenceDataProvider.StudsAt(468, 778, 938, 1478),
     };
 
     /// <summary>The three unverified presets CR-11 seeds, with the sizes of its table (a database test checks the rows).</summary>

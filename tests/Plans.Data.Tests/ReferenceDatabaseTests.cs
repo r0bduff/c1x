@@ -47,7 +47,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         Assert.Equal(db.Database.GetMigrations(), await db.Database.GetAppliedMigrationsAsync());
         Assert.Equal(4, await Count(connectionString, "tote_models"));
         Assert.Equal(19, await Count(connectionString, "lumber_stock"));
-        Assert.Equal(25, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(26, await Count(connectionString, "lumber_stock_lengths"));
         Assert.Equal(18, await Count(connectionString, "hardware_products"));
     }
 
@@ -62,7 +62,7 @@ public class ReferenceDatabaseTests(PostgresFixture postgres)
         }
 
         Assert.Equal(4, await Count(connectionString, "tote_models"));
-        Assert.Equal(25, await Count(connectionString, "lumber_stock_lengths"));
+        Assert.Equal(26, await Count(connectionString, "lumber_stock_lengths"));
     }
 
     [DockerFact]

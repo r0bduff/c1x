@@ -1836,8 +1836,6 @@ export interface components {
         ShareYourBuildDto: {
             plans: components["schemas"]["SharePlanDto"][];
         };
-        /** @enum {string} */
-        SheetCutDirection: "along" | "across";
         SheetPartDto: {
             partNumber: string;
             /** Format: double */
@@ -1930,7 +1928,6 @@ export interface components {
             /** Format: int32 */
             sheetCount: number;
             sheets: components["schemas"]["CutSheetDto"][];
-            cutFirst?: components["schemas"]["SheetCutDirection"];
         };
         StockSpecDto: {
             id: string;

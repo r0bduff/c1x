@@ -26,7 +26,7 @@ internal static class ToteWallPictureSteps
     /// <summary>A pencil mark runs this far past the board, so it can be seen.</summary>
     private const decimal MarkRun = 3m;
 
-    /// <param name="boardFeet">The 2x4 length the plan buys, in feet.</param>
+    /// <param name="boardFeet">The shortest 2x4 every part can come from, in feet.</param>
     public static (List<AssemblyStep> Steps, List<Part> Parts) Build(
         ToteWallGeometry g, bool ripRails, IReadOnlyList<Part> parts, IReadOnlyDictionary<string, string> letters,
         IReadOnlyList<HardwareItem> hardware, decimal boardFeet)
@@ -195,7 +195,7 @@ internal static class ToteWallPictureSteps
             return
             [
                 new("Brace", one ? "Mark the brace" : "Mark the braces",
-                    $"Hold a {(boardFeet > 8 ? $"{boardFeet:0} ft 2x4" : "2x4")} flat across the back of {braces.FirstBays}. Run it from the bottom of the left end upright to the top of the right one. From the front, pencil a line on the 2x4 along the outside of each end upright.")
+                    $"Hold a {(boardFeet > 8 ? $"2x4 at least {boardFeet:0} ft long" : "2x4")} flat across the back of {braces.FirstBays}. Run it from the bottom of the left end upright to the top of the right one. From the front, pencil a line on the 2x4 along the outside of each end upright.")
                 {
                     Key = "mark-braces", People = 2,
                     Picture = new()

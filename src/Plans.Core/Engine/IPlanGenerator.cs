@@ -25,7 +25,7 @@ public interface IPlanGenerator
     /// </summary>
     IReadOnlyList<string> StockIds { get; }
 
-    /// <summary>Request crosscut-first layout for this plan's sheet stocks (CR-03).</summary>
+    /// <summary>As <see cref="FewestSheets"/>, and use up as little of a sheet's length as possible when every part can be cut across it (CR-04).</summary>
     bool CrosscutSheetsFirst => false;
 
     /// <summary>Lay this plan's sheet stocks out on as few sheets as possible, reusing what is left beside a part (PE-D41).</summary>

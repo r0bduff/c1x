@@ -676,7 +676,7 @@ describe('PlanPage', () => {
         ),
       });
 
-      expect(clean(cell('holds')!.querySelector('.value')!)).toBe("8' Boards");
+      expect(clean(cell('holds')!.querySelector('.value')!)).toBe("8' Longest board needed");
     });
 
     it('CR10_Req3 a glance fact from the server replaces the plan-detail cell with its key and adds the others', async () => {
@@ -858,7 +858,7 @@ describe('PlanPage', () => {
       await open('/tote-wall');
       answer('tote-wall');
       const first = shop.groups[0].lines[0];
-      expect(estimate()).toBe('About $142.34');
+      expect(estimate()).toBe('About $120.68');
 
       price(priceBox(first.item), '0');
 
@@ -874,7 +874,7 @@ describe('PlanPage', () => {
       el.querySelector<HTMLButtonElement>('.reset')!.click();
       harness.detectChanges();
       expect(priceBox(first.item).value).toBe((first.priceEach! / 100).toFixed(2));
-      expect(estimate()).toBe('About $142.34');
+      expect(estimate()).toBe('About $120.68');
       expect(el.querySelector('.reset')).toBeNull();
     });
 

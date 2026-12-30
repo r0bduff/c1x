@@ -47,7 +47,7 @@ public class EfReferenceDataProviderTests
             Assert.Equal(name, sheet.DisplayName);
             Assert.Equal(thickness, sheet.ActualThickness);
             Assert.Equal(48m, sheet.ActualWidth);
-            Assert.Equal([96m], sheet.LengthsAvailable);
+            Assert.Equal(id == "cabinet-plywood-3-4" ? [48m, 96m] : [96m], sheet.LengthsAvailable);
         }
 
         Assert.Equal(StockKind.Board, stock["2x4"].Kind);

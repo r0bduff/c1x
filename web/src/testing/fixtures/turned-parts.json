@@ -202,7 +202,7 @@
             "use": null,
             "quantity": 1,
             "unit": "each",
-            "priceEach": 480,
+            "priceEach": 378,
             "links": [
               {
                 "store": "home-depot",
@@ -217,7 +217,7 @@
         ]
       }
     ],
-    "estimate": 480,
+    "estimate": 378,
     "affiliate": false
   },
   "pivots": [],

@@ -10,6 +10,8 @@
 | Depends on | none (uses part letters from EP-Plan-Engine/CR-22 when present) |
 | Design refs | Epic "Already decided"; EP-Builds-and-Guide notes ("Ripped parts in the v1 stock count"); C1X plan writing guide §3 (shopping list and cutting diagrams); TW-D19, TW-D24, PE-D17 |
 
+> **Changed by [CR-05](CR-05_Boards-people-can-move.md) (0.7.2):** Req 1 and AC9 no longer hold.
+
 ## Intent
 To tell the builder exactly how many boards of each kind to buy and which pieces to cut from each board, at their size, so they buy once and waste little, because a plain parts list buys too much (the tote wall's 40 rails come from 7 boards, not 40) and the shopping list and cutting diagram need the count.
 

@@ -105,7 +105,7 @@ public class ToteWallGeneratorTests
         Assert.Equal(
             [("overallWidth", "Wide", true, SummaryUnit.Inches), ("toteCount", "Totes", true, SummaryUnit.Count),
                 ("overallHeight", "Tall", false, SummaryUnit.Inches), ("overallDepth", "Deep", false, SummaryUnit.Inches),
-                ("boardLength", "Boards", false, SummaryUnit.Feet)],
+                ("boardLength", "Longest board needed", false, SummaryUnit.Feet)],
             summary.OfType<SingleSummaryValue>().Select(v => (v.Key, v.Label, v.IsHeadline, v.Unit)));
 
         var table = Assert.Single(summary.OfType<TableSummaryValue>());

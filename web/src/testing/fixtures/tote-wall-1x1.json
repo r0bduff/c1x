@@ -984,7 +984,7 @@
       "unit": "ft",
       "text": "8\u0027",
       "key": "boardLength",
-      "label": "Boards",
+      "label": "Longest board needed",
       "isHeadline": false
     },
     {
@@ -1147,7 +1147,7 @@
             "use": "Uprights, rails and braces",
             "quantity": 2,
             "unit": "each",
-            "priceEach": 480,
+            "priceEach": 378,
             "links": [
               {
                 "store": "home-depot",
@@ -1165,7 +1165,7 @@
             "use": "Bottom stringers",
             "quantity": 1,
             "unit": "each",
-            "priceEach": 480,
+            "priceEach": 468,
             "links": [
               {
                 "store": "home-depot",
@@ -1237,7 +1237,7 @@
         ]
       }
     ],
-    "estimate": 3636,
+    "estimate": 3420,
     "affiliate": false
   },
   "pivots": [],

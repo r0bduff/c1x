@@ -320,14 +320,15 @@ public static class PlanPdf
 
         foreach (var stock in layout.Sheets)
         {
-            var scale = PageWidth / (float)stock.Length;
+            // A smaller panel is drawn at a full sheet's scale.
+            var scale = PageWidth / (float)build.Reference!.GetStock(stock.Stock).LengthsAvailable.Max();
             for (var i = 0; i < stock.Sheets.Count; i++)
             {
                 var sheet = stock.Sheets[i];
                 column.Item().ShowEntire().PaddingBottom(10).Column(one =>
                 {
-                    one.Item().Text($"{StockName(build, stock.Stock)} · sheet {i + 1} of {stock.Sheets.Count}");
-                    one.Item().PaddingTop(2).Height((float)stock.Width * scale).Layers(layers => Sheet(layers, stock, sheet, scale));
+                    one.Item().Text($"{StockName(build, stock.Stock)} · {stock.Width / 12:0.#}x{stock.Length / 12:0.#} ft sheet {i + 1} of {stock.Sheets.Count}");
+                    one.Item().PaddingTop(2).Width((float)stock.Length * scale).Height((float)stock.Width * scale).Layers(layers => Sheet(layers, stock, sheet, scale));
                 });
             }
         }
@@ -385,9 +386,6 @@ public static class PlanPdf
     private static void Sheet(LayersDescriptor layers, Core.Layout.StockSheets stock, Core.Layout.CutSheet sheet, float scale)
     {
         const decimal kerf = Core.Layout.BoardLayouter.Kerf;
-        var across = stock.CutFirst == Core.Layout.SheetCutDirection.Across;
-        // How far a strip runs, and how much room the strips share.
-        var (run, span) = across ? (stock.Width, stock.Length) : (stock.Length, stock.Width);
         // The primary layer fills the height the caller set from the sheet's width.
         layers.PrimaryLayer().Extend().Border(0.75f).Background(Faint);
 
@@ -403,27 +401,18 @@ public static class PlanPdf
                     continue;
                 }
 
-                // Cut first across: strips run across the sheet's width and follow one another along its length.
-                var (x, y, width, height) = across
-                    ? ((float)over * scale, (float)along * scale, (float)part.Width * scale, (float)part.Length * scale)
-                    : ((float)along * scale, (float)over * scale, (float)part.Length * scale, (float)part.Width * scale);
+                var (x, y, width, height) = ((float)along * scale, (float)over * scale, (float)part.Length * scale, (float)part.Width * scale);
                 Box(layers, x, y, width, height);
                 // The cut across the strip, after this part.
-                if (along + part.Length + kerf <= run)
-                    Kerf(layers, across ? x : x + width, across ? y + height : y,
-                        across ? (float)strip.Width * scale : (float)kerf * scale,
-                        across ? (float)kerf * scale : (float)strip.Width * scale);
+                if (along + part.Length + kerf <= stock.Length)
+                    Kerf(layers, x + width, y, (float)kerf * scale, (float)strip.Width * scale);
 
-                SheetLabel(part, x, y, width, height, turn: across && height > width);
+                SheetLabel(part, x, y, width, height, turn: false);
                 along += part.Length + kerf;
             }
             // The cut that frees the strip.
-            if (over + strip.Width + kerf <= span)
-            {
-                var edge = (float)(over + strip.Width) * scale;
-                Kerf(layers, across ? edge : 0, across ? 0 : edge,
-                    (float)(across ? kerf : run) * scale, (float)(across ? run : kerf) * scale);
-            }
+            if (over + strip.Width + kerf <= stock.Width)
+                Kerf(layers, 0, (float)(over + strip.Width) * scale, (float)stock.Length * scale, (float)kerf * scale);
             over += strip.Width + kerf;
         }
 
