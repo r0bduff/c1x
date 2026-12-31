@@ -39,8 +39,6 @@ function numbers(list: number[]): string {
   return out.join(', ');
 }
 
-/** The saw's cut, in inches (EP-Cut-Optimizer ST-01 Req 2). */
-const KERF = 0.125;
 const stockName = (stock: string) => stock.replace(/-/g, ' ');
 const feet = (inches: number) => (inches % 12 === 0 ? `${inches / 12} ft` : `${inches} in`);
 
@@ -155,22 +153,10 @@ export function sheetRows(result: ConfigureResponse | null) {
     title: `${counted(sheets.length, 'sheet')}, ${result!.reference?.stock?.[stock]?.displayName ?? stockName(stock)}, ${width / 12} by ${length / 12} ft`,
     ratio: `${length} / ${width}`,
     look: result!.parts.find((p) => p.stock === stock)?.appearance ?? '',
-    sheets: sheets.map(({ strips }) => {
-      let across = 0;
-      return strips.flatMap((strip) => {
-        let along = 0;
-        const from = across;
-        across += strip.width + KERF;
-        return strip.parts.map((p) => {
-          const at = p.at ?? { along, across: 0 };
-          along += p.length + KERF;
-          return {
-            letter: p.letter ?? '', left: (at.along / length) * 100, top: ((from + at.across) / width) * 100,
-            wide: (p.length / length) * 100, high: (p.width / width) * 100, slim: Math.min(p.length, p.width) < 6,
-          };
-        });
-      });
-    }),
+    sheets: sheets.map(({ strips }) => strips.flatMap((strip) => strip.parts.map((p) => ({
+      letter: p.letter ?? '', left: (p.at.along / length) * 100, top: (p.at.across / width) * 100,
+      wide: (p.length / length) * 100, high: (p.width / width) * 100, slim: Math.min(p.length, p.width) < 6,
+    })))),
   }));
 }
 

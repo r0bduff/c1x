@@ -435,7 +435,7 @@ internal static class PowerWallPictureSteps
                 foreach (var (strip, i) in sheet.Strips.Select((strip, i) => (strip, i)))
                     foreach (var (piece, n) in strip.Parts.Select((piece, n) => (piece, n)))
                         props.Add(Prop($"piece-{k + 1}-{i + 1}-{n + 1}", "Part",
-                            new((piece.At!.Along * apart) + (across ? 3 * i : 0), (-k * 74) - (piece.At.Across * apart) - (across ? 0 : 3 * i) - piece.Width, 0),
+                            new((piece.At.Along * apart) + (across ? 3 * i : 0), (-k * 74) - (piece.At.Across * apart) - (across ? 0 : 3 * i) - piece.Width, 0),
                             new(piece.Length, piece.Width, t), Appearance.Sheet) with { Letter = letters[piece.PartNumber] });
 
             return new()

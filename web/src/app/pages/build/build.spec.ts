@@ -173,15 +173,15 @@ describe('BuildPage', () => {
     expect(rows.map((r) => ({ ...r, note: '' }))).toEqual(before);
   });
 
-  /** A sheet-only answer: one sheet cut twice, two parts on a strip with offcut beside and below them (AC2, AC7). */
+  /** A sheet-only answer: one sheet cut twice, two parts with offcut beside and below them (AC2, AC7). */
   const sheetsOnly = (): ConfigureResponse => {
     const sheet = {
       strips: [
         {
-          width: 24,
+          width: 48,
           parts: [
-            { partNumber: 'P-01', letter: 'A', width: 24, length: 40, turned: false },
-            { partNumber: 'P-02', letter: 'B', width: 11.25, length: 30, turned: false },
+            { partNumber: 'P-01', letter: 'A', width: 24, length: 40, turned: false, at: { along: 0, across: 0 } },
+            { partNumber: 'P-02', letter: 'B', width: 11.25, length: 30, turned: false, at: { along: 40.125, across: 0 } },
           ],
         },
       ],
@@ -219,7 +219,7 @@ describe('BuildPage', () => {
     expect(rails.labels.filter((l) => l.text === '30"').length).toBe(pieces.length);
   });
 
-  it('ST11_AC2 each sheet is drawn with its strips, cuts and offcuts', async () => {
+  it('ST11_AC2 each sheet is drawn with its parts, cuts and offcuts', async () => {
     await open('/tote-wall/build', sheetsOnly());
     const sheets = el.querySelectorAll('#diagram .one');
     expect(sheets.length).toBe(1);
@@ -227,9 +227,10 @@ describe('BuildPage', () => {
     const words = clean(sheets[0]);
     expect(words).toContain('A · 40" × 24"');
     expect(words).toContain('B · 30" × 11 1/4"');
-    // Left over as the engine counts it: kerfs between pieces only (ST-01).
-    expect(words).toContain('25 7/8" × 24"'); // the end of the strip
-    expect(words).toContain('96" × 24"'); // beside it
+    const [sheet] = cutDiagrams(sheetsOnly());
+    expect(sheet.boxes[1].x).toBeCloseTo(20 + (40.125 / 96) * 600);
+    expect(sheet.cuts.match(/M/g)!.length).toBe(4); // two far sides each
+    expect(sheet.hatch).not.toBe('');
   });
 
   it('ST11_AC4 with no sheetLayout the boards still draw and no sheet drawing shows', () => {

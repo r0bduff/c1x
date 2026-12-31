@@ -1843,8 +1843,8 @@ export interface components {
             /** Format: double */
             length: number;
             turned: boolean;
+            at: components["schemas"]["SheetSpotDto"];
             letter?: null | string;
-            at?: null | components["schemas"]["SheetSpotDto"];
         };
         SheetSpotDto: {
             /** Format: double */

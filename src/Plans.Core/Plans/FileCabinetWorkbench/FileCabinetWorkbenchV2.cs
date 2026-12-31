@@ -105,8 +105,6 @@ public sealed class FileCabinetWorkbenchV2 : IPlanGenerator
         Size("6 cabinets", "And a miter saw", "3", FileCabinetWorkbenchInputs.LayoutOptions.TwoUnitsSaw),
     ];
 
-    public bool FewestSheets => true;
-
     public ShoppingText Shopping { get; } = ShoppingText.Default with
     {
         Uses = new Dictionary<string, string>

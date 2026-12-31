@@ -224,38 +224,34 @@ public sealed record StockSheetsDto(string Stock, decimal Width, decimal Length,
         new(stock.Stock, stock.Width, stock.Length, stock.Sheets.Count, [.. stock.Sheets.Select(CutSheetDto.From)]);
 }
 
-/// <summary>One sheet: its strips in cutting order.</summary>
+/// <summary>One sheet, as one strip of its full width.</summary>
 public sealed record CutSheetDto(IReadOnlyList<SheetStripDto> Strips)
 {
     public static CutSheetDto From(CutSheet sheet) => new([.. sheet.Strips.Select(SheetStripDto.From)]);
 }
 
-/// <summary>One strip and the parts cut from it, in order.</summary>
+/// <summary>A strip as wide as its sheet, and the parts on it.</summary>
 public sealed record SheetStripDto(decimal Width, IReadOnlyList<SheetPartDto> Parts)
 {
     public static SheetStripDto From(SheetStrip strip) => new(strip.Width, [.. strip.Parts.Select(SheetPartDto.From)]);
 }
 
 /// <summary>
-/// A part as it lies on its strip: <c>width</c> across the strip, <c>length</c> along it, and <c>turned</c> when its
-/// short side runs along the strip. <c>letter</c> is left out when the plan has none.
+/// A part as it lies on its sheet: <c>width</c> across the sheet, <c>length</c> along it, <c>at</c> its near corner, and
+/// <c>turned</c> when its short side runs along the sheet. <c>letter</c> is left out when the plan has none.
 /// </summary>
-public sealed record SheetPartDto(string PartNumber, decimal Width, decimal Length, bool Turned)
+public sealed record SheetPartDto(string PartNumber, decimal Width, decimal Length, bool Turned, SheetSpotDto At)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Letter { get; init; }
 
-    /// <summary>Where it lies on its strip. When absent, the parts follow one another along it, a saw cut apart.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public SheetSpotDto? At { get; init; }
-
-    public static SheetPartDto From(SheetPart part) => new(part.PartNumber, part.Width, part.Length, part.Turned)
+    public static SheetPartDto From(SheetPart part) => new(part.PartNumber, part.Width, part.Length, part.Turned, new(part.At.Along, part.At.Across))
     {
-        Letter = part.Letter, At = part.At is { } at ? new(at.Along, at.Across) : null,
+        Letter = part.Letter,
     };
 }
 
-/// <summary>A place on a strip, in inches: how far along it and how far across.</summary>
+/// <summary>A place on a sheet, in inches: how far along it and how far across.</summary>
 public sealed record SheetSpotDto(decimal Along, decimal Across);
 
 /// <summary>What a buy-list line is bought as.</summary>

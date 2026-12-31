@@ -517,7 +517,7 @@ internal static class FileCabinetWorkbenchPictureSteps
                     new(sheet.Length, sheet.Stock.ActualWidth, 0.25m), look));
                 names.Add(Words(x + sheet.Length / 2, y + 3, sheet.Name));
                 props.AddRange(sheet.Parts.Select((p, k) =>
-                    Prop($"sheet-{i + 1}-{k + 1}", "Part on its sheet", new(x + p.At!.Along, y - p.At.Across - p.Width, 0), new(p.Length, p.Width, thick), look)
+                    Prop($"sheet-{i + 1}-{k + 1}", "Part on its sheet", new(x + p.At.Along, y - p.At.Across - p.Width, 0), new(p.Length, p.Width, thick), look)
                         with { Letter = letters[p.PartNumber] }));
             }
 

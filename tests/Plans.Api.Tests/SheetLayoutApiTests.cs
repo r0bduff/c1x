@@ -24,6 +24,7 @@ public class SheetLayoutApiTests
         var part = Assert.Single(Assert.Single(Assert.Single(stock.Items("sheets")).Items("strips")).Items("parts"));
         Assert.Equal(("P-01", 24m, 30m, false), (part.Str("partNumber"),
             part.GetProperty("width").GetDecimal(), part.GetProperty("length").GetDecimal(), part.GetProperty("turned").GetBoolean()));
+        Assert.Equal(0m, part.GetProperty("at").GetProperty("along").GetDecimal());
         var shopping = response.GetProperty("shopping").Items("groups").First().Items("lines").First();
         Assert.Equal("plywood-3-4@96", shopping.Str("id"));
     }

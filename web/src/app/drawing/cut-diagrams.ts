@@ -173,49 +173,27 @@ function sheetDrawings(result: ConfigureResponse): Drawing[] {
       const boxes: Box[] = [];
       const labels: Label[] = [];
       const words: string[] = [];
-      const unlabelled: string[] = [];
-      let hatched = '';
+      // The parts are drawn over it, so the hatching shows where the offcuts are.
+      const hatched = hatch({ x: X, y: TOP, w: WIDE, h: high });
       let cuts = '';
-      /** Where something lies, from how far it is along its strip and across the strips. */
-      const place = (along: number, over: number, length: number, width: number): Box => ({
-        x: X + along * scale, y: TOP + over * scale, w: length * scale, h: width * scale,
-      });
-      let across = 0;
-      const offcut = (box: Box, length: number, width: number) => {
-        hatched += hatch(box);
-        const size = `${inchText(length)} × ${inchText(width)}`;
-        const text = `offcut ${size}`;
-        if (box.h >= 16 && fits(text, 12, box.w)) labels.push({ x: box.x + box.w / 2, y: box.y + box.h / 2, text, size: 12 });
-        else unlabelled.push(size);
-      };
-      for (const strip of sheet.strips) {
-        let at = 0;
-        for (const part of strip.parts) {
-          const box = place(at, across, part.length, part.width);
-          const letter = part.letter ?? part.partNumber;
-          const text = `${letter} · ${inchText(part.length)} × ${inchText(part.width)}`;
-          words.push(`${letter} at ${inchText(part.length)} by ${inchText(part.width)}`);
-          boxes.push(box);
-          // shortcut: a very small part gets very small print; add a key under the sheet if a plan cuts such.
-          const size = Math.max(6, Math.min(13, (box.w - 4) / (text.length * CHAR), box.h * 0.8));
-          labels.push({ x: box.x + box.w / 2, y: box.y + box.h / 2, text, size });
-          // A part narrower than its strip leaves waste beside it.
-          const spare = strip.width - part.width - KERF;
-          if (spare > 0) offcut(place(at, across + part.width + KERF, part.length, spare), part.length, spare);
-          at += part.length + KERF;
-          if (at - KERF < stock.length) cuts += `M${X + (at - KERF / 2) * scale} ${TOP + across * scale}V${TOP + (across + strip.width) * scale}`;
-        }
-        const left = stock.length - at + KERF;
-        if (left > KERF) offcut(place(at, across, Math.max(0, stock.length - at), strip.width), left, strip.width);
-        across += strip.width + KERF;
-        if (across - KERF < stock.width) cuts += `M${X} ${TOP + (across - KERF / 2) * scale}H${X + WIDE}`;
+      const parts = sheet.strips.flatMap((strip) => strip.parts);
+      for (const part of parts) {
+        const { along, across } = part.at;
+        const box = { x: X + along * scale, y: TOP + across * scale, w: part.length * scale, h: part.width * scale };
+        const letter = part.letter ?? part.partNumber;
+        const text = `${letter} · ${inchText(part.length)} × ${inchText(part.width)}`;
+        words.push(`${letter} at ${inchText(part.length)} by ${inchText(part.width)}`);
+        boxes.push(box);
+        // shortcut: a very small part gets very small print; add a key under the sheet if a plan cuts such.
+        const size = Math.max(6, Math.min(13, (box.w - 4) / (text.length * CHAR), box.h * 0.8));
+        labels.push({ x: box.x + box.w / 2, y: box.y + box.h / 2, text, size });
+        const saw = (KERF / 2) * scale;
+        if (along + part.length < stock.length) cuts += `M${box.x + box.w + saw} ${box.y}v${box.h}`;
+        if (across + part.width < stock.width) cuts += `M${box.x} ${box.y + box.h + saw}h${box.w}`;
       }
-      const wide = stock.width - across + KERF;
-      if (wide > KERF) offcut(place(0, across, stock.length, Math.max(0, stock.width - across)), stock.length, wide);
       const size = `${feet(stock.length)} × ${feet(stock.width)}`;
-      const partNumbers = sheet.strips.flatMap((s) => s.parts.map((p) => p.partNumber));
-      const head = `${names(partNumbers, result.parts)} · ${spec?.displayName ?? stock.stock.replace(/-/g, ' ')} · × ${count}`;
-      return finish({ treated: !!spec?.treated, boxes, labels, hatch: hatched, cuts }, head, words, high, size, unlabelled);
+      const head = `${names(parts.map((p) => p.partNumber), result.parts)} · ${spec?.displayName ?? stock.stock.replace(/-/g, ' ')} · × ${count}`;
+      return finish({ treated: !!spec?.treated, boxes, labels, hatch: hatched, cuts }, head, words, high, size, []);
     });
   });
 }

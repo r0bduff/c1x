@@ -3932,7 +3932,8 @@
           "partNumber",
           "width",
           "length",
-          "turned"
+          "turned",
+          "at"
         ],
         "type": "object",
         "properties": {
@@ -3950,20 +3951,13 @@
           "turned": {
             "type": "boolean"
           },
+          "at": {
+            "$ref": "#/components/schemas/SheetSpotDto"
+          },
           "letter": {
             "type": [
               "null",
               "string"
-            ]
-          },
-          "at": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/SheetSpotDto"
-              }
             ]
           }
         }

@@ -41,7 +41,7 @@ public sealed record BoardLayout(IReadOnlyList<StockBoards> Stocks, IReadOnlyLis
 
 /// <summary>
 /// The plan-agnostic layout: boards (ST-01) first-fit, longest piece first, with the saw kerf
-/// between pieces; sheets by <see cref="SheetLayouter"/> or, when the plan asks, <see cref="FewestSheets"/>. Same parts in, same layout out:
+/// between pieces; sheets by <see cref="FewestSheets"/>. Same parts in, same layout out:
 /// no randomness (Req 4).
 /// </summary>
 public static class BoardLayouter
@@ -53,8 +53,7 @@ public static class BoardLayouter
     private const decimal EasyToMove = 120, WorthHauling = 0.2m;
 
     /// <exception cref="InvalidOperationException">A part is longer than any board sold in its stock, or too big for one sheet (a plan bug).</exception>
-    public static BoardLayout Build(IReadOnlyList<Part> parts, ReferenceValues reference, bool crosscutSheetsFirst = false,
-        bool fewestSheets = false)
+    public static BoardLayout Build(IReadOnlyList<Part> parts, ReferenceValues reference, bool crosscutSheetsFirst = false)
     {
         var stocks = new List<StockBoards>();
         var sheets = new List<StockSheets>();
@@ -67,9 +66,7 @@ public static class BoardLayouter
 
             if (spec.Kind == StockKind.Sheet)
             {
-                StockSheets[] sizes = (fewestSheets || crosscutSheetsFirst) && !spec.Glazing
-                    ? [.. FewestSheets.Build(spec, byStock, crosscutSheetsFirst)]
-                    : [SheetLayouter.Build(spec, byStock)];
+                StockSheets[] sizes = [.. FewestSheets.Build(spec, byStock, crosscutSheetsFirst)];
                 sheets.AddRange(sizes);
                 buyList.AddRange(sizes.Select(size => new BuyLine(spec.Id, BuyKind.Sheet, size.Length, size.Sheets.Count) { Width = size.Width }));
                 continue;

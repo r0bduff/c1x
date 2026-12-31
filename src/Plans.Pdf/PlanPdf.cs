@@ -389,41 +389,14 @@ public static class PlanPdf
         // The primary layer fills the height the caller set from the sheet's width.
         layers.PrimaryLayer().Extend().Border(0.75f).Background(Faint);
 
-        var over = 0m;
-        foreach (var strip in sheet.Strips)
+        // Each part, and the cuts along its two far sides.
+        foreach (var part in sheet.Strips.SelectMany(strip => strip.Parts))
         {
-            var along = 0m;
-            foreach (var part in strip.Parts)
-            {
-                if (part.At is { } at)
-                {
-                    Placed(at, part);
-                    continue;
-                }
-
-                var (x, y, width, height) = ((float)along * scale, (float)over * scale, (float)part.Length * scale, (float)part.Width * scale);
-                Box(layers, x, y, width, height);
-                // The cut across the strip, after this part.
-                if (along + part.Length + kerf <= stock.Length)
-                    Kerf(layers, x + width, y, (float)kerf * scale, (float)strip.Width * scale);
-
-                SheetLabel(part, x, y, width, height, turn: false);
-                along += part.Length + kerf;
-            }
-            // The cut that frees the strip.
-            if (over + strip.Width + kerf <= stock.Width)
-                Kerf(layers, 0, (float)(over + strip.Width) * scale, (float)stock.Length * scale, (float)kerf * scale);
-            over += strip.Width + kerf;
-        }
-
-        // A part with a place of its own, and the cuts along its two far sides.
-        void Placed(Core.Layout.SheetSpot at, Core.Layout.SheetPart part)
-        {
-            var (x, y, width, height) = ((float)at.Along * scale, (float)at.Across * scale, (float)part.Length * scale, (float)part.Width * scale);
+            var (x, y, width, height) = ((float)part.At.Along * scale, (float)part.At.Across * scale, (float)part.Length * scale, (float)part.Width * scale);
             Box(layers, x, y, width, height);
-            if (at.Along + part.Length + kerf <= stock.Length)
+            if (part.At.Along + part.Length + kerf <= stock.Length)
                 Kerf(layers, x + width, y, (float)kerf * scale, height);
-            if (at.Across + part.Width + kerf <= stock.Width)
+            if (part.At.Across + part.Width + kerf <= stock.Width)
                 Kerf(layers, x, y + height, width, (float)kerf * scale);
             SheetLabel(part, x, y, width, height, turn: height > width);
         }

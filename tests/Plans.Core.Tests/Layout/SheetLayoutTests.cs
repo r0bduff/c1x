@@ -7,7 +7,7 @@ using Plans.Core.Tests.ToteWall;
 
 namespace Plans.Core.Tests.Layout;
 
-/// <summary>EP-Cut-Optimizer/ST-02: the sheets to buy, from a strip layout.</summary>
+/// <summary>EP-Cut-Optimizer/ST-02: the sheets to buy, packed the same way for every plan.</summary>
 public class SheetLayoutTests
 {
     private const string Plywood = "plywood-3-4";
@@ -27,32 +27,17 @@ public class SheetLayoutTests
         new[] { Sheet(Plywood), Sheet(Pegboard), Sheet(Glazed, glazing: true), Sheet(Poly, 26m, glazing: true) }
             .Select(s => KeyValuePair.Create(s.Id, s))), crosscutFirst);
 
-    /// <summary>Each sheet as its strips: <c>width[part=across x along]</c>, with T when turned.</summary>
+    /// <summary>Each sheet's parts: <c>part=across x along</c> and where, with T when turned.</summary>
     private static string Describe(BoardLayout layout) => string.Join(" / ", layout.Sheets.SelectMany(stock => stock.Sheets.Select(sheet =>
-        $"{stock.Stock}: " + string.Join(" + ", sheet.Strips.Select(strip =>
-            $"{strip.Width}[{string.Join(", ", strip.Parts.Select(p => $"{p.PartNumber}={p.Width}x{p.Length}{(p.Turned ? "T" : "")}"))}]")))));
+        $"{stock.Stock}: " + string.Join(", ", sheet.Strips.Single().Parts.Select(p =>
+            $"{p.PartNumber}={p.Width}x{p.Length}{(p.Turned ? "T" : "")} at {p.At.Along},{p.At.Across}")))));
 
     private static (decimal, decimal)[] Times(int count, decimal width, decimal length) => [.. Enumerable.Repeat((width, length), count)];
 
     [Fact]
-    public void ST02_AC1_SixPanelsTakeTwoSheetsThoughByAreaTheyFitOne()
+    public void CR04_SixPanelsNowFitTheOneSheetTheirAreaDoes()
     {
-        Assert.Equal(
-            "plywood-3-4: 24[S-00=24x30, S-01=24x30, S-02=24x30] / plywood-3-4: 24[S-03=24x30, S-04=24x30, S-05=24x30]",
-            Describe(Layout(Parts(Plywood, Times(6, 24, 30)))));
-    }
-
-    [Fact]
-    public void CR03_AC3_DefaultLayoutKeepsTheST02Strips()
-    {
-        Assert.Equal("plywood-3-4: 24[S-01=24x30, S-00=10x22]", Describe(Layout(Parts(Plywood, (10, 22), (24, 30)))));
-    }
-
-    [Fact]
-    public void CR03_GlazingKeepsItsStripsWhenThePlanAsksForCrosscutFirst()
-    {
-        var parts = Parts(Glazed, (10, 22), (24, 30));
-        Assert.Equal(Describe(Layout(parts)), Describe(Layout(parts, crosscutFirst: true)));
+        Assert.Single(Layout(Parts(Plywood, Times(6, 24, 30))).Sheets.Single().Sheets);
     }
 
     [Fact]
@@ -66,9 +51,7 @@ public class SheetLayoutTests
     [Fact]
     public void ST02_AC2_FourFullLengthStripsFitOneSheet()
     {
-        var sheet = Assert.Single(Layout(Parts(Plywood, Times(4, 11.75m, 96))).Sheets.Single().Sheets);
-
-        Assert.Equal([11.75m, 11.75m, 11.75m, 11.75m], sheet.Strips.Select(s => s.Width));
+        Assert.Single(Layout(Parts(Plywood, Times(4, 11.75m, 96))).Sheets.Single().Sheets);
     }
 
     [Fact]
@@ -82,7 +65,7 @@ public class SheetLayoutTests
     {
         var layout = Layout([.. Parts(Plywood, (10, 20)), .. Parts(Pegboard, (10, 20))]);
 
-        Assert.Equal("pegboard-1-4: 10[S-00=10x20] / plywood-3-4: 10[S-00=10x20]", Describe(layout));
+        Assert.Equal("pegboard-1-4: S-00=10x20 at 0,0 / plywood-3-4: S-00=10x20 at 0,0", Describe(layout));
         Assert.Equal([(Pegboard, 1), (Plywood, 1)], layout.BuyList.Select(l => (l.Stock, l.Count)));
     }
 
@@ -106,21 +89,19 @@ public class SheetLayoutTests
     [Fact]
     public void ST02_AC8_TheBuyListHasOneSheetLineWithItsSizeAndCount()
     {
-        var line = Assert.Single(Layout(Parts(Plywood, Times(6, 24, 30))).BuyList);
+        var line = Assert.Single(Layout(Parts(Plywood, Times(2, 47, 60))).BuyList);
 
         Assert.Equal(new BuyLine(Plywood, BuyKind.Sheet, 96, 2) { Width = 48 }, line);
     }
 
-    [Fact]
-    public void ST02_AC9_APartIsTurnedIntoAStripBeforeANewStripStarts()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ST02_AC9_APartOnGlazingIsNeverTurned(bool crosscutFirst)
     {
-        Assert.Equal("plywood-3-4: 24[S-00=24x75.875, S-01=22x10T]", Describe(Layout(Parts(Plywood, (24, 75.875m), (10, 22)))));
-    }
-
-    [Fact]
-    public void ST02_AC9_APartOnGlazingIsNeverTurned()
-    {
-        Assert.Equal("glazed-test: 24[S-00=24x75.875] + 10[S-01=10x22]", Describe(Layout(Parts(Glazed, (24, 75.875m), (10, 22)))));
+        // Turned, the second part would fit at the end of the first.
+        Assert.Equal("glazed-test: S-00=24x75.875 at 0,0, S-01=10x22 at 0,24.0625",
+            Describe(Layout(Parts(Glazed, (24, 75.875m), (10, 22)), crosscutFirst)));
     }
 
     [Fact]
@@ -129,15 +110,7 @@ public class SheetLayoutTests
         var sheets = Layout(Parts(Poly, Times(4, 26, 47.9375m))).Sheets.Single().Sheets;
 
         Assert.Equal(2, sheets.Count);
-        Assert.All(sheets, s => Assert.Equal((26m, 2), (s.Strips.Single().Width, s.Strips.Single().Parts.Count)));
-    }
-
-    [Fact]
-    public void ST02_Req2_ANewStripGoesOnTheFirstSheetWithRoomAcross()
-    {
-        // The two 30" strips can't share a sheet; the 10" part is too long for either strip, so it rips a new one on sheet 1.
-        Assert.Equal("plywood-3-4: 30[S-00=30x90] + 10[S-02=10x90] / plywood-3-4: 30[S-01=30x90]",
-            Describe(Layout(Parts(Plywood, (30, 90), (30, 90), (10, 90)))));
+        Assert.All(sheets, s => Assert.Equal(2, s.Strips.Single().Parts.Count));
     }
 
     [Fact]

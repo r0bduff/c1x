@@ -4,7 +4,7 @@ using Plans.Core.Results;
 namespace Plans.Core.Layout;
 
 /// <summary>
-/// Sheets packed to use as few as possible (PE-D41). First full-length rips, where the end of a strip is ripped
+/// The sheets of every plan, packed to use as few as possible (PE-D41). First full-length rips, where the end of a strip is ripped
 /// again for narrower parts. If a sheet can be saved, or the last one can be a smaller panel (CR-04), straight cuts that
 /// each run clear across what is left, tried in every order it knows. Same parts in, same layout out.
 /// </summary>
@@ -25,9 +25,9 @@ internal static class FewestSheets
         public IReadOnlyList<(decimal From, decimal Wide, IReadOnlyList<SheetPart> Parts)> Bands(bool across)
         {
             var bands = new List<(decimal From, decimal Wide, IReadOnlyList<SheetPart> Parts)>();
-            foreach (var part in Parts.OrderBy(p => across ? p.At!.Along : p.At!.Across))
+            foreach (var part in Parts.OrderBy(p => across ? p.At.Along : p.At.Across))
             {
-                var (from, wide) = across ? (part.At!.Along, part.Length) : (part.At!.Across, part.Width);
+                var (from, wide) = across ? (part.At.Along, part.Length) : (part.At.Across, part.Width);
                 if (bands.Count > 0 && bands[^1] is var last && from < last.From + last.Wide)
                     bands[^1] = (last.From, Math.Max(last.Wide, from + wide - last.From), [.. last.Parts, part]);
                 else
@@ -51,10 +51,10 @@ internal static class FewestSheets
         var (width, length) = (spec.ActualWidth, spec.LengthsAvailable.Max());
         // A part half a sheet wide gives up half the saw's cut: ripped down the middle, both come out a hair under.
         decimal Half(decimal size) => size * 2 == width ? size - Kerf / 2 : size;
-        var pieces = SheetLayouter.Pieces(parts).Select(part =>
+        var pieces = Pieces(parts).Select(part =>
             {
                 var (shortSide, longSide) = (Math.Min(part.Length, part.Width), Math.Max(part.Length, part.Width));
-                return new Piece(part, shortSide, longSide, Half(shortSide), Half(longSide));
+                return new Piece(part, shortSide, longSide, Half(shortSide), Half(longSide), spec.Glazing); // a panel's ribs keep running along its length
             })
             .OrderByDescending(p => p.Wide).ThenByDescending(p => p.Long)
             .ThenBy(p => p.Part.PartNumber, StringComparer.Ordinal).ThenBy(p => p.Part.Id, StringComparer.Ordinal).ToList();
@@ -68,22 +68,44 @@ internal static class FewestSheets
                 if (!crosscutFirst && count == strips.Count && last == length)
                     return strips;
                 var tries = ClearCuts(pieces, width, [.. Enumerable.Repeat(length, count - 1), last], length);
-                if ((crosscutFirst ? tries.MinBy(sheets => sheets[^1].Parts.Max(p => p.At!.Along + p.Length)) : tries.FirstOrDefault()) is { } found)
+                if ((crosscutFirst ? tries.MinBy(sheets => sheets[^1].Parts.Max(p => p.At.Along + p.Length)) : tries.FirstOrDefault()) is { } found)
                     return found;
             }
     }
 
     /// <summary>A part to cut: its real sides, and the room each takes on the sheet.</summary>
-    private sealed record Piece(Part Part, decimal ShortSide, decimal LongSide, decimal Wide, decimal Long)
+    private sealed record Piece(Part Part, decimal ShortSide, decimal LongSide, decimal Wide, decimal Long, bool Fixed)
     {
-        /// <summary>Its long side along the sheet, then across it.</summary>
-        public (decimal Along, decimal Across, bool Turned)[] Ways { get; } = [(Long, Wide, false), (Wide, Long, true)];
+        /// <summary>Its long side along the sheet, then across it unless its direction is fixed.</summary>
+        public (decimal Along, decimal Across, bool Turned)[] Ways { get; } =
+            Fixed ? [(Long, Wide, false)] : [(Long, Wide, false), (Wide, Long, true)];
 
         public SheetPart Lay(bool turned, decimal along, decimal across) =>
-            new(Part.PartNumber, turned ? LongSide : ShortSide, turned ? ShortSide : LongSide, turned)
+            new(Part.PartNumber, turned ? LongSide : ShortSide, turned ? ShortSide : LongSide, turned, new(along, across)) { Letter = Part.Letter };
+    }
+
+    // A blank occupies the position of its first member in the plan's part order.
+    private static IEnumerable<Part> Pieces(IEnumerable<Part> parts)
+    {
+        var blanks = new Dictionary<string, Part>(StringComparer.Ordinal);
+        foreach (var part in parts)
+        {
+            if (part.SheetBlank is not { } blank)
             {
-                Letter = Part.Letter, At = new(along, across),
-            };
+                yield return part;
+                continue;
+            }
+
+            if (blanks.TryAdd(blank.Id, part))
+            {
+                yield return part with { Length = blank.Length, Width = blank.Width };
+                continue;
+            }
+
+            var first = blanks[blank.Id];
+            if (first.SheetBlank != blank || first.PartNumber != part.PartNumber || first.Letter != part.Letter)
+                throw new InvalidOperationException($"Parts sharing sheet blank '{blank.Id}' must agree on its dimensions, part number and letter.");
+        }
     }
 
     private sealed class Row { public required decimal High, Across; public decimal Along; }

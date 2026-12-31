@@ -349,19 +349,27 @@
         {
           "strips": [
             {
-              "width": 8,
+              "width": 26,
               "parts": [
                 {
                   "partNumber": "P-02",
                   "width": 8,
                   "length": 16,
-                  "turned": false
+                  "turned": false,
+                  "at": {
+                    "along": 0,
+                    "across": 0
+                  }
                 },
                 {
                   "partNumber": "P-01",
                   "width": 8,
                   "length": 12,
-                  "turned": false
+                  "turned": false,
+                  "at": {
+                    "along": 16.125,
+                    "across": 0
+                  }
                 }
               ]
             }
