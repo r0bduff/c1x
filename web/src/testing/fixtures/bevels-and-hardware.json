@@ -748,7 +748,11 @@
                   "partNumber": "B-01",
                   "width": 26,
                   "length": 48,
-                  "turned": false
+                  "turned": false,
+                  "at": {
+                    "along": 0,
+                    "across": 0
+                  }
                 }
               ]
             }
